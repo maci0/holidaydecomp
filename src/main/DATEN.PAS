@@ -135,31 +135,31 @@ const
 type
   { Callback providers for shared native control tables. }
   TLabelCallbacks = object(UIBASE.TTextLabel)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
   end;
   TToggleCallbacks = object(UIBASE.TBitmapToggle)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
     procedure OnStateChange; virtual;
   end;
   TAlternateToggleCallbacks = object(UIBASE.TBitmapToggle)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
     procedure OnStateChange; virtual;
   end;
   TTextInputCallbacks = object(UIBASE.TTextInput)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
   end;
   TListCallbacks = object(UIBASE.TBitmapList)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
     procedure OnSelectionChange; virtual;
   end;
   TExtendedToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
     procedure OnStateChange; virtual;
   end;
 {$IFDEF ENGLISH}
   { Scenario selectors use the native narrow caption inset; no fields added. }
   TScenarioToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
-    procedure Draw(C: Pointer); virtual;
+    procedure Draw(Image: Pointer); virtual;
     procedure OnStateChange; virtual;
   end;
 {$ENDIF}
@@ -169,9 +169,9 @@ type
     procedure OnPageStep; virtual;
   end;
   TButtonCallbacks = object(UIBASE.TBitmapButton)
-    procedure Draw(C: Pointer); virtual;
-    function HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
-    function HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean; virtual;
+    procedure Draw(Image: Pointer); virtual;
+    function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
   TRegionStatisticsRow = packed record
     Total: LongInt;
@@ -722,19 +722,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021432 }
-procedure TButtonCallbacks.Draw(C: Pointer);
+procedure TButtonCallbacks.Draw(Image: Pointer);
 begin
-  inherited Draw(C);
+  inherited Draw(Image);
   if Pressed <> 0 then
-    GFX.DrawBitmapText(C, FontIndex, Left + 1, (Height - 14) div 2 + Top + 1, Width, 0, TextAlignCenter, Text)
+    GFX.DrawBitmapText(Image, FontIndex, Left + 1, (Height - 14) div 2 + Top + 1, Width, 0, TextAlignCenter, Text)
   else
-    GFX.DrawBitmapText(C, FontIndex, Left, (Height - 14) div 2 + Top, Width, 0, TextAlignCenter, Text);
+    GFX.DrawBitmapText(Image, FontIndex, Left, (Height - 14) div 2 + Top, Width, 0, TextAlignCenter, Text);
 end;
 
 { ADDRESS: MAIN 0x000214c1 }
-function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; C: Pointer): Boolean;
+function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
-  if inherited HandleMouseDown(PointerX, PointerY, C) then
+  if inherited HandleMouseDown(PointerX, PointerY, Image) then
   begin
     PlaySoundEffect(SoundButtonHigh);
     HandleMouseDown := True;
@@ -744,9 +744,9 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000214f7 }
-function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; C: Pointer): Boolean;
+function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
-  if inherited HandleMouseUp(PointerX, PointerY, C) then
+  if inherited HandleMouseUp(PointerX, PointerY, Image) then
   begin
     PlaySoundEffect(SoundButtonLow);
     HandleMouseUp := True;
@@ -756,17 +756,17 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002152d }
-procedure TLabelCallbacks.Draw(C: Pointer);
+procedure TLabelCallbacks.Draw(Image: Pointer);
 begin
-  inherited Draw(C);
-  GFX.DrawBitmapText(C, FontIndex, Left, Top + 2, Width, 0, TextAlignment, Text);
+  inherited Draw(Image);
+  GFX.DrawBitmapText(Image, FontIndex, Left, Top + 2, Width, 0, TextAlignment, Text);
 end;
 
 { ADDRESS: MAIN 0x00021572 }
-procedure TToggleCallbacks.Draw(C: Pointer);
+procedure TToggleCallbacks.Draw(Image: Pointer);
 begin
-  inherited Draw(C);
-  GFX.DrawBitmapText(C, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+  inherited Draw(Image);
+  GFX.DrawBitmapText(Image, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
     Width - Height - 3, 0, TextAlignment, Text);
 end;
 
@@ -779,14 +779,14 @@ end;
 
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: MAIN 0x000215ea }
-procedure TExtendedToggleCallbacks.Draw(C: Pointer);
+procedure TExtendedToggleCallbacks.Draw(Image: Pointer);
 begin
-  inherited Draw(C);
+  inherited Draw(Image);
   if Selected <> 0 then
-    GFX.DrawBitmapText(C, SelectedFontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+    GFX.DrawBitmapText(Image, SelectedFontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
       Width - Height - 3, 0, TextAlignment, Text)
   else
-    GFX.DrawBitmapText(C, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+    GFX.DrawBitmapText(Image, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
       Width - Height - 3, 0, TextAlignment, Text);
 end;
 
@@ -800,14 +800,14 @@ end;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00022511 }
-procedure TScenarioToggleCallbacks.Draw(C: Pointer);
+procedure TScenarioToggleCallbacks.Draw(Image: Pointer);
 begin
-  inherited Draw(C);
+  inherited Draw(Image);
   if Selected <> 0 then
-    GFX.DrawBitmapText(C, SelectedFontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
+    GFX.DrawBitmapText(Image, SelectedFontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
       Width - Height - 3, 0, TextAlignment, Text)
   else
-    GFX.DrawBitmapText(C, FontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
+    GFX.DrawBitmapText(Image, FontIndex, Left + Height + 5, (Height - 12) div 2 + Top,
       Width - Height - 3, 0, TextAlignment, Text);
 end;
 {$ENDIF}
@@ -822,10 +822,10 @@ end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x000216b5 }
-procedure TAlternateToggleCallbacks.Draw(C: Pointer);
+procedure TAlternateToggleCallbacks.Draw(Image: Pointer);
 begin
-  inherited Draw(C);
-  GFX.DrawBitmapText(C, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
+  inherited Draw(Image);
+  GFX.DrawBitmapText(Image, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
     Width - Height - 3, 0, TextAlignment, Text);
 end;
 
@@ -837,19 +837,19 @@ begin
 end;
 
 { ADDRESS: MAIN 0x0002172f }
-procedure TTextInputCallbacks.Draw(C: Pointer);
+procedure TTextInputCallbacks.Draw(Image: Pointer);
 var
   DisplayText: string;
 begin
-  inherited Draw(C);
+  inherited Draw(Image);
   if Focused <> 0 then
   begin
     DisplayText := Text;
     Insert('|', DisplayText, Cursor + 1);
-    GFX.DrawBitmapText(C, ActiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, DisplayText);
+    GFX.DrawBitmapText(Image, ActiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, DisplayText);
   end
   else
-    GFX.DrawBitmapText(C, InactiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, Text);
+    GFX.DrawBitmapText(Image, InactiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, Text);
 end;
 
 { ADDRESS: MAIN 0x000217f0 }
@@ -874,7 +874,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00021838 }
-procedure TListCallbacks.Draw(C: Pointer);
+procedure TListCallbacks.Draw(Image: Pointer);
 type
   { One element suffices to scale by the 256-byte record-string size.
     A lower bound of 1 gives base + (ItemIndex-1)*256 via native shl 8 then
@@ -901,17 +901,17 @@ var
   ItemIndex: Integer;
   VisibleRow: Word;
 begin
-  inherited Draw(C);
+  inherited Draw(Image);
   VisibleRow := 0;
   for ItemIndex := ListState.FirstVisibleIndex to
     Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1), LongInt(ListState.ItemCount))) do
   begin
     if ItemIndex = ListState.SelectedIndex then
-      DrawBitmapText(C, ListState.SelectedFontIndex, ListState.Left,
+      DrawBitmapText(Image, ListState.SelectedFontIndex, ListState.Left,
         VisibleRow * ListState.RowHeight + ListState.Top,
         ListState.Width, 0, TextAlignCenter, PStrVec(ListState.Items)^[ItemIndex])
     else
-      DrawBitmapText(C, ListState.NormalFontIndex, ListState.Left,
+      DrawBitmapText(Image, ListState.NormalFontIndex, ListState.Left,
         VisibleRow * ListState.RowHeight + ListState.Top,
         ListState.Width, 0, TextAlignCenter, PStrVec(ListState.Items)^[ItemIndex]);
     Inc(VisibleRow);
