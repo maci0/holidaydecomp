@@ -3,7 +3,7 @@ name = "holidaydecomp"
 version = "0.33.0"
 requires-python = ">=3.15"
 dependencies = [
-    "pas2bcc==0.4.0",
+    "pas2bcc==0.5.0",
     "rebrew==6.190.0",
 ]
 
@@ -28,7 +28,7 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-pas2bcc = { url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.4.0.tar.gz" }
+pas2bcc = { url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.5.0.tar.gz" }
 rebrew = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.190.0.tar.gz" }
 
 [dependency-groups]

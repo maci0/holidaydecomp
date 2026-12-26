@@ -186,7 +186,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pas2bcc", url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.4.0.tar.gz" },
+    { name = "pas2bcc", url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.5.0.tar.gz" },
     { name = "rebrew", url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.190.0.tar.gz" },
 ]
 
@@ -423,12 +423,12 @@ wheels = [
 
 [[package]]
 name = "pas2bcc"
-version = "0.4.0"
-source = { url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.4.0.tar.gz" }
+version = "0.5.0"
+source = { url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.5.0.tar.gz" }
 dependencies = [
     { name = "capstone" },
 ]
-sdist = { hash = "sha256:256107f49d235475c4f1124c2fc1208e04245d52f27a5b4a3ae0d19f9bf03ff6" }
+sdist = { hash = "sha256:283947ff09bce4407f09cff1d494158ad8043739cfb40bc5790ac75d1b88ef27" }
 
 [package.metadata]
 requires-dist = [
