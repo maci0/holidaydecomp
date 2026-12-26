@@ -100,7 +100,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "A storm surge hits the island.",
-      "src": "TIMEEVNT.PAS:75"
+      "src": "TIMEEVNT.PAS:70"
     },
     {
       "from": "calm",
@@ -114,7 +114,7 @@
         "SOUND.BeginEarthquake"
       ],
       "doc": "An earthquake starts; the window position is remembered so it can be restored.",
-      "src": "TIMEEVNT.PAS:81"
+      "src": "TIMEEVNT.PAS:76"
     },
     {
       "from": "calm",
@@ -128,7 +128,7 @@
         "SOUND.BeginOilSpill"
       ],
       "doc": "A tanker spills oil.",
-      "src": "TIMEEVNT.PAS:88"
+      "src": "TIMEEVNT.PAS:83"
     },
     {
       "from": "storm-surge",
@@ -142,7 +142,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "The surge ends and the companies get storm compensation.",
-      "src": "TIMEEVNT.PAS:146"
+      "src": "TIMEEVNT.PAS:141"
     },
     {
       "from": "earthquake",
@@ -155,7 +155,7 @@
         "SOUND.CreditEarthquakeCompensation"
       ],
       "doc": "The quake ends: compensation is paid and the main and news windows move back to their saved places.",
-      "src": "TIMEEVNT.PAS:152"
+      "src": "TIMEEVNT.PAS:147"
     },
     {
       "from": "oil-spill",
@@ -168,11 +168,11 @@
         "SOUND.FinishOilSpill"
       ],
       "doc": "The oil spill is cleaned up.",
-      "src": "TIMEEVNT.PAS:161"
+      "src": "TIMEEVNT.PAS:156"
     }
   ],
   "notes": [
-    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:137). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
-    "Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1805) and DATEN.ArmTimedEvent (DATEN.PAS:1795) instead (SCHIRM.PAS:1292). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared."
+    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:132). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
+    "Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared."
   ]
 }

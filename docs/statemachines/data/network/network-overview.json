@@ -307,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1330",
+      "src": "MONITOR.PAS:1306",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -347,7 +347,7 @@
     {
       "to": "lan-sound",
       "doc": "The host passes the island's sounds on to the guest.",
-      "src": "WAVEFX.PAS:210",
+      "src": "WAVEFX.PAS:206",
       "from": "lan",
       "event": "lan-sound",
       "calls": [

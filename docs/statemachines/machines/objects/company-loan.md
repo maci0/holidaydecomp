@@ -38,11 +38,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | any state | take | `loan_limit - amount >= loan` | In debt | The bank grants the step: cash and loan both rise and the interest charge is recomputed. | `balance = finance_frozen ? balance : balance + amount`<br>`loan = loan + amount`<br>`charge = ((loan / 24) * charge_factor) / 50` | `AdjustActorBalance` `AdjustActorLoanBalance` | [`WORLDOBJ.PAS:219`](../../../../src/main/WORLDOBJ.PAS#L219) |
-| 1 | any state | take |  | same state | Over the limit: the bank refuses and the refusal flag is set. | `refused = 1` |  | [`WORLDOBJ.PAS:225`](../../../../src/main/WORLDOBJ.PAS#L225) |
-| 2 | In debt | repay | `(finance_frozen ? 100000000 : balance) >= amount && loan - amount <= 0` | No loan | The last of the loan is paid. The loan clamps at 0 even if the step was larger. AI companies on difficulty 1 or 2 get part of the payment back. | `balance = finance_frozen ? balance : balance - amount + (is_ai ? (difficulty == 1 ? amount / 6 : (difficulty == 2 ? amount / 3 : 0)) : 0)`<br>`loan = 0`<br>`charge = 0`<br>`refused = 0` | `AdjustActorBalance` `AdjustActorLoanBalance` | [`WORLDOBJ.PAS:233`](../../../../src/main/WORLDOBJ.PAS#L233) |
-| 3 | In debt | repay | `(finance_frozen ? 100000000 : balance) >= amount` | In debt | A partial repayment lowers the loan and its interest. | `balance = finance_frozen ? balance : balance - amount + (is_ai ? (difficulty == 1 ? amount / 6 : (difficulty == 2 ? amount / 3 : 0)) : 0)`<br>`loan = loan - amount`<br>`charge = ((loan / 24) * charge_factor) / 50`<br>`refused = 0` | `AdjustActorBalance` `AdjustActorLoanBalance` | [`WORLDOBJ.PAS:235`](../../../../src/main/WORLDOBJ.PAS#L235) |
-| 4 | any state | repay |  | same state | Not enough cash, or no loan to repay: nothing happens. |  |  | [`WORLDOBJ.PAS:233`](../../../../src/main/WORLDOBJ.PAS#L233) |
+| 0 | any state | take | `loan_limit - amount >= loan` | In debt | The bank grants the step: cash and loan both rise and the interest charge is recomputed. | `balance = finance_frozen ? balance : balance + amount`<br>`loan = loan + amount`<br>`charge = ((loan / 24) * charge_factor) / 50` | `AdjustActorBalance` `AdjustActorLoanBalance` | [`WORLDOBJ.PAS:211`](../../../../src/main/WORLDOBJ.PAS#L211) |
+| 1 | any state | take |  | same state | Over the limit: the bank refuses and the refusal flag is set. | `refused = 1` |  | [`WORLDOBJ.PAS:217`](../../../../src/main/WORLDOBJ.PAS#L217) |
+| 2 | In debt | repay | `(finance_frozen ? 100000000 : balance) >= amount && loan - amount <= 0` | No loan | The last of the loan is paid. The loan clamps at 0 even if the step was larger. AI companies on difficulty 1 or 2 get part of the payment back. | `balance = finance_frozen ? balance : balance - amount + (is_ai ? (difficulty == 1 ? amount / 6 : (difficulty == 2 ? amount / 3 : 0)) : 0)`<br>`loan = 0`<br>`charge = 0`<br>`refused = 0` | `AdjustActorBalance` `AdjustActorLoanBalance` | [`WORLDOBJ.PAS:223`](../../../../src/main/WORLDOBJ.PAS#L223) |
+| 3 | In debt | repay | `(finance_frozen ? 100000000 : balance) >= amount` | In debt | A partial repayment lowers the loan and its interest. | `balance = finance_frozen ? balance : balance - amount + (is_ai ? (difficulty == 1 ? amount / 6 : (difficulty == 2 ? amount / 3 : 0)) : 0)`<br>`loan = loan - amount`<br>`charge = ((loan / 24) * charge_factor) / 50`<br>`refused = 0` | `AdjustActorBalance` `AdjustActorLoanBalance` | [`WORLDOBJ.PAS:225`](../../../../src/main/WORLDOBJ.PAS#L225) |
+| 4 | any state | repay |  | same state | Not enough cash, or no loan to repay: nothing happens. |  |  | [`WORLDOBJ.PAS:223`](../../../../src/main/WORLDOBJ.PAS#L223) |
 
 ## Events
 
@@ -55,7 +55,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
-| `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:321) and the AI (BAUEN.PAS:1248). |
+| `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:320) and the AI (BAUEN.PAS:1246). |
 | `loan_limit` | input | int | 1000000 | 0.. | MAP.FinanceTerms.LoanLimit: the largest total loan the bank grants. |
 | `charge_factor` | input | int | 5 | 0.. | MAP.FinanceTerms.LoanChargeFactor used in the interest formula. |
 | `is_ai` | input | bool | 0 |  | The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental PLUS build). |

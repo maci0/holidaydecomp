@@ -74,14 +74,14 @@ stateDiagram-v2
 | 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:373`](../../../../src/main/START.PAS#L373) |
 | 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:602`](../../../../src/main/START.PAS#L602) |
 | 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:746`](../../../../src/main/BACKGROU.PAS#L746) |
-| 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:307`](../../../../src/main/ENDE.PAS#L307) |
-| 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:240`](../../../../src/main/ENDE.PAS#L240) |
-| 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:265`](../../../../src/main/ENDE.PAS#L265) |
-| 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:725`](../../../../src/main/SCHLUSS.PAS#L725) |
-| 11 | Outcome and summary | resume | `won` | Main screen | After a win the player keeps building. | `phase = 3` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` | [`SCHLUSS.PAS:207`](../../../../src/main/SCHLUSS.PAS#L207) |
-| 12 | Outcome and summary | back-to-start |  | Start window | The player goes back to the start menu; the return path inside DATEN is outside this slice. | `phase = 2` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:233`](../../../../src/main/SCHLUSS.PAS#L233) |
-| 13 | Outcome and summary | confirm-quit |  | Farewell movie | Quit or close on the summary plays the farewell movie. |  | `PlayQuitMovie` | [`SCHLUSS.PAS:226`](../../../../src/main/SCHLUSS.PAS#L226) |
-| 14 | Farewell movie | movie-end |  | Program ended | Retail halts the program after the farewell movie. |  | `FinishEndingMovie` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:901`](../../../../src/main/SCHLUSS.PAS#L901) |
+| 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:302`](../../../../src/main/ENDE.PAS#L302) |
+| 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:235`](../../../../src/main/ENDE.PAS#L235) |
+| 9 | Exit menu | confirm-quit |  | Farewell movie | The island is saved to Last.map and the farewell movie starts. | `phase = 4` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:260`](../../../../src/main/ENDE.PAS#L260) |
+| 10 | Main screen | game-over |  | Outcome and summary | The scenario goal or bankruptcy ends the game and the outcome movie plays. | `phase = 4` | `ShowGameOutcomeMovie` | [`SCHLUSS.PAS:729`](../../../../src/main/SCHLUSS.PAS#L729) |
+| 11 | Outcome and summary | resume | `won` | Main screen | After a win the player keeps building. | `phase = 3` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` | [`SCHLUSS.PAS:212`](../../../../src/main/SCHLUSS.PAS#L212) |
+| 12 | Outcome and summary | back-to-start |  | Start window | The player goes back to the start menu; the return path inside DATEN is outside this slice. | `phase = 2` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:238`](../../../../src/main/SCHLUSS.PAS#L238) |
+| 13 | Outcome and summary | confirm-quit |  | Farewell movie | Quit or close on the summary plays the farewell movie. |  | `PlayQuitMovie` | [`SCHLUSS.PAS:231`](../../../../src/main/SCHLUSS.PAS#L231) |
+| 14 | Farewell movie | movie-end |  | Program ended | Retail halts the program after the farewell movie. |  | `FinishEndingMovie` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:903`](../../../../src/main/SCHLUSS.PAS#L903) |
 
 ## Events
 
@@ -133,5 +133,5 @@ stateDiagram-v2
 
 - Retail German and English Win16 builds are the reference. Experimental WIN32 and PLUS builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.
 - Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.
-- The exit menu is shown from the file menu (DATMENU.PAS:754, DATMENU.PAS:788, DATMENU.PAS:1202) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
+- The exit menu is shown from the file menu (DATMENU.PAS:750, DATMENU.PAS:784, DATMENU.PAS:1198) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
 - The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer.

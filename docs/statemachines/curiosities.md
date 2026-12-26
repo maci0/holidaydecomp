@@ -10,7 +10,7 @@ Bugs, unused content and unusual behavior, with evidence for each entry.
 
 Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.
 
-[Sabotage target selection](machines/world/sabotage-target-selection.md) · `src/main/SOUND.PAS:897-925` · recovered Object Pascal source
+[Sabotage target selection](machines/world/sabotage-target-selection.md) · `src/main/SOUND.PAS:879-907` · recovered Object Pascal source
 
 ## Dead code and content (1)
 
@@ -18,7 +18,7 @@ Target a rival building outside the piranha sabotage allowlist and the action do
 
 After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:970-992` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:967-989` · recovered Object Pascal source
 
 ## Oddities (8)
 
@@ -26,13 +26,13 @@ After spawning a shark, the ambient spawner looks for sand two tiles away and ma
 
 Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.
 
-[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1734-1743`, `src/main/WORLDOBJ.PAS:135-162`, `src/main/STATEIO.PAS:172`, `src/main/STATEIO.PAS:295`, `src/main/ABRECHNE.PAS:364-382` · recovered Object Pascal source
+[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1733-1742`, `src/main/WORLDOBJ.PAS:137-162`, `src/main/STATEIO.PAS:172`, `src/main/STATEIO.PAS:295`, `src/main/ABRECHNE.PAS:364-382` · recovered Object Pascal source
 
 ### Win the auction and get Stonehenge on the build menu
 
 Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.
 
-[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:280-314`, `src/main/AUKTION.PAS:323-333`, `src/main/SOUND.PAS:286-311` · recovered Object Pascal source
+[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:276-310`, `src/main/AUKTION.PAS:319-329`, `src/main/SOUND.PAS:280-305` · recovered Object Pascal source
 
 ### Bankruptcy is tested differently for the player
 
@@ -50,22 +50,22 @@ When a node has exactly its target number of tourist tiles, the next adjustment 
 
 The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.
 
-[Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/SOUND.PAS:846-882` · recovered Object Pascal source
+[Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/SOUND.PAS:829-864` · recovered Object Pascal source
 
 ### A landing plane can hurry its own crash bulletin
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1670-1717`, `src/main/EREIGN.PAS:1879-1900`, `src/main/SOUND.PAS:505-528`, `src/main/SOUND.PAS:690-694` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1667-1714`, `src/main/EREIGN.PAS:1876-1897`, `src/main/SOUND.PAS:497-519`, `src/main/SOUND.PAS:673-677` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 
 Every 28 animation steps, a whale takes a map step selected by the current view facing. If the next tile is outside the interior, occupied in the primary actor layer, or anything other than flat water, the whale disappears.
 
-[Whale actor](machines/objects/whale-actor.md) · `src/main/OBJEKT.PAS:679-728` · recovered Object Pascal source
+[Whale actor](machines/objects/whale-actor.md) · `src/main/OBJEKT.PAS:676-725` · recovered Object Pascal source
 
 ### An oil spill can fall back to the last random tile
 
 The spill searches for flat water two tiles from sand. If all 1,001 attempts miss, the code still applies the area effect at the last sampled coordinate, which may be on land.
 
-[Oil spill location and cleanup](machines/world/oil-spill-picking.md), [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md) · `src/main/SOUND.PAS:324-363` · recovered Object Pascal source
+[Oil spill location and cleanup](machines/world/oil-spill-picking.md), [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md) · `src/main/SOUND.PAS:318-355` · recovered Object Pascal source

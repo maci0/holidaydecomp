@@ -218,7 +218,7 @@
       "event": "schedule",
       "guard": "lanMatch != 0",
       "doc": "PLUS (experimental): auctions are skipped in a LAN match.",
-      "src": "AUKTION.PAS:270"
+      "src": "AUKTION.PAS:266"
     },
     {
       "from": "idle",
@@ -229,7 +229,7 @@
         "ScheduleAuction"
       ],
       "doc": "Start price and selector stored; Timer2 enabled.",
-      "src": "AUKTION.PAS:275"
+      "src": "AUKTION.PAS:271"
     },
     {
       "from": "scheduled",
@@ -237,7 +237,7 @@
       "event": "timer2",
       "guard": "speechOpen != 0",
       "doc": "The news speech is still open; keep waiting.",
-      "src": "AUKTION.PAS:613"
+      "src": "AUKTION.PAS:609"
     },
     {
       "from": "scheduled",
@@ -248,7 +248,7 @@
         "BeginAuction"
       ],
       "doc": "Speech done: Timer2 stops and BeginAuction runs.",
-      "src": "AUKTION.PAS:616"
+      "src": "AUKTION.PAS:612"
     },
     {
       "from": "begin",
@@ -258,7 +258,7 @@
         "ResolveAuctionWithComputerBid"
       ],
       "doc": "Resort sale among computer owners: no window.",
-      "src": "AUKTION.PAS:423"
+      "src": "AUKTION.PAS:419"
     },
     {
       "from": "begin",
@@ -273,7 +273,7 @@
         "DATEN.SaveAndDisableOtherWindows"
       ],
       "doc": "Window opens idle under the start button option; game animation pauses and other windows are disabled.",
-      "src": "AUKTION.PAS:499"
+      "src": "AUKTION.PAS:495"
     },
     {
       "from": "begin",
@@ -288,7 +288,7 @@
         "DATEN.SaveAndDisableOtherWindows"
       ],
       "doc": "Window opens with bidding already running.",
-      "src": "AUKTION.PAS:507"
+      "src": "AUKTION.PAS:503"
     },
     {
       "from": "window-idle",
@@ -298,7 +298,7 @@
         "active = 1"
       ],
       "doc": "The player starts the auction.",
-      "src": "AUKTION.PAS:817"
+      "src": "AUKTION.PAS:813"
     },
     {
       "from": "window-idle",
@@ -312,7 +312,7 @@
         "CloseAuctionWindow"
       ],
       "doc": "Pass before starting: the computer resolves and the window closes on release.",
-      "src": "AUKTION.PAS:806"
+      "src": "AUKTION.PAS:802"
     },
     {
       "from": "bidding",
@@ -326,7 +326,7 @@
         "CloseAuctionWindow"
       ],
       "doc": "Pass: computer bidders resolve; mouse-up closes the window.",
-      "src": "AUKTION.PAS:806"
+      "src": "AUKTION.PAS:802"
     },
     {
       "from": "*",
@@ -340,7 +340,7 @@
         "CloseAuctionWindow"
       ],
       "doc": "Close box: mouse-down resolves, mouse-up closes when still open.",
-      "src": "AUKTION.PAS:689"
+      "src": "AUKTION.PAS:685"
     },
     {
       "from": "*",
@@ -354,7 +354,7 @@
         "ResolveAuctionWithComputerBid"
       ],
       "doc": "Keyboard close: the window closes first, then the computer resolves.",
-      "src": "AUKTION.PAS:919"
+      "src": "AUKTION.PAS:915"
     },
     {
       "from": "bidding",
@@ -368,7 +368,7 @@
         "SettleWinningAuctionBid"
       ],
       "doc": "Timer1 fires after the third hammer stroke: the window closes if open and the high bidder pays.",
-      "src": "AUKTION.PAS:607"
+      "src": "AUKTION.PAS:603"
     },
     {
       "from": "computer-resolve",
@@ -377,13 +377,13 @@
         "SCHIRM.ResumeMainAnimationTimer"
       ],
       "doc": "Resolution done; animation resumes after CloseAuctionWindow.",
-      "src": "AUKTION.PAS:415"
+      "src": "AUKTION.PAS:411"
     },
     {
       "from": "settle",
       "to": "idle",
       "doc": "Settlement done.",
-      "src": "AUKTION.PAS:385"
+      "src": "AUKTION.PAS:381"
     }
   ],
   "notes": [
@@ -393,6 +393,6 @@
     "Bid window scaling under {$IFDEF HD} is experimental only."
   ],
   "findings": [
-    "Escape during the hammer delay may settle the lot twice (AUKTION.PAS:606, 919): source reading only."
+    "Escape during the hammer delay may settle the lot twice (AUKTION.PAS:602, 915): source reading only."
   ]
 }

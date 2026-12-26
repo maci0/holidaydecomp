@@ -55,18 +55,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Island unchanged | to-timed-event-row |  | Timed island event (ereignis.dat row) | Enter Timed island event (ereignis.dat row). |  |  | [`TIMEEVNT.PAS:42`](../../../../src/main/TIMEEVNT.PAS#L42) |
-| 1 | Timed island event (ereignis.dat row) | done |  | Island unchanged | Timed island event (ereignis.dat row) finished its step. |  |  | [`TIMEEVNT.PAS:42`](../../../../src/main/TIMEEVNT.PAS#L42) |
-| 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:219`](../../../../src/main/WORLDOBJ.PAS#L219) |
-| 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:219`](../../../../src/main/WORLDOBJ.PAS#L219) |
-| 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:852`](../../../../src/main/WORLDOBJ.PAS#L852) |
-| 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:852`](../../../../src/main/WORLDOBJ.PAS#L852) |
+| 0 | Island unchanged | to-timed-event-row |  | Timed island event (ereignis.dat row) | Enter Timed island event (ereignis.dat row). |  |  | [`TIMEEVNT.PAS:37`](../../../../src/main/TIMEEVNT.PAS#L37) |
+| 1 | Timed island event (ereignis.dat row) | done |  | Island unchanged | Timed island event (ereignis.dat row) finished its step. |  |  | [`TIMEEVNT.PAS:37`](../../../../src/main/TIMEEVNT.PAS#L37) |
+| 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:211`](../../../../src/main/WORLDOBJ.PAS#L211) |
+| 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:211`](../../../../src/main/WORLDOBJ.PAS#L211) |
+| 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:824`](../../../../src/main/WORLDOBJ.PAS#L824) |
+| 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:824`](../../../../src/main/WORLDOBJ.PAS#L824) |
 | 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:349`](../../../../src/main/SABOTAGE.PAS#L349) |
 | 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:349`](../../../../src/main/SABOTAGE.PAS#L349) |
 | 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:668`](../../../../src/main/SABOTAGE.PAS#L668) |
 | 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch (German build) finished its step. |  |  | [`SABOTAGE.PAS:668`](../../../../src/main/SABOTAGE.PAS#L668) |
-| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:223`](../../../../src/main/ANIM.PAS#L223) |
-| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:223`](../../../../src/main/ANIM.PAS#L223) |
+| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:225`](../../../../src/main/ANIM.PAS#L225) |
+| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:225`](../../../../src/main/ANIM.PAS#L225) |
 
 ## Events
 

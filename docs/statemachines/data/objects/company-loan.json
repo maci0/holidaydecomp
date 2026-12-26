@@ -41,7 +41,7 @@
       "type": "int",
       "init": 100000,
       "min": 1,
-      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:321) and the AI (BAUEN.PAS:1248)."
+      "doc": "Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:320) and the AI (BAUEN.PAS:1246)."
     },
     {
       "name": "loan_limit",
@@ -153,7 +153,7 @@
         "AdjustActorLoanBalance"
       ],
       "doc": "The bank grants the step: cash and loan both rise and the interest charge is recomputed.",
-      "src": "WORLDOBJ.PAS:219"
+      "src": "WORLDOBJ.PAS:211"
     },
     {
       "from": "*",
@@ -163,7 +163,7 @@
         "refused = 1"
       ],
       "doc": "Over the limit: the bank refuses and the refusal flag is set.",
-      "src": "WORLDOBJ.PAS:225"
+      "src": "WORLDOBJ.PAS:217"
     },
     {
       "from": "in-debt",
@@ -181,7 +181,7 @@
         "AdjustActorLoanBalance"
       ],
       "doc": "The last of the loan is paid. The loan clamps at 0 even if the step was larger. AI companies on difficulty 1 or 2 get part of the payment back.",
-      "src": "WORLDOBJ.PAS:233"
+      "src": "WORLDOBJ.PAS:223"
     },
     {
       "from": "in-debt",
@@ -199,14 +199,14 @@
         "AdjustActorLoanBalance"
       ],
       "doc": "A partial repayment lowers the loan and its interest.",
-      "src": "WORLDOBJ.PAS:235"
+      "src": "WORLDOBJ.PAS:225"
     },
     {
       "from": "*",
       "to": "*",
       "event": "repay",
       "doc": "Not enough cash, or no loan to repay: nothing happens.",
-      "src": "WORLDOBJ.PAS:233"
+      "src": "WORLDOBJ.PAS:223"
     }
   ],
   "notes": [

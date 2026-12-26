@@ -87,7 +87,7 @@
     {
       "to": "base-resources",
       "doc": "Initialize grids, the coordinate mapping, fonts and the wave mixer.",
-      "src": "GFX.PAS:1809",
+      "src": "GFX.PAS:1805",
       "from": "unallocated",
       "event": "initialize",
       "calls": [
@@ -103,7 +103,7 @@
     {
       "to": "session-bitmaps",
       "doc": "Load game data tables and bitmap assets, then report 50 percent.",
-      "src": "GFX.PAS:1846",
+      "src": "GFX.PAS:1842",
       "from": "base-resources",
       "event": "load",
       "calls": [
@@ -114,7 +114,7 @@
     {
       "to": "session-renderer",
       "doc": "Allocate render tables after the subsystem initialization reaches the rendering stage.",
-      "src": "GFX.PAS:1788",
+      "src": "GFX.PAS:1784",
       "from": "session-bitmaps",
       "calls": [
         "DARSTELL.AllocateAndLoadRenderTables"
@@ -123,7 +123,7 @@
     {
       "to": "session-ready",
       "doc": "Finish subsystem startup and report 100 percent.",
-      "src": "GFX.PAS:1849",
+      "src": "GFX.PAS:1845",
       "from": "session-renderer",
       "calls": [
         "SOUND.AllocateSabotageAndBuildingEventBuffers",
@@ -134,7 +134,7 @@
     {
       "to": "released",
       "doc": "Close MIDI, free render tables and bitmaps, and shut down the application resources.",
-      "src": "GFX.PAS:1869",
+      "src": "GFX.PAS:1865",
       "from": "session-ready",
       "event": "release",
       "calls": [

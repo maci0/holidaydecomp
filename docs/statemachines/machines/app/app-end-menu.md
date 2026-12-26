@@ -56,19 +56,19 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | open |  | Menu open | Opening the menu pauses the island. |  | `PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`ENDE.PAS:307`](../../../../src/main/ENDE.PAS#L307) |
-| 1 | Menu open | down-cancel |  | Cancel pressed | Cancel button goes down with sound 8. | `pressed = 1` | `DrawPressedEndMenuButton` `PlaySoundEffect` | [`ENDE.PAS:183`](../../../../src/main/ENDE.PAS#L183) |
-| 2 | Menu open | down-quit |  | Quit pressed | Quit button goes down with sound 8. | `pressed = 7` | `DrawPressedEndMenuButton` `PlaySoundEffect` | [`ENDE.PAS:197`](../../../../src/main/ENDE.PAS#L197) |
-| 3 | Menu open | down-title |  | Dragging | Title bar grabbed; the cursor offset is stored and the window collapses to 16 pixels. | `pressed = 2` |  | [`ENDE.PAS:204`](../../../../src/main/ENDE.PAS#L204) |
-| 4 | Dragging | drag |  | Dragging | The window follows the cursor within the screen. |  |  | [`ENDE.PAS:221`](../../../../src/main/ENDE.PAS#L221) |
-| 5 | Dragging | up |  | Menu open | Releasing restores the full height. | `pressed = 0` |  | [`ENDE.PAS:274`](../../../../src/main/ENDE.PAS#L274) |
-| 6 | Cancel pressed | up | `release_inside` | Closed, game resumes | Released on the cancel button: the menu hides and the game continues. | `pressed = 0` | `RestoreReleasedEndMenuButton` `ResumeMainAnimationTimer` | [`ENDE.PAS:238`](../../../../src/main/ENDE.PAS#L238) |
-| 7 | Cancel pressed | up | `!release_inside` | Menu open | Released elsewhere: the button pops up and nothing happens. | `pressed = 0` |  | [`ENDE.PAS:235`](../../../../src/main/ENDE.PAS#L235) |
-| 8 | Quit pressed | up | `release_inside` | Saving and quit movie | Released on quit: the island is saved to Last.map and the farewell movie starts. | `pressed = 0`<br>`quit_in_progress = 1` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:263`](../../../../src/main/ENDE.PAS#L263) |
-| 9 | Quit pressed | up | `!release_inside` | Menu open | Released elsewhere: quit is not triggered. | `pressed = 0` |  | [`ENDE.PAS:255`](../../../../src/main/ENDE.PAS#L255) |
-| 10 | Menu open | key-cancel | `!quit_in_progress` | Closed, game resumes | Space or Escape closes the menu and resumes the game. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:359`](../../../../src/main/ENDE.PAS#L359) |
-| 11 | Menu open | key-enter |  | Saving and quit movie | Return quits directly, saving Last.map first. | `quit_in_progress = 1` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:367`](../../../../src/main/ENDE.PAS#L367) |
-| 12 | Saving and quit movie | movie-returned |  | Closed, game resumes | ShowQuitMovie returns while the movie plays; the flag is cleared. The program itself ends later in FinishEndingMovie. | `quit_in_progress = 0` |  | [`ENDE.PAS:267`](../../../../src/main/ENDE.PAS#L267) |
+| 0 | Hidden | open |  | Menu open | Opening the menu pauses the island. |  | `PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`ENDE.PAS:302`](../../../../src/main/ENDE.PAS#L302) |
+| 1 | Menu open | down-cancel |  | Cancel pressed | Cancel button goes down with sound 8. | `pressed = 1` | `DrawPressedEndMenuButton` `PlaySoundEffect` | [`ENDE.PAS:179`](../../../../src/main/ENDE.PAS#L179) |
+| 2 | Menu open | down-quit |  | Quit pressed | Quit button goes down with sound 8. | `pressed = 7` | `DrawPressedEndMenuButton` `PlaySoundEffect` | [`ENDE.PAS:193`](../../../../src/main/ENDE.PAS#L193) |
+| 3 | Menu open | down-title |  | Dragging | Title bar grabbed; the cursor offset is stored and the window collapses to 16 pixels. | `pressed = 2` |  | [`ENDE.PAS:200`](../../../../src/main/ENDE.PAS#L200) |
+| 4 | Dragging | drag |  | Dragging | The window follows the cursor within the screen. |  |  | [`ENDE.PAS:216`](../../../../src/main/ENDE.PAS#L216) |
+| 5 | Dragging | up |  | Menu open | Releasing restores the full height. | `pressed = 0` |  | [`ENDE.PAS:269`](../../../../src/main/ENDE.PAS#L269) |
+| 6 | Cancel pressed | up | `release_inside` | Closed, game resumes | Released on the cancel button: the menu hides and the game continues. | `pressed = 0` | `RestoreReleasedEndMenuButton` `ResumeMainAnimationTimer` | [`ENDE.PAS:233`](../../../../src/main/ENDE.PAS#L233) |
+| 7 | Cancel pressed | up | `!release_inside` | Menu open | Released elsewhere: the button pops up and nothing happens. | `pressed = 0` |  | [`ENDE.PAS:230`](../../../../src/main/ENDE.PAS#L230) |
+| 8 | Quit pressed | up | `release_inside` | Saving and quit movie | Released on quit: the island is saved to Last.map and the farewell movie starts. | `pressed = 0`<br>`quit_in_progress = 1` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:258`](../../../../src/main/ENDE.PAS#L258) |
+| 9 | Quit pressed | up | `!release_inside` | Menu open | Released elsewhere: quit is not triggered. | `pressed = 0` |  | [`ENDE.PAS:250`](../../../../src/main/ENDE.PAS#L250) |
+| 10 | Menu open | key-cancel | `!quit_in_progress` | Closed, game resumes | Space or Escape closes the menu and resumes the game. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:354`](../../../../src/main/ENDE.PAS#L354) |
+| 11 | Menu open | key-enter |  | Saving and quit movie | Return quits directly, saving Last.map first. | `quit_in_progress = 1` | `SaveGameToFile` `SCHLUSS.ShowQuitMovie` | [`ENDE.PAS:362`](../../../../src/main/ENDE.PAS#L362) |
+| 12 | Saving and quit movie | movie-returned |  | Closed, game resumes | ShowQuitMovie returns while the movie plays; the flag is cleared. The program itself ends later in FinishEndingMovie. | `quit_in_progress = 0` |  | [`ENDE.PAS:262`](../../../../src/main/ENDE.PAS#L262) |
 
 ## Events
 
@@ -105,6 +105,6 @@ stateDiagram-v2
 
 ## Notes
 
-- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:188, ENDE.PAS:244); the model folds both into down-cancel.
-- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:346); it runs on every Hide, including the quit path.
-- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:208, ENDE.PAS:272).
+- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:184, ENDE.PAS:239); the model folds both into down-cancel.
+- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:341); it runs on every Hide, including the quit path.
+- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:204, ENDE.PAS:267).

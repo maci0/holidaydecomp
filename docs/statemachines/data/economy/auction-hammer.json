@@ -172,7 +172,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "A rival whose limit exceeds the price bids.",
-      "src": "AUKTION.PAS:669"
+      "src": "AUKTION.PAS:665"
     },
     {
       "from": "no-bid",
@@ -188,7 +188,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "The player bids within the limit.",
-      "src": "AUKTION.PAS:840"
+      "src": "AUKTION.PAS:836"
     },
     {
       "from": "*",
@@ -199,7 +199,7 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Bid above the player's limit: status message 'cannot afford' and no bid.",
-      "src": "AUKTION.PAS:788"
+      "src": "AUKTION.PAS:784"
     },
     {
       "from": "bid-standing",
@@ -215,7 +215,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "A rival outbids; the hammer resets.",
-      "src": "AUKTION.PAS:669"
+      "src": "AUKTION.PAS:665"
     },
     {
       "from": "bid-standing",
@@ -231,7 +231,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "The player outbids.",
-      "src": "AUKTION.PAS:840"
+      "src": "AUKTION.PAS:836"
     },
     {
       "from": "bid-standing",
@@ -245,7 +245,7 @@
         "PlaySoundEffect"
       ],
       "doc": "Quiet long enough and Random(20) = 1.",
-      "src": "AUKTION.PAS:633"
+      "src": "AUKTION.PAS:629"
     },
     {
       "from": "going-once",
@@ -259,7 +259,7 @@
         "PlaySoundEffect"
       ],
       "doc": "Second stroke.",
-      "src": "AUKTION.PAS:633"
+      "src": "AUKTION.PAS:629"
     },
     {
       "from": "going-once",
@@ -275,7 +275,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "A new bid resets the hammer.",
-      "src": "AUKTION.PAS:555"
+      "src": "AUKTION.PAS:551"
     },
     {
       "from": "going-once",
@@ -291,7 +291,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "A rival bid resets the hammer.",
-      "src": "AUKTION.PAS:669"
+      "src": "AUKTION.PAS:665"
     },
     {
       "from": "going-twice",
@@ -306,7 +306,7 @@
         "GFX.DrawBitmapText"
       ],
       "doc": "Third stroke: Timer1 enabled, settlement follows in auction-lifecycle.",
-      "src": "AUKTION.PAS:656"
+      "src": "AUKTION.PAS:652"
     },
     {
       "from": "going-twice",
@@ -322,7 +322,7 @@
         "RaiseAuctionBid"
       ],
       "doc": "A new bid resets the hammer.",
-      "src": "AUKTION.PAS:555"
+      "src": "AUKTION.PAS:551"
     },
     {
       "from": "going-twice",
@@ -338,12 +338,12 @@
         "RaiseAuctionBid"
       ],
       "doc": "A rival bid resets the hammer.",
-      "src": "AUKTION.PAS:669"
+      "src": "AUKTION.PAS:665"
     }
   ],
   "notes": [
     "The bidder variable uses 2 for any rival; the source picks Random(7) + 2.",
-    "In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:629), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:661). The model lets a stroke win.",
+    "In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:625), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:657). The model lets a stroke win.",
     "RaiseAuctionBid animates the bidder's paddle with a busy-wait loop on GetTickCount (25 ms steps) while Timer3 is disabled.",
     "Rivals do not bid while the player holds a button (PressedRegion <> 0)."
   ]

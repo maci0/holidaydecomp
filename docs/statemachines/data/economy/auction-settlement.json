@@ -149,14 +149,14 @@
         "ResolveAuctionWithComputerBid"
       ],
       "doc": "The computer bidders get the lot.",
-      "src": "AUKTION.PAS:393"
+      "src": "AUKTION.PAS:389"
     },
     {
       "from": "resolve",
       "to": "offers",
       "guard": "maxRival > price",
       "doc": "Some rival can pay more than the price.",
-      "src": "AUKTION.PAS:395"
+      "src": "AUKTION.PAS:391"
     },
     {
       "from": "resolve",
@@ -166,14 +166,14 @@
         "SOUND.ClearActorOwnedMapObjects"
       ],
       "doc": "No rival can pay and the lot is a bankrupt rival.",
-      "src": "AUKTION.PAS:413"
+      "src": "AUKTION.PAS:409"
     },
     {
       "from": "resolve",
       "to": "done",
       "guard": "maxRival <= price && selector != 22",
       "doc": "No rival can pay; the lot is not sold.",
-      "src": "AUKTION.PAS:413"
+      "src": "AUKTION.PAS:409"
     },
     {
       "from": "offers",
@@ -186,14 +186,14 @@
         "SettleWinningAuctionBid"
       ],
       "doc": "A rival accepts an offer below its limit.",
-      "src": "AUKTION.PAS:407"
+      "src": "AUKTION.PAS:403"
     },
     {
       "from": "offers",
       "to": "done",
       "guard": "offerHit == 0",
       "doc": "101 attempts without a match: unsold, and a selector-22 rival is not cleared.",
-      "src": "AUKTION.PAS:396"
+      "src": "AUKTION.PAS:392"
     },
     {
       "from": "start",
@@ -203,7 +203,7 @@
         "SettleWinningAuctionBid"
       ],
       "doc": "Hammer settlement from Timer1.",
-      "src": "AUKTION.PAS:607"
+      "src": "AUKTION.PAS:603"
     },
     {
       "from": "charge",
@@ -215,7 +215,7 @@
         "SOUND.DispatchBuildingChoiceForActor"
       ],
       "doc": "Landmark or sponsorship lot.",
-      "src": "AUKTION.PAS:292"
+      "src": "AUKTION.PAS:288"
     },
     {
       "from": "charge",
@@ -226,7 +226,7 @@
         "SOUND.SetBuildingFootprintOwner"
       ],
       "doc": "Selector 21.",
-      "src": "AUKTION.PAS:335"
+      "src": "AUKTION.PAS:331"
     },
     {
       "from": "charge",
@@ -237,42 +237,42 @@
         "SOUND.ReplaceActorOwnershipGridValue"
       ],
       "doc": "Selector 22.",
-      "src": "AUKTION.PAS:346"
+      "src": "AUKTION.PAS:342"
     },
     {
       "from": "charge",
       "to": "done",
       "guard": "!(selector == 7 || selector == 85 || selector == 10 || selector == 1 || selector == 6 || selector == 8 || selector == 13 || selector == 16 || selector == 60 || selector == 51 || selector == 19 || selector == 57 || selector == 54 || selector == 21 || selector == 22)",
       "doc": "Any other selector: only the charge applies.",
-      "src": "AUKTION.PAS:384"
+      "src": "AUKTION.PAS:380"
     },
     {
       "from": "landmark",
       "to": "done",
       "doc": "Lot applied.",
-      "src": "AUKTION.PAS:385"
+      "src": "AUKTION.PAS:381"
     },
     {
       "from": "resort-sale",
       "to": "done",
       "doc": "Lot applied.",
-      "src": "AUKTION.PAS:345"
+      "src": "AUKTION.PAS:341"
     },
     {
       "from": "buyout",
       "to": "done",
       "doc": "Lot applied.",
-      "src": "AUKTION.PAS:350"
+      "src": "AUKTION.PAS:346"
     },
     {
       "from": "liquidate",
       "to": "done",
       "doc": "Rival removed.",
-      "src": "AUKTION.PAS:414"
+      "src": "AUKTION.PAS:410"
     }
   ],
   "notes": [
-    "When the random offers miss on a selector-22 lot, the bankrupt rival's objects are not cleared: the clear runs only on the no-rival-can-pay branch (AUKTION.PAS:413). Whether that leaves an ownerless resort in play is not established.",
+    "When the random offers miss on a selector-22 lot, the bankrupt rival's objects are not cleared: the clear runs only on the no-rival-can-pay branch (AUKTION.PAS:409). Whether that leaves an ownerless resort in play is not established.",
     "The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.",
     "Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break."
   ]

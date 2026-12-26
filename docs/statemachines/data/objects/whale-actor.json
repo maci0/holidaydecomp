@@ -104,7 +104,7 @@
       "event": "frame",
       "guard": "!animations_enabled",
       "doc": "Animations off: the whale does not advance.",
-      "src": "OBJEKT.PAS:665"
+      "src": "OBJEKT.PAS:662"
     },
     {
       "from": "swimming",
@@ -119,7 +119,7 @@
         "RemoveActorSlot"
       ],
       "doc": "Its lifetime is over.",
-      "src": "OBJEKT.PAS:685"
+      "src": "OBJEKT.PAS:682"
     },
     {
       "from": "swimming",
@@ -135,7 +135,7 @@
         "PlaySoundEffect"
       ],
       "doc": "Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen.",
-      "src": "OBJEKT.PAS:709"
+      "src": "OBJEKT.PAS:706"
     },
     {
       "from": "swimming",
@@ -150,7 +150,7 @@
         "RemoveActorSlot"
       ],
       "doc": "Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away.",
-      "src": "OBJEKT.PAS:716"
+      "src": "OBJEKT.PAS:713"
     },
     {
       "from": "swimming",
@@ -160,11 +160,11 @@
         "counter = counter + 1"
       ],
       "doc": "Mid-cycle frame: the sprite follows the counter.",
-      "src": "OBJEKT.PAS:692"
+      "src": "OBJEKT.PAS:689"
     }
   ],
   "notes": [
-    "The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:696).",
-    "On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:687)."
+    "The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:693).",
+    "On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:684)."
   ]
 }

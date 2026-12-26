@@ -79,7 +79,7 @@
     {
       "to": "project",
       "doc": "Start the facing-specific projection for the invalidated tiles.",
-      "src": "DARSTELL.PAS:1100",
+      "src": "DARSTELL.PAS:1080",
       "from": "ready",
       "event": "invalidate",
       "actions": [
@@ -89,7 +89,7 @@
     {
       "to": "visibility",
       "doc": "Use the direct row and column projection.",
-      "src": "DARSTELL.PAS:1103",
+      "src": "DARSTELL.PAS:1083",
       "from": "project",
       "guard": "facing == 0",
       "calls": [
@@ -99,7 +99,7 @@
     {
       "to": "visibility",
       "doc": "Project on swapped axes and reverse the row interval.",
-      "src": "DARSTELL.PAS:1123",
+      "src": "DARSTELL.PAS:1103",
       "from": "project",
       "guard": "facing == 1",
       "calls": [
@@ -109,7 +109,7 @@
     {
       "to": "visibility",
       "doc": "Mirror the direct projection in both axes.",
-      "src": "DARSTELL.PAS:1112",
+      "src": "DARSTELL.PAS:1092",
       "from": "project",
       "guard": "facing == 2",
       "calls": [
@@ -119,7 +119,7 @@
     {
       "to": "visibility",
       "doc": "Mirror the swapped column interval and use the direct difference for rows.",
-      "src": "DARSTELL.PAS:1133",
+      "src": "DARSTELL.PAS:1113",
       "from": "project",
       "guard": "facing == 3",
       "calls": [
@@ -129,7 +129,7 @@
     {
       "to": "ready",
       "doc": "Redraw the projected columns when the range is visible.",
-      "src": "DARSTELL.PAS:1144",
+      "src": "DARSTELL.PAS:1124",
       "from": "visibility",
       "guard": "visible",
       "actions": [
@@ -143,7 +143,7 @@
     {
       "to": "ready",
       "doc": "Leave the viewport unchanged when the projected range is outside it.",
-      "src": "DARSTELL.PAS:1143",
+      "src": "DARSTELL.PAS:1123",
       "from": "visibility",
       "guard": "!visible",
       "calls": [
@@ -152,6 +152,6 @@
     }
   ],
   "notes": [
-    "Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1069."
+    "Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1049."
   ]
 }

@@ -56,19 +56,19 @@
     { "from": "start-window", "to": "building", "event": "start-game", "calls": ["TStartGameButton.Activate"], "doc": "The start window hides and the timer resumes at tag 1000.", "src": "START.PAS:373" },
     { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:602" },
     { "from": "building", "to": "island", "event": "island-ready", "actions": ["phase = 3"], "calls": ["SCHIRM.ActivateMainWindowAfterStartup"], "doc": "The island is on screen and playable.", "src": "BACKGROU.PAS:746" },
-    { "from": "island", "to": "exit-menu", "event": "exit-menu", "calls": ["TEndeform.FormShow"], "doc": "The exit menu pauses the island.", "src": "ENDE.PAS:307" },
-    { "from": "exit-menu", "to": "island", "event": "cancel", "calls": ["ResumeMainAnimationTimer"], "doc": "The player changes their mind and keeps playing.", "src": "ENDE.PAS:240" },
-    { "from": "exit-menu", "to": "quit-movie", "event": "confirm-quit", "actions": ["phase = 4"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "The island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:265" },
-    { "from": "island", "to": "ending", "event": "game-over", "actions": ["phase = 4"], "calls": ["ShowGameOutcomeMovie"], "doc": "The scenario goal or bankruptcy ends the game and the outcome movie plays.", "src": "SCHLUSS.PAS:725" },
-    { "from": "ending", "to": "island", "event": "resume", "guard": "won", "actions": ["phase = 3"], "calls": ["CloseEndingWindow", "SCHIRM.ResumeMainAnimationTimer"], "doc": "After a win the player keeps building.", "src": "SCHLUSS.PAS:207" },
-    { "from": "ending", "to": "start-window", "event": "back-to-start", "actions": ["phase = 2"], "calls": ["CloseEndingWindow", "DATEN.ReturnToStartMenu"], "doc": "The player goes back to the start menu; the return path inside DATEN is outside this slice.", "src": "SCHLUSS.PAS:233" },
-    { "from": "ending", "to": "quit-movie", "event": "confirm-quit", "calls": ["PlayQuitMovie"], "doc": "Quit or close on the summary plays the farewell movie.", "src": "SCHLUSS.PAS:226" },
-    { "from": "quit-movie", "to": "ended", "event": "movie-end", "calls": ["FinishEndingMovie", "ReleaseGameSession", "Halt"], "doc": "Retail halts the program after the farewell movie.", "src": "SCHLUSS.PAS:901" }
+    { "from": "island", "to": "exit-menu", "event": "exit-menu", "calls": ["TEndeform.FormShow"], "doc": "The exit menu pauses the island.", "src": "ENDE.PAS:302" },
+    { "from": "exit-menu", "to": "island", "event": "cancel", "calls": ["ResumeMainAnimationTimer"], "doc": "The player changes their mind and keeps playing.", "src": "ENDE.PAS:235" },
+    { "from": "exit-menu", "to": "quit-movie", "event": "confirm-quit", "actions": ["phase = 4"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "The island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:260" },
+    { "from": "island", "to": "ending", "event": "game-over", "actions": ["phase = 4"], "calls": ["ShowGameOutcomeMovie"], "doc": "The scenario goal or bankruptcy ends the game and the outcome movie plays.", "src": "SCHLUSS.PAS:729" },
+    { "from": "ending", "to": "island", "event": "resume", "guard": "won", "actions": ["phase = 3"], "calls": ["CloseEndingWindow", "SCHIRM.ResumeMainAnimationTimer"], "doc": "After a win the player keeps building.", "src": "SCHLUSS.PAS:212" },
+    { "from": "ending", "to": "start-window", "event": "back-to-start", "actions": ["phase = 2"], "calls": ["CloseEndingWindow", "DATEN.ReturnToStartMenu"], "doc": "The player goes back to the start menu; the return path inside DATEN is outside this slice.", "src": "SCHLUSS.PAS:238" },
+    { "from": "ending", "to": "quit-movie", "event": "confirm-quit", "calls": ["PlayQuitMovie"], "doc": "Quit or close on the summary plays the farewell movie.", "src": "SCHLUSS.PAS:231" },
+    { "from": "quit-movie", "to": "ended", "event": "movie-end", "calls": ["FinishEndingMovie", "ReleaseGameSession", "Halt"], "doc": "Retail halts the program after the farewell movie.", "src": "SCHLUSS.PAS:903" }
   ],
   "notes": [
     "Retail German and English Win16 builds are the reference. Experimental WIN32 and PLUS builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.",
     "Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.",
-    "The exit menu is shown from the file menu (DATMENU.PAS:754, DATMENU.PAS:788, DATMENU.PAS:1202) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.",
+    "The exit menu is shown from the file menu (DATMENU.PAS:750, DATMENU.PAS:784, DATMENU.PAS:1198) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.",
     "The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer."
   ]
 }

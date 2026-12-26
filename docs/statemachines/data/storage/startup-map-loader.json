@@ -124,7 +124,7 @@
   "transitions": [
     {
       "to": "choosing",
-      "src": "LADEN.PAS:282",
+      "src": "LADEN.PAS:281",
       "doc": "Reset the cache flag, scan the map directory and show the picker.",
       "from": "idle",
       "event": "open",

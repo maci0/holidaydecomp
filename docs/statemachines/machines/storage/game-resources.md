@@ -47,13 +47,13 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | initialize |  | Base resources allocated | Seed randomness and initialize the economy, map, font, audio and text resources. | `percent = 0` | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` | [`GAMELOAD.PAS:249`](../../../../src/main/GAMELOAD.PAS#L249) |
-| 1 | Base resources allocated | generate |  | Base resources allocated | Set the busy cursor, generate map terrain and reset the cursor. |  | `MAP.InitializeMapTerrain` | [`GAMELOAD.PAS:276`](../../../../src/main/GAMELOAD.PAS#L276) |
-| 2 | Base resources allocated | load |  | Tables loaded | Report one percent, load the game data tables, then report seven percent. | `percent = 7` | `LoadGameDataTables` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:284`](../../../../src/main/GAMELOAD.PAS#L284) |
-| 3 | Tables loaded | automatic |  | Bitmaps loaded | Load the bitmaps and update progress to fifty percent. | `percent = 50` | `LoadGameBitmaps` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:286`](../../../../src/main/GAMELOAD.PAS#L286) |
-| 4 | Bitmaps loaded | automatic |  | Subsystems ready | Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent. | `percent = 100` | `InitializeGameSubsystems` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:288`](../../../../src/main/GAMELOAD.PAS#L288) |
-| 5 | Subsystems ready | release |  | Releasing session | Disable actor frames, pause animation, hide the file menu and release session subsystems. |  | `SCHIRM.PauseMainAnimationTimer` `MONITOR.FreeNewsMonitorResources` `DARSTELL.FreeRenderTables` | [`GAMELOAD.PAS:299`](../../../../src/main/GAMELOAD.PAS#L299) |
-| 6 | Releasing session | automatic |  | Unallocated | After freeing the session bitmaps, release shared tables, grids, audio and text resources. |  | `ReleaseGameResources` | [`GAMELOAD.PAS:345`](../../../../src/main/GAMELOAD.PAS#L345) |
+| 0 | Unallocated | initialize |  | Base resources allocated | Seed randomness and initialize the economy, map, font, audio and text resources. | `percent = 0` | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` | [`GAMELOAD.PAS:242`](../../../../src/main/GAMELOAD.PAS#L242) |
+| 1 | Base resources allocated | generate |  | Base resources allocated | Set the busy cursor, generate map terrain and reset the cursor. |  | `MAP.InitializeMapTerrain` | [`GAMELOAD.PAS:269`](../../../../src/main/GAMELOAD.PAS#L269) |
+| 2 | Base resources allocated | load |  | Tables loaded | Report one percent, load the game data tables, then report seven percent. | `percent = 7` | `LoadGameDataTables` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:277`](../../../../src/main/GAMELOAD.PAS#L277) |
+| 3 | Tables loaded | automatic |  | Bitmaps loaded | Load the bitmaps and update progress to fifty percent. | `percent = 50` | `LoadGameBitmaps` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:279`](../../../../src/main/GAMELOAD.PAS#L279) |
+| 4 | Bitmaps loaded | automatic |  | Subsystems ready | Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent. | `percent = 100` | `InitializeGameSubsystems` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:281`](../../../../src/main/GAMELOAD.PAS#L281) |
+| 5 | Subsystems ready | release |  | Releasing session | Disable actor frames, pause animation, hide the file menu and release session subsystems. |  | `SCHIRM.PauseMainAnimationTimer` `MONITOR.FreeNewsMonitorResources` `DARSTELL.FreeRenderTables` | [`GAMELOAD.PAS:292`](../../../../src/main/GAMELOAD.PAS#L292) |
+| 6 | Releasing session | automatic |  | Unallocated | After freeing the session bitmaps, release shared tables, grids, audio and text resources. |  | `ReleaseGameResources` | [`GAMELOAD.PAS:338`](../../../../src/main/GAMELOAD.PAS#L338) |
 
 ## Events
 

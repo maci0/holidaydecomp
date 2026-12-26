@@ -154,7 +154,7 @@
         "ANIM.UpdateRoadTrafficSpriteOffsets"
       ],
       "doc": "Animate-only frame.",
-      "src": "EREIGN.PAS:1935"
+      "src": "EREIGN.PAS:1932"
     },
     {
       "from": "driving",
@@ -168,7 +168,7 @@
         "ANIM.ClearActorTileLayers"
       ],
       "doc": "The road under the vehicle changed: tile layers are cleared and it switches to the matching leave-road state 24..39 at frame 0.",
-      "src": "EREIGN.PAS:1943"
+      "src": "EREIGN.PAS:1940"
     },
     {
       "from": "driving",
@@ -179,7 +179,7 @@
         "ANIM.ReserveNextActorTileState"
       ],
       "doc": "Lane free: the next tile is reserved and the vehicle moves on.",
-      "src": "EREIGN.PAS:2055"
+      "src": "EREIGN.PAS:2052"
     },
     {
       "from": "driving",
@@ -187,7 +187,7 @@
       "event": "frame",
       "guard": "step_action == 1",
       "doc": "Next tile taken.",
-      "src": "EREIGN.PAS:2056"
+      "src": "EREIGN.PAS:2053"
     },
     {
       "from": "waiting",
@@ -202,7 +202,7 @@
         "ANIM.RemoveActorSlot"
       ],
       "doc": "Honking on screen, the 1 in 100 roll removes the vehicle.",
-      "src": "EREIGN.PAS:2060"
+      "src": "EREIGN.PAS:2057"
     },
     {
       "from": "waiting",
@@ -216,7 +216,7 @@
         "ANIM.PlayActorSoundWithRemovalChance"
       ],
       "doc": "Still blocked: patience drops and the vehicle honks if visible (sound depends on kind).",
-      "src": "EREIGN.PAS:2058"
+      "src": "EREIGN.PAS:2055"
     },
     {
       "from": "waiting",
@@ -224,7 +224,7 @@
       "event": "frame",
       "guard": "next_blocked",
       "doc": "Patience exhausted: the vehicle stays silently.",
-      "src": "EREIGN.PAS:2056"
+      "src": "EREIGN.PAS:2053"
     },
     {
       "from": "waiting",
@@ -234,7 +234,7 @@
         "ANIM.ReserveNextActorTileState"
       ],
       "doc": "The tile ahead is free again.",
-      "src": "EREIGN.PAS:2055"
+      "src": "EREIGN.PAS:2052"
     },
     {
       "from": "driving",
@@ -246,7 +246,7 @@
         "ANIM.UpdateRoadTrafficSpriteOffsets"
       ],
       "doc": "Junction action with a road piece that allows the turn.",
-      "src": "EREIGN.PAS:2096"
+      "src": "EREIGN.PAS:2093"
     },
     {
       "from": "driving",
@@ -257,14 +257,14 @@
         "ANIM.UpdateRoadTrafficSpriteOffsets"
       ],
       "doc": "Junction action without a turn: the vehicle goes straight.",
-      "src": "EREIGN.PAS:2097"
+      "src": "EREIGN.PAS:2094"
     },
     {
       "from": "turning",
       "to": "driving",
       "event": "frame",
       "doc": "The turn motion continues as ordinary driving.",
-      "src": "EREIGN.PAS:1935"
+      "src": "EREIGN.PAS:1932"
     },
     {
       "from": "driving",
@@ -275,7 +275,7 @@
         "patience = 0"
       ],
       "doc": "Segment end on a matching road: the next path state comes from TerrainTransitions and the vehicle moves one tile.",
-      "src": "EREIGN.PAS:2167"
+      "src": "EREIGN.PAS:2164"
     },
     {
       "from": "driving",
@@ -287,13 +287,13 @@
         "ANIM.RemoveActorSlot"
       ],
       "doc": "Segment end with no matching road ahead (for example a demolished road): explosion and removal.",
-      "src": "EREIGN.PAS:2174"
+      "src": "EREIGN.PAS:2171"
     }
   ],
   "notes": [
-    "Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2231); the simulator folds them into the segment-end transition.",
-    "In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2141), and only for vehicles on screen, so off-screen jams never clear this way.",
-    "Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1064).",
-    "The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1341)."
+    "Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2228); the simulator folds them into the segment-end transition.",
+    "In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2136), and only for vehicles on screen, so off-screen jams never clear this way.",
+    "Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1065).",
+    "The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1342)."
   ]
 }
