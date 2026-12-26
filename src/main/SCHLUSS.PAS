@@ -201,6 +201,10 @@ uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU,
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
+  RegionHead: PRegionState absolute MAP.RegionHeadOffset;
+  PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
+  FirstChildCoordsHead: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  SecondChildCoordsHead: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -1044,7 +1048,6 @@ end;
 { ADDRESS: MAIN 0x000d1c7d }
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 var
-  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   Node: PPlacementNode;
 begin
   GetMem(Node, SizeOf(TPlacementNode));
@@ -1058,9 +1061,9 @@ begin
       TicksRemaining := Word(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
-    Next := Head;
+    Next := PlacementHead;
   end;
-  Head := Node;
+  PlacementHead := Node;
   Inc(MAP.PlacementNodeCount);
 end;
 
@@ -1127,27 +1130,26 @@ end;
 { ADDRESS: MAIN 0x000d1e6d }
 procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
 var
-  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   Current, Prev: PRegionChildCoordinatesView;
   Found: Boolean;
   Parent: PRegionState;
 begin
-  if Head = nil then Exit;
-  Current := Head;
-  Prev := Head;
+  if FirstChildCoordsHead = nil then Exit;
+  Current := FirstChildCoordsHead;
+  Prev := FirstChildCoordsHead;
   Found := False;
-  if (TileX = Head^.X) and (TileY = Head^.Y) then
+  if (TileX = FirstChildCoordsHead^.X) and (TileY = FirstChildCoordsHead^.Y) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    RemoveFirstRegionChildReference(Parent^.FirstChildReferences, Head);
-    Head := Head^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChildCoordsHead^.X, FirstChildCoordsHead^.Y));
+    RemoveFirstRegionChildReference(Parent^.FirstChildReferences, FirstChildCoordsHead);
+    FirstChildCoordsHead := FirstChildCoordsHead^.Next;
     FreeMem(Current, FirstRegionChildNodeBytes);
     Found := True;
     Dec(MAP.FirstRegionChildCount);
   end
   else
   begin
-    Current := Head^.Next;
+    Current := FirstChildCoordsHead^.Next;
     while (Current <> nil) and not Found do
       if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
@@ -1170,27 +1172,26 @@ end;
 { ADDRESS: MAIN 0x000d1fe0 }
 procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
 var
-  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   Current, Prev: PRegionChildCoordinatesView;
   Found: Boolean;
   Parent: PRegionState;
 begin
-  if Head = nil then Exit;
-  Current := Head;
-  Prev := Head;
+  if SecondChildCoordsHead = nil then Exit;
+  Current := SecondChildCoordsHead;
+  Prev := SecondChildCoordsHead;
   Found := False;
-  if (TileX = Head^.X) and (TileY = Head^.Y) then
+  if (TileX = SecondChildCoordsHead^.X) and (TileY = SecondChildCoordsHead^.Y) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.X, Head^.Y));
-    RemoveSecondRegionChildReference(Parent^.SecondChildReferences, Head);
-    Head := Head^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChildCoordsHead^.X, SecondChildCoordsHead^.Y));
+    RemoveSecondRegionChildReference(Parent^.SecondChildReferences, SecondChildCoordsHead);
+    SecondChildCoordsHead := SecondChildCoordsHead^.Next;
     FreeMem(Current, SecondRegionChildNodeBytes);
     Found := True;
     Dec(MAP.SecondRegionChildCount);
   end
   else
   begin
-    Current := Head^.Next;
+    Current := SecondChildCoordsHead^.Next;
     while (Current <> nil) and not Found do
       if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
@@ -1213,25 +1214,24 @@ end;
 { ADDRESS: MAIN 0x000d2153 }
 procedure RemovePlacementNode(Placement: Pointer);
 var
-  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   Current, Prev: PPlacementNode;
   Found: Boolean;
 begin
-  if Head <> nil then
+  if PlacementHead <> nil then
   begin
-    Current := Head;
-    Prev := Head;
+    Current := PlacementHead;
+    Prev := PlacementHead;
     Found := False;
-    if Head = PPlacementNode(Placement) then
+    if PlacementHead = PPlacementNode(Placement) then
     begin
-      Head := Head^.Next;
+      PlacementHead := PlacementHead^.Next;
       FreeMem(Current, PlacementNodeBytes);
       Found := True;
       Dec(MAP.PlacementNodeCount);
     end
     else
     begin
-      Current := Head^.Next;
+      Current := PlacementHead^.Next;
       while (Current <> nil) and not Found do
         if Current = PPlacementNode(Placement) then
           Found := True
@@ -1329,14 +1329,13 @@ end;
 { ADDRESS: MAIN 0x000d2435 }
 procedure FreeFirstRegionChildList;
 var
-  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   Next: PRegionChildCoordinatesView;
 begin
-  while Head <> nil do
+  while FirstChildCoordsHead <> nil do
   begin
-    Next := Head^.Next;
-    FreeMem(Head, FirstRegionChildNodeBytes);
-    Head := Next;
+    Next := FirstChildCoordsHead^.Next;
+    FreeMem(FirstChildCoordsHead, FirstRegionChildNodeBytes);
+    FirstChildCoordsHead := Next;
   end;
   MAP.FirstRegionChildCount := 0;
 end;
@@ -1344,14 +1343,13 @@ end;
 { ADDRESS: MAIN 0x000d2479 }
 procedure FreeSecondRegionChildList;
 var
-  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   Next: PRegionChildCoordinatesView;
 begin
-  while Head <> nil do
+  while SecondChildCoordsHead <> nil do
   begin
-    Next := Head^.Next;
-    FreeMem(Head, SecondRegionChildNodeBytes);
-    Head := Next;
+    Next := SecondChildCoordsHead^.Next;
+    FreeMem(SecondChildCoordsHead, SecondRegionChildNodeBytes);
+    SecondChildCoordsHead := Next;
   end;
   MAP.SecondRegionChildCount := 0;
 end;
@@ -1359,14 +1357,13 @@ end;
 { ADDRESS: MAIN 0x000d24bd }
 procedure FreePlacementList;
 var
-  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   Next: PPlacementNode;
 begin
-  while Head <> nil do
+  while PlacementHead <> nil do
   begin
-    Next := Head^.Next;
-    FreeMem(Head, PlacementNodeBytes);
-    Head := Next;
+    Next := PlacementHead^.Next;
+    FreeMem(PlacementHead, PlacementNodeBytes);
+    PlacementHead := Next;
   end;
   MAP.PlacementNodeCount := 0;
 end;
@@ -1400,12 +1397,11 @@ end;
 { ADDRESS: MAIN 0x000d2591 }
 function FindRegionById(RegionId: Word): PRegionState;
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   Current: PRegionState;
   Found: Boolean;
 begin
   Found := False;
-  Current := Head;
+  Current := RegionHead;
   while not Found and (Current <> nil) do
     if LongInt(Current^.RegionId) = LongInt(RegionId) then
       Found := True
@@ -1440,15 +1436,14 @@ end;
 { ADDRESS: MAIN 0x000d2698 }
 function CreateRegion: Word;
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   BandIndex: Word;
   Node: PRegionState;
 begin
   Inc(MAP.HighestRegionId);
   GetMem(Node, SizeOf(TRegionState));
-  Node^.Next := Head;
-  Head := Node;
-  with Head^ do
+  Node^.Next := RegionHead;
+  RegionHead := Node;
+  with RegionHead^ do
   begin
     RegionId := MAP.HighestRegionId;
     ClassNineOrTenTileCount := 0;
@@ -1525,34 +1520,33 @@ end;
 { ADDRESS: MAIN 0x000d2a2b }
 procedure RemoveRegionAndCompactIds(RegionId: Word);
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   Node, Prev, Next, NewHead: PRegionState;
   HalfX, TileY: Word;
 begin
   if MAP.HighestRegionId = RegionId then
   begin
-    Node := Head^.Next;
-    FreeMem(Head, SizeOf(TRegionState));
-    Head := Node;
+    Node := RegionHead^.Next;
+    FreeMem(RegionHead, SizeOf(TRegionState));
+    RegionHead := Node;
   end
   else
   begin
     if RegionId + 1 = MAP.HighestRegionId then
     begin
-      Node := Head^.Next;
-      Head^.Next := Node^.Next;
+      Node := RegionHead^.Next;
+      RegionHead^.Next := Node^.Next;
       FreeMem(Node, SizeOf(TRegionState));
-      Head^.RegionId := RegionId;
+      RegionHead^.RegionId := RegionId;
     end
     else
     begin
       Prev := FindRegionById(RegionId + 1);
       Node := Prev^.Next;
       Next := Node^.Next;
-      NewHead := Head^.Next;
-      Prev^.Next := Head;
-      Head^.Next := Next;
-      Head := NewHead;
+      NewHead := RegionHead^.Next;
+      Prev^.Next := RegionHead;
+      RegionHead^.Next := Next;
+      RegionHead := NewHead;
       FreeMem(Node, SizeOf(TRegionState));
       Prev^.Next^.RegionId := RegionId;
     end;
@@ -1567,17 +1561,16 @@ end;
 { ADDRESS: MAIN 0x000d2bba }
 procedure InitializeRegionList;
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   RegionIndex, BandIndex: Integer;
   Node: PRegionState;
 begin
-  Head := nil;
+  RegionHead := nil;
   for RegionIndex := 1 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
-    Node^.Next := Head;
-    Head := Node;
-    with Head^ do
+    Node^.Next := RegionHead;
+    RegionHead := Node;
+    with RegionHead^ do
     begin
       RegionId := RegionIndex;
       ClassNineOrTenTileCount := 0;
@@ -1608,16 +1601,15 @@ end;
 { ADDRESS: MAIN 0x000d2ce9 }
 procedure FreeRegionList;
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   Next: PRegionState;
 begin
-  while Head <> nil do
+  while RegionHead <> nil do
   begin
-    Next := Head^.Next;
-    FreeFirstRegionChildReferences(Head^.FirstChildReferences);
-    FreeSecondRegionChildReferences(Head^.SecondChildReferences);
-    FreeMem(Head, SizeOf(TRegionState));
-    Head := Next;
+    Next := RegionHead^.Next;
+    FreeFirstRegionChildReferences(RegionHead^.FirstChildReferences);
+    FreeSecondRegionChildReferences(RegionHead^.SecondChildReferences);
+    FreeMem(RegionHead, SizeOf(TRegionState));
+    RegionHead := Next;
   end;
 end;
 
@@ -1625,19 +1617,17 @@ end;
 { ADDRESS: MAIN 0x000d2d49 }
 procedure RebuildRegionChildReferences;
 var
-  FirstHead: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   FirstChild, SecondChild: PRegionChildCoordinatesView;
   Parent: PRegionState;
 begin
-  FirstChild := FirstHead;
+  FirstChild := FirstChildCoordsHead;
   while FirstChild <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChild^.SignedX, FirstChild^.SignedY));
     PrependFirstRegionChildReference(Parent^.FirstChildReferences, FirstChild);
     FirstChild := FirstChild^.Next;
   end;
-  SecondChild := SecondHead;
+  SecondChild := SecondChildCoordsHead;
   while SecondChild <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChild^.SignedX, SecondChild^.SignedY));
@@ -1649,7 +1639,6 @@ end;
 { ADDRESS: MAIN 0x000d2e05 }
 procedure ReadFirstRegionChildren(var StateFile: file);
 var
-  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
 begin
@@ -1658,10 +1647,10 @@ begin
   BlockRead(StateFile, MAP.FirstRegionChildCount, 2);
   if MAP.FirstRegionChildCount > 0 then
   begin
-    GetMem(Head, FirstRegionChildNodeBytes);
-    BlockRead(StateFile, Head^, FirstRegionChildNodeBytes);
+    GetMem(FirstChildCoordsHead, FirstRegionChildNodeBytes);
+    BlockRead(StateFile, FirstChildCoordsHead^, FirstRegionChildNodeBytes);
   end;
-  Current := Head;
+  Current := FirstChildCoordsHead;
   for NodeIndex := 2 to MAP.FirstRegionChildCount do
   begin
     GetMem(Node, FirstRegionChildNodeBytes);
@@ -1675,7 +1664,6 @@ end;
 { ADDRESS: MAIN 0x000d2ebc }
 procedure ReadSecondRegionChildren(var StateFile: file);
 var
-  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
 begin
@@ -1684,10 +1672,10 @@ begin
   BlockRead(StateFile, MAP.SecondRegionChildCount, 2);
   if MAP.SecondRegionChildCount > 0 then
   begin
-    GetMem(Head, SecondRegionChildNodeBytes);
-    BlockRead(StateFile, Head^, SecondRegionChildNodeBytes);
+    GetMem(SecondChildCoordsHead, SecondRegionChildNodeBytes);
+    BlockRead(StateFile, SecondChildCoordsHead^, SecondRegionChildNodeBytes);
   end;
-  Current := Head;
+  Current := SecondChildCoordsHead;
   for NodeIndex := 2 to MAP.SecondRegionChildCount do
   begin
     GetMem(Node, SecondRegionChildNodeBytes);
@@ -1701,12 +1689,11 @@ end;
 { ADDRESS: MAIN 0x000d2f73 }
 procedure WriteFirstRegionChildren(var StateFile: file);
 var
-  Head: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
 begin
   {$I-}
-  Current := Head;
+  Current := FirstChildCoordsHead;
   BlockWrite(StateFile, MAP.FirstRegionChildCount, 2);
   for NodeIndex := 1 to MAP.FirstRegionChildCount do
   begin
@@ -1719,12 +1706,11 @@ end;
 { ADDRESS: MAIN 0x000d2fe1 }
 procedure WriteSecondRegionChildren(var StateFile: file);
 var
-  Head: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
 begin
   {$I-}
-  Current := Head;
+  Current := SecondChildCoordsHead;
   BlockWrite(StateFile, MAP.SecondRegionChildCount, 2);
   for NodeIndex := 1 to MAP.SecondRegionChildCount do
   begin
@@ -1737,7 +1723,6 @@ end;
 { ADDRESS: MAIN 0x000d304f }
 procedure ReadPlacementNodes(var StateFile: file);
 var
-  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
   Node: PPlacementNode;
 begin
@@ -1748,8 +1733,8 @@ begin
   begin
     GetMem(Node, PlacementNodeBytes);
     BlockRead(StateFile, Node^, PlacementNodeBytes);
-    Node^.Next := Head;
-    Head := Node;
+    Node^.Next := PlacementHead;
+    PlacementHead := Node;
   end;
   {$I+}
 end;
@@ -1757,12 +1742,11 @@ end;
 { ADDRESS: MAIN 0x000d30d0 }
 procedure WritePlacementNodes(var StateFile: file);
 var
-  Head: PPlacementNode absolute MAP.PlacementHeadOffset;
   NodeIndex: Word;
   Current: PPlacementNode;
 begin
   {$I-}
-  Current := Head;
+  Current := PlacementHead;
   BlockWrite(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
@@ -1775,7 +1759,6 @@ end;
 { ADDRESS: MAIN 0x000d313e }
 procedure ReadRegionNodes(var StateFile: file);
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
   Node, Current: PRegionState;
 begin
@@ -1784,12 +1767,12 @@ begin
   BlockRead(StateFile, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
   begin
-    GetMem(Head, SizeOf(TRegionState));
-    BlockRead(StateFile, Head^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(Head^.FirstChildReferences);
-    ResetSecondRegionChildReferences(Head^.SecondChildReferences);
+    GetMem(RegionHead, SizeOf(TRegionState));
+    BlockRead(StateFile, RegionHead^, SizeOf(TRegionState));
+    ResetFirstRegionChildReferences(RegionHead^.FirstChildReferences);
+    ResetSecondRegionChildReferences(RegionHead^.SecondChildReferences);
   end;
-  Current := Head;
+  Current := RegionHead;
   for NodeIndex := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
@@ -1806,13 +1789,12 @@ end;
 { ADDRESS: MAIN 0x000d3244 }
 procedure WriteRegionNodes(var StateFile: file);
 var
-  Head: PRegionState absolute MAP.RegionHeadOffset;
   NodeIndex: Word;
   Current: PRegionState;
 begin
   {$I-}
   BlockWrite(StateFile, MAP.HighestRegionId, 2);
-  Current := Head;
+  Current := RegionHead;
   for NodeIndex := 1 to MAP.HighestRegionId do
   begin
     BlockWrite(StateFile, Current^, SizeOf(TRegionState));
