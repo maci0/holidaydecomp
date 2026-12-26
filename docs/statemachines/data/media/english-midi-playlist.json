@@ -160,7 +160,7 @@
     {
       "to": "on",
       "doc": "Retail opens and plays the selected file and sets the enabled flag.",
-      "src": "MIDIPLAY.PAS:171",
+      "src": "MIDIPLAY.PAS:174",
       "from": "off",
       "event": "start",
       "guard": "!hd_win32",
@@ -175,7 +175,7 @@
     {
       "to": "on",
       "doc": "HD enables music when its player remains open after playback starts.",
-      "src": "MIDIPLAY.PAS:167",
+      "src": "MIDIPLAY.PAS:170",
       "from": "off",
       "event": "start",
       "guard": "hd_win32 && reopen_ok",
@@ -191,7 +191,7 @@
     {
       "to": "off",
       "doc": "HD keeps music disabled when its startup attempt fails.",
-      "src": "MIDIPLAY.PAS:165",
+      "src": "MIDIPLAY.PAS:168",
       "from": "off",
       "event": "start",
       "guard": "hd_win32 && !reopen_ok",
@@ -207,7 +207,7 @@
     {
       "to": "off",
       "doc": "Retail stops and closes the player, then clears the music option.",
-      "src": "MIDIPLAY.PAS:187",
+      "src": "MIDIPLAY.PAS:190",
       "from": "on",
       "event": "stop",
       "guard": "!hd_win32",
@@ -219,7 +219,7 @@
     {
       "to": "off",
       "doc": "HD closes any open player and clears the music option.",
-      "src": "MIDIPLAY.PAS:180",
+      "src": "MIDIPLAY.PAS:183",
       "from": "on",
       "event": "stop",
       "guard": "hd_win32",
@@ -233,7 +233,7 @@
     {
       "to": "on",
       "doc": "HD skips the update when there is no open MIDI device.",
-      "src": "MIDIPLAY.PAS:90",
+      "src": "MIDIPLAY.PAS:93",
       "from": "on",
       "event": "poll",
       "guard": "hd_win32 && !player_open"
@@ -241,7 +241,7 @@
     {
       "to": "on",
       "doc": "Save the media position when playback has advanced.",
-      "src": "MIDIPLAY.PAS:125",
+      "src": "MIDIPLAY.PAS:128",
       "from": "on",
       "event": "poll",
       "guard": "(!hd_win32 || player_open) && position != saved_position",
@@ -252,7 +252,7 @@
     {
       "to": "find-track",
       "doc": "Save the old track and advance with wraparound.",
-      "src": "MIDIPLAY.PAS:96",
+      "src": "MIDIPLAY.PAS:99",
       "from": "on",
       "event": "poll",
       "guard": "(!hd_win32 || player_open) && position == saved_position",
@@ -264,7 +264,7 @@
     {
       "to": "find-track",
       "doc": "Skip another disabled track while away from the starting index.",
-      "src": "MIDIPLAY.PAS:101",
+      "src": "MIDIPLAY.PAS:104",
       "from": "find-track",
       "guard": "(enabled_mask & (1 << track)) == 0 && track != previous_track",
       "actions": [
@@ -274,14 +274,14 @@
     {
       "to": "try-track",
       "doc": "Use an enabled track or stop searching once the scan comes full circle.",
-      "src": "MIDIPLAY.PAS:99",
+      "src": "MIDIPLAY.PAS:102",
       "from": "find-track",
       "guard": "(enabled_mask & (1 << track)) != 0 || track == previous_track"
     },
     {
       "to": "on",
       "doc": "Assign the selected file, attempt retail playback and sample the position.",
-      "src": "MIDIPLAY.PAS:117",
+      "src": "MIDIPLAY.PAS:120",
       "from": "try-track",
       "guard": "!hd_win32",
       "actions": [
@@ -298,7 +298,7 @@
     {
       "to": "on",
       "doc": "HD exits early on a failed playback attempt and retains the previous position.",
-      "src": "MIDIPLAY.PAS:110",
+      "src": "MIDIPLAY.PAS:113",
       "from": "try-track",
       "guard": "hd_win32 && !reopen_ok",
       "actions": [
@@ -313,7 +313,7 @@
     {
       "to": "on",
       "doc": "HD samples the new position after successfully opening and playing the next track.",
-      "src": "MIDIPLAY.PAS:125",
+      "src": "MIDIPLAY.PAS:128",
       "from": "try-track",
       "guard": "hd_win32 && reopen_ok",
       "actions": [
@@ -329,7 +329,7 @@
     {
       "to": "*",
       "doc": "Enable every track and restore the initial playlist position.",
-      "src": "MIDIPLAY.PAS:134",
+      "src": "MIDIPLAY.PAS:137",
       "from": "*",
       "event": "reset",
       "actions": [
@@ -341,7 +341,7 @@
     {
       "to": "on",
       "doc": "Retail stops, ejects and closes while the option stays enabled.",
-      "src": "MIDIPLAY.PAS:149",
+      "src": "MIDIPLAY.PAS:152",
       "from": "on",
       "event": "close",
       "guard": "!hd_win32",
@@ -354,7 +354,7 @@
     {
       "to": "*",
       "doc": "HD closes the open player without clearing the user option.",
-      "src": "MIDIPLAY.PAS:145",
+      "src": "MIDIPLAY.PAS:148",
       "from": "*",
       "event": "close",
       "guard": "hd_win32",
