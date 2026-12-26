@@ -35,13 +35,14 @@ class ObjektSelectorTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
                                           + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + record
+            "unit BMATCHU;\n{$F+}\ninterface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n"
+            + "  TMapTilePoint = packed record X, Y: Word; end;\n" + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
             + "\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
             + "procedure Inspect(var A,B);\nvar Slots:PActorStates;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"
             + "function IsActorNavigationTileClear;begin IsActorNavigationTileClear:=True;end;\nprocedure RemoveActorSlot;begin end;\n"
-            + "\n".join(bodies) + "\nend.\n")
+            + "\n".join(body.replace("MAP.", "") for body in bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text('program PROBE; uses BMATCHU,DataVal; begin\n'
             'Inspect(DataVal.Data3C00,Slots);\n'

@@ -50,6 +50,7 @@ def _fixture():
     control_captures = "\n".join(f" ControlCaptured[{index}]:={expression};"
                                    for index, expression in enumerate(control_expressions))
     captures = "\n".join(f" Captured[{index}]:={expression};" for index, expression in enumerate(expressions))
+    (ROOT / ".scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
         work = Path(temporary)
         with locked(ROOT, quiet=True):

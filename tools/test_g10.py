@@ -2197,7 +2197,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(10, 'procedure LoadRenderTablesFromFile;')[1]
         source = ROOT / '.scratch/g10-render-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
-                          'implementation\n' + RENDER_TABLE_TYPES + 'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
+                          'implementation\n' + RENDER_TABLE_TYPES + 'type\n' +
+                          source_types('DARSTELL', 'PRiverRotations', 'PRoadRotations') +
+                          source_types('MAP', 'PViewportSteps', 'PViewportColumnOffsets', 'PViewportRowOffsets') +
+                          'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
                           'Gap4DE3:array[0..$1898]of Byte;\n'
                           'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
