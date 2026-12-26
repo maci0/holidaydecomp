@@ -67,12 +67,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Not running | launch |  | Program block | The program block starts. |  |  | [`HOLIDAY.DPR:70`](../../../../src/main/HOLIDAY.DPR#L70) |
-| 1 | Program block | automatic | `other_copy` | Second copy refused | Another copy runs; no window is created. |  |  | [`HOLIDAY.DPR:71`](../../../../src/main/HOLIDAY.DPR#L71) |
-| 2 | Program block | automatic | `!other_copy` | Intro sequence | Forms are created and the message loop starts; showing the background form arms the startup timer. | `phase = 1` | `Application.CreateForm` `Application.Run` `THintergrund.FormShow` | [`HOLIDAY.DPR:106`](../../../../src/main/HOLIDAY.DPR#L106) |
+| 0 | Not running | launch |  | Program block | The program block starts. |  |  | [`HOLIDAY.DPR:68`](../../../../src/main/HOLIDAY.DPR#L68) |
+| 1 | Program block | automatic | `other_copy` | Second copy refused | Another copy runs; no window is created. |  |  | [`HOLIDAY.DPR:69`](../../../../src/main/HOLIDAY.DPR#L69) |
+| 2 | Program block | automatic | `!other_copy` | Intro sequence | Forms are created and the message loop starts; showing the background form arms the startup timer. | `phase = 1` | `Application.CreateForm` `Application.Run` `THintergrund.FormShow` | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
 | 3 | Intro sequence | intro-done |  | Start window | Tag 500 creates and shows the start window. | `phase = 2` | `START.ShowStartWindow` | [`BACKGROU.PAS:449`](../../../../src/main/BACKGROU.PAS#L449) |
-| 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:369`](../../../../src/main/START.PAS#L369) |
-| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:584`](../../../../src/main/START.PAS#L584) |
+| 4 | Start window | start-game |  | Building island | The start window hides and the timer resumes at tag 1000. |  | `TStartGameButton.Activate` | [`START.PAS:346`](../../../../src/main/START.PAS#L346) |
+| 5 | Start window | exit |  | Program ended | The player leaves from the start window. |  | `Application.Terminate` | [`START.PAS:561`](../../../../src/main/START.PAS#L561) |
 | 6 | Building island | island-ready |  | Main screen | The island is on screen and playable. | `phase = 3` | `SCHIRM.ActivateMainWindowAfterStartup` | [`BACKGROU.PAS:739`](../../../../src/main/BACKGROU.PAS#L739) |
 | 7 | Main screen | exit-menu |  | Exit menu | The exit menu pauses the island. |  | `TEndeform.FormShow` | [`ENDE.PAS:307`](../../../../src/main/ENDE.PAS#L307) |
 | 8 | Exit menu | cancel |  | Main screen | The player changes their mind and keeps playing. |  | `ResumeMainAnimationTimer` | [`ENDE.PAS:243`](../../../../src/main/ENDE.PAS#L243) |

@@ -34,7 +34,7 @@
     { "from": "background-key", "to": "waiting", "guard": "tag != 1113 && tag != 410", "doc": "No movie is playing; only the timer interval is shortened to 1 ms.", "src": "BACKGROU.PAS:756" }
   ],
   "notes": [
-    "TDummyForm is created hidden at HOLIDAY.DPR:85. InitializeDummyCloseImage (DUMMY.PAS:44) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.",
+    "TDummyForm is created hidden at HOLIDAY.DPR:83. InitializeDummyCloseImage (DUMMY.PAS:44) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.",
     "Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:485) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.",
     "The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables."
   ]

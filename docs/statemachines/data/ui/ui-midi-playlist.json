@@ -124,7 +124,7 @@
       "from": "off",
       "to": "polling",
       "doc": "Open the selected MIDI file, request play and set the option.",
-      "src": "BAUMENU.PAS:1453",
+      "src": "BAUMENU.PAS:1451",
       "event": "enable-music",
       "actions": [
         "saved = 12345"
@@ -138,7 +138,7 @@
       "from": "polling",
       "to": "off",
       "doc": "Stop and close the media player and clear the option.",
-      "src": "BAUMENU.PAS:1469",
+      "src": "BAUMENU.PAS:1467",
       "event": "disable-music",
       "calls": [
         "MusikMediaPlayer.Stop",
@@ -149,7 +149,7 @@
       "from": "polling",
       "to": "polling",
       "doc": "Stop, eject and close the device while preserving the enable option.",
-      "src": "BAUMENU.PAS:1431",
+      "src": "BAUMENU.PAS:1429",
       "event": "close-device",
       "calls": [
         "MusikMediaPlayer.Stop",
@@ -161,7 +161,7 @@
       "from": "polling",
       "to": "polling",
       "doc": "Save the changed position and let the running track continue.",
-      "src": "BAUMENU.PAS:1405",
+      "src": "BAUMENU.PAS:1403",
       "event": "sample-position",
       "guard": "position != saved",
       "actions": [
@@ -172,7 +172,7 @@
       "from": "polling",
       "to": "choose-track",
       "doc": "Remember the old index and advance to the first candidate.",
-      "src": "BAUMENU.PAS:1377",
+      "src": "BAUMENU.PAS:1375",
       "event": "sample-position",
       "guard": "position == saved",
       "actions": [
@@ -184,7 +184,7 @@
       "from": "choose-track",
       "to": "choose-track",
       "doc": "Skip a disabled candidate until the scan returns to its original index.",
-      "src": "BAUMENU.PAS:1381",
+      "src": "BAUMENU.PAS:1379",
       "guard": "track != previous && (enabledMask & (1 << track)) == 0",
       "actions": [
         "track = (track + 1) % 7"
@@ -194,7 +194,7 @@
       "from": "choose-track",
       "to": "polling",
       "doc": "Use the enabled candidate or the original index after a full circuit. Sample the new device position.",
-      "src": "BAUMENU.PAS:1397",
+      "src": "BAUMENU.PAS:1395",
       "guard": "track == previous || (enabledMask & (1 << track)) != 0",
       "actions": [
         "saved = afterPosition"

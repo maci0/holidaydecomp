@@ -193,7 +193,7 @@
     {
       "to": "active",
       "doc": "Load samples and activate a successfully enabled mixer.",
-      "src": "SOUND.PAS:1184",
+      "src": "SOUND.PAS:1192",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "feature && activation_ok",
@@ -214,7 +214,7 @@
     {
       "to": "inactive",
       "doc": "Load samples, then keep the mixer inactive when activation fails.",
-      "src": "SOUND.PAS:1183",
+      "src": "SOUND.PAS:1191",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "feature && !activation_ok",
@@ -235,7 +235,7 @@
     {
       "to": "uninitialized",
       "doc": "Skip initialization with wave device support disabled.",
-      "src": "SOUND.PAS:1153",
+      "src": "SOUND.PAS:1161",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "!feature"
@@ -243,7 +243,7 @@
     {
       "to": "active",
       "doc": "Set the Active flag when WaveMixActivate returns zero.",
-      "src": "SOUND.PAS:1065",
+      "src": "SOUND.PAS:1073",
       "from": "inactive",
       "event": "activate",
       "guard": "feature && activation_ok",
@@ -254,7 +254,7 @@
     {
       "to": "inactive",
       "doc": "Keep the Active flag clear after a failed activation.",
-      "src": "SOUND.PAS:1065",
+      "src": "SOUND.PAS:1073",
       "from": "inactive",
       "event": "activate",
       "guard": "feature && !activation_ok",
@@ -265,7 +265,7 @@
     {
       "to": "inactive",
       "doc": "Flush channels and clear Active after successful deactivation.",
-      "src": "SOUND.PAS:1055",
+      "src": "SOUND.PAS:1063",
       "from": "active",
       "event": "deactivate",
       "guard": "feature && activation_ok",
@@ -277,7 +277,7 @@
     {
       "to": "active",
       "doc": "A failed deactivation leaves Active set after the flush.",
-      "src": "SOUND.PAS:1056",
+      "src": "SOUND.PAS:1064",
       "from": "active",
       "event": "deactivate",
       "guard": "feature && !activation_ok",
@@ -289,7 +289,7 @@
     {
       "to": "*",
       "doc": "Remember the effects setting and write the packed stereo volume.",
-      "src": "SOUND.PAS:1025",
+      "src": "SOUND.PAS:1033",
       "from": "*",
       "event": "effects-volume",
       "guard": "feature",
@@ -304,7 +304,7 @@
     {
       "to": "*",
       "doc": "Write the news setting to the same device volume.",
-      "src": "SOUND.PAS:1041",
+      "src": "SOUND.PAS:1049",
       "from": "*",
       "event": "news-volume",
       "guard": "feature",
@@ -318,7 +318,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume, close channels and free loaded waves and session.",
-      "src": "SOUND.PAS:1083",
+      "src": "SOUND.PAS:1091",
       "from": "active",
       "event": "shutdown",
       "guard": "feature && session_nonzero",
@@ -336,7 +336,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume and skip closing a zero session handle.",
-      "src": "SOUND.PAS:1077",
+      "src": "SOUND.PAS:1085",
       "from": "active",
       "event": "shutdown",
       "guard": "feature && !session_nonzero",
@@ -351,7 +351,7 @@
     {
       "to": "shutdown",
       "doc": "Skip mixer work after the wave device feature is disabled.",
-      "src": "SOUND.PAS:1074",
+      "src": "SOUND.PAS:1082",
       "from": "active",
       "event": "shutdown",
       "guard": "!feature"
@@ -359,7 +359,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume, close channels and free loaded waves and session.",
-      "src": "SOUND.PAS:1083",
+      "src": "SOUND.PAS:1091",
       "from": "inactive",
       "event": "shutdown",
       "guard": "feature && session_nonzero",
@@ -377,7 +377,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume and skip closing a zero session handle.",
-      "src": "SOUND.PAS:1077",
+      "src": "SOUND.PAS:1085",
       "from": "inactive",
       "event": "shutdown",
       "guard": "feature && !session_nonzero",
@@ -392,7 +392,7 @@
     {
       "to": "shutdown",
       "doc": "Skip mixer work after the wave device feature is disabled.",
-      "src": "SOUND.PAS:1074",
+      "src": "SOUND.PAS:1082",
       "from": "inactive",
       "event": "shutdown",
       "guard": "!feature"
@@ -400,7 +400,7 @@
     {
       "to": "shutdown",
       "doc": "Finish with no output operation while the wave feature is disabled.",
-      "src": "SOUND.PAS:1074",
+      "src": "SOUND.PAS:1082",
       "from": "uninitialized",
       "event": "shutdown",
       "guard": "!feature"

@@ -52,18 +52,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | No bid yet | timer3 | `rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price` | Bid standing | A rival whose limit exceeds the price bids. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:665`](../../../../src/main/AUKTION.PAS#L665) |
-| 1 | No bid yet | player-bid | `price / 20 + price <= playerLimit` | Bid standing | The player bids within the limit. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:836`](../../../../src/main/AUKTION.PAS#L836) |
-| 2 | any state | player-bid | `price / 20 + price > playerLimit` | same state | Bid above the player's limit: status message 'cannot afford' and no bid. |  | `GFX.ShowStatusMessage` | [`AUKTION.PAS:784`](../../../../src/main/AUKTION.PAS#L784) |
-| 3 | Bid standing | timer3 | `rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price && !(quiet != 0 && roll20 != 0)` | Bid standing | A rival outbids; the hammer resets. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:665`](../../../../src/main/AUKTION.PAS#L665) |
-| 4 | Bid standing | player-bid | `price / 20 + price <= playerLimit` | Bid standing | The player outbids. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:836`](../../../../src/main/AUKTION.PAS#L836) |
-| 5 | Bid standing | timer3 | `quiet != 0 && roll20 != 0` | Going once | Quiet long enough and Random(20) = 1. | `phase = 1` | `PlaySoundEffect` | [`AUKTION.PAS:629`](../../../../src/main/AUKTION.PAS#L629) |
-| 6 | Going once | timer3 | `quiet != 0 && roll20 != 0` | Going twice | Second stroke. | `phase = 2` | `PlaySoundEffect` | [`AUKTION.PAS:629`](../../../../src/main/AUKTION.PAS#L629) |
-| 7 | Going once | player-bid | `price / 20 + price <= playerLimit` | Bid standing | A new bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:551`](../../../../src/main/AUKTION.PAS#L551) |
-| 8 | Going once | timer3 | `!(quiet != 0 && roll20 != 0) && rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price` | Bid standing | A rival bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:665`](../../../../src/main/AUKTION.PAS#L665) |
-| 9 | Going twice | timer3 | `quiet != 0 && roll20 != 0` | Sold | Third stroke: Timer1 enabled, settlement follows in auction-lifecycle. | `phase = 3` | `PlaySoundEffect` `GFX.DrawBitmapText` | [`AUKTION.PAS:652`](../../../../src/main/AUKTION.PAS#L652) |
-| 10 | Going twice | player-bid | `price / 20 + price <= playerLimit` | Bid standing | A new bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:551`](../../../../src/main/AUKTION.PAS#L551) |
-| 11 | Going twice | timer3 | `!(quiet != 0 && roll20 != 0) && rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price` | Bid standing | A rival bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:665`](../../../../src/main/AUKTION.PAS#L665) |
+| 0 | No bid yet | timer3 | `rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price` | Bid standing | A rival whose limit exceeds the price bids. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:692`](../../../../src/main/AUKTION.PAS#L692) |
+| 1 | No bid yet | player-bid | `price / 20 + price <= playerLimit` | Bid standing | The player bids within the limit. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:871`](../../../../src/main/AUKTION.PAS#L871) |
+| 2 | any state | player-bid | `price / 20 + price > playerLimit` | same state | Bid above the player's limit: status message 'cannot afford' and no bid. |  | `GFX.ShowStatusMessage` | [`AUKTION.PAS:817`](../../../../src/main/AUKTION.PAS#L817) |
+| 3 | Bid standing | timer3 | `rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price && !(quiet != 0 && roll20 != 0)` | Bid standing | A rival outbids; the hammer resets. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:692`](../../../../src/main/AUKTION.PAS#L692) |
+| 4 | Bid standing | player-bid | `price / 20 + price <= playerLimit` | Bid standing | The player outbids. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:871`](../../../../src/main/AUKTION.PAS#L871) |
+| 5 | Bid standing | timer3 | `quiet != 0 && roll20 != 0` | Going once | Quiet long enough and Random(20) = 1. | `phase = 1` | `PlaySoundEffect` | [`AUKTION.PAS:655`](../../../../src/main/AUKTION.PAS#L655) |
+| 6 | Going once | timer3 | `quiet != 0 && roll20 != 0` | Going twice | Second stroke. | `phase = 2` | `PlaySoundEffect` | [`AUKTION.PAS:655`](../../../../src/main/AUKTION.PAS#L655) |
+| 7 | Going once | player-bid | `price / 20 + price <= playerLimit` | Bid standing | A new bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:577`](../../../../src/main/AUKTION.PAS#L577) |
+| 8 | Going once | timer3 | `!(quiet != 0 && roll20 != 0) && rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price` | Bid standing | A rival bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:692`](../../../../src/main/AUKTION.PAS#L692) |
+| 9 | Going twice | timer3 | `quiet != 0 && roll20 != 0` | Sold | Third stroke: Timer1 enabled, settlement follows in auction-lifecycle. | `phase = 3` | `PlaySoundEffect` `GFX.DrawBitmapText` | [`AUKTION.PAS:679`](../../../../src/main/AUKTION.PAS#L679) |
+| 10 | Going twice | player-bid | `price / 20 + price <= playerLimit` | Bid standing | A new bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 1` | `RaiseAuctionBid` | [`AUKTION.PAS:577`](../../../../src/main/AUKTION.PAS#L577) |
+| 11 | Going twice | timer3 | `!(quiet != 0 && roll20 != 0) && rivalIsBidder == 0 && roll30 != 0 && rivalLimit > price` | Bid standing | A rival bid resets the hammer. | `price = price / 20 + price`<br>`phase = 0`<br>`bidder = 2` | `RaiseAuctionBid` | [`AUKTION.PAS:692`](../../../../src/main/AUKTION.PAS#L692) |
 
 ## Events
 
@@ -98,6 +98,6 @@ stateDiagram-v2
 ## Notes
 
 - The bidder variable uses 2 for any rival; the source picks Random(7) + 2.
-- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:625), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:657). The model lets a stroke win.
+- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:651), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:684). The model lets a stroke win.
 - RaiseAuctionBid animates the bidder's paddle with a busy-wait loop on GetTickCount (25 ms steps) while Timer3 is disabled.
 - Rivals do not bid while the player holds a button (PressedRegion <> 0).

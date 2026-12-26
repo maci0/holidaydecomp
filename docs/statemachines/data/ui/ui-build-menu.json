@@ -162,7 +162,7 @@
       "from": "collapsed",
       "to": "ready",
       "doc": "Select the tool layout, reset the pressed control, draw and expose the palette.",
-      "src": "BAUMENU.PAS:1134",
+      "src": "BAUMENU.PAS:1132",
       "event": "open-build-menu",
       "guard": "tool == 10 || tool == 18 || tool == 14",
       "actions": [
@@ -181,7 +181,7 @@
       "from": "collapsed",
       "to": "ready",
       "doc": "Select the tool layout, reset the pressed control, draw and expose the palette.",
-      "src": "BAUMENU.PAS:1136",
+      "src": "BAUMENU.PAS:1134",
       "event": "open-build-menu",
       "guard": "tool != 10 && tool != 18 && tool != 14",
       "actions": [
@@ -319,7 +319,7 @@
       "from": "ready",
       "to": "collapsed",
       "doc": "Collapse the palette while keeping the selected tool.",
-      "src": "BAUMENU.PAS:1297",
+      "src": "BAUMENU.PAS:1295",
       "event": "enter",
       "calls": [
         "TBaumenue.CollapseBuildMenu"
@@ -329,7 +329,7 @@
       "from": "ready",
       "to": "collapsed",
       "doc": "Deactivate the active tool, select the default and collapse.",
-      "src": "BAUMENU.PAS:1294",
+      "src": "BAUMENU.PAS:1292",
       "event": "escape",
       "calls": [
         "DeactivateModeAndSelectDefault",

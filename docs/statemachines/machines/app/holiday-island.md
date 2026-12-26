@@ -63,12 +63,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:106`](../../../../src/main/HOLIDAY.DPR#L106) |
-| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:106`](../../../../src/main/HOLIDAY.DPR#L106) |
-| 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:95`](../../../../src/main/HOLIDAY.DPR#L95) |
-| 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:95`](../../../../src/main/HOLIDAY.DPR#L95) |
-| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1333`](../../../../src/main/SCHIRM.PAS#L1333) |
-| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1333`](../../../../src/main/SCHIRM.PAS#L1333) |
+| 0 | Explore the island | explore-app |  | Launch and session | Follow program launch, game setup and the dialogs that open or end a session. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
+| 1 | Launch and session | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:104`](../../../../src/main/HOLIDAY.DPR#L104) |
+| 2 | Explore the island | explore-ui |  | Windows and controls | Trace map clicks, keyboard shortcuts and the controls that change your view. |  |  | [`HOLIDAY.DPR:93`](../../../../src/main/HOLIDAY.DPR#L93) |
+| 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:93`](../../../../src/main/HOLIDAY.DPR#L93) |
+| 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1332`](../../../../src/main/SCHIRM.PAS#L1332) |
+| 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1332`](../../../../src/main/SCHIRM.PAS#L1332) |
 | 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:820`](../../../../src/main/WORLDOBJ.PAS#L820) |
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:820`](../../../../src/main/WORLDOBJ.PAS#L820) |
 | 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2110`](../../../../src/main/ABRECHNE.PAS#L2110) |

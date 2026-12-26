@@ -49,12 +49,12 @@
     { "id": "ended", "label": "Program ended", "kind": "final", "doc": "Application.Terminate or Halt(0) ended the process." }
   ],
   "transitions": [
-    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:70" },
-    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:71" },
-    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:106" },
+    { "from": "not-running", "to": "boot", "event": "launch", "doc": "The program block starts.", "src": "HOLIDAY.DPR:68" },
+    { "from": "boot", "to": "refused", "guard": "other_copy", "doc": "Another copy runs; no window is created.", "src": "HOLIDAY.DPR:69" },
+    { "from": "boot", "to": "intro", "guard": "!other_copy", "actions": ["phase = 1"], "calls": ["Application.CreateForm", "Application.Run", "THintergrund.FormShow"], "doc": "Forms are created and the message loop starts; showing the background form arms the startup timer.", "src": "HOLIDAY.DPR:104" },
     { "from": "intro", "to": "start-window", "event": "intro-done", "actions": ["phase = 2"], "calls": ["START.ShowStartWindow"], "doc": "Tag 500 creates and shows the start window.", "src": "BACKGROU.PAS:449" },
-    { "from": "start-window", "to": "building", "event": "start-game", "calls": ["TStartGameButton.Activate"], "doc": "The start window hides and the timer resumes at tag 1000.", "src": "START.PAS:369" },
-    { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:584" },
+    { "from": "start-window", "to": "building", "event": "start-game", "calls": ["TStartGameButton.Activate"], "doc": "The start window hides and the timer resumes at tag 1000.", "src": "START.PAS:346" },
+    { "from": "start-window", "to": "ended", "event": "exit", "calls": ["Application.Terminate"], "doc": "The player leaves from the start window.", "src": "START.PAS:561" },
     { "from": "building", "to": "island", "event": "island-ready", "actions": ["phase = 3"], "calls": ["SCHIRM.ActivateMainWindowAfterStartup"], "doc": "The island is on screen and playable.", "src": "BACKGROU.PAS:739" },
     { "from": "island", "to": "exit-menu", "event": "exit-menu", "calls": ["TEndeform.FormShow"], "doc": "The exit menu pauses the island.", "src": "ENDE.PAS:307" },
     { "from": "exit-menu", "to": "island", "event": "cancel", "calls": ["ResumeMainAnimationTimer"], "doc": "The player changes their mind and keeps playing.", "src": "ENDE.PAS:243" },

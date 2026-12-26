@@ -41,13 +41,13 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Off | enable-music |  | Polling | Open the selected MIDI file, request play and set the option. | `saved = 12345` | `MusikMediaPlayer.Open` `MusikMediaPlayer.Play` | [`BAUMENU.PAS:1453`](../../../../src/main/BAUMENU.PAS#L1453) |
-| 1 | Polling | disable-music |  | Off | Stop and close the media player and clear the option. |  | `MusikMediaPlayer.Stop` `MusikMediaPlayer.Close` | [`BAUMENU.PAS:1469`](../../../../src/main/BAUMENU.PAS#L1469) |
-| 2 | Polling | close-device |  | Polling | Stop, eject and close the device while preserving the enable option. |  | `MusikMediaPlayer.Stop` `MusikMediaPlayer.Eject` `MusikMediaPlayer.Close` | [`BAUMENU.PAS:1431`](../../../../src/main/BAUMENU.PAS#L1431) |
-| 3 | Polling | sample-position | `position != saved` | Polling | Save the changed position and let the running track continue. | `saved = position` |  | [`BAUMENU.PAS:1405`](../../../../src/main/BAUMENU.PAS#L1405) |
-| 4 | Polling | sample-position | `position == saved` | Choose track | Remember the old index and advance to the first candidate. | `previous = track`<br>`track = (track + 1) % 7` |  | [`BAUMENU.PAS:1377`](../../../../src/main/BAUMENU.PAS#L1377) |
-| 5 | Choose track | automatic | `track != previous && (enabledMask & (1 << track)) == 0` | Choose track | Skip a disabled candidate until the scan returns to its original index. | `track = (track + 1) % 7` |  | [`BAUMENU.PAS:1381`](../../../../src/main/BAUMENU.PAS#L1381) |
-| 6 | Choose track | automatic | `track == previous \|\| (enabledMask & (1 << track)) != 0` | Polling | Use the enabled candidate or the original index after a full circuit. Sample the new device position. | `saved = afterPosition` | `MusikMediaPlayer.Stop (if error clear)` `MusikMediaPlayer.Eject (if error clear)` `MusikMediaPlayer.Close` `MusikMediaPlayer.Open (if error clear)` `MusikMediaPlayer.Play (if error clear)` | [`BAUMENU.PAS:1397`](../../../../src/main/BAUMENU.PAS#L1397) |
+| 0 | Off | enable-music |  | Polling | Open the selected MIDI file, request play and set the option. | `saved = 12345` | `MusikMediaPlayer.Open` `MusikMediaPlayer.Play` | [`BAUMENU.PAS:1451`](../../../../src/main/BAUMENU.PAS#L1451) |
+| 1 | Polling | disable-music |  | Off | Stop and close the media player and clear the option. |  | `MusikMediaPlayer.Stop` `MusikMediaPlayer.Close` | [`BAUMENU.PAS:1467`](../../../../src/main/BAUMENU.PAS#L1467) |
+| 2 | Polling | close-device |  | Polling | Stop, eject and close the device while preserving the enable option. |  | `MusikMediaPlayer.Stop` `MusikMediaPlayer.Eject` `MusikMediaPlayer.Close` | [`BAUMENU.PAS:1429`](../../../../src/main/BAUMENU.PAS#L1429) |
+| 3 | Polling | sample-position | `position != saved` | Polling | Save the changed position and let the running track continue. | `saved = position` |  | [`BAUMENU.PAS:1403`](../../../../src/main/BAUMENU.PAS#L1403) |
+| 4 | Polling | sample-position | `position == saved` | Choose track | Remember the old index and advance to the first candidate. | `previous = track`<br>`track = (track + 1) % 7` |  | [`BAUMENU.PAS:1375`](../../../../src/main/BAUMENU.PAS#L1375) |
+| 5 | Choose track | automatic | `track != previous && (enabledMask & (1 << track)) == 0` | Choose track | Skip a disabled candidate until the scan returns to its original index. | `track = (track + 1) % 7` |  | [`BAUMENU.PAS:1379`](../../../../src/main/BAUMENU.PAS#L1379) |
+| 6 | Choose track | automatic | `track == previous \|\| (enabledMask & (1 << track)) != 0` | Polling | Use the enabled candidate or the original index after a full circuit. Sample the new device position. | `saved = afterPosition` | `MusikMediaPlayer.Stop (if error clear)` `MusikMediaPlayer.Eject (if error clear)` `MusikMediaPlayer.Close` `MusikMediaPlayer.Open (if error clear)` `MusikMediaPlayer.Play (if error clear)` | [`BAUMENU.PAS:1395`](../../../../src/main/BAUMENU.PAS#L1395) |
 
 ## Events
 

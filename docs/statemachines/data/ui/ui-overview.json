@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1130",
+      "src": "BAUMENU.PAS:1128",
       "event": "visit-build-menu"
     },
     {
@@ -276,7 +276,7 @@
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1121",
+      "src": "INFOBOXU.PAS:1140",
       "event": "visit-building-overview"
     },
     {
@@ -332,7 +332,7 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1680",
+      "src": "SCHIRM.PAS:1679",
       "event": "visit-main-shortcuts"
     },
     {

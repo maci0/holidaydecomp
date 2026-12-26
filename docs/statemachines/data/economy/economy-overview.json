@@ -104,7 +104,7 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1341"
+      "src": "SCHIRM.PAS:1340"
     },
     {
       "from": "accounting-tick",
@@ -118,14 +118,14 @@
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:271"
+      "src": "AUKTION.PAS:290"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:214"
+      "src": "AUKTION.PAS:229"
     },
     {
       "from": "idle",

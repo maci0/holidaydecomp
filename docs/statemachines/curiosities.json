@@ -5,7 +5,7 @@
     "machine": "ui-main-shortcuts",
     "machines": ["scenario-outcome-check", "core-state-stream"],
     "text": "Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.",
-    "evidence": ["src/main/SCHIRM.PAS:1761-1770", "src/main/WORLDOBJ.PAS:133-156", "src/main/STATEIO.PAS:165", "src/main/STATEIO.PAS:288", "src/main/ABRECHNE.PAS:364-382"],
+    "evidence": ["src/main/SCHIRM.PAS:1760-1769", "src/main/WORLDOBJ.PAS:133-156", "src/main/STATEIO.PAS:165", "src/main/STATEIO.PAS:288", "src/main/ABRECHNE.PAS:364-382"],
     "basis": "source"
   },
   {
@@ -13,7 +13,7 @@
     "category": "odd",
     "machine": "auction-settlement",
     "text": "Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.",
-    "evidence": ["src/main/AUKTION.PAS:276-310", "src/main/AUKTION.PAS:319-329", "src/main/SOUND.PAS:279-304"],
+    "evidence": ["src/main/AUKTION.PAS:295-329", "src/main/AUKTION.PAS:339-349", "src/main/SOUND.PAS:285-310"],
     "basis": "source"
   },
   {
@@ -38,7 +38,7 @@
     "category": "bug",
     "machine": "sabotage-target-selection",
     "text": "Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.",
-    "evidence": ["src/main/SOUND.PAS:881-909"],
+    "evidence": ["src/main/SOUND.PAS:888-916"],
     "basis": "source"
   },
   {
@@ -46,7 +46,7 @@
     "category": "odd",
     "machine": "sabotage-attempt",
     "text": "The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.",
-    "evidence": ["src/main/SOUND.PAS:831-866"],
+    "evidence": ["src/main/SOUND.PAS:838-873"],
     "basis": "source"
   },
   {
@@ -55,7 +55,7 @@
     "machine": "plane-landing",
     "machines": ["sabotage-attempt"],
     "text": "A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.",
-    "evidence": ["src/main/EREIGN.PAS:1669-1716", "src/main/EREIGN.PAS:1878-1899", "src/main/SOUND.PAS:496-518", "src/main/SOUND.PAS:672-676"],
+    "evidence": ["src/main/EREIGN.PAS:1671-1718", "src/main/EREIGN.PAS:1880-1901", "src/main/SOUND.PAS:503-525", "src/main/SOUND.PAS:679-683"],
     "basis": "source"
   },
   {
@@ -71,7 +71,7 @@
     "category": "dead",
     "machine": "ui-main-animation-timer",
     "text": "After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.",
-    "evidence": ["src/main/EREIGN.PAS:964-986"],
+    "evidence": ["src/main/EREIGN.PAS:966-988"],
     "basis": "source"
   },
   {
@@ -80,7 +80,7 @@
     "machine": "oil-spill-picking",
     "machines": ["island-disaster"],
     "text": "The spill searches for flat water two tiles from sand. If all 1,001 attempts miss, the code still applies the area effect at the last sampled coordinate, which may be on land.",
-    "evidence": ["src/main/SOUND.PAS:317-354"],
+    "evidence": ["src/main/SOUND.PAS:323-360"],
     "basis": "source"
   }
 ]

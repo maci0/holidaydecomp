@@ -244,14 +244,14 @@
       "from": "enabled",
       "to": "disabled",
       "doc": "Disable the form animation timer.",
-      "src": "SCHIRM.PAS:1417",
+      "src": "SCHIRM.PAS:1416",
       "event": "pause-timer"
     },
     {
       "from": "disabled",
       "to": "enabled",
       "doc": "Enable the form animation timer.",
-      "src": "SCHIRM.PAS:1423",
+      "src": "SCHIRM.PAS:1422",
       "event": "resume-timer"
     },
     {
@@ -317,14 +317,14 @@
       "from": "hints-and-pause",
       "to": "simulation-gate",
       "doc": "Skip the hover hint scan when disabled.",
-      "src": "SCHIRM.PAS:1319",
+      "src": "SCHIRM.PAS:1318",
       "guard": "!hints"
     },
     {
       "from": "simulation-gate",
       "to": "calendar",
       "doc": "Increment the counters when simulation is unpaused and authoritative.",
-      "src": "SCHIRM.PAS:1322",
+      "src": "SCHIRM.PAS:1321",
       "guard": "!lanGuest && !simulationPaused",
       "actions": [
         "calendarTicks += 1",
@@ -335,14 +335,14 @@
       "from": "simulation-gate",
       "to": "node-phase",
       "doc": "Skip calendar and accounting while paused or running as an experimental guest.",
-      "src": "SCHIRM.PAS:1319",
+      "src": "SCHIRM.PAS:1318",
       "guard": "lanGuest || simulationPaused"
     },
     {
       "from": "calendar",
       "to": "day-rollover",
       "doc": "Advance timed events on the first calendar tick.",
-      "src": "SCHIRM.PAS:1325",
+      "src": "SCHIRM.PAS:1324",
       "guard": "calendarTicks == 1",
       "calls": [
         "AdvanceTimedEvents"
@@ -352,7 +352,7 @@
       "from": "calendar",
       "to": "day-rollover",
       "doc": "Advance sabotage and building events on the second tick.",
-      "src": "SCHIRM.PAS:1326",
+      "src": "SCHIRM.PAS:1325",
       "guard": "calendarTicks == 2",
       "calls": [
         "SOUND.AdvanceSabotageAndBuildingEvents"
@@ -362,7 +362,7 @@
       "from": "calendar",
       "to": "day-rollover",
       "doc": "Update palm tree growth on the third and fifth ticks.",
-      "src": "SCHIRM.PAS:1327",
+      "src": "SCHIRM.PAS:1326",
       "guard": "calendarTicks == 3 || calendarTicks == 5",
       "calls": [
         "DATEN.UpdatePalmTreeGrowth"
@@ -372,7 +372,7 @@
       "from": "calendar",
       "to": "day-rollover",
       "doc": "Update class-zero tourist tiles on the fourth tick.",
-      "src": "SCHIRM.PAS:1328",
+      "src": "SCHIRM.PAS:1327",
       "guard": "calendarTicks == 4",
       "calls": [
         "ABRECHNE.UpdateClassZeroNodeTouristTiles"
@@ -382,14 +382,14 @@
       "from": "calendar",
       "to": "day-rollover",
       "doc": "The daily activity dispatch is complete for this counter value.",
-      "src": "SCHIRM.PAS:1330",
+      "src": "SCHIRM.PAS:1329",
       "guard": "calendarTicks < 1 || calendarTicks > 5"
     },
     {
       "from": "day-rollover",
       "to": "accounting",
       "doc": "Reset the calendar counter, advance the day, redraw the date and poll MIDI.",
-      "src": "SCHIRM.PAS:1332",
+      "src": "SCHIRM.PAS:1331",
       "guard": "calendarTicks >= period * 6",
       "actions": [
         "calendarTicks = 0"
@@ -404,14 +404,14 @@
       "from": "day-rollover",
       "to": "accounting",
       "doc": "Keep accumulating ticks toward the next game day.",
-      "src": "SCHIRM.PAS:1330",
+      "src": "SCHIRM.PAS:1329",
       "guard": "calendarTicks < period * 6"
     },
     {
       "from": "accounting",
       "to": "node-phase",
       "doc": "Reset the accounting counter and dispatch the accounting update.",
-      "src": "SCHIRM.PAS:1340",
+      "src": "SCHIRM.PAS:1339",
       "guard": "accountingTicks >= period",
       "actions": [
         "accountingTicks = 0"
@@ -424,14 +424,14 @@
       "from": "accounting",
       "to": "node-phase",
       "doc": "Keep accumulating ticks toward the next accounting dispatch.",
-      "src": "SCHIRM.PAS:1338",
+      "src": "SCHIRM.PAS:1337",
       "guard": "accountingTicks < period"
     },
     {
       "from": "node-phase",
       "to": "scroll-repeat",
       "doc": "Advance the 30-phase counter and trigger the scheduled node work.",
-      "src": "SCHIRM.PAS:1348",
+      "src": "SCHIRM.PAS:1347",
       "guard": "!lanGuest",
       "actions": [
         "phase = (phase + 1) % 30"
@@ -444,21 +444,21 @@
       "from": "node-phase",
       "to": "scroll-repeat",
       "doc": "The experimental LAN guest skips phase scheduling.",
-      "src": "SCHIRM.PAS:1345",
+      "src": "SCHIRM.PAS:1344",
       "guard": "lanGuest"
     },
     {
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Continue without a repeated scroll step when the timer tag is zero.",
-      "src": "SCHIRM.PAS:1353",
+      "src": "SCHIRM.PAS:1352",
       "guard": "tag == 0"
     },
     {
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the vertical scrollbar movement by -1 units.",
-      "src": "SCHIRM.PAS:1354",
+      "src": "SCHIRM.PAS:1353",
       "guard": "tag == 1",
       "calls": [
         "StepVerticalMapScrollbar(-1)"
@@ -468,7 +468,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the vertical scrollbar movement by -16 units.",
-      "src": "SCHIRM.PAS:1355",
+      "src": "SCHIRM.PAS:1354",
       "guard": "tag == 2",
       "calls": [
         "StepVerticalMapScrollbar(-16)"
@@ -478,7 +478,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the vertical scrollbar movement by 16 units.",
-      "src": "SCHIRM.PAS:1356",
+      "src": "SCHIRM.PAS:1355",
       "guard": "tag == 3",
       "calls": [
         "StepVerticalMapScrollbar(16)"
@@ -488,7 +488,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the vertical scrollbar movement by 1 units.",
-      "src": "SCHIRM.PAS:1357",
+      "src": "SCHIRM.PAS:1356",
       "guard": "tag == 4",
       "calls": [
         "StepVerticalMapScrollbar(1)"
@@ -498,7 +498,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the horizontal scrollbar movement by -1 units.",
-      "src": "SCHIRM.PAS:1358",
+      "src": "SCHIRM.PAS:1357",
       "guard": "tag == 5",
       "calls": [
         "StepHorizontalMapScrollbar(-1)"
@@ -508,7 +508,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the horizontal scrollbar movement by -18 units.",
-      "src": "SCHIRM.PAS:1359",
+      "src": "SCHIRM.PAS:1358",
       "guard": "tag == 6",
       "calls": [
         "StepHorizontalMapScrollbar(-18)"
@@ -518,7 +518,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the horizontal scrollbar movement by 18 units.",
-      "src": "SCHIRM.PAS:1360",
+      "src": "SCHIRM.PAS:1359",
       "guard": "tag == 7",
       "calls": [
         "StepHorizontalMapScrollbar(18)"
@@ -528,7 +528,7 @@
       "from": "scroll-repeat",
       "to": "earthquake",
       "doc": "Repeat the horizontal scrollbar movement by 1 units.",
-      "src": "SCHIRM.PAS:1361",
+      "src": "SCHIRM.PAS:1360",
       "guard": "tag == 8",
       "calls": [
         "StepHorizontalMapScrollbar(1)"
@@ -538,7 +538,7 @@
       "from": "earthquake",
       "to": "monitor",
       "doc": "Shake the main form and apply the damage batch when AccountingTicks is one.",
-      "src": "SCHIRM.PAS:1367",
+      "src": "SCHIRM.PAS:1366",
       "guard": "earthquake && !lanGuest && accountingTicks == 1",
       "calls": [
         "Random",
@@ -549,7 +549,7 @@
       "from": "earthquake",
       "to": "monitor",
       "doc": "Shake the main form on this earthquake tick.",
-      "src": "SCHIRM.PAS:1365",
+      "src": "SCHIRM.PAS:1364",
       "guard": "earthquake && !lanGuest && accountingTicks != 1",
       "calls": [
         "Random"
@@ -559,14 +559,14 @@
       "from": "earthquake",
       "to": "monitor",
       "doc": "Skip earthquake effects for an inactive quake or an experimental LAN guest.",
-      "src": "SCHIRM.PAS:1363",
+      "src": "SCHIRM.PAS:1362",
       "guard": "!earthquake || lanGuest"
     },
     {
       "from": "monitor",
       "to": "actors",
       "doc": "Advance news playback on the visible monitor.",
-      "src": "SCHIRM.PAS:1369",
+      "src": "SCHIRM.PAS:1368",
       "guard": "monitorVisible",
       "calls": [
         "UpdateNewsMonitorPlayback"
@@ -576,14 +576,14 @@
       "from": "monitor",
       "to": "actors",
       "doc": "Skip news playback updates while the monitor is hidden.",
-      "src": "SCHIRM.PAS:1369",
+      "src": "SCHIRM.PAS:1368",
       "guard": "!monitorVisible"
     },
     {
       "from": "actors",
       "to": "enabled",
       "doc": "Repaint directly when actor processing is disabled.",
-      "src": "SCHIRM.PAS:1400",
+      "src": "SCHIRM.PAS:1399",
       "guard": "!actorUpdates",
       "calls": [
         "Hauptbild.Repaint"
@@ -593,7 +593,7 @@
       "from": "actors",
       "to": "enabled",
       "doc": "Skip actor frame drawing when the frame gate is clear.",
-      "src": "SCHIRM.PAS:1373",
+      "src": "SCHIRM.PAS:1372",
       "guard": "actorUpdates && !actorFrame",
       "calls": [
         "EREIGN.AdvanceEventActors (authoritative only)"
@@ -603,7 +603,7 @@
       "from": "actors",
       "to": "enabled",
       "doc": "Draw the actors and active tool preview, repaint, then restore their background rectangles.",
-      "src": "SCHIRM.PAS:1382",
+      "src": "SCHIRM.PAS:1381",
       "guard": "actorUpdates && actorFrame && toolMode >= 6 && toolMode <= 21",
       "calls": [
         "EREIGN.AdvanceEventActors (authoritative only)",
@@ -621,7 +621,7 @@
       "from": "actors",
       "to": "enabled",
       "doc": "Draw actors and repaint, then restore actor background rectangles.",
-      "src": "SCHIRM.PAS:1392",
+      "src": "SCHIRM.PAS:1391",
       "guard": "actorUpdates && actorFrame && (toolMode < 6 || toolMode > 21)",
       "calls": [
         "EREIGN.AdvanceEventActors (authoritative only)",
