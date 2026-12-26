@@ -49,7 +49,7 @@ class OverviewFilesTest(unittest.TestCase):
             + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("GameDataPathHead", "GameDataPathTail", "TextFilesDirectory", "TextFilesPathTail", "MusicDirectoryStorage", "BitmapPathHead")
-        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in (*names, "GameDataDirectory", "BitmapDirectory")]
+        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in (*names, "GameDataDirectory", "TextDirectory", "BitmapDirectory")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"

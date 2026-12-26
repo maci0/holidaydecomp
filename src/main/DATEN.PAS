@@ -307,8 +307,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
-type
-  PByteValue = ^Byte;
 var
   DataFile: Text;
   LocaleLetter: Char;
@@ -330,7 +328,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
-  ReadLn(DataFile, PByteValue(@MAP.StructureClassEffectExtent)^);
+  ReadLn(DataFile, MAP.PByteValue(@MAP.StructureClassEffectExtent)^);
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.FinanceTerms.RepairCostFactor);
   ReadLn(DataFile);
@@ -384,11 +382,6 @@ end;
 
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
-type
-  TAdvertisingCaptions = MAP.TAdvertisingCaptions;
-  PAdvertisingCaptions = ^TAdvertisingCaptions;
-  TRenovationCaptions = MAP.TRenovationCaptions;
-  PRenovationCaptions = ^TRenovationCaptions;
 var
   DataFile: Text;
   EntryIndex, NameCount: Integer;
@@ -401,10 +394,10 @@ begin
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
-    ReadLn(DataFile, PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
+    ReadLn(DataFile, MAP.WindowUiState.AdvertisingCaptionsPtr^[EntryIndex]);
   ReadLn(DataFile);
   for EntryIndex := 0 to 5 do
-    ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
+    ReadLn(DataFile, MAP.WindowUiState.RenovationCaptionsPtr^[EntryIndex]);
   CloseFile(DataFile);
   AssignFile(DataFile, MAP.TextDirectory + 'Namen.txt');
   Reset(DataFile);
@@ -1948,9 +1941,6 @@ begin
     end;
 end;
 
-const
-  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
-
 { ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile(FilePath: string);
 var
@@ -2005,7 +1995,7 @@ var
 begin
   {$I-}
   MAP.EventClockStorage := 0;
-  GetMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
+  GetMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
   AssignFile(EventFile, MAP.GameDataDirectory + 'ereignis.dat');
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
@@ -2046,14 +2036,14 @@ end;
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
 begin
-  FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
+  FreeMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
 end;
 
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
+  BlockRead(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
   BlockRead(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
   BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
@@ -2064,7 +2054,7 @@ end;
 procedure WriteTimedEventsState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
+  BlockWrite(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));

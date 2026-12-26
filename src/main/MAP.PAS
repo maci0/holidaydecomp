@@ -307,6 +307,9 @@ const
 type
   TTimedEventRows = array[0..TimedEventCount - 1] of TTimedEventRow;
   PTimedEventRows = ^TTimedEventRows;
+const
+  TimedEventTableBytes = SizeOf(TTimedEventRows);
+type
   TSabotageAction = packed record
     Name: string[20];
     ImageName: string[12];
@@ -385,12 +388,15 @@ type
     Directory: TGameDirectoryPath;
   end;
   TAdvertisingCaptions = array[0..7] of string[20];
+  PAdvertisingCaptions = ^TAdvertisingCaptions;
   TRenovationCaptions = array[0..5] of string[20];
+  PRenovationCaptions = ^TRenovationCaptions;
   TWindowUiStateView = packed record
     EnabledStates: array[0..16] of Byte;
     UnusedAfterEnabledStates: Byte;
     References: array[0..16] of Pointer;
-    AdvertisingCaptionsPtr, RenovationCaptionsPtr: Pointer;
+    AdvertisingCaptionsPtr: PAdvertisingCaptions;
+    RenovationCaptionsPtr: PRenovationCaptions;
     InfoBoxLatched, UnusedTail: Byte;
   end;
 
@@ -568,6 +574,7 @@ type
   PShortString = ^string;
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
+  TUnusedTextBuffer = array[0..1223] of Byte;
   TSharedTextPointerView = packed record
     CommonCaptionsPtr: PCommonMenuCaptions;
     CurrencyTextPtr, SabotageHeadingPtr, SabotageCancelPtr, SabotageApplyPtr: PShortString;

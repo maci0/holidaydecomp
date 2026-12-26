@@ -119,11 +119,6 @@ end;
 {$F+}
 
 procedure LoadEconomyLabelsAndPlayerNames;
-type
-  TAdvertisingCaptions = MAP.TAdvertisingCaptions;
-  PAdvertisingCaptions = ^TAdvertisingCaptions;
-  TRenovationCaptions = MAP.TRenovationCaptions;
-  PRenovationCaptions = ^TRenovationCaptions;
 var
   DataFile: Text;
   EntryIndex, NameCount: Integer;
@@ -136,10 +131,10 @@ begin
   Reset(DataFile);
   ReadLn(DataFile);
   for EntryIndex := 0 to 7 do
-    ReadLn(DataFile, PAdvertisingCaptions(MAP.WindowUiState.AdvertisingCaptionsPtr)^[EntryIndex]);
+    ReadLn(DataFile, MAP.WindowUiState.AdvertisingCaptionsPtr^[EntryIndex]);
   ReadLn(DataFile);
   for EntryIndex := 0 to 5 do
-    ReadLn(DataFile, PRenovationCaptions(MAP.WindowUiState.RenovationCaptionsPtr)^[EntryIndex]);
+    ReadLn(DataFile, MAP.WindowUiState.RenovationCaptionsPtr^[EntryIndex]);
   CloseFile(DataFile);
   AssignFile(DataFile, MAP.TextDirectory + 'Namen.txt');
   Reset(DataFile);

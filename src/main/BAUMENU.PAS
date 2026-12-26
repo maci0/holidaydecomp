@@ -331,18 +331,15 @@ end;
 
 { ADDRESS: MAIN 0x0003080f }
 procedure TBaumenue.LoadBuildMenuCaptionsAndBounds;
-type
-  TBuildMenuGameDirectoryPath = string[144];
 var
   Mode: Byte;
   EntryIndex, VariantIndex: Integer;
   CaptionIndex, ControlIndex, FieldIndex: ShortInt;
   DataFile: System.Text;
   Line: string;
-  TextPath: TBuildMenuGameDirectoryPath absolute MAP.TextFilesDirectory;
 begin
   {$I-}
-  System.Assign(DataFile, TextPath + 'Baumenu.txt');
+  System.Assign(DataFile, MAP.TextDirectory + 'Baumenu.txt');
   Reset(DataFile);
   if not Eof(DataFile) then
     ReadLn(DataFile, Line)

@@ -179,9 +179,6 @@ begin
     end;
 end;
 
-const
-  TimedEventTableBytes = SizeOf(MAP.TTimedEventRows);
-
 procedure LoadTimedEventsFromFile(FilePath: string);
 var
   EventFile: Text;
@@ -234,7 +231,7 @@ var
 begin
   {$I-}
   MAP.EventClockStorage := 0;
-  GetMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
+  GetMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
   AssignFile(EventFile, MAP.GameDataDirectory + 'ereignis.dat');
   Reset(EventFile);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
@@ -274,13 +271,13 @@ end;
 
 procedure FreeTimedEventsTable;
 begin
-  FreeMem(MAP.TimedEventTablePtr, TimedEventTableBytes);
+  FreeMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
 end;
 
 procedure ReadTimedEventsState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
+  BlockRead(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
   BlockRead(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
   BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
@@ -290,7 +287,7 @@ end;
 procedure WriteTimedEventsState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.TimedEventTablePtr^, TimedEventTableBytes);
+  BlockWrite(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
   BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));

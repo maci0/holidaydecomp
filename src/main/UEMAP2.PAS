@@ -1947,7 +1947,6 @@ end;
 { ADDRESS: MAIN 0x001741ad }
 procedure TUebersichtsmap2.LoadOverviewCaptionsAndBounds;
 type
-  TOverviewGameDirectoryPath = string[144];
   THeadingCaptionLines = array[1..1] of string[255];
   PHeadingCaptionLines = ^THeadingCaptionLines;
   TPressedAtlasBoundWords = array[16..21, 0..3] of SmallInt;
@@ -1960,10 +1959,9 @@ var
   Layout, ControlIndex, BoundIndex: ShortInt;
   InputFile: System.Text;
   DataLine: string;
-  TextDirectory: TOverviewGameDirectoryPath absolute MAP.TextFilesDirectory;
 begin
   {$I-}
-  System.Assign(InputFile, TextDirectory + 'Uebermap.txt');
+  System.Assign(InputFile, MAP.TextDirectory + 'Uebermap.txt');
   Reset(InputFile);
   if not Eof(InputFile) then
     ReadLn(InputFile, DataLine)
