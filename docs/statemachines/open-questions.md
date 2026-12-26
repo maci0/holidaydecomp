@@ -85,7 +85,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Tick counts calls, not days: the month's phase schedule runs as fast as GameSpeedPeriod lets the timer fire, and phases above the number of calls a month gets are skipped. How many calls a month gets at each speed is not established.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1338.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1336.
 
 ### [Annual accounting rollover](machines/economy/accounting-annual-rollover.md)
 
@@ -116,7 +116,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
 - The captions for each period come from CaptionBanks.RenovationCaptions and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:1991.
-- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:311).
+- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:307).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.
 
@@ -124,14 +124,14 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1348.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1346.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.
 
 ### [Finance window](machines/economy/finance-window.md)
 
 - Opened from DATEN.PAS:1687 (MAIN) and SESSION.PAS:542 (ENGLISH) as mode button 4; closed from DATEN.PAS:1632 and SESSION.PAS:487 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1494).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1490).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -275,17 +275,17 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
-- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:149); the simulator does not model the saturation.
-- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:166) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.
-- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:144), and GetActorBalance reports 100000000 so repayment always passes the cash check.
+- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:142); the simulator does not model the saturation.
+- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:159) applies to every negative amount for AI companies, so an AI repaying a loan on difficulty 1 or 2 keeps part of the cash while the loan drops by the full step. Which difficulty label maps to 1 and 2 is not established here.
+- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:137), and GetActorBalance reports 100000000 so repayment always passes the cash check.
 - Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor).
 
 ### [Construction site to finished building](machines/objects/construction-placement.md)
 
-- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:899); not modelled.
+- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:892); not modelled.
 - How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.
-- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:910).
-- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1048) is not modelled here.
+- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:903).
+- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1041) is not modelled here.
 
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 

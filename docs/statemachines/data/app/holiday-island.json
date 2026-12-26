@@ -194,14 +194,14 @@
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:826",
+      "src": "WORLDOBJ.PAS:819",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:826",
+      "src": "WORLDOBJ.PAS:819",
       "from": "objects"
     },
     {

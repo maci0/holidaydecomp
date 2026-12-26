@@ -130,28 +130,28 @@
       "to": "company-loan",
       "event": "to-company-loan",
       "doc": "Enter Company bank loan.",
-      "src": "WORLDOBJ.PAS:211"
+      "src": "WORLDOBJ.PAS:204"
     },
     {
       "from": "company-loan",
       "to": "idle",
       "event": "done",
       "doc": "Company bank loan finished its step.",
-      "src": "WORLDOBJ.PAS:211"
+      "src": "WORLDOBJ.PAS:204"
     },
     {
       "from": "idle",
       "to": "construction-placement",
       "event": "to-construction-placement",
       "doc": "Enter Construction site to finished building.",
-      "src": "WORLDOBJ.PAS:824"
+      "src": "WORLDOBJ.PAS:817"
     },
     {
       "from": "construction-placement",
       "to": "idle",
       "event": "done",
       "doc": "Construction site to finished building finished its step.",
-      "src": "WORLDOBJ.PAS:824"
+      "src": "WORLDOBJ.PAS:817"
     },
     {
       "from": "idle",

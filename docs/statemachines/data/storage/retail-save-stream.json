@@ -71,7 +71,7 @@
   "transitions": [
     {
       "to": "header",
-      "src": "MONITOR.PAS:1416",
+      "src": "MONITOR.PAS:1414",
       "doc": "Rewrite in byte mode and write the retail version bytes.",
       "from": "idle",
       "event": "write",
@@ -85,7 +85,7 @@
     },
     {
       "to": "header",
-      "src": "MONITOR.PAS:1328",
+      "src": "MONITOR.PAS:1326",
       "doc": "Open in byte mode and consume six prefix bytes.",
       "from": "idle",
       "event": "read",
@@ -99,7 +99,7 @@
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1421",
+      "src": "MONITOR.PAS:1419",
       "doc": "Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook.",
       "from": "header",
       "guard": "writing",
@@ -112,7 +112,7 @@
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1335",
+      "src": "MONITOR.PAS:1333",
       "doc": "Read the corresponding subsystem records in their write order.",
       "from": "header",
       "guard": "!writing",
@@ -125,7 +125,7 @@
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1437",
+      "src": "MONITOR.PAS:1435",
       "doc": "Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "writing",
@@ -140,7 +140,7 @@
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1347",
+      "src": "MONITOR.PAS:1345",
       "doc": "Continue reading timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "!writing",
@@ -152,7 +152,7 @@
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1480",
+      "src": "MONITOR.PAS:1478",
       "doc": "Close the retail save after the final write.",
       "from": "late",
       "guard": "writing",
@@ -162,7 +162,7 @@
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1385",
+      "src": "MONITOR.PAS:1383",
       "doc": "Close the retail save after the final read.",
       "from": "late",
       "guard": "!writing",

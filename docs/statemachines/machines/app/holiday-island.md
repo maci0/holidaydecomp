@@ -69,8 +69,8 @@ stateDiagram-v2
 | 3 | Windows and controls | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`HOLIDAY.DPR:99`](../../../../src/main/HOLIDAY.DPR#L99) |
 | 4 | Explore the island | explore-world |  | Island simulation | See when the resort calendar advances and how timed events update the island. |  |  | [`SCHIRM.PAS:1301`](../../../../src/main/SCHIRM.PAS#L1301) |
 | 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1301`](../../../../src/main/SCHIRM.PAS#L1301) |
-| 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:826`](../../../../src/main/WORLDOBJ.PAS#L826) |
-| 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:826`](../../../../src/main/WORLDOBJ.PAS#L826) |
+| 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:819`](../../../../src/main/WORLDOBJ.PAS#L819) |
+| 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:819`](../../../../src/main/WORLDOBJ.PAS#L819) |
 | 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2090`](../../../../src/main/ABRECHNE.PAS#L2090) |
 | 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2090`](../../../../src/main/ABRECHNE.PAS#L2090) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:222`](../../../../src/main/WAVEFX.PAS#L222) |

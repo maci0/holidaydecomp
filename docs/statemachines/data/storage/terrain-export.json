@@ -52,7 +52,7 @@
   "transitions": [
     {
       "to": "before-map",
-      "src": "MONITOR.PAS:1556",
+      "src": "MONITOR.PAS:1554",
       "doc": "Rewrite the destination and write the 256-byte before-map header.",
       "from": "idle",
       "calls": [
@@ -80,7 +80,7 @@
     },
     {
       "to": "after-map",
-      "src": "MONITOR.PAS:1559",
+      "src": "MONITOR.PAS:1557",
       "doc": "Write the 256-byte after-map header and close the file.",
       "from": "region-index",
       "calls": [

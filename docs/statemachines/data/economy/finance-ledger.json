@@ -137,7 +137,7 @@
         "current += amount"
       ],
       "doc": "Retail: the amount is added to the window's row.",
-      "src": "GELDMENU.PAS:752"
+      "src": "GELDMENU.PAS:748"
     },
     {
       "from": "tracking",
@@ -148,7 +148,7 @@
         "current += amount"
       ],
       "doc": "LAN match: book per company (owner 0 means ActiveCompany).",
-      "src": "GELDMENU.PAS:746"
+      "src": "GELDMENU.PAS:742"
     },
     {
       "from": "lan-tracking",
@@ -158,7 +158,7 @@
         "current += amount"
       ],
       "doc": "Further LAN bookings.",
-      "src": "GELDMENU.PAS:746"
+      "src": "GELDMENU.PAS:742"
     },
     {
       "from": "tracking",
@@ -174,7 +174,7 @@
         "RefreshFinanceTotalsIfVisible"
       ],
       "doc": "Totals refreshed, current rows copied to previous and zeroed.",
-      "src": "GELDMENU.PAS:1124"
+      "src": "GELDMENU.PAS:1120"
     },
     {
       "from": "lan-tracking",
@@ -188,7 +188,7 @@
         "SelectLanFinanceCompany"
       ],
       "doc": "Each LAN company's rows roll; the window reselects ActiveCompany.",
-      "src": "GELDMENU.PAS:1115"
+      "src": "GELDMENU.PAS:1111"
     },
     {
       "from": "tracking",
@@ -199,7 +199,7 @@
         "count += 1"
       ],
       "doc": "Ring not full: append.",
-      "src": "GELDMENU.PAS:1009"
+      "src": "GELDMENU.PAS:1005"
     },
     {
       "from": "tracking",
@@ -210,7 +210,7 @@
         "first = (first + 1) % 120"
       ],
       "doc": "Ring full: overwrite the oldest sample.",
-      "src": "GELDMENU.PAS:1011"
+      "src": "GELDMENU.PAS:1007"
     },
     {
       "from": "lan-tracking",
@@ -221,7 +221,7 @@
         "count += 1"
       ],
       "doc": "Samples are taken the same way in LAN games.",
-      "src": "GELDMENU.PAS:1009"
+      "src": "GELDMENU.PAS:1005"
     },
     {
       "from": "*",
@@ -232,13 +232,13 @@
         "previous = 0"
       ],
       "doc": "New game clears both years (and LanFinanceAccounts in PLUS).",
-      "src": "GELDMENU.PAS:1086"
+      "src": "GELDMENU.PAS:1082"
     }
   ],
   "notes": [
     "History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.",
     "Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.",
-    "Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1348.",
+    "Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1346.",
     "One ring buffer is modelled; the source keeps one count and first per graph, all advanced together."
   ]
 }

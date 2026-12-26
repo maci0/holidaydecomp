@@ -307,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1306",
+      "src": "MONITOR.PAS:1304",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [

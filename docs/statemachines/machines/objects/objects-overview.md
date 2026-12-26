@@ -57,10 +57,10 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Island unchanged | to-timed-event-row |  | Timed island event (ereignis.dat row) | Enter Timed island event (ereignis.dat row). |  |  | [`TIMEEVNT.PAS:37`](../../../../src/main/TIMEEVNT.PAS#L37) |
 | 1 | Timed island event (ereignis.dat row) | done |  | Island unchanged | Timed island event (ereignis.dat row) finished its step. |  |  | [`TIMEEVNT.PAS:37`](../../../../src/main/TIMEEVNT.PAS#L37) |
-| 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:211`](../../../../src/main/WORLDOBJ.PAS#L211) |
-| 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:211`](../../../../src/main/WORLDOBJ.PAS#L211) |
-| 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:824`](../../../../src/main/WORLDOBJ.PAS#L824) |
-| 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:824`](../../../../src/main/WORLDOBJ.PAS#L824) |
+| 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:204`](../../../../src/main/WORLDOBJ.PAS#L204) |
+| 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:204`](../../../../src/main/WORLDOBJ.PAS#L204) |
+| 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:817`](../../../../src/main/WORLDOBJ.PAS#L817) |
+| 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:817`](../../../../src/main/WORLDOBJ.PAS#L817) |
 | 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:349`](../../../../src/main/SABOTAGE.PAS#L349) |
 | 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:349`](../../../../src/main/SABOTAGE.PAS#L349) |
 | 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:668`](../../../../src/main/SABOTAGE.PAS#L668) |

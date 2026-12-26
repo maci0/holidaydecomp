@@ -414,7 +414,7 @@
     },
     {
       "to": "tick",
-      "src": "MONITOR.PAS:780",
+      "src": "MONITOR.PAS:778",
       "doc": "Evaluate the current automatic story on the animation timer.",
       "from": "visible",
       "event": "tick",
@@ -422,7 +422,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:780",
+      "src": "MONITOR.PAS:778",
       "doc": "Leave a manually opened story on screen without running the automatic checks.",
       "from": "visible",
       "event": "tick",
@@ -430,7 +430,7 @@
     },
     {
       "to": "video-check",
-      "src": "MONITOR.PAS:785",
+      "src": "MONITOR.PAS:783",
       "doc": "At three seconds, reduce competition from other sounds and start the opened narration.",
       "from": "tick",
       "guard": "elapsed >= 3000 && !speechStarted && hasSound && speechOpen",
@@ -445,7 +445,7 @@
     },
     {
       "to": "video-check",
-      "src": "MONITOR.PAS:791",
+      "src": "MONITOR.PAS:789",
       "doc": "At three seconds, mark speech start handled when the story has speech media but the player is closed.",
       "from": "tick",
       "guard": "elapsed >= 3000 && !speechStarted && hasSound && !speechOpen",
@@ -455,14 +455,14 @@
     },
     {
       "to": "video-check",
-      "src": "MONITOR.PAS:799",
+      "src": "MONITOR.PAS:797",
       "doc": "Proceed to completion checks after updating the presenter artwork.",
       "from": "tick",
       "guard": "elapsed < 3000 || speechStarted || !hasSound"
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:849",
+      "src": "MONITOR.PAS:847",
       "doc": "Close after speech completion or the six-second silent wait when the story has no video.",
       "from": "video-check",
       "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && !hasVideo",
@@ -477,7 +477,7 @@
     },
     {
       "to": "check-playing",
-      "src": "MONITOR.PAS:834",
+      "src": "MONITOR.PAS:832",
       "doc": "When ready and in phase zero, start the story video and enter phase one.",
       "from": "video-check",
       "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && hasVideo && phase == 0",
@@ -491,21 +491,21 @@
     },
     {
       "to": "check-playing",
-      "src": "MONITOR.PAS:837",
+      "src": "MONITOR.PAS:835",
       "doc": "With a video entry and a nonzero phase, check the existing playback state.",
       "from": "video-check",
       "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && hasVideo && phase != 0"
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:828",
+      "src": "MONITOR.PAS:826",
       "doc": "Keep the story visible while the narration or silent interval is still underway.",
       "from": "video-check",
       "guard": "!((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000))"
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:843",
+      "src": "MONITOR.PAS:841",
       "doc": "Stop completed video and close the monitor if the phase permits automatic closure.",
       "from": "check-playing",
       "guard": "phase != 2 && phase != 3 && videoPlaying && videoEnded",
@@ -522,14 +522,14 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:837",
+      "src": "MONITOR.PAS:835",
       "doc": "Keep showing the story if playback is unfinished or the current phase excludes completion.",
       "from": "check-playing",
       "guard": "phase == 2 || phase == 3 || !videoPlaying || !videoEnded"
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:1056",
+      "src": "MONITOR.PAS:1054",
       "doc": "Stop any playing video, clamp the selected history slot and redraw.",
       "from": "visible",
       "event": "key-back",
@@ -546,7 +546,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:1067",
+      "src": "MONITOR.PAS:1065",
       "doc": "Stop any playing video, clamp the selected history slot and redraw.",
       "from": "visible",
       "event": "key-forward",
@@ -563,7 +563,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:654",
+      "src": "MONITOR.PAS:652",
       "doc": "Clamp the selected history slot and redraw the story without issuing a video stop.",
       "from": "visible",
       "event": "mouse-back",
@@ -577,7 +577,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:664",
+      "src": "MONITOR.PAS:662",
       "doc": "Clamp the selected history slot and redraw the story without issuing a video stop.",
       "from": "visible",
       "event": "mouse-forward",
