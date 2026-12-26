@@ -125,7 +125,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_four_buffer_release_uses_single_pointer_owners_and_native_sizes(self) -> None:
         body = _free(4, "procedure ReleaseCommonTextResources;")
-        calls = ["FreeMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));",
+        calls = ["FreeMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));", "FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));",
                  "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         self.assertIn("  TUnusedTextBuffer = array[0..1223] of Byte;", _unit("ENDE"))
@@ -138,12 +138,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
         body = _free(4, "procedure InitializeCommonTextResources;")
-        types = _unit("DATEN")
+        map_types = _unit("MAP")
         self.assertIn("GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));", body)
         self.assertIn("GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));", body)
-        self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
-        self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
-        self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));", body)
+        self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", map_types)
+        self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", map_types)
+        self.assertIn("GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));", body)
         self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];", body)
         self.assertLess(body.index("LoadCommonTextResources;"), body.index("MAP.SharedTextPointers.CurrencyTextPtr^ :="))
         self.assertNotIn("Move(", body)
@@ -177,8 +177,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("{$IFDEF ENGLISH}\n  CommonMenuCaptionCount = 25;\n  FileMenuBoundsCount = 23;\n"
                       "{$ELSE}\n  CommonMenuCaptionCount = 24;\n  FileMenuBoundsCount = 21;\n{$ENDIF}", types)
         self.assertIn("EndMenuBoundsOffset = FileMenuBoundsCount * 8;", types)
-        self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", types)
-        self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", types)
+        map_types = _unit("MAP")
+        self.assertIn("TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;", map_types)
+        self.assertIn("PCommonMenuCaptions = ^TCommonMenuCaptions;", map_types)
         file_menu = _unit("DATMENU")
         self.assertIn("MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]", file_menu)
         self.assertNotIn("PFileMenuText", file_menu)
