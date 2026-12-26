@@ -24,6 +24,11 @@ class SourceBuildInputsTest(unittest.TestCase):
             shutil.copytree(ROOT / 'src/forms', root / 'src/forms')
             shutil.copytree(ROOT / 'src/art', root / 'src/art')
             (root / 'src/runtime').mkdir()
+            (root / 'src/win32').mkdir()
+            (root / 'src/win32/SPANDATA.PAS').write_text('unit SPANDATA; interface implementation end.')
+            (root / 'src/plus/achievements').mkdir(parents=True)
+            (root / 'src/plus/PLUSVIEW.PAS').write_text('unit PLUSVIEW; interface implementation end.')
+            (root / 'src/plus/achievements/ACHIEVE.PAS').write_text('unit ACHIEVE; interface implementation end.')
             for name in ('GRAPHICS.PAS', 'SDKPRIM.INC'):
                 shutil.copyfile(ROOT / 'src/runtime' / name, root / 'src/runtime' / name)
             for include in (root / 'src/data').glob('*.INC'):
@@ -54,6 +59,9 @@ class SourceBuildInputsTest(unittest.TestCase):
                 for filename in ('HOLIDAY.DPR', 'DATEN.PAS', 'DATEN.INC'):
                     self.assertEqual((win32 / filename).read_bytes(), retail_inputs[filename])
                 self.assertFalse((win32 / 'GRAPHICS.PAS').exists())
+                self.assertTrue((win32 / 'SPANDATA.PAS').is_file())
+                self.assertEqual((win32 / 'PLUSVIEW.PAS').is_file(), system == 'plus')
+                self.assertEqual((win32 / 'ACHIEVE.PAS').is_file(), system == 'plus')
                 self.assertEqual((win32 / 'GAME.ico').read_bytes(), icon)
                 rc = (win32 / script).read_text().splitlines()
                 self.assertEqual(rc[:2], ['LANGUAGE 0, 0', 'MAINICON ICON "GAME.ico"'])

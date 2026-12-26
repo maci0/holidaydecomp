@@ -195,7 +195,7 @@ function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, SESSION, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP{$IFNDEF WIN32}, UIBASE{$ENDIF}
 {$IFDEF PLUS}
   , DARSTELL

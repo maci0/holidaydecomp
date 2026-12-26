@@ -58,18 +58,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Open message | tick |  | Open message | Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest. | `FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200`<br>`FWorldTicks += 1` | `TLanCoder.CodeTick` `TLanCoder.Foresee` `TLanPeer.CheckView` | [`LANPLAY.PAS:1018`](../../../../src/main/LANPLAY.PAS#L1018) |
-| 1 | Open message | action |  | Open message | Count the action. The next message with a world answers it. | `FAnswered += 1` | `TLanPeer.HandleAction` | [`LANPLAY.PAS:794`](../../../../src/main/LANPLAY.PAS#L794) |
-| 2 | Open message | poll | `FPublishNow \|\| FWorldDue \|\| FWorldTicks >= 30 \|\| Quiet` | Check | Start a message for the guest's view, after 30 ticks without a world, or after three quiet seconds. |  |  | [`LANPLAY.PAS:1288`](../../../../src/main/LANPLAY.PAS#L1288) |
-| 3 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && Stopping` | Skipped | Stop publishing when the capture marks the peer for teardown. |  | `TGameSide.Capture` | [`LANPLAY.PAS:1062`](../../../../src/main/LANPLAY.PAS#L1062) |
-| 4 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && !Stopping` | Turn | Capture the world and compare it with the last one sent. | `FWorldTicks = 0` | `TGameSide.Capture` `TLanCoder.Differs` | [`LANPLAY.PAS:1063`](../../../../src/main/LANPLAY.PAS#L1063) |
-| 5 | Check | automatic | `!(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0)` | Turn | Send only the ticks. |  |  | [`LANPLAY.PAS:1057`](../../../../src/main/LANPLAY.PAS#L1057) |
-| 6 | Turn | automatic | `!CapturedTurn` | Compare | Send a zero token when the guest may not act. | `FTurn = 0` |  | [`LANPLAY.PAS:1046`](../../../../src/main/LANPLAY.PAS#L1046) |
-| 7 | Turn | automatic | `CapturedTurn && FTurn > 0` | Compare | Keep the token while the guest may act. |  |  | [`LANPLAY.PAS:1053`](../../../../src/main/LANPLAY.PAS#L1053) |
-| 8 | Turn | automatic | `CapturedTurn && FTurn == 0` | Compare | Issue the next token from 1 to 127. | `FTurnSerial = FTurnSerial % 127 + 1`<br>`FTurn = FTurnSerial` |  | [`LANPLAY.PAS:1051`](../../../../src/main/LANPLAY.PAS#L1051) |
-| 9 | Compare | automatic | `FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn` | Skipped | Send nothing when ticks, world, figures, token and answers are all unchanged. |  |  | [`LANPLAY.PAS:1075`](../../../../src/main/LANPLAY.PAS#L1075) |
-| 10 | Compare | automatic | `!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)` | Queue update | Close the ticks and code the report. The first world is coded against an empty one. |  | `TLanCoder.CodeReport` `TLanCoder.CodeWorld` `TLanCoder.CodeFigures` | [`LANPLAY.PAS:1078`](../../../../src/main/LANPLAY.PAS#L1078) |
-| 11 | Queue update | queue |  | Sent | Queue the message, write it to the socket and start an empty one. | `FOpenTicks = 0`<br>`FAnswered = FWorldTicks == 0 ? 0 : FAnswered`<br>`PublishedTurn = FTurn` | `TLanPeer.Queue` `TLanPeer.Flush` `TLanPeer.Mirror` | [`LANPLAY.PAS:1080`](../../../../src/main/LANPLAY.PAS#L1080) |
+| 0 | Open message | tick |  | Open message | Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest. | `FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200`<br>`FWorldTicks += 1` | `TLanCoder.CodeTick` `TLanCoder.Foresee` `TLanPeer.CheckView` | [`LANPLAY.PAS:1018`](../../../../src/plus/lan/LANPLAY.PAS#L1018) |
+| 1 | Open message | action |  | Open message | Count the action. The next message with a world answers it. | `FAnswered += 1` | `TLanPeer.HandleAction` | [`LANPLAY.PAS:794`](../../../../src/plus/lan/LANPLAY.PAS#L794) |
+| 2 | Open message | poll | `FPublishNow \|\| FWorldDue \|\| FWorldTicks >= 30 \|\| Quiet` | Check | Start a message for the guest's view, after 30 ticks without a world, or after three quiet seconds. |  |  | [`LANPLAY.PAS:1288`](../../../../src/plus/lan/LANPLAY.PAS#L1288) |
+| 3 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && Stopping` | Skipped | Stop publishing when the capture marks the peer for teardown. |  | `TGameSide.Capture` | [`LANPLAY.PAS:1062`](../../../../src/plus/lan/LANPLAY.PAS#L1062) |
+| 4 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && !Stopping` | Turn | Capture the world and compare it with the last one sent. | `FWorldTicks = 0` | `TGameSide.Capture` `TLanCoder.Differs` | [`LANPLAY.PAS:1063`](../../../../src/plus/lan/LANPLAY.PAS#L1063) |
+| 5 | Check | automatic | `!(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0)` | Turn | Send only the ticks. |  |  | [`LANPLAY.PAS:1057`](../../../../src/plus/lan/LANPLAY.PAS#L1057) |
+| 6 | Turn | automatic | `!CapturedTurn` | Compare | Send a zero token when the guest may not act. | `FTurn = 0` |  | [`LANPLAY.PAS:1046`](../../../../src/plus/lan/LANPLAY.PAS#L1046) |
+| 7 | Turn | automatic | `CapturedTurn && FTurn > 0` | Compare | Keep the token while the guest may act. |  |  | [`LANPLAY.PAS:1053`](../../../../src/plus/lan/LANPLAY.PAS#L1053) |
+| 8 | Turn | automatic | `CapturedTurn && FTurn == 0` | Compare | Issue the next token from 1 to 127. | `FTurnSerial = FTurnSerial % 127 + 1`<br>`FTurn = FTurnSerial` |  | [`LANPLAY.PAS:1051`](../../../../src/plus/lan/LANPLAY.PAS#L1051) |
+| 9 | Compare | automatic | `FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn` | Skipped | Send nothing when ticks, world, figures, token and answers are all unchanged. |  |  | [`LANPLAY.PAS:1075`](../../../../src/plus/lan/LANPLAY.PAS#L1075) |
+| 10 | Compare | automatic | `!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)` | Queue update | Close the ticks and code the report. The first world is coded against an empty one. |  | `TLanCoder.CodeReport` `TLanCoder.CodeWorld` `TLanCoder.CodeFigures` | [`LANPLAY.PAS:1078`](../../../../src/plus/lan/LANPLAY.PAS#L1078) |
+| 11 | Queue update | queue |  | Sent | Queue the message, write it to the socket and start an empty one. | `FOpenTicks = 0`<br>`FAnswered = FWorldTicks == 0 ? 0 : FAnswered`<br>`PublishedTurn = FTurn` | `TLanPeer.Queue` `TLanPeer.Flush` `TLanPeer.Mirror` | [`LANPLAY.PAS:1080`](../../../../src/plus/lan/LANPLAY.PAS#L1080) |
 
 ## Events
 
@@ -102,25 +102,25 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `TLanPeer.EndTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.CheckView` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.Mirror` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.MeasureTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.Queue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `Publish` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `PublishSoon` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `InvalidateGuestTurn` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanCoder.CodeTick` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.Foresee` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `LookAlike` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.CodeReport` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.CodeWorld` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.CodeFigures` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.Differs` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `IsOutdated` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/main/LANWORLD.PAS) |
+| `TLanPeer.EndTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.CheckView` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.Mirror` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.MeasureTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.Queue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `Publish` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `PublishSoon` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `InvalidateGuestTurn` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanCoder.CodeTick` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.Foresee` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `LookAlike` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.CodeReport` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.CodeWorld` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.CodeFigures` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.Differs` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `IsOutdated` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/plus/lan/LANWORLD.PAS) |
 
 ## Notes
 

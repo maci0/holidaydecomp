@@ -81,17 +81,17 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with the game's side of the connection. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:654`](../../../../src/main/LANGAME.PAS#L654) |
-| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1307`](../../../../src/main/LANPLAY.PAS#L1307) |
-| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:869`](../../../../src/main/LANPLAY.PAS#L869) |
-| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:882`](../../../../src/main/LANPLAY.PAS#L882) |
-| 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/main/LANGAME.PAS#L560) |
-| 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:586`](../../../../src/main/LANGAME.PAS#L586) |
+| 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with the game's side of the connection. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:654`](../../../../src/plus/lan/LANGAME.PAS#L654) |
+| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1307`](../../../../src/plus/lan/LANPLAY.PAS#L1307) |
+| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:869`](../../../../src/plus/lan/LANPLAY.PAS#L869) |
+| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:882`](../../../../src/plus/lan/LANPLAY.PAS#L882) |
+| 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/plus/lan/LANGAME.PAS#L560) |
+| 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:586`](../../../../src/plus/lan/LANGAME.PAS#L586) |
 | 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:357`](../../../../src/main/ABRECHNE.PAS#L357) |
 | 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1330`](../../../../src/main/MONITOR.PAS#L1330) |
-| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:432`](../../../../src/main/LANGAME.PAS#L432) |
-| 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:177`](../../../../src/main/LANCURS.PAS#L177) |
-| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:184`](../../../../src/main/FRAMES.PAS#L184) |
+| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:432`](../../../../src/plus/lan/LANGAME.PAS#L432) |
+| 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:177`](../../../../src/plus/lan/LANCURS.PAS#L177) |
+| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:184`](../../../../src/plus/FRAMES.PAS#L184) |
 | 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:210`](../../../../src/main/WAVEFX.PAS#L210) |
 
 ## Events
@@ -115,18 +115,18 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `StartLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `StopLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TGameSide.Capture` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `ApplyLanCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `DecideLanOutcome` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/main/LANSTATE.PAS) |
-| `CheckLanSave` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/main/LANSTATE.PAS) |
-| `ApplyWorld` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/main/LANWORLD.PAS) |
+| `StartLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `StopLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TGameSide.Capture` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `ApplyLanCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `DecideLanOutcome` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/plus/lan/LANSTATE.PAS) |
+| `CheckLanSave` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/plus/lan/LANSTATE.PAS) |
+| `ApplyWorld` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/plus/lan/LANWORLD.PAS) |
 | `CheckScenarioOutcome` | Object Pascal source |  | [`ABRECHNE.PAS`](../../../../src/main/ABRECHNE.PAS) |
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 

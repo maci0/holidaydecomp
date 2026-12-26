@@ -48,16 +48,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Idle | begin |  | Setup | Save the target DC and record whether restoration is needed. | `restore_dc = dc_saved`<br>`scale = scale_requested` | `SaveDC` | [`HDTEXT.PAS:158`](../../../../src/main/HDTEXT.PAS#L158) |
-| 1 | Setup | automatic | `!restore_dc` | Bitmap | Force scale one if the DC cannot be saved. | `scale = 1` |  | [`HDTEXT.PAS:161`](../../../../src/main/HDTEXT.PAS#L161) |
-| 2 | Setup | automatic | `restore_dc && !font_ready` | Bitmap | Retain the atlas path when any outline prerequisite fails. |  |  | [`HDTEXT.PAS:166`](../../../../src/main/HDTEXT.PAS#L166) |
-| 3 | Setup | automatic | `restore_dc && font_ready` | Outline | Enable outline drawing after setting transparent background, alignment and ink. |  | `OutlineFont` `SelectObject` `GetTextMetrics` `SetTextColor` | [`HDTEXT.PAS:178`](../../../../src/main/HDTEXT.PAS#L178) |
-| 4 | Outline | glyph | `glyph != 0 && outline_drawn` | Outline | Draw the glyph as an outline and skip both atlas blits. | `used_outline = 1` | `DrawOutlineGlyph` | [`HDTEXT.PAS:227`](../../../../src/main/HDTEXT.PAS#L227) |
-| 5 | Outline | glyph | `glyph == 0 \|\| !outline_drawn` | Outline | Use the atlas mask and ink after an unavailable or failed outline. | `used_outline = 0` | `StretchBlt` `StretchBlt` | [`HDTEXT.PAS:228`](../../../../src/main/HDTEXT.PAS#L228) |
-| 6 | Bitmap | glyph |  | Bitmap | Use the bitmap mask followed by the selected band ink. | `used_outline = 0` | `StretchBlt` `StretchBlt` | [`HDTEXT.PAS:228`](../../../../src/main/HDTEXT.PAS#L228) |
-| 7 | Bitmap | end | `restore_dc` | Idle | Restore the target DC saved at the start of the render. | `restore_dc = 0` | `RestoreDC` | [`HDTEXT.PAS:236`](../../../../src/main/HDTEXT.PAS#L236) |
-| 8 | Outline | end | `restore_dc` | Idle | Restore the target DC saved at the start of the render. | `restore_dc = 0` | `RestoreDC` | [`HDTEXT.PAS:236`](../../../../src/main/HDTEXT.PAS#L236) |
-| 9 | Bitmap | end | `!restore_dc` | Idle | Finish drawing when SaveDC did not provide a context to restore. |  |  | [`HDTEXT.PAS:236`](../../../../src/main/HDTEXT.PAS#L236) |
+| 0 | Idle | begin |  | Setup | Save the target DC and record whether restoration is needed. | `restore_dc = dc_saved`<br>`scale = scale_requested` | `SaveDC` | [`PLUSTEXT.PAS:158`](../../../../src/plus/PLUSTEXT.PAS#L158) |
+| 1 | Setup | automatic | `!restore_dc` | Bitmap | Force scale one if the DC cannot be saved. | `scale = 1` |  | [`PLUSTEXT.PAS:161`](../../../../src/plus/PLUSTEXT.PAS#L161) |
+| 2 | Setup | automatic | `restore_dc && !font_ready` | Bitmap | Retain the atlas path when any outline prerequisite fails. |  |  | [`PLUSTEXT.PAS:166`](../../../../src/plus/PLUSTEXT.PAS#L166) |
+| 3 | Setup | automatic | `restore_dc && font_ready` | Outline | Enable outline drawing after setting transparent background, alignment and ink. |  | `OutlineFont` `SelectObject` `GetTextMetrics` `SetTextColor` | [`PLUSTEXT.PAS:178`](../../../../src/plus/PLUSTEXT.PAS#L178) |
+| 4 | Outline | glyph | `glyph != 0 && outline_drawn` | Outline | Draw the glyph as an outline and skip both atlas blits. | `used_outline = 1` | `DrawOutlineGlyph` | [`PLUSTEXT.PAS:227`](../../../../src/plus/PLUSTEXT.PAS#L227) |
+| 5 | Outline | glyph | `glyph == 0 \|\| !outline_drawn` | Outline | Use the atlas mask and ink after an unavailable or failed outline. | `used_outline = 0` | `StretchBlt` `StretchBlt` | [`PLUSTEXT.PAS:228`](../../../../src/plus/PLUSTEXT.PAS#L228) |
+| 6 | Bitmap | glyph |  | Bitmap | Use the bitmap mask followed by the selected band ink. | `used_outline = 0` | `StretchBlt` `StretchBlt` | [`PLUSTEXT.PAS:228`](../../../../src/plus/PLUSTEXT.PAS#L228) |
+| 7 | Bitmap | end | `restore_dc` | Idle | Restore the target DC saved at the start of the render. | `restore_dc = 0` | `RestoreDC` | [`PLUSTEXT.PAS:236`](../../../../src/plus/PLUSTEXT.PAS#L236) |
+| 8 | Outline | end | `restore_dc` | Idle | Restore the target DC saved at the start of the render. | `restore_dc = 0` | `RestoreDC` | [`PLUSTEXT.PAS:236`](../../../../src/plus/PLUSTEXT.PAS#L236) |
+| 9 | Bitmap | end | `!restore_dc` | Idle | Finish drawing when SaveDC did not provide a context to restore. |  |  | [`PLUSTEXT.PAS:236`](../../../../src/plus/PLUSTEXT.PAS#L236) |
 
 ## Events
 
@@ -84,10 +84,10 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `BeginTextRender` | Object Pascal source |  | [`HDTEXT.PAS`](../../../../src/main/HDTEXT.PAS) |
-| `DrawOutlineGlyph` | Object Pascal source |  | [`HDTEXT.PAS`](../../../../src/main/HDTEXT.PAS) |
-| `RenderGlyph` | Object Pascal source |  | [`HDTEXT.PAS`](../../../../src/main/HDTEXT.PAS) |
-| `EndTextRender` | Object Pascal source |  | [`HDTEXT.PAS`](../../../../src/main/HDTEXT.PAS) |
+| `BeginTextRender` | Object Pascal source |  | [`PLUSTEXT.PAS`](../../../../src/plus/PLUSTEXT.PAS) |
+| `DrawOutlineGlyph` | Object Pascal source |  | [`PLUSTEXT.PAS`](../../../../src/plus/PLUSTEXT.PAS) |
+| `RenderGlyph` | Object Pascal source |  | [`PLUSTEXT.PAS`](../../../../src/plus/PLUSTEXT.PAS) |
+| `EndTextRender` | Object Pascal source |  | [`PLUSTEXT.PAS`](../../../../src/plus/PLUSTEXT.PAS) |
 
 ## Notes
 

@@ -168,6 +168,8 @@ type
   protected
     procedure Change; override;
     procedure Click; override;
+    procedure KeyDown(var Key: Word; Shift: TShiftState); override;
+    procedure KeyPress(var Key: Char); override;
   public
     Field: TField;
   end;
@@ -1950,10 +1952,14 @@ begin
 end;
 
 function TRoll.RowAt(X, Y: Integer): Integer;
+var
+  RightEdge: Integer;
 begin
   Result := -1;
   Dec(Y, FBounds.Top);
-  if (X < FBounds.Left) or (X >= FBounds.Right) or (Y < Rim * Zoom) or (Y >= FBounds.Bottom - FBounds.Top - Rim * Zoom) then
+  RightEdge := FBounds.Right;
+  if Count > Rows then Dec(RightEdge, Round(BarRoom * Zoom));
+  if (X < FBounds.Left) or (X >= RightEdge) or (Y < Rim * Zoom) or (Y >= FBounds.Bottom - FBounds.Top - Rim * Zoom) then
     Exit;
   Result := FTop + Trunc((Y / Zoom - Rim) / RowHigh);
   if (Result >= Count) or (Result >= FTop + Rows) then Result := -1;
@@ -2144,7 +2150,7 @@ begin
   else Framed(Desk, X, Y, W, H, 4, ikSandDeep, ikLine, Thin);
   Ink := ikInk;
   if not Enabled or (FText = '') then Ink := ikSoft;
-  if FText = '' then PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, Cue)
+  if FText = '' then PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, Cue, W - 2 * FieldLeft, Path)
   else PrintLine(Desk, tsText, Ink, X + FieldLeft, Y + H / 2 - 11, FText, W - 2 * FieldLeft, Path);
 end;
 
@@ -2160,6 +2166,27 @@ procedure TEditor.Click;
 begin
   inherited Click;
   if (Field <> nil) and Field.Whole then SelectAll;
+end;
+
+procedure TEditor.KeyDown(var Key: Word; Shift: TShiftState);
+begin
+  if (Shift = [ssCtrl]) and (Key = Ord('A')) then
+  begin
+    SelectAll;
+    Key := 0;
+    Exit;
+  end;
+  inherited KeyDown(Key, Shift);
+end;
+
+procedure TEditor.KeyPress(var Key: Char);
+begin
+  if Key = #1 then
+  begin
+    Key := #0;
+    Exit;
+  end;
+  inherited KeyPress(Key);
 end;
 
 constructor TPoster.CreateNew(AOwner: TComponent; Dummy: Integer);

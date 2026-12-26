@@ -12,7 +12,7 @@ function IsNetworkControlClick(const Msg: TMsg): Boolean;
 
 implementation
 
-uses Controls, ExtCtrls, Graphics, Messages, SysUtils, DATEN, HDVIEW, LANPLAY, LANSTATE, MAP, PERFVIEW, SCHIRM;
+uses Controls, ExtCtrls, Graphics, Messages, SysUtils, DATEN, PLUSVIEW, LANPLAY, LANSTATE, MAP, PERFVIEW, SCHIRM;
 
 const
   RateSeconds = 6; { most messages of the host come three seconds apart }

@@ -58,7 +58,7 @@
       "basis": "source"
     },
     {
-      "file": "src/main/SPANDATA.PAS",
+      "file": "src/win32/SPANDATA.PAS",
       "function": "CopyChunk",
       "basis": "source"
     }

@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { MOD_BUILDS, RETAIL_BUILDS, citationErrors, parsePascal } from "./pascal";
-import { scan, sliceOf, SRC_ROOT } from "./scan";
+import { scan, sliceOf, sourcePathOfUnit } from "./scan";
 import { type LedgerRow, type Machine, validateMachine } from "./schema";
 
 export const ROOT = resolve(import.meta.dir, "../../..");
@@ -50,7 +50,7 @@ export function validatePascalSources(m: Machine, files: ReadonlyMap<string, Pas
       errors.push(`invalid transition source reference: ${transition.src}`);
       continue;
     }
-    const lines = files.get(`${SRC_ROOT}/${ref[1]}`)?.lines;
+    const lines = files.get(sourcePathOfUnit(ref[1]))?.lines;
     if (lines === undefined) errors.push(`transition source file not found: ${ref[1]}`);
     else if (Number(ref[2]) > lines) errors.push(`transition source reference past end of file: ${transition.src}`);
   }

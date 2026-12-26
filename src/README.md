@@ -4,7 +4,9 @@ Both editions build `main/HOLIDAY.DPR` (`ENGLISH` selects English). DPR/unit dep
 
 | Directory | Ownership |
 | --- | --- |
-| `main/` | Shared game program and Pascal units, ordered for the native compiler |
+| `main/` | Shared game program and reconstructed retail Pascal units, ordered for the native compiler |
+| `win32/` | Win32 data-span support unit (`SPANDATA.PAS`) shared by 32-bit Classic and Plus |
+| `plus/` | Plus-only units (`PLUSVIEW`, `PLUSKEYS`, `PLUSTEXT`, `FRAMES`, `PERFVIEW`, plus `lan/` and `achievements/`) |
 | `forms/` | Canonical form model with English overrides |
 | `forms/main/`, `forms/english/` | Generated German and English text snapshots |
 | `english/` | English native function inventory |

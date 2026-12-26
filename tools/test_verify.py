@@ -46,8 +46,8 @@ esac
                 tool.chmod(0o755)
             (root / "sdk/BIN").mkdir(parents=True)
             (root / "sdk/BIN/DCC32.EXE").touch()
-            for checker in ("tools/lan/LANREAD.DPR", "src/probes/lan/LANSTATECHECK.DPR"):
-                (root / checker).parent.mkdir(parents=True)
+            for checker in ("tools/lan/LANREAD.DPR", "src/probes/lan/LANSTATECHECK.DPR", "src/probes/ACHIEVECHECK.DPR"):
+                (root / checker).parent.mkdir(parents=True, exist_ok=True)
                 (root / checker).touch()
             env = os.environ | {"PATH": f"{root}:{os.environ['PATH']}", "DELPHI32": str(root / "sdk")}
             (root / "original").mkdir()

@@ -22,7 +22,8 @@ const PROJECT = new Map<string, (machine: Machine) => Machine | null>([
 ]);
 
 export function modOnlyFile(file: string): boolean {
-  return /^src\/main\/(?:LAN\w*|FRAMES|HDKEYS|HDTEXT|HDVIEW|PERFVIEW|SPANDATA)\.PAS$/.test(file);
+  return /^src\/(?:win32|plus)\//.test(file) ||
+    /(?:^|\/)(?:LAN\w*|FRAMES|PLUSKEYS|PLUSTEXT|PLUSVIEW|HDKEYS|HDTEXT|HDVIEW|PERFVIEW|SPANDATA|ACHIEVE|ACHSTORE)\.PAS$/i.test(file);
 }
 
 export function retailMachines(machines: Machine[]): Machine[] {
@@ -75,7 +76,7 @@ export function validateRetailMachines(machines: Machine[]): string[] {
     }
     for (const transition of m.transitions) {
       if (!transition.src) errors.push(`transition ${transition.from} -> ${transition.to} needs a source reference`);
-      else if (modOnlyFile(`src/main/${transition.src.split(":")[0]}`)) errors.push(`transition cites mod-only source ${transition.src}`);
+      else if (modOnlyFile(transition.src.split(":")[0])) errors.push(`transition cites mod-only source ${transition.src}`);
     }
     return errors.map((error) => `original/${m.id}: ${error}`);
   });

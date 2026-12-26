@@ -142,11 +142,11 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANCMD, LANPLAY, HDVIEW, HDTEXT, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, PLUSVIEW, PLUSTEXT, {$ENDIF}
   WINPROCS, WINTYPES, SCHIRM, ENDE, TIMEEVNT, GFX, GAMELOAD, DATMENU, MONITOR, WAVEFX, SCHLUSS,
   WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF PLUS}HDVIEW, HDTEXT, {$ENDIF}
+uses {$IFDEF PLUS}PLUSVIEW, PLUSTEXT, {$ENDIF}
   WinProcs, WinTypes, SCHIRM, ENDE, GFX, DATMENU, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
   MAP;
 {$ENDIF}
@@ -611,7 +611,7 @@ begin
     if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
       (TextPairs^[RowIndex, 1] <> '') then
     begin
-      UnusedFrameWord := HDTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, 1], UIScale,
+      UnusedFrameWord := PLUSTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, 1], UIScale,
         TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
       if Integer(UnusedFrameWord) >
         TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft then

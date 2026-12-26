@@ -71,28 +71,28 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | command |  | Decode | Draw the same random numbers in both games: the number of the action is the seed. |  |  | [`LANCMD.PAS:247`](../../../../src/main/LANCMD.PAS#L247) |
-| 1 | Decode | automatic | `Bytes < 1 \|\| Bytes > 6` | Invalid | Reject a command that is empty or longer than six bytes. | returns `False` |  | [`LANCMD.PAS:190`](../../../../src/main/LANCMD.PAS#L190) |
-| 2 | Decode | automatic | `Bytes >= 1 && Bytes <= 6` | Coordinates | Decode operation, argument and both coordinate pairs. Final zero bytes are left out of the packet. |  |  | [`LANCMD.PAS:192`](../../../../src/main/LANCMD.PAS#L192) |
-| 3 | Coordinates | automatic | `!ValidPoints` | Invalid | Reject invalid coordinates even for non-map operations. | returns `False` |  | [`LANCMD.PAS:195`](../../../../src/main/LANCMD.PAS#L195) |
-| 4 | Coordinates | automatic | `ValidPoints` | Dispatch | Pack the first coordinate pair as a tile position. |  | `PackTile` | [`LANCMD.PAS:196`](../../../../src/main/LANCMD.PAS#L196) |
-| 5 | Dispatch | automatic | `Operation == 66` | Building | Look up the menu selection for a build command. |  | `CanSelectBuilding` | [`LANCMD.PAS:199`](../../../../src/main/LANCMD.PAS#L199) |
-| 6 | Building | automatic | `!SelectableBuilding` | Invalid | Reject a building that no player can choose. | returns `False` |  | [`LANCMD.PAS:63`](../../../../src/main/LANCMD.PAS#L63) |
-| 7 | Building | automatic | `SelectableBuilding && Status == 0` | Handled | Play the confirmation sound and place the building when validation succeeds. | returns `True` | `GFX.ValidateTilePlacement` `PlaySoundEffect` `WORLDOBJ.PlaceConstruction` | [`LANCMD.PAS:202`](../../../../src/main/LANCMD.PAS#L202) |
-| 8 | Building | automatic | `SelectableBuilding && Status != 0` | Handled | Report the tile placement status while treating the operation as handled. | returns `True` | `GFX.ValidateTilePlacement` `ShowTileCommandStatus` | [`LANCMD.PAS:208`](../../../../src/main/LANCMD.PAS#L208) |
-| 9 | Dispatch | automatic | `Operation == 67` | Handled | Set the drag-start terrain kind and attempt to place a construction line. | returns `True` | `DUMMY.ReadBoundedTerrainBaseKind` `WORLDOBJ.TryPlaceConstructionLine` | [`LANCMD.PAS:212`](../../../../src/main/LANCMD.PAS#L212) |
-| 10 | Dispatch | automatic | `Operation == 68` | Handled | Demolish the selected tile or building for the active company. | returns `True` | `WORLDOBJ.DemolishTileOrBuilding` | [`LANCMD.PAS:215`](../../../../src/main/LANCMD.PAS#L215) |
-| 11 | Dispatch | automatic | `Operation == 70 && !((Argument >= 18 && Argument <= 21) \|\| Argument == 23 \|\| Argument == 24)` | Invalid | Reject an argument outside the allowed action range. | returns `False` |  | [`LANCMD.PAS:66`](../../../../src/main/LANCMD.PAS#L66) |
-| 12 | Dispatch | automatic | `Operation == 70 && ((Argument >= 18 && Argument <= 21) \|\| Argument == 23 \|\| Argument == 24)` | Handled | Apply the selected finance-window action. | returns `True` | `GELDMENU.ApplyLanFinanceAction` | [`LANCMD.PAS:217`](../../../../src/main/LANCMD.PAS#L217) |
-| 13 | Dispatch | automatic | `Operation == 73 && !(Argument <= 3)` | Invalid | Reject an argument outside the allowed action range. | returns `False` |  | [`LANCMD.PAS:67`](../../../../src/main/LANCMD.PAS#L67) |
-| 14 | Dispatch | automatic | `Operation == 73 && (Argument <= 3)` | Handled | Apply the selected building information action. | returns `True` | `INFOBOXU.ApplyLanBuildingAction` | [`LANCMD.PAS:218`](../../../../src/main/LANCMD.PAS#L218) |
-| 15 | Dispatch | automatic | `Operation == 83 && !(Argument < SabotageCount)` | Invalid | Reject an argument outside the allowed action range. | returns `False` |  | [`LANCMD.PAS:68`](../../../../src/main/LANCMD.PAS#L68) |
-| 16 | Dispatch | automatic | `Operation == 83 && (Argument < SabotageCount)` | Handled | Request the selected sabotage at the target tile. | returns `True` | `SOUND.RequestSabotageAtTile` | [`LANCMD.PAS:234`](../../../../src/main/LANCMD.PAS#L234) |
-| 17 | Dispatch | automatic | `Operation == 82` | Terrain | Attempt to raise the selected terrain vertex. |  | `MAP.RaiseTerrainVertexWithCost` | [`LANCMD.PAS:220`](../../../../src/main/LANCMD.PAS#L220) |
-| 18 | Dispatch | automatic | `Operation == 76` | Terrain | Attempt to lower the selected terrain vertex. |  | `MAP.LowerTerrainVertexWithCost` | [`LANCMD.PAS:221`](../../../../src/main/LANCMD.PAS#L221) |
-| 19 | Terrain | automatic | `Status == 0` | Handled | Book the cost, refresh the finance totals and post the edit feedback. | returns `True` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `GELDMENU.RefreshFinanceTotalsIfVisible` `ANIM.SpawnFloatingValueIndicator` `PlaySoundEffect` | [`LANCMD.PAS:224`](../../../../src/main/LANCMD.PAS#L224) |
-| 20 | Terrain | automatic | `Status != 0` | Handled | Report the terrain validation failure and consume the command. | returns `True` | `ShowTileCommandStatus` | [`LANCMD.PAS:232`](../../../../src/main/LANCMD.PAS#L232) |
-| 21 | Dispatch | automatic | `Operation != 66 && Operation != 67 && Operation != 68 && Operation != 70 && Operation != 73 && Operation != 76 && Operation != 82 && Operation != 83` | Invalid | Reject any operation outside the supported command set. | returns `False` |  | [`LANCMD.PAS:70`](../../../../src/main/LANCMD.PAS#L70) |
+| 0 | Ready | command |  | Decode | Draw the same random numbers in both games: the number of the action is the seed. |  |  | [`LANCMD.PAS:247`](../../../../src/plus/lan/LANCMD.PAS#L247) |
+| 1 | Decode | automatic | `Bytes < 1 \|\| Bytes > 6` | Invalid | Reject a command that is empty or longer than six bytes. | returns `False` |  | [`LANCMD.PAS:190`](../../../../src/plus/lan/LANCMD.PAS#L190) |
+| 2 | Decode | automatic | `Bytes >= 1 && Bytes <= 6` | Coordinates | Decode operation, argument and both coordinate pairs. Final zero bytes are left out of the packet. |  |  | [`LANCMD.PAS:192`](../../../../src/plus/lan/LANCMD.PAS#L192) |
+| 3 | Coordinates | automatic | `!ValidPoints` | Invalid | Reject invalid coordinates even for non-map operations. | returns `False` |  | [`LANCMD.PAS:195`](../../../../src/plus/lan/LANCMD.PAS#L195) |
+| 4 | Coordinates | automatic | `ValidPoints` | Dispatch | Pack the first coordinate pair as a tile position. |  | `PackTile` | [`LANCMD.PAS:196`](../../../../src/plus/lan/LANCMD.PAS#L196) |
+| 5 | Dispatch | automatic | `Operation == 66` | Building | Look up the menu selection for a build command. |  | `CanSelectBuilding` | [`LANCMD.PAS:199`](../../../../src/plus/lan/LANCMD.PAS#L199) |
+| 6 | Building | automatic | `!SelectableBuilding` | Invalid | Reject a building that no player can choose. | returns `False` |  | [`LANCMD.PAS:63`](../../../../src/plus/lan/LANCMD.PAS#L63) |
+| 7 | Building | automatic | `SelectableBuilding && Status == 0` | Handled | Play the confirmation sound and place the building when validation succeeds. | returns `True` | `GFX.ValidateTilePlacement` `PlaySoundEffect` `WORLDOBJ.PlaceConstruction` | [`LANCMD.PAS:202`](../../../../src/plus/lan/LANCMD.PAS#L202) |
+| 8 | Building | automatic | `SelectableBuilding && Status != 0` | Handled | Report the tile placement status while treating the operation as handled. | returns `True` | `GFX.ValidateTilePlacement` `ShowTileCommandStatus` | [`LANCMD.PAS:208`](../../../../src/plus/lan/LANCMD.PAS#L208) |
+| 9 | Dispatch | automatic | `Operation == 67` | Handled | Set the drag-start terrain kind and attempt to place a construction line. | returns `True` | `DUMMY.ReadBoundedTerrainBaseKind` `WORLDOBJ.TryPlaceConstructionLine` | [`LANCMD.PAS:212`](../../../../src/plus/lan/LANCMD.PAS#L212) |
+| 10 | Dispatch | automatic | `Operation == 68` | Handled | Demolish the selected tile or building for the active company. | returns `True` | `WORLDOBJ.DemolishTileOrBuilding` | [`LANCMD.PAS:215`](../../../../src/plus/lan/LANCMD.PAS#L215) |
+| 11 | Dispatch | automatic | `Operation == 70 && !((Argument >= 18 && Argument <= 21) \|\| Argument == 23 \|\| Argument == 24)` | Invalid | Reject an argument outside the allowed action range. | returns `False` |  | [`LANCMD.PAS:66`](../../../../src/plus/lan/LANCMD.PAS#L66) |
+| 12 | Dispatch | automatic | `Operation == 70 && ((Argument >= 18 && Argument <= 21) \|\| Argument == 23 \|\| Argument == 24)` | Handled | Apply the selected finance-window action. | returns `True` | `GELDMENU.ApplyLanFinanceAction` | [`LANCMD.PAS:217`](../../../../src/plus/lan/LANCMD.PAS#L217) |
+| 13 | Dispatch | automatic | `Operation == 73 && !(Argument <= 3)` | Invalid | Reject an argument outside the allowed action range. | returns `False` |  | [`LANCMD.PAS:67`](../../../../src/plus/lan/LANCMD.PAS#L67) |
+| 14 | Dispatch | automatic | `Operation == 73 && (Argument <= 3)` | Handled | Apply the selected building information action. | returns `True` | `INFOBOXU.ApplyLanBuildingAction` | [`LANCMD.PAS:218`](../../../../src/plus/lan/LANCMD.PAS#L218) |
+| 15 | Dispatch | automatic | `Operation == 83 && !(Argument < SabotageCount)` | Invalid | Reject an argument outside the allowed action range. | returns `False` |  | [`LANCMD.PAS:68`](../../../../src/plus/lan/LANCMD.PAS#L68) |
+| 16 | Dispatch | automatic | `Operation == 83 && (Argument < SabotageCount)` | Handled | Request the selected sabotage at the target tile. | returns `True` | `SOUND.RequestSabotageAtTile` | [`LANCMD.PAS:234`](../../../../src/plus/lan/LANCMD.PAS#L234) |
+| 17 | Dispatch | automatic | `Operation == 82` | Terrain | Attempt to raise the selected terrain vertex. |  | `MAP.RaiseTerrainVertexWithCost` | [`LANCMD.PAS:220`](../../../../src/plus/lan/LANCMD.PAS#L220) |
+| 18 | Dispatch | automatic | `Operation == 76` | Terrain | Attempt to lower the selected terrain vertex. |  | `MAP.LowerTerrainVertexWithCost` | [`LANCMD.PAS:221`](../../../../src/plus/lan/LANCMD.PAS#L221) |
+| 19 | Terrain | automatic | `Status == 0` | Handled | Book the cost, refresh the finance totals and post the edit feedback. | returns `True` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `GELDMENU.RefreshFinanceTotalsIfVisible` `ANIM.SpawnFloatingValueIndicator` `PlaySoundEffect` | [`LANCMD.PAS:224`](../../../../src/plus/lan/LANCMD.PAS#L224) |
+| 20 | Terrain | automatic | `Status != 0` | Handled | Report the terrain validation failure and consume the command. | returns `True` | `ShowTileCommandStatus` | [`LANCMD.PAS:232`](../../../../src/plus/lan/LANCMD.PAS#L232) |
+| 21 | Dispatch | automatic | `Operation != 66 && Operation != 67 && Operation != 68 && Operation != 70 && Operation != 73 && Operation != 76 && Operation != 82 && Operation != 83` | Invalid | Reject any operation outside the supported command set. | returns `False` |  | [`LANCMD.PAS:70`](../../../../src/plus/lan/LANCMD.PAS#L70) |
 
 ## Events
 
@@ -116,14 +116,14 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `ApplyLanCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `MakesSense` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `Carry` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `RepeatLanCommands` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `QueueCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `QueueMapTool` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `CanSelectBuilding` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
-| `ShowTileCommandStatus` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
+| `ApplyLanCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `MakesSense` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `Carry` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `RepeatLanCommands` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `QueueCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `QueueMapTool` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `CanSelectBuilding` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
+| `ShowTileCommandStatus` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
 
 ## Notes
 

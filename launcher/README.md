@@ -19,7 +19,7 @@ Scans its own folder, `play` inside/beside it, the listed games and user-added f
 
 ## Versions
 
-- **Plus**: full additions + multiplayer; **Settings** controls window size, interface/map scale, frame limit, VSync, smooth terrain edges and intro.
+- **Plus**: full additions + multiplayer; **Settings** controls window size, interface/map scale, frame limit, VSync, smooth terrain edges, intro and [local achievements](../docs/achievements.md).
 - **32-bit Classic**: Win32 retail ports (`HOLIDAY32.EXE` German, `HOLIDAY32E.EXE` English); assigned automatically to matching-language original or free assets.
 
 ## Install

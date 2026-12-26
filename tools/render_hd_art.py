@@ -4,7 +4,7 @@
 
 Writes src/art/WOOD1.BMP and WOOD2.BMP (8 bits, PLANK_WIDTH pixels at interface scale 1 and 2) and KEYS1.BMP and
 KEYS2.BMP (24 bits). A row of KEYS holds one state for each style of the game's keys, see STATES and STYLES.
-The mean of WOOD's palette over the picture is MEAN in every channel: HDVIEW.PAS multiplies it to the color of the wood in
+The mean of WOOD's palette over the picture is MEAN in every channel: PLUSVIEW.PAS multiplies it to the color of the wood in
 the installed graphics. The plank repeats without a seam.
 """
 from __future__ import annotations

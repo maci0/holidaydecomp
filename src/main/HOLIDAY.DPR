@@ -9,7 +9,7 @@ uses Forms, WinProcs, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, 
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
   GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE
-  {$IFDEF WIN32}, SPANDATA{$ENDIF}{$IFDEF PLUS}, HDVIEW, LANGAME{$ENDIF};
+  {$IFDEF WIN32}, SPANDATA{$ENDIF}{$IFDEF PLUS}, PLUSVIEW, LANGAME, ACHIEVE{$ENDIF};
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION,
   SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR,
@@ -104,14 +104,14 @@ begin
     if LanGuest and (MAP.LocaleMode = 0) then Application.Title := 'Holiday Island LAN - Gast';
     for FormIndex := 0 to Screen.FormCount - 1 do
       Screen.Forms[FormIndex].Caption := Application.Title;
-    HDVIEW.OwnPanels(TForm(MAP.MainScreenFormPtr), [MAP.BackgroundFormPtr, MAP.DummyFormPtr, MAP.EndingFormPtr]);
-    HDVIEW.ListOneWindow;
+    PLUSVIEW.OwnPanels(TForm(MAP.MainScreenFormPtr), [MAP.BackgroundFormPtr, MAP.DummyFormPtr, MAP.EndingFormPtr]);
+    PLUSVIEW.ListOneWindow; ACHIEVE.InitAchievements;
 {$ENDIF}
     Application.Run;
 {$IFDEF WIN32}
   finally
 {$IFDEF PLUS}
-    LANGAME.StopLanGame;
+    ACHIEVE.ShutdownAchievements; LANGAME.StopLanGame;
 {$ENDIF}
     SetErrorMode(SavedErrorMode);
     CloseHandle(InstanceLock);

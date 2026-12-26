@@ -8,97 +8,97 @@
   "summary": "The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.",
   "sources": [
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.EndTick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.CheckView",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Tick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.PublishState",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Mirror",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.MeasureTick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.HandleAction",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Queue",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "Publish",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "PublishSoon",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "InvalidateGuestTurn",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.CodeTick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.Foresee",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "LookAlike",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.CodeReport",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.CodeWorld",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.CodeFigures",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.Differs",
       "basis": "source"
     },
     {
-      "file": "src/main/LANWORLD.PAS",
+      "file": "src/plus/lan/LANWORLD.PAS",
       "function": "IsOutdated",
       "basis": "source"
     }

@@ -8,77 +8,77 @@
   "summary": "A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.",
   "sources": [
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Listen",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Dial",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.TryDial",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.CheckConnect",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.AcceptGuest",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ApproveClick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.LetGuestIn",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeclineClick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Drop",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ReadPackets",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Tick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Stop",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "Connected",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ReceiveState",
       "basis": "source"
     }

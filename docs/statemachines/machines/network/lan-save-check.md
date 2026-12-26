@@ -55,15 +55,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | check |  | Size | Read the file size before inspecting the envelope. |  | `FileSize` | [`LANSTATE.PAS:88`](../../../../src/main/LANSTATE.PAS#L88) |
-| 1 | Size | automatic | `Size <= 12 \|\| Size > 67108864` | Rejected | Reject files without a body or larger than 64 MiB. | returns `False` |  | [`LANSTATE.PAS:89`](../../../../src/main/LANSTATE.PAS#L89) |
-| 2 | Size | automatic | `Size > 12 && Size <= 67108864` | Tag | Read the six-byte LAN save tag. |  | `BlockRead` | [`LANSTATE.PAS:91`](../../../../src/main/LANSTATE.PAS#L91) |
-| 3 | Tag | automatic | `!TagMatches` | Rejected | Reject a file with a different save tag. | returns `False` |  | [`LANSTATE.PAS:92`](../../../../src/main/LANSTATE.PAS#L92) |
-| 4 | Tag | automatic | `TagMatches` | Turn | Seek to and read the turn and stored checksum. |  | `Seek` `BlockRead` | [`LANSTATE.PAS:93`](../../../../src/main/LANSTATE.PAS#L93) |
-| 5 | Turn | automatic | `Mode < 1 \|\| Mode > 3 \|\| Outcome > 3` | Rejected | Reject impossible mode or outcome values. | returns `False` |  | [`LANSTATE.PAS:96`](../../../../src/main/LANSTATE.PAS#L96) |
-| 6 | Turn | automatic | `Mode >= 1 && Mode <= 3 && Outcome <= 3` | Checksum | Compute the checksum of the tag, body and turn and rewind the file. |  | `SaveChecksum` `Seek` | [`LANSTATE.PAS:97`](../../../../src/main/LANSTATE.PAS#L97) |
-| 7 | Checksum | automatic | `ChecksumMatches` | Accepted | Accept the envelope when the checksums agree. | returns `True` |  | [`LANSTATE.PAS:99`](../../../../src/main/LANSTATE.PAS#L99) |
-| 8 | Checksum | automatic | `!ChecksumMatches` | Rejected | Reject the envelope when the checksum differs. | returns `False` |  | [`LANSTATE.PAS:99`](../../../../src/main/LANSTATE.PAS#L99) |
+| 0 | Ready | check |  | Size | Read the file size before inspecting the envelope. |  | `FileSize` | [`LANSTATE.PAS:88`](../../../../src/plus/lan/LANSTATE.PAS#L88) |
+| 1 | Size | automatic | `Size <= 12 \|\| Size > 67108864` | Rejected | Reject files without a body or larger than 64 MiB. | returns `False` |  | [`LANSTATE.PAS:89`](../../../../src/plus/lan/LANSTATE.PAS#L89) |
+| 2 | Size | automatic | `Size > 12 && Size <= 67108864` | Tag | Read the six-byte LAN save tag. |  | `BlockRead` | [`LANSTATE.PAS:91`](../../../../src/plus/lan/LANSTATE.PAS#L91) |
+| 3 | Tag | automatic | `!TagMatches` | Rejected | Reject a file with a different save tag. | returns `False` |  | [`LANSTATE.PAS:92`](../../../../src/plus/lan/LANSTATE.PAS#L92) |
+| 4 | Tag | automatic | `TagMatches` | Turn | Seek to and read the turn and stored checksum. |  | `Seek` `BlockRead` | [`LANSTATE.PAS:93`](../../../../src/plus/lan/LANSTATE.PAS#L93) |
+| 5 | Turn | automatic | `Mode < 1 \|\| Mode > 3 \|\| Outcome > 3` | Rejected | Reject impossible mode or outcome values. | returns `False` |  | [`LANSTATE.PAS:96`](../../../../src/plus/lan/LANSTATE.PAS#L96) |
+| 6 | Turn | automatic | `Mode >= 1 && Mode <= 3 && Outcome <= 3` | Checksum | Compute the checksum of the tag, body and turn and rewind the file. |  | `SaveChecksum` `Seek` | [`LANSTATE.PAS:97`](../../../../src/plus/lan/LANSTATE.PAS#L97) |
+| 7 | Checksum | automatic | `ChecksumMatches` | Accepted | Accept the envelope when the checksums agree. | returns `True` |  | [`LANSTATE.PAS:99`](../../../../src/plus/lan/LANSTATE.PAS#L99) |
+| 8 | Checksum | automatic | `!ChecksumMatches` | Rejected | Reject the envelope when the checksum differs. | returns `False` |  | [`LANSTATE.PAS:99`](../../../../src/plus/lan/LANSTATE.PAS#L99) |
 
 ## Events
 
@@ -85,9 +85,9 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `CheckLanSave` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/main/LANSTATE.PAS) |
-| `SaveChecksum` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/main/LANSTATE.PAS) |
-| `FinishLanSave` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/main/LANSTATE.PAS) |
+| `CheckLanSave` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/plus/lan/LANSTATE.PAS) |
+| `SaveChecksum` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/plus/lan/LANSTATE.PAS) |
+| `FinishLanSave` | Object Pascal source |  | [`LANSTATE.PAS`](../../../../src/plus/lan/LANSTATE.PAS) |
 | `IsLanSave` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 

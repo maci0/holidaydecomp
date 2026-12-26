@@ -13,7 +13,7 @@ procedure ShowNotice(const English, German: AnsiString);
 function IsChatInput(const Msg: TMsg): Boolean;
 
 implementation
-uses Controls, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils, DATEN, GFX, HDVIEW, LANCURS, LANPLAY, MAP, SCHIRM;
+uses Controls, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils, DATEN, GFX, PLUSVIEW, LANCURS, LANPLAY, MAP, SCHIRM;
 
 const
   MaxLines = 6;

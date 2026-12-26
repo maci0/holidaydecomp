@@ -45,14 +45,20 @@ type LogItem = { step?: Step; note?: string; n: number };
 const HEAD = 48;
 const CHROME = 64;
 
-// Transition sources read "BASENAME.PAS:123"; every unit, HOLIDAY.DPR included, lives in src/main.
+// Transition sources read "BASENAME.PAS:123"; resolve the unit's source directory.
 function srcLink(src: string): HTMLElement {
   const m = /^([A-Za-z0-9_]+\.(?:PAS|DPR|INC)):(\d+)$/i.exec(src);
   if (!m) return h("code", {}, src);
+  const upper = m[1].toUpperCase();
+  let dir = "src/main/";
+  if (upper === "SPANDATA.PAS") dir = "src/win32/";
+  else if (upper.startsWith("LAN") && upper.endsWith(".PAS")) dir = "src/plus/lan/";
+  else if (upper === "ACHIEVE.PAS" || upper === "ACHSTORE.PAS") dir = "src/plus/achievements/";
+  else if (/^(?:FRAMES|PERFVIEW|PLUSKEYS|PLUSTEXT|PLUSVIEW)\.PAS$/.test(upper)) dir = "src/plus/";
   return h(
     "a",
     {
-      href: `${REPO}src/main/${m[1]}#L${m[2]}`,
+      href: `${REPO}${dir}${m[1]}#L${m[2]}`,
       rel: "noopener",
       title: "Open this line on GitHub",
     },

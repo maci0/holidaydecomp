@@ -39,10 +39,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | blit | `scale == 1` | Ready | Copy the original sprite at its native size. | `path = 1` | `BitBlt` | [`HDVIEW.PAS:451`](../../../../src/main/HDVIEW.PAS#L451) |
-| 1 | Ready | blit | `scale == 2` | Scaled | Double the destination origin before looking up an atlas. |  |  | [`HDVIEW.PAS:454`](../../../../src/main/HDVIEW.PAS#L454) |
-| 2 | Scaled | automatic | `bound && copy_ok` | Ready | Copy the doubled source rectangle from the matching atlas. | `path = 2` | `BitBlt` | [`HDVIEW.PAS:460`](../../../../src/main/HDVIEW.PAS#L460) |
-| 3 | Scaled | automatic | `!bound \|\| !copy_ok` | Ready | Stretch the native bitmap when no scaled copy succeeds. | `path = 3` | `SetStretchBltMode` `StretchBlt` | [`HDVIEW.PAS:462`](../../../../src/main/HDVIEW.PAS#L462) |
+| 0 | Ready | blit | `scale == 1` | Ready | Copy the original sprite at its native size. | `path = 1` | `BitBlt` | [`PLUSVIEW.PAS:451`](../../../../src/plus/PLUSVIEW.PAS#L451) |
+| 1 | Ready | blit | `scale == 2` | Scaled | Double the destination origin before looking up an atlas. |  |  | [`PLUSVIEW.PAS:454`](../../../../src/plus/PLUSVIEW.PAS#L454) |
+| 2 | Scaled | automatic | `bound && copy_ok` | Ready | Copy the doubled source rectangle from the matching atlas. | `path = 2` | `BitBlt` | [`PLUSVIEW.PAS:460`](../../../../src/plus/PLUSVIEW.PAS#L460) |
+| 3 | Scaled | automatic | `!bound \|\| !copy_ok` | Ready | Stretch the native bitmap when no scaled copy succeeds. | `path = 3` | `SetStretchBltMode` `StretchBlt` | [`PLUSVIEW.PAS:462`](../../../../src/plus/PLUSVIEW.PAS#L462) |
 
 ## Events
 
@@ -63,10 +63,10 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `LoadMapAtlas` | Object Pascal source |  | [`HDVIEW.PAS`](../../../../src/main/HDVIEW.PAS) |
-| `BindMapAtlasHandle` | Object Pascal source |  | [`HDVIEW.PAS`](../../../../src/main/HDVIEW.PAS) |
-| `MapSpriteBlt` | Object Pascal source |  | [`HDVIEW.PAS`](../../../../src/main/HDVIEW.PAS) |
-| `ReleaseMapAtlases` | Object Pascal source |  | [`HDVIEW.PAS`](../../../../src/main/HDVIEW.PAS) |
+| `LoadMapAtlas` | Object Pascal source |  | [`PLUSVIEW.PAS`](../../../../src/plus/PLUSVIEW.PAS) |
+| `BindMapAtlasHandle` | Object Pascal source |  | [`PLUSVIEW.PAS`](../../../../src/plus/PLUSVIEW.PAS) |
+| `MapSpriteBlt` | Object Pascal source |  | [`PLUSVIEW.PAS`](../../../../src/plus/PLUSVIEW.PAS) |
+| `ReleaseMapAtlases` | Object Pascal source |  | [`PLUSVIEW.PAS`](../../../../src/plus/PLUSVIEW.PAS) |
 
 ## Notes
 

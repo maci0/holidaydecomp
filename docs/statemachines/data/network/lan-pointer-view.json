@@ -8,17 +8,17 @@
   "summary": "The other player's pointer is an arrow in the company's color with the name below, at the place of the last message.",
   "sources": [
     {
-      "file": "src/main/LANCURS.PAS",
+      "file": "src/plus/lan/LANCURS.PAS",
       "function": "DrawOtherCursor",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "OtherCursor",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
       "basis": "source"
     }

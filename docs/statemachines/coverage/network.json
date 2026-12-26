@@ -1,58 +1,58 @@
 [
   {
-    "file": "src/main/LANCMD.PAS",
+    "file": "src/plus/lan/LANCMD.PAS",
     "verdict": "machine",
     "machine": "lan-command",
     "reason": "Guest payload construction and host world command dispatch."
   },
   {
-    "file": "src/main/LANCODE.PAS",
+    "file": "src/plus/lan/LANCODE.PAS",
     "verdict": "machine",
     "machine": "lan-publish",
     "reason": "Coding and decoding of worlds and figures for the LAN connection."
   },
   {
-    "file": "src/main/LANCHAT.PAS",
+    "file": "src/plus/lan/LANCHAT.PAS",
     "verdict": "stateless",
     "reason": "The chat box, its last lines and notices about the other player. It changes no game state."
   },
   {
-    "file": "src/main/LANCURS.PAS",
+    "file": "src/plus/lan/LANCURS.PAS",
     "verdict": "machine",
     "reason": "Sharing and drawing of the players' pointers.",
     "machine": "lan-pointer-view"
   },
   {
-    "file": "src/main/LANGAME.PAS",
+    "file": "src/plus/lan/LANGAME.PAS",
     "verdict": "machine",
     "machine": "lan-control",
     "reason": "Host and guest controller, both players' actions, pause and callbacks."
   },
   {
-    "file": "src/main/LANINFO.PAS",
+    "file": "src/plus/lan/LANINFO.PAS",
     "verdict": "stateless",
     "reason": "Status strip and network icon drawing."
   },
   {
-    "file": "src/main/LANPLAY.PAS",
+    "file": "src/plus/lan/LANPLAY.PAS",
     "verdict": "machine",
     "machine": "lan-peer",
     "reason": "Peer lifecycle, host publication, guest receipt and action delivery."
   },
   {
-    "file": "src/main/LANSOUND.PAS",
+    "file": "src/plus/lan/LANSOUND.PAS",
     "verdict": "machine",
     "reason": "Choice of who hears a sound, and what is passed to the guest.",
     "machine": "lan-sound"
   },
   {
-    "file": "src/main/LANSTATE.PAS",
+    "file": "src/plus/lan/LANSTATE.PAS",
     "verdict": "machine",
     "machine": "lan-outcome",
     "reason": "Match result evaluation and the LAN save envelope checks."
   },
   {
-    "file": "src/main/LANWORLD.PAS",
+    "file": "src/plus/lan/LANWORLD.PAS",
     "verdict": "machine",
     "machine": "lan-world",
     "reason": "Authoritative world capture, guest validation and snapshot installation."

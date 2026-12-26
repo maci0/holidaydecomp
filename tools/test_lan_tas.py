@@ -33,13 +33,13 @@ def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
 
 
 def test_first_message_is_the_one_of_the_game() -> None:
-    source = (Path(__file__).resolve().parents[1] / "src/main/LANPLAY.PAS").read_text("latin-1")
+    source = (Path(__file__).resolve().parents[1] / "src/plus/lan/LANPLAY.PAS").read_text("latin-1")
     assert f"WireHello: array[0..{len(wire.HELLO) - 1}] of Char = '{wire.HELLO.decode()}';" in source
 
 
 def test_moments_are_told_apart_by_the_sizes_of_the_game() -> None:
-    source = (Path(__file__).resolve().parents[1] / "src/main/LANPLAY.PAS").read_text("latin-1")
-    source += (Path(__file__).resolve().parents[1] / "src/main/LANCODE.PAS").read_text("latin-1")
+    source = (Path(__file__).resolve().parents[1] / "src/plus/lan/LANPLAY.PAS").read_text("latin-1")
+    source += (Path(__file__).resolve().parents[1] / "src/plus/lan/LANCODE.PAS").read_text("latin-1")
     widths = {"Boolean": 1, "Byte": 1, "ShortInt": 1, "Word": 2, "LongInt": 4}
     sizes = {0: "pointer"}
     for name, record in (("pointer", "TLanCursor"), ("view", "TLanView"), ("sound", "TLanSound"), ("news", "TLanNews")):

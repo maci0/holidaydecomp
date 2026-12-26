@@ -96,6 +96,7 @@ wine HOLIDAYPLUS.EXE /en /size=1600x1000 /scale=2 /skipintro
 - Plus saves every five minutes while the game runs: `MAPS\Autosave.map`, or in a LAN game, on the host only, `Autosave.lan` in the [LAN save folder](#lan-saves). `AutoSave=N` under `[Game]` in `HOLHD.INI` sets the minutes (up to 1440; 0 is off). A save goes to a temporary file first, so an interrupted one leaves the previous save intact.
 - Plus interpolates figures between the 10 ticks/s simulation (simulation unchanged), defaulting to `/vsync` and `/fps=0` (refresh rate). `/fps=N` caps up to 1000 (`≤10` restores 10 fps motion); `/novsync` disables VSync (without `/fps`, draws uncapped at full CPU core). `HOLHD.INI` `[Game]` supports `VSync=0` or `1` and `FPS=N`; CLI overrides INI.
 - `/skipintro`: skips intro movies and title splash.
+- `/achievements` or `/noachievements`: enables or disables [local achievements](achievements.md) (50 achievements; default on; `Achievements=0|1` in `HOLHD.INI`; press **E** in game).
 - `/fixes` (default): clears overlapping land/road/river pixels before painting. `/original` restores original mask conditions (can reintroduce seams) while keeping HD sizing and runtime compatibility.
 
 Win32 uses its own VCL controls/resources, replaces segmented pointers, widens window/bitmap handles, and preserves 16-bit saved-record fields. Gameplay and saves remain under test.

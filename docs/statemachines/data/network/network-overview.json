@@ -8,62 +8,62 @@
   "summary": "The host owns the simulation and shares world snapshots. The guest sends commands at any time and carries them out at once in its own game, which also foresees the host's ticks. The host's world then confirms or corrects both.",
   "sources": [
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "StartLanGame",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "StopLanGame",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.Capture",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.Apply",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.Act",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.Tick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.PublishState",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCMD.PAS",
+      "file": "src/plus/lan/LANCMD.PAS",
       "function": "ApplyLanCommand",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "DecideLanOutcome",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "CheckLanSave",
       "basis": "source"
     },
     {
-      "file": "src/main/LANWORLD.PAS",
+      "file": "src/plus/lan/LANWORLD.PAS",
       "function": "ApplyWorld",
       "basis": "source"
     },

@@ -1,4 +1,4 @@
-unit HDKEYS;
+unit PLUSKEYS;
 { The keys that the 32-bit HD game adds to those of the original. }
 interface
 uses Classes;
@@ -7,7 +7,7 @@ uses Classes;
 function HandleHDKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;
 
 implementation
-uses Windows, Forms, SysUtils, DATEN, GFX, LANCHAT, LANCURS, LANGAME, MAP;
+uses Windows, Forms, SysUtils, ACHIEVE, DATEN, GFX, PLUSVIEW, LANCHAT, LANCURS, LANGAME, MAP;
 
 const
   { DATEN.GameSpeedPeriod at the ends of the slider in the options }
@@ -48,8 +48,9 @@ type
   end;
 const
   PauseRow = 3; { LAN games have none }
-  SoloRows = 15; { the rest is for LAN games }
-  Rows: array[1..18] of TRow = (
+  AchievementsRow = 13;
+  SoloRows = 16; { the rest is for LAN games }
+  Rows: array[1..19] of TRow = (
     (English: 'F1-F12: terrain, demolish, build'; German: 'F1-F12: Gel'#228'nde, Abriss, Bauen'),
     (English: '1, D: load and save'; German: '1, D: Laden und Speichern'),
     (English: '2, P: pause'; German: '2, P: Pause'),
@@ -62,6 +63,7 @@ const
     (English: 'Insert, Delete: turn the map'; German: 'Einfg, Entf: Karte drehen'),
     (English: '+, -: game speed'; German: '+, -: Spieltempo'),
     (English: 'Space: close a window'; German: 'Leertaste: Fenster schlie'#223'en'),
+    (English: 'E: achievements'; German: 'E: Erfolge'),
     (English: 'K: this list'; German: 'K: diese Liste'),
     (English: 'Ctrl+F8: frame rate and network'; German: 'Strg+F8: Bildrate und Netzwerk'),
     (English: 'Esc, Q: leave the game'; German: 'Esc, Q: Spiel verlassen'),
@@ -75,7 +77,8 @@ begin
   if LanMatch then Last := High(Rows) else Last := SoloRows;
   Text := '';
   for I := 1 to Last do
-    if not LanMatch or (I <> PauseRow) then Text := Text + Local(Rows[I].English, Rows[I].German) + #13#10;
+    if (not LanMatch or (I <> PauseRow)) and (PLUSVIEW.AchievementsEnabled or (I <> AchievementsRow)) then
+      Text := Text + Local(Rows[I].English, Rows[I].German) + #13#10;
   Application.MessageBox(PChar(Text), PChar(Local('Keys', 'Tasten')), MB_OK);
 end;
 
@@ -88,6 +91,7 @@ begin
     case Key of
       VK_ADD, Plus: ChangeSpeed(1);
       VK_SUBTRACT, Minus: ChangeSpeed(-1);
+      Ord('E'): if PLUSVIEW.AchievementsEnabled then ACHIEVE.ToggleAchievementWindow else Result := False;
       Ord('K'): ShowKeys;
       VK_RETURN, Ord('T'): if LanMatch then LANCHAT.OpenChat;
       Ord('J'):

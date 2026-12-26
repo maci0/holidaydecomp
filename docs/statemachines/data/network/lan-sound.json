@@ -8,27 +8,27 @@
   "summary": "Only the host's game knows when the island makes a sound. It plays what its own player sees and passes on what the guest's player sees, the same sound at most every 300 milliseconds.",
   "sources": [
     {
-      "file": "src/main/LANSOUND.PAS",
+      "file": "src/plus/lan/LANSOUND.PAS",
       "function": "HeardAt",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSOUND.PAS",
+      "file": "src/plus/lan/LANSOUND.PAS",
       "function": "PlaysHere",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSOUND.PAS",
+      "file": "src/plus/lan/LANSOUND.PAS",
       "function": "PlayFromHost",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "SendSound",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
       "basis": "source"
     }

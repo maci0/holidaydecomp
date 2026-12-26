@@ -112,7 +112,7 @@ type
   end;
 implementation
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}HDVIEW, LANGAME, LANSTATE, {$ENDIF}
+uses {$IFDEF PLUS}ACHIEVE, PLUSVIEW, LANGAME, LANSTATE, {$ENDIF}
   WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
@@ -351,7 +351,7 @@ var
   EventClock: LongInt absolute MAP.EventClockStorage;
 begin
 {$IFDEF PLUS}
-  if LanMatch then
+  ACHIEVE.OnNews(MessageKind, FirstNameIndex, SecondNameIndex); if LanMatch then
   begin
     LANGAME.PassNewsOn(MessageKind, FirstNameIndex, SecondNameIndex, FirstAmount, SecondAmount, EventPoint);
     CenterOnEvent := False; { the player may be building somewhere else }

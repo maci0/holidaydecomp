@@ -1,5 +1,5 @@
 import { basename } from "node:path";
-import { SRC_ROOT } from "./scan";
+import { sourcePathOfUnit } from "./scan";
 import type { Machine } from "./schema";
 
 export type Routine = {
@@ -354,7 +354,7 @@ export function citationErrors(builds: readonly Build[], machines: readonly Mach
     const near = new Set(m.states.flatMap((s) => (s.machine ? [...(owned.get(s.machine) ?? [])] : [])).concat([...(owned.get(m.id) ?? [])]));
     for (const { from, to, src } of m.transitions) {
       const [unit, line] = (src ?? "").split(":");
-      const file = `${SRC_ROOT}/${unit}`;
+      const file = sourcePathOfUnit(unit);
       const n = Number(line);
       const inside = (spans.get(file) ?? []).filter((b) => b.line <= n && n <= b.end).map((b) => `${b.unit}.${b.name}`);
       const compiled = builds.some(({ code }) => /\S/.test(code.get(file)?.[n - 1] ?? ""));

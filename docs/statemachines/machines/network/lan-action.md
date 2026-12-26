@@ -68,18 +68,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | action |  | Window | Read the token from the action payload. |  |  | [`LANPLAY.PAS:784`](../../../../src/main/LANPLAY.PAS#L784) |
-| 1 | Window | automatic | `Elapsed >= 1000` | Token | Reset the window and count this as its first action. | `FActions = 1` |  | [`LANPLAY.PAS:788`](../../../../src/main/LANPLAY.PAS#L788) |
-| 2 | Window | automatic | `Elapsed < 1000` | Token | Count the action against the current window. | `FActions += 1` |  | [`LANPLAY.PAS:790`](../../../../src/main/LANPLAY.PAS#L790) |
-| 3 | Token | automatic | `FActions > 200` | Rejected | Reject more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:791`](../../../../src/main/LANPLAY.PAS#L791) |
-| 4 | Token | automatic | `FActions <= 200 && (FTurn == 0 \|\| Turn != FTurn)` | Ignored | Ignore an old token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:800`](../../../../src/main/LANPLAY.PAS#L800) |
-| 5 | Token | automatic | `FActions <= 200 && FTurn != 0 && Turn == FTurn` | Dispatch | Pass the action to the host's game. |  | `TGameSide.Act` | [`LANPLAY.PAS:800`](../../../../src/main/LANPLAY.PAS#L800) |
-| 6 | Dispatch | automatic | `!NameAction && !(GameExists && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:553`](../../../../src/main/LANGAME.PAS#L553) |
-| 7 | Dispatch | automatic | `NameAction` | Named | Take the guest's name. | returns `True` |  | [`LANGAME.PAS:547`](../../../../src/main/LANGAME.PAS#L547) |
-| 8 | Dispatch | automatic | `!NameAction && GameExists && Connected && !Paused` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/main/LANGAME.PAS#L560) |
-| 9 | Apply command | automatic | `CommandAccepted && SameResult` | Agreed | Count the action as answered and let the next world say so. | returns `True` |  | [`LANPLAY.PAS:803`](../../../../src/main/LANPLAY.PAS#L803) |
-| 10 | Apply command | automatic | `CommandAccepted && !SameResult` | Corrected | Publish at once after sabotage or a refusal. | returns `True` |  | [`LANPLAY.PAS:804`](../../../../src/main/LANPLAY.PAS#L804) |
-| 11 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:560`](../../../../src/main/LANGAME.PAS#L560) |
+| 0 | Ready | action |  | Window | Read the token from the action payload. |  |  | [`LANPLAY.PAS:784`](../../../../src/plus/lan/LANPLAY.PAS#L784) |
+| 1 | Window | automatic | `Elapsed >= 1000` | Token | Reset the window and count this as its first action. | `FActions = 1` |  | [`LANPLAY.PAS:788`](../../../../src/plus/lan/LANPLAY.PAS#L788) |
+| 2 | Window | automatic | `Elapsed < 1000` | Token | Count the action against the current window. | `FActions += 1` |  | [`LANPLAY.PAS:790`](../../../../src/plus/lan/LANPLAY.PAS#L790) |
+| 3 | Token | automatic | `FActions > 200` | Rejected | Reject more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:791`](../../../../src/plus/lan/LANPLAY.PAS#L791) |
+| 4 | Token | automatic | `FActions <= 200 && (FTurn == 0 \|\| Turn != FTurn)` | Ignored | Ignore an old token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:800`](../../../../src/plus/lan/LANPLAY.PAS#L800) |
+| 5 | Token | automatic | `FActions <= 200 && FTurn != 0 && Turn == FTurn` | Dispatch | Pass the action to the host's game. |  | `TGameSide.Act` | [`LANPLAY.PAS:800`](../../../../src/plus/lan/LANPLAY.PAS#L800) |
+| 6 | Dispatch | automatic | `!NameAction && !(GameExists && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:553`](../../../../src/plus/lan/LANGAME.PAS#L553) |
+| 7 | Dispatch | automatic | `NameAction` | Named | Take the guest's name. | returns `True` |  | [`LANGAME.PAS:547`](../../../../src/plus/lan/LANGAME.PAS#L547) |
+| 8 | Dispatch | automatic | `!NameAction && GameExists && Connected && !Paused` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:560`](../../../../src/plus/lan/LANGAME.PAS#L560) |
+| 9 | Apply command | automatic | `CommandAccepted && SameResult` | Agreed | Count the action as answered and let the next world say so. | returns `True` |  | [`LANPLAY.PAS:803`](../../../../src/plus/lan/LANPLAY.PAS#L803) |
+| 10 | Apply command | automatic | `CommandAccepted && !SameResult` | Corrected | Publish at once after sabotage or a refusal. | returns `True` |  | [`LANPLAY.PAS:804`](../../../../src/plus/lan/LANPLAY.PAS#L804) |
+| 11 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:560`](../../../../src/plus/lan/LANGAME.PAS#L560) |
 
 ## Events
 
@@ -106,13 +106,13 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `SendAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `EndAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `QueueCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/main/LANCMD.PAS) |
+| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `SendAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `EndAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `QueueCommand` | Object Pascal source |  | [`LANCMD.PAS`](../../../../src/plus/lan/LANCMD.PAS) |
 
 ## Notes
 

@@ -51,7 +51,7 @@ const
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
   WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
@@ -242,8 +242,8 @@ begin
         WindowState := wsNormal;
         MAP.DisplayWidth := Screen.Width;
         MAP.DisplayHeight := Screen.Height;
-        SetBounds((Screen.Width - HDVIEW.WindowWidth) div 2, (Screen.Height - HDVIEW.WindowHeight) div 2,
-          HDVIEW.WindowWidth, HDVIEW.WindowHeight);
+        SetBounds((Screen.Width - PLUSVIEW.WindowWidth) div 2, (Screen.Height - PLUSVIEW.WindowHeight) div 2,
+          PLUSVIEW.WindowWidth, PLUSVIEW.WindowHeight);
         backgroundimage.Stretch := True;
 {$ENDIF}
         FilmPanel.Height := 320;

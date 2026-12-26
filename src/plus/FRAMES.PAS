@@ -19,7 +19,7 @@ procedure DrawSoon;
 
 implementation
 uses Windows, Messages, Classes, ExtCtrls, Forms, Math, MMSystem, SysUtils,
-  ANIM, DARSTELL, DATEN, EREIGN, HDVIEW, LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM;
+  ANIM, DARSTELL, DATEN, EREIGN, PLUSVIEW, LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM;
 
 const
   FrameMessage = WM_USER;

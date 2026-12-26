@@ -8,17 +8,17 @@
   "summary": "At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.",
   "sources": [
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "DecideCoopOutcome",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "DecideLanOutcome",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "ShowLanOutcome",
       "basis": "source"
     },

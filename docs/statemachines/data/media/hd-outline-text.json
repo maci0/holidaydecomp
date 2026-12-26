@@ -8,22 +8,22 @@
   "summary": "Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered.",
   "sources": [
     {
-      "file": "src/main/HDTEXT.PAS",
+      "file": "src/plus/PLUSTEXT.PAS",
       "function": "BeginTextRender",
       "basis": "source"
     },
     {
-      "file": "src/main/HDTEXT.PAS",
+      "file": "src/plus/PLUSTEXT.PAS",
       "function": "DrawOutlineGlyph",
       "basis": "source"
     },
     {
-      "file": "src/main/HDTEXT.PAS",
+      "file": "src/plus/PLUSTEXT.PAS",
       "function": "RenderGlyph",
       "basis": "source"
     },
     {
-      "file": "src/main/HDTEXT.PAS",
+      "file": "src/plus/PLUSTEXT.PAS",
       "function": "EndTextRender",
       "basis": "source"
     }
@@ -135,7 +135,7 @@
     {
       "to": "setup",
       "doc": "Save the target DC and record whether restoration is needed.",
-      "src": "HDTEXT.PAS:158",
+      "src": "PLUSTEXT.PAS:158",
       "from": "idle",
       "event": "begin",
       "actions": [
@@ -149,7 +149,7 @@
     {
       "to": "bitmap",
       "doc": "Force scale one if the DC cannot be saved.",
-      "src": "HDTEXT.PAS:161",
+      "src": "PLUSTEXT.PAS:161",
       "from": "setup",
       "guard": "!restore_dc",
       "actions": [
@@ -159,14 +159,14 @@
     {
       "to": "bitmap",
       "doc": "Retain the atlas path when any outline prerequisite fails.",
-      "src": "HDTEXT.PAS:166",
+      "src": "PLUSTEXT.PAS:166",
       "from": "setup",
       "guard": "restore_dc && !font_ready"
     },
     {
       "to": "outline",
       "doc": "Enable outline drawing after setting transparent background, alignment and ink.",
-      "src": "HDTEXT.PAS:178",
+      "src": "PLUSTEXT.PAS:178",
       "from": "setup",
       "guard": "restore_dc && font_ready",
       "calls": [
@@ -179,7 +179,7 @@
     {
       "to": "outline",
       "doc": "Draw the glyph as an outline and skip both atlas blits.",
-      "src": "HDTEXT.PAS:227",
+      "src": "PLUSTEXT.PAS:227",
       "from": "outline",
       "event": "glyph",
       "guard": "glyph != 0 && outline_drawn",
@@ -193,7 +193,7 @@
     {
       "to": "outline",
       "doc": "Use the atlas mask and ink after an unavailable or failed outline.",
-      "src": "HDTEXT.PAS:228",
+      "src": "PLUSTEXT.PAS:228",
       "from": "outline",
       "event": "glyph",
       "guard": "glyph == 0 || !outline_drawn",
@@ -208,7 +208,7 @@
     {
       "to": "bitmap",
       "doc": "Use the bitmap mask followed by the selected band ink.",
-      "src": "HDTEXT.PAS:228",
+      "src": "PLUSTEXT.PAS:228",
       "from": "bitmap",
       "event": "glyph",
       "actions": [
@@ -222,7 +222,7 @@
     {
       "to": "idle",
       "doc": "Restore the target DC saved at the start of the render.",
-      "src": "HDTEXT.PAS:236",
+      "src": "PLUSTEXT.PAS:236",
       "from": "bitmap",
       "event": "end",
       "guard": "restore_dc",
@@ -236,7 +236,7 @@
     {
       "to": "idle",
       "doc": "Restore the target DC saved at the start of the render.",
-      "src": "HDTEXT.PAS:236",
+      "src": "PLUSTEXT.PAS:236",
       "from": "outline",
       "event": "end",
       "guard": "restore_dc",
@@ -250,7 +250,7 @@
     {
       "to": "idle",
       "doc": "Finish drawing when SaveDC did not provide a context to restore.",
-      "src": "HDTEXT.PAS:236",
+      "src": "PLUSTEXT.PAS:236",
       "from": "bitmap",
       "event": "end",
       "guard": "!restore_dc"

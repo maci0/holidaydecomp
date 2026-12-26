@@ -8,37 +8,37 @@
   "summary": "Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game does already. The host answers at once if the guest does not see the result yet.",
   "sources": [
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.HandleAction",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ReadPackets",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "SendAction",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.Act",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "EndAction",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCMD.PAS",
+      "file": "src/plus/lan/LANCMD.PAS",
       "function": "QueueCommand",
       "basis": "source"
     }

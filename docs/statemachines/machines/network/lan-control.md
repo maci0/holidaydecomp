@@ -44,14 +44,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Running | poll |  | Running | Update the button and the connection sample. | `WasConnected = Connected` | `TLanGame.UpdateStateButton` | [`LANGAME.PAS:180`](../../../../src/main/LANGAME.PAS#L180) |
-| 1 | Running | state-button | `LanOutcome != 0` | Running | Show the end form once the match has an outcome. |  | `TForm.Show` | [`LANGAME.PAS:217`](../../../../src/main/LANGAME.PAS#L217) |
-| 2 | Running | guest-action | `NameAction` | Running | Take the guest's name, also after the match has ended. |  |  | [`LANGAME.PAS:547`](../../../../src/main/LANGAME.PAS#L547) |
-| 3 | Running | guest-action | `!NameAction && (!Connected \|\| Paused)` | Running | Ignore a command while the guest is gone or after the match has ended. |  |  | [`LANGAME.PAS:553`](../../../../src/main/LANGAME.PAS#L553) |
-| 4 | Running | guest-action | `!NameAction && Connected && !Paused` | Guest command | Keep the host player's pointer and act as the guest's company. | `ActiveCompany = LanCoop ? 1 : 2` | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:556`](../../../../src/main/LANGAME.PAS#L556) |
-| 5 | Guest command | automatic |  | Running | Act as company one again, also after a failure. | `ActiveCompany = 1` |  | [`LANGAME.PAS:563`](../../../../src/main/LANGAME.PAS#L563) |
-| 6 | Running | save |  | Saving | Open the save dialog. The game and the guest go on. |  | `TSaveDialog.Create` | [`LANGAME.PAS:227`](../../../../src/main/LANGAME.PAS#L227) |
-| 7 | Saving | save-return |  | Running | Free the dialog and clear the saving flag even after failure or cancellation. |  | `TSaveDialog.Free` | [`LANGAME.PAS:245`](../../../../src/main/LANGAME.PAS#L245) |
+| 0 | Running | poll |  | Running | Update the button and the connection sample. | `WasConnected = Connected` | `TLanGame.UpdateStateButton` | [`LANGAME.PAS:180`](../../../../src/plus/lan/LANGAME.PAS#L180) |
+| 1 | Running | state-button | `LanOutcome != 0` | Running | Show the end form once the match has an outcome. |  | `TForm.Show` | [`LANGAME.PAS:217`](../../../../src/plus/lan/LANGAME.PAS#L217) |
+| 2 | Running | guest-action | `NameAction` | Running | Take the guest's name, also after the match has ended. |  |  | [`LANGAME.PAS:547`](../../../../src/plus/lan/LANGAME.PAS#L547) |
+| 3 | Running | guest-action | `!NameAction && (!Connected \|\| Paused)` | Running | Ignore a command while the guest is gone or after the match has ended. |  |  | [`LANGAME.PAS:553`](../../../../src/plus/lan/LANGAME.PAS#L553) |
+| 4 | Running | guest-action | `!NameAction && Connected && !Paused` | Guest command | Keep the host player's pointer and act as the guest's company. | `ActiveCompany = LanCoop ? 1 : 2` | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:556`](../../../../src/plus/lan/LANGAME.PAS#L556) |
+| 5 | Guest command | automatic |  | Running | Act as company one again, also after a failure. | `ActiveCompany = 1` |  | [`LANGAME.PAS:563`](../../../../src/plus/lan/LANGAME.PAS#L563) |
+| 6 | Running | save |  | Saving | Open the save dialog. The game and the guest go on. |  | `TSaveDialog.Create` | [`LANGAME.PAS:227`](../../../../src/plus/lan/LANGAME.PAS#L227) |
+| 7 | Saving | save-return |  | Running | Free the dialog and clear the saving flag even after failure or cancellation. |  | `TSaveDialog.Free` | [`LANGAME.PAS:245`](../../../../src/plus/lan/LANGAME.PAS#L245) |
 
 ## Events
 
@@ -79,14 +79,14 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `TLanGame.UpdateStateButton` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TLanGame.StateButtonClick` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TLanGame.Poll` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `LanSimulationPaused` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TLanGame.SaveButtonClick` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TLanGame.FilterHostInput` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `ShowLanOutcome` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TLanGame.UpdateStateButton` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TLanGame.StateButtonClick` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TLanGame.Poll` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TGameSide.Act` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `LanSimulationPaused` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TLanGame.SaveButtonClick` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TLanGame.FilterHostInput` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `ShowLanOutcome` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
 
 ## Notes
 

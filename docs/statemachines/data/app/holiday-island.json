@@ -38,7 +38,7 @@
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "StartLanGame",
       "basis": "source"
     }

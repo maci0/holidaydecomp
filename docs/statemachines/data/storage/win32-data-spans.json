@@ -8,17 +8,17 @@
   "summary": "The Win32 initialization rebuilds selected cross-chunk data tables and checks adjacency where the original layout is still used directly.",
   "sources": [
     {
-      "file": "src/main/SPANDATA.PAS",
+      "file": "src/win32/SPANDATA.PAS",
       "function": "CopyChunk",
       "basis": "source"
     },
     {
-      "file": "src/main/SPANDATA.PAS",
+      "file": "src/win32/SPANDATA.PAS",
       "function": "CopyAnimationChunks",
       "basis": "source"
     },
     {
-      "file": "src/main/SPANDATA.PAS",
+      "file": "src/win32/SPANDATA.PAS",
       "function": "CheckAdjacent",
       "basis": "source"
     }

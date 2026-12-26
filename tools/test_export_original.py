@@ -10,7 +10,7 @@ from export_original import ROOT, export, strip_features, used_units
 def test_strip_features_keeps_the_original_branch():
     source = """uses A
 {$IFDEF PLUS}
-  , HDVIEW
+  , PLUSVIEW
 {$ENDIF}
   ;
 
@@ -60,7 +60,7 @@ def test_export_is_clean(tmp_path):
     assert conditionals == {"ENGLISH"}
     units = {path.stem for path in (tree / "src/main").glob("*.PAS")}
     assert {"SCHIRM", "MAP", "GFX"} <= units
-    assert not units & {"HDVIEW", "SPANDATA", "LANGAME", "LANCHAT", "FRAMES", "HDKEYS"}
+    assert not units & {"PLUSVIEW", "PLUSKEYS", "PLUSTEXT", "SPANDATA", "LANGAME", "LANCHAT", "FRAMES", "ACHIEVE", "ACHSTORE"}
     assert not (tree / "src/data/plus-icon.json").exists()
     with pytest.raises(SystemExit, match="not empty"):
         export(tree)

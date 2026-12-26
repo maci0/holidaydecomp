@@ -45,12 +45,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | any state | frame | `!Seen` | Absent | Show nothing without a match, a connection or a pointer on the map. |  |  | [`LANCURS.PAS:281`](../../../../src/main/LANCURS.PAS#L281) |
-| 1 | Absent | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:282`](../../../../src/main/LANCURS.PAS#L282) |
-| 2 | Drawn | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:282`](../../../../src/main/LANCURS.PAS#L282) |
-| 3 | Outside the view | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:282`](../../../../src/main/LANCURS.PAS#L282) |
-| 4 | Place | automatic | `InView` | Drawn | Keep the map's pixels and draw the arrow and the name. |  | `PaintPicture` | [`LANCURS.PAS:291`](../../../../src/main/LANCURS.PAS#L291) |
-| 5 | Place | automatic | `!InView` | Outside the view | Leave the map as it is. |  |  | [`LANCURS.PAS:289`](../../../../src/main/LANCURS.PAS#L289) |
+| 0 | any state | frame | `!Seen` | Absent | Show nothing without a match, a connection or a pointer on the map. |  |  | [`LANCURS.PAS:281`](../../../../src/plus/lan/LANCURS.PAS#L281) |
+| 1 | Absent | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:282`](../../../../src/plus/lan/LANCURS.PAS#L282) |
+| 2 | Drawn | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:282`](../../../../src/plus/lan/LANCURS.PAS#L282) |
+| 3 | Outside the view | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:282`](../../../../src/plus/lan/LANCURS.PAS#L282) |
+| 4 | Place | automatic | `InView` | Drawn | Keep the map's pixels and draw the arrow and the name. |  | `PaintPicture` | [`LANCURS.PAS:291`](../../../../src/plus/lan/LANCURS.PAS#L291) |
+| 5 | Place | automatic | `!InView` | Outside the view | Leave the map as it is. |  |  | [`LANCURS.PAS:289`](../../../../src/plus/lan/LANCURS.PAS#L289) |
 
 ## Events
 
@@ -69,9 +69,9 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `DrawOtherCursor` | Object Pascal source |  | [`LANCURS.PAS`](../../../../src/main/LANCURS.PAS) |
-| `OtherCursor` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
+| `DrawOtherCursor` | Object Pascal source |  | [`LANCURS.PAS`](../../../../src/plus/lan/LANCURS.PAS) |
+| `OtherCursor` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
 
 ## Notes
 

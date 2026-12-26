@@ -41,6 +41,12 @@ def prepare(system: str, stage: Path, target: str = "english", root: Path = ROOT
     for unit in (*source.glob('*.PAS'), source / 'HOLIDAY.DPR'):
         if unit.name != 'GRAPHICS.PAS':
             shutil.copyfile(unit, stage / unit.name)
+    if system in ('win32', 'plus'):
+        for unit in sorted((root / 'src/win32').glob('*.PAS')):
+            shutil.copyfile(unit, stage / unit.name)
+    if system == 'plus':
+        for unit in sorted((root / 'src/plus').rglob('*.PAS')):
+            shutil.copyfile(unit, stage / unit.name)
     stage_data(root, stage)
     if system == 'win16':
         stage_runtime(root, stage)

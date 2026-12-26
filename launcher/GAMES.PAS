@@ -28,7 +28,7 @@ type
   TSettings = record
     Folder: string;
     Build: TBuild;
-    German, Fixes, SkipIntro, VSync, Internet: Boolean;
+    German, Fixes, SkipIntro, VSync, Achievements, Internet: Boolean;
     Width, Height: Integer; { 0 is the desktop size }
     Scale, MapScale, FrameLimit: Integer;
     PlayerName, HostAddress: string;
@@ -158,6 +158,7 @@ begin
   Result.German := (GetUserDefaultLangID and $3FF) = LANG_GERMAN;
   Result.Fixes := True;
   Result.VSync := True;
+  Result.Achievements := True;
   Result.Scale := 2;
   Result.MapScale := 2;
 end;
@@ -211,6 +212,7 @@ begin
         Fixes := Ini.ReadBool(Section, 'TerrainFixes', Fixes);
         SkipIntro := Ini.ReadBool(Section, 'SkipIntro', SkipIntro);
         VSync := Ini.ReadBool(Section, 'VSync', VSync);
+        Achievements := Ini.ReadBool(Section, 'Achievements', Achievements);
         if not ParseSize(Ini.ReadString(Section, 'Size', ''), Width, Height) then
         begin
           Width := 0;
@@ -269,6 +271,7 @@ begin
       Ini.WriteBool(Section, 'TerrainFixes', Fixes);
       Ini.WriteBool(Section, 'SkipIntro', SkipIntro);
       Ini.WriteBool(Section, 'VSync', VSync);
+      Ini.WriteBool(Section, 'Achievements', Achievements);
       if Width = 0 then Ini.WriteString(Section, 'Size', '')
       else Ini.WriteString(Section, 'Size', Format('%dx%d', [Width, Height]));
       Ini.WriteInteger(Section, 'Scale', Scale);
@@ -790,6 +793,7 @@ begin
   Result := Result + Format(' /scale=%d /mapscale=%d', [Settings.Scale, Settings.MapScale]);
   if Settings.Fixes then Result := Result + ' /fixes' else Result := Result + ' /original';
   if Settings.VSync then Result := Result + ' /vsync' else Result := Result + ' /novsync';
+  if Settings.Achievements then Result := Result + ' /achievements' else Result := Result + ' /noachievements';
   Result := Result + Format(' /fps=%d', [Settings.FrameLimit]);
   { The other player waits for a host; a guest's game never shows the intro. }
   if (Mode = gmHost) or (Settings.SkipIntro and (Mode <> gmJoin)) then Result := Result + ' /skipintro';

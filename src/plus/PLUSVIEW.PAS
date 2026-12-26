@@ -1,4 +1,4 @@
-unit HDVIEW;
+unit PLUSVIEW;
 { Keep physical pixels out of the native control tables. }
 interface
 uses Windows,
@@ -7,7 +7,7 @@ uses Windows,
 var
   WindowWidth, WindowHeight, UIScale: Integer;
   SkipIntro, FixTerrainMasks: Boolean;
-  VSync: Boolean;
+  VSync, AchievementsEnabled: Boolean;
   AutoSaveMinutes: Integer; { between automatic saves; 0 for none }
   FrameLimit: Integer; { frames per second; 0 is the screen's rate with VSync and no limit without }
   MapScale: Integer;
@@ -69,14 +69,16 @@ var
   Settings: array[0..255] of Char;
 
   procedure Usage;
+  var
+    Text: AnsiString;
   begin
-    MessageBox(0, '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/mapscale=1 | /mapscale=2]' +
-      ' [/skipintro]' +
-      ' [/fps=0 to /fps=1000] [/vsync | /novsync]' +
-      ' [/original | /fixes]' +
+    Text := '[/en | /de | /lang] [/size=1280x720] [/scale=1 | /scale=2] [/mapscale=1 | /mapscale=2]' +
+      ' [/skipintro] [/fps=0 to /fps=1000] [/vsync | /novsync]' +
+      ' [/original | /fixes] [/achievements | /noachievements]';
+    Text := Text +
       ' [/host | /host=IPv4 [/guest=IPv4] | /join=IPv4 | /solo] ["/name=player"]' +
-      #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.',
-      GameTitle, MB_OK);
+      #13#10'Sizes start at 640x480, with an 8192-pixel axis and 8192x4320 pixel area limit.';
+    MessageBox(0, PChar(Text), GameTitle, MB_OK);
     Halt(1);
   end;
 
@@ -99,6 +101,7 @@ begin
   MapScaleSet := False;
   FixTerrainMasks := True;
   VSync := GetPrivateProfileInt('Game', 'VSync', 1, Settings) <> 0;
+  AchievementsEnabled := GetPrivateProfileInt('Game', 'Achievements', 1, Settings) <> 0;
   FrameLimit := GetPrivateProfileInt('Game', 'FPS', 0, Settings);
   if (FrameLimit < 0) or (FrameLimit > MaxFrameLimit) then FrameLimit := 0;
   AutoSaveMinutes := GetPrivateProfileInt('Game', 'AutoSave', 5, Settings);
@@ -145,6 +148,8 @@ begin
     else if Copy(Option, 1, 5) = '/FPS=' then FrameLimit := Dimension(Copy(Option, 6, 255), 0, MaxFrameLimit)
     else if Option = '/ORIGINAL' then FixTerrainMasks := False
     else if Option = '/FIXES' then FixTerrainMasks := True
+    else if Option = '/ACHIEVEMENTS' then AchievementsEnabled := True
+    else if Option = '/NOACHIEVEMENTS' then AchievementsEnabled := False
     else if Copy(Option, 1, 7) = '/SCALE=' then
       UIScale := Dimension(Copy(Option, 8, 255), 1, 2)
     else if Copy(Option, 1, 10) = '/MAPSCALE=' then

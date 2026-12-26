@@ -8,17 +8,17 @@
   "summary": "CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.",
   "sources": [
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "CheckLanSave",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "SaveChecksum",
       "basis": "source"
     },
     {
-      "file": "src/main/LANSTATE.PAS",
+      "file": "src/plus/lan/LANSTATE.PAS",
       "function": "FinishLanSave",
       "basis": "source"
     },

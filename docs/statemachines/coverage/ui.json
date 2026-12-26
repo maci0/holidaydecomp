@@ -66,18 +66,28 @@
     "reason": "Shared caption and hint allocation, loading and release."
   },
   {
-    "file": "src/main/HDKEYS.PAS",
+    "file": "src/plus/PLUSKEYS.PAS",
     "verdict": "stateless",
     "reason": "Win32 HD only. Keys for the game speed, the key list, the chat and the way to the other player's pointer."
   },
   {
-    "file": "src/main/PERFVIEW.PAS",
+    "file": "src/plus/PERFVIEW.PAS",
     "verdict": "stateless",
     "reason": "HD only. Ctrl+F8 shows or hides graphs of frame times and LAN traffic. It changes no game state."
   },
   {
-    "file": "src/main/FRAMES.PAS",
+    "file": "src/plus/FRAMES.PAS",
     "verdict": "stateless",
     "reason": "Plus only. Draws figures between game ticks from copies of their slots. It changes no game state."
+  },
+  {
+    "file": "src/plus/achievements/ACHIEVE.PAS",
+    "verdict": "stateless",
+    "reason": "Plus only. Observes game state, shows unlock banners and lists the 50 local achievements. It changes no game state."
+  },
+  {
+    "file": "src/plus/achievements/ACHSTORE.PAS",
+    "verdict": "stateless",
+    "reason": "Plus only. Holds the 50 local achievement definitions and persists unlocks to ACHIEVEMENTS.INI."
   }
 ]

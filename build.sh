@@ -42,13 +42,14 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     build_win32 HOLIDAY32 win32 main HOLIDAY 'WIN32'
     build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;WIN32'
     build_win32 HOLIDAYPLUS plus english HOLIDAYE 'ENGLISH;WIN32;PLUS'
-    cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR "$work/HOLIDAYPLUS/"
+    cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR src/probes/ACHIEVECHECK.DPR "$work/HOLIDAYPLUS/"
     (
         cd "$work/HOLIDAYPLUS"
-        for name in LANREAD LANSTATECHECK; do
+        for name in LANREAD LANSTATECHECK ACHIEVECHECK; do
             run_dcc32 -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
         done
         run_win32 LANSTATECHECK.exe
+        run_win32 ACHIEVECHECK.exe
     )
     mv "$work/HOLIDAYPLUS/LANREAD.exe" dist/LANREAD.EXE
     mv "$work"/HOLIDAY*.EXE "$work"/HOLIDAY*.MAP dist/

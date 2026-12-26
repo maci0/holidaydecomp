@@ -1,5 +1,6 @@
 import type { CoverageReport } from "./coverage";
 import { mermaidOf } from "./mermaid";
+import { sourcePathOfUnit } from "./scan";
 import type { Curiosity, Machine } from "./schema";
 import { THEME, esc } from "./svg";
 
@@ -14,7 +15,7 @@ const link = (m: Machine, from: Machine | null, retailIds: ReadonlySet<string>):
   `[${m.title}](${from && from.subsystem === m.subsystem ? "" : `${from ? "../" : "machines/"}${m.subsystem}/`}${m.id}.md)${editionTag(m, retailIds)}`;
 const transitionSource = (source: string | undefined): string => {
   const location = source?.match(/^([A-Z0-9_]+\.(?:PAS|DPR)):(\d+)$/i);
-  return location ? `[${code(source)}](../../../../src/main/${location[1]}#L${location[2]})` : code(source);
+  return location ? `[${code(source)}](../../../../${sourcePathOfUnit(location[1])}#L${location[2]})` : code(source);
 };
 
 export function machineMarkdown(m: Machine, all: Machine[], retailIds: ReadonlySet<string>): string {

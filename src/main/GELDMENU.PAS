@@ -193,7 +193,7 @@ type
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANCMD, LANPLAY, HDVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANCMD, LANPLAY, PLUSVIEW, {$ENDIF}
   WINPROCS, SESSION, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, WAVEFX, OPTIONEN,
   SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 {$ELSE}
@@ -1426,8 +1426,8 @@ begin
   PrepareScaledBitmap(MenuImage);
   ScaleChild(MenuImage);
   Width := Width * UIScale;
-  Left := (Screen.Width + HDVIEW.WindowWidth) div 2 - Width;
-  Top := (Screen.Height - HDVIEW.WindowHeight) div 2;
+  Left := (Screen.Width + PLUSVIEW.WindowWidth) div 2 - Width;
+  Top := (Screen.Height - PLUSVIEW.WindowHeight) div 2;
 {$ENDIF}
   DrawFinanceHeading;
   RedrawFinanceWindow;

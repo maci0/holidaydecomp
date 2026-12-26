@@ -56,23 +56,29 @@ begin
   for I := Low(BadAddresses) to High(BadAddresses) do
     Check(not IsAddress(BadAddresses[I]), 'refused address ' + BadAddresses[I]);
   Settings := DefaultSettings;
-  Check((Settings.Scale = 2) and (Settings.MapScale = 2), 'default 2x scale');
+  Check((Settings.Scale = 2) and (Settings.MapScale = 2) and Settings.Achievements, 'default 2x scale and achievements');
   Settings.German := True;
   Settings.Width := 1280;
   Settings.Height := 960;
-  Check(Arguments(Settings, gbPlus, gmSolo, '') = '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /fps=0', 'solo');
+  Check(Arguments(Settings, gbPlus, gmSolo, '') =
+    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0', 'solo');
   Check(Arguments(Settings, gbPlus, gmHost, '') =
-    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /fps=0 /skipintro /host', 'host');
-  Check(Copy(Arguments(Settings, gbPlus, gmHost, Loopback), 62, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
-  Check(Copy(Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3'), 62, MaxInt) = '/skipintro /host /guest=10.0.0.3', 'host with a guest');
+    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0 /skipintro /host', 'host');
+  Check(Copy(Arguments(Settings, gbPlus, gmHost, Loopback), 76, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
+  Check(Copy(Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3'), 76, MaxInt) = '/skipintro /host /guest=10.0.0.3', 'host with a guest');
   Check(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2') =
-    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /fps=0 /join=10.0.0.2', 'guest');
+    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0 /join=10.0.0.2', 'guest');
   Settings.PlayerName := 'Ben "B" M'#252'ller';
-  Check(Copy(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2'), 62, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
+  Check(Copy(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2'), 76, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
   Check(Pos('name', Arguments(Settings, gbPlus, gmSolo, '')) = 0, 'no name in a solo game');
+  Settings.Achievements := False;
+  Check(Arguments(Settings, gbPlus, gmSolo, '') =
+    '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /noachievements /fps=0', 'solo no achievements');
+  Settings.Achievements := True;
   Settings.Scale := 1;
   Settings.MapScale := 1;
-  Check(Arguments(Settings, gbPlus, gmSolo, '') = '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /fps=0', 'solo 1x');
+  Check(Arguments(Settings, gbPlus, gmSolo, '') =
+    '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /achievements /fps=0', 'solo 1x');
   Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
 end;
@@ -98,13 +104,16 @@ begin
     Lines.SaveToFile(Name);
     LoadSettings(Name, Settings, Folders);
     Check(Settings.Build = Old[I], 'version saved by 0.26.0: ' + IntToStr(I));
-    Check((Settings.Scale = 2) and (Settings.MapScale = 2), 'missing scale defaults to 2');
+    Check((Settings.Scale = 2) and (Settings.MapScale = 2) and Settings.Achievements,
+      'missing scale and achievements default');
   end;
   Settings.Scale := 1;
   Settings.MapScale := 1;
+  Settings.Achievements := False;
   SaveSettings(Name, Settings, Folders);
   LoadSettings(Name, Settings, Folders);
-  Check((Settings.Scale = 1) and (Settings.MapScale = 1), 'saved 1x scale preserved');
+  Check((Settings.Scale = 1) and (Settings.MapScale = 1) and not Settings.Achievements,
+    'saved 1x scale and disabled achievements preserved');
   for Build := Low(TBuild) to High(TBuild) do
   begin
     Settings.Build := Build;

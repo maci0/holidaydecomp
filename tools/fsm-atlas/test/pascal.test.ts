@@ -114,7 +114,7 @@ test("the original game's graph reaches every modeled procedure and no mod code"
   const { nodes, edges } = buildProcedureGraph(builds, retail);
   expect(nodes.length).toBeGreaterThan(1300);
   expect(edges.length).toBeGreaterThan(2400);
-  expect(nodes.filter((n) => n.unit.startsWith("LAN") || n.unit === "HDVIEW")).toEqual([]);
+  expect(nodes.filter((n) => n.unit.startsWith("LAN") || n.unit === "PLUSVIEW")).toEqual([]);
   for (const m of retail)
     for (const s of m.sources) if (s.basis === "source") expect(nodes.some((n) => n.file === s.file && n.machines.includes(m.id))).toBe(true);
   const base = buildKnowledgeGraph(retail, []);

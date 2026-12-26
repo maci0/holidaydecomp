@@ -48,15 +48,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | receive |  | Decode | Decode the ticks, then token, answers, world and last figures. |  | `TLanPeer.ReceiveState` `TLanCoder.CodeTick` `TLanCoder.CodeReport` | [`LANPLAY.PAS:1153`](../../../../src/main/LANPLAY.PAS#L1153) |
-| 1 | Decode | automatic | `!Decodes` | Rejected | Reject a damaged message. | returns `False` |  | [`LANPLAY.PAS:1165`](../../../../src/main/LANPLAY.PAS#L1165) |
-| 2 | Decode | automatic | `Decodes` | Apply | Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead. | `FTurn = Turn`<br>`FTickWaits = Added > Foreseen ? 1 : FTickWaits`<br>`Foreseen = Foreseen > Added ? Foreseen - Added : 0` | `TLanCoder.ForgetForeseen` `TLanPeer.SetClock` `TLanCoder.Foresee` | [`LANPLAY.PAS:1184`](../../../../src/main/LANPLAY.PAS#L1184) |
-| 3 | Apply | automatic | `(HasWorld \|\| Answered > 0) && !Applied` | Rejected | Return failure when the world or its figures are rejected. | returns `False` | `TGameSide.Apply` | [`LANPLAY.PAS:1194`](../../../../src/main/LANPLAY.PAS#L1194) |
-| 4 | Apply | automatic | `(HasWorld \|\| Answered > 0) && Applied` | Ready | Install the changed world and repeat the open actions on it. | returns `True` | `TGameSide.Apply` `LANCMD.RepeatLanCommands` | [`LANPLAY.PAS:1194`](../../../../src/main/LANPLAY.PAS#L1194) |
-| 5 | Apply | automatic | `!(HasWorld \|\| Answered > 0)` | Ready | Keep the world as it is. | returns `True` |  | [`LANPLAY.PAS:1196`](../../../../src/main/LANPLAY.PAS#L1196) |
-| 6 | Ready | tick | `FTickWaits == 1` | Ready | Show the figures of the tick that has arrived. | `FTickWaits = 0` | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1223`](../../../../src/main/LANPLAY.PAS#L1223) |
-| 7 | Ready | tick | `FTickWaits == 0 && Foreseen < 38` | Ready | Foresee the tick and show it. | `Foreseen += 1` | `TLanPeer.PlayTick` `TLanCoder.Foresee` | [`LANPLAY.PAS:1221`](../../../../src/main/LANPLAY.PAS#L1221) |
-| 8 | Ready | tick | `FTickWaits == 0 && Foreseen >= 38` | Ready | Leave the figures where they are: the host's game stands still or the line is down. |  | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1220`](../../../../src/main/LANPLAY.PAS#L1220) |
+| 0 | Ready | receive |  | Decode | Decode the ticks, then token, answers, world and last figures. |  | `TLanPeer.ReceiveState` `TLanCoder.CodeTick` `TLanCoder.CodeReport` | [`LANPLAY.PAS:1153`](../../../../src/plus/lan/LANPLAY.PAS#L1153) |
+| 1 | Decode | automatic | `!Decodes` | Rejected | Reject a damaged message. | returns `False` |  | [`LANPLAY.PAS:1165`](../../../../src/plus/lan/LANPLAY.PAS#L1165) |
+| 2 | Decode | automatic | `Decodes` | Apply | Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead. | `FTurn = Turn`<br>`FTickWaits = Added > Foreseen ? 1 : FTickWaits`<br>`Foreseen = Foreseen > Added ? Foreseen - Added : 0` | `TLanCoder.ForgetForeseen` `TLanPeer.SetClock` `TLanCoder.Foresee` | [`LANPLAY.PAS:1184`](../../../../src/plus/lan/LANPLAY.PAS#L1184) |
+| 3 | Apply | automatic | `(HasWorld \|\| Answered > 0) && !Applied` | Rejected | Return failure when the world or its figures are rejected. | returns `False` | `TGameSide.Apply` | [`LANPLAY.PAS:1194`](../../../../src/plus/lan/LANPLAY.PAS#L1194) |
+| 4 | Apply | automatic | `(HasWorld \|\| Answered > 0) && Applied` | Ready | Install the changed world and repeat the open actions on it. | returns `True` | `TGameSide.Apply` `LANCMD.RepeatLanCommands` | [`LANPLAY.PAS:1194`](../../../../src/plus/lan/LANPLAY.PAS#L1194) |
+| 5 | Apply | automatic | `!(HasWorld \|\| Answered > 0)` | Ready | Keep the world as it is. | returns `True` |  | [`LANPLAY.PAS:1196`](../../../../src/plus/lan/LANPLAY.PAS#L1196) |
+| 6 | Ready | tick | `FTickWaits == 1` | Ready | Show the figures of the tick that has arrived. | `FTickWaits = 0` | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1223`](../../../../src/plus/lan/LANPLAY.PAS#L1223) |
+| 7 | Ready | tick | `FTickWaits == 0 && Foreseen < 38` | Ready | Foresee the tick and show it. | `Foreseen += 1` | `TLanPeer.PlayTick` `TLanCoder.Foresee` | [`LANPLAY.PAS:1221`](../../../../src/plus/lan/LANPLAY.PAS#L1221) |
+| 8 | Ready | tick | `FTickWaits == 0 && Foreseen >= 38` | Ready | Leave the figures where they are: the host's game stands still or the line is down. |  | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1220`](../../../../src/plus/lan/LANPLAY.PAS#L1220) |
 
 ## Events
 
@@ -83,22 +83,22 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `TLanPeer.PacketIsAllowed` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.ReceiveState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.ApplyWorld` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.SetClock` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `GuestTickDue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.PlayTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.ShowTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/main/LANPLAY.PAS) |
-| `TLanCoder.CodeTick` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.CodeReport` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.Foresee` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TLanCoder.ForgetForeseen` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/main/LANCODE.PAS) |
-| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TGameSide.ShowFigures` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
-| `TGameSide.ShowChanges` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `TLanPeer.PacketIsAllowed` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.DeliverPacket` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.ReceiveState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.ApplyWorld` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.SetClock` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `GuestTickDue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.PlayTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.ShowTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanPeer.ReadPackets` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanCoder.CodeTick` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.CodeReport` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.Foresee` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TLanCoder.ForgetForeseen` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
+| `TGameSide.Apply` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TGameSide.ShowFigures` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
+| `TGameSide.ShowChanges` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
 
 ## Notes
 

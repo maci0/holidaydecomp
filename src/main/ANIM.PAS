@@ -150,10 +150,11 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANWORLD, LANSOUND, HDVIEW, FRAMES, {$ENDIF}
+uses {$IFDEF PLUS}LANWORLD, LANSOUND, PLUSVIEW, FRAMES, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF PLUS}HDVIEW, {$ENDIF}WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
+uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
+  WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
   MAP;
 {$ENDIF}
 
@@ -1219,7 +1220,7 @@ begin
   MAP.Slots^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
   MAP.Slots^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
   MAP.Slots^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
-  {$IFDEF PLUS}HDVIEW.MapSurfaceBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+  {$IFDEF PLUS}PLUSVIEW.MapSurfaceBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
     MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
     MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
     MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
@@ -1477,10 +1478,10 @@ begin
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
     end;
-    {$IFDEF PLUS}HDVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+    {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
       MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
       SourceDC, Draw.ClipMaskX, Draw.ClipMaskY, SRCAND);
-    {$IFDEF PLUS}HDVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+    {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
       MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
       SourceDC, Draw.ClipSourceX, Draw.ClipSourceY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
@@ -1576,10 +1577,10 @@ begin
                     Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                     Draw.Top := Draw.ClipY;
                   end;
-                  {$IFDEF PLUS}HDVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                  {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
                     MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                     MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCAND);
-                  {$IFDEF PLUS}HDVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                  {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
                     MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                     MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCINVERT);
                 end;
@@ -1700,10 +1701,10 @@ begin
                   Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
                   Draw.Top := Draw.ClipY;
                 end;
-                {$IFDEF PLUS}HDVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
                   MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                   Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCAND);
-                {$IFDEF PLUS}HDVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+                {$IFDEF PLUS}PLUSVIEW.MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
                   MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
                   Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCINVERT);
               end;

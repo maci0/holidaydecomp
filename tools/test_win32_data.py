@@ -127,7 +127,7 @@ class Win32DataTest(unittest.TestCase):
 
     @unittest.skipUnless(decompile.ORIGINAL.is_file(), "local native executable required")
     def test_spanning_tables_copy_each_chunk_from_its_retail_address(self):
-        text = (ROOT / "src/main/SPANDATA.PAS").read_text()
+        text = (ROOT / "src/win32/SPANDATA.PAS").read_text()
         copies = re.findall(r"  Copy\((\w+)\.(\w+), SizeOf\(\1\.\2\), \$(\w+)\);", text)
         self.assertEqual(len(copies), text.count("  Copy("))
         data = decompile.Image(decompile.ORIGINAL).segments[DATA_SEGMENT].data

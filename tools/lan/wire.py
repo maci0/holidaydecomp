@@ -1,4 +1,4 @@
-"""Decode Holiday Island's LAN protocol (src/main/LANPLAY.PAS, LANWORLD.PAS)."""
+"""Decode Holiday Island's LAN protocol (src/plus/lan/LANPLAY.PAS, LANWORLD.PAS)."""
 
 from __future__ import annotations
 

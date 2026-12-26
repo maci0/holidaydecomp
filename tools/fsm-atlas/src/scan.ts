@@ -3,14 +3,15 @@ import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 export const SRC_ROOT = "src/main";
+export const SRC_ROOTS = ["src/main", "src/win32", "src/plus"] as const;
 
 const SLICE_UNITS = {
   app: "HOLIDAY BACKGROU DUMMY START SESSION PAUSE ENDE SCHLUSS WASNUN",
-  ui: "BAUMENU UBERMENU OPTIONEN HIGHSCOR CREDIT HELP INFOBOXU UIBASE SCHIRM KOMPASS COMMONTX PERFVIEW FRAMES HDKEYS",
+  ui: "BAUMENU UBERMENU OPTIONEN HIGHSCOR CREDIT HELP INFOBOXU UIBASE SCHIRM KOMPASS COMMONTX PERFVIEW FRAMES PLUSKEYS ACHIEVE ACHSTORE",
   world: "MAP MAPTOOLS BAUEN UEMAP2 REACH",
   objects: "ANIM OBJEKT EREIGN WORLDOBJ TIMEEVNT SABOTAGE",
   economy: "ABRECHNE AUKTION GELDMENU",
-  media: "DARSTELL GFX HDTEXT HDVIEW MIDIPLAY SOUND WAVEFX",
+  media: "DARSTELL GFX PLUSTEXT PLUSVIEW MIDIPLAY SOUND WAVEFX",
   storage: "DATEN DATMENU GAMELOAD LADEN MONITOR SPANDATA STATEIO",
 };
 const UNIT_SLICES = new Map(
@@ -18,7 +19,7 @@ const UNIT_SLICES = new Map(
     units.split(" ").map((unit) => [unit, slice] as const),
   ),
 );
-const TOP_LEVEL_UNIT = /^src\/main\/([^/]+)\.(PAS|DPR)$/i;
+const TRACKED_UNIT = /^src\/(?:main|win32|plus(?:\/[^/]+)*)\/([^/]+)\.(PAS|DPR)$/i;
 const GENERATED_UNITS = new Set(["DATAVAL", "GRAPHICS", "POOLS", "TABLES"]);
 const CASE = /\bcase\b[^;]*\bof\b/i;
 const STATE_WRITE =
@@ -37,14 +38,23 @@ export function sliceOf(file: string): string {
   return UNIT_SLICES.get(unit) ?? "unassigned";
 }
 
+export function sourcePathOfUnit(unitFile: string): string {
+  const upper = unitFile.toUpperCase();
+  if (upper === "SPANDATA.PAS") return `src/win32/${unitFile}`;
+  if (upper.startsWith("LAN") && upper.endsWith(".PAS")) return `src/plus/lan/${unitFile}`;
+  if (upper === "ACHIEVE.PAS" || upper === "ACHSTORE.PAS") return `src/plus/achievements/${unitFile}`;
+  if (/^(?:FRAMES|PERFVIEW|PLUSKEYS|PLUSTEXT|PLUSVIEW)\.PAS$/.test(upper)) return `src/plus/${unitFile}`;
+  return `${SRC_ROOT}/${unitFile}`;
+}
+
 export function scan(root: string): { all: string[]; candidates: Candidate[] } {
-  const tracked = execFileSync("git", ["ls-files", "-z", "--", SRC_ROOT], {
+  const tracked = execFileSync("git", ["ls-files", "-z", "--", ...SRC_ROOTS], {
     cwd: root,
     encoding: "utf8",
   });
   const all = [...new Set(tracked.split("\0"))]
     .filter((file) => {
-      const match = TOP_LEVEL_UNIT.exec(file);
+      const match = TRACKED_UNIT.exec(file);
       if (!match || GENERATED_UNITS.has(match[1].toUpperCase())) return false;
       return match[2].toUpperCase() === "PAS" || match[1].toUpperCase() === "HOLIDAY";
     })

@@ -46,10 +46,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Before initialization | initialize |  | Base spans copied | Copy source chunks into the mode-bar, screen and news category tables. |  | `CopyChunk` | [`SPANDATA.PAS:50`](../../../../src/main/SPANDATA.PAS#L50) |
-| 1 | Base spans copied | automatic |  | Animation spans copied | Copy chunks whose start addresses fall within each animation or sound table. |  | `CopyAnimationChunks` `CopyChunk` | [`SPANDATA.PAS:64`](../../../../src/main/SPANDATA.PAS#L64) |
-| 2 | Animation spans copied | check | `adjacent` | Adjacent spans verified | Verify direct map header, playlist and actor lookup backing adjacency. |  | `CheckAdjacent` | [`SPANDATA.PAS:69`](../../../../src/main/SPANDATA.PAS#L69) |
-| 3 | Animation spans copied | check | `!adjacent` | Adjacency failure | Raise if a checked pair lacks the required address difference. |  | `CheckAdjacent` | [`SPANDATA.PAS:46`](../../../../src/main/SPANDATA.PAS#L46) |
+| 0 | Before initialization | initialize |  | Base spans copied | Copy source chunks into the mode-bar, screen and news category tables. |  | `CopyChunk` | [`SPANDATA.PAS:50`](../../../../src/win32/SPANDATA.PAS#L50) |
+| 1 | Base spans copied | automatic |  | Animation spans copied | Copy chunks whose start addresses fall within each animation or sound table. |  | `CopyAnimationChunks` `CopyChunk` | [`SPANDATA.PAS:64`](../../../../src/win32/SPANDATA.PAS#L64) |
+| 2 | Animation spans copied | check | `adjacent` | Adjacent spans verified | Verify direct map header, playlist and actor lookup backing adjacency. |  | `CheckAdjacent` | [`SPANDATA.PAS:69`](../../../../src/win32/SPANDATA.PAS#L69) |
+| 3 | Animation spans copied | check | `!adjacent` | Adjacency failure | Raise if a checked pair lacks the required address difference. |  | `CheckAdjacent` | [`SPANDATA.PAS:46`](../../../../src/win32/SPANDATA.PAS#L46) |
 
 ## Events
 
@@ -68,9 +68,9 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `CopyChunk` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/main/SPANDATA.PAS) |
-| `CopyAnimationChunks` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/main/SPANDATA.PAS) |
-| `CheckAdjacent` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/main/SPANDATA.PAS) |
+| `CopyChunk` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/win32/SPANDATA.PAS) |
+| `CopyAnimationChunks` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/win32/SPANDATA.PAS) |
+| `CheckAdjacent` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/win32/SPANDATA.PAS) |
 
 ## Notes
 

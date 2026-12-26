@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { ATLAS, ROOT } from "./cli";
-import { SRC_ROOT } from "./scan";
+import { SRC_ROOTS } from "./scan";
 
 // Commit used by Pascal line references.
 const REV_FILE = join(ATLAS, "refs-rev.txt");
@@ -58,7 +58,7 @@ function git(...args: string[]): string {
 export function updateRefs(from?: string): void {
   const base = git("rev-parse", "--verify", "--end-of-options", `${from ?? readFileSync(REV_FILE, "utf8").trim()}^{commit}`).trim();
   const head = git("rev-parse", "HEAD").trim();
-  const changes = parseDiff(git("diff", "-U0", "--no-renames", "--no-ext-diff", base, head, "--", SRC_ROOT));
+  const changes = parseDiff(git("diff", "-U0", "--no-renames", "--no-ext-diff", base, head, "--", ...SRC_ROOTS));
   const files = readdirSync(ATLAS, { recursive: true })
     .map(String)
     .filter((f) => /^(data|coverage)\/.*\.json$|^curiosities\.json$/.test(f))

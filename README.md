@@ -35,7 +35,7 @@ Download the Windows or Linux launcher from the [latest release](https://github.
 - window sizes up to 8K with separate interface and map scales
 - 24-bit or indexed graphics in German and English
 - two-player games over LAN or internet
-- VSync, frame limit and optional terrain fixes
+- VSync, frame limit, optional terrain fixes and 50 [local achievements](docs/achievements.md)
 
 Win32 builds are experimental: gameplay and saves are not fully tested.
 All versions build from [one Pascal source tree](src/main).

@@ -17,7 +17,7 @@ procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
 
 implementation
 uses Controls, Forms, Math, SysUtils,
-  BAUMENU, DARSTELL, DATEN, GFX, HDVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
+  BAUMENU, DARSTELL, DATEN, GFX, PLUSVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
 
 const
   AcrossUnits = 64; { of TLanCursor in one tile }

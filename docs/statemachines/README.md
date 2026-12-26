@@ -8,7 +8,7 @@ The simulator opens with the original game. Switch to Plus, the 32-bit game with
 
 ![Atlas](svg/atlas.svg)
 
-96 machines, 552 states, 1227 transitions. 61 of 61 source files ruled on (100.0%).
+96 machines, 552 states, 1227 transitions. 63 of 63 source files ruled on (100.0%).
 
 Each machine page includes SVG and Mermaid diagrams, transition tables and source references. In the simulator, set inputs and variables, fire events, and watch state changes, outputs and calls.
 

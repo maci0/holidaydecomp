@@ -8,82 +8,82 @@
   "summary": "An active guest makes each tick at the moment when the host's game does, foreseeing what the figures do. A message replaces foreseen ticks by the host's and installs a changed world at once.",
   "sources": [
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.PacketIsAllowed",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.DeliverPacket",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ReceiveState",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ApplyWorld",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.SetClock",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "GuestTickDue",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.PlayTick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ShowTick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANPLAY.PAS",
+      "file": "src/plus/lan/LANPLAY.PAS",
       "function": "TLanPeer.ReadPackets",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.CodeTick",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.CodeReport",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.Foresee",
       "basis": "source"
     },
     {
-      "file": "src/main/LANCODE.PAS",
+      "file": "src/plus/lan/LANCODE.PAS",
       "function": "TLanCoder.ForgetForeseen",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.Apply",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.ShowFigures",
       "basis": "source"
     },
     {
-      "file": "src/main/LANGAME.PAS",
+      "file": "src/plus/lan/LANGAME.PAS",
       "function": "TGameSide.ShowChanges",
       "basis": "source"
     }

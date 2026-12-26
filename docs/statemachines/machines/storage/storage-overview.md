@@ -74,7 +74,7 @@ stateDiagram-v2
 | 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1328`](../../../../src/main/MONITOR.PAS#L1328) |
 | 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:283`](../../../../src/main/GAMELOAD.PAS#L283) |
 | 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:509`](../../../../src/main/DATEN.PAS#L509) |
-| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:50`](../../../../src/main/SPANDATA.PAS#L50) |
+| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:50`](../../../../src/win32/SPANDATA.PAS#L50) |
 
 ## Events
 
@@ -106,7 +106,7 @@ stateDiagram-v2
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 | `LoadGameResources` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
 | `RestoreWindowStates` | Object Pascal source |  | [`DATEN.PAS`](../../../../src/main/DATEN.PAS) |
-| `CopyChunk` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/main/SPANDATA.PAS) |
+| `CopyChunk` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/win32/SPANDATA.PAS) |
 
 ## Sub-machines
 

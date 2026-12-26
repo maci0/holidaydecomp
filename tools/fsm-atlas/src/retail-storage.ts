@@ -18,7 +18,7 @@ export function retail(m: Machine): Machine | null {
       );
       m.sources = m.sources.filter(
         (source) =>
-          source.file !== "src/main/SPANDATA.PAS" &&
+          source.file !== "src/win32/SPANDATA.PAS" &&
           !(source.file === "src/main/MONITOR.PAS" &&
             (source.function === "SaveLanGame" || source.function === "LoadSavedGame")),
       );

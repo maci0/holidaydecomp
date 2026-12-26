@@ -77,8 +77,8 @@ stateDiagram-v2
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:226`](../../../../src/main/WAVEFX.PAS#L226) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/plus/lan/LANGAME.PAS#L577) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:577`](../../../../src/plus/lan/LANGAME.PAS#L577) |
 
 ## Events
 
@@ -104,7 +104,7 @@ stateDiagram-v2
 | `DispatchAccountingTick` | Object Pascal source |  | [`ABRECHNE.PAS`](../../../../src/main/ABRECHNE.PAS) |
 | `PlaySoundEffect` | Object Pascal source |  | [`WAVEFX.PAS`](../../../../src/main/WAVEFX.PAS) |
 | `WriteCoreGameState` | Object Pascal source |  | [`STATEIO.PAS`](../../../../src/main/STATEIO.PAS) |
-| `StartLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/main/LANGAME.PAS) |
+| `StartLanGame` | Object Pascal source |  | [`LANGAME.PAS`](../../../../src/plus/lan/LANGAME.PAS) |
 
 ## Sub-machines
 

@@ -53,7 +53,7 @@ From then on the launcher opens ready to play: click **Play** or press Enter (a 
 
 **Original**, **Free** and **Mix** choose the files to play with; **Mix** has a choice for every type, such as original movies with free graphics. If you have that game already, the launcher switches to it. If not, **Play** installs it first, in a folder of its own, and then starts it. **Cancel** stops the installation. Your other games and their saves stay as they are. If a CD or the free files are missing, the page says so and asks for them.
 
-**Settings** has the window size, the size of menus and map, and the frame limit.
+**Settings** has the window size, the size of menus and map, the frame limit, and the [local achievements](achievements.md) toggle (press **E** in game to view progress).
 
 You need **Install** only to choose the sources or the target folder yourself; see [launcher sources](../launcher/README.md#install).
 

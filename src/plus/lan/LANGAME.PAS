@@ -22,7 +22,7 @@ procedure ShareAction(Action: TAction);
 implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
-  BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, HDVIEW, INFOBOXU, LANCHAT, LANCMD, LANCODE, LANCURS, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
+  ACHIEVE, BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, PLUSVIEW, INFOBOXU, LANCHAT, LANCMD, LANCODE, LANCURS, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
   MAP, MONITOR, SCHIRM, SESSION, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
@@ -288,6 +288,7 @@ begin
   end;
   Banner.Visible := True;
   Game.UpdateStateButton;
+  ACHIEVE.OnLanOutcome(LanCoop, LanOutcome);
 end;
 
 procedure ListGameWindows(var GameForms: TGameWindows);

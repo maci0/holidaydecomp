@@ -30,7 +30,7 @@
     "machine": "retail-save-stream"
   },
   {
-    "file": "src/main/SPANDATA.PAS",
+    "file": "src/win32/SPANDATA.PAS",
     "verdict": "machine",
     "reason": "The HD Win32 initialization builds data spans and checks direct backing adjacency.",
     "machine": "win32-data-spans"
