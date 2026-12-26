@@ -4,7 +4,7 @@ BUN ?= bun
 ATLAS_DIR := tools/fsm-atlas
 ATLAS_PORT ?= 8000
 
-.PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build win32 launcher original holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check metadata status status-measure status-graphics build win32 launcher original holiuvbe compare coverage clean
 .PHONY: atlas atlas-check atlas-serve c-check c-build c-callees c-convert
 
 check:
@@ -47,9 +47,6 @@ atlas-check:
 
 atlas-serve: atlas
 	python3 -m http.server $(ATLAS_PORT) --bind 127.0.0.1 --directory $(ATLAS_DIR)/dist
-
-vault:
-	$(UV) run --frozen python tools/gen_docs_index.py --init-vault
 
 metadata:
 	$(UV) run --frozen python tools/gen_rebrew_functions.py

@@ -34,7 +34,7 @@ The binaries do not prove whether original devs used one tree or two; `ENGLISH` 
 The `english` target (`ENGLISH` namespace, inventory `src/english/function_structure.json`, shared `src/main` root) binds 49 UIBASE.PAS control procs after span/reloc checks (inventory SDK candidates are not recovery progress). Note: bounded compiler fixtures below verify complete bodies and resolved operands, not raw linked verdicts or whole-EXE equality (whole-file equality is verified separately above).
 
 - **GFX helpers**: 8 reviewed English spans (6 literal leaf matches, 2 wrappers resolving `System:14A4` and `IsValidMapPoint`; 5 truncated auto-extents repaired with boundary evidence).
-- **SysUtils & file deletion**: [stock-provider comparison](evidence/english-sysutils-provider.json) attributes English SysUtils's +36 bytes to `DeleteFile` (calling raw-identical `StrPLCopy` and KEYBOARD ordinal 5). Real caller: `DATMENU` `0x0008110C` (`DeleteSelectedMapFile`, under `ENGLISH`), plus 5 bound cache helpers.
+- **SysUtils & file deletion**: stock-provider comparison attributes English SysUtils's +36 bytes to `DeleteFile` (calling raw-identical `StrPLCopy` and KEYBOARD ordinal 5). Real caller: `DATMENU` `0x0008110C` (`DeleteSelectedMapFile`, under `ENGLISH`), plus 5 bound cache helpers.
 - **Common text**: `0x00023E42` loader (226 B), `0x00023F24` init (92 B), `0x00023F80` release (69 B); 25 English vs 24 German captions (6400 B/6144 B alloc/release, 35 tooltips, unresolved leading LongInt). Reads `Sonstige.txt` from `Upgrade\` (assigned literally after `Maps`, no install root prefix); English adds `UpgradeDirectoryPath` (`string[144]`) before `PendingGeneratedMapFileName` and packed 3-element `SpeechDirectoryPaths` ([path storage](data-ownership.md#directory-path-owners)).
 - **File menu**: 23 English vs 21 German bounds rows ([variant bounds](data-ownership.md#variant-menu-bounds)); mouse/key handlers wire delete button + `D` shortcut to `DeleteSelectedMapFile`, caption 24, return-to-start region 16 (6 bodies = 2808 B + 77 B hit test checked; virtual slots unmasked). [English form model](forms.md) reproduces all 23 linked form streams and icon.
 - **Startup error mode**: saves `SetErrorMode($8001)` before module query and restores after `Application.Run` inside module guard (separate `ModuleHandleWord` and `SavedErrorMode` aliasing accounting prefix).
@@ -97,7 +97,7 @@ Compiler candidates: Delphi (game, uninstaller), Watcom C/C++ 16-bit (`holiuvbe.
 | --- | --- | --- |
 | German and English HOLIDAY | `main`, `english` | Two references for one shared Pascal program |
 | HOLIUVBE | `holiuvbe`, rebuilt | Personalized launcher (`holiday.exe`, relative VBE dir), imports PMPRO61, embeds SciTech UVBELib Build 52 (Sep 4, 1996); rebuilt byte-identically from C below (`WinMain` is publisher code; UVBELib diffs unresolved) |
-| UNINST | Excluded by project scope | SUNFLOWERS GmbH 1995 De-Installation (Delphi runtime + Win16 imports; older inventory kept as reference) |
+| UNINST | Excluded by project scope | SUNFLOWERS GmbH 1995 De-Installation (Delphi runtime + Win16 imports) |
 | WCONFIG | SciTech utility | SciTech UVBELib Graphics Configuration; imports WDIR61 and PMPRO61 |
 | WDIR61 | SciTech runtime | 16-bit WinDirect DLL (`WDIRECT.INI`; identical copy beside WCONFIG) |
 | PMPRO61 | SciTech runtime | PM/DPMI selector APIs; imported by HOLIUVBE and WCONFIG (identical copy beside WCONFIG) |
@@ -110,4 +110,4 @@ Compiler candidates: Delphi (game, uninstaller), Watcom C/C++ 16-bit (`holiuvbe.
 
 Discovery inventory: 113 candidates in `src/holiuvbe/function_structure.json`. [Preserved Watcom 10.6 archive](https://github.com/archaic-toolchains/watcom1x/releases/tag/2026-11-10) (`c455edf32dc73f29c2b4e0aa5c6988768809641033ef54700725242711b04e29`, 726 members) cannot build it (lacks `binw/wcc.exe` and `.lib` files).
 
-Delphi runtime follows the same reuse rule ([status](../STATUS.md), [SDK provider](codegen-walls.md)). Local intake receipts stay in ignored `.scratch/game-intake/`.
+Delphi runtime follows the same reuse rule ([status](../STATUS.md)). Local intake receipts stay in ignored `.scratch/game-intake/`.

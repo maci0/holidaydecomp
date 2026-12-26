@@ -1,12 +1,12 @@
 # Data ownership and record views
 
-[rebrew-data.toml](../rebrew-data.toml) tracks selected globals, literals and views ([remaining migration](TODO.md)). Pascal/notebook names are working identities; views add no storage and do not prove original unit ownership.
+[rebrew-data.toml](../rebrew-data.toml) tracks selected globals, literals and views. Pascal names are working identities; views add no storage and do not prove original unit ownership.
 
 ## Object slot view and background rectangles
 
 `MAP.TObjectSlotView` (40 B non-owning view over `Slots`): `TileX`/`TileY` (two words, compared to viewport X/Y), `ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` (`+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), rest opaque.
 
-`ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TObjectSlotView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapStorage`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record ([recovery finding](findings.md#native-logic-order-object-slot-kinds-and-background-restoration-2026-12-02)).
+`ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TObjectSlotView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapStorage`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record.
 
 ## Directory path owners
 
@@ -105,7 +105,7 @@ Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main
 - `MusicOptionsView` (2 B `TMusicOptionsState` over `MusicOptionBytes`: `SavedOnlyByte` + `Enabled`, transferred separately).
 - `TerrainEventFlags` (3 B: 2 B `TerrainEventFlagBytes` for low-terrain/random-tile damage + 1st byte of `TerrainEventTailStorage` for kind 43–45; state IO saves first 2 B; renderer keeps signed `StormSurgeActive`).
 - `MAP.TMapDataGrid` (5×5 Word = 50 B): `InitializeMapDataGrids`/`LoadMapDataGrids` (`Maperste.dat`)/`ReleaseMapDataGrids` manage 11 grids in `G71F2[0..10]` (later slots hold temp workspaces; nested reader captures parent `Text`).
-- Construction classifier/queue read DS:13D8 and DS:13F8 via `PadData1200_018A+4E/+6E` (fixing old `PadData1200_00CA+40/+60` at `130A`/`132A`; [construction finding](findings.md#construction-state-machines-and-set-backing-2026-12-02)).
+- Construction classifier/queue read DS:13D8 and DS:13F8 via `PadData1200_018A+4E/+6E` (fixing old `PadData1200_00CA+40/+60` at `130A`/`132A`).
 
 Backing allocations own bytes; casts/aliases/views/high-words do not. Keep DGROUP stored vs loader-zeroed domains separate ([native format](native-format.md#dgroup-and-mapped-bytes)).
 
@@ -118,7 +118,7 @@ DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `RevenueR
 ## Concrete boundaries
 
 - `MAP.MainScreenFormPtr` is the pointer slot, not the pointee form.
-- `MAP.WaveEffectsVolume` (formerly `P6334`) is numeric LongInt state ([volume finding](findings.md#numeric-volume)).
+- `MAP.WaveEffectsVolume` (formerly `P6334`) is numeric LongInt state.
 - `SharedButtonBitmaps` (`MAP`, freed by `BACKGROU`) is a reconstruction array grouping over observed release sites.
 - Opaque packed records exposing one field do not prove total pointee size/class.
 - `GELD` 6 B tables at DS `0x3232`, `0x3238`, `0x323E`, `0x3244` sit inside 74 B `FinanceModeTables` over DataVal's `Data3200` (backed by `Data3200_L0000`).

@@ -8,27 +8,27 @@ Committed `src/main/*.PAS` and `src/main/HOLIDAY.DPR` are the authoritative comp
 
 ## Ownership evidence
 
-- Form class names, published callbacks and unit-name fields come from RTTI/form streams ([unit-name differences](findings.md#native-form-unit-names-2026-12-01)).
+- Form class names, published callbacks and unit-name fields come from RTTI/form streams.
 - Segment membership and relocations constrain grouping; filenames and private record/field names are reconstruction choices. Neither readable names nor matching bytes prove original ownership.
 
 Unit grouping and native order (implementation dependencies place each native successor first, reproducing segments 0–24 while preserving interface dependencies, runtime roots and shared BSS checked by native-recovery tests; a placement constraint, not proof of original unit boundaries; `REACH`, `POOLS`, `TABLES` and zero-storage `DATAVAL` stay unlinked; local generated data includes supply initialized game backing):
 
 - **Seg 0 (`STATEIO`, `BACKGROU`, `DUMMY`)**: `STATEIO` (reconstruction name) holds the 6 early routines `0243..1FCD`; RTTI retains `Backgrou` (background form + preceding routines) and `Dummy` (dummy form, show/hide helpers, grid queries). Grouping reproduces placement without proving ownership.
 - **`MONITOR.PAS`**: RTTI `Monitor` (`TFernseher`); 8 callbacks precede remaining file routines, restoring all 57 segment-9 entries.
-- **`GFX.PAS`, `CREDIT.PAS`**: `GFX` holds calendar/drawing/resource helpers; `CREDIT` (RTTI `Credit`) owns credit form/callbacks after helpers, keeping `Dummy`/`WinProcs` in seg 0 without extra runtime calls ([Credit finding](findings.md#2026-12-02-credit-unit-layout-and-native-memory-release)).
-- **Seg 8 (`DATMENU`, `HIGHSCOR`, `WASNUN`, `PAUSE`, `HELP`)**: RTTI spellings `Datmenu`, `highscor`, `Wasnun`, `Pause`, `Help` in native order ([seg-8 finding](findings.md#five-native-form-units-in-segment-eight-2026-12-02)).
-- **Seg 7 (`INFOBOXU`, `KOMPASS`, `LADEN`)**: RTTI `Infoboxu`, `Kompass`, `Laden` in native order; shared record views live in `INFOBOXU`, compass/loader callback objects in their own units ([seg-7 finding](findings.md#native-infobox-compass-and-loader-units-2026-12-02)).
-- **Seg 4 (`SCHIRM`, `ENDE`)**: RTTI `Schirm`, `Ende` in native order; shared non-owning views in `SCHIRM` ([main-window finding](findings.md#native-main-and-exit-window-layout-2026-12-02)).
-- **Seg 5 (`AUKTION`, `SABOTAGE`)**: RTTI `Auktion`, `Sabotage` in native order; shared views in `AUKTION` ([auction/news finding](findings.md#native-auction-sabotage-and-news-call-bindings-2026-12-02)).
-- **`UEMAP2.PAS`**: RTTI `Uemap2` (replaces `UEBERMAP.PAS`), interleaved handlers/free procs ([overview finding](findings.md#native-overview-unit-order-and-idle-timer-case-2026-12-02)).
-- **`UIBASE`, `START`**: `UIBASE` (curated role name) owns bitmap-control objects restoring control payloads/relocs ([control finding](findings.md#native-control-layout-and-start-sdk-calls-2026-12-02)). `START` (RTTI `Start`) shares text/constructor/mode records across editions via field-level `ENGLISH` guards (identical field order/widths/bounds), reads opponent counts via `ActorCountBytes` and named indices, and interleaves handlers/free procs calling `UIBASE` controls and stock setters ([start-window finding](findings.md#native-start-window-controls-and-stock-setters-2026-12-02)).
-- **`DATEN`, `UBERMENU.PAS`**: RTTI `ubermenu` for `Tumenuform` (old `MENU` collided with VCL `Menu` in `with`-scope); `DATEN` emits `WriteWindowStates`/`RestoreWindowStates` in native order ([window-state finding](findings.md#native-data-unit-order-and-window-state-recovery-2026-12-02)), and `UBERMENU` interleaves handlers/free procs with terrain/construction refresh helpers ([upper-menu finding](findings.md#native-upper-menu-order-and-terrain-refresh-2026-12-02)).
-- **`BAUMENU.PAS`**: RTTI `Baumenu` for `TBaumenue` (replaces `BAUFEN`), interleaved handlers/private helper/free procs with direct keyboard forwarding to main form ([building-menu finding](findings.md#native-building-menu-unit-and-direct-keyboard-forwarding-2026-12-02)).
-- **`DARSTELL`**: native order followed by linked stock `Printers` at offset `33CA` ([rendering finding](findings.md#native-rendering-order-and-stock-printer-ownership-2026-12-02)).
-- **`ABRECHNE`, `ANIM`, `EREIGN`**: native order ([object-slot finding](findings.md#native-logic-order-object-slot-kinds-and-background-restoration-2026-12-02)); `MAP` declares shared `TObjectSlotView` ([data ownership](data-ownership.md#object-slot-view-and-background-rectangles)). `ANIM` and `MAP` duplicate visible-actor sort table views because moving `MAP` into `ANIM`'s interface `uses` altered both edition hashes (cause unverified).
-- **`MAP`**: native order; loader keeps nested reader's static link and stock text I/O ([map finding](findings.md#native-map-order-and-map-data-loading-2026-12-02)).
-- **`SCHLUSS.PAS`**: RTTI `Schluss`, 60 entry offsets interleaved ([ending finding](findings.md#native-ending-window-order-and-unit-identity-2026-12-02)).
-- **`OPTIONEN.PAS`, `GELDMENU.PAS`**: RTTI `Optionen`, `Geldmenu` (replacing `OPTION.PAS`, `GELD.PAS`), interleaved handlers/free procs ([options/finance finding](findings.md#native-options-and-finance-identities-and-order-2026-12-02)).
+- **`GFX.PAS`, `CREDIT.PAS`**: `GFX` holds calendar/drawing/resource helpers; `CREDIT` (RTTI `Credit`) owns credit form/callbacks after helpers, keeping `Dummy`/`WinProcs` in seg 0 without extra runtime calls.
+- **Seg 8 (`DATMENU`, `HIGHSCOR`, `WASNUN`, `PAUSE`, `HELP`)**: RTTI spellings `Datmenu`, `highscor`, `Wasnun`, `Pause`, `Help` in native order.
+- **Seg 7 (`INFOBOXU`, `KOMPASS`, `LADEN`)**: RTTI `Infoboxu`, `Kompass`, `Laden` in native order; shared record views live in `INFOBOXU`, compass/loader callback objects in their own units.
+- **Seg 4 (`SCHIRM`, `ENDE`)**: RTTI `Schirm`, `Ende` in native order; shared non-owning views in `SCHIRM`.
+- **Seg 5 (`AUKTION`, `SABOTAGE`)**: RTTI `Auktion`, `Sabotage` in native order; shared views in `AUKTION`.
+- **`UEMAP2.PAS`**: RTTI `Uemap2` (replaces `UEBERMAP.PAS`), interleaved handlers/free procs.
+- **`UIBASE`, `START`**: `UIBASE` (curated role name) owns bitmap-control objects restoring control payloads/relocs. `START` (RTTI `Start`) shares text/constructor/mode records across editions via field-level `ENGLISH` guards (identical field order/widths/bounds), reads opponent counts via `ActorCountBytes` and named indices, and interleaves handlers/free procs calling `UIBASE` controls and stock setters.
+- **`DATEN`, `UBERMENU.PAS`**: RTTI `ubermenu` for `Tumenuform` (old `MENU` collided with VCL `Menu` in `with`-scope); `DATEN` emits `WriteWindowStates`/`RestoreWindowStates` in native order, and `UBERMENU` interleaves handlers/free procs with terrain/construction refresh helpers.
+- **`BAUMENU.PAS`**: RTTI `Baumenu` for `TBaumenue` (replaces `BAUFEN`), interleaved handlers/private helper/free procs with direct keyboard forwarding to main form.
+- **`DARSTELL`**: native order followed by linked stock `Printers` at offset `33CA`.
+- **`ABRECHNE`, `ANIM`, `EREIGN`**: native order; `MAP` declares shared `TObjectSlotView` ([data ownership](data-ownership.md#object-slot-view-and-background-rectangles)). `ANIM` and `MAP` duplicate visible-actor sort table views because moving `MAP` into `ANIM`'s interface `uses` altered both edition hashes (cause unverified).
+- **`MAP`**: native order; loader keeps nested reader's static link and stock text I/O.
+- **`SCHLUSS.PAS`**: RTTI `Schluss`, 60 entry offsets interleaved.
+- **`OPTIONEN.PAS`, `GELDMENU.PAS`**: RTTI `Optionen`, `Geldmenu` (replacing `OPTION.PAS`, `GELD.PAS`), interleaved handlers/free procs.
 
 ## Edits and address comments
 

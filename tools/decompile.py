@@ -245,7 +245,7 @@ def fixup_offset_targets(image: Image) -> dict[int, int]:
 
 
 def resolved_targets(image: Image | None = None, census: dict | None = None) -> dict[int, int]:
-    """Far-call offsets naming one segment (unique entry point, or settled by loader fixups; old caller/library heuristic was wrong 8/9 times on 23 multi-candidate offsets, `tools/call_truth.py`, 2026-10-14)."""
+    """Far-call offsets naming one segment (unique entry point, or settled by loader fixups; old caller/library heuristic was wrong 8/9 times on 23 multi-candidate offsets)."""
     if census is None:
         census, _ = far_calls(image)
     settled = fixup_offset_targets(image) if hasattr(image, "segments") else {}
@@ -276,7 +276,7 @@ def internal_call_address_targets(
 
 
 def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
-    """`(caller_segment, call_site) -> callee_segment` from NE fixups (prefer over prologue rule, which misses 5/257 frameless `System` calls like `33:0x1899` at `5:0x2af`, `8a e8...`; `tools/call_truth.py`).
+    """`(caller_segment, call_site) -> callee_segment` from NE fixups (prefer over prologue rule, which misses 5/257 frameless `System` calls like `33:0x1899` at `5:0x2af`, `8a e8...`).
 
     Walks full atype-2 selector chains (`chained_head_call_sites`, stopping on `0xFFFF`/OOB/cycle; direct 9A heads win over walks) and projects type-3 records via `internal_call_address_targets` (preserving addends instead of `seg:FFFF`).
     """

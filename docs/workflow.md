@@ -39,4 +39,4 @@ Read the installed command's `--help` before combining flags. The [packaged work
 
 `./verify.sh` builds, tests and compares the German edition. Metadata locks protect store writes; they do not make concurrent source edits safe. Keep one build/source writer per checkout, and put bounded experiments under ignored `.scratch/`.
 
-`make clean` deletes `.scratch/` ([cleanup](build.md#cleanup)); move a receipt worth keeping into `docs/evidence/` first. See [workflow traps](workflow-traps.md) before reviving old worker scripts or cached probes.
+`make clean` deletes `.scratch/` ([cleanup](build.md#cleanup)).

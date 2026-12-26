@@ -10,11 +10,8 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | Install and play, alone, on a LAN or over the internet | [Install and play](play.md) |
 | Local achievements in Holiday Island Plus | [Local achievements](achievements.md) |
 | Current measured progress | [Decompilation status](../STATUS.md) |
-| Validation scope and priorities | [Current work](TODO.md) |
 | Build and compare | [Build guide](build.md) |
 | Build from C | [C build](c-build.md) |
-| Resume an investigation | [Investigation guide](investigation.md) |
-| Record a new finding | [Finding template](templates/finding.md) |
 | Implementation rules | [AGENTS.md](../AGENTS.md) |
 | Release notes | [Changelog](../CHANGELOG.md) |
 
@@ -24,16 +21,9 @@ Link to each topic’s sole owner for rules, measurements and findings.
 
 | Topic | Canonical page |
 | --- | --- |
-| Open the repository as a linked notebook | [Obsidian vault](obsidian.md) |
 | Logo, colours, type, poster art and how to rebuild them | [Brand](brand.md) |
-| Claims, confidence and receipts | [Evidence rules](evidence.md) |
 | Compilation, matching and metrics | [Measurement](measurement.md) |
-| Independent Pascal checks and runtime limits | [Probe evidence](independent-probe.md) |
 | Tools and managed metadata | [Rebrew workflow](workflow.md) |
-| Focused reconstruction reviews | [Review prompts](gauntlet-prompts/README.md) |
-| Decisions and corrections | [Provenance ledger](provenance.md) |
-| Repeated process mistakes | [Workflow traps](workflow-traps.md) |
-| Historical notebooks | [Research history](research-history.md) |
 | Rebrew design principles (upstream copy) | [Principles](../PRINCIPLES.md) |
 
 ## Technical reference
@@ -47,11 +37,8 @@ Link to each topic’s sole owner for rules, measurements and findings.
 | Where are the form layouts and event addresses? | [Forms](forms.md) |
 | How do Delphi 1 stack slots and calls work? | [Calling convention](calling-convention.md) |
 | Which source spellings affect code generation? | [Codegen patterns](codegen-patterns.md) |
-| What has already failed or remains blocked? | [Codegen walls](codegen-walls.md) |
 | What allocates a global or record? | [Data ownership](data-ownership.md) |
-| What game concepts are understood? | [Game model](game-model.md) |
 | How does control flow through the game? | [State machine atlas](statemachines/README.md) |
-| Which concrete findings can be followed into source? | [Finding index](findings.md) |
 
 ## Maintenance
 

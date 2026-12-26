@@ -1,13 +1,5 @@
 # Build from C
 
-`tools/pas2c.py SRC_DIR OUT_DIR` losslessly translates every `.PAS`, `.INC` and `.DPR` in `SRC_DIR` into C-like syntax (`begin`/`end` → braces, `if( ... )`, `switch`, `==`, `!=`, C strings/hex, `/* */` comments, preserving whitespace); `pas2c.to_pas` restores Pascal identically (`tools/test_pas2c.py` verifies every unit). Because declarations, sets and ranges remain Pascal and only Delphi 1 reproduces shipped bytes, `build_from_c.py` lowers back to Pascal and compiles:
-
-```sh
-uv run --frozen python tools/build_from_c.py
-```
-
-Stages a copy in `.scratch/c-build`, regenerates `src/main` from C, builds both targets, and prints `MATCH` if both `dist` EXEs match `status.json` SHA-256 hashes (else exit 1).
-
 ## Routines compiled by a C compiler
 
 `src/c/<area>/<name>.c` contains real C routines grouped into `game/` (`accounting.c`, `construction.c`, `map.c`, ...), `render/` (`graphics.c`, `map_render.c`, `bitmap_controls.c`) and `ui/` (per-window: `build_menu.c`, `finance_menu.c`, ...). Line 1 names the Pascal unit (`/* BAUMENU.PAS: ... */`, read by `pas2bcc.sources`); each file has a sibling header, and `src/c/include` holds `rtl.h`, `vcl.h`, `win16.h`, `data.h` (DGROUP by offset), `types.h` and `platform.h`.

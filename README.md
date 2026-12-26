@@ -76,4 +76,4 @@ make check
 make docs-check
 ```
 
-Start with [current work](docs/TODO.md), [source layout](docs/source-layout.md) and [project rules](AGENTS.md). Do not commit original game files, graphics or compilers.
+Start with [source layout](docs/source-layout.md), [documentation](docs/README.md) and [project rules](AGENTS.md). Do not commit original game files, graphics or compilers.

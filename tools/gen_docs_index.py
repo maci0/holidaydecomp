@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the knowledge-base unit map, check local links, and prepare a local Obsidian vault."""
+"""Generate the knowledge-base unit map and check local links."""
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
@@ -13,8 +12,6 @@ import unit_names
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 UNIT_INDEX = DOCS / "units.md"
-VAULT_APP = {"useMarkdownLinks": True, "newLinkFormat": "relative", "alwaysUpdateLinks": True,
-             "newFileLocation": "folder", "newFileFolderPath": "docs", "attachmentFolderPath": "docs/assets"}
 
 
 def render() -> str:
@@ -80,26 +77,10 @@ def document_paths() -> list[Path]:
             *sorted(DOCS.rglob("*.md"))]
 
 
-def init_vault(root: Path = ROOT) -> None:
-    directory = root / ".obsidian"
-    directory.mkdir(exist_ok=True)
-    settings = {"app.json": VAULT_APP, "community-plugins.json": [],
-                "templates.json": {"folder": "docs/templates", "dateFormat": "YYYY-MM-DD", "timeFormat": "HH:mm"}}
-    for name, value in settings.items():
-        path = directory / name
-        if not path.exists():
-            path.write_text(json.dumps(value, indent=2) + "\n")
-    (root / "docs/assets").mkdir(parents=True, exist_ok=True)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--init-vault", action="store_true")
     args = parser.parse_args()
-    if args.init_vault:
-        init_vault()
-        print("Obsidian vault prepared at repository root; existing settings preserved")
     expected = render()
     if args.check:
         if not UNIT_INDEX.exists() or UNIT_INDEX.read_text() != expected:

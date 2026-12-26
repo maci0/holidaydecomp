@@ -1,6 +1,6 @@
 # What a measurement proves
 
-Use the artifact that tests the claim; record result, source/input hashes and exact commands. See [current numbers](../STATUS.md) and [confidence labels](evidence.md).
+Use the artifact that tests the claim; record result, source/input hashes and exact commands. See [current numbers](../STATUS.md).
 
 | Check | Establishes | Does not establish |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Inspect `regions` for matching window starts, covered bytes, runs and verbatim f
 
 Older figures (`79/81` for `22:0x4FD1`, `37/51` for `22:0x354C`, `44/54` for `22:0x33BC`, `44/50` for `22:0x2D70`) lack their original commands/inputs; reproduce with this window definition and record input hashes.
 
-List callee references with `uv run --frozen rebrew binary xrefs 0x18005C --kind call --json` using the flattened address (`segment_index * 0x10000 + offset`; internal far calls use NE fixups). Project-specific call-graph calibration stays in [call_truth.py](../tools/call_truth.py).
+List callee references with `uv run --frozen rebrew binary xrefs 0x18005C --kind call --json` using the flattened address (`segment_index * 0x10000 + offset`; internal far calls use NE fixups).
 
 ## Freshness
 

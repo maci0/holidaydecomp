@@ -1,6 +1,6 @@
 # Delphi 1 calling convention
 
-Read the native stack and test declarations with the stock compiler. See [source-shape effects](codegen-patterns.md) and [examples](findings.md).
+Read the native stack and test declarations with the stock compiler. See [source-shape effects](codegen-patterns.md).
 
 ## Frames and arguments
 
@@ -47,9 +47,9 @@ Integer, LongInt and Boolean results can reserve hidden local slots reloaded int
 
 ## Signedness and arithmetic
 
-`cbw` sign-extends AL into AX (supporting `ShortInt` indices, not zero extension); see [DATEN flag setters](findings.md#signed-flag-index).
+`cbw` sign-extends AL into AX (supporting `ShortInt` indices, not zero extension; e.g., `DATEN` flag setters).
 
-Runtime LongInt multiplication is numeric arithmetic, not pointer evidence; preserve low-32 wrapping and overflow settings ([volume expression](findings.md#numeric-volume)).
+Runtime LongInt multiplication is numeric arithmetic, not pointer evidence; preserve low-32 wrapping and overflow settings (e.g., `SOUND` volume expression).
 
 ## Near and far declarations
 
@@ -69,6 +69,6 @@ end;
 
 That probe's packed record placed the derived object at +0x1DD (421+2+2+52=477 vs target +0x1DB), and push/field forms still differ. Native type identity, ancestor and method names remain unknown (single DCC1 minimal probes, capstone + Rebrew NE loader; no raw game bytes cited).
 
-The opaque reconstruction view in committed `4:0x32C0` (receiver +0x1DB, VMT+9, slot +0x1C) was footprint-tested in standalone Forms probes (`delphi-1.0`, `-B -$S- -GS`): 125234 bytes code / 3376 bytes data without vs 125292 / 3376 with (+58 bytes code, 0 data; DGROUP byte-identical: 2402 bytes on disk, 3376 minalloc, 88 fixups; receiver offsets unchanged). Receipt `.scratch/micro-10/probes/vmtfootprint/RECEIPT.txt` is deleted by `make clean`; treat as historical until rerun and stored in `docs/evidence/`.
+The opaque reconstruction view in committed `4:0x32C0` (receiver +0x1DB, VMT+9, slot +0x1C) was footprint-tested in standalone Forms probes (`delphi-1.0`, `-B -$S- -GS`): 125234 bytes code / 3376 bytes data without vs 125292 / 3376 with (+58 bytes code, 0 data; DGROUP byte-identical: 2402 bytes on disk, 3376 minalloc, 88 fixups; receiver offsets unchanged).
 
 This covers only non-allocating instance views in standalone probes; it does not generalize to all virtual types (Forms/TForm VMT lives in library data), claims no VMT identity/extent, and is not HOLIDAY link proof (`Far22C6` stays unresolved `lcall 0,0xFFFF`).

@@ -1,6 +1,6 @@
 # Build and compare
 
-See [validation scope](TODO.md) and [measurement definitions](measurement.md).
+See [measurement definitions](measurement.md).
 
 ## Prerequisites
 
@@ -228,11 +228,9 @@ W8LOSS 1.0 is preserved with the complete CD in [archaic-toolchains/delphi10-cd]
 
 Each run writes isolated raw copy, optimizer copy, output and logs under `build/<target>/w8loss-*`, replacing the packaged EXE only on valid NE output (preserving prior package on failure) and never overwriting the raw DCC image. Status receipts record packaged output and raw input hashes; packaging assigns no per-function verdicts.
 
-See [optimizer finding](findings.md#2026-12-02-stock-w8loss-and-complete-cd-preservation), [preservation receipt](evidence/w8loss-preservation.json), [build-stage finding](findings.md#2026-12-02-reproducible-stock-optimizer-stage), and [German SDK and bitmap-stream finding](findings.md#german-sdk-and-bitmap-stream-residual-2026-12-02) (preserves compiler pins and stock libraries).
-
 ## Runtime scope
 
-Both packaged EXEs match retail byte for byte and run under 32-bit Wine 8.0; Wine 11 (new WoW64) corrupts DGROUP at startup ([runtime validation](findings.md#wine-runtime-validation-2026-12-09)). Synthetic retention initializers and `REACH`/`POOLS`/`TABLES` stay unlinked (`LoadData` is a calibration probe; keep retention probes in private compile-only artifacts). See [startup finding](findings.md#native-program-startup-without-retention-loaders-2026-12-01), [remaining work](TODO.md), and [independent probe evidence](independent-probe.md) (additional source constraints and Wine heap-buffer file-I/O diagnostic; not proof of application execution).
+Both packaged EXEs match retail byte for byte and run under 32-bit Wine 8.0; Wine 11 (new WoW64) corrupts DGROUP at startup. Synthetic retention initializers and `REACH`/`POOLS`/`TABLES` stay unlinked (`LoadData` is a calibration probe; keep retention probes in private compile-only artifacts).
 
 ## Cleanup
 

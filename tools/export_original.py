@@ -27,12 +27,11 @@ FEATURES = {"PLUS", "WIN32"}
 INCLUDED = (
     ".gitignore", ".python-version", "pyproject.toml", "uv.lock", "original/README.md", "layout/main",
     "rebrew-project.toml", "rebrew-functions.toml", "rebrew-data.toml",
-    "src/main", "src/data", "src/forms", "src/runtime", "src/english", "src/uninst", "src/holiuvbe",
+    "src/main", "src/data", "src/forms", "src/runtime", "src/english", "src/holiuvbe",
     "tools/prepare_build_inputs.py", "tools/gen_forms.py", "tools/unit_names.py",
     "tools/optimize_executable.py", "tools/build_holiuvbe.py",
     "docs/native-format.md", "docs/game-binaries.md", "docs/units.md", "docs/source-layout.md", "docs/forms.md",
-    "docs/game-model.md", "docs/data-ownership.md", "docs/calling-convention.md", "docs/codegen-patterns.md",
-    "docs/codegen-walls.md", "docs/findings.md", "docs/evidence",
+    "docs/data-ownership.md", "docs/calling-convention.md", "docs/codegen-patterns.md",
 )
 EXCLUDED = {"src/data/plus-icon.json"}
 LINE_LIMIT = 120

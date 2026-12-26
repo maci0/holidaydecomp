@@ -351,9 +351,9 @@ for `rebrew source organize review` and `rebrew source organize check`.
   - Preserve all constraints, invariants, requirements, prohibitions, exceptions, normative distinctions (`MUST`/`SHOULD`/`MAY`), meaningful qualifiers, conditions, ordering, dependencies, verification steps, paths, commands, references, statuses, and decisions.
   - Leave functional code, machine-readable directives, annotations, tooling-sensitive comments, and headings (link anchors) unchanged.
   - Leave content unchanged when it is already concise or when semantic equivalence cannot be established confidently; prioritize semantic accuracy, completeness, and clarity over brevity.
-  - `docs/provenance.md` is append-only; generated docs change only through their generators.
+  - Generated docs change only through their generators.
   - Review `uv run python tools/token_check.py` before committing and restore any listed token whose fact was lost.
-- **Knowledge base and vault**: `docs/README.md` owns the knowledge-base map (link to topic owners; do not duplicate status). Repo root is the Obsidian vault; personal `.obsidian/` stays local.
+- **Knowledge base**: `docs/README.md` owns the knowledge-base map (link to topic owners; do not duplicate status).
 - **Delphi 1 source & addressing**: `src/main/*.PAS` and `src/main/HOLIDAY.DPR` are the source of truth; edit directly, rebuild both editions, and `cmp` against originals. Run `make metadata` after adding/moving/removing `{ ADDRESS: ... }` comments (brace syntax only; Delphi 1 rejects `//`). For `rebrew binary ne-compare --range SEG:OFFSET:SIZE --window 16`, add 1 to Holiday's zero-based inventory segment index; `rebrew binary xrefs` uses the same zero-based index as the inventory.
 - **ABI & provider fidelity**: Preserve native stack slots, field widths, signedness, branches and near/far returns; never invent roots/callees to raise scores; apply byte-verdict rules above. Recovered game code stays Object Pascal; original SDK asm requires verified provenance; unchanged members of a checksum-pinned SDK may serve as library providers (keep identity/linker evidence separate from source recovery; never substitute extracted game code).
 - **Attribution**: Keep all task and commit text free of attribution to automated assistants.

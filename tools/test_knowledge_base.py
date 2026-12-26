@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -22,18 +21,6 @@ class KnowledgeBaseTest(unittest.TestCase):
             self.assertEqual(len(errors), 2)
             self.assertIn('missing local link', errors[0])
             self.assertIn('missing anchor', errors[1])
-
-    def test_vault_initialization_preserves_personal_settings(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            gen_docs_index.init_vault(root)
-            app = root / '.obsidian/app.json'
-            self.assertTrue(json.loads(app.read_text())['useMarkdownLinks'])
-            self.assertEqual(json.loads((root / '.obsidian/community-plugins.json').read_text()), [])
-            app.write_text('{"personal": true}\n')
-            gen_docs_index.init_vault(root)
-            self.assertEqual(app.read_text(), '{"personal": true}\n')
-            self.assertTrue((root / 'docs/assets').is_dir())
 
     def test_knowledge_map_and_curated_links_are_current(self):
         self.assertEqual(gen_docs_index.UNIT_INDEX.read_text(), gen_docs_index.render())

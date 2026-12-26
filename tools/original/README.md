@@ -36,10 +36,8 @@ checksum-pinned W8LOSS packager.
 - [Game binaries](docs/game-binaries.md)
 - [Source units](docs/units.md) and [their evidence](docs/source-layout.md)
 - [Forms](docs/forms.md)
-- [Game model](docs/game-model.md)
 - [Data ownership](docs/data-ownership.md)
-- [Calling convention](docs/calling-convention.md), [codegen patterns](docs/codegen-patterns.md) and [codegen walls](docs/codegen-walls.md)
-- [Finding log](docs/findings.md)
+- [Calling convention](docs/calling-convention.md) and [codegen patterns](docs/codegen-patterns.md)
 
 Some notes name analysis tools and tests that are not part of this tree.
 The recorded match results predate the export: with the originals in `original/`,
