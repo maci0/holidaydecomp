@@ -119,13 +119,8 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
   SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
-type
-  TUnsignedFootprintRow = GFX.TFootprintView;
-  TUnsignedFootprintTable = array[0..255] of TUnsignedFootprintRow;
-  PUnsignedFootprintTable = ^TUnsignedFootprintTable;
-
 var
-  UnsignedFootprints: PUnsignedFootprintTable absolute MAP.TileRenderDefinitionsPtr;
+  UnsignedFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
 {$IFNDEF ENGLISH}
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
@@ -597,9 +592,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00141000 }
 procedure ClearSabotageTargetAtTile(Y, X: Integer);
-type
-  TSignedFootprintTable = GFX.TByteIndexedFootprints;
-  PSignedFootprintTable = ^TSignedFootprintTable;
 var
   TileY, TileX: Integer;
   Kind: Byte;
@@ -612,8 +604,8 @@ begin
   DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(X, Y)){$ELSE}PackedTile{$ENDIF}, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for TileX := X to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
-      for TileY := Y to PSignedFootprintTable(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
+    for TileX := X to GFX.PByteIndexedFootprints(TileRenderDefinitionsPtr)^[Kind].Width + X - 1 do
+      for TileY := Y to GFX.PByteIndexedFootprints(TileRenderDefinitionsPtr)^[Kind].Height + Y - 1 do
         SpawnActorAtPosition({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}MAP.PLongIntValue(@TileX)^{$ENDIF}, 219);
 end;
 

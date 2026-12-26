@@ -173,6 +173,7 @@ type
     Total: LongInt;
     Bands: array[0..9] of LongInt;
   end;
+  PRegionStatisticsRow = ^TRegionStatisticsRow;
   TRegionStatistics = packed record
     case Boolean of
       False: (Total: LongInt; Bands: array[0..9] of LongInt;

@@ -43,6 +43,7 @@ type
     X: Word;
     Y: Word;
   end;
+  PMapPoint = ^TMapPoint;
   { Native 16-byte footprint view; signed dimensions at +6 and +8. }
   TFootprintView = TMultiTileFootprintView;
   TFootprintViews = array[0..126] of TFootprintView;
@@ -94,6 +95,7 @@ type
           Top: SmallInt; HalfWidth: Word; Overlay: SmallInt; Roof, Ground, Reserved: Word);
   end;
   TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
+  PAllocatedBuildingSpritePositions = ^TAllocatedBuildingSpritePositions;
 const
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
   BuildingSpriteTableSizeCheck = 1 div Ord(SizeOf(TAllocatedBuildingSpritePositions) = 16152);

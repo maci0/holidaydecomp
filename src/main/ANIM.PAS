@@ -1313,8 +1313,6 @@ type
   end;
   TGroundSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroundSpritePositions; end;
   TTerrainSpriteTables = packed record Road: DARSTELL.PRoadSpritePositions; River: DARSTELL.PRiverSpritePositions; end;
-  TRenderPatterns = GFX.TAllocatedBuildingSpritePositions;
-  PRenderPatterns = ^TRenderPatterns;
   TTileDrawParametersView = packed record
 {$IFNDEF WIN32}
     Prefix: array[0..1] of Byte;
@@ -1333,7 +1331,7 @@ var
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
   Ground: TGroundSpriteView absolute MAP.GraphicResourceStorage;
   Terrain: TTerrainSpriteTables absolute MAP.TerrainPositionPointerStorage;
-  Patterns: PRenderPatterns absolute MAP.BuildingPositionPointerStorage;
+  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
   TileData: TTileDrawParametersView absolute DATEN.{$IFDEF WIN32}TerrainSlopeTableOffsets{$ELSE}PadData1200_0000{$ENDIF};
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin

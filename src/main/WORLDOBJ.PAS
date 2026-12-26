@@ -129,12 +129,9 @@ end;
 
 type
   TBalances = array[1..8] of LongInt;
-  PPlacementView = SCHLUSS.PPlacementNode;
 
 { ADDRESS: MAIN 0x000f01e7 }
 procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
-type
-  PString = ^string;
 const
   MaxBalance = MaxLongInt;
   MinBalance = -2147483647 - 1;
@@ -262,12 +259,9 @@ end;
 
 { ADDRESS: MAIN 0x000f0780 }
 procedure TransformStatisticsVector(Vector: Pointer);
-type
-  TStatisticsVector = DATEN.TRegionStatisticsRow;
-  PStatisticsVector = ^TStatisticsVector;
 var
   Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
-  TransformedVector: TStatisticsVector;
+  TransformedVector: DATEN.TRegionStatisticsRow;
   OutputIndex, InputIndex: Word;
   RemainderCarry, Product: LongInt;
 begin
@@ -278,7 +272,8 @@ begin
     TransformedVector.Bands[OutputIndex] := 0;
     for InputIndex := 0 to 9 do
     begin
-      Product := PStatisticsVector(Vector)^.Bands[InputIndex] * LongInt(Transform.StatisticsMatrix^[OutputIndex, InputIndex]);
+      Product := DATEN.PRegionStatisticsRow(Vector)^.Bands[InputIndex] *
+        LongInt(Transform.StatisticsMatrix^[OutputIndex, InputIndex]);
       TransformedVector.Bands[OutputIndex] := TransformedVector.Bands[OutputIndex] + Product div Transform.StatisticsDivisor;
       RemainderCarry := RemainderCarry + Product mod Transform.StatisticsDivisor;
       if RemainderCarry >= Transform.StatisticsDivisor then
@@ -289,7 +284,7 @@ begin
     end;
     TransformedVector.Total := TransformedVector.Total + TransformedVector.Bands[OutputIndex];
   end;
-  PStatisticsVector(Vector)^ := TransformedVector;
+  DATEN.PRegionStatisticsRow(Vector)^ := TransformedVector;
 end;
 
 {$F-}
@@ -809,9 +804,6 @@ end;
 
 { ADDRESS: MAIN 0x000f1b5e }
 procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
-type
-  TTileVariantCounts = GFX.TAllocatedFootprintTable;
-  PTileVariantCounts = ^TTileVariantCounts;
 var
   Region: SCHLUSS.PRegionState;
   TileX, TileY: Byte;
@@ -829,7 +821,7 @@ begin
       MAP.StructureTileKindMap^[TileX, TileY] := MAP.ConstructionSiteTileKind;
       GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 0);
       MAP.TileVisualVariantMap^[TileX, TileY] :=
-        Random(PTileVariantCounts(MAP.TileRenderDefinitionsPtr)^[MAP.ConstructionSiteTileKind].VariantCount);
+        Random(Footprints^[MAP.ConstructionSiteTileKind].VariantCount);
       MAP.TileOwnerIdMap^[TileX, TileY] := Actor;
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY, Footprints^[Kind].Width, Footprints^[Kind].Height);
@@ -843,8 +835,6 @@ end;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 type
   TPositionWords = packed record X, Y: SmallInt; end;
-  TConstructionMenuRules = GFX.TAllocatedPlacementRuleTable;
-  PConstructionMenuRules = ^TConstructionMenuRules;
 var
   CoordinateWords: TPositionWords absolute Position;
 begin
@@ -861,7 +851,7 @@ begin
     ANIM.SpawnFloatingValueIndicator(Position, Amount);
   end;
   { Exclusion code 1 also removes the choice after placement. }
-  if (PConstructionMenuRules(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
+  if (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BuildChoiceExclusionCode = 1) and
     (Actor = ActiveCompany){$IFDEF PLUS} and not GFX.ActsForGuest{$ENDIF} then
   begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
@@ -873,15 +863,12 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);
-type
-  TCompletedPlacementFootprints = GFX.TAllocatedFootprintTable;
-  PCompletedPlacementFootprints = ^TCompletedPlacementFootprints;
 var
   TileX, TileY, Variant: Byte;
   UnusedFrameBytes: array[0..4] of Byte;
-  Footprints: PCompletedPlacementFootprints absolute MAP.TileRenderDefinitionsPtr;
+  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 begin
-  with PPlacementView(PlacementPtr)^ do
+  with SCHLUSS.PPlacementNode(PlacementPtr)^ do
   begin
     if SmallInt(Footprints^[Kind].VariantCount) > 1 then
       case Kind of
@@ -919,21 +906,18 @@ end;
 
 { ADDRESS: MAIN 0x000f203d }
 procedure CompleteTimedPlacement(PlacementPtr: Pointer);
-type
-  TBuildingCapacityTable = GFX.TAllocatedPlacementRuleTable;
-  PBuildingCapacityTable = ^TBuildingCapacityTable;
 var
   Owner: Byte;
 begin
   ApplyCompletedPlacementTiles(PlacementPtr);
-  with PPlacementView(PlacementPtr)^ do
+  with SCHLUSS.PPlacementNode(PlacementPtr)^ do
   begin
     Owner := MAP.TileOwnerIdMap^[CellX, CellY];
     if (Owner >= 2) {$IFDEF PLUS}and not IsHumanCompany(Owner){$ENDIF} and
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
-        LongInt(PBuildingCapacityTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
+        LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity);
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
     if Kind in [111..124] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
@@ -949,9 +933,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f2178 }
 procedure RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, EndX, EndY: SmallInt);
-type
-  TLineRefreshFootprints = GFX.TAllocatedFootprintTable;
-  PLineRefreshFootprints = ^TLineRefreshFootprints;
 var
   TileY, TileX: SmallInt;
   Region: SCHLUSS.PRegionState;
@@ -967,8 +948,8 @@ begin
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
           MAP.EconomyModelState.RoadConnectionConversions[{$IFDEF WIN32}SmallInt{$ENDIF}
             (GFX.FindEligibleRegionTileDistance(TileX, TileY,
-              PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
-              PLineRefreshFootprints(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
+              GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
                 TileY - 1))]);
 end;
 {$F+}
@@ -1085,15 +1066,13 @@ end;
 procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
 type
   TPoint = TConstructionPoint;
-  TNativeCoord = GFX.TMapPoint;
-  PNativeCoord = ^TNativeCoord;
 var
   Kind, TileX, TileY: Byte;
   Cost: LongInt;
   Origin: TPoint;
   ScanY, ScanX: SmallInt;
   FirstPoint: TPoint;
-  Node: PPlacementView;
+  Node: SCHLUSS.PPlacementNode;
   BridgeDemolitionCost: LongInt;
   TargetPoint: TPoint absolute PackedPoint;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
@@ -1149,7 +1128,7 @@ begin
               FinanceMenuForm.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
               FinanceMenuForm.RefreshFinanceTotalsIfVisible;
             end;
-            GFX.NormalizeMapPoint(LongInt(PackedPoint), PNativeCoord(@Origin)^);
+            GFX.NormalizeMapPoint(LongInt(PackedPoint), GFX.PMapPoint(@Origin)^);
             if Actor = ActiveCompany then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
             ClearStoredNodeTouristTiles(Origin.Y, Origin.X);
             RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
@@ -1173,7 +1152,7 @@ begin
       end
       else
       begin
-        Node := PPlacementView(FindPlacementContainingPoint(TargetPoint.Y, TargetPoint.X));
+        Node := SCHLUSS.PPlacementNode(FindPlacementContainingPoint(TargetPoint.Y, TargetPoint.X));
         with Node^ do
         begin
           for ScanX := CellX to Footprints^[Kind].Width + CellX - 1 do

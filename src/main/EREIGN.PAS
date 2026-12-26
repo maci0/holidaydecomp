@@ -57,8 +57,6 @@ var
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
 type
-  TMapPointStorage = GFX.TMapPoint;
-  PMapPointStorage = ^TMapPointStorage;
   TToolPreviewView = packed record ActorCount, TileX, TileY: SmallInt; Tail: Word; end;
 const
   PreviewActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
@@ -304,7 +302,7 @@ begin
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < MAP.EmptyStructureTileKind) and
         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
-        GFX.NormalizeMapPoint(MAP.HoveredTilePosition, PMapPointStorage(@Origin)^);
+        GFX.NormalizeMapPoint(MAP.HoveredTilePosition, GFX.PMapPoint(@Origin)^);
         PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     Preview.ActorCount := 0;

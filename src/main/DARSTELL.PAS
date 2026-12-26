@@ -561,30 +561,21 @@ end;
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First, Last, Shift: Integer);
 type
-  TRenderRects = GFX.TBuildingSpritePosition;
-  TRenderRectsArray = GFX.TAllocatedBuildingSpritePositions;
-  PRenderRectsArray = ^TRenderRectsArray;
   PRenderRiverRotations = ^TRiverRotations;
   PRenderRoadRotations = ^TRoadRotations;
-  TRenderColumnOffsets = MAP.TViewportColumnOffsets;
-  PRenderColumnOffsets = ^TRenderColumnOffsets;
-  TRenderRowOffsets = MAP.TViewportRowOffsets;
-  PRenderRowOffsets = ^TRenderRowOffsets;
-  TRenderSteps = MAP.TViewportSteps;
-  PRenderSteps = ^TRenderSteps;
-  TRenderOwnerRects = array[1..3, 1..8] of TRenderRects;
+  TRenderOwnerRects = array[1..3, 1..8] of GFX.TBuildingSpritePosition;
   PRenderOwnerRects = ^TRenderOwnerRects;
-  TRenderRatingRects = array[1..3, 0..10] of TRenderRects;
+  TRenderRatingRects = array[1..3, 0..10] of GFX.TBuildingSpritePosition;
   PRenderRatingRects = ^TRenderRatingRects;
   TMapColumnRenderState = packed record
     SlopeRotations: PSlopeRotationRows;
     RiverRotations: PRenderRiverRotations;
     RoadRotations: PRenderRoadRotations;
-    RowStepX, RowStepY: PRenderSteps;
-    ColumnOffsetX: PRenderColumnOffsets;
-    RowOffsetX: PRenderRowOffsets;
-    ColumnOffsetY: PRenderColumnOffsets;
-    RowOffsetY: PRenderRowOffsets;
+    RowStepX, RowStepY: MAP.PViewportSteps;
+    ColumnOffsetX: MAP.PViewportColumnOffsets;
+    RowOffsetX: MAP.PViewportRowOffsets;
+    ColumnOffsetY: MAP.PViewportColumnOffsets;
+    RowOffsetY: MAP.PViewportRowOffsets;
     SpanWidth, HalfWidth: Word;
     ObjectElevation: Integer;
     RowParity: Word;
@@ -641,7 +632,7 @@ var
   R: TMapColumnRenderState {$IFNDEF WIN32}absolute SlopeRotationTablePtr{$ENDIF};
   Roots: TRenderResourceRoots absolute GraphicResourceStorage;
   Terrain: TTerrainSprites absolute TerrainPositionPointerStorage;
-  Objects: PRenderRectsArray absolute BuildingPositionPointerStorage;
+  Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
 {$IFDEF WIN32}
   Background: TRenderBackground absolute DATEN.TerrainSlopeTableOffsets;

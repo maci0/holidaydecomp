@@ -58,7 +58,6 @@ type
   TConstructionActorWords = array[2..8] of Word;
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionActorPoints = ^TConstructionActorPoints;
-  TConstructionCategoryCapacities = MAP.TAICategoryCapacityTable;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
   TBuildingChoiceRuleView = packed record
@@ -1569,7 +1568,7 @@ begin
   GetMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   GetMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));
-  GetMem(MAP.EconomyModelState.CategoryCapacities, SizeOf(TConstructionCategoryCapacities));
+  GetMem(MAP.EconomyModelState.CategoryCapacities, SizeOf(MAP.TAICategoryCapacityTable));
   GetMem(AIBuildStepStateTablePtr, SizeOf(TConstructionActorCells));
   GetMem(MAP.AIQueues.FootprintRouteQueues, SizeOf(TPlayerCoordinateQueues));
   GetMem(MAP.AIQueues.RouteCandidateQueues, SizeOf(TPlayerCoordinateQueues));
@@ -1617,7 +1616,7 @@ begin
   FreeMem(AIBuildStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AITaskStateTablePtr, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenCategoryTablePtr, SizeOf(TConstructionActorBytes));
-  FreeMem(MAP.EconomyModelState.CategoryCapacities, SizeOf(TConstructionCategoryCapacities));
+  FreeMem(MAP.EconomyModelState.CategoryCapacities, SizeOf(MAP.TAICategoryCapacityTable));
   FreeMem(AIBuildBeforeCoverageFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIInitialRouteFlags, SizeOf(TConstructionActorBytes));
   FreeMem(AIChosenBuildingTablePtr, SizeOf(TConstructionActorBytes));

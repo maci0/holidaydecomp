@@ -324,8 +324,11 @@ type
   PMapDataGrid = ^TMapDataGrid;
   PByteValue = ^Byte;
   TViewportColumnOffsets = array[0..3, 0..1, 0..19] of SmallInt;
+  PViewportColumnOffsets = ^TViewportColumnOffsets;
   TViewportRowOffsets = array[0..3, 0..1, 0..26] of SmallInt;
+  PViewportRowOffsets = ^TViewportRowOffsets;
   TViewportSteps = array[0..3, 0..1] of SmallInt;
+  PViewportSteps = ^TViewportSteps;
   TBuildingNameRows = array[0..126] of string[255];
   PBuildingNameRows = ^TBuildingNameRows;
   TBuildingCategoryNameRows = array[0..7] of string[255];
