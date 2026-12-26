@@ -602,37 +602,37 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00010d10 }
 function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
-var
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  if (Bounds.PercentLower^[BoundsIndex] = 0) and (Bounds.PercentUpper^[BoundsIndex] = MaximumPercent) then
+  if (AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex] = 0) and
+    (AccountingSaveTailAndBoundStorage.PercentUpper^[BoundsIndex] = MaximumPercent) then
     NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent, Score))
   else
     NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent,
-      ((Score - Bounds.PercentLower^[BoundsIndex]) * MaximumPercent) div
-      (Bounds.PercentUpper^[BoundsIndex] - Bounds.PercentLower^[BoundsIndex])));
+      ((Score - AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex]) * MaximumPercent) div
+      (AccountingSaveTailAndBoundStorage.PercentUpper^[BoundsIndex] -
+        AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex])));
 end;
 
 { ADDRESS: MAIN 0x00010de9 }
 function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
-var
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   ApplyWeightedScoreFactor :=
     MaxInt32(0,
       MinInt32(MaximumPercent,
-        (((Bounds.WeightDenominators^[WeightIndex] - Bounds.WeightNumerators^[WeightIndex]) * Score) +
-          ((Bounds.WeightNumerators^[WeightIndex] * Score * Factor) div 50)) div Bounds.WeightDenominators^[WeightIndex]));
+        (((AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex] -
+          AccountingSaveTailAndBoundStorage.WeightNumerators^[WeightIndex]) * Score) +
+          ((AccountingSaveTailAndBoundStorage.WeightNumerators^[WeightIndex] * Score * Factor) div 50)) div
+        AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex]));
 end;
 
 { ADDRESS: MAIN 0x00010ea1 }
 function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
-var
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   BlendTowardTargetScore := MaxInt32(0, MinInt32(MaximumPercent,
-    CurrentScore + (((TargetScore - CurrentScore) * Bounds.WeightNumerators^[WeightIndex] +
-      (Bounds.WeightDenominators^[WeightIndex] div 2)) div Bounds.WeightDenominators^[WeightIndex])));
+    CurrentScore + (((TargetScore - CurrentScore) *
+      AccountingSaveTailAndBoundStorage.WeightNumerators^[WeightIndex] +
+      (AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex] div 2)) div
+      AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex])));
 end;
 
 { ADDRESS: MAIN 0x00010f37 }
@@ -2100,7 +2100,6 @@ var
 {$ELSE}
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
 {$ENDIF}
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   {$I-}
   BlockRead(StateFile, DATEN.AccountingScoreBytes[0], 1);
@@ -2112,10 +2111,10 @@ begin
   BlockRead(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockRead(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
   BlockRead(StateFile, {$IFDEF WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
-  BlockRead(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.WeightNumerators^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.WeightDenominators^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.PercentLower^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.PercentUpper^, SizeOf(TAccountingBoundValues));
   {$I+}
 end;
 
@@ -2128,7 +2127,6 @@ var
 {$ELSE}
   SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
 {$ENDIF}
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
   {$I-}
   BlockWrite(StateFile, DATEN.AccountingScoreBytes[0], 1);
@@ -2140,10 +2138,10 @@ begin
   BlockWrite(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
   BlockWrite(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
   BlockWrite(StateFile, {$IFDEF WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
-  BlockWrite(StateFile, Bounds.WeightNumerators^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, Bounds.WeightDenominators^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, Bounds.PercentLower^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, Bounds.PercentUpper^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.WeightNumerators^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.WeightDenominators^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.PercentLower^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.PercentUpper^, SizeOf(TAccountingBoundValues));
   {$I+}
 end;
 
@@ -2155,7 +2153,6 @@ var
 {$IFDEF WIN32}
   AccountingCategoryIndex: ShortInt;
 {$ENDIF}
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   {$I-}
@@ -2164,10 +2161,10 @@ begin
   for BoundIndex := 0 to 37 do
   begin
     ReadLn(DataFile);
-    Read(DataFile, Bounds.WeightNumerators^[BoundIndex]);
-    Read(DataFile, Bounds.WeightDenominators^[BoundIndex]);
-    Read(DataFile, Bounds.PercentLower^[BoundIndex]);
-    ReadLn(DataFile, Bounds.PercentUpper^[BoundIndex]);
+    Read(DataFile, AccountingSaveTailAndBoundStorage.WeightNumerators^[BoundIndex]);
+    Read(DataFile, AccountingSaveTailAndBoundStorage.WeightDenominators^[BoundIndex]);
+    Read(DataFile, AccountingSaveTailAndBoundStorage.PercentLower^[BoundIndex]);
+    ReadLn(DataFile, AccountingSaveTailAndBoundStorage.PercentUpper^[BoundIndex]);
   end;
   ReadLn(DataFile);
   ReadLn(DataFile, TargetParameters.BaseLower);
@@ -2188,13 +2185,12 @@ end;
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
 var
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
   AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  GetMem(Bounds.WeightNumerators, SizeOf(TAccountingBoundValues));
-  GetMem(Bounds.WeightDenominators, SizeOf(TAccountingBoundValues));
-  GetMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
-  GetMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingSaveTailAndBoundStorage.WeightNumerators, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingSaveTailAndBoundStorage.WeightDenominators, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingSaveTailAndBoundStorage.PercentLower, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingSaveTailAndBoundStorage.PercentUpper, SizeOf(TAccountingBoundValues));
   LoadAccountingTablesFromFile;
   AccountingClock.DayMark := 0;
   AccountingClock.Tick := 0;
@@ -2202,12 +2198,10 @@ end;
 
 { ADDRESS: MAIN 0x0001582f }
 procedure FreeAccountingTables;
-var
-  Bounds: TAccountingBoundStorageView absolute AccountingSaveTailAndBoundStorage;
 begin
-  FreeMem(Bounds.WeightNumerators, SizeOf(TAccountingBoundValues));
-  FreeMem(Bounds.WeightDenominators, SizeOf(TAccountingBoundValues));
-  FreeMem(Bounds.PercentLower, SizeOf(TAccountingBoundValues));
-  FreeMem(Bounds.PercentUpper, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingSaveTailAndBoundStorage.WeightNumerators, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingSaveTailAndBoundStorage.WeightDenominators, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingSaveTailAndBoundStorage.PercentLower, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingSaveTailAndBoundStorage.PercentUpper, SizeOf(TAccountingBoundValues));
 end;
 end.

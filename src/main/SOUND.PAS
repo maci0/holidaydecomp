@@ -120,6 +120,8 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
 var
   UnsignedFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
+  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
+  BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsOffset;
 {$IFNDEF ENGLISH}
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
 {$ENDIF}
@@ -201,7 +203,6 @@ procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 var
   EventIndex: Integer;
   Queued: Byte;
-  BuildingEvents: PBuildingEventSlots absolute BuildingEventSlotsOffset;
 begin
   EventIndex := 1;
   Queued := 0;
@@ -515,7 +516,6 @@ var
   Origin: TMapPoint;
   PackedOrigin: LongInt absolute Origin;
   LocationPoint: TPackedMapPointWords absolute Location;
-  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[LocationPoint.X, LocationPoint.Y] in TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Origin)
@@ -541,7 +541,6 @@ var
   Origin: TMapPoint;
   PackedOrigin: LongInt absolute Origin;
   LocationPoint: TPackedMapPointWords absolute Location;
-  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
   if not (StructureTileKindMap^[LocationPoint.X, LocationPoint.Y] in TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Origin)
@@ -563,8 +562,6 @@ end;
 procedure AllocateSabotageAndBuildingEventBuffers;
 var
   EventIndex: Integer;
-  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
-  BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   GetMem(SabotageEvents, SizeOf(TSabotageEventSlots));
   GetMem(BuildingEvents, SizeOf(TBuildingEventSlots));
@@ -572,15 +569,13 @@ begin
   FillChar(BuildingEvents^, SizeOf(TBuildingEventSlots), 0);
   { kept: FillChar already cleared every Used flag; dropping the loops changes the generated code. }
   for EventIndex := 1 to SabotageEventSlotCount do
-    PSabotageEventSlots(SabotageEvents)^[EventIndex].Used := 0;
+    SabotageEvents^[EventIndex].Used := 0;
   for EventIndex := 1 to BuildingEventSlotCount do
-    PBuildingEventSlots(BuildingEvents)^[EventIndex].Used := 0;
+    BuildingEvents^[EventIndex].Used := 0;
 end;
 
 { ADDRESS: MAIN 0x00140fec }
 procedure FreeSabotageBuffer;
-var
-  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
 begin
   FreeMem(SabotageEvents, SizeOf(TSabotageEventSlots));
 end;
@@ -841,7 +836,6 @@ var
   XY: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
   EventIndex: Integer;
   Queued: Boolean;
-  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
 begin
 {$IFDEF WIN32}
   XY := PackTile(X, Y);
@@ -991,8 +985,6 @@ end;
 procedure WriteSabotageAndBuildingEventState(var StateFile: file);
 var
   ReservedSaveBytes: array[0..349] of Byte;
-  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
-  BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   {$I-}
   BlockWrite(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
@@ -1009,8 +1001,6 @@ end;
 procedure ReadSabotageAndBuildingEventState(var StateFile: file);
 var
   ReservedSaveBytes: array[0..349] of Byte;
-  SabotageEvents: Pointer absolute MAP.SabotageEventSlotsOffset;
-  BuildingEvents: Pointer absolute MAP.BuildingEventSlotsOffset;
 begin
   {$I-}
   BlockRead(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
@@ -1156,40 +1146,39 @@ var
   UnusedFrameBytes: array[0..513] of Byte;
   WaveResult: Word;
   FileName: array[0..101] of Char;
-  Mixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
   LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
-    WaveResult := waveOutGetVolume(0, @Mixer.StereoVolume);
-    MAP.WaveEffectsVolume := (Mixer.StereoVolume and LowWordMask) div VolumePercentToWordScale;
+    WaveResult := waveOutGetVolume(0, @WaveMixer.StereoVolume);
+    MAP.WaveEffectsVolume := (WaveMixer.StereoVolume and LowWordMask) div VolumePercentToWordScale;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
     { kept: the code below overwrites both stores before any read; dropping them changes the generated code. }
-    FillChar(Mixer.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
-    Mixer.MixSession := 0;
+    FillChar(WaveMixer.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
+    WaveMixer.MixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
     Config.Size := SizeOf(TWaveMixConfigBuffer);
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
-    Mixer.MixSession := WaveMixConfigureInit(@Config);
+    WaveMixer.MixSession := WaveMixConfigureInit(@Config);
     for WaveIndex := 1 to MAP.SoundEffectCount do
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
-      Mixer.Waves[WaveIndex] := WaveMixOpenWave(Mixer.MixSession, @FileName[0], 0, 0, WaveMixFile);
-      LoadedEffects[WaveIndex] := Mixer.Waves[WaveIndex] <> 0;
+      WaveMixer.Waves[WaveIndex] := WaveMixOpenWave(WaveMixer.MixSession, @FileName[0], 0, 0, WaveMixFile);
+      LoadedEffects[WaveIndex] := WaveMixer.Waves[WaveIndex] <> 0;
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[WaveIndex] := 0;
     end;
-    Error := WaveMixOpenChannel(Mixer.MixSession, 0, 0, WaveMixOpenAll);
+    Error := WaveMixOpenChannel(WaveMixer.MixSession, 0, 0, WaveMixOpenAll);
     if Error <> 0 then
     begin
       MessageBeep(DefaultMessageBeep);
       MessageBeep(DefaultMessageBeep);
     end;
-    Mixer.Active := False;
+    WaveMixer.Active := False;
     ActivateWaveMixer;
   end;
 end;

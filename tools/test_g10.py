@@ -2183,7 +2183,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'Gap004E:array[0..$4A33]of Byte;\n'
                           'ProgramAndAccountingStorage:array[0..107]of Byte;\n'
                           'AccountingSaveBlockHead:Word;Gap4AF0:array[0..321]of Byte;\n'
-                          'AccountingSaveTailAndBoundStorage:array[0..75]of Byte;Anchor:Word;\n' + body.replace('DataVal.','') +
+                          'AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;Anchor:Word;\n' + body.replace('DataVal.','') +
                           f'\nprocedure Run;var F:File;begin {symbol}(F);Anchor:=Ofs(ProgramAndAccountingStorage);end;\nend.\n')
         add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, f'g10-stream-{offset:04x}-test', 'Run;', '-$S-')
@@ -2510,7 +2510,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-accounting-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar ProgramAndAccountingStorage:array[0..107]of Byte;\n'
-                          'Gap4AEE:array[0..$143]of Byte;AccountingSaveTailAndBoundStorage:array[0..75]of Byte;\n'
+                          'Gap4AEE:array[0..$143]of Byte;AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;\n'
                           'Gap4C7E:array[0..$2F]of Byte;AccountingCategoryIndex:ShortInt;Gap4CB0:array[0..$131]of Byte;\n'
                           'GameDataPathHead:array[0..0]of Char;GameDataPathTail:array[0..143]of Byte;\nGameDataDirectory:string[144] absolute GameDataPathHead;Anchor:Word;\n' +
                           body.replace('MAP.GameDataDirectory', 'GameDataDirectory') + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(AccountingCategoryIndex);end;\nend.\n')
@@ -2730,7 +2730,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadAccountingTablesFromFile;\nimplementation\n'
                           'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$143]of Byte;\n'
-                          'AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n'
+                          'AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;RegionAccountingCursor:Pointer;Anchor:Word;\n'
                           'procedure LoadAccountingTablesFromFile;begin end;\n' + body +
                           '\nprocedure Run;begin InitializeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
         add_accounting_probe_types(source)
@@ -2745,7 +2745,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-bounds-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage:array[0..75]of Byte;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
+                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
                           body + '\nprocedure Run;begin FreeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
         add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-bounds-release-test', 'Run;', '-$S-')
@@ -2777,7 +2777,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
-                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage: array[0..75]of Byte; RegionAccountingCursor:Pointer;Anchor:Word;\n' +
+                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView; RegionAccountingCursor:Pointer;Anchor:Word;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run; var N:LongInt;\n' +
                           f'begin N:={call}; Anchor:=Ofs(RegionAccountingCursor); end;\nend.\n')
