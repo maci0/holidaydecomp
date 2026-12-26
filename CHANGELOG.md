@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.0
+
+- Fixed Holiday Island Plus achievement bugs: bounded map-grid scans and terrain hashing to `0..250`, cleared achievement state and `GameCalendar` before `FreeMem` on quit/return to menu, hardened `ACHIEVEMENTS.INI` loads/saves with unique temp files and retries, respected `/noachievements` at startup, wired direct hooks for rush orders, player palm planting, and all 9 sabotage types (including road sabotage), isolated Co-op LAN guest actions from solo unlocks, reset polling baselines on save load, and synced the achievement viewer with modal dialogs.
+- Fixed LAN multiplayer bugs: allowed company rating `0` in Finance History graph 5 without rejecting world snapshots, fixed `TLanCoder.Digits` wraparound for `-2147483648`, preserved `LanNames` when resuming `.lan` saves, and paused guest actions while the host's Save LAN dialog is open.
+- Cleaned up `src/main/` Pascal aliases, redundant local types, and named wealth-milestone event indices while keeping both 16-bit retail binaries byte-identical, resolved all Rebrew metadata `E001`/`W016`/`W038` diagnostics, and answered all remaining State Machine Atlas open questions.
+- Updated `pas2bcc` to `0.8.0`.
+
 ## 0.34.0
 
 - Added 50 local achievements to `HOLIDAYPLUS.EXE`, reorganized Win32 and Plus units under `src/win32/` and `src/plus/`, consolidated edition defines to `WIN32` and `PLUS`, and removed the separate `FREE_DATA` build and Python launcher.
