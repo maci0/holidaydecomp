@@ -482,11 +482,14 @@ begin
   DrawVerticalMapScrollbarThumb;
 end;
 
-{ ADDRESS: MAIN 0x00040b38 }
-function THauptschirm.VerticalMapScrollbarThumbY: LongInt;
 const
   ScrollArrowPixels = 16;
+{$IFNDEF PLUS}
   ThumbTravelInset = 19;
+{$ENDIF}
+
+{ ADDRESS: MAIN 0x00040b38 }
+function THauptschirm.VerticalMapScrollbarThumbY: LongInt;
 var
   Minimum, Maximum, Position, ArrowSize, TravelExtent, ThumbPosition: LongInt;
 begin
@@ -674,9 +677,6 @@ end;
 
 { ADDRESS: MAIN 0x000412c0 }
 function THauptschirm.HorizontalMapScrollbarThumbX: LongInt;
-const
-  ScrollArrowPixels = 16;
-  ThumbTravelInset = 19;
 var
   Minimum, Maximum, Position, ArrowSize, TravelExtent, ThumbPosition: LongInt;
 begin

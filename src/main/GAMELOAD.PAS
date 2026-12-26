@@ -14,17 +14,10 @@ uses {$IFDEF PLUS}LANGAME, {$ENDIF}
   DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
-{$ELSE}
-uses GFX, MAP, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, WinProcs,
-  WinTypes, STATEIO, SESSION, BACKGROU, MIDIPLAY, DUMMY, ABRECHNE, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
-  AUKTION, SABOTAGE, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR,
-  GELDMENU, WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, BAUEN, UEMAP2;
 {$ENDIF}
 
 {$F-}
 procedure InitializeIsometricCoordinateGrid;
-type
-  PSignedMapPoint = ^TSignedMapPoint;
 var
   { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
   UnusedFrameBytesA: array[0..9] of Byte;
@@ -200,7 +193,7 @@ procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := crNoDrop;
   MAP.ActiveMapToolMode := MapToolPointer;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetModeButtonStates;
+  SESSION.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(55);
   ABRECHNE.InitializeAccountingTables;
@@ -227,13 +220,13 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(82);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).InitializeFinanceWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(85);
-  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.AllocateAndLoadTimedEvents;
+  TIMEEVNT.AllocateAndLoadTimedEvents;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(90);
   DARSTELL.AllocateAndLoadRenderTables;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(92);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(94);
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ResetMidiPlaylist;
+  MIDIPLAY.ResetMidiPlaylist;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(96);
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).InitializeContextHintWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(98);
@@ -248,14 +241,14 @@ procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.TDummyForm(DummyFormPtr).InitializeDummyCloseImage;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.InitializeEconomyAndWindowTable;
+  SESSION.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
   InitializeIsometricCoordinateGrid;
   InitializeFontResources;
   InitializeWaveMixer;
-  {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.InitializeCommonTextResources;
+  COMMONTX.InitializeCommonTextResources;
 end;
 
 procedure ReleaseGameResources;
@@ -263,11 +256,11 @@ begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.FreeEconomyModelBuffers;
+  SESSION.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
   ShutdownWaveMixer;
-  {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReleaseCommonTextResources;
+  COMMONTX.ReleaseCommonTextResources;
   DUMMY.TDummyForm(DummyFormPtr).ReleaseDummyCloseImage;
 end;
 
@@ -308,10 +301,10 @@ begin
   AUKTION.FreeAuctionTextResources;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReleaseOverviewWindowAssets;
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).FreeInfoBoxResources;
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.CloseMidiPlayer;
+  MIDIPLAY.CloseMidiPlayer;
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReleaseFinanceWindowResources;
   ABRECHNE.FreeAccountingTables;
-  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.FreeTimedEventsTable;
+  TIMEEVNT.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ReleaseContextHintBitmap;

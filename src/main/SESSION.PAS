@@ -28,18 +28,12 @@ uses {$IFDEF PLUS}PLUSVIEW, LANGAME, {$ENDIF}
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2, UIBASE;
-{$ELSE}
-uses DATEN, MPlayer, Controls, Forms, SysUtils, UIBASE, BACKGROU, DUMMY, ABRECHNE, BAUMENU, SCHIRM,
-  ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
-  OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP,
-  UEMAP2;
 {$ENDIF}
 var
   BuildMenuForm: BAUMENU.TBaumenue absolute MAP.BuildMenuFormPtr;
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   OverviewMapForm: UEMAP2.TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
-  BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;
 
 {$F-}
 procedure LoadEconomyModelData;

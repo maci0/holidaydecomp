@@ -1575,8 +1575,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00062bdc }
 procedure InitializeIsometricCoordinateGrid;
-type
-  PSignedMapPoint = ^TSignedMapPoint;
 var
   { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
   UnusedFrameBytesA: array[0..9] of Byte;

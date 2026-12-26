@@ -62,11 +62,11 @@ uses STATEIO, DUMMY, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOB
 {$ENDIF}
 
 var
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
   BuildMenuForm: TBaumenue absolute MAP.BuildMenuFormPtr;
 
 {$IFDEF WIN32}
 var
+  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
   MidiPlayerOpen: Boolean;
 
 function IsMidiPlayerOpen: Boolean;
