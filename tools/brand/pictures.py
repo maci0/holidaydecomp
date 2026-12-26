@@ -5,7 +5,7 @@
 # ///
 """Letter the printed hero: uv run tools/brand/pictures.py PRINTS, with hero.sh's output folder.
 
-Writes the hero, the README header, the social preview and the Python launcher's banner.
+Writes the hero, the README header and the social preview.
 """
 
 from __future__ import annotations
@@ -78,7 +78,6 @@ def main(prints: Path) -> None:
         raise SystemExit(f"{prints}/title.png must be {HERO[0]}x{HERO[1]}")
     hero.save(BRAND / "hero.webp", lossless=True, method=6)
     named(title, (0, 480, 3200, 1547), 1760, 360).save(ROOT / "assets/header.webp", quality=92, method=6)
-    named(title, (0, 580, 3200, 1444), 800, 300).save(ROOT / "launcher/banner.png", optimize=True)
     card = (
         ticket(130, 1130, 920, 290),
         line(SEMIBOLD, "The 1996 resort game,", 100, 202, 1249),

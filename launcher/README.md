@@ -102,38 +102,6 @@ Tunnel closes when the lobby/launcher exits (prompts before closing mid-game). I
 
 `flatpak/build.sh` packages `dist/LAUNCHER.EXE`, Flathub Wine base, FluidSynth and FluidR3 Mono soundfont into `dist/HolidayIsland.flatpak` (requires `flatpak-builder` and user Flathub remote).
 
-## Python launcher
-
-![Python launcher with version, assets, language and display settings](launcher.png)
-
-`holiday.py` launches 16-bit and 32-bit builds (optionally 16-bit via Docker Wine 8 on Linux) from per-variant folders under `play/<version>-<pack>/`. Requires Python 3.10+ with Tk (`python launcher/holiday.py` from repo root); on Linux needs compatible `wine` on `PATH` (`WINEPREFIX` optional; 32-bit Wine 8.0 runs Win16); Windows runs EXEs directly (Win16 requires Win16 support). Prefers Plus + Free HD when installed; **Browse…** overrides until exit, **Reset** restores default.
-
-| Game version | Folder prefix | Executable |
-| --- | --- | --- |
-| 16-bit Classic | `german` (DE) or `english` (EN) | `HOLIDAY.EXE` (DE) or `HOLIDAYE.EXE` (EN) |
-| 32-bit Classic | `german32` (DE) or `english32` (EN) | `HOLIDAY32.EXE` (DE) or `HOLIDAY32E.EXE` (EN) |
-| Plus | `plus` | `HOLIDAYPLUS.EXE` |
-
-- **Free · Classic** (`free`): indexed replacement assets for 16-bit Classic, 32-bit Classic and Plus.
-- **Free · HD** (`rgb`): 24-bit replacement assets for Plus; with **Map scale → 2×**, current RGB packs supply `GRAFIK2` 2× sheets (older packs/profiles upscale 1× graphics).
-- **Original** (`original`): prepared retail media (matching language for Classic; 12-scenario English + `Deutsch` + runtime for bilingual; see [build guide](../docs/build.md) and [install guide](../docs/install.md)).
-- **Original text**: `play/<version>-<pack>-text/` combining free media with retail text via free-pack `install.sh` using `HOLIDAY_TEXT_DE` / `HOLIDAY_TEXT_EN` (both need `TEXTE`; English needs `UPGRADE`).
-
-Each folder holds its own EXE (e.g. `play/plus-rgb/HOLIDAYPLUS.EXE`), settings, scores and saves. Plus supports language selection/prompt, **Skip intro**, terrain fixes, **Interface scale** and **Map scale** (default 2×), and **Window size** presets (1920×1080, 3440×1440, 3840×2160) or custom sizes from 640×480 up to 8192 px/axis and 35,389,440 px total (**Game default** fits primary desktop; clipped to desktop; 2× interface needs ≥1280×960 after clipping and rounds odd dimensions down to even).
-
-### LAN multiplayer
-
-Under **Plus**, choose **Solo**, **Host LAN** or **Join LAN** (same install):
-1. Host selects **Host LAN** → **Host LAN game** → **2 players** or **Load LAN game** (`.lan`), and shares IPv4.
-2. Guest selects **Join LAN**, enters IPv4, clicks **Join LAN game** (TCP 17492).
-3. Host verifies address and clicks **Allow Guest**. Only the host saves (Ctrl+S) and needs the save file. Both sides need full installs on a trusted network; see [LAN rules](../docs/build.md#play-on-a-lan).
-
-### Wine 8 on Linux
-
-Because Wine 11.23 stalled at **Prepare game** on the since-removed 16-bit HD game, **Wine 8 compatibility (Docker)** runs 16-bit builds in `rebrew/delphi:1.0-win16` (pull via `uv run --frozen rebrew toolchain pull delphi-1.0`; needs Docker, `xauth`, X11/XWayland). Uses host UID, temp Wine prefix, selected game folder, active X11 cookie/socket, host IPC (X11 SHM), unconfined seccomp (32-bit Wine), no network, and local PulseAudio/PipeWire socket if present.
-
-Tests: `python -m unittest discover -s launcher`.
-
 ## Window
 
 | Unit | Job |
@@ -155,6 +123,6 @@ It draws itself. Items are no windows; the only native control is the edit box o
 
 ## Artwork
 
-`banner.png` comes from `tools/fsm-atlas/src/site/banner.webp`, `icon.png`/`launcher.ico` are pixel art from `assets/logo.png`. `scene.jpg` is the poster behind the boarding pass, `mark.txt` and `wordmark.txt` the outlines of the mark and title.
+`icon.png` and `launcher.ico` are pixel art from `assets/logo.png`. `scene.jpg` is the poster behind the boarding pass, `mark.txt` and `wordmark.txt` the outlines of the mark and title.
 
-`POSTER.TTF` and `LABEL.TTF` are Barlow Condensed ExtraBold and SemiBold under the [Open Font License](BARLOW-LICENSE.txt). `SANS.TTF` and `SANSBOLD.TTF` are IBM Plex Sans Latin 400/700 without layout tables, renamed Holiday Sans under [Open Font License](SANS-LICENSE.txt) to respect IBM's reserved Plex name (embedded in `LAUNCHER.EXE`; Python launcher uses installed IBM Plex Sans).
+`POSTER.TTF` and `LABEL.TTF` are Barlow Condensed ExtraBold and SemiBold under the [Open Font License](BARLOW-LICENSE.txt). `SANS.TTF` and `SANSBOLD.TTF` are IBM Plex Sans Latin 400/700 without layout tables, renamed Holiday Sans under [Open Font License](SANS-LICENSE.txt) to respect IBM's reserved Plex name (embedded in `LAUNCHER.EXE`).

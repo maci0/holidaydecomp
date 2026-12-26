@@ -66,18 +66,18 @@ Win32 builds require `i686-w64-mingw32-windres` and either Docker image `rebrew/
 
 `make launcher` builds and checks the single-file [launcher and installer](../launcher/README.md) (`DELPHI32`, `i686-w64-mingw32-windres`) and copies `WAVEMIX.DLL` into `dist/` from a sibling free-data checkout.
 
-To stage editions for the [Python launcher](../launcher/README.md#python-launcher) using a sibling [free data checkout](https://github.com/maci0/holiday-free-data) (each installer requires a new directory; Classic builds use the original Classic data shape while Plus adds 2× and 24-bit HD assets):
+To stage editions for [LAUNCHER.EXE](../launcher/README.md) using a sibling [free data checkout](https://github.com/maci0/holiday-free-data) (each installer requires a new directory; Classic builds use the original Classic data shape while Plus adds 2× and 24-bit HD assets):
 
 ```sh
 mkdir -p play
 ./build.sh main
 ./build.sh english
-make win32
+make win32 launcher
 ../holiday-free-data/install.sh german dist/HOLIDAY.EXE play/german-free
 ../holiday-free-data/install.sh english dist/HOLIDAYE.EXE play/english-free
 ../holiday-free-data/install.sh plus dist/HOLIDAYPLUS.EXE play/plus-rgb
 ../holiday-free-data/install.sh plus dist/HOLIDAYPLUS.EXE play/plus-free free
-python3 launcher/holiday.py
+wine dist/LAUNCHER.EXE
 ```
 
 Bilingual installs stage German text/speech beside English data, sharing English's twelve scenario slots and save layout. HD installs 24-bit bitmaps where art exceeds 256 colors (`free` keeps indexed bitmaps). Run directly from the install directory:

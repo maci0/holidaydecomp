@@ -52,12 +52,11 @@ A sun disc cut by a horizon, with one palm. The sun returns as the dot on the i 
 | [wordmark-holidaydecomp.svg](../assets/brand/wordmark-holidaydecomp.svg), [light](../assets/brand/wordmark-holidaydecomp-light.svg) | "holidaydecomp" on light and dark grounds | marks.py |
 | [lockup.svg](../assets/brand/lockup.svg) | Mark and "Holiday Island" on any ground | marks.py |
 | [logo.svg](../assets/brand/logo.svg), [logo.png](../assets/logo.png) | The repository's logo | marks.py |
-| [icon.svg](../assets/brand/icon.svg), [icon.png](../launcher/icon.png), [launcher.ico](../launcher/launcher.ico) | App icon: Flatpak, launchers | marks.py |
+| [icon.svg](../assets/brand/icon.svg), [icon.png](../launcher/icon.png), [launcher.ico](../launcher/launcher.ico) | App icon: Flatpak, launcher | marks.py |
 | [get-launcher.svg](../assets/get-launcher.svg) | Download button in the README | marks.py |
 | [hero.webp](../assets/brand/hero.webp) | The poster, 3200x1800 | [hero.sh](../tools/brand/hero.sh), pictures.py |
 | [header.webp](../assets/header.webp) | README header | [pictures.py](../tools/brand/pictures.py) |
 | [social.png](../assets/social.png) | GitHub social preview, 1280x640, uploaded by hand under **Settings → General** | pictures.py |
-| [banner.png](../launcher/banner.png) | Python launcher | pictures.py |
 | [tokens.css](../assets/brand/tokens.css) | Colours, type scale and spacing for web pages | by hand |
 | [fonts](../assets/brand/fonts) | Lettering and status graphs, with licences | subset copies |
 
