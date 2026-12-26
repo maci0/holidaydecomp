@@ -6,13 +6,8 @@ unit highscor;
 {$F+}
 interface
 
-{$IFDEF ENGLISH}
-uses DATVIEWS, DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils,
-  DATEN, UIBASE;
-{$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   UIBASE;
-{$ENDIF}
 
 type
   THighScoreCategory1Toggle = object(DATEN.TExtendedToggleCallbacks)

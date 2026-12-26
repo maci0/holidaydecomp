@@ -19,7 +19,7 @@ The supplied `HOLIDAY` directory holds ten EXE/DLL paths and eight unique Win16 
 
 `make build` (German) and `./build.sh english` (English) produce byte-identical retail EXEs from `src/main/HOLIDAY.DPR`, tracked form models, owner includes, pinned Delphi 1 and stock W8LOSS ([status.json](../status.json)).
 
-English preserves native code order via type-only `DATVIEWS` and reconstruction-named `SESSION`, `TIMEEVNT`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD` and `WAVEFX`, sharing conditional bodies with German units.
+English preserves native code order via reconstruction-named `SESSION`, `TIMEEVNT`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD` and `WAVEFX`, sharing conditional bodies with German units.
 
 English's ending routine preserves 81 bytes of unreachable constant pool via a dead Pascal branch interning six filenames and an opaque 11-byte string (12 pool tail bytes of unknown original meaning; emits no instructions and reproduces the packaged EXE exactly).
 

@@ -237,7 +237,7 @@
       "from": "hidden",
       "to": "visible",
       "doc": "Initialize and show the scores form with its default return flag cleared.",
-      "src": "HIGHSCOR.PAS:771",
+      "src": "HIGHSCOR.PAS:766",
       "event": "show-scores",
       "actions": [
         "fromOptions = 0"
@@ -264,7 +264,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 1, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:294",
+      "src": "HIGHSCOR.PAS:289",
       "event": "category-1",
       "actions": [
         "category = 1"
@@ -277,7 +277,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 2, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:323",
+      "src": "HIGHSCOR.PAS:318",
       "event": "category-2",
       "actions": [
         "category = 2"
@@ -290,7 +290,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 3, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:352",
+      "src": "HIGHSCOR.PAS:347",
       "event": "category-3",
       "actions": [
         "category = 3"
@@ -303,7 +303,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 4, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:381",
+      "src": "HIGHSCOR.PAS:376",
       "event": "category-4",
       "actions": [
         "category = 4"
@@ -316,7 +316,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 5, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:410",
+      "src": "HIGHSCOR.PAS:405",
       "event": "category-5",
       "actions": [
         "category = 5"
@@ -329,7 +329,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 6, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:439",
+      "src": "HIGHSCOR.PAS:434",
       "event": "category-6",
       "actions": [
         "category = 6"
@@ -342,7 +342,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 8, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:459",
+      "src": "HIGHSCOR.PAS:454",
       "event": "category-8",
       "guard": "english",
       "actions": [
@@ -356,7 +356,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 9, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:478",
+      "src": "HIGHSCOR.PAS:473",
       "event": "category-9",
       "guard": "english",
       "actions": [
@@ -370,7 +370,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 10, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:497",
+      "src": "HIGHSCOR.PAS:492",
       "event": "category-10",
       "guard": "english",
       "actions": [
@@ -384,7 +384,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 11, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:516",
+      "src": "HIGHSCOR.PAS:511",
       "event": "category-11",
       "guard": "english",
       "actions": [
@@ -398,7 +398,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 12, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:535",
+      "src": "HIGHSCOR.PAS:530",
       "event": "category-12",
       "guard": "english",
       "actions": [
@@ -412,7 +412,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 13, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:554",
+      "src": "HIGHSCOR.PAS:549",
       "event": "category-13",
       "guard": "english",
       "actions": [
@@ -426,7 +426,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Select category 0, clear the other toggles and redraw the rows.",
-      "src": "HIGHSCOR.PAS:584",
+      "src": "HIGHSCOR.PAS:579",
       "event": "category-0",
       "actions": [
         "category = 0"
@@ -439,7 +439,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Clear ten entries for the selected category, write the files and redraw scores.",
-      "src": "HIGHSCOR.PAS:234",
+      "src": "HIGHSCOR.PAS:229",
       "event": "clear-category",
       "calls": [
         "WriteHighScoreFiles",
@@ -450,7 +450,7 @@
       "from": "visible",
       "to": "hidden",
       "doc": "Hide scores, restore Options and release the score window bitmaps.",
-      "src": "HIGHSCOR.PAS:197",
+      "src": "HIGHSCOR.PAS:192",
       "event": "back",
       "guard": "fromOptions",
       "actions": [
@@ -465,7 +465,7 @@
       "from": "visible",
       "to": "hidden",
       "doc": "Hide scores, enable the ending form and release score window bitmaps.",
-      "src": "HIGHSCOR.PAS:197",
+      "src": "HIGHSCOR.PAS:192",
       "event": "back",
       "guard": "!fromOptions",
       "calls": [
@@ -477,7 +477,7 @@
       "from": "visible",
       "to": "hidden",
       "doc": "Hide scores, restore Options and release the score window bitmaps.",
-      "src": "HIGHSCOR.PAS:205",
+      "src": "HIGHSCOR.PAS:200",
       "event": "close-scores",
       "guard": "fromOptions",
       "actions": [
@@ -492,7 +492,7 @@
       "from": "visible",
       "to": "hidden",
       "doc": "Hide scores, enable the ending form and release score window bitmaps.",
-      "src": "HIGHSCOR.PAS:205",
+      "src": "HIGHSCOR.PAS:200",
       "event": "close-scores",
       "guard": "!fromOptions",
       "calls": [

@@ -6,12 +6,7 @@ unit Datmenu;
 {$F+}
 interface
 
-{$IFDEF ENGLISH}
-uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
-  UIBASE;
-{$ELSE}
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
-{$ENDIF}
 
 type
   PFileNameNode = ^TFileNameNode;

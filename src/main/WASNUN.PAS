@@ -7,7 +7,7 @@ unit Wasnun;
 interface
 
 {$IFDEF ENGLISH}
-uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
+uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils{$IFDEF WIN32}, UIBASE{$ENDIF};
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   UIBASE;

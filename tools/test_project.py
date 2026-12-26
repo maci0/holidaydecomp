@@ -171,7 +171,7 @@ class TestProject(unittest.TestCase):
         data = gen_status.report()
         sources = gen_status.source_paths()
         self.assertEqual(len(sources), len(set(sources)))
-        self.assertTrue({"SESSION.PAS", "TIMEEVNT.PAS", "COMMONTX.PAS", "DATVIEWS.PAS",
+        self.assertTrue({"SESSION.PAS", "TIMEEVNT.PAS", "COMMONTX.PAS",
                          "GAMELOAD.PAS", "MAPTOOLS.PAS", "WAVEFX.PAS"}
                         <= {path.name for path in sources})
         self.assertEqual(data, json.loads((ROOT / "status.json").read_text()))

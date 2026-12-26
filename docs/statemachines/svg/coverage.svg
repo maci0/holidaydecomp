@@ -5,13 +5,12 @@
 <text class="t" x="32" y="66">96 machines, 552 states, 1227 transitions</text>
 <text class="big" x="948" y="72" text-anchor="end">100.0%</text>
 <rect x="32" y="92" width="916" height="10" rx="5" fill="#d3efec"/>
-<rect x="32.0" y="92" width="797.8" height="10" fill="#0a6e74"/>
-<rect x="829.8" y="92" width="14.8" height="10" fill="#d9745b"/>
-<rect x="844.6" y="92" width="14.8" height="10" fill="#37836e"/>
-<rect x="859.4" y="92" width="88.6" height="10" fill="#a27d43"/>
+<rect x="32.0" y="92" width="810.9" height="10" fill="#0a6e74"/>
+<rect x="842.9" y="92" width="15.0" height="10" fill="#d9745b"/>
+<rect x="857.9" y="92" width="90.1" height="10" fill="#a27d43"/>
 <rect x="32" y="116" width="10" height="10" rx="2" fill="#0a6e74"/><text class="s" x="48" y="125">machine 54</text>
 <rect x="164" y="116" width="10" height="10" rx="2" fill="#d9745b"/><text class="s" x="180" y="125">part-of 1</text>
-<rect x="296" y="116" width="10" height="10" rx="2" fill="#37836e"/><text class="s" x="312" y="125">lookup 1</text>
+<rect x="296" y="116" width="10" height="10" rx="2" fill="#37836e"/><text class="s" x="312" y="125">lookup 0</text>
 <rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 6</text>
 <rect x="560" y="116" width="10" height="10" rx="2" fill="#b8351a"/><text class="s" x="576" y="125">unruled 0</text>
 <text class="s" x="32" y="159">app</text>
@@ -60,7 +59,7 @@
 <rect x="194" y="242" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/TIMEEVNT.PAS</title></rect>
 <rect x="205" y="242" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/WORLDOBJ.PAS</title></rect>
 <text class="s" x="32" y="274">storage</text>
-<text class="n" x="948" y="274" text-anchor="end">8/8</text>
+<text class="n" x="948" y="274" text-anchor="end">7/7</text>
 <rect x="150" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/DATEN.PAS</title></rect>
 <rect x="161" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/DATMENU.PAS</title></rect>
 <rect x="172" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/GAMELOAD.PAS</title></rect>
@@ -68,7 +67,6 @@
 <rect x="194" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MONITOR.PAS</title></rect>
 <rect x="205" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/SPANDATA.PAS</title></rect>
 <rect x="216" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/STATEIO.PAS</title></rect>
-<rect x="227" y="265" width="9" height="9" rx="1.5" fill="#37836e"><title>src/main/DATVIEWS.PAS</title></rect>
 <text class="s" x="32" y="297">ui</text>
 <text class="n" x="948" y="297" text-anchor="end">14/14</text>
 <rect x="150" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/BAUMENU.PAS</title></rect>
@@ -92,5 +90,5 @@
 <rect x="172" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MAPTOOLS.PAS</title></rect>
 <rect x="183" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/UEMAP2.PAS</title></rect>
 <rect x="194" y="311" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/REACH.PAS</title></rect>
-<text class="k" x="32" y="366">62 of 62 Pascal files with a ledger ruling</text>
+<text class="k" x="32" y="366">61 of 61 Pascal files with a ledger ruling</text>
 </svg>

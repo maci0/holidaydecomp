@@ -7,7 +7,7 @@ unit Help;
 interface
 
 {$IFDEF ENGLISH}
-uses DATVIEWS, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
   UIBASE;

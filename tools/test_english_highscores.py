@@ -44,7 +44,7 @@ def _fixture():
                     shutil.copyfile(source, work / source.name)
         program = work / "SCORES.DPR"
         program.write_text("""program Scores; {$F+}
-uses DATVIEWS, HIGHSCOR, DATMENU, MAP, DATEN, UIBASE, Forms, ExtCtrls, Graphics, Controls, SysUtils;
+uses HIGHSCOR, DATMENU, MAP, DATEN, UIBASE, Forms, ExtCtrls, Graphics, Controls, SysUtils;
 var Captured: array[0..39] of Word;
  F:file; T:Text; S,Other:string; Buffer,OtherBuffer:array[0..66]of Byte;
  P:Pointer; IoStatus:Integer; Toggle:UIBASE.TBitmapToggle;

@@ -216,7 +216,7 @@
       "from": "scores",
       "to": "options",
       "doc": "Re-enable Options when closing scores with ReturnToOptions set.",
-      "src": "HIGHSCOR.PAS:187",
+      "src": "HIGHSCOR.PAS:182",
       "event": "return-from-scores"
     },
     {

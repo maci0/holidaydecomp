@@ -12,11 +12,6 @@
     "machine": "file-menu"
   },
   {
-    "file": "src/main/DATVIEWS.PAS",
-    "verdict": "lookup",
-    "reason": "Packed views describe form layout and dispatch storage without implementing execution flow."
-  },
-  {
     "file": "src/main/GAMELOAD.PAS",
     "verdict": "machine",
     "reason": "Owns resource initialization, staged loading and teardown for the English build.",
