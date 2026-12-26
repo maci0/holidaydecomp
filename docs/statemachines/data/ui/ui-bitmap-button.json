@@ -59,7 +59,7 @@
       "from": "*",
       "to": "pressed",
       "doc": "Set Pressed and redraw after a pointer hit.",
-      "src": "UIBASE.PAS:562",
+      "src": "UIBASE.PAS:560",
       "event": "mouse-down",
       "guard": "hit",
       "calls": [
@@ -71,7 +71,7 @@
       "from": "*",
       "to": "*",
       "doc": "An outside or disabled press returns false.",
-      "src": "UIBASE.PAS:567",
+      "src": "UIBASE.PAS:565",
       "event": "mouse-down",
       "guard": "!hit",
       "returns": "False"
@@ -80,7 +80,7 @@
       "from": "pressed",
       "to": "released",
       "doc": "Clear Pressed, draw the normal bitmap and invoke Activate for an inside release.",
-      "src": "UIBASE.PAS:578",
+      "src": "UIBASE.PAS:576",
       "event": "mouse-up",
       "guard": "hit",
       "calls": [
@@ -93,7 +93,7 @@
       "from": "pressed",
       "to": "released",
       "doc": "Clear Pressed and redraw without activation for an outside release.",
-      "src": "UIBASE.PAS:576",
+      "src": "UIBASE.PAS:574",
       "event": "mouse-up",
       "guard": "!hit",
       "calls": [
@@ -105,7 +105,7 @@
       "from": "released",
       "to": "released",
       "doc": "Report that the button did not handle this release.",
-      "src": "UIBASE.PAS:582",
+      "src": "UIBASE.PAS:580",
       "event": "mouse-up",
       "returns": "False"
     }

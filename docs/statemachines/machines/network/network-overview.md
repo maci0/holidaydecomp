@@ -88,11 +88,11 @@ stateDiagram-v2
 | 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:564`](../../../../src/plus/lan/LANGAME.PAS#L564) |
 | 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:590`](../../../../src/plus/lan/LANGAME.PAS#L590) |
 | 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:357`](../../../../src/main/ABRECHNE.PAS#L357) |
-| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1302`](../../../../src/main/MONITOR.PAS#L1302) |
+| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1312`](../../../../src/main/MONITOR.PAS#L1312) |
 | 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:434`](../../../../src/plus/lan/LANGAME.PAS#L434) |
 | 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:177`](../../../../src/plus/lan/LANCURS.PAS#L177) |
 | 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:184`](../../../../src/plus/FRAMES.PAS#L184) |
-| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:206`](../../../../src/main/WAVEFX.PAS#L206) |
+| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:204`](../../../../src/main/WAVEFX.PAS#L204) |
 
 ## Events
 

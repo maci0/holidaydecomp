@@ -39,10 +39,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | No window | show |  | Showing progress | Message table and bitmaps are loaded and an empty bar is drawn. | `buffer_allocated = 1`<br>`percent = 0`<br>`message = -1` | `InitializeProgressWindow` `LoadProgressMessages` `DrawProgressWindow` | [`WASNUN.PAS:154`](../../../../src/main/WASNUN.PAS#L154) |
-| 1 | Showing progress | message |  | Showing progress | A new status line replaces the old one with the bar at zero. | `message = 2`<br>`percent = 0` | `DrawProgressWindow` | [`WASNUN.PAS:115`](../../../../src/main/WASNUN.PAS#L115) |
-| 2 | Showing progress | percent |  | Showing progress | The bar is redrawn and pending window messages are processed with the startup timer tag temporarily zero, so a timer tick in between runs no step. | `percent = 100` | `DrawProgressWindow` `Application.ProcessMessages` | [`WASNUN.PAS:125`](../../../../src/main/WASNUN.PAS#L125) |
-| 3 | Showing progress | hide |  | Hidden and released | Loading finished; the window disappears before the main screen activates. | `buffer_allocated = 0` | `FreeProgressMessageBuffer` | [`WASNUN.PAS:169`](../../../../src/main/WASNUN.PAS#L169) |
+| 0 | No window | show |  | Showing progress | Message table and bitmaps are loaded and an empty bar is drawn. | `buffer_allocated = 1`<br>`percent = 0`<br>`message = -1` | `InitializeProgressWindow` `LoadProgressMessages` `DrawProgressWindow` | [`WASNUN.PAS:145`](../../../../src/main/WASNUN.PAS#L145) |
+| 1 | Showing progress | message |  | Showing progress | A new status line replaces the old one with the bar at zero. | `message = 2`<br>`percent = 0` | `DrawProgressWindow` | [`WASNUN.PAS:106`](../../../../src/main/WASNUN.PAS#L106) |
+| 2 | Showing progress | percent |  | Showing progress | The bar is redrawn and pending window messages are processed with the startup timer tag temporarily zero, so a timer tick in between runs no step. | `percent = 100` | `DrawProgressWindow` `Application.ProcessMessages` | [`WASNUN.PAS:116`](../../../../src/main/WASNUN.PAS#L116) |
+| 3 | Showing progress | hide |  | Hidden and released | Loading finished; the window disappears before the main screen activates. | `buffer_allocated = 0` | `FreeProgressMessageBuffer` | [`WASNUN.PAS:160`](../../../../src/main/WASNUN.PAS#L160) |
 
 ## Events
 
@@ -76,5 +76,5 @@ stateDiagram-v2
 
 ## Notes
 
-- LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:61-70): a missing WasNun.txt leaves the table entries unset.
-- Retail draws the percent bar through PMenuControlDispatchView; experimental WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:140-147).
+- LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:52-61): a missing WasNun.txt leaves the table entries unset.
+- Retail draws the percent bar through PMenuControlDispatchView; experimental WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:131-138).

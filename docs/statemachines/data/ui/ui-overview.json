@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1158",
+      "src": "BAUMENU.PAS:1130",
       "event": "visit-build-menu"
     },
     {
@@ -262,21 +262,21 @@
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:108",
+      "src": "CREDIT.PAS:101",
       "event": "visit-bitmap-button"
     },
     {
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:893",
+      "src": "SCHIRM.PAS:905",
       "event": "visit-info-box"
     },
     {
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1115",
+      "src": "INFOBOXU.PAS:1121",
       "event": "visit-building-overview"
     },
     {
@@ -311,35 +311,35 @@
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:172",
+      "src": "SCHIRM.PAS:171",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:565",
+      "src": "SCHIRM.PAS:562",
       "event": "visit-vertical-scrollbar"
     },
     {
       "from": "main-map",
       "to": "common-text",
       "doc": "Load the shared caption and hint resources.",
-      "src": "COMMONTX.PAS:68",
+      "src": "COMMONTX.PAS:55",
       "event": "visit-common-text"
     },
     {
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1652",
+      "src": "SCHIRM.PAS:1680",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1197",
+      "src": "SCHIRM.PAS:1214",
       "event": "visit-main-animation-timer"
     }
   ],

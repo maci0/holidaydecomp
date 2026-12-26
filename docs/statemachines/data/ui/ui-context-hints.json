@@ -169,6 +169,6 @@
   ],
   "notes": [
     "The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.",
-    "HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:87), and STATEIO.PAS:553 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1286)."
+    "HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:87), and STATEIO.PAS:546 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1315)."
   ]
 }

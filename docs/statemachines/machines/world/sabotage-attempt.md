@@ -54,14 +54,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | attempt | `actor == activeCompany` | Roll | Charge the active company and post the finance and floating-value feedback. | `balanceChange = -cost` | `AdjustActorBalance` `AddFinanceAccountValue` `RefreshFinanceTotalsIfVisible` `SpawnFloatingValueIndicator` | [`SOUND.PAS:847`](../../../../src/main/SOUND.PAS#L847) |
-| 1 | Ready | attempt | `actor != activeCompany` | Roll | Charge the initiating company when it differs from the active company. | `balanceChange = -cost` | `AdjustActorBalance` | [`SOUND.PAS:847`](../../../../src/main/SOUND.PAS#L847) |
-| 2 | Roll | automatic | `attemptRoll < 30 && failureRoll < 50` | Failed | The failure branch reports that the saboteur left the island. |  | `QueueNewsMessage(NewsSaboteurLeftIsland)` | [`SOUND.PAS:858`](../../../../src/main/SOUND.PAS#L858) |
-| 3 | Roll | automatic | `attemptRoll < 30 && failureRoll >= 50` | Detected | The other failure branch invokes the detected sabotage penalty. |  | `ApplyDetectedSabotagePenalty` | [`SOUND.PAS:860`](../../../../src/main/SOUND.PAS#L860) |
-| 4 | Roll | automatic | `attemptRoll >= 30` | Scan | A successful roll starts a search from the first event slot. | `slot = 1` |  | [`SOUND.PAS:864`](../../../../src/main/SOUND.PAS#L864) |
-| 5 | Scan | inspect | `!used` | Queued | Use the first free slot, record actor, target owner, kind, location and delay, then apply the immediate effect. | `queued = 1` | `ApplySuccessfulSabotageEffects` | [`SOUND.PAS:868`](../../../../src/main/SOUND.PAS#L868) |
-| 6 | Scan | inspect | `used && slot < 5` | Scan | Skip an occupied slot and check the next queue entry. | `slot += 1` |  | [`SOUND.PAS:878`](../../../../src/main/SOUND.PAS#L878) |
-| 7 | Scan | inspect | `used && slot == 5` | Queue full | When every slot is full, report that the saboteur left and keep the original charge. | `slot += 1` | `QueueNewsMessage(NewsSaboteurLeftIsland)` | [`SOUND.PAS:880`](../../../../src/main/SOUND.PAS#L880) |
+| 0 | Ready | attempt | `actor == activeCompany` | Roll | Charge the active company and post the finance and floating-value feedback. | `balanceChange = -cost` | `AdjustActorBalance` `AddFinanceAccountValue` `RefreshFinanceTotalsIfVisible` `SpawnFloatingValueIndicator` | [`SOUND.PAS:845`](../../../../src/main/SOUND.PAS#L845) |
+| 1 | Ready | attempt | `actor != activeCompany` | Roll | Charge the initiating company when it differs from the active company. | `balanceChange = -cost` | `AdjustActorBalance` | [`SOUND.PAS:845`](../../../../src/main/SOUND.PAS#L845) |
+| 2 | Roll | automatic | `attemptRoll < 30 && failureRoll < 50` | Failed | The failure branch reports that the saboteur left the island. |  | `QueueNewsMessage(NewsSaboteurLeftIsland)` | [`SOUND.PAS:856`](../../../../src/main/SOUND.PAS#L856) |
+| 3 | Roll | automatic | `attemptRoll < 30 && failureRoll >= 50` | Detected | The other failure branch invokes the detected sabotage penalty. |  | `ApplyDetectedSabotagePenalty` | [`SOUND.PAS:858`](../../../../src/main/SOUND.PAS#L858) |
+| 4 | Roll | automatic | `attemptRoll >= 30` | Scan | A successful roll starts a search from the first event slot. | `slot = 1` |  | [`SOUND.PAS:862`](../../../../src/main/SOUND.PAS#L862) |
+| 5 | Scan | inspect | `!used` | Queued | Use the first free slot, record actor, target owner, kind, location and delay, then apply the immediate effect. | `queued = 1` | `ApplySuccessfulSabotageEffects` | [`SOUND.PAS:866`](../../../../src/main/SOUND.PAS#L866) |
+| 6 | Scan | inspect | `used && slot < 5` | Scan | Skip an occupied slot and check the next queue entry. | `slot += 1` |  | [`SOUND.PAS:876`](../../../../src/main/SOUND.PAS#L876) |
+| 7 | Scan | inspect | `used && slot == 5` | Queue full | When every slot is full, report that the saboteur left and keep the original charge. | `slot += 1` | `QueueNewsMessage(NewsSaboteurLeftIsland)` | [`SOUND.PAS:878`](../../../../src/main/SOUND.PAS#L878) |
 
 ## Events
 

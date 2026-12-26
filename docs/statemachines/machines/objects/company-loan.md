@@ -55,7 +55,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
-| `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:316) and the AI (BAUEN.PAS:1243). |
+| `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:315) and the AI (BAUEN.PAS:1243). |
 | `loan_limit` | input | int | 1000000 | 0.. | MAP.FinanceTerms.LoanLimit: the largest total loan the bank grants. |
 | `charge_factor` | input | int | 5 | 0.. | MAP.FinanceTerms.LoanChargeFactor used in the interest formula. |
 | `is_ai` | input | bool | 0 |  | The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental PLUS build). |

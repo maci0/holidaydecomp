@@ -52,7 +52,7 @@
   "transitions": [
     {
       "to": "before-map",
-      "src": "MONITOR.PAS:1565",
+      "src": "MONITOR.PAS:1571",
       "doc": "Rewrite the destination and write the 256-byte before-map header.",
       "from": "idle",
       "calls": [
@@ -62,7 +62,7 @@
     },
     {
       "to": "terrain-layers",
-      "src": "STATEIO.PAS:37",
+      "src": "STATEIO.PAS:30",
       "doc": "Write height, base kind, structure, slope, variant, owner and rating grids.",
       "from": "before-map",
       "calls": [
@@ -71,7 +71,7 @@
     },
     {
       "to": "region-index",
-      "src": "STATEIO.PAS:44",
+      "src": "STATEIO.PAS:37",
       "doc": "Write coarse values, half-resolution region IDs and the highest region ID.",
       "from": "terrain-layers",
       "calls": [
@@ -80,7 +80,7 @@
     },
     {
       "to": "after-map",
-      "src": "MONITOR.PAS:1568",
+      "src": "MONITOR.PAS:1574",
       "doc": "Write the 256-byte after-map header and close the file.",
       "from": "region-index",
       "calls": [

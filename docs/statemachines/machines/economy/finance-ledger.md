@@ -42,15 +42,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Tracking | book | `lanMatch == 0` | Tracking | Retail: the amount is added to the window's row. | `current += amount` |  | [`GELDMENU.PAS:748`](../../../../src/main/GELDMENU.PAS#L748) |
-| 1 | Tracking | book | `lanMatch != 0` | LAN tracking (experimental) | LAN match: book per company (owner 0 means ActiveCompany). | `current += amount` |  | [`GELDMENU.PAS:742`](../../../../src/main/GELDMENU.PAS#L742) |
-| 2 | LAN tracking (experimental) | book |  | LAN tracking (experimental) | Further LAN bookings. | `current += amount` |  | [`GELDMENU.PAS:742`](../../../../src/main/GELDMENU.PAS#L742) |
-| 3 | Tracking | year-end | `lanMatch == 0` | Tracking | Totals refreshed, current rows copied to previous and zeroed. | `previous = current`<br>`current = 0` | `RefreshFinanceAccountTotals` `RefreshFinanceTotalsIfVisible` | [`GELDMENU.PAS:1120`](../../../../src/main/GELDMENU.PAS#L1120) |
-| 4 | LAN tracking (experimental) | year-end |  | LAN tracking (experimental) | Each LAN company's rows roll; the window reselects ActiveCompany. | `previous = current`<br>`current = 0` | `SelectLanFinanceCompany` | [`GELDMENU.PAS:1111`](../../../../src/main/GELDMENU.PAS#L1111) |
-| 5 | Tracking | sample | `count < 120` | Tracking | Ring not full: append. | `count += 1` |  | [`GELDMENU.PAS:1005`](../../../../src/main/GELDMENU.PAS#L1005) |
-| 6 | Tracking | sample | `count >= 120` | Tracking | Ring full: overwrite the oldest sample. | `first = (first + 1) % 120` |  | [`GELDMENU.PAS:1007`](../../../../src/main/GELDMENU.PAS#L1007) |
-| 7 | LAN tracking (experimental) | sample | `count < 120` | LAN tracking (experimental) | Samples are taken the same way in LAN games. | `count += 1` |  | [`GELDMENU.PAS:1005`](../../../../src/main/GELDMENU.PAS#L1005) |
-| 8 | any state | new-game |  | Tracking | New game clears both years (and LanFinanceAccounts in PLUS). | `current = 0`<br>`previous = 0` |  | [`GELDMENU.PAS:1082`](../../../../src/main/GELDMENU.PAS#L1082) |
+| 0 | Tracking | book | `lanMatch == 0` | Tracking | Retail: the amount is added to the window's row. | `current += amount` |  | [`GELDMENU.PAS:747`](../../../../src/main/GELDMENU.PAS#L747) |
+| 1 | Tracking | book | `lanMatch != 0` | LAN tracking (experimental) | LAN match: book per company (owner 0 means ActiveCompany). | `current += amount` |  | [`GELDMENU.PAS:741`](../../../../src/main/GELDMENU.PAS#L741) |
+| 2 | LAN tracking (experimental) | book |  | LAN tracking (experimental) | Further LAN bookings. | `current += amount` |  | [`GELDMENU.PAS:741`](../../../../src/main/GELDMENU.PAS#L741) |
+| 3 | Tracking | year-end | `lanMatch == 0` | Tracking | Totals refreshed, current rows copied to previous and zeroed. | `previous = current`<br>`current = 0` | `RefreshFinanceAccountTotals` `RefreshFinanceTotalsIfVisible` | [`GELDMENU.PAS:1119`](../../../../src/main/GELDMENU.PAS#L1119) |
+| 4 | LAN tracking (experimental) | year-end |  | LAN tracking (experimental) | Each LAN company's rows roll; the window reselects ActiveCompany. | `previous = current`<br>`current = 0` | `SelectLanFinanceCompany` | [`GELDMENU.PAS:1110`](../../../../src/main/GELDMENU.PAS#L1110) |
+| 5 | Tracking | sample | `count < 120` | Tracking | Ring not full: append. | `count += 1` |  | [`GELDMENU.PAS:1004`](../../../../src/main/GELDMENU.PAS#L1004) |
+| 6 | Tracking | sample | `count >= 120` | Tracking | Ring full: overwrite the oldest sample. | `first = (first + 1) % 120` |  | [`GELDMENU.PAS:1006`](../../../../src/main/GELDMENU.PAS#L1006) |
+| 7 | LAN tracking (experimental) | sample | `count < 120` | LAN tracking (experimental) | Samples are taken the same way in LAN games. | `count += 1` |  | [`GELDMENU.PAS:1004`](../../../../src/main/GELDMENU.PAS#L1004) |
+| 8 | any state | new-game |  | Tracking | New game clears both years (and LanFinanceAccounts in PLUS). | `current = 0`<br>`previous = 0` |  | [`GELDMENU.PAS:1081`](../../../../src/main/GELDMENU.PAS#L1081) |
 
 ## Events
 
@@ -87,5 +87,5 @@ stateDiagram-v2
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1344.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1354.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.

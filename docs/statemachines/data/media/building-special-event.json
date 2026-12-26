@@ -118,7 +118,7 @@
     {
       "to": "pending",
       "doc": "Queue the tennis event with a 60-tick delay.",
-      "src": "SOUND.PAS:221",
+      "src": "SOUND.PAS:219",
       "from": "free",
       "event": "queue",
       "guard": "slot_available && (venue == 111)",
@@ -130,7 +130,7 @@
     {
       "to": "pending",
       "doc": "Queue the surfing event with a 60-tick delay.",
-      "src": "SOUND.PAS:226",
+      "src": "SOUND.PAS:224",
       "from": "free",
       "event": "queue",
       "guard": "slot_available && (venue >= 113 && venue <= 116)",
@@ -142,7 +142,7 @@
     {
       "to": "pending",
       "doc": "Queue the Miss Holiday event with a 30-tick delay.",
-      "src": "SOUND.PAS:231",
+      "src": "SOUND.PAS:229",
       "from": "free",
       "event": "queue",
       "guard": "slot_available && (venue == 121 || venue == 122)",
@@ -154,7 +154,7 @@
     {
       "to": "pending",
       "doc": "Swap the tennis venue to its event footprint.",
-      "src": "SOUND.PAS:728",
+      "src": "SOUND.PAS:726",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 55)",
@@ -170,7 +170,7 @@
     {
       "to": "pending",
       "doc": "Increase the local coarse map value around the tennis venue.",
-      "src": "SOUND.PAS:729",
+      "src": "SOUND.PAS:727",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 54)",
@@ -184,7 +184,7 @@
     {
       "to": "pending",
       "doc": "Increase the tennis venue owner rating by 50 up to 100.",
-      "src": "SOUND.PAS:731",
+      "src": "SOUND.PAS:729",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 53)",
@@ -199,7 +199,7 @@
     {
       "to": "pending",
       "doc": "Queue the tennis crowd news item.",
-      "src": "SOUND.PAS:733",
+      "src": "SOUND.PAS:731",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 52)",
@@ -213,7 +213,7 @@
     {
       "to": "pending",
       "doc": "Undo the earlier coarse-map increase scaling.",
-      "src": "SOUND.PAS:734",
+      "src": "SOUND.PAS:732",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 2)",
@@ -227,7 +227,7 @@
     {
       "to": "pending",
       "doc": "Restore the original tennis court footprint.",
-      "src": "SOUND.PAS:735",
+      "src": "SOUND.PAS:733",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 0 && ((tile_kind == 111 || tile_kind == 112)) && (delay == 1)",
@@ -243,7 +243,7 @@
     {
       "to": "pending",
       "doc": "Swap the surf venue to its event footprint.",
-      "src": "SOUND.PAS:741",
+      "src": "SOUND.PAS:739",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 56)",
@@ -259,7 +259,7 @@
     {
       "to": "pending",
       "doc": "Increase the local coarse map value around the surf venue.",
-      "src": "SOUND.PAS:742",
+      "src": "SOUND.PAS:740",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 55)",
@@ -273,7 +273,7 @@
     {
       "to": "pending",
       "doc": "Spawn a surf actor on each of six consecutive ticks.",
-      "src": "SOUND.PAS:743",
+      "src": "SOUND.PAS:741",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay >= 49 && delay <= 54)",
@@ -287,7 +287,7 @@
     {
       "to": "pending",
       "doc": "Increase the surf venue owner rating by 50 up to 100.",
-      "src": "SOUND.PAS:750",
+      "src": "SOUND.PAS:748",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 43)",
@@ -302,7 +302,7 @@
     {
       "to": "pending",
       "doc": "Queue the surf championship news item.",
-      "src": "SOUND.PAS:752",
+      "src": "SOUND.PAS:750",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 42)",
@@ -316,7 +316,7 @@
     {
       "to": "pending",
       "doc": "Spawn more surf actors at the later scheduled countdown values.",
-      "src": "SOUND.PAS:753",
+      "src": "SOUND.PAS:751",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 36 || delay == 30 || delay == 20 || delay == 10)",
@@ -330,7 +330,7 @@
     {
       "to": "pending",
       "doc": "Undo the earlier coarse-map increase scaling.",
-      "src": "SOUND.PAS:757",
+      "src": "SOUND.PAS:755",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 3)",
@@ -344,7 +344,7 @@
     {
       "to": "pending",
       "doc": "Remove actors linked to the venue origin.",
-      "src": "SOUND.PAS:758",
+      "src": "SOUND.PAS:756",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 2)",
@@ -358,7 +358,7 @@
     {
       "to": "pending",
       "doc": "Restore the ordinary surf venue footprint.",
-      "src": "SOUND.PAS:759",
+      "src": "SOUND.PAS:757",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 1 && (tile_kind >= 113 && tile_kind <= 120) && (delay == 1)",
@@ -374,7 +374,7 @@
     {
       "to": "pending",
       "doc": "Swap the Miss Holiday venue to its event footprint.",
-      "src": "SOUND.PAS:764",
+      "src": "SOUND.PAS:762",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 25)",
@@ -390,7 +390,7 @@
     {
       "to": "pending",
       "doc": "Increase the local coarse map value around the contest venue.",
-      "src": "SOUND.PAS:765",
+      "src": "SOUND.PAS:763",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 24)",
@@ -404,7 +404,7 @@
     {
       "to": "pending",
       "doc": "Increase the contest venue owner rating by 30 up to 100.",
-      "src": "SOUND.PAS:767",
+      "src": "SOUND.PAS:765",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 23)",
@@ -419,7 +419,7 @@
     {
       "to": "pending",
       "doc": "Queue the contest announcement news item.",
-      "src": "SOUND.PAS:769",
+      "src": "SOUND.PAS:767",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 20)",
@@ -433,7 +433,7 @@
     {
       "to": "pending",
       "doc": "Undo the earlier coarse-map increase scaling.",
-      "src": "SOUND.PAS:770",
+      "src": "SOUND.PAS:768",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 2)",
@@ -447,7 +447,7 @@
     {
       "to": "pending",
       "doc": "Restore the ordinary contest venue footprint.",
-      "src": "SOUND.PAS:771",
+      "src": "SOUND.PAS:769",
       "from": "pending",
       "event": "event-tick",
       "guard": "kind == 2 && (tile_kind >= 121 && tile_kind <= 124) && (delay == 1)",
@@ -463,7 +463,7 @@
     {
       "to": "free",
       "doc": "Clear Used at the zero-delay tick and free the slot.",
-      "src": "SOUND.PAS:775",
+      "src": "SOUND.PAS:773",
       "from": "pending",
       "event": "event-tick",
       "guard": "delay == 0"
@@ -471,7 +471,7 @@
     {
       "to": "pending",
       "doc": "Decrement the delay when the tick has no matching venue effect.",
-      "src": "SOUND.PAS:777",
+      "src": "SOUND.PAS:775",
       "from": "pending",
       "event": "event-tick",
       "guard": "delay > 0",

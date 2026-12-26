@@ -137,7 +137,7 @@
         "DrawProgressWindow"
       ],
       "doc": "Message table and bitmaps are loaded and an empty bar is drawn.",
-      "src": "WASNUN.PAS:154"
+      "src": "WASNUN.PAS:145"
     },
     {
       "from": "visible",
@@ -151,7 +151,7 @@
         "DrawProgressWindow"
       ],
       "doc": "A new status line replaces the old one with the bar at zero.",
-      "src": "WASNUN.PAS:115"
+      "src": "WASNUN.PAS:106"
     },
     {
       "from": "visible",
@@ -165,7 +165,7 @@
         "Application.ProcessMessages"
       ],
       "doc": "The bar is redrawn and pending window messages are processed with the startup timer tag temporarily zero, so a timer tick in between runs no step.",
-      "src": "WASNUN.PAS:125"
+      "src": "WASNUN.PAS:116"
     },
     {
       "from": "visible",
@@ -178,11 +178,11 @@
         "FreeProgressMessageBuffer"
       ],
       "doc": "Loading finished; the window disappears before the main screen activates.",
-      "src": "WASNUN.PAS:169"
+      "src": "WASNUN.PAS:160"
     }
   ],
   "notes": [
-    "LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:61-70): a missing WasNun.txt leaves the table entries unset.",
-    "Retail draws the percent bar through PMenuControlDispatchView; experimental WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:140-147)."
+    "LoadProgressMessages reads with {$I-} and does not check IOResult (WASNUN.PAS:52-61): a missing WasNun.txt leaves the table entries unset.",
+    "Retail draws the percent bar through PMenuControlDispatchView; experimental WIN32 uses UIBASE.TBitmapPercentIndicator (WASNUN.PAS:131-138)."
   ]
 }

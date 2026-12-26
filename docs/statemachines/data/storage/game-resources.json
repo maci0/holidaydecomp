@@ -107,7 +107,7 @@
   "transitions": [
     {
       "to": "allocated",
-      "src": "GAMELOAD.PAS:242",
+      "src": "GAMELOAD.PAS:240",
       "doc": "Seed randomness and initialize the economy, map, font, audio and text resources.",
       "from": "idle",
       "event": "initialize",
@@ -125,7 +125,7 @@
     },
     {
       "to": "allocated",
-      "src": "GAMELOAD.PAS:269",
+      "src": "GAMELOAD.PAS:267",
       "doc": "Set the busy cursor, generate map terrain and reset the cursor.",
       "from": "allocated",
       "event": "generate",
@@ -135,7 +135,7 @@
     },
     {
       "to": "tables",
-      "src": "GAMELOAD.PAS:277",
+      "src": "GAMELOAD.PAS:275",
       "doc": "Report one percent, load the game data tables, then report seven percent.",
       "from": "allocated",
       "event": "load",
@@ -149,7 +149,7 @@
     },
     {
       "to": "art",
-      "src": "GAMELOAD.PAS:279",
+      "src": "GAMELOAD.PAS:277",
       "doc": "Load the bitmaps and update progress to fifty percent.",
       "from": "tables",
       "actions": [
@@ -162,7 +162,7 @@
     },
     {
       "to": "ready",
-      "src": "GAMELOAD.PAS:281",
+      "src": "GAMELOAD.PAS:279",
       "doc": "Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent.",
       "from": "art",
       "actions": [
@@ -175,7 +175,7 @@
     },
     {
       "to": "releasing",
-      "src": "GAMELOAD.PAS:293",
+      "src": "GAMELOAD.PAS:291",
       "doc": "Disable actor frames, pause animation, hide the file menu and release session subsystems.",
       "from": "ready",
       "event": "release",
@@ -187,7 +187,7 @@
     },
     {
       "to": "idle",
-      "src": "GAMELOAD.PAS:342",
+      "src": "GAMELOAD.PAS:340",
       "doc": "After freeing the session bitmaps, release shared tables, grids, audio and text resources.",
       "from": "releasing",
       "calls": [

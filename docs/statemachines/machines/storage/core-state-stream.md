@@ -43,12 +43,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | write |  | Options and names | Write the leading option, feature, generator and name fields. | `writing = 1` | `BlockWrite` | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
-| 1 | Ready | read |  | Options and names | Read the leading option, feature, generator and name fields. | `writing = 0` | `BlockRead` | [`STATEIO.PAS:177`](../../../../src/main/STATEIO.PAS#L177) |
-| 2 | Options and names | automatic | `writing` | World grids | Write the terrain, two actor tile grids and region index data. |  | `BlockWrite` | [`STATEIO.PAS:93`](../../../../src/main/STATEIO.PAS#L93) |
-| 3 | Options and names | automatic | `!writing` | World grids | Read the terrain, two actor tile grids and region index data. |  | `BlockRead` | [`STATEIO.PAS:216`](../../../../src/main/STATEIO.PAS#L216) |
-| 4 | World grids | automatic | `writing` | Core transfer complete | Write the viewport grid and trailing window, render, drag and scenario fields. |  | `BlockWrite` | [`STATEIO.PAS:105`](../../../../src/main/STATEIO.PAS#L105) |
-| 5 | World grids | automatic | `!writing` | Core transfer complete | Read the viewport grid and trailing window, render, drag and scenario fields. |  | `BlockRead` | [`STATEIO.PAS:228`](../../../../src/main/STATEIO.PAS#L228) |
+| 0 | Ready | write |  | Options and names | Write the leading option, feature, generator and name fields. | `writing = 1` | `BlockWrite` | [`STATEIO.PAS:47`](../../../../src/main/STATEIO.PAS#L47) |
+| 1 | Ready | read |  | Options and names | Read the leading option, feature, generator and name fields. | `writing = 0` | `BlockRead` | [`STATEIO.PAS:170`](../../../../src/main/STATEIO.PAS#L170) |
+| 2 | Options and names | automatic | `writing` | World grids | Write the terrain, two actor tile grids and region index data. |  | `BlockWrite` | [`STATEIO.PAS:86`](../../../../src/main/STATEIO.PAS#L86) |
+| 3 | Options and names | automatic | `!writing` | World grids | Read the terrain, two actor tile grids and region index data. |  | `BlockRead` | [`STATEIO.PAS:209`](../../../../src/main/STATEIO.PAS#L209) |
+| 4 | World grids | automatic | `writing` | Core transfer complete | Write the viewport grid and trailing window, render, drag and scenario fields. |  | `BlockWrite` | [`STATEIO.PAS:98`](../../../../src/main/STATEIO.PAS#L98) |
+| 5 | World grids | automatic | `!writing` | Core transfer complete | Read the viewport grid and trailing window, render, drag and scenario fields. |  | `BlockRead` | [`STATEIO.PAS:221`](../../../../src/main/STATEIO.PAS#L221) |
 
 ## Events
 

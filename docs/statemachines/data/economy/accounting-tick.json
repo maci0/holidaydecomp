@@ -134,7 +134,7 @@
       "to": "check-day",
       "event": "accounting-timer",
       "doc": "The accounting timer fires.",
-      "src": "SCHIRM.PAS:1309"
+      "src": "SCHIRM.PAS:1341"
     },
     {
       "from": "check-day",
@@ -144,7 +144,7 @@
         "AdvancePlacementCountdowns"
       ],
       "doc": "A new day: countdowns advance and no phase runs on this call.",
-      "src": "ABRECHNE.PAS:2076"
+      "src": "ABRECHNE.PAS:2095"
     },
     {
       "from": "advance-countdowns",
@@ -153,7 +153,7 @@
         "dayMark = day"
       ],
       "doc": "DayMark takes the current day.",
-      "src": "ABRECHNE.PAS:2080"
+      "src": "ABRECHNE.PAS:2099"
     },
     {
       "from": "check-day",
@@ -163,7 +163,7 @@
         "tick += 1"
       ],
       "doc": "Same day: Tick is incremented.",
-      "src": "ABRECHNE.PAS:2084"
+      "src": "ABRECHNE.PAS:2103"
     },
     {
       "from": "count-tick",
@@ -173,14 +173,14 @@
         "tick = 0"
       ],
       "doc": "After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0.",
-      "src": "ABRECHNE.PAS:2087"
+      "src": "ABRECHNE.PAS:2106"
     },
     {
       "from": "count-tick",
       "to": "scenario-check-gate",
       "guard": "!(tick > 12 && day == 1)",
       "doc": "No reset on this call.",
-      "src": "ABRECHNE.PAS:2085"
+      "src": "ABRECHNE.PAS:2104"
     },
     {
       "from": "annual-check",
@@ -190,20 +190,20 @@
         "RunAnnualAccountingRollover"
       ],
       "doc": "January 1: the year closes.",
-      "src": "ABRECHNE.PAS:2088"
+      "src": "ABRECHNE.PAS:2107"
     },
     {
       "from": "annual-check",
       "to": "scenario-check-gate",
       "guard": "month != 1",
       "doc": "Any other month: no rollover.",
-      "src": "ABRECHNE.PAS:2088"
+      "src": "ABRECHNE.PAS:2107"
     },
     {
       "from": "annual-rollover",
       "to": "scenario-check-gate",
       "doc": "Rollover finished.",
-      "src": "ABRECHNE.PAS:2090"
+      "src": "ABRECHNE.PAS:2109"
     },
     {
       "from": "scenario-check-gate",
@@ -213,7 +213,7 @@
         "CheckScenarioOutcome"
       ],
       "doc": "January at Tick 5: the win and loss conditions are checked once a year.",
-      "src": "ABRECHNE.PAS:2090"
+      "src": "ABRECHNE.PAS:2109"
     },
     {
       "from": "scenario-check-gate",
@@ -223,7 +223,7 @@
         "RunAccountingPhase"
       ],
       "doc": "Not the yearly check tick.",
-      "src": "ABRECHNE.PAS:2091"
+      "src": "ABRECHNE.PAS:2110"
     },
     {
       "from": "scenario-check",
@@ -232,25 +232,25 @@
         "RunAccountingPhase"
       ],
       "doc": "Phase 5 runs after the scenario check.",
-      "src": "ABRECHNE.PAS:2091"
+      "src": "ABRECHNE.PAS:2110"
     },
     {
       "from": "run-phase",
       "to": "waiting",
       "doc": "RunAccountingPhase returns.",
-      "src": "ABRECHNE.PAS:2092"
+      "src": "ABRECHNE.PAS:2111"
     },
     {
       "from": "*",
       "to": "advance-countdowns",
       "event": "day-changed",
       "doc": "The calendar day moved on.",
-      "src": "ABRECHNE.PAS:2076"
+      "src": "ABRECHNE.PAS:2095"
     }
   ],
   "notes": [
-    "Tick counts calls, not days: SCHIRM.PAS:1298-1308 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.",
+    "Tick counts calls, not days: SCHIRM.PAS:1330-1340 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.",
     "The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.",
-    "AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1334."
+    "AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1344."
   ]
 }

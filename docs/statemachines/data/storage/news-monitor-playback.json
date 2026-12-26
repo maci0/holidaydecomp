@@ -292,7 +292,7 @@
   "transitions": [
     {
       "to": "insert",
-      "src": "MONITOR.PAS:360",
+      "src": "MONITOR.PAS:365",
       "doc": "Mark the news queue nonempty and search for a slot.",
       "from": "hidden",
       "event": "queue",
@@ -303,7 +303,7 @@
     },
     {
       "to": "insert",
-      "src": "MONITOR.PAS:360",
+      "src": "MONITOR.PAS:365",
       "doc": "Queue a new story while the monitor is already visible.",
       "from": "visible",
       "event": "queue",
@@ -314,7 +314,7 @@
     },
     {
       "to": "category",
-      "src": "MONITOR.PAS:362",
+      "src": "MONITOR.PAS:367",
       "doc": "Use the first empty slot up to index twenty-four and store the incoming story.",
       "from": "insert",
       "guard": "slot < 25",
@@ -325,7 +325,7 @@
     },
     {
       "to": "category",
-      "src": "MONITOR.PAS:366",
+      "src": "MONITOR.PAS:371",
       "doc": "Shift slots one through twenty-five down and store the new story at index twenty-five.",
       "from": "insert",
       "guard": "slot == 25",
@@ -336,7 +336,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:410",
+      "src": "MONITOR.PAS:415",
       "doc": "Show the story, optionally open its narration and start automatic timing for enabled categories zero to three.",
       "from": "category",
       "guard": "category < 4 && categoryEnabled",
@@ -354,7 +354,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:499",
+      "src": "MONITOR.PAS:504",
       "doc": "Always show category four and start automatic timing, with narration subject to the audio option and media table.",
       "from": "category",
       "guard": "category == 4",
@@ -372,21 +372,21 @@
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:400",
+      "src": "MONITOR.PAS:405",
       "doc": "Keep the new story in history without opening the hidden monitor.",
       "from": "category",
       "guard": "((category < 4 && !categoryEnabled) || category > 4) && !visible"
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:400",
+      "src": "MONITOR.PAS:405",
       "doc": "Keep the existing playback state while recording the filtered new story.",
       "from": "category",
       "guard": "((category < 4 && !categoryEnabled) || category > 4) && visible"
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:523",
+      "src": "MONITOR.PAS:528",
       "doc": "Manually show a queued story, resetting the playback phase without enabling automatic presentation.",
       "from": "hidden",
       "event": "show",
@@ -403,7 +403,7 @@
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:583",
+      "src": "MONITOR.PAS:593",
       "doc": "Deactivate the monitor mode button while the queue is empty.",
       "from": "hidden",
       "event": "show",
@@ -414,7 +414,7 @@
     },
     {
       "to": "tick",
-      "src": "MONITOR.PAS:776",
+      "src": "MONITOR.PAS:786",
       "doc": "Evaluate the current automatic story on the animation timer.",
       "from": "visible",
       "event": "tick",
@@ -422,7 +422,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:776",
+      "src": "MONITOR.PAS:786",
       "doc": "Leave a manually opened story on screen without running the automatic checks.",
       "from": "visible",
       "event": "tick",
@@ -430,7 +430,7 @@
     },
     {
       "to": "video-check",
-      "src": "MONITOR.PAS:781",
+      "src": "MONITOR.PAS:791",
       "doc": "At three seconds, reduce competition from other sounds and start the opened narration.",
       "from": "tick",
       "guard": "elapsed >= 3000 && !speechStarted && hasSound && speechOpen",
@@ -445,7 +445,7 @@
     },
     {
       "to": "video-check",
-      "src": "MONITOR.PAS:787",
+      "src": "MONITOR.PAS:797",
       "doc": "At three seconds, mark speech start handled when the story has speech media but the player is closed.",
       "from": "tick",
       "guard": "elapsed >= 3000 && !speechStarted && hasSound && !speechOpen",
@@ -455,14 +455,14 @@
     },
     {
       "to": "video-check",
-      "src": "MONITOR.PAS:795",
+      "src": "MONITOR.PAS:805",
       "doc": "Proceed to completion checks after updating the presenter artwork.",
       "from": "tick",
       "guard": "elapsed < 3000 || speechStarted || !hasSound"
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:845",
+      "src": "MONITOR.PAS:855",
       "doc": "Close after speech completion or the six-second silent wait when the story has no video.",
       "from": "video-check",
       "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && !hasVideo",
@@ -477,7 +477,7 @@
     },
     {
       "to": "check-playing",
-      "src": "MONITOR.PAS:830",
+      "src": "MONITOR.PAS:840",
       "doc": "When ready and in phase zero, start the story video and enter phase one.",
       "from": "video-check",
       "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && hasVideo && phase == 0",
@@ -491,21 +491,21 @@
     },
     {
       "to": "check-playing",
-      "src": "MONITOR.PAS:833",
+      "src": "MONITOR.PAS:843",
       "doc": "With a video entry and a nonzero phase, check the existing playback state.",
       "from": "video-check",
       "guard": "((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000)) && hasVideo && phase != 0"
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:824",
+      "src": "MONITOR.PAS:834",
       "doc": "Keep the story visible while the narration or silent interval is still underway.",
       "from": "video-check",
       "guard": "!((speechOpen && speechEnded) || (!speechOpen && elapsed >= 6000))"
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:839",
+      "src": "MONITOR.PAS:849",
       "doc": "Stop completed video and close the monitor if the phase permits automatic closure.",
       "from": "check-playing",
       "guard": "phase != 2 && phase != 3 && videoPlaying && videoEnded",
@@ -522,14 +522,14 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:833",
+      "src": "MONITOR.PAS:843",
       "doc": "Keep showing the story if playback is unfinished or the current phase excludes completion.",
       "from": "check-playing",
       "guard": "phase == 2 || phase == 3 || !videoPlaying || !videoEnded"
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:1052",
+      "src": "MONITOR.PAS:1062",
       "doc": "Stop any playing video, clamp the selected history slot and redraw.",
       "from": "visible",
       "event": "key-back",
@@ -546,7 +546,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:1063",
+      "src": "MONITOR.PAS:1073",
       "doc": "Stop any playing video, clamp the selected history slot and redraw.",
       "from": "visible",
       "event": "key-forward",
@@ -563,7 +563,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:650",
+      "src": "MONITOR.PAS:660",
       "doc": "Clamp the selected history slot and redraw the story without issuing a video stop.",
       "from": "visible",
       "event": "mouse-back",
@@ -577,7 +577,7 @@
     },
     {
       "to": "visible",
-      "src": "MONITOR.PAS:660",
+      "src": "MONITOR.PAS:670",
       "doc": "Clamp the selected history slot and redraw the story without issuing a video stop.",
       "from": "visible",
       "event": "mouse-forward",
@@ -591,7 +591,7 @@
     },
     {
       "to": "hidden",
-      "src": "MONITOR.PAS:290",
+      "src": "MONITOR.PAS:295",
       "doc": "Deactivate the monitor button, close any media, hide the monitor and clear the pause flag.",
       "from": "visible",
       "event": "close",

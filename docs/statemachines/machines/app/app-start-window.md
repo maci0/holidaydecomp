@@ -56,20 +56,20 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Not shown | open |  | Free-game setup | The setup screen opens in free-game mode; InitializeStartWindow clears the scenario flag. | `scenario_mode = 0` | `START.InitializeStartWindow` `START.ShowStartWindow` | [`START.PAS:1476`](../../../../src/main/START.PAS#L1476) |
-| 1 | Free-game setup | scenario-button | `scenario_mode == 0` | Scenario setup | Scenario mode greys out the island generator controls and selects the first scenario. | `scenario_mode = 1`<br>`scenario_index = 1` |  | [`START.PAS:407`](../../../../src/main/START.PAS#L407) |
-| 2 | Scenario setup | scenario-button |  | Free-game setup | Pressing the button again returns to free-game settings. | `scenario_mode = 0`<br>`scenario_index = 0` |  | [`START.PAS:477`](../../../../src/main/START.PAS#L477) |
-| 3 | Free-game setup | terrain-toggle |  | Free-game setup | A terrain generator mode toggle selects its mode and clears the other two. | `terrain_mode = 1` |  | [`START.PAS:613`](../../../../src/main/START.PAS#L613) |
-| 4 | Free-game setup | start |  | Handed back to startup timer | Player name is copied to DATEN.PlayerNames[0], the form hides and the timer is armed with tag 1000. | `load_map = 0` | `TStartGameButton.Activate` | [`START.PAS:370`](../../../../src/main/START.PAS#L370) |
-| 5 | Scenario setup | start |  | Handed back to startup timer | Same as a free game, but ScenarioModeFlag is set so the scenario file is loaded later. | `load_map = 0` | `TStartGameButton.Activate` | [`START.PAS:372`](../../../../src/main/START.PAS#L372) |
-| 6 | Free-game setup | load |  | Load dialog open | Retail load path: the start form is disabled and the saved-island dialog opens. |  | `TLadenForm.InitializeMapLoader` | [`START.PAS:589`](../../../../src/main/START.PAS#L589) |
-| 7 | Scenario setup | load |  | Load dialog open | The load button works the same in scenario mode. |  | `TLadenForm.InitializeMapLoader` | [`START.PAS:589`](../../../../src/main/START.PAS#L589) |
+| 0 | Not shown | open |  | Free-game setup | The setup screen opens in free-game mode; InitializeStartWindow clears the scenario flag. | `scenario_mode = 0` | `START.InitializeStartWindow` `START.ShowStartWindow` | [`START.PAS:1458`](../../../../src/main/START.PAS#L1458) |
+| 1 | Free-game setup | scenario-button | `scenario_mode == 0` | Scenario setup | Scenario mode greys out the island generator controls and selects the first scenario. | `scenario_mode = 1`<br>`scenario_index = 1` |  | [`START.PAS:406`](../../../../src/main/START.PAS#L406) |
+| 2 | Scenario setup | scenario-button |  | Free-game setup | Pressing the button again returns to free-game settings. | `scenario_mode = 0`<br>`scenario_index = 0` |  | [`START.PAS:464`](../../../../src/main/START.PAS#L464) |
+| 3 | Free-game setup | terrain-toggle |  | Free-game setup | A terrain generator mode toggle selects its mode and clears the other two. | `terrain_mode = 1` |  | [`START.PAS:598`](../../../../src/main/START.PAS#L598) |
+| 4 | Free-game setup | start |  | Handed back to startup timer | Player name is copied to DATEN.PlayerNames[0], the form hides and the timer is armed with tag 1000. | `load_map = 0` | `TStartGameButton.Activate` | [`START.PAS:369`](../../../../src/main/START.PAS#L369) |
+| 5 | Scenario setup | start |  | Handed back to startup timer | Same as a free game, but ScenarioModeFlag is set so the scenario file is loaded later. | `load_map = 0` | `TStartGameButton.Activate` | [`START.PAS:371`](../../../../src/main/START.PAS#L371) |
+| 6 | Free-game setup | load |  | Load dialog open | Retail load path: the start form is disabled and the saved-island dialog opens. |  | `TLadenForm.InitializeMapLoader` | [`START.PAS:574`](../../../../src/main/START.PAS#L574) |
+| 7 | Scenario setup | load |  | Load dialog open | The load button works the same in scenario mode. |  | `TLadenForm.InitializeMapLoader` | [`START.PAS:574`](../../../../src/main/START.PAS#L574) |
 | 8 | Load dialog open | load-cancel | `scenario_mode == 0` | Free-game setup | Cancel in the load dialog re-enables the start form; it was opened from free-game setup, so that setup is shown again. |  | `TLoaderCancelButton.Activate` `CloseMapLoader` | [`LADEN.PAS:132`](../../../../src/main/LADEN.PAS#L132) |
 | 9 | Load dialog open | load-cancel | `scenario_mode != 0` | Scenario setup | Cancel leaves MAP.StartScenarioModeActive untouched, so a dialog opened from scenario setup returns to scenario setup. |  | `TLoaderCancelButton.Activate` `CloseMapLoader` | [`LADEN.PAS:132`](../../../../src/main/LADEN.PAS#L132) |
 | 10 | Load dialog open | start |  | Handed back to startup timer | The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag. | `load_map = 1` |  | [`LADEN.PAS:253`](../../../../src/main/LADEN.PAS#L253) |
-| 11 | Free-game setup | make-map |  | Handed back to startup timer | The map generator button hides the form and arms the timer with tag 700. |  | `TStartform.MaperstButtonClick` | [`START.PAS:1046`](../../../../src/main/START.PAS#L1046) |
-| 12 | Free-game setup | exit |  | Application terminated | Exit button: the player leaves Holiday Island from the setup screen. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:599`](../../../../src/main/START.PAS#L599) |
-| 13 | Scenario setup | exit |  | Application terminated | Alt+F4 on the start form also terminates, from either mode. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:1665`](../../../../src/main/START.PAS#L1665) |
+| 11 | Free-game setup | make-map |  | Handed back to startup timer | The map generator button hides the form and arms the timer with tag 700. |  | `TStartform.MaperstButtonClick` | [`START.PAS:1031`](../../../../src/main/START.PAS#L1031) |
+| 12 | Free-game setup | exit |  | Application terminated | Exit button: the player leaves Holiday Island from the setup screen. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:584`](../../../../src/main/START.PAS#L584) |
+| 13 | Scenario setup | exit |  | Application terminated | Alt+F4 on the start form also terminates, from either mode. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:1648`](../../../../src/main/START.PAS#L1648) |
 
 ## Events
 
@@ -112,7 +112,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1574); German retail handles only toggles 1 to 6.
-- Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:560-584) and Start calls InitializeLanCompanies; those paths are not modelled.
-- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:378, START.PAS:1052).
+- Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1556); German retail handles only toggles 1 to 6.
+- Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:545-569) and Start calls InitializeLanCompanies; those paths are not modelled.
+- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:377, START.PAS:1037).
 - Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254).

@@ -152,42 +152,42 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:110",
+      "src": "HOLIDAY.DPR:106",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:110",
+      "src": "HOLIDAY.DPR:106",
       "from": "app"
     },
     {
       "to": "ui",
       "event": "explore-ui",
       "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
-      "src": "HOLIDAY.DPR:99",
+      "src": "HOLIDAY.DPR:95",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:99",
+      "src": "HOLIDAY.DPR:95",
       "from": "ui"
     },
     {
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1301",
+      "src": "SCHIRM.PAS:1333",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1301",
+      "src": "SCHIRM.PAS:1333",
       "from": "world"
     },
     {
@@ -208,42 +208,42 @@
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2091",
+      "src": "ABRECHNE.PAS:2110",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2091",
+      "src": "ABRECHNE.PAS:2110",
       "from": "economy"
     },
     {
       "to": "media",
       "event": "explore-media",
       "doc": "Follow map redraws, animated objects and the rules for playing sound effects.",
-      "src": "WAVEFX.PAS:222",
+      "src": "WAVEFX.PAS:220",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WAVEFX.PAS:222",
+      "src": "WAVEFX.PAS:220",
       "from": "media"
     },
     {
       "to": "storage",
       "event": "explore-storage",
       "doc": "Trace how the game saves the island and restores it from a file.",
-      "src": "STATEIO.PAS:54",
+      "src": "STATEIO.PAS:47",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "STATEIO.PAS:54",
+      "src": "STATEIO.PAS:47",
       "from": "storage"
     },
     {

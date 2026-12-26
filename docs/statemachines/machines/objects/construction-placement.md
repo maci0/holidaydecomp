@@ -4,7 +4,7 @@ Generated from [`data/objects/construction-placement.json`](../../data/objects/c
 
 [Atlas](../../README.md) / [objects](README.md) / [Holiday Island](../app/holiday-island.md) / [Island objects and events](objects-overview.md)
 
-A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2069) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
+A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2088) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/construction-placement) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/construction-placement)
 

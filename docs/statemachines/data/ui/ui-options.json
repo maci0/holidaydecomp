@@ -216,14 +216,14 @@
       "from": "scores",
       "to": "options",
       "doc": "Re-enable Options when closing scores with ReturnToOptions set.",
-      "src": "HIGHSCOR.PAS:182",
+      "src": "HIGHSCOR.PAS:177",
       "event": "return-from-scores"
     },
     {
       "from": "credits",
       "to": "options",
       "doc": "Re-enable Options as the credits window closes.",
-      "src": "CREDIT.PAS:98",
+      "src": "CREDIT.PAS:91",
       "event": "return-from-credits"
     },
     {

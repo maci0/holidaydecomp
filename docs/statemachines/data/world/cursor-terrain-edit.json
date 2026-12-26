@@ -76,7 +76,7 @@
     {
       "from": "cursor",
       "to": "raise-vertex",
-      "src": "MAPTOOLS.PAS:50",
+      "src": "MAPTOOLS.PAS:48",
       "doc": "Read the cursor cell above the pointer before adjusting it for map facing.",
       "event": "raise",
       "calls": [
@@ -86,13 +86,45 @@
     {
       "from": "raise-vertex",
       "to": "raise-result",
-      "src": "MAPTOOLS.PAS:52",
+      "src": "MAPTOOLS.PAS:50",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 0",
       "actions": [
         "vertexX = cursorX + (0)",
         "vertexY = cursorY + (0)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "raise-vertex",
+      "to": "raise-result",
+      "src": "MAPTOOLS.PAS:51",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 1",
+      "actions": [
+        "vertexX = cursorX + (-1)",
+        "vertexY = cursorY + (0)",
+        "slotKind = 0"
+      ],
+      "calls": [
+        "RaiseTerrainVertexWithCost"
+      ]
+    },
+    {
+      "from": "raise-vertex",
+      "to": "raise-result",
+      "src": "MAPTOOLS.PAS:52",
+      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
+      "event": "edit",
+      "guard": "facing == 2",
+      "actions": [
+        "vertexX = cursorX + (-1)",
+        "vertexY = cursorY + (-1)",
         "slotKind = 0"
       ],
       "calls": [
@@ -105,38 +137,6 @@
       "src": "MAPTOOLS.PAS:53",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
-      "guard": "facing == 1",
-      "actions": [
-        "vertexX = cursorX + (-1)",
-        "vertexY = cursorY + (0)",
-        "slotKind = 0"
-      ],
-      "calls": [
-        "RaiseTerrainVertexWithCost"
-      ]
-    },
-    {
-      "from": "raise-vertex",
-      "to": "raise-result",
-      "src": "MAPTOOLS.PAS:54",
-      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
-      "event": "edit",
-      "guard": "facing == 2",
-      "actions": [
-        "vertexX = cursorX + (-1)",
-        "vertexY = cursorY + (-1)",
-        "slotKind = 0"
-      ],
-      "calls": [
-        "RaiseTerrainVertexWithCost"
-      ]
-    },
-    {
-      "from": "raise-vertex",
-      "to": "raise-result",
-      "src": "MAPTOOLS.PAS:55",
-      "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
-      "event": "edit",
       "guard": "facing == 3",
       "actions": [
         "vertexX = cursorX + (0)",
@@ -150,7 +150,7 @@
     {
       "from": "raise-result",
       "to": "charged",
-      "src": "MAPTOOLS.PAS:58",
+      "src": "MAPTOOLS.PAS:56",
       "doc": "Book the cost, refresh visible totals, and display and play the successful edit feedback.",
       "guard": "editStatus == 0",
       "actions": [
@@ -167,7 +167,7 @@
     {
       "from": "raise-result",
       "to": "blocked",
-      "src": "MAPTOOLS.PAS:66",
+      "src": "MAPTOOLS.PAS:64",
       "doc": "Use the obstructing building\u2019s map coordinates for the status message.",
       "guard": "editStatus == 1",
       "calls": [
@@ -177,7 +177,7 @@
     {
       "from": "raise-result",
       "to": "rejected",
-      "src": "MAPTOOLS.PAS:69",
+      "src": "MAPTOOLS.PAS:67",
       "doc": "Pass any other terrain edit status through to the generic message.",
       "guard": "editStatus != 0 && editStatus != 1",
       "calls": [
@@ -187,7 +187,7 @@
     {
       "from": "cursor",
       "to": "lower-vertex",
-      "src": "MAPTOOLS.PAS:22",
+      "src": "MAPTOOLS.PAS:20",
       "doc": "Read the cursor cell above the pointer before adjusting it for map facing.",
       "event": "lower",
       "calls": [
@@ -197,7 +197,7 @@
     {
       "from": "lower-vertex",
       "to": "lower-result",
-      "src": "MAPTOOLS.PAS:24",
+      "src": "MAPTOOLS.PAS:22",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 0",
@@ -213,7 +213,7 @@
     {
       "from": "lower-vertex",
       "to": "lower-result",
-      "src": "MAPTOOLS.PAS:25",
+      "src": "MAPTOOLS.PAS:23",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 1",
@@ -229,7 +229,7 @@
     {
       "from": "lower-vertex",
       "to": "lower-result",
-      "src": "MAPTOOLS.PAS:26",
+      "src": "MAPTOOLS.PAS:24",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 2",
@@ -245,7 +245,7 @@
     {
       "from": "lower-vertex",
       "to": "lower-result",
-      "src": "MAPTOOLS.PAS:27",
+      "src": "MAPTOOLS.PAS:25",
       "doc": "Apply the terrain edit at the facing-adjusted vertex and clear preview slot zero.",
       "event": "edit",
       "guard": "facing == 3",
@@ -261,7 +261,7 @@
     {
       "from": "lower-result",
       "to": "charged",
-      "src": "MAPTOOLS.PAS:30",
+      "src": "MAPTOOLS.PAS:28",
       "doc": "Book the cost, refresh visible totals, and display and play the successful edit feedback.",
       "guard": "editStatus == 0",
       "actions": [
@@ -278,7 +278,7 @@
     {
       "from": "lower-result",
       "to": "blocked",
-      "src": "MAPTOOLS.PAS:38",
+      "src": "MAPTOOLS.PAS:36",
       "doc": "Use the obstructing building\u2019s map coordinates for the status message.",
       "guard": "editStatus == 1",
       "calls": [
@@ -288,7 +288,7 @@
     {
       "from": "lower-result",
       "to": "rejected",
-      "src": "MAPTOOLS.PAS:41",
+      "src": "MAPTOOLS.PAS:39",
       "doc": "Pass any other terrain edit status through to the generic message.",
       "guard": "editStatus != 0 && editStatus != 1",
       "calls": [

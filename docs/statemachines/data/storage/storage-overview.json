@@ -198,7 +198,7 @@
   "transitions": [
     {
       "to": "file-menu",
-      "src": "DATMENU.PAS:1089",
+      "src": "DATMENU.PAS:1083",
       "doc": "Open the in-game File dialog.",
       "from": "idle",
       "event": "file-menu"
@@ -212,49 +212,49 @@
     },
     {
       "to": "retail-save-stream",
-      "src": "MONITOR.PAS:1425",
+      "src": "MONITOR.PAS:1434",
       "doc": "Inspect the retail full-game save and load record sequence.",
       "from": "idle",
       "event": "retail-save-stream"
     },
     {
       "to": "news-monitor-playback",
-      "src": "MONITOR.PAS:776",
+      "src": "MONITOR.PAS:786",
       "doc": "Inspect news history, speech timing and video playback.",
       "from": "idle",
       "event": "news-monitor-playback"
     },
     {
       "to": "terrain-export",
-      "src": "MONITOR.PAS:1565",
+      "src": "MONITOR.PAS:1571",
       "doc": "Inspect the terrain export record sequence.",
       "from": "idle",
       "event": "terrain-export"
     },
     {
       "to": "core-state-stream",
-      "src": "STATEIO.PAS:177",
+      "src": "STATEIO.PAS:170",
       "doc": "Inspect the core record traversal inside full-game persistence.",
       "from": "idle",
       "event": "core-state-stream"
     },
     {
       "to": "lan-save-replacement",
-      "src": "MONITOR.PAS:1505",
+      "src": "MONITOR.PAS:1511",
       "doc": "Inspect the multiplayer save replacement path.",
       "from": "idle",
       "event": "lan-save-replacement"
     },
     {
       "to": "lan-save-restore",
-      "src": "MONITOR.PAS:1300",
+      "src": "MONITOR.PAS:1310",
       "doc": "Inspect the multiplayer save restore path.",
       "from": "idle",
       "event": "lan-save-restore"
     },
     {
       "to": "game-resources",
-      "src": "GAMELOAD.PAS:276",
+      "src": "GAMELOAD.PAS:274",
       "doc": "Inspect loading and releasing the English game resources.",
       "from": "idle",
       "event": "game-resources"

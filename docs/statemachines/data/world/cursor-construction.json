@@ -45,7 +45,7 @@
     {
       "from": "ready",
       "to": "check",
-      "src": "MAPTOOLS.PAS:87",
+      "src": "MAPTOOLS.PAS:85",
       "doc": "Read the cursor and ask placement validation for status and cost.",
       "event": "construct",
       "calls": [
@@ -56,7 +56,7 @@
     {
       "from": "check",
       "to": "placed",
-      "src": "MAPTOOLS.PAS:88",
+      "src": "MAPTOOLS.PAS:86",
       "doc": "Confirm the allowed placement with sound and create construction.",
       "guard": "placementResult == 0",
       "calls": [
@@ -67,7 +67,7 @@
     {
       "from": "check",
       "to": "blocked",
-      "src": "MAPTOOLS.PAS:93",
+      "src": "MAPTOOLS.PAS:91",
       "doc": "Show a tile-specific status using the blocking coordinates.",
       "guard": "placementResult == 1",
       "calls": [
@@ -77,7 +77,7 @@
     {
       "from": "check",
       "to": "rejected",
-      "src": "MAPTOOLS.PAS:96",
+      "src": "MAPTOOLS.PAS:94",
       "doc": "Report the placement status unchanged for other validation failures.",
       "guard": "placementResult != 0 && placementResult != 1",
       "calls": [

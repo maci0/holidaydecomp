@@ -40,9 +40,9 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Uninitialized | initialize-text |  | Loading | Allocate storage for common captions, currency text, the retained unused buffer and context hints. |  | `GetMem` `LoadCommonTextResources` | [`COMMONTX.PAS:68`](../../../../src/main/COMMONTX.PAS#L68) |
-| 1 | Loading | automatic |  | Ready | After reading the factor and caption tables, copy currency text from the common caption row. |  | `LoadCommonTextResources` | [`COMMONTX.PAS:69`](../../../../src/main/COMMONTX.PAS#L69) |
-| 2 | Ready | release-text |  | Released | Free common text allocations during resource teardown. |  | `FreeMem` | [`COMMONTX.PAS:75`](../../../../src/main/COMMONTX.PAS#L75) |
+| 0 | Uninitialized | initialize-text |  | Loading | Allocate storage for common captions, currency text, the retained unused buffer and context hints. |  | `GetMem` `LoadCommonTextResources` | [`COMMONTX.PAS:55`](../../../../src/main/COMMONTX.PAS#L55) |
+| 1 | Loading | automatic |  | Ready | After reading the factor and caption tables, copy currency text from the common caption row. |  | `LoadCommonTextResources` | [`COMMONTX.PAS:56`](../../../../src/main/COMMONTX.PAS#L56) |
+| 2 | Ready | release-text |  | Released | Free common text allocations during resource teardown. |  | `FreeMem` | [`COMMONTX.PAS:62`](../../../../src/main/COMMONTX.PAS#L62) |
 
 ## Events
 

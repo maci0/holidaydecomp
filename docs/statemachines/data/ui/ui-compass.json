@@ -134,7 +134,7 @@
       "from": "collapsed",
       "to": "expanded",
       "doc": "Draw the current facing selection and restore compass panel height.",
-      "src": "KOMPASS.PAS:204",
+      "src": "KOMPASS.PAS:199",
       "event": "expand-compass",
       "actions": [
         "selectedFacing = facing"
@@ -148,7 +148,7 @@
       "from": "expanded",
       "to": "collapsed",
       "doc": "The main compass toggle collapses the panel when cleared.",
-      "src": "SCHIRM.PAS:174",
+      "src": "SCHIRM.PAS:173",
       "event": "toggle-compass-off",
       "calls": [
         "CollapseCompass"
@@ -158,7 +158,7 @@
       "from": "expanded",
       "to": "collapsed",
       "doc": "Collapse the compass and clear the main window compass selection.",
-      "src": "KOMPASS.PAS:112",
+      "src": "KOMPASS.PAS:107",
       "event": "collapse-button",
       "calls": [
         "CollapseCompass",
@@ -169,7 +169,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Rebuild selection from the current DATEN.MapFacing and refresh the compass image.",
-      "src": "KOMPASS.PAS:223",
+      "src": "KOMPASS.PAS:218",
       "event": "refresh-facing",
       "actions": [
         "selectedFacing = facing"
@@ -183,7 +183,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map south and clear the other three selections.",
-      "src": "KOMPASS.PAS:64",
+      "src": "KOMPASS.PAS:59",
       "event": "face-south",
       "actions": [
         "selectedFacing = 0"
@@ -197,7 +197,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map east and clear the other three selections.",
-      "src": "KOMPASS.PAS:76",
+      "src": "KOMPASS.PAS:71",
       "event": "face-east",
       "actions": [
         "selectedFacing = 3"
@@ -211,7 +211,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map north and clear the other three selections.",
-      "src": "KOMPASS.PAS:88",
+      "src": "KOMPASS.PAS:83",
       "event": "face-north",
       "actions": [
         "selectedFacing = 2"
@@ -225,7 +225,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Orient the map west and clear the other three selections.",
-      "src": "KOMPASS.PAS:100",
+      "src": "KOMPASS.PAS:95",
       "event": "face-west",
       "actions": [
         "selectedFacing = 1"
