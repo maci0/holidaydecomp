@@ -794,6 +794,14 @@ const
     R2_MERGEPEN, R2_NOTMERGEPEN, R2_MASKPEN, R2_NOTMASKPEN,
     R2_XORPEN, R2_NOTXORPEN);
 
+const
+  ROP_DSPDxax = $00E20746;
+  LogPaletteVersion = $0300;
+  AldusMetafileKey = $9AC6CDD7;
+  BitmapFileMagic = $4D42;
+  HandleRefCountStep = $10000;
+  PaletteRelativeFlag = $02000000;
+
 type
   TResourceManager = class
     ResList: PResource;
@@ -1386,10 +1394,10 @@ begin
     RequiredState([csHandleValid, csBrushValid]);
     StretchBlt(FHandle, Dest.Left, Dest.Top, Dest.Right - Dest.Left, Dest.Bottom - Dest.Top,
       Bitmap.Canvas.FHandle, Source.Left, Source.Top, Source.Right - Source.Left, Source.Bottom - Source.Top, SRCCOPY);
-    OldTextColor := SetTextColor(FHandle, 0);
-    OldBkColor := SetBkColor(FHandle, $FFFFFF);
+    OldTextColor := SetTextColor(FHandle, clBlack);
+    OldBkColor := SetBkColor(FHandle, clWhite);
     StretchBlt(FHandle, Dest.Left, Dest.Top, Dest.Right - Dest.Left, Dest.Bottom - Dest.Top,
-      Mask.Canvas.FHandle, Source.Left, Source.Top, Source.Right - Source.Left, Source.Bottom - Source.Top, $E20746);
+      Mask.Canvas.FHandle, Source.Left, Source.Top, Source.Right - Source.Left, Source.Bottom - Source.Top, ROP_DSPDxax);
     SetTextColor(FHandle, OldTextColor);
     SetBkColor(FHandle, OldBkColor);
   finally
@@ -1809,7 +1817,7 @@ begin
       with Palette^ do
       begin
         palNumEntries := ColorCount;
-        palVersion := $300;
+        palVersion := LogPaletteVersion;
         Window := GetFocus;
         DC := GetDC(Window);
         try
@@ -1920,7 +1928,7 @@ begin
       with Palette^ do
       begin
         palNumEntries := ColorCount;
-        palVersion := $300;
+        palVersion := LogPaletteVersion;
         for I := 0 to ColorCount - 1 do
         begin
           palPalEntry[I].peRed := Info.Colors[I].rgbtRed;
@@ -2058,8 +2066,8 @@ begin
       biClrImportant := 2;
     end;
     ColorTable := @PBitmapInfo(@BI)^.bmiColors;
-    ColorTable^[0] := 0;
-    ColorTable^[1] := $FFFFFF;
+    ColorTable^[0] := clBlack;
+    ColorTable^[1] := clWhite;
     Bitmap := CreateDIBitmap(DC, BI, CBM_INIT, Bits, PBitmapInfo(@BI)^, DIB_RGB_COLORS);
     if Bitmap = 0 then OutOfResources;
     try
@@ -2193,7 +2201,7 @@ procedure ReadMetafileData(Stream: TStream; var Handle: HMETAFILE; Size: LongInt
 var Header: TPlaceableMetafileHeader; Memory: THandle; Bits: Pointer;
 begin
   Stream.Read(Header, SizeOf(Header));
-  if (Header.Key <> $9AC6CDD7) or (MetafileChecksum(Header) <> Header.Checksum) then InvalidMetafile;
+  if (Header.Key <> AldusMetafileKey) or (MetafileChecksum(Header) <> Header.Checksum) then InvalidMetafile;
   Dec(Size, SizeOf(Header));
   Memory := GlobalAlloc(GMEM_MOVEABLE, Size);
   try
@@ -2301,7 +2309,7 @@ begin
     FileHeader := Result;
     with FileHeader^ do
     begin
-      bfType := $4D42;
+      bfType := BitmapFileMagic;
       bfSize := Size;
       bfOffBits := InfoSize + SizeOf(TBitmapFileHeader);
     end;
@@ -2407,7 +2415,7 @@ procedure WriteMetafileData(Stream: TStream; Handle: HMETAFILE; WriteSize: Boole
 var Header: TPlaceableMetafileHeader; Meta: HMETAFILE; Memory: THandle; Bits: Pointer; Size: LongInt;
 begin
   FillChar(Header, SizeOf(Header), 0);
-  Header.Key := $9AC6CDD7;
+  Header.Key := AldusMetafileKey;
   Header.Bounds := Rect(0, 0, Width, Height);
   Header.Inch := Inch;
   Header.Checksum := MetafileChecksum(Header);
@@ -2482,7 +2490,7 @@ begin
   if Handle = 0 then Exit;
   FindHandle(Handle, Index);
   if Index < 0 then
-    Add(Pointer(LongInt(Handle) + $10000))
+    Add(Pointer(LongInt(Handle) + HandleRefCountStep))
   else
     Inc(PHandleRegistration(@List^[Index])^.RegistrationCount);
 end;
@@ -3163,7 +3171,7 @@ begin
   try
     with LogPalette^ do
     begin
-      palVersion := $300;
+      palVersion := LogPaletteVersion;
       palNumEntries := Count;
       GetPaletteEntries(Palette, 0, Count, palPalEntry);
     end;
@@ -3317,7 +3325,7 @@ begin
     Result := clWhite
   else
     Result := Canvas.Pixels[0, Height - 1];
-  Result := Result or $02000000;
+  Result := Result or PaletteRelativeFlag;
 end;
 
 {$F+}
@@ -3464,7 +3472,7 @@ begin
       MemoryStream.SetSize(Size);
       Stream.ReadBuffer(MemoryStream.Memory^, Size);
       MemoryStream.Read(FileHeader, SizeOf(FileHeader));
-      if FileHeader.bfType <> $4D42 then InvalidBitmap;
+      if FileHeader.bfType <> BitmapFileMagic then InvalidBitmap;
       MemoryStream.Read(Size, SizeOf(Size));
       MemoryStream.Seek(-SizeOf(Size), 1);
       if Size = SizeOf(CoreHeader) then
