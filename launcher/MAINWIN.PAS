@@ -89,6 +89,7 @@ type
     FPassCache: array[0..15] of TStageSnap;
     FPassNext: Integer;
     FShownPageSig: string;
+    FCurPageSig: string;
     FLastStubKey: string;
     FShownWide: Boolean;
     FStageSynced: Boolean;
@@ -138,7 +139,7 @@ type
     procedure ClearStageCache;
     function PageSignature: string;
     function StubSignature: string;
-    function PassSignature: string;
+    function PassSignature(const PageSig: string): string;
     function PassRect(Wide: Boolean): TRect;
     procedure ComposeStage;
     procedure Arrange;
@@ -680,6 +681,7 @@ begin
   end;
   FPassNext := 0;
   FShownPageSig := '';
+  FCurPageSig := '';
   FLastStubKey := '';
   FStageSynced := False;
   FTabZoom := 0;
@@ -698,12 +700,12 @@ begin
   Result := Common(Result, Rect(0, 0, Stage.Width, Stage.Height));
 end;
 
-function TMainForm.PassSignature: string;
+function TMainForm.PassSignature(const PageSig: string): string;
 var
   Kind: TSourceKind;
   Asset: TAssetType;
 begin
-  Result := PageSignature + '#S:' + StubSignature + '|';
+  Result := PageSig + '#S:' + StubSignature + '|';
   case FPage of
     pgPlay:
       begin
@@ -758,7 +760,8 @@ begin
   CH := Target.Bottom - Target.Top;
   if (CW <= 0) or (CH <= 0) then Exit;
   StubKey := StubSignature;
-  Key := PassSignature;
+  if FCurPageSig = '' then FCurPageSig := PageSignature;
+  Key := PassSignature(FCurPageSig);
   Slot := -1;
   for I := Low(FPassCache) to High(FPassCache) do
     if (FPassCache[I].Key = Key) and (FPassCache[I].Sheet <> nil) and
@@ -793,7 +796,7 @@ begin
       FastArea := WideRect;
     end;
   end;
-  FShownPageSig := PageSignature;
+  FShownPageSig := FCurPageSig;
   FLastStubKey := StubKey;
   FShownWide := Wide;
   FStageSynced := False;
@@ -815,7 +818,8 @@ begin
   CW := Target.Right - Target.Left;
   CH := Target.Bottom - Target.Top;
   if (CW <= 0) or (CH <= 0) then Exit;
-  Key := PassSignature;
+  if FCurPageSig = '' then FCurPageSig := PageSignature;
+  Key := PassSignature(FCurPageSig);
   Slot := -1;
   for I := Low(FPassCache) to High(FPassCache) do
     if FPassCache[I].Key = Key then
@@ -857,7 +861,7 @@ begin
   CH := BodyRect.Bottom - BodyRect.Top;
   if FTear = 0 then
   begin
-    Sig := PageSignature;
+    if FCurPageSig <> '' then Sig := FCurPageSig else Sig := PageSignature;
     Slot := -1;
     for I := Low(FStageCache) to High(FStageCache) do
       if (FStageCache[I].Key = Sig) and (FStageCache[I].Sheet <> nil) and
@@ -1078,6 +1082,7 @@ begin
   RefreshStub;
   Wide := PassWide > NarrowPass;
   Sig := PageSignature;
+  FCurPageSig := Sig;
   if (FTear > 0) or (Sig <> FShownPageSig) or (Wide <> FShownWide) then
   begin
     if FTear > 0 then
@@ -1158,7 +1163,7 @@ begin
     PrintStub(Stage, PassWide, 12 * Far, Angle, ikCoral, ikInk, FTornText, '', FStub.Code, -1, False);
     Exit;
   end;
-  Sig := PageSignature;
+  if FCurPageSig <> '' then Sig := FCurPageSig else Sig := PageSignature;
   if Wide then BodyRect := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(Perforation) + 2)
   else BodyRect := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + NarrowPass + 14), Px(Perforation) + 2);
   BodyRect := Common(BodyRect, Rect(0, 0, Stage.Width, Stage.Height));
@@ -1219,6 +1224,7 @@ var
   Original: Boolean;
   OldPage: TPage;
 begin
+  if Opened <> nil then LeaveMenu;
   OldPage := FPage;
   if Page <> FPage then FNote := '';
   { The choice of files comes first on the Play page and last on the Install page. }
@@ -1231,19 +1237,19 @@ begin
       for Original := True downto False do Reorder(FAssets[Asset, Original], Next);
   end;
   FPage := Page;
-  { The sources matter only here and at the first start. }
-  if (Page = pgInstall) and not FSearched then SearchSources;
   if ((Page = pgInstall) and (FTarget <> '') and (FSeen <> FTarget)) or
     ((Page = pgLan) and not FAddressesChecked) then Glance;
   { They may have changed there. }
   if FNew then Decide;
   Refresh_;
-  if (Page = pgLan) or (OldPage = pgLan) then PostMessage(Handle, WM_LISTEN, 0, 0);
+  if (Page = pgLan) or (OldPage = pgLan) or ((Page = pgInstall) and not FSearched) then
+    PostMessage(Handle, WM_LISTEN, 0, 0);
 end;
 
-{ Opens and closes the ports of the search once the page is there. }
+{ Opens and closes the ports of the search once the page is there, and starts deferred source search on Install. }
 procedure TMainForm.Listen(var Msg: TMessage);
 begin
+  if (FPage = pgInstall) and not FSearched then SearchSources;
   FLobby.Searching := (FPage = pgLan) and not FSettings.Internet;
   KeepTicking;
 end;
@@ -1316,7 +1322,7 @@ const
   Border = 8;
 var
   I, Rows: Integer;
-  Wide, Item, Top: Double;
+  Wide, Item, Left_, Top: Double;
   List: TStringList;
   Tab: Integer;
 begin
@@ -1338,14 +1344,17 @@ begin
     begin
       { No room below: as high as needed, and else with a scroll bar. }
       Top := UnitsHigh - 12 - Rows * FMenu.RowHigh - Border;
-      if Top < 12 then
+      if Top < HeaderHigh + 8 then
       begin
-        Rows := Trunc((UnitsHigh - 24 - Border) / FMenu.RowHigh);
-        Top := 12;
+        Rows := Trunc((UnitsHigh - HeaderHigh - 20 - Border) / FMenu.RowHigh);
+        Top := HeaderHigh + 8;
       end;
     end;
+    Left_ := Button.X;
+    if Left_ + Wide > UnitsWide - 12 then Left_ := UnitsWide - 12 - Wide;
+    if Left_ < 12 then Left_ := 12;
     FMenu.Clear;
-    FMenu.Place(Button.X, Top, Wide, Rows * FMenu.RowHigh + Border);
+    FMenu.Place(Left_, Top, Wide, Rows * FMenu.RowHigh + Border);
     FMenu.SetItems(List);
     FMenu.Checked := Selected;
     FMenu.Choose(Selected);
@@ -2633,7 +2642,11 @@ begin
   FFindText := '';
   FLanFolder := '';
   if LanGame >= 0 then FLanFolder := FGames[LanGame].Folder;
-  if FSettings.PlayerName = '' then FFindText := T('Enter your name.', 'Geben Sie Ihren Namen ein.');
+  if FSettings.PlayerName = '' then
+  begin
+    FFindText := T('Enter your name.', 'Geben Sie Ihren Namen ein.');
+    if FName.CanFocus then FName.SetFocus;
+  end;
   Result := (FLanFolder <> '') and (FFindText = '');
   FChat.Clear;
   Refresh_;
@@ -2700,6 +2713,7 @@ begin
   else
   begin
     FFindText := T('Enter an address such as 192.168.1.20.', 'Geben Sie eine Adresse wie 192.168.1.20 ein.');
+    if FAddress.CanFocus then FAddress.SetFocus;
     Refresh_;
   end;
 end;
@@ -2738,6 +2752,7 @@ begin
   begin
     FFindText := T('Paste the whole invite code. It starts with tc.',
       'F'#252'gen Sie den ganzen Einladungscode ein. Er beginnt mit tc.');
+    if FCode.CanFocus then FCode.SetFocus;
     Refresh_;
   end
   else Connect(nil);
@@ -3081,6 +3096,7 @@ begin
     end;
   end;
   FProblem := FPlanProblem;
+  FTargetText.Cue := FDefaultTarget;
   if not FTargetText.Focused then
     if FTarget <> '' then FTargetText.Text := FTarget else FTargetText.Text := FDefaultTarget;
   if (FTarget <> '') and (FProblem = '') and (FTarget = FSeen) and FSeenExists then
@@ -3521,8 +3537,8 @@ begin
   begin
     if (ExtractFileDrive(Folder) = '') and (Folder[1] <> '\') then Folder := FHome + Folder;
     FTarget := ExcludeTrailingPathDelimiter(ExpandFileName(Folder));
+    Glance;
   end;
-  Glance;
   Refresh_;
 end;
 

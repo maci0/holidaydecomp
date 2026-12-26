@@ -1119,15 +1119,26 @@ var
     Pump(50);
   end;
 
+  function OpenRoll: TRoll;
+  var
+    I: Integer;
+  begin
+    Result := nil;
+    for I := 0 to Form.ComponentCount - 1 do
+      if (Form.Components[I] is TRoll) and TRoll(Form.Components[I]).Visible then
+      begin
+        Result := TRoll(Form.Components[I]);
+        Exit;
+      end;
+  end;
+
   { Down to the row with this text in the open list. }
   procedure GoDown(const Text: string);
   var
     I: Integer;
     List: TRoll;
   begin
-    List := nil;
-    for I := 0 to Form.ComponentCount - 1 do
-      if (Form.Components[I] is TRoll) and TRoll(Form.Components[I]).Visible then List := TRoll(Form.Components[I]);
+    List := OpenRoll;
     Check(List <> nil, 'an open list');
     if List = nil then Exit;
     for I := 1 to List.Items.Count do
@@ -1176,9 +1187,7 @@ var
     Watching := False;
     TotalUs := (T1 - T0) * 1000000 div Freq;
     if GetEnvironmentVariable('LAUNCHCHECK_PERF') <> '' then
-      WriteLn(Format('  click %-24s total=%4dus  compose=%4dus  items=%4dus  blit=%4dus (%d rects, %dk px)',
-        [What, TotalUs, LastPerf.ComposeUs, LastPerf.ItemsUs, LastPerf.BlitUs,
-         LastPerf.BlitRects, LastPerf.BlitPixels div 1000]));
+      WriteLn(Format('  click %-24s total=%4dus', [What, TotalUs]));
     Check(Form.Passes = Before + Passes, Format('%s: drawn %d times', [What, Form.Passes - Before]));
     Check(Calls = '', What + ' waits for' + Calls);
     { The real mouse is elsewhere, and Windows would tell the window later. }
@@ -1222,8 +1231,40 @@ var
     end;
     SendMessage(Form.Handle, WM_MOUSELEAVE, 0, 0);
     if GetEnvironmentVariable('LAUNCHCHECK_PERF') <> '' then
-      WriteLn(Format('  fast  %-24s best=%4dus', [What, BestUs]));
+      WriteLn(Format('  fast  %-24s best=%4dus (%d ns)', [What, BestUs, BestUs * 1000]));
     Check(BestUs <= 1000, Format('%s latency %d us exceeds 1000 us', [What, BestUs]));
+  end;
+
+  procedure MeasurePhysicalFloor;
+  var
+    I: Integer;
+    Freq, T0, T1, NullNs, CopyNs, BlitSmallNs, BlitPassNs: Int64;
+    DC: HDC;
+  begin
+    if GetEnvironmentVariable('LAUNCHCHECK_PERF') = '' then Exit;
+    QueryPerformanceFrequency(Freq);
+    QueryPerformanceCounter(T0);
+    for I := 1 to 1000 do SendMessage(Form.Handle, WM_NULL, 0, 0);
+    QueryPerformanceCounter(T1);
+    NullNs := (T1 - T0) * 1000000 div Freq; { 1000 calls -> ns per call }
+    QueryPerformanceCounter(T0);
+    for I := 1 to 50 do Desk.Take(Stage, Rect(40, 100, 508, 480));
+    QueryPerformanceCounter(T1);
+    CopyNs := (T1 - T0) * 1000000000 div (Freq * 50);
+    DC := GetDC(Form.Handle);
+    QueryPerformanceCounter(T0);
+    for I := 1 to 100 do BitBlt(DC, 68, 368, 200, 26, Desk.DC, 68, 368, SRCCOPY);
+    QueryPerformanceCounter(T1);
+    BlitSmallNs := (T1 - T0) * 1000000000 div (Freq * 100);
+    QueryPerformanceCounter(T0);
+    for I := 1 to 50 do BitBlt(DC, 40, 100, 468, 380, Desk.DC, 40, 100, SRCCOPY);
+    QueryPerformanceCounter(T1);
+    BlitPassNs := (T1 - T0) * 1000000000 div (Freq * 50);
+    ReleaseDC(Form.Handle, DC);
+    WriteLn(Format('  floor SendMessage(WM_NULL)   = %d ns', [NullNs]));
+    WriteLn(Format('  floor 711KB RAM copy         = %d ns', [CopyNs]));
+    WriteLn(Format('  floor BitBlt 200x26 (20KB)   = %d ns', [BlitSmallNs]));
+    WriteLn(Format('  floor BitBlt 468x380 (711KB) = %d ns', [BlitPassNs]));
   end;
 
   { As from the Explorer. }
@@ -1306,7 +1347,11 @@ begin
     Check(Pos('Frei', Item(fkDrop, '').Caption) = 1, 'the free game: ' + Item(fkDrop, '').Caption);
     Click(Item(fkChoice, 'Original'), 1, 'original files');
     Click(Item(fkDrop, ''), 1, 'an opened list');
+    Check((OpenRoll <> nil) and (OpenRoll.Y >= HeaderHigh + 8) and
+      (OpenRoll.X >= 12) and (Px(OpenRoll.X + OpenRoll.W) <= Form.ClientWidth - Px(12) + 1),
+      'dropdown menu stays within bounds');
     Click(Item(fkDrop, ''), 1, 'a closed list');
+    Check(OpenRoll = nil, 'dropdown menu closed');
     Click(Item(fkChoice, 'Mischen'), 1, 'a mix');
     Click(Item(fkChoice, 'Original'), 1, 'the original files again');
     Click(Item(fkLang, 'English'), 1, 'English');
@@ -1350,6 +1395,7 @@ begin
     Check((Settings.PlayerName = 'Annab') and (Settings.Folder = Base + '\games\two'), 'the settings are saved: ' +
       Settings.PlayerName + ', ' + Settings.Folder);
     { Sub-millisecond click latency check across every interactive control and page. }
+    MeasurePhysicalFloor;
     CheckFastClick(Item(fkTab, 'Spielen'), 'tab play', Item(fkTab, 'Einstellungen'));
     CheckFastClick(Item(fkTab, 'Einstellungen'), 'tab settings', Item(fkTab, 'Spielen'));
     CheckFastClick(Item(fkTab, 'Mehrspieler'), 'tab multiplayer', Item(fkTab, 'Spielen'));

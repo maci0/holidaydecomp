@@ -178,9 +178,10 @@ type
     FItems: TList; { in the order of the Tab key }
     FFocus, FHeld, FOver: TItem;
     FEditor: TEditor;
+    FDC: HDC; { persistent window DC via CS_OWNDC }
     FAreas, FChanges: array[0..31] of TRect; { what to draw again, and what to blit }
     FAreaCount, FChangeCount, FPasses: Integer;
-    FPageStale: Boolean; { Compose has something new }
+    FPageStale, FNeedCapture: Boolean; { Compose has something new; capture after blit }
     FAsked: Boolean; { WM_SHOW_ is on its way }
     FInInput: Boolean; { input handler calls Present directly }
     FPainted: Boolean;
@@ -193,7 +194,6 @@ type
     procedure StopEditing;
     procedure Edit(Field: TField);
     procedure Step(Forward_: Boolean);
-    procedure LeaveMenu;
     function GetFocus: TItem;
     procedure SetFocus_(Item: TItem);
     procedure WMPaint(var Msg: TWMPaint); message WM_PAINT;
@@ -207,6 +207,8 @@ type
     Opened: TRoll; { the menu that is open, or nil }
     Opener: TItem; { its button }
     procedure CreateParams(var Params: TCreateParams); override;
+    procedure CreateWnd; override;
+    procedure DestroyWnd; override;
     procedure Compose; virtual; abstract;
     function TryFastPage(var FastArea: TRect): Boolean; virtual;
     procedure AfterPageRender(const Area: TRect); virtual;
@@ -220,6 +222,7 @@ type
     procedure Resized(Width, Height: Integer);
     { Item comes before Next for the Tab key. }
     procedure Reorder(Item, Next: TItem);
+    procedure LeaveMenu;
     function UseKey(Key: Word): Boolean; virtual;
     procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
     procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
@@ -234,9 +237,6 @@ type
     { The visible item at a pixel, or nil. }
     function ItemAt(X, Y: Integer): TItem;
     property Passes: Integer read FPasses; { how often the window has been drawn }
-  end;
-  TPerfStats = record
-    ComposeUs, ItemsUs, DiffUs, BlitUs, BlitPixels, BlitRects: Integer;
   end;
   { Prepares the picture while the window is being created: it is the longest work of the start. }
   TPainter = class(TThread)
@@ -258,7 +258,6 @@ var
   Stage, Desk: TSheet; { the page, and the page with its items }
   { The focus is shown once the keyboard is used. }
   Keyboard: Boolean;
-  LastPerf: TPerfStats;
 
 function Px(Units: Double): Integer;
 { Registers the font of the text fields and returns its name, or '' if the system refuses it. }
@@ -2190,6 +2189,22 @@ begin
   Params.WindowClass.Style := Params.WindowClass.Style or CS_OWNDC;
 end;
 
+procedure TPoster.CreateWnd;
+begin
+  inherited CreateWnd;
+  FDC := GetDC(Handle);
+end;
+
+procedure TPoster.DestroyWnd;
+begin
+  if FDC <> 0 then
+  begin
+    ReleaseDC(Handle, FDC);
+    FDC := 0;
+  end;
+  inherited DestroyWnd;
+end;
+
 function TPoster.TryFastPage(var FastArea: TRect): Boolean;
 begin
   Result := False;
@@ -2296,8 +2311,7 @@ var
   I, J: Integer;
   Area, Common_, FastArea: TRect;
   Last: TItem;
-  DidPage, DidFast: Boolean;
-  Freq, T0, T1, T2, T3: Int64;
+  DidFast: Boolean;
 
   procedure Show_(Item: TItem);
   begin
@@ -2311,11 +2325,8 @@ var
   end;
 
 begin
-  QueryPerformanceFrequency(Freq);
-  if Freq = 0 then Freq := 1;
-  QueryPerformanceCounter(T0);
   Track;
-  DidPage := False;
+  FNeedCapture := False;
   DidFast := False;
   FastArea := Rect(0, 0, 0, 0);
   if FPageStale then
@@ -2342,17 +2353,14 @@ begin
     end
     else
     begin
-      DidPage := True;
+      FNeedCapture := True;
       Compose;
       Mark(PageArea);
     end;
   end;
-  QueryPerformanceCounter(T1);
   FChangeCount := 0;
   Last := nil;
   if Keyboard then Last := Focus;
-  LastPerf.ItemsUs := 0;
-  LastPerf.DiffUs := 0;
   if DidFast and not IsRectEmpty(FastArea) then
   begin
     FChanges[FChangeCount] := FastArea;
@@ -2363,7 +2371,6 @@ begin
     IntersectRect(Area, FAreas[I], Rect(0, 0, Desk.Width, Desk.Height));
     if IsRectEmpty(Area) then Continue;
     if DidFast and Covered(Area, FastArea) then Continue;
-    QueryPerformanceCounter(T2);
     EnsureStage(Area);
     Desk.Take(Stage, Area);
     Desk.Clip := Area;
@@ -2372,13 +2379,9 @@ begin
     { Its ring lies on its neighbors. }
     Show_(Last);
     Show_(Opened);
-    QueryPerformanceCounter(T3);
-    Inc(LastPerf.ItemsUs, (T3 - T2) * 1000000 div Freq);
     FChanges[FChangeCount] := Area;
     Inc(FChangeCount);
   end;
-  if DidPage then AfterPageRender(PageArea);
-  LastPerf.ComposeUs := (T1 - T0) * 1000000 div Freq;
   FAreaCount := 0;
   if FChangeCount > 0 then Inc(FPasses);
 end;
@@ -2387,26 +2390,24 @@ procedure TPoster.Present;
 var
   DC: HDC;
   I: Integer;
-  Freq, T0, T1: Int64;
 begin
   if not FPainted then Exit;
   Render;
-  if FChangeCount = 0 then Exit;
-  QueryPerformanceFrequency(Freq);
-  if Freq = 0 then Freq := 1;
-  QueryPerformanceCounter(T0);
-  LastPerf.BlitPixels := 0;
-  LastPerf.BlitRects := FChangeCount;
-  DC := GetDC(Handle);
-  for I := 0 to FChangeCount - 1 do
-    with FChanges[I] do
-    begin
-      Inc(LastPerf.BlitPixels, (Right - Left) * (Bottom - Top));
-      BitBlt(DC, Left, Top, Right - Left, Bottom - Top, Desk.DC, Left, Top, SRCCOPY);
-    end;
-  ReleaseDC(Handle, DC);
-  QueryPerformanceCounter(T1);
-  LastPerf.BlitUs := (T1 - T0) * 1000000 div Freq;
+  if FChangeCount > 0 then
+  begin
+    DC := FDC;
+    if DC = 0 then DC := GetDC(Handle);
+    for I := 0 to FChangeCount - 1 do
+      with FChanges[I] do
+        BitBlt(DC, Left, Top, Right - Left, Bottom - Top, Desk.DC, Left, Top, SRCCOPY);
+    if FDC = 0 then ReleaseDC(Handle, DC);
+  end;
+  { Capture the rendered pass into cache after pixels are already on screen. }
+  if FNeedCapture then
+  begin
+    FNeedCapture := False;
+    AfterPageRender(PageArea);
+  end;
 end;
 
 procedure TPoster.WMPaint(var Msg: TWMPaint);
@@ -2421,6 +2422,11 @@ begin
     if not FPainted then Render;
     FPainted := True;
     with Info.rcPaint do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, Desk.DC, Left, Top, SRCCOPY);
+    if FNeedCapture then
+    begin
+      FNeedCapture := False;
+      AfterPageRender(PageArea);
+    end;
   end;
   EndPaint(Handle, Info);
 end;
