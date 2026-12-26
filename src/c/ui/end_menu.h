@@ -17,7 +17,7 @@ extern void DrawReleasedEndMenuButtonCaption(int8_t ButtonIndex, uint8_t *Captio
 extern void NEAR LoadCommonTextResources(void);
 extern void InitializeCommonTextResources(void);
 extern void ReleaseCommonTextResources(void);
-extern void EndMenuReadStateHook(void *StateFile);  /* ReadStateHook */
-extern void EndMenuWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void EndMenuReadStateHook(void *StateFile);  /* ReadCommonTextStateHook */
+extern void EndMenuWriteStateHook(void *StateFile); /* WriteCommonTextStateHook */
 
 #endif

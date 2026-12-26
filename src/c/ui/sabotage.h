@@ -16,8 +16,8 @@ extern void TSabowin__Textefestlegen(TSabowin *Self);
 extern void TSabowin__ErneuerFenster(int8_t ControlIndex, TSabowin *Self);
 extern void LoadSabotageData(void);
 extern void FreeSabotageData(void);
-extern void SabotageReadStateHook(void *StateFile);  /* ReadStateHook */
-extern void SabotageWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void SabotageReadStateHook(void *StateFile);  /* ReadMapToolsStateHook */
+extern void SabotageWriteStateHook(void *StateFile); /* WriteMapToolsStateHook */
 
 extern void ApplySelectedMapTool(void);
 #endif

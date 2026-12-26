@@ -57,8 +57,8 @@ type
   end;
 
 procedure ResetFileMenuState;
-procedure ReadStateHook(var StateFile: file);
-procedure WriteStateHook(var StateFile: file);
+procedure ReadFileMenuStateHook(var StateFile: file);
+procedure WriteFileMenuStateHook(var StateFile: file);
 
 type
   TDateimenue = class(TForm)
@@ -1144,12 +1144,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00081564 }
-procedure ReadStateHook(var StateFile: file);
+procedure ReadFileMenuStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x0008156b }
-procedure WriteStateHook(var StateFile: file);
+procedure WriteFileMenuStateHook(var StateFile: file);
 begin
 end;
 

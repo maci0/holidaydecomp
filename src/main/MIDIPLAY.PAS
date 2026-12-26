@@ -11,8 +11,8 @@ procedure ResetMidiPlaylist;
 procedure CloseMidiPlayer;
 procedure StartMusicPlayback;
 procedure StopMusicPlayback;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteMidiStateHook(var StateFile: file);
+procedure ReadMidiStateHook(var StateFile: file);
 
 implementation
 uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
@@ -190,13 +190,13 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023e27 }
-procedure WriteStateHook(var StateFile: file);
+procedure WriteMidiStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: ENGLISH 0x00023e2e }
-procedure ReadStateHook(var StateFile: file);
+procedure ReadMidiStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;

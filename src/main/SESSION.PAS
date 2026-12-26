@@ -18,8 +18,8 @@ procedure ToggleSelectedModeButton;
 procedure ResetModeButtonStates;
 procedure WriteModeButtonStates(var StateFile: file);
 procedure ReadModeButtonStates(var StateFile: file);
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteSessionStateHook(var StateFile: file);
+procedure ReadSessionStateHook(var StateFile: file);
 
 implementation
 uses {$IFDEF PLUS}PLUSVIEW, LANGAME, {$ENDIF}
@@ -639,11 +639,11 @@ begin
   {$I+}
 end;
 
-procedure WriteStateHook(var StateFile: file);
+procedure WriteSessionStateHook(var StateFile: file);
 begin
 end;
 
-procedure ReadStateHook(var StateFile: file);
+procedure ReadSessionStateHook(var StateFile: file);
 begin
 end;
 end.

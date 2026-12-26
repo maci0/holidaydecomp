@@ -23,7 +23,7 @@ extern void DeleteSelectedMapFile(TDateimenue *Window);
 #endif
 extern void PopulateFileMenuMapList(TDateimenue *Window);
 extern void NEAR ScanFileMenuMaps(void);
-extern void FileMenuReadStateHook(void *StateFile);  /* ReadStateHook */
-extern void FileMenuWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void FileMenuReadStateHook(void *StateFile);  /* ReadFileMenuStateHook */
+extern void FileMenuWriteStateHook(void *StateFile); /* WriteFileMenuStateHook */
 
 #endif

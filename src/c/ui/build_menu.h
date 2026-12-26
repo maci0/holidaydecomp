@@ -78,8 +78,8 @@ extern void UpdateHoveredMapTile(void);
 extern void NEAR ScreenPointToMapCell(int Y, int X, void *OutputPoint);
 extern void ReadCursorMapCell(void *OutputPoint);
 extern void ReadCursorMapCellAbovePointer(void *OutputPoint);
-extern void BuildMenuReadStateHook(void *StateFile);  /* ReadStateHook */
-extern void BuildMenuWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void BuildMenuReadStateHook(void *StateFile);  /* ReadMidiStateHook */
+extern void BuildMenuWriteStateHook(void *StateFile); /* WriteMidiStateHook */
 extern void ReadCursorState(void *StateFile);
 extern void WriteCursorState(void *StateFile);
 extern void ReadBuildMenuState(void *Stream, struct TBuildMenuState *Menu);

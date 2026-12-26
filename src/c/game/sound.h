@@ -32,8 +32,8 @@ extern void ShutdownWaveMixer(void);
 extern void InitializeWaveMixer(void);
 extern void PlaySoundEffect(uint16_t EffectIndex);
 extern void ReplaceActorOwnershipGridValue(uint8_t OldOwner, uint8_t NewOwner);
-extern void SoundReadStateHook(void *StateFile);  /* ReadStateHook */
-extern void SoundWriteStateHook(void *StateFile); /* WriteStateHook */
+extern void SoundReadStateHook(void *StateFile);  /* ReadWaveFxStateHook */
+extern void SoundWriteStateHook(void *StateFile); /* WriteWaveFxStateHook */
 extern void ReadSabotageAndBuildingEventState(void *StateFile);
 extern void WriteSabotageAndBuildingEventState(void *StateFile);
 

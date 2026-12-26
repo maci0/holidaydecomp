@@ -1375,23 +1375,23 @@ begin
   ANIM.ReadAnimationState(StateFile);
   AUKTION.ReadAuctionState(StateFile);
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ReadBuildMenuState(StateFile);
-  {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.ReadStateHook(StateFile);
+  ReadMapToolsStateHook(StateFile);
   ReadModeButtonStates(StateFile);
   BAUEN.ReadBuildState(StateFile);
   DARSTELL.ReadRenderState(StateFile);
-  DATMENU.ReadStateHook(StateFile);
+  DATMENU.ReadFileMenuStateHook(StateFile);
   ReadTimedEventsState(StateFile);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReadFinanceWindowState(StateFile);
   GFX.ReadGameCalendar(StateFile);
   BAUMENU.ReadCursorState(StateFile);
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ReadStateHook(StateFile);
+  ReadMidiStateHook(StateFile);
   ReadNewsMonitorState(StateFile);
-  {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.ReadStateHook(StateFile);
+  ReadSessionStateHook(StateFile);
   Main.ReadMainWindowState(StateFile);
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.ReadStateHook(StateFile);
+  ReadWaveFxStateHook(StateFile);
   WORLDOBJ.ReadFinanceAndStatisticsState(StateFile);
   UBERMENU.ReadConstructionDragState(StateFile);
-  {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.ReadStateHook(StateFile);
+  ReadCommonTextStateHook(StateFile);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReadOverviewWindowState(StateFile);
   SOUND.ReadSabotageAndBuildingEventState(StateFile);
 {$IFDEF PLUS}
@@ -1472,11 +1472,11 @@ begin
   ANIM.WriteAnimationState(StateFile);
   AUKTION.WriteAuctionState(StateFile);
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).WriteBuildMenuState(StateFile);
-  {$IFDEF ENGLISH}MAPTOOLS{$ELSE}SABOTAGE{$ENDIF}.WriteStateHook(StateFile);
+  WriteMapToolsStateHook(StateFile);
   WriteModeButtonStates(StateFile);
   BAUEN.WriteBuildState(StateFile);
   DARSTELL.WriteRenderState(StateFile);
-  DATMENU.WriteStateHook(StateFile);
+  DATMENU.WriteFileMenuStateHook(StateFile);
 {$IFDEF PLUS}
   if not ForLan then
 {$ENDIF}
@@ -1489,14 +1489,14 @@ begin
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).WriteFinanceWindowState(StateFile);
   GFX.WriteGameCalendar(StateFile);
   BAUMENU.WriteCursorState(StateFile);
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.WriteStateHook(StateFile);
+  WriteMidiStateHook(StateFile);
   WriteNewsMonitorState(StateFile);
-  {$IFDEF ENGLISH}SESSION{$ELSE}BACKGROU{$ENDIF}.WriteStateHook(StateFile);
+  WriteSessionStateHook(StateFile);
   Main.WriteMainWindowState(StateFile);
-  {$IFDEF ENGLISH}WAVEFX{$ELSE}SOUND{$ENDIF}.WriteStateHook(StateFile);
+  WriteWaveFxStateHook(StateFile);
   WORLDOBJ.WriteFinanceAndStatisticsState(StateFile);
   UBERMENU.WriteConstructionDragState(StateFile);
-  {$IFDEF ENGLISH}COMMONTX{$ELSE}ENDE{$ENDIF}.WriteStateHook(StateFile);
+  WriteCommonTextStateHook(StateFile);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).WriteOverviewWindowState(StateFile);
   SOUND.WriteSabotageAndBuildingEventState(StateFile);
 {$IFDEF PLUS}

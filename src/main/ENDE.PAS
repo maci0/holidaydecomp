@@ -11,8 +11,8 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCHIRM;
 {$IFNDEF ENGLISH}
 procedure InitializeCommonTextResources;
 procedure ReleaseCommonTextResources;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteCommonTextStateHook(var StateFile: file);
+procedure ReadCommonTextStateHook(var StateFile: file);
 {$ENDIF}
 
 type
@@ -423,12 +423,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00043f47 }
-procedure WriteStateHook(var StateFile: file);
+procedure WriteCommonTextStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x00043f4e }
-procedure ReadStateHook(var StateFile: file);
+procedure ReadCommonTextStateHook(var StateFile: file);
 begin
 end;
 {$ENDIF}

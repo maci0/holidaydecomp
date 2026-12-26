@@ -8,8 +8,8 @@ procedure ActivateWaveMixer;
 procedure ShutdownWaveMixer;
 procedure InitializeWaveMixer;
 procedure PlaySoundEffect(EffectIndex: Word);
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteWaveFxStateHook(var StateFile: file);
+procedure ReadWaveFxStateHook(var StateFile: file);
 
 implementation
 uses {$IFDEF PLUS}LANSOUND, {$ENDIF}
@@ -224,12 +224,12 @@ begin
   end;
 end;
 
-procedure WriteStateHook(var StateFile: file);
+procedure WriteWaveFxStateHook(var StateFile: file);
 begin
   { The native callback has no operations. }
 end;
 
-procedure ReadStateHook(var StateFile: file);
+procedure ReadWaveFxStateHook(var StateFile: file);
 begin
   { The native callback has no operations. }
 end;

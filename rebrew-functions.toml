@@ -584,12 +584,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x00003aff"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/BACKGROU.PAS"
 kind = "FUNCTION"
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteSessionStateHook"
+symbol = "WriteSessionStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -636,12 +636,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x00003b06"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/BACKGROU.PAS"
 kind = "FUNCTION"
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadSessionStateHook"
+symbol = "ReadSessionStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -6996,12 +6996,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x000338f6"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/BAUMENU.PAS"
 kind = "FUNCTION"
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteMidiStateHook"
+symbol = "WriteMidiStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -7048,12 +7048,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x000338fd"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/BAUMENU.PAS"
 kind = "FUNCTION"
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadMidiStateHook"
+symbol = "ReadMidiStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -10235,12 +10235,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x00043f47"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/ENDE.PAS"
 kind = "FUNCTION"
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteCommonTextStateHook"
+symbol = "WriteCommonTextStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -10287,12 +10287,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x00043f4e"]
 size = 6
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/ENDE.PAS"
 kind = "FUNCTION"
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadCommonTextStateHook"
+symbol = "ReadCommonTextStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -12121,12 +12121,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x00053e3a"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/SABOTAGE.PAS"
 kind = "FUNCTION"
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteMapToolsStateHook"
+symbol = "WriteMapToolsStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -12173,12 +12173,12 @@ measured_at = "2026-12-09T01:28:31+00:00"
 ["MAIN.0x00053e41"]
 size = 6
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:31+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/SABOTAGE.PAS"
 kind = "FUNCTION"
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadMapToolsStateHook"
+symbol = "ReadMapToolsStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -17992,12 +17992,12 @@ measured_at = "2026-12-09T01:28:32+00:00"
 ["MAIN.0x00081564"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/DATMENU.PAS"
 kind = "FUNCTION"
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadFileMenuStateHook"
+symbol = "ReadFileMenuStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -18044,12 +18044,12 @@ measured_at = "2026-12-09T01:28:32+00:00"
 ["MAIN.0x0008156b"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:32+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/DATMENU.PAS"
 kind = "FUNCTION"
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteFileMenuStateHook"
+symbol = "WriteFileMenuStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -35355,12 +35355,12 @@ measured_at = "2026-12-09T01:28:33+00:00"
 ["MAIN.0x00143145"]
 size = 7
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:33+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/SOUND.PAS"
 kind = "FUNCTION"
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteWaveFxStateHook"
+symbol = "WriteWaveFxStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -35407,12 +35407,12 @@ measured_at = "2026-12-09T01:28:33+00:00"
 ["MAIN.0x0014314c"]
 size = 6
 note = "Source body: empty stub; not a byte-match verdict."
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:33+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:13+00:00"
 file = "src/main/SOUND.PAS"
 kind = "FUNCTION"
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadWaveFxStateHook"
+symbol = "ReadWaveFxStateHook"
 status = "EXACT"
 similarity = 100.0
 
@@ -49682,12 +49682,12 @@ measured_at = "2026-12-09T01:28:47+00:00"
 ["ENGLISH.0x00023e27"]
 size = 7
 note = "Source body: candidate; not a byte-match verdict."
-name = "WriteStateHook"
-symbol = "WriteStateHook"
+name = "WriteMidiStateHook"
+symbol = "WriteMidiStateHook"
 file = "src/main/MIDIPLAY.PAS"
 kind = "FUNCTION"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:47+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:14+00:00"
 status = "EXACT"
 similarity = 100.0
 
@@ -49715,12 +49715,12 @@ measured_at = "2026-12-09T01:28:47+00:00"
 ["ENGLISH.0x00023e2e"]
 size = 7
 note = "Source body: candidate; not a byte-match verdict."
-name = "ReadStateHook"
-symbol = "ReadStateHook"
+name = "ReadMidiStateHook"
+symbol = "ReadMidiStateHook"
 file = "src/main/MIDIPLAY.PAS"
 kind = "FUNCTION"
-updated_by = "verify"
-updated_at = "2026-12-09T01:28:47+00:00"
+updated_by = "intake"
+updated_at = "2026-12-26T20:47:14+00:00"
 status = "EXACT"
 similarity = 100.0
 

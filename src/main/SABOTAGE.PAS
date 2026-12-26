@@ -12,8 +12,8 @@ procedure LoadSabotageData;
 procedure FreeSabotageData;
 {$IFNDEF ENGLISH}
 procedure ApplySelectedMapTool;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteMapToolsStateHook(var StateFile: file);
+procedure ReadMapToolsStateHook(var StateFile: file);
 {$ENDIF}
 
 type
@@ -685,12 +685,12 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00053e3a }
-procedure WriteStateHook(var StateFile: file);
+procedure WriteMapToolsStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x00053e41 }
-procedure ReadStateHook(var StateFile: file);
+procedure ReadMapToolsStateHook(var StateFile: file);
 begin
 end;
 {$ENDIF}

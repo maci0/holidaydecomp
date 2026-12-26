@@ -2,8 +2,8 @@ unit MAPTOOLS;
 {$F+}
 interface
 procedure ApplySelectedMapTool;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteMapToolsStateHook(var StateFile: file);
+procedure ReadMapToolsStateHook(var StateFile: file);
 
 implementation
 uses WINTYPES, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, SESSION, DATEN,
@@ -180,11 +180,11 @@ begin
   end;
 end;
 
-procedure WriteStateHook(var StateFile: file);
+procedure WriteMapToolsStateHook(var StateFile: file);
 begin
 end;
 
-procedure ReadStateHook(var StateFile: file);
+procedure ReadMapToolsStateHook(var StateFile: file);
 begin
 end;
 end.

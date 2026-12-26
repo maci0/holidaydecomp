@@ -99,8 +99,8 @@ procedure ActivateWaveMixer;
 procedure ShutdownWaveMixer;
 procedure InitializeWaveMixer;
 procedure PlaySoundEffect(EffectIndex: Word);
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteWaveFxStateHook(var StateFile: file);
+procedure ReadWaveFxStateHook(var StateFile: file);
 {$ENDIF}
 
 var
@@ -1220,13 +1220,13 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00143145 }
-procedure WriteStateHook(var StateFile: file);
+procedure WriteWaveFxStateHook(var StateFile: file);
 begin
   { The native callback has no operations. }
 end;
 
 { ADDRESS: MAIN 0x0014314c }
-procedure ReadStateHook(var StateFile: file);
+procedure ReadWaveFxStateHook(var StateFile: file);
 begin
   { The native callback has no operations. }
 end;

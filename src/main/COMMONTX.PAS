@@ -3,8 +3,8 @@ unit COMMONTX;
 interface
 procedure InitializeCommonTextResources;
 procedure ReleaseCommonTextResources;
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteCommonTextStateHook(var StateFile: file);
+procedure ReadCommonTextStateHook(var StateFile: file);
 
 implementation
 uses EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, WINPROCS, WINTYPES, HELP, ABRECHNE, DATEN,
@@ -65,11 +65,11 @@ begin
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;
 
-procedure WriteStateHook(var StateFile: file);
+procedure WriteCommonTextStateHook(var StateFile: file);
 begin
 end;
 
-procedure ReadStateHook(var StateFile: file);
+procedure ReadCommonTextStateHook(var StateFile: file);
 begin
 end;
 end.

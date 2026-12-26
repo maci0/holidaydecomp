@@ -17,8 +17,8 @@ function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 {$ENDIF}
 
 {$IFNDEF ENGLISH}
-procedure WriteStateHook(var StateFile: file);
-procedure ReadStateHook(var StateFile: file);
+procedure WriteSessionStateHook(var StateFile: file);
+procedure ReadSessionStateHook(var StateFile: file);
 {$ENDIF}
 
 type
@@ -812,12 +812,12 @@ end;
 
 {$IFNDEF ENGLISH}
 { ADDRESS: MAIN 0x00003aff }
-procedure WriteStateHook(var StateFile: file);
+procedure WriteSessionStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: MAIN 0x00003b06 }
-procedure ReadStateHook(var StateFile: file);
+procedure ReadSessionStateHook(var StateFile: file);
 begin
 end;
 {$ENDIF}

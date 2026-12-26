@@ -7623,9 +7623,10 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(actual[ins.address - 6:ins.address + 1],
                                      bytes.fromhex('8dbe80fe16579a'))
                     row = metadata['MAIN', va]
-                    hook_name = 'ReadStateHook' if start == 0x2A19 else 'WriteStateHook'
-                    self.assertEqual(row['symbol'], hook_name)
-                    self.assertEqual(row['binding_history'][-1]['replacement']['symbol'], hook_name)
+                    hook_prefix = 'Read' if start == 0x2A19 else 'Write'
+                    hook_name = row['symbol']
+                    self.assertTrue(hook_name.startswith(hook_prefix) and hook_name.endswith('StateHook'))
+                    self.assertEqual(row['binding_history'][-1]['replacement']['symbol'], hook_prefix + 'StateHook')
                     self.assertEqual(rebuilt.segments[target[0]].at(target[1], 7), empty)
                     self.assertIn(row['size'], (6, 7))
                     self.assertEqual(native.segments[segment].at(target_entry, row['size']), empty[:row['size']])
