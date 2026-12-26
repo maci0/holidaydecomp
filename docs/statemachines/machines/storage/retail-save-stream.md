@@ -47,14 +47,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | write |  | Prefix handled | Rewrite in byte mode and write the retail version bytes. | `writing = 1` | `Rewrite` `BlockWrite` | [`MONITOR.PAS:1446`](../../../../src/main/MONITOR.PAS#L1446) |
-| 1 | Ready | read |  | Prefix handled | Open in byte mode and consume six prefix bytes. | `writing = 0` | `Reset` `BlockRead` | [`MONITOR.PAS:1358`](../../../../src/main/MONITOR.PAS#L1358) |
-| 2 | Prefix handled | automatic | `writing` | First records handled | Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook. |  | `STATEIO.WriteCoreGameState` `SCHLUSS.WriteRegionState` `DATEN.WriteEconomyAndWindowStates` `DATMENU.WriteStateHook` | [`MONITOR.PAS:1451`](../../../../src/main/MONITOR.PAS#L1451) |
-| 3 | Prefix handled | automatic | `!writing` | First records handled | Read the corresponding subsystem records in their write order. |  | `STATEIO.ReadCoreGameState` `SCHLUSS.ReadRegionState` `DATEN.ReadEconomyAndWindowStates` `DATMENU.ReadStateHook` | [`MONITOR.PAS:1365`](../../../../src/main/MONITOR.PAS#L1365) |
-| 4 | First records handled | automatic | `writing` | Last records handled | Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state. |  | `Close` `Reset` `Seek` `DATEN.WriteTimedEventsState` `WriteNewsMonitorState` `SOUND.WriteSabotageAndBuildingEventState` | [`MONITOR.PAS:1467`](../../../../src/main/MONITOR.PAS#L1467) |
-| 5 | First records handled | automatic | `!writing` | Last records handled | Continue reading timed events, finance, calendar, news and remaining window and event state. |  | `DATEN.ReadTimedEventsState` `ReadNewsMonitorState` `SOUND.ReadSabotageAndBuildingEventState` | [`MONITOR.PAS:1377`](../../../../src/main/MONITOR.PAS#L1377) |
-| 6 | Last records handled | automatic | `writing` | Closed | Close the retail save after the final write. |  | `Close` | [`MONITOR.PAS:1510`](../../../../src/main/MONITOR.PAS#L1510) |
-| 7 | Last records handled | automatic | `!writing` | Closed | Close the retail save after the final read. |  | `Close` | [`MONITOR.PAS:1415`](../../../../src/main/MONITOR.PAS#L1415) |
+| 0 | Ready | write |  | Prefix handled | Rewrite in byte mode and write the retail version bytes. | `writing = 1` | `Rewrite` `BlockWrite` | [`MONITOR.PAS:1440`](../../../../src/main/MONITOR.PAS#L1440) |
+| 1 | Ready | read |  | Prefix handled | Open in byte mode and consume six prefix bytes. | `writing = 0` | `Reset` `BlockRead` | [`MONITOR.PAS:1352`](../../../../src/main/MONITOR.PAS#L1352) |
+| 2 | Prefix handled | automatic | `writing` | First records handled | Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook. |  | `STATEIO.WriteCoreGameState` `SCHLUSS.WriteRegionState` `DATEN.WriteEconomyAndWindowStates` `DATMENU.WriteStateHook` | [`MONITOR.PAS:1445`](../../../../src/main/MONITOR.PAS#L1445) |
+| 3 | Prefix handled | automatic | `!writing` | First records handled | Read the corresponding subsystem records in their write order. |  | `STATEIO.ReadCoreGameState` `SCHLUSS.ReadRegionState` `DATEN.ReadEconomyAndWindowStates` `DATMENU.ReadStateHook` | [`MONITOR.PAS:1359`](../../../../src/main/MONITOR.PAS#L1359) |
+| 4 | First records handled | automatic | `writing` | Last records handled | Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state. |  | `Close` `Reset` `Seek` `DATEN.WriteTimedEventsState` `WriteNewsMonitorState` `SOUND.WriteSabotageAndBuildingEventState` | [`MONITOR.PAS:1461`](../../../../src/main/MONITOR.PAS#L1461) |
+| 5 | First records handled | automatic | `!writing` | Last records handled | Continue reading timed events, finance, calendar, news and remaining window and event state. |  | `DATEN.ReadTimedEventsState` `ReadNewsMonitorState` `SOUND.ReadSabotageAndBuildingEventState` | [`MONITOR.PAS:1371`](../../../../src/main/MONITOR.PAS#L1371) |
+| 6 | Last records handled | automatic | `writing` | Closed | Close the retail save after the final write. |  | `Close` | [`MONITOR.PAS:1504`](../../../../src/main/MONITOR.PAS#L1504) |
+| 7 | Last records handled | automatic | `!writing` | Closed | Close the retail save after the final read. |  | `Close` | [`MONITOR.PAS:1409`](../../../../src/main/MONITOR.PAS#L1409) |
 
 ## Events
 

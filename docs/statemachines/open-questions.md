@@ -13,15 +13,15 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
-- Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:217-755). The German retail case (BACKGROU.PAS:756-766) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:756) and goes 420 -> 422 (BACKGROU.PAS:756) instead of 420 -> 100.
+- Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:208-746). The German retail case (BACKGROU.PAS:747-757) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:747) and goes 420 -> 422 (BACKGROU.PAS:747) instead of 420 -> 100.
 - Experimental: under BILINGUAL the /SKIPINTRO switch (HDVIEW.PAS:123) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies. Under MULTIPLAYER a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. FREE_DATA builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
 
 ### [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md)
 
-- Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the English build (SCHLUSS.PAS:770-775). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:701-703).
-- Experimental: HD_WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:898). FREE_DATA uses AVIPlaybackFinished in Timer1Timer.
+- Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the English build (SCHLUSS.PAS:764-769). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:695-697).
+- Experimental: HD_WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:892). FREE_DATA uses AVIPlaybackFinished in Timer1Timer.
 - High score window closing is handled in HIGHSCOR.PAS, outside this slice, so high-scores has no modelled exit.
 - SCHLUSS.PAS also holds the region, child and placement linked lists (CreateRegion, MergeRegions, AddPlacementNode and their save/load). Those are data structures with no state variable and are not part of this machine.
 
@@ -65,7 +65,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md)
 
 - TDummyForm is created hidden at HOLIDAY.DPR:89. InitializeDummyCloseImage (DUMMY.PAS:44) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
-- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:501) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
+- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:492) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.
 
 ### [Pause window](machines/app/app-pause-window.md)
@@ -85,7 +85,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Tick counts calls, not days: the month's phase schedule runs as fast as GameSpeedPeriod lets the timer fire, and phases above the number of calls a month gets are skipped. How many calls a month gets at each speed is not established.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1368.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1362.
 
 ### [Annual accounting rollover](machines/economy/accounting-annual-rollover.md)
 
@@ -124,7 +124,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1378.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1372.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.
 
 ### [Finance window](machines/economy/finance-window.md)
@@ -180,7 +180,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Projected map rectangle redraw](machines/media/map-rect-redraw.md)
 
-- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1108.
+- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1069.
 
 ### [Venue event countdown](machines/media/building-special-event.md)
 

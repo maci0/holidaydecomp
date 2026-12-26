@@ -66,12 +66,12 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Storage entry points | file-menu |  | In-game File dialog | Open the in-game File dialog. |  |  | [`DATMENU.PAS:1093`](../../../../src/main/DATMENU.PAS#L1093) |
 | 1 | Storage entry points | startup-map-loader |  | Startup map picker | Open the picker from startup. |  |  | [`LADEN.PAS:283`](../../../../src/main/LADEN.PAS#L283) |
-| 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1446`](../../../../src/main/MONITOR.PAS#L1446) |
-| 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:805`](../../../../src/main/MONITOR.PAS#L805) |
-| 4 | Storage entry points | terrain-export |  | Terrain export | Inspect the terrain export record sequence. |  |  | [`MONITOR.PAS:1586`](../../../../src/main/MONITOR.PAS#L1586) |
+| 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1440`](../../../../src/main/MONITOR.PAS#L1440) |
+| 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:799`](../../../../src/main/MONITOR.PAS#L799) |
+| 4 | Storage entry points | terrain-export |  | Terrain export | Inspect the terrain export record sequence. |  |  | [`MONITOR.PAS:1580`](../../../../src/main/MONITOR.PAS#L1580) |
 | 5 | Storage entry points | core-state-stream |  | Core game stream | Inspect the core record traversal inside full-game persistence. |  |  | [`STATEIO.PAS:182`](../../../../src/main/STATEIO.PAS#L182) |
-| 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1526`](../../../../src/main/MONITOR.PAS#L1526) |
-| 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1334`](../../../../src/main/MONITOR.PAS#L1334) |
+| 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1520`](../../../../src/main/MONITOR.PAS#L1520) |
+| 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1328`](../../../../src/main/MONITOR.PAS#L1328) |
 | 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:288`](../../../../src/main/GAMELOAD.PAS#L288) |
 | 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:511`](../../../../src/main/DATEN.PAS#L511) |
 | 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:50`](../../../../src/main/SPANDATA.PAS#L50) |

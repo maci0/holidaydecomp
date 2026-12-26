@@ -87,5 +87,5 @@ stateDiagram-v2
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1378.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1372.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.

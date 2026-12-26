@@ -212,21 +212,21 @@
     },
     {
       "to": "retail-save-stream",
-      "src": "MONITOR.PAS:1446",
+      "src": "MONITOR.PAS:1440",
       "doc": "Inspect the retail full-game save and load record sequence.",
       "from": "idle",
       "event": "retail-save-stream"
     },
     {
       "to": "news-monitor-playback",
-      "src": "MONITOR.PAS:805",
+      "src": "MONITOR.PAS:799",
       "doc": "Inspect news history, speech timing and video playback.",
       "from": "idle",
       "event": "news-monitor-playback"
     },
     {
       "to": "terrain-export",
-      "src": "MONITOR.PAS:1586",
+      "src": "MONITOR.PAS:1580",
       "doc": "Inspect the terrain export record sequence.",
       "from": "idle",
       "event": "terrain-export"
@@ -240,14 +240,14 @@
     },
     {
       "to": "lan-save-replacement",
-      "src": "MONITOR.PAS:1526",
+      "src": "MONITOR.PAS:1520",
       "doc": "Inspect the multiplayer save replacement path.",
       "from": "idle",
       "event": "lan-save-replacement"
     },
     {
       "to": "lan-save-restore",
-      "src": "MONITOR.PAS:1334",
+      "src": "MONITOR.PAS:1328",
       "doc": "Inspect the multiplayer save restore path.",
       "from": "idle",
       "event": "lan-save-restore"

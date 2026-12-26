@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1175",
+      "src": "BAUMENU.PAS:1166",
       "event": "visit-build-menu"
     },
     {
