@@ -107,7 +107,7 @@
         "STATEIO.WriteCoreGameState",
         "SCHLUSS.WriteRegionState",
         "DATEN.WriteEconomyAndWindowStates",
-        "DATMENU.WriteStateHook"
+        "DATMENU.WriteFileMenuStateHook"
       ]
     },
     {
@@ -120,7 +120,7 @@
         "STATEIO.ReadCoreGameState",
         "SCHLUSS.ReadRegionState",
         "DATEN.ReadEconomyAndWindowStates",
-        "DATMENU.ReadStateHook"
+        "DATMENU.ReadFileMenuStateHook"
       ]
     },
     {
