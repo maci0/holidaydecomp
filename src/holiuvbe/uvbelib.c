@@ -48,7 +48,15 @@ typedef struct {
     char    VESASignature[4];
     short   VESAVersion;
     ulong   OemStringPtr;
-    char    reserved[502];
+    uchar   Capabilities[4];
+    ulong   VideoModePtr;
+    short   TotalMemory;
+    short   OemSoftwareRev;
+    ulong   OemVendorNamePtr;
+    ulong   OemProductNamePtr;
+    ulong   OemProductRevPtr;
+    char    reserved[222];
+    char    OemData[256];
     } VBE_vgaInfo;
 
 /* UniVBE information block (VBE function 0Fh, BX=1234h). */
@@ -168,9 +176,9 @@ static UV_info * UVisInstalled(void)
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
     if (regs.x.ax != 0x4F)
-        return 0;
+        return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)
-        return 0;
+        return NULL;
     PM_mapRealPointer(&sel,&off,vgaInfo.OemStringPtr >> 16,vgaInfo.OemStringPtr & 0xFFFF);
     PM_memcpynf(oem,sel,off,sizeof(oem));
     if (strncmp(oem,DRIVER_SIG,sizeof(DRIVER_SIG)-1) != 0)
@@ -196,12 +204,12 @@ static int VBEdetectInt(void)
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
     if (regs.x.ax != 0x4F)
-        return 0;
+        return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)
-        return 0;
+        return NULL;
     if (vgaInfo.VESAVersion > 0x200) {
         PM_mapRealPointer(&sel,&off,vgaInfo.OemStringPtr >> 16,vgaInfo.OemStringPtr & 0xFFFF);
-        if (PM_getLong(sel,off) == 0x54524F56UL)
+        if (PM_getLong(sel,off) == 0x54524F56UL) /* "VORT" */
             vgaInfo.VESAVersion = 0x102;
         }
     return vgaInfo.VESAVersion;

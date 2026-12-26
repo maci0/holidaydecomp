@@ -13,7 +13,7 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     HINSTANCE   hInst;
 
     UV_install(".\\vbe", 1, 1);
-    if ((hInst = WinExec("holiday.exe", SW_SHOWNORMAL + 2)) > 32) {
+    if ((hInst = WinExec("holiday.exe", SW_SHOWMAXIMIZED)) > 32) {
         do {
             while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
                 TranslateMessage(&msg);
