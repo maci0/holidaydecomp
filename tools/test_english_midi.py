@@ -136,7 +136,14 @@ class EnglishMidiTest(unittest.TestCase):
         first_body = re.search(r"(?m)^procedure\s+", implementation)
         self.assertIsNotNone(first_body)
         self.assertNotRegex(interface, r"(?m)^\s*(?:var|const|type)\b")
-        self.assertNotRegex(implementation[:first_body.start()], r"(?m)^\s*(?:var|const|type)\b")
+        prefix = implementation[:first_body.start()]
+        self.assertNotRegex(prefix, r"(?m)^\s*type\b")
+        # Allow zero-storage absolute aliases and compile-time constants in the prefix.
+        var_match = re.search(r"(?m)^\s*var\b(.*)", prefix, flags=re.S)
+        if var_match:
+            for line in var_match.group(1).splitlines():
+                if line.strip():
+                    self.assertIn(" absolute ", line)
         definitions = re.findall(r"(?m)^procedure\s+(\w+)", implementation)
         self.assertEqual(definitions, [name for name, _, _ in FUNCTIONS])
         self.assertTrue(all(unit != "BAUMENU" or not any(

@@ -69,7 +69,7 @@ type
 { ADDRESS: ENGLISH 0x00023f24 }
 procedure InitializeCommonTextResources;
 begin
-  GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
+  GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));
   GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   GetMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
@@ -81,7 +81,7 @@ end;
 procedure ReleaseCommonTextResources;
 begin
   FreeMem(UnusedTextBuffer, SizeOf(TUnusedTextBuffer));
-  FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(DATEN.TCommonMenuCaptions));
+  FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));
   FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;

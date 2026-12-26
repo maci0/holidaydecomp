@@ -261,7 +261,7 @@
     },
     {
       "to": "window-state-restore",
-      "src": "DATEN.PAS:511",
+      "src": "DATEN.PAS:509",
       "doc": "Inspect the German window state table restore.",
       "from": "idle",
       "event": "window-state-restore"

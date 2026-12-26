@@ -129,7 +129,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Finance window](machines/economy/finance-window.md)
 
-- Opened from DATEN.PAS:1691 (MAIN) and SESSION.PAS:553 (ENGLISH) as mode button 4; closed from DATEN.PAS:1636 and SESSION.PAS:498 when another mode is chosen.
+- Opened from DATEN.PAS:1689 (MAIN) and SESSION.PAS:553 (ENGLISH) as mode button 4; closed from DATEN.PAS:1634 and SESSION.PAS:498 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
 - Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1496).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
@@ -290,7 +290,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:137). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1807) and DATEN.ArmTimedEvent (DATEN.PAS:1797) instead (SCHIRM.PAS:1292). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1805) and DATEN.ArmTimedEvent (DATEN.PAS:1795) instead (SCHIRM.PAS:1292). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -328,7 +328,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1807) and DATEN.ArmTimedEvent (DATEN.PAS:1797) instead (SCHIRM.PAS:1292). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
+- Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1805) and DATEN.ArmTimedEvent (DATEN.PAS:1795) instead (SCHIRM.PAS:1292). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:185) reads the same row format from another path; the caller is outside this slice.
@@ -515,4 +515,4 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [World and map](machines/world/world-overview.md)
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1692 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1690 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

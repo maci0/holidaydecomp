@@ -73,7 +73,7 @@ stateDiagram-v2
 | 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1520`](../../../../src/main/MONITOR.PAS#L1520) |
 | 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1328`](../../../../src/main/MONITOR.PAS#L1328) |
 | 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:283`](../../../../src/main/GAMELOAD.PAS#L283) |
-| 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:511`](../../../../src/main/DATEN.PAS#L511) |
+| 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:509`](../../../../src/main/DATEN.PAS#L509) |
 | 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:50`](../../../../src/main/SPANDATA.PAS#L50) |
 
 ## Events

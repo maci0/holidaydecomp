@@ -18,18 +18,27 @@ procedure ReadStateHook(var StateFile: file);
 implementation
 {$IFDEF ENGLISH}
 uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
-{$ELSE}
-uses MMSystem, MPlayer, BACKGROU, MAP, DATEN, SCHLUSS;
+
+const
+  LastTrack = 6;
+{$IFDEF PLUS}
+  MusicCheckInterval = 2000;
 {$ENDIF}
 
-{$IFDEF ENGLISH}
+var
+  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
+  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
+{$IFDEF PLUS}
+  MusicChecked: LongInt;
+  TracksFailed: Integer;
+{$ENDIF}
+
 { ADDRESS: ENGLISH 0x00023b21 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 const
   StereoVolumeHighWordScale = $10000;
 var
   MidiResultCode: Word;
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
 begin
   MAP.MidiVolumePercent := VolumePercent;
   MAP.ScaledMidiVolume := MAP.MidiVolumePercent * 655 + (MAP.MidiVolumePercent * 655) * StereoVolumeHighWordScale;
@@ -40,22 +49,12 @@ begin
 end;
 
 {$IFDEF PLUS}
-const
-  MusicCheckInterval = 2000;
-  LastTrack = 6;
-
-var
-  MusicChecked: LongInt;
-  TracksFailed: Integer;
-
 { Starts the next track when one has ended, instead of UpdateMidiPlayback. The game calls that one from its calendar,
   which stands still for the guest of a LAN game, and gives up music at the first track that does not open. }
 procedure KeepMusicPlaying;
 var
   Tries: Integer;
   Player: TMediaPlayer;
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
-  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if (DATEN.MusicOptionsView.Enabled = 0) or (LongInt(GetTickCount) - MusicChecked < MusicCheckInterval) then Exit;
   MusicChecked := GetTickCount;
@@ -88,8 +87,6 @@ end;
 procedure UpdateMidiPlayback;
 var
   PreviousTrackIndex: Integer;
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
-  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
 {$IFDEF WIN32}
 {$IFDEF PLUS}
@@ -103,11 +100,11 @@ begin
     begin
       PreviousTrackIndex := MAP.SelectedMusicTrack;
       Inc(MAP.SelectedMusicTrack);
-      if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
+      if MAP.SelectedMusicTrack > LastTrack then MAP.SelectedMusicTrack := 0;
       while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
       begin
         Inc(MAP.SelectedMusicTrack);
-        if MAP.SelectedMusicTrack > 6 then MAP.SelectedMusicTrack := 0;
+        if MAP.SelectedMusicTrack > LastTrack then MAP.SelectedMusicTrack := 0;
       end;
 {$IFDEF WIN32}
       CloseOpenMidiPlayer;
@@ -139,7 +136,7 @@ procedure ResetMidiPlaylist;
 var
   TrackIndex: Integer;
 begin
-  for TrackIndex := 0 to 6 do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
+  for TrackIndex := 0 to LastTrack do MAP.MusicTrackEnabledFlags[TrackIndex] := 1;
   MAP.SelectedMusicTrack := 0;
   MAP.SavedMusicPosition := 12345;
   { The empty test is kept: dropping it changes the generated code. }
@@ -148,10 +145,6 @@ end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
 procedure CloseMidiPlayer;
-{$IFNDEF WIN32}
-var
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
-{$ENDIF}
 begin
 {$IFDEF WIN32}
   CloseOpenMidiPlayer;
@@ -167,9 +160,6 @@ end;
 
 { ADDRESS: ENGLISH 0x00023d81 }
 procedure StartMusicPlayback;
-var
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
-  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if DATEN.MusicOptionsView.Enabled = 0 then
   begin
@@ -190,10 +180,6 @@ end;
 
 { ADDRESS: ENGLISH 0x00023df6 }
 procedure StopMusicPlayback;
-{$IFNDEF WIN32}
-var
-  BackgroundForm: THintergrund absolute MAP.BackgroundFormPtr;
-{$ENDIF}
 begin
 {$IFDEF WIN32}
   CloseOpenMidiPlayer;

@@ -94,8 +94,6 @@ type
   TWindowStateTable = array[0..16] of PWindowStateView;
 {$ENDIF}
   PWindowStateTable = ^TWindowStateTable;
-  TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
-  PCommonMenuCaptions = ^TCommonMenuCaptions;
   TContextHintRows = array[0..ContextHintCount - 1] of string[30];
   PContextHintRows = ^TContextHintRows;
   TFacingRotationTables = packed record
