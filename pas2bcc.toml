@@ -1,0 +1,29 @@
+c_root = "src/c"
+c_include = "src/c/include"
+pas_root = "src/main"
+data_root = "src/data"
+work_dir = "build/c"
+stage_dir = ".scratch/c-build"
+convert_dir = ".scratch/convert"
+cache_dir = ".scratch/convert/listings"
+oracle_work = ".scratch/oracle"
+oracle_cache = ".scratch/oracle/oracle.json"
+symbols_path = "build/c/symbols.txt"
+original_exe = "original/holiday.exe"
+status_file = "status.json"
+build_script = "build.sh"
+entry_dpr = "HOLIDAY.DPR"
+excluded_units = ["DATAVAL", "SPANDATA"]
+
+[targets.main]
+status_key = "measurement"
+exe = "HOLIDAY.EXE"
+
+[targets.english]
+status_key = "english_measurement"
+exe = "HOLIDAYE.EXE"
+
+[editions.english]
+exe = "original/holiday_en.exe"
+map_file = "bin/english/HOLIDAY.MAP"
+defines = ["ENGLISH", "SPLICE"]

@@ -5,7 +5,7 @@ ATLAS_DIR := tools/fsm-atlas
 ATLAS_PORT ?= 8000
 
 .PHONY: check generate forms docs docs-check vault metadata status status-measure status-graphics build win32 launcher original holiuvbe compare coverage clean
-.PHONY: atlas atlas-check atlas-serve
+.PHONY: atlas atlas-check atlas-serve c-check c-build c-callees c-convert
 
 check:
 	$(UV) sync --frozen
@@ -80,6 +80,18 @@ holiuvbe:
 
 compare:
 	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16
+
+c-check:
+	$(UV) run --frozen pas2bcc-build --check $(UNITS)
+
+c-build:
+	$(UV) run --frozen pas2bcc-build
+
+c-callees:
+	$(UV) run --frozen pas2bcc-callees
+
+c-convert:
+	$(UV) run --frozen pas2bcc-convert $(UNITS)
 
 coverage:
 	$(UV) run --frozen python -m slipcover --source tools --omit 'tools/test_*' -m pytest
