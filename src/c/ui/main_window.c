@@ -24,7 +24,6 @@
 #include "game/accounting.h"
 #include "game/events.h"
 #include "ui/main_window.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00040456 */
@@ -247,18 +246,9 @@ void RecenterMainMapViewport(int MapX, int MapY, THauptschirm *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000407dc */
-#ifdef HD
-#define SCROLL_TURNED(DeltaX, DeltaY) /* once, by the distance the limits left */
-#else
 #define SCROLL_TURNED ScrollMapView
-#endif
 void ScrollMainMapViewport(int DeltaX, int DeltaY, THauptschirm *Window)
 {
-#ifdef HD
-    int OldX, OldY;
-    OldX = Window->ScrollCoordinateX;
-    OldY = Window->ScrollCoordinateY;
-#endif
     ClearToolPreviewActors();
     switch (MapFacing) {
         case 0:
@@ -302,70 +292,13 @@ void ScrollMainMapViewport(int DeltaX, int DeltaY, THauptschirm *Window)
             SCROLL_TURNED(DeltaY, -DeltaX);
             break;
     }
-#ifdef HD
-    ScrollMapView(Window->ScrollCoordinateX - OldX, Window->ScrollCoordinateY - OldY);
-#endif
     RenderAnimationFrame();
 }
 #endif
 
-#if defined(SPLICE) && defined(HD)
-#define THUMB_PIXELS 20
-#define TRACK_INSET (2 * SCROLL_ARROW_PIXELS + THUMB_PIXELS)
-/* how far to scroll for a thumb dragged to Offset */
-int HDDragDelta(int Offset, int TrackLength, int Minimum, int Maximum, int Position)
-{
-    int Result;
-    int32_t Travel, Pixel;
-    Travel = TrackLength - TRACK_INSET;
-    Pixel = MaxInt32(0, MinInt32(Travel, Offset - SCROLL_ARROW_PIXELS));
-    Result = Minimum + (Pixel * (Maximum - Minimum) + Travel / 2) / Travel - Position;
-    return Result;
-}
-#endif
-
-#if defined(SPLICE) && defined(HD)
-/* Stretches the scrollbar's track between its arrows. */
-/* VALUE ARGS */ extern void FitVerticalTrack(void *Track, int Width, int Height);
-void FitVerticalTrack(void *Track, int Width, int Height)
-{
-    void *SizedTrack;
-    HDC SourceDC, DestinationDC;
-    if (TGraphic__GetHeight(Track) == Height && TGraphic__GetWidth(Track) == Width)
-        return;
-    CREATE_BITMAP(SizedTrack);
-    TRY
-    {
-        TGraphic__SetWidth(Width, SizedTrack);
-        TGraphic__SetHeight(Height, SizedTrack);
-        SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Track));
-        DestinationDC = TCanvas__GetHandle(TBitmap__GetCanvas(SizedTrack));
-        BitBlt(DestinationDC, 0, 0, Width, SCROLL_ARROW_PIXELS, SourceDC, 0, 0, SRCCOPY);
-        StretchBlt(DestinationDC, 0, SCROLL_ARROW_PIXELS, Width, Height - 2 * SCROLL_ARROW_PIXELS, SourceDC, 0,
-                   SCROLL_ARROW_PIXELS, TGraphic__GetWidth(Track), TGraphic__GetHeight(Track) - 2 * SCROLL_ARROW_PIXELS,
-                   SRCCOPY);
-        BitBlt(DestinationDC, 0, Height - SCROLL_ARROW_PIXELS, Width, SCROLL_ARROW_PIXELS, SourceDC, 0,
-               TGraphic__GetHeight(Track) - SCROLL_ARROW_PIXELS, SRCCOPY);
-        TPersistent__Assign(SizedTrack, Track);
-    }
-    FINALLY
-    {
-        TObject__Free(SizedTrack);
-    }
-    END_FINALLY
-}
-#endif
-
-#ifdef HD
-/* the bitmap keeps the original's pixels, the control has the screen's */
-#define TRACK_LENGTH(Image, Side) TPicture__Get##Side((Image)->Picture)
-#define LAST_THUMB_PIXEL THUMB_PIXELS - 1
-#define FIRST_ARROW < SCROLL_ARROW_PIXELS
-#else
 #define TRACK_LENGTH(Image, Side) (Image)->Control.Side
 #define LAST_THUMB_PIXEL 15
 #define FIRST_ARROW <= SCROLL_ARROW_PIXELS
-#endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00040a55 */
@@ -377,9 +310,6 @@ void InitializeVerticalMapScrollbar(int Left, int Top, int Width, int Height, TH
     TControl__SetTop(Top, MainScreenFormPtr->NSScrollbild);
     TControl__SetWidth(Width, MainScreenFormPtr->NSScrollbild);
     TControl__SetHeight(Height, MainScreenFormPtr->NSScrollbild);
-#ifdef HD
-    FitVerticalTrack(VerticalTrackBitmap, Width, Height);
-#endif
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(VerticalTrackBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->NSScrollbild));
     BitBlt(DestinationDC, 0, 0, Window->NSScrollbild->Control.Width, Window->NSScrollbild->Control.Height, SourceDC, 0,
@@ -407,11 +337,7 @@ int32_t VerticalMapScrollbarThumbY(THauptschirm *Window)
     Maximum = Window->VerticalMaximum;
     Position = Window->VerticalPosition;
     ArrowSize = SCROLL_ARROW_PIXELS;
-#ifdef HD
-    TravelExtent = TRACK_LENGTH(Window->NSScrollbild, Height) - TRACK_INSET + ArrowSize;
-#else
     TravelExtent = Window->NSScrollbild->Control.Height - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
-#endif
     ThumbPosition =
         ((Position - Minimum) * (TravelExtent - ArrowSize) + (Maximum - Minimum) * ArrowSize) / (Maximum - Minimum);
     return ThumbPosition;
@@ -454,10 +380,6 @@ void StepVerticalMapScrollbar(int Delta, THauptschirm *Window)
     else if (NewPosition > Window->VerticalMaximum)
         NewPosition = Window->VerticalMaximum;
     ScrollDelta = NewPosition - Window->VerticalPosition;
-#ifdef HD
-    if (ScrollDelta == 0)
-        return;
-#endif
     RestoreVerticalMapScrollbarBackground(Window);
     Window->VerticalPosition = NewPosition;
     DrawVerticalMapScrollbarThumb(Window);
@@ -477,9 +399,6 @@ void StepVerticalMapScrollbar(int Delta, THauptschirm *Window)
     BitBlt(DestinationDC, Left, Top, SCROLL_ARROW_PIXELS, SCROLL_ARROW_PIXELS, SourceDC, 0, 0, SRCCOPY)
 /* AnimationsTimer.Tag: the scroll the timer repeats */
 #define REPEAT_SCROLL(Direction) COMPONENT_TAG(MainScreenFormPtr->AnimationsTimer) = Direction
-#ifdef HD
-/* ADD 20 SUBTRACT 1 */
-#endif
 void THauptschirm__NSScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
     HDC SourceDC, DestinationDC;
@@ -518,15 +437,6 @@ void THauptschirm__NSScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shi
 #define TRACK_HEIGHT Self->NSScrollbild->Control.Height
 void THauptschirm__NSScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
-#ifdef HD
-    int32_t Unused;
-    (void)Unused;
-    if ((Shift & 8) != 0 && Self->VerticalThumbDragging != 0) /* ssLeft */
-        StepVerticalMapScrollbar(HDDragDelta(Y - Self->VerticalThumbGrabOffset,
-                                             TRACK_LENGTH(Self->NSScrollbild, Height), Self->VerticalMinimum,
-                                             Self->VerticalMaximum, Self->VerticalPosition),
-                                 Self);
-#else
     int32_t ThumbOffset;
     if ((Shift & 8) != 0 && Self->VerticalThumbDragging != 0 && Y > 16 && TRACK_HEIGHT - 16 > Y) { /* ssLeft */
         ThumbOffset = Y - Self->VerticalThumbGrabOffset;
@@ -540,7 +450,6 @@ void THauptschirm__NSScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y,
                                  Self);
         Self->PreviousThumbOffset = ThumbOffset;
     }
-#endif
 }
 #endif
 
@@ -580,9 +489,6 @@ void InitializeHorizontalMapScrollbar(int Left, int Top, int Width, int Height, 
     TControl__SetTop(Top, MainScreenFormPtr->WOScrollbild);
     TControl__SetWidth(Width, MainScreenFormPtr->WOScrollbild);
     TControl__SetHeight(Height, MainScreenFormPtr->WOScrollbild);
-#ifdef HD
-    FitStrip(HorizontalTrackBitmap, Width, SCROLL_ARROW_PIXELS, SCROLL_ARROW_PIXELS);
-#endif
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(HorizontalTrackBitmap));
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->WOScrollbild));
     BitBlt(DestinationDC, 0, 0, Window->WOScrollbild->Control.Width, Window->WOScrollbild->Control.Height, SourceDC, 0,
@@ -610,11 +516,7 @@ int32_t HorizontalMapScrollbarThumbX(THauptschirm *Window)
     Maximum = Window->HorizontalMaximum;
     Position = Window->HorizontalPosition;
     ArrowSize = SCROLL_ARROW_PIXELS;
-#ifdef HD
-    TravelExtent = TRACK_LENGTH(Window->WOScrollbild, Width) - TRACK_INSET + ArrowSize;
-#else
     TravelExtent = Window->WOScrollbild->Control.Width - SCROLL_ARROW_PIXELS - THUMB_TRAVEL_INSET;
-#endif
     ThumbPosition =
         ((Position - Minimum) * (TravelExtent - ArrowSize) + (Maximum - Minimum) * ArrowSize) / (Maximum - Minimum);
     return ThumbPosition;
@@ -657,10 +559,6 @@ void StepHorizontalMapScrollbar(int Delta, THauptschirm *Window)
     else if (NewPosition > Window->HorizontalMaximum)
         NewPosition = Window->HorizontalMaximum;
     ScrollDelta = NewPosition - Window->HorizontalPosition;
-#ifdef HD
-    if (ScrollDelta == 0)
-        return;
-#endif
     RestoreHorizontalMapScrollbarBackground(Window);
     Window->HorizontalPosition = NewPosition;
     DrawHorizontalMapScrollbarThumb(Window);
@@ -673,9 +571,6 @@ void StepHorizontalMapScrollbar(int Delta, THauptschirm *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0004151a */
-#ifdef HD
-/* ADD 20 SUBTRACT 1 */
-#endif
 void THauptschirm__WOScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
     HDC SourceDC, DestinationDC;
@@ -712,20 +607,9 @@ void THauptschirm__WOScrollMouseDown(TObject Sender, uint8_t Button, uint8_t Shi
 /* ADDRESS: MAIN 0x0004172a */
 /* Delphi THauptschirm.WOScrollbildMouseMove; shortened like UeberschriftMove */
 #define TRACK_WIDTH Self->WOScrollbild->Control.Width
-#ifndef HD
 /* FRAME 4 */
-#endif
 void THauptschirm__WOScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
-#ifdef HD
-    int32_t Unused;
-    (void)Unused;
-    if ((Shift & 8) != 0 && Self->HorizontalThumbDragging != 0) /* ssLeft */
-        StepHorizontalMapScrollbar(HDDragDelta(X - Self->HorizontalThumbGrabOffset,
-                                               TRACK_LENGTH(Self->WOScrollbild, Width), Self->HorizontalMinimum,
-                                               Self->HorizontalMaximum, Self->HorizontalPosition),
-                                   Self);
-#else
     int ThumbOffset;
     if ((Shift & 8) != 0 && Self->HorizontalThumbDragging != 0 && X > 16 && TRACK_WIDTH - 16 > X) { /* ssLeft */
         ThumbOffset = X - Self->HorizontalThumbGrabOffset;
@@ -740,7 +624,6 @@ void THauptschirm__WOScrollbildMove(TObject Sender, uint8_t Shift, int X, int Y,
             Self);
         Self->PreviousThumbOffset = ThumbOffset;
     }
-#endif
 }
 #endif
 
@@ -797,21 +680,15 @@ void THauptschirm__ButtonImageMouseMove(TObject Sender, uint8_t Shift, int X, in
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00041984 */
 /* IF CHAIN */
-#ifdef HD
-/* FRAME 20 */
-#endif
 void THauptschirm__HauptbildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, THauptschirm *Self)
 {
     TPoint CursorPos;
-#ifdef HD
-    int32_t PanX, StepX, PanY, StepY; /* what Delphi divides in its Extended format */
-#endif
     if (Shift == 0)
         Self->HasPointerShiftState = 0;
     else
         Self->HasPointerShiftState = 1;
-    PointerMouseX = MAP_POSITION(X);
-    PointerMouseY = MAP_POSITION(Y);
+    PointerMouseX = X;
+    PointerMouseY = Y;
     if (Shift == 8) { /* only ssLeft */
         ApplySelectedMapTool();
         switch (ActiveMapToolMode) {
@@ -837,14 +714,8 @@ void THauptschirm__HauptbildMouseDown(TObject Sender, uint8_t Button, uint8_t Sh
             MainScreenFormPtr->Form.Top + Self->Hauptbild->Control.Top + Self->Hauptbild->Control.Height / 2;
         GetCursorPos(&CursorPos);
         EraseOverviewViewportOutline(OverviewMapFormPtr);
-#ifdef HD
-        ScrollMainMapViewport(ROUND((double)(PanX = CursorPos.X - Self->MapPanAnchor.X) / (StepX = 32 * MapScale)),
-                              ROUND((double)(PanY = CursorPos.Y - Self->MapPanAnchor.Y) / (StepY = 16 * MapScale)),
-                              Self);
-#else
         ScrollMainMapViewport((-Self->MapPanAnchor.X + CursorPos.X) / 32, (-Self->MapPanAnchor.Y + CursorPos.Y) / 18,
                               Self);
-#endif
         DrawOverviewViewportOutline(OverviewMapFormPtr);
         TControl__Refresh(OverviewMapFormPtr->MapImage);
         RefreshMainMapScrollbars(Self);
@@ -866,8 +737,8 @@ void THauptschirm__HauptbildMouseMove(TObject Sender, uint8_t Shift, int X, int 
         PreviousMouseX = MouseX;
         PreviousMouseY = MouseY;
     }
-    MouseX = MAP_POSITION(X);
-    MouseY = MAP_POSITION(Y);
+    MouseX = X;
+    MouseY = Y;
     ClearMouseHistoryHold();
 }
 #endif
@@ -881,10 +752,6 @@ void THauptschirm__HauptbildMouseUp(TObject Sender, uint8_t Button, uint8_t Shif
     else
         Self->HasPointerShiftState = 1;
     TControl__SetCursor(0, Self->Hauptbild);
-#ifdef HD
-    if (MapScale > 1 && ActiveMapToolMode == 16 && Button == 0 && DragPreviewActiveFlag != 0)
-        ReadCursorMapCell(&DragPreviewEndX);
-#endif
     switch (ActiveMapToolMode) {
         case 16:
             if (Button == 0)
@@ -907,7 +774,7 @@ void THauptschirm__UeberschriftDown(TObject Sender, uint8_t Button, uint8_t Shif
     GetCursorPos(&WindowDragOffset);
     WindowDragOffset.X = WindowDragOffset.X - MainScreenFormPtr->Form.Left;
     WindowDragOffset.Y = WindowDragOffset.Y - MainScreenFormPtr->Form.Top;
-    TForm__SetClientHeight(COLLAPSED_HEIGHT, MainScreenFormPtr);
+    TForm__SetClientHeight(16, MainScreenFormPtr);
 }
 #endif
 
@@ -957,75 +824,14 @@ void NEAR ApplyMainControlLayoutRow(void *Control, int RowIndex)
 #ifdef SPLICE
 #endif
 
-#ifdef HD
-/* Windows could not allocate the map bitmaps. Try a smaller /size. */
-extern char NEAR MapBitmapsMessage[];
-extern char NEAR MapBitmapsTitle[]; /* Holiday Island Plus */
-#endif
-
-#if defined(SPLICE) && defined(HD)
-/* the even number of cells a map larger or smaller than the original's shows more, on each side */
-int ViewportInset(int Delta, int PairSize)
-{
-    int Result;
-    if (Delta < 0)
-        Result = -((PairSize / 2 - 1 - Delta) / PairSize) * 2;
-    else
-        Result = (PairSize / 2 + Delta) / PairSize * 2;
-    return Result;
-}
-#endif
-
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00041ce9 */
 /* the middle of the screen, less half the window */
-#ifdef HD
-#define CENTERED(ScreenSize, WindowSize) (((ScreenSize) - (WindowSize)) / 2)
-#define WINDOW_WIDTH ScreenWidth
-#define WINDOW_HEIGHT ScreenHeight
-#else
 #define CENTERED(ScreenSize, WindowSize) ((ScreenSize) / 2 - (WindowSize) / 2)
 #define WINDOW_WIDTH MainControlLayoutRows[WINDOW_ROW].Width
 #define WINDOW_HEIGHT MainControlLayoutRows[WINDOW_ROW].Height
-#endif
 void ApplyMainWindowLayout(void *Window)
 {
-#ifdef HD
-    int ScreenWidth, ScreenHeight, MapPixelWidth, MapPixelHeight;
-    void *With;
-    ScreenWidth = WindowWidth;
-    ScreenHeight = WindowHeight;
-    MapPixelWidth = ScreenWidth - UI_PIXELS(16);
-    MapPixelHeight = ScreenHeight - UI_PIXELS(75);
-    HDMapWidth = (MapPixelWidth + MapScale - 1) / MapScale;
-    HDMapHeight = (MapPixelHeight + MapScale - 1) / MapScale;
-    HDLastColumn = (HDMapWidth - 1) / 32;
-    HDColumnInset = ViewportInset(HDMapWidth - 624, 128);
-    HDRowInset = ViewportInset(HDMapHeight - 404, 64);
-    MainControlLayoutRows[WINDOW_ROW].Width = ScreenWidth;
-    MainControlLayoutRows[WINDOW_ROW].Height = ScreenHeight;
-    MainControlLayoutRows[HEADING_IMAGE_ROW].Left = UI_PIXELS(16);
-    MainControlLayoutRows[HEADING_IMAGE_ROW].Width = ScreenWidth / UIScale - 32;
-    MainControlLayoutRows[INFO_STRIP_ROW].Top = UI_PIXELS(16);
-    MainControlLayoutRows[INFO_STRIP_ROW].Width = ScreenWidth / UIScale;
-    MainControlLayoutRows[BUTTON_IMAGE_ROW].Left = (ScreenWidth - UI_PIXELS(640)) / 2;
-    MainControlLayoutRows[BUTTON_IMAGE_ROW].Top = UI_PIXELS(34);
-    MainControlLayoutRows[MAIN_MAP_IMAGE_ROW].Top = UI_PIXELS(59);
-    MainControlLayoutRows[MAIN_MAP_IMAGE_ROW].Width = MapPixelWidth;
-    MainControlLayoutRows[MAIN_MAP_IMAGE_ROW].Height = MapPixelHeight;
-    MainControlLayoutRows[VERTICAL_SCROLLBAR_ROW].Top = UI_PIXELS(59);
-    MainControlLayoutRows[VERTICAL_SCROLLBAR_ROW].Left = MapPixelWidth;
-    MainControlLayoutRows[VERTICAL_SCROLLBAR_ROW].Height = MapPixelHeight / UIScale;
-    MainControlLayoutRows[STATUS_STRIP_ROW].Top = ScreenHeight - UI_PIXELS(16);
-    MainControlLayoutRows[HORIZONTAL_SCROLLBAR_ROW].Top = ScreenHeight - UI_PIXELS(16);
-    MainControlLayoutRows[HORIZONTAL_SCROLLBAR_ROW].Left = UI_PIXELS(MainControlLayoutRows[STATUS_STRIP_ROW].Width);
-    MainControlLayoutRows[HORIZONTAL_SCROLLBAR_ROW].Width =
-        MapPixelWidth / UIScale - MainControlLayoutRows[STATUS_STRIP_ROW].Width;
-    MainControlLayoutRows[COMPASS_BUTTON_ROW].Left = MapPixelWidth;
-    MainControlLayoutRows[COMPASS_BUTTON_ROW].Top = ScreenHeight - UI_PIXELS(16);
-    LayBoard(Window, DisabledButtonBitmap, MainControlLayoutRows[BUTTON_IMAGE_ROW].Left,
-             MainControlLayoutRows[BUTTON_IMAGE_ROW].Top, ScreenWidth);
-#endif
     TControl__SetWidth(MainControlLayoutRows[WINDOW_ROW].Width, Window);
     TControl__SetLeft(CENTERED(DisplayWidth, WINDOW_WIDTH), Window);
     TControl__SetTop(CENTERED(DisplayHeight, WINDOW_HEIGHT), Window);
@@ -1033,31 +839,6 @@ void ApplyMainWindowLayout(void *Window)
     ApplyMainControlLayoutRow(MainScreenFormPtr->InfoImage, INFO_STRIP_ROW);
     ApplyMainControlLayoutRow(MainScreenFormPtr->ButtonImage, BUTTON_IMAGE_ROW);
     ApplyMainControlLayoutRow(MainScreenFormPtr->Hauptbild, MAIN_MAP_IMAGE_ROW);
-#ifdef HD
-    TRY
-    {
-        BindMapImage(((THauptschirm *)Window)->Hauptbild);
-        With = SceneBackgroundBitmap;
-        TGraphic__SetWidth(MAP_PIXELS(HDMapWidth), With);
-        TGraphic__SetHeight(MAP_PIXELS(HDMapHeight), With);
-        MapBackgroundDC = TCanvas__GetHandle(TBitmap__GetCanvas(With));
-        With = (void *)((THauptschirm *)Window)->Hauptbild;
-        /* TImage.Canvas creates the bitmap at the control's current size */
-        if (MapScale > 1)
-            TControl__SetBounds(((TControlFields *)With)->Left, ((TControlFields *)With)->Top, MAP_PIXELS(HDMapWidth),
-                                MAP_PIXELS(HDMapHeight), With);
-        MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(With));
-        if (MapScale > 1)
-            TControl__SetBounds(((TControlFields *)With)->Left, ((TControlFields *)With)->Top, MapPixelWidth,
-                                MapPixelHeight, With);
-    }
-    EXCEPT
-    {
-        MessageBox(0, MapBitmapsMessage, MapBitmapsTitle, MB_OK);
-        Halt(1);
-    }
-    END_EXCEPT
-#endif
     InitializeVerticalMapScrollbar(MainControlLayoutRows[VERTICAL_SCROLLBAR_ROW].Left,
                                    MainControlLayoutRows[VERTICAL_SCROLLBAR_ROW].Top,
                                    MainControlLayoutRows[VERTICAL_SCROLLBAR_ROW].Width,
@@ -1073,50 +854,24 @@ void ApplyMainWindowLayout(void *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00041df3 */
-#ifdef HD
-#define HEADING_FILE Shared.Temp
-#else
 #define HEADING_FILE Temp
-#endif
 void RestoreMainWindowImageStrips(THauptschirm *Window)
 {
-#ifdef HD
-    union {
-        uint8_t Temp[256];
-        struct {
-            uint8_t Fill[252];
-            TImageFields *With; /* with Window.Ueberschriftbild */
-        } Tail;
-    } Shared;
-    FitStrip(InfoStripBackgroundBitmap, Window->InfoImage->Control.Width, 128, 128);
-#else
     uint8_t Temp[256];
-#endif
     RestoreInfoImageStrip(0, Window->InfoImage->Control.Width);
     RestoreStatusImageStrip(0, Window->Statusimage->Control.Width);
     PStrLoad(HEADING_FILE, BitmapDirectory);
     /* menulei3.bmp, a literal Delphi stores in the code segment; offset copied from the original */
     PStrCat(HEADING_FILE, CODE_TEXT("menulei3.bmp"));
     TPicture__LoadFromFile(HEADING_FILE, Window->Ueberschriftbild->Picture);
-#ifdef HD
-    Shared.Tail.With = Window->Ueberschriftbild;
-    FitStrip(PICTURE_GRAPHIC(Shared.Tail.With->Picture), Shared.Tail.With->Control.Width, 84, 84);
-#endif
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00041e4f */
-#ifdef HD
-#define MAIN_WINDOW_TITLE (TApplication__GetTitle(Temp, Application), Temp)
-#else
 #define MAIN_WINDOW_TITLE CommonCaptionsPtr[0]
-#endif
 void DrawMainWindowHeading(TObject UnusedWindow)
 {
-#ifdef HD
-    uint8_t Temp[256];
-#endif
     DrawBitmapText(MainScreenFormPtr->Ueberschriftbild, 1, 0, 1, HeadingRowWidth, 1, 1, MAIN_WINDOW_TITLE);
 }
 #endif
@@ -1136,33 +891,18 @@ void DrawMainWindowHeading(TObject UnusedWindow)
 #define IS_PREVIEW_MODE                                                                                                \
     ((ActiveMapToolMode <= 21 && ActiveMapToolMode >= 8) || ActiveMapToolMode == 6 || ActiveMapToolMode == 7)
 #define SHAKE(Edge) (MainScreenControl->Edge + (uint32_t)Random(7) - 3)
-#ifdef HD
-#define PANEL_POSITION(Pixels) ((Pixels) / UIScale)
-#define IN_BUTTON_ROW_HEIGHT                                                                                           \
-    (CursorPos.Y >= Self->Form.Top + Self->ButtonImage->Control.Top &&                                                 \
-     CursorPos.Y < Self->Form.Top + Self->Hauptbild->Control.Top)
-#define IN_BUTTON_ROW_WIDTH                                                                                            \
-    (CursorPos.X >= Self->Form.Left + Self->ButtonImage->Control.Left &&                                               \
-     CursorPos.X < Self->Form.Left + Self->ButtonImage->Control.Left + Self->ButtonImage->Control.Width)
-#define MODE_BUTTON_LEFT (UI_PIXELS(ModeBarBounds[MainMenuItem][0]) + Self->Form.Left + Self->ButtonImage->Control.Left)
-#define MAP_TOP Self->Hauptbild->Control.Top
-#else
 #define PANEL_POSITION(Pixels) (Pixels)
 /* 34 and 59: the top and bottom of the button row */
 #define IN_BUTTON_ROW_HEIGHT (Self->Form.Top + 34 <= CursorPos.Y && Self->Form.Top + 59 >= CursorPos.Y)
 #define IN_BUTTON_ROW_WIDTH (CursorPos.X >= Self->Form.Left && Self->Form.Left + Self->Form.Width >= CursorPos.X)
 #define MODE_BUTTON_LEFT (ModeBarBounds[MainMenuItem][0] + Self->Form.Left)
 #define MAP_TOP 59
-#endif
 void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
 {
     uint16_t Unused3;
     int8_t FinanceItem, OverviewItem, MainMenuItem;
     TPoint CursorPos;
     uint8_t Found;
-#ifdef HD
-    long double TickStarted;
-#endif
     union { /* the original reuses the string's frame bytes */
         uint8_t Temp[256];
         struct {
@@ -1170,9 +910,6 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
             TControlFields *With; /* with FinanceMenuFormPtr^, then with OverviewMapFormPtr^ */
         } Tail;
     } F;
-#ifdef HD
-    TickStarted = Milliseconds();
-#endif
     (void)Unused3;
     EnableGameWindowsIfUnblocked();
     if ((int)StatusMessageTicks > 0) {
@@ -1190,8 +927,8 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
                 if (HitTestFinanceItem(PANEL_POSITION(CursorPos.X - PANEL_LEFT(FINANCE_PANEL)),
                                        PANEL_POSITION(CursorPos.Y - PANEL_TOP(FINANCE_PANEL)), FinanceItem,
                                        (TFinanceWindowState *)F.Tail.With) != 0) {
-                    ShowContextHint(UI_PIXELS(FINANCE_BOUNDS.Left) + FINANCE_PANEL->Control.Left + F.Tail.With->Left,
-                                    UI_PIXELS(FINANCE_BOUNDS.Bottom) + F.Tail.With->Top + FINANCE_PANEL->Control.Top,
+                    ShowContextHint(FINANCE_BOUNDS.Left + FINANCE_PANEL->Control.Left + F.Tail.With->Left,
+                                    FINANCE_BOUNDS.Bottom + F.Tail.With->Top + FINANCE_PANEL->Control.Top,
                                     FinanceItemHints[FinanceItem], ContextHintFormPointer);
                     TWinControl__SetFocus(F.Tail.With);
                     Found = 1;
@@ -1207,8 +944,8 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
                 if (HitTestOverviewControl(PANEL_POSITION(CursorPos.X - PANEL_LEFT(OVERVIEW_PANEL)),
                                            PANEL_POSITION(CursorPos.Y - PANEL_TOP(OVERVIEW_PANEL)), OverviewItem,
                                            (TOverviewWindowView *)F.Tail.With) != 0) {
-                    ShowContextHint(UI_PIXELS(OVERVIEW_BOUNDS.Left) + OVERVIEW_PANEL->Control.Left + F.Tail.With->Left,
-                                    UI_PIXELS(OVERVIEW_BOUNDS.Bottom) + F.Tail.With->Top + OVERVIEW_PANEL->Control.Top,
+                    ShowContextHint(OVERVIEW_BOUNDS.Left + OVERVIEW_PANEL->Control.Left + F.Tail.With->Left,
+                                    OVERVIEW_BOUNDS.Bottom + F.Tail.With->Top + OVERVIEW_PANEL->Control.Top,
                                     OverviewItemHints[OverviewItem], ContextHintFormPointer);
                     TWinControl__SetFocus(F.Tail.With);
                     Found = 1;
@@ -1318,9 +1055,6 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
         }
     } else
         TControl__Repaint(MainScreenFormPtr->Hauptbild);
-#ifdef HD
-    CountFrame(Milliseconds() - TickStarted);
-#endif
 }
 #undef PANEL_POSITION
 #undef PANEL_LEFT
@@ -1366,12 +1100,6 @@ void InitializeMainWindowControls(THauptschirm *Window)
     TControl__SetHeight(0, Window);
     ApplyMainWindowLayout(Window);
     RestoreMainWindowImageStrips(Window);
-#ifdef HD
-    With = Window;
-    PrepareScaledBitmap(((THauptschirm *)With)->Ueberschriftbild);
-    PrepareScaledBitmap(((THauptschirm *)With)->InfoImage);
-    PrepareScaledBitmap(((THauptschirm *)With)->Statusimage);
-#endif
     DrawMainWindowHeading(Window);
     Window->ScrollCoordinateX = 240;
     Window->ScrollCoordinateY = 237;
@@ -1395,11 +1123,7 @@ void InitializeMainWindowControls(THauptschirm *Window)
     With = (void *)Window->Kleinbild;
     TControl__SetHeight(16, With);
     TControl__SetWidth(16, With);
-#ifdef HD
-    TControl__SetLeft(MainControlLayoutRows[COMPASS_BUTTON_ROW].Left, With);
-#else
     TControl__SetLeft(624, With);
-#endif
     TControl__SetTop(0, With);
     CREATE_BITMAP(Window->MinimizeBitmap);
     CREATE_BITMAP(Window->PressedMinimizeBitmap);
@@ -1412,18 +1136,6 @@ void InitializeMainWindowControls(THauptschirm *Window)
                               VMT_OFFSET(TMainMinimizeButton_VMT), &Window->MainMinimizeButton);
     VMT_METHOD(TDrawMethod, Window->MainMinimizeButton.Control, VMT_ENABLE)(Window->Kleinbild,
                                                                             &Window->MainMinimizeButton);
-#ifdef HD
-    With = Window;
-    ScaleImage(((THauptschirm *)With)->Ueberschriftbild);
-    ScaleImage(((THauptschirm *)With)->InfoImage);
-    ScaleImage(((THauptschirm *)With)->ButtonImage);
-    ScaleImage(((THauptschirm *)With)->Statusimage);
-    ScaleImage(((THauptschirm *)With)->NSScrollbild);
-    ScaleImage(((THauptschirm *)With)->WOScrollbild);
-    ScaleImage(((THauptschirm *)With)->eckimage);
-    ScaleImage(((THauptschirm *)With)->CloseBild);
-    ScaleImage(((THauptschirm *)With)->Kleinbild);
-#endif
     TForm__Show(Window);
     TControl__Repaint(Window);
     TControl__Repaint(Window->Hauptbild);
@@ -1434,24 +1146,9 @@ void InitializeMainWindowControls(THauptschirm *Window)
 /* ADDRESS: MAIN 0x0004283b */
 void ActivateMainWindowAfterStartup(THauptschirm *Window)
 {
-#ifdef HD
-    THauptschirm *With; /* with Window */
-    TControl__Hide(BackgroundFormPtr);
-    With = Window;
-    TControl__SetBounds(With->Form.Left, With->Form.Top, MainControlLayoutRows[WINDOW_ROW].Width,
-                        MainControlLayoutRows[WINDOW_ROW].Height, With);
-    TControl__SetLeft(With->Form.Left + With->Form.Width - CompassFormPtr->Form.Width, CompassFormPtr);
-    TControl__SetTop(With->Form.Top, CompassFormPtr);
-    TControl__SetLeft(With->Form.Left + With->Form.Width - BuildMenuFormPtr->Form.Width - 1, BuildMenuFormPtr);
-    TControl__SetTop(With->Form.Top + With->Hauptbild->Control.Top, BuildMenuFormPtr);
-#endif
     RestoreGameWindowsOnActivate = 1;
     TTimer__SetEnabled(1, Window->AnimationsTimer);
-#ifdef HD
-    TControl__BringToFront(Window);
-#else
     TControl__SetHeight(TitleRowHeight, Window);
-#endif
 }
 #endif
 
@@ -1584,12 +1281,6 @@ void NEAR ToggleModeButtonFromKeyboard(uint8_t ModeIndex, uint16_t Enclosing)
 /* IF CHAIN */
 void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THauptschirm *Self)
 {
-#ifdef HD
-    if (Shift == CTRL_KEY && *Key == VK_F8) {
-        TogglePerformanceView(Self->Hauptbild);
-        return;
-    }
-#endif
     if (Shift == 0 || Shift == SHIFT_KEY) {
         switch (*Key) {
             case VK_ESCAPE:

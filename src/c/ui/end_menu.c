@@ -10,7 +10,6 @@
 #include "ui/game_over.h"
 #include "game/sound.h"
 #include "ui/end_menu.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x0004347d */
@@ -28,7 +27,7 @@ void RestoreEndMenuButtonBackground(int8_t ButtonIndex, TEndeform *Window)
     HDC SourceDC;
     HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->EndeImage));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
     BitBlt(DestinationDC, EndMenuBounds[ButtonIndex][0], EndMenuBounds[ButtonIndex][1],
            EndMenuBounds[ButtonIndex][2] - EndMenuBounds[ButtonIndex][0] + 1,
            EndMenuBounds[ButtonIndex][3] - EndMenuBounds[ButtonIndex][1] + 1, SourceDC, EndMenuBounds[ButtonIndex][0],
@@ -76,7 +75,7 @@ void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
 {
     HDC SourceDC;
     HDC DestinationDC;
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->EndeImage));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->EndeImage));
     /* callers pass 1, 4 or 6; other source handles are undefined */
     switch (ButtonIndex) {
         case 1:
@@ -122,7 +121,7 @@ void TEndeform__EndeImageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift
             GetCursorPos(&WindowDragOffset);
             WindowDragOffset.X = WindowDragOffset.X - Self->Form.Left; /* - Left */
             WindowDragOffset.Y = WindowDragOffset.Y - Self->Form.Top;  /* - Top */
-            TControl__SetHeight(COLLAPSED_HEIGHT, Self);
+            TControl__SetHeight(16, Self);
         }
     }
 }
@@ -180,7 +179,7 @@ void TEndeform__EndeImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, 
                 Self->QuitInProgress = 0;
             }
         } else if (EndMenuPressedControlId == 2)
-            TControl__SetHeight(UI_PIXELS(EndMenuBounds[0][3] + 1), Self); /* region 0 Bottom */
+            TControl__SetHeight(EndMenuBounds[0][3] + 1, Self); /* region 0 Bottom */
         EndMenuPressedControlId = 0;
     }
 }
@@ -227,9 +226,8 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     PStrCat(Temp, CODE_TEXT("BilButPr.BMP"));
     TGraphic__LoadFromFile(Temp, EndPressedButtonsBitmapPtr);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(EndBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->EndeImage));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->EndeImage));
     BitBlt(DestinationDC, 0, 0, Self->Form.Width, Self->Form.Height, SourceDC, 0, 0, SRCCOPY); /* Width, Height */
-    FIT_PANEL(Self, Self->EndeImage)
     DrawEndMenuCaptions(Self);
     TControl__Refresh(Self->EndeImage);
 }

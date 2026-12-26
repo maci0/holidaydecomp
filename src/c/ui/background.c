@@ -14,7 +14,6 @@
 #include "ui/progress.h"
 #include "ui/start_screen.h"
 #include "ui/background.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000021a0 */
@@ -65,20 +64,6 @@ void THintergrund__AppOnActivate(TObject Sender, void *Self)
 #define STEP_AFTER_RESOURCES 110
 #endif
 
-#if defined(SPLICE) && defined(HD)
-/* AVI drivers may stop at the last frame's index instead of the number of frames. */
-uint8_t AVIPlaybackFinished(TObject Player)
-{
-    uint8_t Result;
-    int32_t Position, MediaLength;
-    Position = TMediaPlayer__GetPosition(REFERENCE(Player));
-    MediaLength = TMediaPlayer__GetLength(REFERENCE(Player));
-    Result = Position == MediaLength ||
-             (Position == MediaLength - 1 && TMediaPlayer__GetMode(REFERENCE(Player)) == MP_STOPPED);
-    return Result;
-}
-#endif
-
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00002254 */
 void THintergrund__FormShow(TObject Sender, THintergrund *Self)
@@ -103,11 +88,7 @@ void THintergrund__FormShow(TObject Sender, THintergrund *Self)
 #define PATH_IN(Directory, Name) (PStrLoad(Shared.Temp, Directory), PStrCat(Shared.Temp, Name), Shared.Temp)
 #define DISPLAY_IS(Width, Height) (DisplayWidth == (Width) && DisplayHeight == (Height))
 #define SHOW_BACKGROUND(Name) TPicture__LoadFromFile(PATH_IN(BitmapDirectory, Name), Self->backgroundimage->Picture)
-#ifdef HD
-#define FILM_ENDED AVIPlaybackFinished(Self->FilmMediaPlayer)
-#else
 #define FILM_ENDED (TMediaPlayer__GetPosition(Self->FilmMediaPlayer) == TMediaPlayer__GetLength(Self->FilmMediaPlayer))
-#endif
 void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
 {
     int ActorIndex;
@@ -149,36 +130,10 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
 #ifdef ENGLISH
             DeactivateWaveMixer();
 #endif
-#ifdef HD
-            TForm__SetWindowState(WS_NORMAL, Self);
-            DisplayWidth = TScreen__GetWidth(Screen);
-            DisplayHeight = TScreen__GetHeight(Screen);
-            TControl__SetBounds((TScreen__GetWidth(Screen) - WindowWidth) / 2,
-                                (TScreen__GetHeight(Screen) - WindowHeight) / 2, WindowWidth, WindowHeight, Self);
-            TImage__SetStretch(1, Self->backgroundimage);
-#endif
             TControl__SetHeight(320, Self->FilmPanel);
             TControl__SetWidth(432, Self->FilmPanel);
             TControl__SetTop((Self->Form.Height - Self->FilmPanel->Height) / 2, Self->FilmPanel);
             TControl__SetLeft((Self->Form.Width - Self->FilmPanel->Width) / 2, Self->FilmPanel);
-#ifdef HD
-            if ((int32_t)Self->Form.Width * 4 > (int32_t)Self->Form.Height * 5) { /* the pictures are 5 by 4 */
-                TControl__SetHeight(Self->Form.Height, Self->backgroundimage);
-                TControl__SetWidth((int32_t)Self->Form.Height * 5 / 4, Self->backgroundimage);
-            } else {
-                TControl__SetWidth(Self->Form.Width, Self->backgroundimage);
-                TControl__SetHeight((int32_t)Self->Form.Width * 4 / 5, Self->backgroundimage);
-            }
-            TControl__SetLeft((Self->Form.Width - Self->backgroundimage->Control.Width) / 2, Self->backgroundimage);
-            TControl__SetTop((Self->Form.Height - Self->backgroundimage->Control.Height) / 2, Self->backgroundimage);
-            if (SkipIntro != 0) {
-                TControl__Hide(Self->FilmPanel);
-                TControl__SetEnabled(0, Self);
-                TControl__SetEnabled(0, Self->backgroundimage);
-                NEXT_STEP(100);
-            } else
-                NEXT_STEP(300);
-#else
             if (Self->Form.Height >= 580 && Self->Form.Width >= 780 && Self->Form.Height <= 620 &&
                 Self->Form.Width <= 820) {
                 DisplayWidth = 800;
@@ -208,7 +163,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             TControl__SetTop(0, Self->backgroundimage);
             TControl__SetLeft(0, Self->backgroundimage);
             NEXT_STEP(300);
-#endif
             NEXT_TICK(1);
             break;
         case 300:
@@ -264,18 +218,8 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 TMediaPlayer__Play(Self->MusikMediaPlayer);
             NEXT_TICK(1000);
             NEXT_STEP(430);
-#ifdef HD
-            if (SkipIntro != 0) {
-                NEXT_STEP(450);
-                NEXT_TICK(1);
-                TControl__Show(Self->backgroundimage);
-            }
-#endif
             break;
         case 430:
-#ifdef HD
-            SHOW_BACKGROUND(CODE_TEXT("tit12x10.BMP"));
-#else
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_TEXT("tit80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
@@ -287,7 +231,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             } else if (DISPLAY_IS(1280, 1024)) {
                 SHOW_BACKGROUND(CODE_TEXT("tit12x10.BMP"));
             }
-#endif
             NEXT_TICK(1);
             NEXT_STEP(440);
             break;
@@ -297,9 +240,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             NEXT_STEP(450);
             break;
         case 450:
-#ifdef HD
-            SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
-#else
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_TEXT("bck80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
@@ -311,7 +251,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             } else if (DISPLAY_IS(1280, 1024)) {
                 SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
             }
-#endif
             NEXT_TICK(1);
             NEXT_STEP(500);
             break;
@@ -339,10 +278,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             }
             TObject__Free(StartFormPtr);
             NEXT_STEP(1111);
-#ifdef HD
-            if (SkipIntro != 0)
-                NEXT_STEP(1200);
-#endif
             NEXT_TICK(1);
             break;
         case 1111:
@@ -384,9 +319,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             NEXT_STEP(1200);
             break;
         case 1130:
-#ifdef HD
-            SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
-#else
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_TEXT("bck80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
@@ -398,7 +330,6 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             } else if (DISPLAY_IS(1280, 1024)) {
                 SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
             }
-#endif
             NEXT_TICK(10);
             NEXT_STEP(1140);
             break;

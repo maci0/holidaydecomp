@@ -11,7 +11,6 @@
 #include "ui/file_menu.h"
 #include "ui/help.h"
 #include "ui/news_tv.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00080180 */
@@ -91,7 +90,7 @@ void RestoreFileMenuRegionBackground(int8_t RegionIndex, TDateimenue *Window)
     HDC SourceDC;
     HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Dateimenuebild)); /* Window^.Image */
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
     BitBlt(DestinationDC, FileMenuBounds[RegionIndex][0], FileMenuBounds[RegionIndex][1],
            FileMenuBounds[RegionIndex][2] - FileMenuBounds[RegionIndex][0] + 1,
            FileMenuBounds[RegionIndex][3] - FileMenuBounds[RegionIndex][1] + 1, SourceDC,
@@ -106,12 +105,7 @@ void DrawPressedFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateim
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 3, FileMenuBounds[Index][1] + 2,
-                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0]
-#ifdef HD
-                       - 3
-#endif
-                   ,
-                   1, 1, Caption);
+                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0], 1, 1, Caption);
 }
 #endif
 
@@ -122,12 +116,7 @@ void DrawFileMenuButtonCaption(int8_t Index, uint8_t *CaptionArg, TDateimenue *W
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Window->Dateimenuebild, 9, FileMenuBounds[Index][0] + 2, FileMenuBounds[Index][1] + 1,
-                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0]
-#ifdef HD
-                       - 3
-#endif
-                   ,
-                   1, 1, Caption);
+                   FileMenuBounds[Index][2] - FileMenuBounds[Index][0], 1, 1, Caption);
 }
 #endif
 
@@ -176,7 +165,7 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
 {
     HDC SourceDC;
     HDC DestinationDC;
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Dateimenuebild)); /* Window^.Image */
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Dateimenuebild)); /* Window^.Image */
     switch (RegionIndex) {
         case 1:
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
@@ -253,7 +242,7 @@ void TDateimenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, i
             GetCursorPos(&WindowDragOffset);
             WindowDragOffset.X = WindowDragOffset.X - FileMenuStateFormPtr->Form.Left;
             WindowDragOffset.Y = WindowDragOffset.Y - FileMenuStateFormPtr->Form.Top;
-            TForm__SetClientHeight(COLLAPSED_HEIGHT, FileMenuStateFormPtr);
+            TForm__SetClientHeight(16, FileMenuStateFormPtr);
         }
     }
     if (VMT_METHOD(TListPointerMethod, Self->FileListState.Control,
@@ -339,7 +328,7 @@ void TDateimenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int
             if (IsFileMenuRegionHit(X, Y, NEW_GAME_BUTTON + 1))
                 ReturnToStartMenu();
         } else if (FileMenuPressedRegion == 2)
-            TForm__SetClientHeight(UI_PIXELS(FileEndMenuBounds[0][3] + 1), FileMenuStateFormPtr);
+            TForm__SetClientHeight(FileEndMenuBounds[0][3] + 1, FileMenuStateFormPtr);
         FileMenuPressedRegion = 0;
     }
     if (BUTTON_UP(Self, FileListDownButton) || BUTTON_UP(Self, FileListUpButton))
@@ -646,11 +635,9 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
 #endif
     TGraphic__LoadFromFile(Path, FileMenuBackgroundBitmapPtr);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(FileMenuBackgroundBitmapPtr));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Dateimenuebild));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Dateimenuebild));
     BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(FileMenuForm), TControl__GetClientHeight(FileMenuForm),
            SourceDC, 0, 0, SRCCOPY);
-    FIT_PANEL(Self, Self->Dateimenuebild)
-    CENTER_PANEL(Self)
     DrawFileMenuCaptions(Self);
     TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108, VMT_OFFSET(TNativeFileList_VMT),
                             &Self->FileListState);

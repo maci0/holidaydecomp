@@ -8,7 +8,6 @@
 #include "render/bitmap_controls.h"
 #include "win16.h"
 #include "ui/start_screen.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000b014d */
@@ -125,7 +124,7 @@ void TStartScenarioModeButton__Activate(void *Self)
 #else
         LOAD_BITMAP(Temp, CODE_TEXT("startsze.bmp"), With->BackgroundBitmap);
 #endif
-        TCanvas__Draw(0, 0, With->BackgroundBitmap, IMAGE_CANVAS(With->Bild));
+        TCanvas__Draw(0, 0, With->BackgroundBitmap, TImage__GetCanvas(With->Bild));
         ENABLE(ScenarioDescriptionLabel);
         ENABLE(ScenarioToggles[0].Toggle.Label);
         ENABLE(ScenarioToggles[1].Toggle.Label);
@@ -162,7 +161,7 @@ void TStartScenarioModeButton__Activate(void *Self)
         TObject__Free(With->BackgroundBitmap);
         CREATE_BITMAP(With->BackgroundBitmap);
         LOAD_BITMAP(Temp, CODE_TEXT("start1.bmp"), With->BackgroundBitmap);
-        TCanvas__Draw(0, 0, With->BackgroundBitmap, IMAGE_CANVAS(With->Bild));
+        TCanvas__Draw(0, 0, With->BackgroundBitmap, TImage__GetCanvas(With->Bild));
         ENABLE(OpponentCountRowMiddleLabel);
         ENABLE(OpponentCountLabel);
         ENABLE(TerrainPresetRowLeftLabel);
@@ -693,7 +692,7 @@ void ShowStartWindow(TStartform *Window)
 {
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
-    TCanvas__Draw(0, 0, Window->BackgroundBitmap, IMAGE_CANVAS(Window->Bild));
+    TCanvas__Draw(0, 0, Window->BackgroundBitmap, TImage__GetCanvas(Window->Bild));
     ENABLE_CONTROL(TerrainPresetRowSlider);
     ENABLE_CONTROL(TerrainPresetColumnSlider);
     ENABLE_CONTROL(OpponentCountSlider);
@@ -1025,7 +1024,6 @@ void InitializeStartWindow(TStartform *Window)
     TControl__SetWidth(500, Window->Bild);
     TControl__SetTop(0, Window->Bild);
     TControl__SetLeft(0, Window->Bild);
-    FIT_PANEL(Window, Window->Bild)
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     StartScenarioModeActive = 0;

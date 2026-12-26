@@ -4,7 +4,6 @@
 #include "data.h"
 #include "ui/background.h"
 #include "game/state_io.h"
-#include "render/hd_view.h"
 
 #define TERRAIN_GRID_BYTES (251 * sizeof(TMapRow))
 #define REGION_ID_GRID_BYTES (126 * sizeof(TRegionIdRow))
@@ -161,17 +160,7 @@ void WriteCoreGameState(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00000c6a */
-void ReadCoreGameState(void *StateFile)
-{
-    CORE_STATE(READ_FIELD)
-}
-#endif
-
-#if defined(SPLICE) && defined(HD)
-void ConfigureBilingualLaunch(void)
-{
-    LocaleMode = ReadLaunchOptions();
-}
+void ReadCoreGameState(void *StateFile){CORE_STATE(READ_FIELD)}
 #endif
 
 #ifdef SPLICE
@@ -240,12 +229,6 @@ void LoadAndValidateInstallationPaths(void)
     SET_PATH(MapDirectory, CODE_TEXT("Maps\\"));
 #ifdef ENGLISH
     SET_PATH(UpgradeDirectoryPath, CODE_TEXT("Upgrade\\"));
-#endif
-#ifdef HD
-    if (LocaleMode == 0) { /* a disc with both languages keeps the German texts beside the English ones */
-        SET_INSTALLED_PATH(TextDirectory, CODE_TEXT("Deutsch\\"));
-        SET_PATH(UpgradeDirectoryPath, CODE_TEXT("Deutsch\\"));
-    }
 #endif
     SET_INSTALLED_PATH(ScenarioDirectory, CODE_TEXT("Szenario\\"));
     SET_PATH(SoundDirectory, CODE_TEXT("Sound\\"));

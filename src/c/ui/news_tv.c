@@ -26,7 +26,6 @@
 #include "game/map_queries.h"
 #include "ui/info_box.h"
 #include "ui/news_tv.h"
-#include "render/hd_view.h"
 
 /* The data files hold numbers in columns of this width; NEXT_NUMBER reads the first one left in the line. */
 #define NUMBER_WIDTH 5
@@ -41,9 +40,6 @@ void NEAR PlayMonitorVideo(uint8_t *FileNameArg)
 {
     uint8_t FileName[256];
     uint8_t SavedTimerEnabled, SavedMainEnabled;
-#ifdef HD
-    TRect VideoDestination;
-#endif
     uint8_t Temp[256];
     StrParam(FileName, FileNameArg);
     if (MonitorFormPtr->Form.Visible != 0) {
@@ -59,20 +55,16 @@ void NEAR PlayMonitorVideo(uint8_t *FileNameArg)
         TControl__SetHeight(0, MonitorFormPtr->Panel1);
         TControl__Show(MonitorFormPtr->Panel1);
         TWinControl__SetFocus(InfoBoxFormPtr);
-        TControl__SetLeft(UI_PIXELS(9), MonitorFormPtr->Panel1);
-        TControl__SetTop(UI_PIXELS(25), MonitorFormPtr->Panel1);
-        TControl__SetWidth(UI_PIXELS(332), MonitorFormPtr->Panel1);
+        TControl__SetLeft(9, MonitorFormPtr->Panel1);
+        TControl__SetTop(25, MonitorFormPtr->Panel1);
+        TControl__SetWidth(332, MonitorFormPtr->Panel1);
         NewsVideoPlaying = 1;
         PStrStore((PStrLoad(Temp, MovieDirectory), PStrCat(Temp, FileName), Temp),
                   MEDIA_FILE_NAME(MonitorFormPtr->MediaPlayer1), 255);
         TMediaPlayer__Open(MonitorFormPtr->MediaPlayer1);
-#ifdef HD
-        SetRect(&VideoDestination, 0, 0, ((TControlFields *)MonitorFormPtr->Panel1)->Width, 256 * UIScale);
-        TMediaPlayer__SetDisplayRect(&VideoDestination, MonitorFormPtr->MediaPlayer1);
-#endif
         TMediaPlayer__Play(MonitorFormPtr->MediaPlayer1);
         TApplication__ProcessMessages(Application);
-        TControl__SetHeight(UI_PIXELS(256), MonitorFormPtr->Panel1);
+        TControl__SetHeight(256, MonitorFormPtr->Panel1);
         TTimer__SetEnabled(SavedTimerEnabled, MainScreenFormPtr->AnimationsTimer);
     }
 }
@@ -215,13 +207,13 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
     uint8_t Temp[256];
     NewsQueueEmptyFlag = 0;
     NewsBackDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsWindowBackgroundBitmap));
-    NewsTitleDestDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvimage));
+    NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage));
     BitBlt(NewsTitleDestDC, 0, 0, 352, 319, NewsBackDC, 0, 0, SRCCOPY);
     NewsEntryPhoto = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     TGraphic__LoadFromFile(
         (PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, NewsMediaNames[NEWS_ENTRY.Kind].Image), Temp), NewsEntryPhoto);
     NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsEntryPhoto));
-    NewsTitleDestDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvimage));
+    NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage));
     BitBlt(NewsTitleDestDC, 54, 72, 125, 125, NewsTitleSourceDC, 0, 0, SRCCOPY);
     TObject__Free(NewsEntryPhoto);
     if (NewsCenterOnEvent == 1) {
@@ -364,8 +356,8 @@ void ShowNewsEntry(uint16_t NewsIndex)
             }
             TControl__SetLeft(0, MonitorFormPtr);
         }
-        TForm__SetClientWidth(UI_PIXELS(352), MonitorFormPtr);
-        TForm__SetClientHeight(UI_PIXELS(335), MonitorFormPtr);
+        TForm__SetClientWidth(352, MonitorFormPtr);
+        TForm__SetClientHeight(335, MonitorFormPtr);
         TControl__SetTop(16, MonitorFormPtr->tvimage);
         TControl__SetLeft(0, MonitorFormPtr->tvimage);
         TControl__SetWidth(352, MonitorFormPtr->tvleiimage);
@@ -374,11 +366,9 @@ void ShowNewsEntry(uint16_t NewsIndex)
         TControl__SetLeft(0, MonitorFormPtr->tvleiimage);
         TControl__SetWidth(352, MonitorFormPtr->tvimage);
         TControl__SetHeight(319, MonitorFormPtr->tvimage);
-        FIT_CHILD(MonitorFormPtr->tvleiimage)
-        FIT_CHILD(MonitorFormPtr->tvimage)
         DrawNewsEntry(NewsIndex);
         NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsTitleBackgroundBitmap));
-        NewsTitleDestDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvleiimage));
+        NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
         BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
         DrawBitmapText(MonitorFormPtr->tvleiimage, 10, 0, 0, MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0,
                        1, NewsTitleTextPtr);
@@ -386,9 +376,6 @@ void ShowNewsEntry(uint16_t NewsIndex)
         HideInfoBox(InfoBoxFormPtr);
         TControl__SetEnabled(1, MonitorFormPtr);
         TForm__Show(MonitorFormPtr);
-#ifdef HD
-        RaiseGamePanel(MonitorFormPtr, MainScreenFormPtr);
-#endif
         PlaySoundEffect(13);
         NewsPlaybackStartTick = GetTickCount();
     } else
@@ -427,7 +414,7 @@ void HandleMonitorImageMouseDown(int X, int Y)
         NewsSpeechOpen = 0;
     }
     NewsButtonStripCanvasHandle = TCanvas__GetHandle(TBitmap__GetCanvas(NewsButtonStripBitmap));
-    NewsTitleDestDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvimage)); /* Handles.Dest */
+    NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage)); /* Handles.Dest */
     NewsMonitorCloseRequested = 0;
     if (IsMonitorControlHit(X, Y, 2) && NewsMonitorInputReady == 1)
         PRESS_STRIP(2, 36)
@@ -508,7 +495,7 @@ void HandleMonitorTitleMouseDown(int X, int Y)
     if (IsMonitorControlHit(X, Y, 5) && NewsMonitorInputReady == 1) {
         NewsPressedRegion = 5;
         NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-        NewsTitleDestDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvleiimage));
+        NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
         BitBlt(NewsTitleDestDC, 0, 0, 16, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(MonitorFormPtr->tvleiimage);
     }
@@ -517,7 +504,7 @@ void HandleMonitorTitleMouseDown(int X, int Y)
         GetCursorPos(&WindowDragOffset);
         WindowDragOffset.X = WindowDragOffset.X - MonitorFormPtr->Form.Left; /* - TV.Left */
         WindowDragOffset.Y = WindowDragOffset.Y - MonitorFormPtr->Form.Top;  /* - TV.Top */
-        TForm__SetClientHeight(COLLAPSED_HEIGHT, MonitorFormPtr);
+        TForm__SetClientHeight(16, MonitorFormPtr);
     }
     NewsMonitorInputReady = 0;
 }
@@ -530,11 +517,11 @@ void HandleMonitorTitleMouseUp(int X, int Y)
     if (IsMonitorControlHit(X, Y, 5) && NewsMonitorInputReady == 0 && NewsPressedRegion == 5)
         NewsMonitorCloseRequested = 1;
     if (NewsPressedRegion == 6)
-        TForm__SetClientHeight(UI_PIXELS(335), MonitorFormPtr);
+        TForm__SetClientHeight(335, MonitorFormPtr);
     if (NewsMonitorCloseRequested == 1)
         CloseNewsMonitor();
     NewsTitleSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsTitleBackgroundBitmap));
-    NewsTitleDestDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvleiimage));
+    NewsTitleDestDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvleiimage));
     BitBlt(NewsTitleDestDC, 0, 0, 352, 16, NewsTitleSourceDC, 0, 0, SRCCOPY);
     DrawBitmapText(MonitorFormPtr->tvleiimage, 10, 0, 0, MonitorControlBounds[6][2] - MonitorControlBounds[6][0], 0, 1,
                    NewsTitleTextPtr);
@@ -560,11 +547,7 @@ void HandleMonitorTitleMouseUp(int X, int Y)
         DRAW_EYES(0);                                                                                                  \
         TControl__Refresh(MonitorFormPtr->tvimage);                                                                    \
     }
-#ifdef HD
-#define FILM_ENDED (NewsVideoPlaying == 1 && AVIPlaybackFinished(MonitorFormPtr->MediaPlayer1))
-#else
 #define FILM_ENDED (PLAYBACK_ENDED(MonitorFormPtr->MediaPlayer1) && NewsVideoPlaying == 1)
-#endif
 /* The news film, if there is one, then the end of the message. */
 #define PLAY_FILM_OR_CLOSE()                                                                                           \
     if (PStrDiffer(SELECTED_MEDIA.Video, NO_FILE)) {                                                                   \
@@ -590,7 +573,7 @@ void UpdateNewsMonitorPlayback(void)
                 NewsSpeechStartStateBytes[0] = 1;
                 NewsSpeechStartStateBytes[1] = 0;
             }
-        NewsBackDC = TCanvas__GetHandle(IMAGE_CANVAS(MonitorFormPtr->tvimage));
+        NewsBackDC = TCanvas__GetHandle(TImage__GetCanvas(MonitorFormPtr->tvimage));
         NewsSpriteDC = TCanvas__GetHandle(TBitmap__GetCanvas(NewsAnimationBitmap));
         if (NewsSpeechOpen == 1) {
             if (NewsSpeechStartStateBytes[0] != 0) {
@@ -841,7 +824,7 @@ void TFernseher__tvleiimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shi
         Self->TitleDragAnchor.Y = Self->TitleDragAnchor.Y - Self->Form.Top;
         if (Self->TitleCollapsed == 0) {
             Self->TitleExpandedHeight = Self->Form.Height;
-            TControl__SetHeight(COLLAPSED_HEIGHT, Self);
+            TControl__SetHeight(16, Self);
         }
         Self->TitleCollapsed = (Shift & 0x40) != 0;
     } /* ssDouble */

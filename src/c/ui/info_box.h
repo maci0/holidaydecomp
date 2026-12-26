@@ -57,9 +57,6 @@ typedef struct TInfoBoxState {
     uint8_t InfoBoxActive;
 } TInfoBoxState;
 
-#ifdef HD
-#define UNTRACKED_BUILDING_MODE -1 /* a building without a node: its name and the close button */
-#endif
 extern void DrawInfoBoxReleasedButton(int8_t ButtonIndex, TInfoBoxState *Info);
 extern void DrawInfoGroupHeader(int8_t Group, TInfoBoxState *Info);
 extern void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info);

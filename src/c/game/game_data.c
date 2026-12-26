@@ -25,7 +25,6 @@
 #include "ui/auction.h"
 #include "game/map_queries.h"
 #include "game/game_data.h"
-#include "render/hd_view.h"
 
 /* What a loaded game or changed audio settings redraw; `Temp` is the date's string temporary. */
 #define REFRESH_OPEN_WINDOWS                                                                                           \
@@ -68,9 +67,6 @@ void NEAR LoadEconomyModelData(void)
     ReadLnEnd(DataFile);
     LocaleLetter = ReadChar(DataFile);
     ReadLnEnd(DataFile);
-#ifdef HD /* the /en and /de options choose */
-    (void)LocaleLetter;
-#else
     switch (LocaleLetter) {
         case 'E':
             LocaleMode = 2;
@@ -85,7 +81,6 @@ void NEAR LoadEconomyModelData(void)
             LocaleMode = 0;
             break;
     }
-#endif
     READ_NAMED(CoarseMapEffectExtent, uint8_t);
     READ_NAMED(StructureClassEffectExtent, uint8_t);
     READ_NAMED(RepairCostFactor, int32_t);
@@ -220,26 +215,9 @@ void FreeEconomyModelBuffers(void)
 /* ADDRESS: MAIN 0x00020799 */
 /* windows 10 and 11 have no saved geometry */
 #define HAS_GEOMETRY(Index) (Index != 11 && Index != 10)
-#ifdef HD
-#define MAIN_SCREEN_WINDOW 13
-/* the windows saved in the original's pixels */
-#define IS_SCALED_WINDOW (_AL <= 1 || (_AL >= 3 && (_AL <= 9 || _AL == 12 || (_AL >= 15 && _AL <= 16))))
-#define SAVE_UNSCALED(MainScreenSize)                                                                                  \
-    if (WindowIndex == MAIN_SCREEN_WINDOW)                                                                             \
-        GeometryValue = MainScreenSize;                                                                                \
-    _AL = WindowIndex;                                                                                                 \
-    if (IS_SCALED_WINDOW)                                                                                              \
-    GeometryValue = GeometryValue / UIScale
-#define LOAD_SCALED                                                                                                    \
-    _AL = WindowIndex;                                                                                                 \
-    if (IS_SCALED_WINDOW)                                                                                              \
-    GeometryValue = GeometryValue * UIScale
-#define RESTORES_GEOMETRY RestoreGeometry != 0
-#else
 #define SAVE_UNSCALED(MainScreenSize)
 #define LOAD_SCALED
 #define RESTORES_GEOMETRY !IN_SET(WindowGeometryRestoreExclusions, WindowIndex)
-#endif
 #define WRITE_GEOMETRY(Field, Unscale)                                                                                 \
     if (HAS_GEOMETRY(WindowIndex))                                                                                     \
         GeometryValue = With->Field;                                                                                   \
@@ -285,18 +263,11 @@ void NEAR RestoreWindowStates(void *StateFile)
     uint8_t SavedFlag;
     int GeometryValue;
     void *UnusedPointer;
-#ifdef HD
-    uint8_t RestoreGeometry;
-#endif
     TFormFields *With; /* with SessionControls[WindowIndex]^ */
     (void)UnusedPointer;
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
         if (WindowIndex != 2) {
             With = (TFormFields *)SessionControls[WindowIndex];
-#ifdef HD
-            RestoreGeometry =
-                WindowIndex != MAIN_SCREEN_WINDOW && !IN_SET(WindowGeometryRestoreExclusions, WindowIndex);
-#endif
             READ_GEOMETRY(TControl__SetTop, );
             READ_GEOMETRY(TControl__SetLeft, );
             READ_GEOMETRY(TControl__SetWidth, LOAD_SCALED);
@@ -1112,9 +1083,6 @@ void ReturnToStartMenu(void)
     } while (RequiredMediaPresent == 0);
 #endif
     InitializeSessionOptions();
-#ifdef HD
-    TControl__Show(BackgroundFormPtr);
-#endif
     InitializeGameResources();
     PStrStore((PStrLoad(Path, MusicDirectory), PStrCat(Path, CODE_TEXT("holiday.mid")), Path),
               MEDIA_FILE_NAME(BackgroundFormPtr->MusikMediaPlayer), 255);

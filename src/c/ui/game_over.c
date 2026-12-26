@@ -14,7 +14,6 @@
 #include "ui/main_window.h"
 #include "render/graphics.h"
 #include "ui/game_over.h"
-#include "render/hd_view.h"
 #include "ui/background.h"
 
 #ifdef SPLICE
@@ -470,17 +469,12 @@ void ShowEndingSummary(TEndingWindowView *Window)
     TControl__Hide(Window->Image1);
     TControl__SetHeight(320, Window);
     TControl__SetWidth(432, Window);
-#ifdef HD
-    TControl__SetWidth(432, Window->Bild);
-    TControl__SetHeight(320, Window->Bild);
-    FIT_PANEL(Window, Window->Bild)
-#endif
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     PStrLoad(Temp, BitmapDirectory);
     PStrCat(Temp, CODE_TEXT("schluss.bmp"));
     TGraphic__LoadFromFile(Temp, Window->Bitmaps[0]);
-    TCanvas__Draw(0, 0, Window->Bitmaps[0], IMAGE_CANVAS(Window->Bild));
+    TCanvas__Draw(0, 0, Window->Bitmaps[0], TImage__GetCanvas(Window->Bild));
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0)
         ENABLE_SUMMARY_BUTTON(0);
     ENABLE_SUMMARY_BUTTON(1);
@@ -577,11 +571,7 @@ void FinishEndingMovie(TEndingWindowView *Window)
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d187f */
 #define ENDING_LOOP(Temp) (PStrLoad(Temp, MusicDirectory), PStrCat(Temp, CODE_TEXT("endeloop.mid")), Temp)
-#ifdef HD
-#define FILM_FINISHED(Player) AVIPlaybackFinished(Player)
-#else
 #define FILM_FINISHED(Player) FINISHED(Player)
-#endif
 #define FINISHED(Player) (TMediaPlayer__GetLength(Player) == TMediaPlayer__GetPosition(Player))
 void TSchlussform__Timer1Timer(TObject Sender, TEndingWindowView *Self)
 {

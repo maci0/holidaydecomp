@@ -9,7 +9,6 @@
 #include "ui/top_menu.h"
 #include "game/animation.h"
 #include "render/map_render.h"
-#include "render/hd_view.h"
 #include "game/sound.h"
 #include "game/world_objects.h"
 #include "game/events.h"
@@ -347,26 +346,11 @@ void RenderMapToolPreview(void)
 #undef PLACE_POINTER
 #endif
 
-#if defined(SPLICE) && defined(HD)
-void RestoreMapActorBackground(uint16_t SlotIndex)
-{
-    int X, Y;
-    X = Slots[SlotIndex].ScreenLeft;
-    Y = Slots[SlotIndex].ScreenTop;
-    MapSurfaceBlt(MainMapCanvasHandle, X, Y, Slots[SlotIndex].ScreenWidth, Slots[SlotIndex].ScreenHeight,
-                  MapBackgroundDC, X, Y, SRCCOPY);
-}
-#endif
-
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00121836 */
-#ifdef HD
-#define RESTORE_ACTOR_BACKGROUND(Index) RestoreMapActorBackground(Index)
-#else
 #define RESTORE_ACTOR_BACKGROUND(Index)                                                                                \
     BitBlt(MainMapCanvasHandle, Slots[Index].ScreenLeft, Slots[Index].ScreenTop, Slots[Index].ScreenWidth,             \
            Slots[Index].ScreenHeight, MapBackgroundDC, Slots[Index].ScreenLeft, Slots[Index].ScreenTop, SRCCOPY)
-#endif
 void RestoreObjectBackgroundRects(void)
 {
     int SlotIndex, Last;

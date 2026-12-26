@@ -1,5 +1,4 @@
 /* WORLDOBJ.PAS: C routines. */
-#include "render/hd_view.h"
 #include "rtl.h"
 #include "data.h"
 #include "render/graphics.h"
@@ -577,9 +576,6 @@ TRegionChildNode *FindClassifiedNodeAtPoint(int TileY, int TileX)
     TRegionChildNode *Result, *Current;
     uint8_t Found;
     TPoint Point;
-#ifdef HD
-    Result = 0; /* undefined on a miss in the original */
-#endif
     Found = 0;
     NormalizeMapPoint(MAKE_LONG(TileX, TileY), &Point);
     switch ((ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID]) {

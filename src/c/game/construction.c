@@ -1,5 +1,4 @@
 /* BAUEN.PAS: C routines. */
-#include "render/hd_view.h"
 #include "rtl.h"
 #include "data.h"
 #include "render/graphics.h"
@@ -913,12 +912,6 @@ uint8_t NEAR FindDifferentIslandForActor(uint8_t Actor)
     Candidate = CANDIDATE_POINTS[Actor];
     InitialRegionId = GetRegionIdAtCell(Candidate.X, Candidate.Y);
     InitialRegion = FindRegionById(InitialRegionId);
-#ifdef HD
-    if (InitialRegion == 0) {
-        Result = FindActorStartingIsland(Actor);
-        return Result;
-    }
-#endif
     Attempts = 0;
     while ((GetRegionIdAtCell(Candidate.X, Candidate.Y) == 0 ||
             InitialRegionId == (int32_t)(int)GetRegionIdAtCell(Candidate.X, Candidate.Y) ||

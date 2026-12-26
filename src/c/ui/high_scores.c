@@ -1,5 +1,4 @@
 /* HIGHSCOR.PAS: C routines. */
-#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "win16.h"
@@ -117,7 +116,7 @@ void RedrawHighScoreRows(Thighscoreform *Window)
     int RowIndex;
     uint8_t Temp[256];
     (void)UnusedFrameWord;
-    BitBlt(TCanvas__GetHandle(IMAGE_CANVAS(Window->Bild)), 0, 48, 640, 160,
+    BitBlt(TCanvas__GetHandle(TImage__GetCanvas(Window->Bild)), 0, 48, 640, 160,
            TCanvas__GetHandle(TBitmap__GetCanvas(Window->HighScoreBackgroundBitmap)), 0, 48, SRCCOPY);
     for (RowIndex = 0; RowIndex <= 9; RowIndex++) {
         if (RowIndex != 9) {
@@ -421,7 +420,7 @@ void ShowHighScoreWindow(Thighscoreform *Window)
     InitializeHighScoreWindow(Window);
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
-    TCanvas__Draw(0, 0, Window->HighScoreBackgroundBitmap, IMAGE_CANVAS(Window->Bild));
+    TCanvas__Draw(0, 0, Window->HighScoreBackgroundBitmap, TImage__GetCanvas(Window->Bild));
     ENABLE(CloseButton.Control);
     ENABLE(BackButton.Control);
     ENABLE(ClearButton.Control);
@@ -593,7 +592,6 @@ void InitializeHighScoreWindow(Thighscoreform *Window)
     TControl__SetWidth(640, Window->Bild);
     TControl__SetTop(0, Window->Bild);
     TControl__SetLeft(0, Window->Bild);
-    FIT_PANEL(Window, Window->Bild)
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     switch ((int8_t)ScenarioIndex) {

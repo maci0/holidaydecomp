@@ -52,9 +52,9 @@ identicalInnerCondition:src/c/game/accounting.c
 zerodivcond:src/c/game/accounting.c
 # The original tests the flag before it clears it.
 duplicateConditionalAssign:src/c/game/construction.c
-# the English release switches on a constant language where the HD build tests LocaleMode
+# the English release switches on a constant language
 unreachableSwitchCase
-# the HD build uses the member in the frame bytes of a string
+# BeginAuction keeps the union member in the string's frame bytes
 unusedStructMember:src/c/ui/auction.c
 # IOResult is read to clear it
 redundantAssignment:src/c/ui/high_scores.c

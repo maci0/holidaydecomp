@@ -15,7 +15,6 @@
 #include "game/sound.h"
 #include "render/bitmap_controls.h"
 #include "ui/options.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000c0151 */
@@ -466,7 +465,7 @@ void TOptionenform__ShowOptionsWindow(TOptionenform *Self)
     Self->OwnershipOverlayToggle.Selected = MapOverlayFlags[0];
     Self->RatingOverlayToggle.Selected = MapOverlayFlags[1];
     Self->NoOverlayToggle.Selected = MapOverlayFlags[0] != 0 || MapOverlayFlags[1] != 0 ? 0 : 1;
-    TCanvas__Draw(0, 0, Self->BackgroundBitmap, IMAGE_CANVAS(Self->Bild));
+    TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
     ENABLE(CloseButton);
     ENABLE(DoneButton);
     ENABLE(ScoresButton);
@@ -574,43 +573,6 @@ void TOptionenform__LoadOptionsText(TOptionenform *Self)
     READ_CAPTION(DoneButton);
     READ_CAPTION(ScoresButton);
     READ_CAPTION(CreditsButton);
-#ifdef HD
-    /* Free-data Optionen.txt appends exactly 7 non-empty track names after line 26;
-       retail German Optionen.txt has leftover dev text after a blank line 27. */
-    {
-        uint8_t TrackNames[7][256];
-        int TrackIndex, CharIndex;
-        int ValidTracks = 1;
-        for (TrackIndex = 0; TrackIndex < 7; TrackIndex++) {
-            if (Eof(OptionsFile) != 0) {
-                ValidTracks = 0;
-            } else {
-                int HasVisible = 0;
-                READ_LINE(OptionsFile, TrackNames[TrackIndex]);
-                for (CharIndex = 1; CharIndex <= TrackNames[TrackIndex][0]; CharIndex++)
-                    if (TrackNames[TrackIndex][CharIndex] > ' ')
-                        HasVisible = 1;
-                if (!HasVisible)
-                    ValidTracks = 0;
-            }
-        }
-        while (ValidTracks && Eof(OptionsFile) == 0) {
-            READ_LINE(OptionsFile, CaptionText);
-            for (CharIndex = 1; CharIndex <= CaptionText[0]; CharIndex++)
-                if (CaptionText[CharIndex] > ' ')
-                    ValidTracks = 0;
-        }
-        if (ValidTracks) {
-            PStrStore(TrackNames[0], Self->Track1EnabledToggle.Label.Text, 255);
-            PStrStore(TrackNames[1], Self->Track2EnabledToggle.Label.Text, 255);
-            PStrStore(TrackNames[2], Self->Track3EnabledToggle.Label.Text, 255);
-            PStrStore(TrackNames[3], Self->Track4EnabledToggle.Label.Text, 255);
-            PStrStore(TrackNames[4], Self->Track5EnabledToggle.Label.Text, 255);
-            PStrStore(TrackNames[5], Self->Track6EnabledToggle.Label.Text, 255);
-            PStrStore(TrackNames[6], Self->Track7EnabledToggle.Label.Text, 255);
-        }
-    }
-#endif
     CloseText(OptionsFile);
 }
 #endif
@@ -759,13 +721,8 @@ void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
     TControl__SetWidth(342, Self->Bild);
     TControl__SetTop(0, Self->Bild);
     TControl__SetLeft(0, Self->Bild);
-#ifdef HD
-    TControl__SetTop((DisplayHeight - Self->Form.Height) / 2, Self);
-#else
     TControl__SetTop(0, Self);
-#endif
     TControl__SetLeft((DisplayWidth - Self->Form.Width) / 2, Self);
-    FIT_PANEL(Self, Self->Bild)
     TOptionenform__LoadOptionsText(Self);
 }
 #endif
@@ -842,7 +799,7 @@ void TOptionenform__bildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift,
         Self->Drag.Origin.Y = (Self->Drag.Origin.Y - Self->Form.Top);
         if (Self->Drag.Latched == 0) {
             Self->Drag.SavedHeight = Self->Form.Height;
-            TControl__SetHeight(COLLAPSED_HEIGHT, Self);
+            TControl__SetHeight(16, Self);
         }
         Self->Drag.Latched = (Shift & 0x40) != 0;
     }

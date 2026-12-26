@@ -5,7 +5,6 @@
 #include "ui/background.h"
 #include "render/graphics.h"
 #include "ui/progress.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000834af */
@@ -53,11 +52,6 @@ void InitializeProgressWindow(TWasNunForm *Window)
     TControl__SetWidth(200, Shared.Tail.With);
     TControl__SetTop(0, Shared.Tail.With);
     TControl__SetLeft(0, Shared.Tail.With);
-#ifdef HD
-    TControl__SetText((TApplication__GetTitle(Shared.Temp, Application), Shared.Temp), Window);
-    PrepareScaledBitmap(Window->Bild);
-    ScaleImage(Window->Bild);
-#endif
     TControl__SetHeight(Window->Bild->Height, Window);
     TControl__SetWidth(Window->Bild->Width, Window);
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
@@ -103,18 +97,14 @@ void UpdateProgressPercent(uint16_t Percent, TWasNunForm *Window)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000837d8 */
-#ifdef HD
-#define MESSAGE_WIDTH TGraphic__GetWidth(Window->ProgressBackgroundBitmap) /* the window is scaled */
-#else
 #define MESSAGE_WIDTH Window->Form.Width
-#endif
 void DrawProgressWindow(uint8_t *MessageTextArg, uint16_t Percent, TWasNunForm *Window)
 {
     uint8_t MessageText[256];
     StrParam(MessageText, MessageTextArg);
     Window->ProgressPercent = Percent;
     PStrStore(MessageText, Window->ProgressMessageText, 255);
-    TCanvas__Draw(0, 0, Window->ProgressBackgroundBitmap, IMAGE_CANVAS(Window->Bild));
+    TCanvas__Draw(0, 0, Window->ProgressBackgroundBitmap, TImage__GetCanvas(Window->Bild));
     Window->ProgressIndicatorPercent = (int)Window->ProgressPercent;
     VMT_METHOD(TDrawMethod, Window->ProgressIndicator, VMT_DRAW)(Window->Bild, &Window->ProgressIndicator); /* Draw */
     DrawBitmapText(Window->Bild, 9, 0, 21, MESSAGE_WIDTH, 1, 1, Window->ProgressMessageText);
@@ -127,7 +117,7 @@ void DrawProgressWindow(uint8_t *MessageTextArg, uint16_t Percent, TWasNunForm *
 void ShowProgressWindow(TWasNunForm *Window)
 {
     InitializeProgressWindow(Window);
-    TCanvas__Draw(0, 0, Window->ProgressBackgroundBitmap, IMAGE_CANVAS(Window->Bild));
+    TCanvas__Draw(0, 0, Window->ProgressBackgroundBitmap, TImage__GetCanvas(Window->Bild));
     VMT_METHOD(TDrawMethod, Window->ProgressIndicator, VMT_ENABLE)(Window->Bild,
                                                                    &Window->ProgressIndicator); /* Enable */
     DrawProgressWindow(CODE_TEXT(""), 0, Window);

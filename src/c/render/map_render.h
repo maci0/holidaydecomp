@@ -38,10 +38,4 @@ extern void WriteRenderState(void *StateFile);
 
 extern uint8_t RotateTileKindAndFrame(uint8_t *Kind, uint8_t Frame);
 
-#ifdef HD
-extern int NEAR HDMapWidth, NEAR HDMapHeight, NEAR HDColumnInset, NEAR HDRowInset, NEAR HDLastColumn;
-extern void HDColumnOrigin(int Column, int Parity, int16_t *X, int16_t *Y);
-extern void RefreshMapAtlasHandles(void);
-#endif
-
 #endif

@@ -1,5 +1,4 @@
 /* CREDIT.PAS: spliced routines. */
-#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "data.h"
@@ -45,9 +44,6 @@ void ShowCredits(TCreditform *Window)
     TControl__SetLeft((DisplayWidth - 640) / 2, Window);
     VMT_METHOD(TDrawMethod, Window->CreditCornerCloseButton.Control, VMT_ENABLE)(Window->Bild,
                                                                                  &Window->CreditCornerCloseButton);
-#ifdef HD
-    ScalePanel(Window, Window->Bild);
-#endif
     TControl__SetEnabled(0, OptionsFormPtr);
     TForm__Show(Window);
 }

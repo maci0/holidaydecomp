@@ -21,7 +21,4 @@ extern void THintergrund__FilmPanelClick(TObject Sender, THintergrund *Self);
 extern void BackgroundReadStateHook(void *StateFile);  /* ReadStateHook */
 extern void BackgroundWriteStateHook(void *StateFile); /* WriteStateHook */
 
-#ifdef HD
-/* VALUE ARGS */ extern uint8_t AVIPlaybackFinished(TObject Player);
-#endif
 #endif

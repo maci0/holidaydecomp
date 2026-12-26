@@ -49,10 +49,6 @@ extern uint16_t GetStructureSlopeAtlasY(uint16_t CellX, uint16_t CellY);
 extern uint16_t GetStructureClassesAtlasY(uint16_t CellX, uint16_t CellY);
 extern void BlitOverviewTiles(uint16_t Left, uint16_t Top, uint16_t Right, uint16_t Bottom, TAtlasCoordinate AtlasX,
                               TAtlasCoordinate AtlasY, void *Window);
-#ifdef HD
-/* STRING RESULT */ extern void HDOverviewOutline(TRect *Result, TOverviewWindowView *Window);
-extern void CenterMainMapFromOverview(int X, int Y, TOverviewWindowView *Window);
-#endif
 extern void DrawOverviewViewportOutline(TOverviewWindowView *Window);
 extern void EraseOverviewViewportOutline(TOverviewWindowView *Window);
 extern void RefreshOverviewCoarseValueArea(uint16_t FirstCellX, uint16_t FirstCellY, uint16_t LastCellX,

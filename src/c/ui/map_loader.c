@@ -1,5 +1,4 @@
 /* LADEN.PAS: spliced routines. */
-#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "data.h"
@@ -230,14 +229,9 @@ void TLadenForm__InitializeMapLoader(TLadenForm *Self)
     TControl__SetWidth(Self->Form.Width, Self->Bild);
     TControl__SetTop(0, Self->Bild);
     TControl__SetLeft(0, Self->Bild);
-#ifdef HD
-    TControl__SetTop((DisplayHeight - Self->Form.Height) / 2, Self);
-#else
     TControl__SetTop(DisplayHeight - Self->Form.Height, Self);
-#endif
     TControl__SetLeft((DisplayWidth - Self->Form.Width) / 2, Self);
-    FIT_PANEL(Self, Self->Bild)
-    TCanvas__Draw(0, 0, Self->BackgroundBitmap, IMAGE_CANVAS(Self->Bild));
+    TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
     ENABLE_CONTROL(MapList);
     if (TBitmapList__CanScrollBackward(&Self->MapList))
         ENABLE_CONTROL(UpButton);

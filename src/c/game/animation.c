@@ -2,7 +2,6 @@
 #include "rtl.h"
 #include "data.h"
 #include "render/map_render.h"
-#include "render/hd_view.h"
 #include "game/map_queries.h"
 #include "render/graphics.h"
 #include "game/sound.h"
@@ -850,10 +849,6 @@ void NEAR ProjectActorToScreenCoords(int *ScreenX, int *ScreenY, uint16_t ActorI
                        ((1 - ViewportParityBias) << 4);
             break;
     }
-#ifdef HD
-    *ScreenX += HDColumnInset * 32;
-    *ScreenY += HDRowInset * 16;
-#endif
 }
 #endif
 
@@ -930,8 +925,8 @@ void SaveActorBackgroundForDrawing(uint16_t ActorIndex)
     SLOT.ScreenTop = SpriteScratchScreenY;
     SLOT.ScreenWidth = SpriteScratchClipWidth;
     SLOT.ScreenHeight = SpriteScratchClipHeight;
-    MAP_BLT(MapBackgroundDC, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
-            SpriteScratchClipHeight, MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SRCCOPY);
+    BitBlt(MapBackgroundDC, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth, SpriteScratchClipHeight,
+           MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SRCCOPY);
     if (SLOT.Kind == 7 || SLOT.Kind == 8 || SLOT.Kind == 9 || SLOT.Kind == 46)
         SpriteScratchScreenY = SpriteScratchScreenY + 2000;
     if (SLOT.Kind == 10 || SLOT.Kind == 11 || SLOT.Kind == 12 || SLOT.Kind == 47)
@@ -1077,9 +1072,6 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
     CellX = TileX;
     CellY = TileY;
     CacheBitmapCanvasHandles();
-#ifdef HD
-    RefreshMapAtlasHandles();
-#endif
     MainMapCanvasHandle = TCanvas__GetHandle(TImage__GetCanvas(MainScreenFormPtr->Hauptbild));
     switch (MapFacing) {
         case 0:
@@ -1101,10 +1093,6 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
             ProjectedTileRow = 19 - ProjectedTileRow;
             break;
     }
-#ifdef HD
-    ProjectedTileColumn += HDColumnInset / 2;
-    ProjectedTileRow += HDRowInset;
-#endif
     switch (ACTOR.Kind) {
         case 26:
         case 27:
@@ -1194,10 +1182,10 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                 SourceDC = BitmapCanvasDCs[ACTOR_METRICS.SheetIndex];
                 break;
         }
-        SPRITE_BLT(MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
-                   SpriteScratchClipHeight, SourceDC, SpriteScratchMaskX, SpriteScratchMaskY, SRCAND);
-        SPRITE_BLT(MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
-                   SpriteScratchClipHeight, SourceDC, SpriteScratchSourceX, SpriteScratchSourceY, SRCINVERT);
+        BitBlt(MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
+               SpriteScratchClipHeight, SourceDC, SpriteScratchMaskX, SpriteScratchMaskY, SRCAND);
+        BitBlt(MainMapCanvasHandle, SpriteScratchScreenX, SpriteScratchScreenY, SpriteScratchClipWidth,
+               SpriteScratchClipHeight, SourceDC, SpriteScratchSourceX, SpriteScratchSourceY, SRCINVERT);
         if (DrawTerrainOcclusion == 1) {
             if (ACTOR.Kind != 59)
                 for (CoverIndex = 0; CoverIndex <= 2; CoverIndex++) {
@@ -1240,10 +1228,10 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                                         CUT_COVER_TOP;
                                         Cover.Top = SpriteScratchScreenY;
                                     }
-                                    SPRITE_BLT(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
-                                               HouseAtlasDC, Cover.MaskX, Cover.MaskY, SRCAND);
-                                    SPRITE_BLT(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
-                                               HouseAtlasDC, Cover.SourceX, Cover.SourceY, SRCINVERT);
+                                    BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                           HouseAtlasDC, Cover.MaskX, Cover.MaskY, SRCAND);
+                                    BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                           HouseAtlasDC, Cover.SourceX, Cover.SourceY, SRCINVERT);
                                 }
                             }
                         }
@@ -1304,10 +1292,10 @@ void DrawSceneSprite(uint16_t SpriteOrActorIndex, int TileX, int TileY, uint8_t 
                                     CUT_COVER_TOP;
                                     Cover.Top = SpriteScratchScreenY;
                                 }
-                                SPRITE_BLT(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
-                                           BitmapCanvasDCs[Cover.Sheet], Cover.MaskX, Cover.MaskY, SRCAND);
-                                SPRITE_BLT(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
-                                           BitmapCanvasDCs[Cover.Sheet], Cover.SourceX, Cover.SourceY, SRCINVERT);
+                                BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                       BitmapCanvasDCs[Cover.Sheet], Cover.MaskX, Cover.MaskY, SRCAND);
+                                BitBlt(MainMapCanvasHandle, Cover.Left, Cover.Top, Cover.Width, Cover.Height,
+                                       BitmapCanvasDCs[Cover.Sheet], Cover.SourceX, Cover.SourceY, SRCINVERT);
                             }
                         }
                     }

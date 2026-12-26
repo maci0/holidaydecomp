@@ -14,7 +14,6 @@
 #include "game/world_objects.h"
 #include "game/construction.h"
 #include "ui/finance_menu.h"
-#include "render/hd_view.h"
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000e01e8 */
@@ -152,7 +151,7 @@ void TGeldmenuform__UeberschriftDown(TObject Sender, uint8_t Button, uint8_t Shi
         GetCursorPos(&Self->DragOffset);
         Self->DragOffset.X = Self->DragOffset.X - FinanceMenuFormPtr->Form.Left;
         Self->DragOffset.Y = Self->DragOffset.Y - FinanceMenuFormPtr->Form.Top;
-        TControl__SetHeight(COLLAPSED_HEIGHT, FinanceMenuFormPtr);
+        TControl__SetHeight(16, FinanceMenuFormPtr);
         Self->TitleDoubleClick = (Shift & 0x40) != 0;
     }
 } /* FinanceTitleDoubleClick := ssDouble in Shift */
@@ -187,7 +186,7 @@ void TGeldmenuform__UeberschriftUp(TObject Sender, uint8_t Button, uint8_t Shift
             CloseFinanceWindow(FinanceMenuFormPtr);
     }
     if (Self->PressedButton == 6 && Self->TitleDoubleClick == 0)
-        TControl__SetHeight(UI_PIXELS_WORD(Self->ItemBounds[0].Bottom + 1), FinanceMenuFormPtr);
+        TControl__SetHeight(Self->ItemBounds[0].Bottom + 1, FinanceMenuFormPtr);
     Self->PressedButton = 0;
 }
 #endif
@@ -293,7 +292,7 @@ void *TFinanceBackgroundBitmapView__SelectBitmap(int8_t ItemIndex, TFinanceWindo
 /* ADDRESS: MAIN 0x000e0c8b */
 uint16_t GetFinanceItemImageDC(uint8_t ItemIndex, void *Window)
 {
-    return TCanvas__GetHandle(IMAGE_CANVAS(SelectFinanceItemImage(ItemIndex, Window)));
+    return TCanvas__GetHandle(TImage__GetCanvas(SelectFinanceItemImage(ItemIndex, Window)));
 }
 #endif
 
@@ -481,7 +480,7 @@ void RefreshFinanceAccountTotals(TFinanceWindowState *Window)
 void DrawFinanceGraphPoint(uint8_t ColorIndex, uint16_t X, uint16_t Y, TFinanceWindowState *Window)
 {
     HDC DestinationDC, SourceDC;
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Image));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Image));
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[0])); /* Bitmaps[FinanceGraphColorsBitmap] */
     BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 }
@@ -705,7 +704,7 @@ void DrawFinanceMenuSelection(TFinanceWindowState *Window)
     int8_t SelectedItemIndex;
     RestoreFinanceItemBackground(8, Window);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(Window->Bitmaps[FINANCE_PRESSED_MENU_BITMAP]));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Window->Menu));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Window->Menu));
     SelectedItemIndex = FinanceSelectedItems[(int8_t)Window->ViewMode];
     BitBlt(DestinationDC, Window->ItemBounds[SelectedItemIndex].Left, Window->ItemBounds[SelectedItemIndex].Top,
            Window->ItemBounds[SelectedItemIndex].Right - Window->ItemBounds[SelectedItemIndex].Left + 1,
@@ -879,23 +878,6 @@ void DrawFinanceAccountValues(TFinanceWindowState *Window)
             break;                                                                                                     \
     }
 #define ITEM_LABEL Window->WindowLabels[ItemIndex - 28]
-#ifdef HD
-static void DrawFinanceNetLabel(TFinanceWindowState *Window)
-{
-    const uint8_t *BalanceLabel = Window->WindowLabels[51 - 28];
-    uint8_t NetLabel[16];
-#ifdef ENGLISH
-    PStrStore(CODE_TEXT("Total"), NetLabel, 15);
-#else
-    PStrStore(CODE_TEXT("Gesamt"), NetLabel, 15);
-#endif
-    if (BalanceLabel[0] > 0 && BalanceLabel[BalanceLabel[0]] == ':')
-        PStrCat(NetLabel, CODE_TEXT(":"));
-    DrawBitmapText(SelectFinanceItemImage(51, Window), 9, Window->ItemBounds[51].Left,
-                   Window->ItemBounds[NET_ACCOUNT].Top, Window->ItemBounds[51].Right - Window->ItemBounds[51].Left + 1,
-                   0, 0, NetLabel);
-}
-#endif
 void DrawFinanceViewLabels(TFinanceWindowState *Window)
 {
     int8_t ItemIndex;
@@ -905,17 +887,11 @@ void DrawFinanceViewLabels(TFinanceWindowState *Window)
             DRAW_LABELS(30, 30, 2, ITEM_LABEL)
             DRAW_LABELS(29, 29, 2, ITEM_LABEL)
             DRAW_LABELS(51, 52, 2, ITEM_LABEL)
-#ifdef HD
-            DrawFinanceNetLabel(Window);
-#endif
             DRAW_LABELS(79, 81, 2, CommonCaptionsPtr[5])
             DRAW_LABELS(32, 33, 1, ITEM_LABEL)
             break;
         case 1:
             DRAW_LABELS(34, 52, 2, ITEM_LABEL)
-#ifdef HD
-            DrawFinanceNetLabel(Window);
-#endif
             DRAW_LABELS(53, 81, 2, CommonCaptionsPtr[5])
             break;
         case 2:
@@ -959,12 +935,7 @@ void ShowFinanceWindow(TFinanceWindowState *Window)
     Window->PressedButton = 17;
     RefreshFinanceAccountTotals(Window);
     TControl__BringToFront(Window);
-#ifdef HD
-    TControl__SetHeight(UI_PIXELS_WORD(Window->ItemBounds[0].Bottom + 1), Window);
-    RaiseGamePanel(Window, MainScreenFormPtr);
-#else
-    TControl__SetHeight(UI_PIXELS_WORD(Window->ItemBounds[0].Bottom - 1), Window);
-#endif
+    TControl__SetHeight(Window->ItemBounds[0].Bottom - 1, Window);
     PlaySoundEffect(13);
     if (Window->ViewMode == 1)
         PlaySoundEffect(37);
@@ -1129,14 +1100,6 @@ void InitializeFinanceWindow(TFinanceWindowState *Window)
     TControl__SetHeight(Window->ItemBounds[8].Bottom + 1, Window->Menu);
     TControl__SetLeft(Window->ItemBounds[3].Left, Window->Menu);
     TControl__SetTop(Window->ItemBounds[3].Top, Window->Menu);
-    FIT_CHILD(Window->Heading)
-    FIT_CHILD(Window->Image)
-    FIT_CHILD(Window->Menu)
-#ifdef HD
-    TControl__SetWidth(Window->Form.Width * UIScale, Window);
-    TControl__SetLeft((TScreen__GetWidth(Screen) + WindowWidth) / 2 - Window->Form.Width, Window);
-    TControl__SetTop((TScreen__GetHeight(Screen) - WindowHeight) / 2, Window);
-#endif
     DrawFinanceHeading(Window);
     RedrawFinanceWindow(Window);
     VMT_METHOD(TDrawMethod, Window->MenuButton.Control, VMT_ENABLE)(Window->Menu, &Window->MenuButton);

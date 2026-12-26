@@ -227,11 +227,7 @@ extern TObject NEAR RiverPositionsPtr;
 #define LAST_INTERIOR_TILE 249 /* MAP.LastInteriorTileIndex */
 #define LAST_MAP_TILE 250      /* MAP.LastMapTileIndex */
 #define LAST_HALF_TILE 125     /* MAP.LastHalfTileIndex */
-#ifdef HD
-#define EDIT_RADIUS 36 /* a 35-level island can carry an edit 35 tiles before the neighbor check */
-#else
-#define EDIT_RADIUS 20 /* MAP.EditRadius */
-#endif
+#define EDIT_RADIUS 20         /* MAP.EditRadius */
 #define EDIT_GRID_SPAN (2 * EDIT_RADIUS + 1)
 #define PALM_TREE_TILE_KIND 12    /* MAP.PalmTreeTileKind */
 #define SURF_RENTAL_TILE_KIND 109 /* MAP.SurfRentalTileKind */
@@ -393,12 +389,8 @@ extern int32_t NEAR HoveredTilePosition; /* HoveredTileX, HoveredTileY packed */
 extern uint16_t NEAR HoveredTileY;
 extern int32_t NEAR SavedOutputVolume; /* MAP.WaveOutputState */
 extern int32_t NEAR WaveEffectsVolume;
-extern uint8_t NEAR LocaleMode; /* MAP: 0 German, 1 and 2 English, 3 as 2 with other separators */
-#ifdef HD
-#define GAME_LANGUAGE LocaleMode
-#else
+extern uint8_t NEAR LocaleMode;  /* MAP: 0 German, 1 and 2 English, 3 as 2 with other separators */
 #define GAME_LANGUAGE (uint8_t)1 /* the English release tests a constant */
-#endif
 extern int32_t NEAR NewsVolume;
 extern int32_t NEAR MidiVolumePercent;
 extern int32_t NEAR ScaledMidiVolume; /* both channels */

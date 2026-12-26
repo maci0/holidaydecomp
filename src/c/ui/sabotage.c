@@ -13,7 +13,6 @@
 #include "game/world_objects.h"
 #include "ui/news_tv.h"
 #include "ui/sabotage.h"
-#include "render/hd_view.h"
 
 #define SELECTED (*(int8_t *)&AuctionStateStorage[124])
 #define KEYBOARD_ORDER(I) PadData1600_0000_L0000[0x130 + (I)]
@@ -34,12 +33,7 @@ void TSabowin__Schreibaufpressedbutton(int8_t Index, uint8_t *CaptionArg, TSabow
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Self->Saboimage, 9, SaboButtonBounds[Index][0] + 3, SaboButtonBounds[Index][1] + 2,
-                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0]
-#ifdef HD
-                       - 4
-#endif
-                   ,
-                   1, 1, Caption);
+                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0], 1, 1, Caption);
 }
 #endif
 
@@ -50,12 +44,7 @@ void TSabowin__Schreibaufunpressedbutton(int8_t Index, uint8_t *CaptionArg, TSab
     uint8_t Caption[256];
     StrParam(Caption, CaptionArg);
     DrawBitmapText(Self->Saboimage, 9, SaboButtonBounds[Index][0] + 2, SaboButtonBounds[Index][1] + 1,
-                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0]
-#ifdef HD
-                       - 4
-#endif
-                   ,
-                   1, 1, Caption);
+                   SaboButtonBounds[Index][2] - SaboButtonBounds[Index][0], 1, 1, Caption);
 }
 #endif
 
@@ -77,7 +66,7 @@ void TSabowin__Malbuttonpressed(int8_t ControlIndex, TSabowin *Self)
 {
     HDC SourceDC;
     HDC DestinationDC;
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage)); /* Saboimage */
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage)); /* Saboimage */
     switch (ControlIndex) {
         case 2: /* SabotageCloseRegion */
             SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
@@ -124,7 +113,7 @@ void TSabowin__SaboimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift,
         GetCursorPos(&WindowDragOffset);
         WindowDragOffset.X = WindowDragOffset.X - SaboForm->Form.Left;
         WindowDragOffset.Y = WindowDragOffset.Y - SaboForm->Form.Top;
-        TForm__SetClientHeight(COLLAPSED_HEIGHT, SaboForm);
+        TForm__SetClientHeight(16, SaboForm);
     } else if (PointInSabotageControl(X, Y, 12)) { /* list */
         SabotagePressedControlIndex = 12;
         if ((Y - SabotageControlBounds[12][1]) / 14 <= 8) { /* SabotageActionCount - 1 */
@@ -187,7 +176,7 @@ void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, i
         if (PointInSabotageControl(X, Y, 6))
             TForm__Hide(SaboForm);
     } else if (SabotagePressedControlIndex == 1)
-        TForm__SetClientHeight(UI_PIXELS(SabotageControlBounds[0][3]), SaboForm);
+        TForm__SetClientHeight(SabotageControlBounds[0][3], SaboForm);
 } /* SabotageWindowRegion.Bottom */
 #endif
 
@@ -229,7 +218,7 @@ void TSabowin__Textefestlegen(TSabowin *Self)
     PStrCat(Temp, SELECTED_ACTION.ImageName);
     TGraphic__LoadFromFile(Temp, SaboPreviewBitmap);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboPreviewBitmap));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
     BitBlt(DestinationDC, REGION(3)[0], REGION(3)[1], REGION(3)[2] - REGION(3)[0], REGION(3)[3] - REGION(3)[1],
            SourceDC, 0, 0, SRCCOPY);
     TObject__Free(SaboPreviewBitmap);
@@ -244,7 +233,7 @@ void TSabowin__ErneuerFenster(int8_t ControlIndex, TSabowin *Self)
     HDC SourceDC;
     HDC DestinationDC;
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage)); /* Saboimage */
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage)); /* Saboimage */
     BitBlt(DestinationDC, SabotageControlBounds[ControlIndex][0], SabotageControlBounds[ControlIndex][1],
            SabotageControlBounds[ControlIndex][2] - SabotageControlBounds[ControlIndex][0],
            SabotageControlBounds[ControlIndex][3] - SabotageControlBounds[ControlIndex][1], SourceDC,
@@ -272,12 +261,10 @@ void TSabowin__FormShow(TObject Sender, TSabowin *Self)
     PStrCat(Temp, CODE_TEXT("sabupr.BMP"));
     TGraphic__LoadFromFile(Temp, SaboPressedButtonBitmap);
     SourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SaboBackgroundBitmap));
-    DestinationDC = TCanvas__GetHandle(IMAGE_CANVAS(Self->Saboimage));
+    DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->Saboimage));
     BitBlt(DestinationDC, SabotageControlBounds[0][0], SabotageControlBounds[0][1],
            SabotageControlBounds[0][2] - SabotageControlBounds[0][0],
            SabotageControlBounds[0][3] - SabotageControlBounds[0][1], SourceDC, 0, 0, SRCCOPY);
-    FIT_PANEL(Self, Self->Saboimage)
-    CENTER_PANEL(Self)
     TSabowin__Textefestlegen(Self);
     TControl__Refresh(Self->Saboimage);
     PlaySoundEffect(13);

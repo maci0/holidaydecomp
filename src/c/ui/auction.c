@@ -13,7 +13,6 @@
 #include "ui/info_box.h"
 #include "game/construction.h"
 #include "ui/auction.h"
-#include "render/hd_view.h"
 
 #define AUCTION_KNOPF (AuctionForm->knopfimage)
 
@@ -109,7 +108,7 @@ void NEAR DrawAuctionBidPanel(int Bidder)
     if (TIMER_ENABLED(AuctionForm->Timer1) != 0)
         return;
     AuctionPanelBitmapDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionPanelBitmap));
-    AuctionTransferBlitDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->knopfimage));
+    AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->knopfimage));
     BitBlt(AuctionTransferBlitDC, AuctionRegions[2][0], AuctionRegions[2][1], 340, 65, AuctionPanelBitmapDC, 0, 0,
            SRCCOPY);
     DrawBitmapText(AUCTION_KNOPF, 10, 200, 35, 100, 0, 1, AuctionTexts[0]);
@@ -298,26 +297,17 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
         TControl__SetHeight(65, AuctionForm->knopfimage);
         TControl__SetWidth(340, AuctionForm->leiste);
         TControl__SetHeight(16, AuctionForm->leiste);
-#ifdef HD
-        Shared.Tail.With = AuctionForm;
-        ScaleChild(Shared.Tail.With->AuktionsImage);
-        FIT_CHILD(Shared.Tail.With->knopfimage)
-        FIT_CHILD(Shared.Tail.With->leiste)
-        TControl__SetBounds((int)(TScreen__GetWidth(Screen) - 340 * UIScale) / 2,
-                            (int)(TScreen__GetHeight(Screen) - 316 * UIScale) / 2, 340 * UIScale, 316 * UIScale,
-                            Shared.Tail.With);
-#endif
         CREATE_BITMAP(AuctionWorkBitmap);
         LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktbild.BMP"), AuctionWorkBitmap);
         SHOW_WORK_BITMAP(TImage__GetCanvas(AuctionForm->AuktionsImage), 0, 0, 340, 235);
         CREATE_BITMAP(AuctionWorkBitmap);
         LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktleis.BMP"), AuctionWorkBitmap);
-        SHOW_WORK_BITMAP(IMAGE_CANVAS(AuctionForm->leiste), 0, 0, 340, 16);
+        SHOW_WORK_BITMAP(TImage__GetCanvas(AuctionForm->leiste), 0, 0, 340, 16);
         DrawBitmapText(AuctionForm->leiste, 10, 0, 1, AuctionRegions[5][2] - AuctionRegions[5][0], 0, 1,
                        AuctionTexts[10]);
         CREATE_BITMAP(AuctionWorkBitmap);
         LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktfens.BMP"), AuctionWorkBitmap);
-        SHOW_WORK_BITMAP(IMAGE_CANVAS(AuctionForm->knopfimage), 0, 0, 340, 65);
+        SHOW_WORK_BITMAP(TImage__GetCanvas(AuctionForm->knopfimage), 0, 0, 340, 65);
         CREATE_BITMAP(AuctionAnimationBitmap);
         LOAD_BITMAP(Shared.Temp, CODE_TEXT("auktanim.BMP"), AuctionAnimationBitmap);
         CREATE_BITMAP(AuctionWorkBitmap);
@@ -471,7 +461,7 @@ void TAuktionsform__Timer3Timer(TObject Sender, void *Self)
                 AuctionTicks = 0;
                 if (AuctionPhase == 3) {
                     AuctionPanelBitmapDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionPanelBitmap));
-                    AuctionTransferBlitDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->knopfimage));
+                    AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->knopfimage));
                     BitBlt(AuctionTransferBlitDC, AuctionRegions[2][0], AuctionRegions[2][1], 340, 65,
                            AuctionPanelBitmapDC, 0, 0, SRCCOPY);
                     DrawBitmapText(AuctionForm->knopfimage, 10, 46, 10, 128, 1, 1,
@@ -502,7 +492,7 @@ void TAuktionsform__leisteMouseDown(TObject Sender, uint8_t Button, uint8_t Shif
     if (PointInAuctionRegion(X, Y, 6)) {
         AuctionPressedRegion = 6;
         AuctionBlitSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(SharedButtonBitmap1));
-        AuctionTransferBlitDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->leiste));
+        AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->leiste));
         BitBlt(AuctionTransferBlitDC, 0, 0, 16, 16, AuctionBlitSourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(AuctionForm->leiste);
         ResolveAuctionWithComputerBid();
@@ -512,7 +502,7 @@ void TAuktionsform__leisteMouseDown(TObject Sender, uint8_t Button, uint8_t Shif
         GetCursorPos(&WindowDragOffset);
         WindowDragOffset.X = WindowDragOffset.X - AuctionForm->Form.Left; /* - Left */
         WindowDragOffset.Y = WindowDragOffset.Y - AuctionForm->Form.Top;  /* - Top */
-        TForm__SetClientHeight(COLLAPSED_HEIGHT, AuctionForm);
+        TForm__SetClientHeight(16, AuctionForm);
         AuctionTitleCollapsed = (Shift & 0x40) != 0;
     }
 } /* ssDouble */
@@ -540,7 +530,7 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
 {
     uint8_t Temp[256];
     if (AuctionPressedRegion == 5 && AuctionTitleCollapsed == 0)
-        TForm__SetClientHeight(UI_PIXELS(316), AuctionForm);
+        TForm__SetClientHeight(316, AuctionForm);
     if (PointInAuctionRegion(X, Y, 6) && AuctionPressedRegion == 6 && COMPONENT_TAG(Self->Timer1) == 0)
         CloseAuctionWindow(); /* Timer1.Tag = 0 */
     AuctionTitleStripWorkBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
@@ -548,7 +538,7 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
     PStrCat(Temp, CODE_TEXT("auktleis.BMP"));
     TGraphic__LoadFromFile(Temp, AuctionTitleStripWorkBitmap);
     AuctionTransferBlitDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionTitleStripWorkBitmap));
-    AuctionBackgroundCopyDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->leiste));
+    AuctionBackgroundCopyDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->leiste));
     BitBlt(AuctionBackgroundCopyDC, 0, 0, 340, 16, AuctionTransferBlitDC, 0, 0, SRCCOPY);
     TObject__Free(AuctionTitleStripWorkBitmap);
     DrawBitmapText(AuctionForm->leiste, 10, 0, 0, AuctionRegions[5][2] - AuctionRegions[5][0], 0, 1, AuctionTexts[10]);
@@ -566,7 +556,7 @@ void TAuktionsform__leisteMouseUp(TObject Sender, uint8_t Button, uint8_t Shift,
     PStrCat(Temp, CODE_TEXT("auktknop.BMP"));                                                                          \
     TGraphic__LoadFromFile(Temp, AuctionButtonStripWorkBitmap);                                                        \
     AuctionBlitSourceDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionButtonStripWorkBitmap));                        \
-    AuctionTransferBlitDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->knopfimage));                                 \
+    AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->knopfimage));                            \
     BitBlt(AuctionTransferBlitDC, AuctionRegions[Region][0], AuctionRegions[Region][1], 102, 26, AuctionBlitSourceDC,  \
            0, 0, SRCCOPY);                                                                                             \
     TObject__Free(AuctionButtonStripWorkBitmap)
@@ -614,7 +604,7 @@ void TAuktionsform__knopfimageMouseUp(TObject Sender, uint8_t Button, uint8_t Sh
         if (PointInAuctionRegion(X, Y, 3) && AuctionPressedRegion == 3) {
             AuctionActive = 1;
             AuctionPanelBitmapDC = TCanvas__GetHandle(TBitmap__GetCanvas(AuctionPanelBitmap));
-            AuctionTransferBlitDC = TCanvas__GetHandle(IMAGE_CANVAS(AuctionForm->knopfimage));
+            AuctionTransferBlitDC = TCanvas__GetHandle(TImage__GetCanvas(AuctionForm->knopfimage));
             BitBlt(AuctionTransferBlitDC, AuctionRegions[2][0], AuctionRegions[2][1], 340, 65, AuctionPanelBitmapDC, 0,
                    0, SRCCOPY);
             DrawBitmapText(AUCTION_KNOPF, 10, 46, 8, 128, 0, 1, AuctionTexts[8]);

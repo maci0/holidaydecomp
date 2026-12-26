@@ -1,5 +1,4 @@
 /* PAUSE.PAS: pause window. */
-#include "render/hd_view.h"
 #include "rtl.h"
 #include "vcl.h"
 #include "win16.h"
@@ -63,9 +62,6 @@ void ShowPauseWindow(TPauseform *PauseWindow)
     DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(PauseWindow->Pausebild));
     BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(PauseWindow), TControl__GetClientHeight(PauseWindow), SourceDC,
            0, 0, SRCCOPY);
-#ifdef HD
-    ScalePanel(PauseWindow, PauseWindow->Pausebild);
-#endif
     TForm__Show(PauseWindow);
 }
 #endif
