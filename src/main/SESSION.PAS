@@ -207,20 +207,6 @@ const
 
 {$F-}
 procedure WriteWindowStates(var StateFile: file);
-type
-{$IFDEF WIN32}
-  TWindowStateTable = array[0..16] of TForm;
-{$ELSE}
-  TWindowStateView = packed record
-    LeadingFormFields: array[0..29] of Byte;
-    Left, Top, Width, Height: Integer;
-    FieldsBeforeVisible: array[0..2] of Byte;
-    Visible, Enabled: Byte;
-  end;
-  PWindowStateView = ^TWindowStateView;
-  TWindowStateTable = array[0..16] of PWindowStateView;
-{$ENDIF}
-  PWindowStateTable = ^TWindowStateTable;
 var
   WindowIndex: ShortInt;
   GeometryValue: Integer;
@@ -258,9 +244,6 @@ begin
 end;
 
 procedure RestoreWindowStates(var StateFile: file);
-type
-  TStateWindows = array[0..16] of TForm;
-  PStateWindows = ^TStateWindows;
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;

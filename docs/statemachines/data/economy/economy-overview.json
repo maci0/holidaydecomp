@@ -132,7 +132,7 @@
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1694"
+      "src": "DATEN.PAS:1692"
     },
     {
       "from": "finance-window",

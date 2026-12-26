@@ -77,6 +77,21 @@ const
   WindowIndexMenu = 15;
   WindowIndexOverviewMap = 16;
 type
+  TStateWindows = array[0..16] of TForm;
+  PStateWindows = ^TStateWindows;
+{$IFDEF WIN32}
+  TWindowStateTable = TStateWindows;
+{$ELSE}
+  TWindowStateView = packed record
+    LeadingFormFields: array[0..29] of Byte;
+    Left, Top, Width, Height: Integer;
+    FieldsBeforeVisible: array[0..2] of Byte;
+    Visible, Enabled: Byte;
+  end;
+  PWindowStateView = ^TWindowStateView;
+  TWindowStateTable = array[0..16] of PWindowStateView;
+{$ENDIF}
+  PWindowStateTable = ^TWindowStateTable;
   TCommonMenuCaptions = array[0..CommonMenuCaptionCount - 1] of string;
   PCommonMenuCaptions = ^TCommonMenuCaptions;
   TContextHintRows = array[0..ContextHintCount - 1] of string[30];
@@ -454,20 +469,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00020799 }
 procedure WriteWindowStates(var StateFile: file);
-type
-{$IFDEF WIN32}
-  TWindowStateTable = array[0..16] of TForm;
-{$ELSE}
-  TWindowStateView = packed record
-    LeadingFormFields: array[0..29] of Byte;
-    Left, Top, Width, Height: Integer;
-    FieldsBeforeVisible: array[0..2] of Byte;
-    Visible, Enabled: Byte;
-  end;
-  PWindowStateView = ^TWindowStateView;
-  TWindowStateTable = array[0..16] of PWindowStateView;
-{$ENDIF}
-  PWindowStateTable = ^TWindowStateTable;
 var
   WindowIndex: ShortInt;
   GeometryValue: Integer;
@@ -498,9 +499,6 @@ end;
 
 { ADDRESS: MAIN 0x000208d7 }
 procedure RestoreWindowStates(var StateFile: file);
-type
-  TStateWindows = array[0..16] of TForm;
-  PStateWindows = ^TStateWindows;
 var
   WindowIndex: ShortInt;
   SavedFlag: Byte;
