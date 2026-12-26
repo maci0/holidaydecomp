@@ -131,8 +131,6 @@ type
   TSignedMapPoint = packed record
     X, Y: SmallInt;
   end;
-  TGlyphByteTable = array[0..255] of Byte;
-  PGlyphByteTable = ^TGlyphByteTable;
   TClassSlotIndices = array[0..11] of ShortInt;
 
 function GetMappedCategoryName(ClassID: Byte): string;
@@ -240,8 +238,8 @@ uses {$IFDEF PLUS}LANPLAY, PLUSVIEW, PLUSTEXT, {$ENDIF}
 {$ENDIF}
 
 var
-  GlyphAdvances: PGlyphByteTable absolute MAP.FontGlyphAdvances;
-  GlyphColumns: PGlyphByteTable absolute MAP.FontGlyphColumns;
+  GlyphAdvances: PByteBuffer absolute MAP.FontGlyphAdvances;
+  GlyphColumns: PByteBuffer absolute MAP.FontGlyphColumns;
   PlacementRules: PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
   Footprints: PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
@@ -1535,8 +1533,8 @@ procedure InitializeFontResources;
 begin
   MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
   Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
-  GetMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
-  GetMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
+  GetMem(MAP.FontGlyphAdvances, SizeOf(TByteBuffer));
+  GetMem(MAP.FontGlyphColumns, SizeOf(TByteBuffer));
   LoadFontMetrics;
 {$IFDEF PLUS}
   LoadOutlineInks(Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle,
@@ -1551,8 +1549,8 @@ begin
   ReleaseOutlineFonts;
 {$ENDIF}
   TObject(MAP.FontBitmap).Free;
-  FreeMem(MAP.FontGlyphAdvances, SizeOf(TGlyphByteTable));
-  FreeMem(MAP.FontGlyphColumns, SizeOf(TGlyphByteTable));
+  FreeMem(MAP.FontGlyphAdvances, SizeOf(TByteBuffer));
+  FreeMem(MAP.FontGlyphColumns, SizeOf(TByteBuffer));
 end;
 
 { ADDRESS: MAIN 0x00062bae }

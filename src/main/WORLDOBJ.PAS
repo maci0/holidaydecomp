@@ -60,9 +60,11 @@ type
     SkippedBeforeLoanCharges: array[0..59] of Byte;
     Charges: array[0..8] of LongInt;
   end;
+  TBalances = array[1..8] of LongInt;
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
+  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
@@ -77,22 +79,20 @@ const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
 var
-  ClassZeroNodeHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  ClassOneOrTwoNodeHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
   ClassZeroNode: SCHLUSS.PFirstRegionChildNode;
   ClassOneOrTwoNode: SCHLUSS.PSecondRegionChildNode;
 begin
-  ClassZeroNode := ClassZeroNodeHead;
+  ClassZeroNode := FirstHead;
   while ClassZeroNode <> nil do
   begin
     with ClassZeroNode^ do
       if LongInt(FramePhase) = (LongInt(TileX) + LongInt(TileY)) mod SpawnPhaseCount then
         if Random(ChancePercentRange) < (LongInt(ClassZeroCount) * ChancePercentRange) div
-          LongInt(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].Capacity) then
+          LongInt(Rules^[Kind].Capacity) then
           EREIGN.SpawnActorsForTileKind(PackedPosition);
     ClassZeroNode := ClassZeroNode^.Next;
   end;
-  ClassOneOrTwoNode := ClassOneOrTwoNodeHead;
+  ClassOneOrTwoNode := SecondHead;
   while ClassOneOrTwoNode <> nil do
   begin
     with ClassOneOrTwoNode^ do
@@ -116,8 +116,6 @@ end;
 
 { ADDRESS: MAIN 0x000f0191 }
 function GetActorBalance(Actor: Byte): LongInt;
-var
-  Balances: array[1..8] of LongInt absolute MAP.ActorLedgerAndWaveStorage;
 begin
   if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0 then
   begin
@@ -130,16 +128,11 @@ begin
     GetActorBalance := 100000000;
 end;
 
-type
-  TBalances = array[1..8] of LongInt;
-
 { ADDRESS: MAIN 0x000f01e7 }
 procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
 const
   MaxBalance = MaxLongInt;
   MinBalance = -2147483647 - 1;
-var
-  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
 begin
   if (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) and (Actor >= 1) and
     (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
@@ -1307,7 +1300,6 @@ end;
 { ADDRESS: MAIN 0x000f3271 }
 procedure InitializeFinanceAndRegionState;
 var
-  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
   ActorIndex: Word;
 begin
   for ActorIndex := 2 to 8 do

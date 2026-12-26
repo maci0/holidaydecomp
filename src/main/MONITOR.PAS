@@ -588,8 +588,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
-var
-  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
 begin
   IsMonitorControlHit := PointWithinBounds(X, Y,
     Bounds.Regions[Region].MinX, Bounds.Regions[Region].MinY,

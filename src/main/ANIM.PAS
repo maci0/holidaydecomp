@@ -2160,7 +2160,6 @@ var
   PackedTile: LongInt absolute TileX;
   PackedCell: LongInt absolute CellX;
 {$ENDIF}
-  FootprintKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := LastReservedActorSlot + 1 to LastActorSlotIndex do
     if (SignedSlots^[SlotIndex].TileX = TileX) and
@@ -2170,9 +2169,9 @@ begin
     (ReadBoundedStructureTileKind(TileX, TileY) <> PalmTreeTileKind) then
   begin
     GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Origin);
-    FootprintKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
-    for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Width - 1 do
-      for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[FootprintKind].Height - 1 do
+    PreviewKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
+    for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
+      for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
       begin
         CellX := Integer(Origin.X) + OffsetX;
         CellY := Integer(Origin.Y) + OffsetY;

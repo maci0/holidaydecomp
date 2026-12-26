@@ -45,16 +45,6 @@ type
     CloseLabel: string;
   end;
   PFinanceCloseLabelView = ^TFinanceCloseLabelView;
-  TFinanceAdvertisingCaptions = array[0..7] of string[20];
-  PFinanceAdvertisingCaptions = ^TFinanceAdvertisingCaptions;
-  TFinanceRenovationCaptions = array[0..5] of string[20];
-  PFinanceRenovationCaptions = ^TFinanceRenovationCaptions;
-  TFinanceCaptionBanks = packed record
-    LeadingWindowUiState: array[0..85] of Byte;
-    AdvertisingCaptions: PFinanceAdvertisingCaptions;
-    RenovationCaptions: PFinanceRenovationCaptions;
-    Tail: Word;
-  end;
 
 const
   FinanceTakeLoanLabelIndex = 32;
@@ -206,6 +196,12 @@ const
   FinanceItemBoundsCount = 118;
 type
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
+  TFinanceCaptionBanks = packed record
+    LeadingWindowUiState: array[0..85] of Byte;
+    AdvertisingCaptions: MAP.PAdvertisingCaptions;
+    RenovationCaptions: MAP.PRenovationCaptions;
+    Tail: Word;
+  end;
 var
   FinanceMenuForm: TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
@@ -1136,8 +1132,8 @@ const
 {$IFNDEF WIN32}
   RenovationStorageSizeCheck = 1 div Ord(SizeOf(DATEN.PadData1200_00CA) = 128);
 {$ENDIF}
-  AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceAdvertisingCaptions) = 168);
-  RenovationCaptionSizeCheck = 1 div Ord(SizeOf(TFinanceRenovationCaptions) = 126);
+  AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(MAP.TAdvertisingCaptions) = 168);
+  RenovationCaptionSizeCheck = 1 div Ord(SizeOf(MAP.TRenovationCaptions) = 126);
 var
   ItemIndex: ShortInt;
 begin
