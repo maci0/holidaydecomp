@@ -104,7 +104,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
             declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
             captions = dependency[dependency.index("const\n{$IFDEF ENGLISH}"):dependency.index("  TContextHintRows =")] if unit == "DATEN" else ""
-            (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls;\n"
+            (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls,Forms;\n"
                                                  + captions + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProbeForm.GetOverviewVerticalThumbY;\n"
