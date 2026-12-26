@@ -64,7 +64,7 @@
     {
       "from": "start",
       "to": "complete",
-      "src": "MAP.PAS:3180",
+      "src": "MAP.PAS:3179",
       "doc": "Clear layers for a load or scenario and finish progress immediately.",
       "event": "initialize",
       "guard": "loadMap || scenario",
@@ -80,7 +80,7 @@
     {
       "from": "start",
       "to": "choose-generator",
-      "src": "MAP.PAS:3192",
+      "src": "MAP.PAS:3191",
       "doc": "Clear layers and allocate the two polygon work buffers.",
       "event": "initialize",
       "guard": "!loadMap && !scenario",
@@ -97,7 +97,7 @@
     {
       "from": "choose-generator",
       "to": "smooth",
-      "src": "MAP.PAS:3195",
+      "src": "MAP.PAS:3194",
       "doc": "Raise terrain along the closed path.",
       "guard": "generator == 0",
       "calls": [
@@ -107,7 +107,7 @@
     {
       "from": "choose-generator",
       "to": "smooth",
-      "src": "MAP.PAS:3196",
+      "src": "MAP.PAS:3195",
       "doc": "Scatter twenty terrain groups around the map.",
       "guard": "generator == 1",
       "calls": [
@@ -117,7 +117,7 @@
     {
       "from": "choose-generator",
       "to": "smooth",
-      "src": "MAP.PAS:3197",
+      "src": "MAP.PAS:3196",
       "doc": "Generate terrain around the central area.",
       "guard": "generator == 2",
       "calls": [
@@ -127,14 +127,14 @@
     {
       "from": "choose-generator",
       "to": "smooth",
-      "src": "MAP.PAS:3199",
+      "src": "MAP.PAS:3198",
       "doc": "Proceed to smoothing when the selector matches no generator.",
       "guard": "generator < 0 || generator > 2"
     },
     {
       "from": "smooth",
       "to": "slopes",
-      "src": "MAP.PAS:3199",
+      "src": "MAP.PAS:3198",
       "doc": "Release both polygon buffers and smooth the height grid.",
       "actions": [
         "progress = 32"
@@ -149,7 +149,7 @@
     {
       "from": "slopes",
       "to": "variants",
-      "src": "MAP.PAS:3204",
+      "src": "MAP.PAS:3203",
       "doc": "Recompute slopes across the map after smoothing.",
       "actions": [
         "progress = 48"
@@ -162,7 +162,7 @@
     {
       "from": "variants",
       "to": "rivers",
-      "src": "MAP.PAS:3206",
+      "src": "MAP.PAS:3205",
       "doc": "Populate tile variants and palm trees before laying rivers.",
       "actions": [
         "progress = 51"
@@ -175,7 +175,7 @@
     {
       "from": "rivers",
       "to": "regions",
-      "src": "MAP.PAS:3208",
+      "src": "MAP.PAS:3207",
       "doc": "Attempt the configured number of rivers.",
       "actions": [
         "progress = 70"
@@ -188,7 +188,7 @@
     {
       "from": "regions",
       "to": "coarse-effects",
-      "src": "MAP.PAS:3210",
+      "src": "MAP.PAS:3209",
       "doc": "Rebuild connected land regions for subsequent world logic.",
       "actions": [
         "progress = 74"
@@ -201,7 +201,7 @@
     {
       "from": "coarse-effects",
       "to": "complete",
-      "src": "MAP.PAS:3212",
+      "src": "MAP.PAS:3211",
       "doc": "Apply the initial coarse map effects and finish progress.",
       "actions": [
         "progress = 100"
