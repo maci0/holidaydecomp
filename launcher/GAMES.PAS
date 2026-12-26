@@ -90,6 +90,8 @@ function BuildOf(const Game: TGame; Build: TBuild): TBuild;
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
 { A program and data, or the setup.dat that tells where the data is. }
 function IsGame(const Folder: string): Boolean;
+{ Complete Holiday Island data files in Folder, even before programs are unpacked beside them. }
+function HasGameData(const Folder: string): Boolean;
 { 32-bit Classic is the original game of one language and plays matching-language data. }
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
 function HasOldProgram(const Folder: string): Boolean;
@@ -418,6 +420,20 @@ begin
   Result := Result and (DirectoryExists(WithSlash(Folder) + 'DATA') or FileExists(WithSlash(Folder) + 'setup.dat'));
 end;
 
+function HasGameData(const Folder: string): Boolean;
+var
+  Root: string;
+begin
+  Result := False;
+  if (Folder = '') or (CompareText(ExtractFileExt(ExcludeTrailingPathDelimiter(Folder)), Unfinished) = 0) then Exit;
+  Root := WithSlash(Folder);
+  Result := (FileBytes(Root + 'DATA\MODATYP.DAT') > 0) and (FileBytes(Root + 'GRAFIK\FONT.BMP') > 0) and
+    (FileBytes(Root + 'TEXTE\START.TXT') > 0) and DirectoryExists(Root + 'SZENARIO') and
+    DirectoryExists(Root + 'MUSIK') and DirectoryExists(Root + 'MAPS') and
+    (DirectoryExists(Root + 'FILMHI') or DirectoryExists(Root + 'FILMLO')) and
+    (DirectoryExists(Root + 'SOUND') or DirectoryExists(Root + 'SOUNDLO'));
+end;
+
 procedure FindFolders(const Base, Home: string; Added, Known, Found: TStrings);
 var
   I: Integer;
@@ -497,6 +513,10 @@ end;
 
 function BuildOf(const Game: TGame; Build: TBuild): TBuild;
 begin
+  Result := Build;
+  if (Result in Game.Builds) and (Game.Missing[Result] = '') then Exit;
+  for Result := Low(TBuild) to High(TBuild) do
+    if (Result in Game.Builds) and (Game.Missing[Result] = '') then Exit;
   Result := Build;
   if Result in Game.Builds then Exit;
   for Result := Low(TBuild) to High(TBuild) do

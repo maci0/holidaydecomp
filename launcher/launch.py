@@ -62,6 +62,31 @@ def find_executable(directory: Path, build: Build) -> Path | None:
     return None
 
 
+def find_installation(play_root: Path, variant: str, pack: str, original_text: bool = False) -> Path:
+    """Return the preferred installation folder, falling back to an existing launcher install in play_root."""
+    default = play_root / installation_name(variant, pack, original_text)
+    build = BUILDS[variant]
+    try:
+        if find_executable(default, build):
+            return default
+        if play_root.is_dir():
+            fallback_names = {
+                "free": ("holiday-free", "holiday-mixed"),
+                "rgb": ("holiday-free", "holiday-mixed"),
+                "original": ("holiday-original", "holiday-english", "holiday-german"),
+            }.get(pack, ())
+            candidates = [play_root / name for name in fallback_names] + sorted(
+                path for path in play_root.iterdir()
+                if path.is_dir() and path.name.startswith("holiday-") and path.name not in fallback_names
+            )
+            for candidate in candidates:
+                if find_executable(candidate, build):
+                    return candidate
+    except OSError:
+        pass
+    return default
+
+
 def default_profile(play_root: Path) -> tuple[str, str]:
     for variant in ("plus", "german", "english", "german32", "english32"):
         build = BUILDS[variant]
@@ -72,6 +97,12 @@ def default_profile(play_root: Path) -> tuple[str, str]:
                     return variant, pack
             except OSError:
                 continue
+    for variant in ("plus", "english32", "german32", "english", "german"):
+        build = BUILDS[variant]
+        for pack in (("free", "original") if not build.hd else ("rgb", "free", "original")):
+            candidate = find_installation(play_root, variant, pack)
+            if candidate != play_root / f"{variant}-{pack}":
+                return variant, pack
     return "plus", "rgb"
 
 

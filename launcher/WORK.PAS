@@ -185,6 +185,10 @@ const
 { The launcher carries the programs. One that was built later, such as a fresh build, stays. A game gets only the 32-bit
   Classic that its data fits. }
 procedure UnpackPrograms(const Folder: string);
+{ Whether a program can create files in Folder. }
+function CanWrite(const Folder: string): Boolean;
+{ Writable folder with complete game data and no 16-bit retail program (whose 16-bit WAVEMIX.DLL must stay untouched). }
+function IsWritableDataFolder(const Folder: string): Boolean;
 
 implementation
 
@@ -294,10 +298,45 @@ begin
   end;
 end;
 
-{ Games with a program of the launcher get the current one, which also keeps LAN players on one version. }
+{ Games with a Win32 program get the current ones, which also keeps LAN players on one version. }
 procedure Update(const Folder: string);
 begin
-  if HasBuild(Folder, gbPlus) or HasOldProgram(Folder) then UnpackPrograms(Folder);
+  if HasBuild(Folder, gbPlus) or HasBuild(Folder, gbEnglish32) or HasBuild(Folder, gbGerman32) or HasOldProgram(Folder) then
+    UnpackPrograms(Folder);
+end;
+
+function IsWritableDataFolder(const Folder: string): Boolean;
+var
+  Drive: string;
+begin
+  Result := False;
+  if not HasGameData(Folder) then Exit;
+  if HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) then Exit;
+  Drive := ExtractFileDrive(ExpandFileName(Folder));
+  if (Drive <> '') and (GetDriveType(PChar(Drive + '\')) = DRIVE_CDROM) then Exit;
+  Result := CanWrite(Folder);
+end;
+
+procedure ActivateDataFolder(const Folder: string);
+begin
+  if not IsWritableDataFolder(Folder) then Exit;
+  UnpackPrograms(Folder);
+  PrepareFolder(Folder);
+end;
+
+procedure ActivateDataSubfolders(const Parent: string);
+var
+  Search: TSearchRec;
+begin
+  if FindFirst(WithSlash(Parent) + '*', faDirectory, Search) <> 0 then Exit;
+  try
+    repeat
+      if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') then
+        ActivateDataFolder(WithSlash(Parent) + Search.Name);
+    until FindNext(Search) <> 0;
+  finally
+    SysUtils.FindClose(Search);
+  end;
 end;
 
 constructor TFindGames.Create(AWindow: HWND; OnDone: TNotifyEvent);
@@ -331,12 +370,23 @@ begin
   try
     if Only <> '' then
     begin
+      if not IsGame(Only) then ActivateDataFolder(Only);
       if IsGame(Only) then Found.Add(Only);
     end
     else
     begin
-      { Data beside the launcher becomes a game. }
+      { Data beside the launcher, in play, or in added/known folders becomes playable without re-installing. }
       if DirectoryExists(Home + 'DATA') then UnpackPrograms(Home);
+      ActivateDataFolder(Base);
+      ActivateDataSubfolders(Home + 'play\');
+      if CompareText(Home, Base) <> 0 then ActivateDataSubfolders(Base + 'play\');
+      ActivateDataSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Base)) + 'play\');
+      for I := 0 to Added.Count - 1 do
+      begin
+        ActivateDataFolder(Added[I]);
+        ActivateDataSubfolders(Added[I]);
+      end;
+      for I := 0 to Known.Count - 1 do ActivateDataFolder(Known[I]);
       FindFolders(Base, Home, Added, Known, Found);
     end;
     SetLength(Games, Found.Count);
@@ -437,14 +487,18 @@ end;
 procedure TPickGame.Work;
 var
   Search: TSearchRec;
+  Candidate: string;
 begin
   Folder := ExcludeTrailingPathDelimiter(Folder);
-  if IsGame(Folder) then Game := Folder
+  if IsGame(Folder) or IsWritableDataFolder(Folder) then Game := Folder
   else if FindFirst(Folder + '\*', faDirectory, Search) = 0 then
   try
     repeat
-      if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') and IsGame(Folder + '\' + Search.Name) then
-        Game := Folder + '\' + Search.Name;
+      if (Search.Attr and faDirectory <> 0) and (Search.Name[1] <> '.') then
+      begin
+        Candidate := Folder + '\' + Search.Name;
+        if IsGame(Candidate) or IsWritableDataFolder(Candidate) then Game := Candidate;
+      end;
     until (Game <> '') or (FindNext(Search) <> 0);
   finally
     SysUtils.FindClose(Search);

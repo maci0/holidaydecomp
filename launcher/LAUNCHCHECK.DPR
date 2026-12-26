@@ -252,6 +252,10 @@ begin
   Check(BestGame(Games, 'C:\games\gone', gbPlus) = 2, 'a game beside one that is gone');
   Check(BestGame(Games, 'E:\gone', gbPlus) = 1, 'a complete game');
   Check((BuildOf(Games[2], gbPlus) = gbGerman32) and (BuildOf(Games[1], gbGerman16) = gbPlus), 'a version it has');
+  Games[1].Builds := [gbPlus, gbEnglish32];
+  Games[1].Missing[gbPlus] := '';
+  Games[1].Missing[gbEnglish32] := 'English game files';
+  Check(BuildOf(Games[1], gbEnglish32) = gbPlus, 'prefers a usable build over a broken one');
 end;
 
 procedure CheckPaint;
@@ -560,6 +564,7 @@ begin
       (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
     { Once read, the window asks no more. }
     MakeFile(Game + '\' + MarkNames[atMusic], 100);
+    Check(HasGameData(Game) and not HasGameData(Base + '\two') and not HasGameData(Game + Unfinished), 'game data check');
     Info := Survey(Game);
     Check((Info.Builds = [gbPlus, gbEnglish32]) and (Info.Missing[gbPlus] = '') and (Info.Missing[gbEnglish32] = '') and
       (Info.Missing[gbGerman16] <> '') and (gbPlus in Info.English) and (gbPlus in Info.German) and (Info.Data.Original = []) and

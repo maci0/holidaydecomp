@@ -262,7 +262,11 @@ class Launcher:
         return launch.installation_name(self.variant, self.assets.get(), self.original_text.get())
 
     def installation(self, profile: str | None = None) -> Path:
-        profile = self.profile if profile is None else profile
+        if profile is None:
+            override = self.overrides.get(self.profile)
+            if override is not None:
+                return override
+            return launch.find_installation(launch.PLAY_ROOT, self.variant, self.assets.get(), self.original_text.get())
         return self.overrides.get(profile, launch.PLAY_ROOT / profile)
 
     def installed_classic_language(self, variants: dict[str, str]) -> str:
@@ -340,6 +344,7 @@ class Launcher:
             executable = None
         self.status.set(f"Found {build.executable}" if executable else f"Missing {build.executable} in this folder")
         self.status_label.configure(style="Ready.TLabel" if executable else "Status.TLabel")
+        self.play_button.state(["!disabled"] if executable else ["disabled"])
 
     def browse(self) -> None:
         initial = self.installation()

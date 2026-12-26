@@ -116,6 +116,16 @@ class InstallationTest(unittest.TestCase):
             (folder / "HOLIDAYE.EXE").touch()
             self.assertEqual(launch.default_profile(play), ("english", "free"))
 
+    def test_finds_existing_windows_launcher_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            play = Path(directory)
+            folder = play / "holiday-free"
+            folder.mkdir()
+            (folder / "HOLIDAYPLUS.EXE").touch()
+            self.assertEqual(launch.default_profile(play), ("plus", "rgb"))
+            self.assertEqual(launch.find_installation(play, "plus", "rgb"), folder)
+            self.assertEqual(launch.find_installation(play, "plus", "free"), folder)
+
     def test_each_build_finds_its_own_executable(self):
         with tempfile.TemporaryDirectory() as directory:
             portables = Path(directory) / "Holiday Island portable"

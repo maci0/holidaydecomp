@@ -15,7 +15,7 @@ Settings and the list of games live in `%APPDATA%\Holiday Island\LAUNCHER.INI`, 
 
 Games and downloads go into `play` beside the launcher. From a read-only or temporary folder they go to `%LOCALAPPDATA%\Holiday Island`, and beside a 16-bit game into the subfolder `Launcher` to keep its `WAVEMIX.DLL`.
 
-Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Lists call a game by its files and language, such as **Mix, German** (no language if it speaks both), with its folder beside the name. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
+Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Writable folders with complete game data (without a 16-bit retail program) get the embedded Win32 executables and `setup.dat` unpacked in place so they are playable immediately without re-installing. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Lists call a game by its files and language, such as **Mix, German** (no language if it speaks both), with its folder beside the name. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
 
 ## Versions
 
@@ -35,7 +35,7 @@ First launch offers the original game (ISO, CD or folder) and the free version; 
 | The CD would bring only the other language | Says so, and offers to add the other CD |
 | A source is missing | Names it and offers the file picker, archive.org or the download |
 
-**Install** is for choosing sources and target yourself. It lists three sources (German original, English original, free assets), auto-populating from last session, images beside the launcher / in `play` / in `Downloads`, CD drives and installed games (with archive.org or download buttons for missing ones). Add via picker or drag-and-drop:
+**Install** is for choosing sources and target yourself. When the selected files already exist in an installed game and no custom target folder is typed, the action button offers **Play existing** instead of duplicating the install. It lists three sources (German original, English original, free assets), auto-populating from last session, images beside the launcher / in `play` / in `Downloads`, CD drives and installed games (with archive.org or download buttons for missing ones). Add via picker or drag-and-drop:
 - German/English CD (drive, folder, or `.iso`/`.bin`/`.img`/`.mdf` raw-sector image)
 - prepared [free asset pack](https://github.com/maci0/holiday-free-data) folder
 - pure-original or pure-free installed game

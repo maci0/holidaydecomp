@@ -15,7 +15,8 @@ const
 type
   TPage = (pgPlay, pgLan, pgSettings, pgInstall);
   { What the stub does. }
-  TAction = (acNone, acPlay, acGet, acLocate, acInstallPage, acInstall, acBuild, acSource, acOpenLobby, acCopyCode, acStart, acReady);
+  TAction = (acNone, acPlay, acPlayExisting, acGet, acLocate, acInstallPage, acInstall, acBuild, acSource, acOpenLobby,
+    acCopyCode, acStart, acReady);
   TChosen = procedure(Index: Integer) of object;
   TMainForm = class(TPoster)
   private
@@ -163,6 +164,7 @@ type
     procedure CodeShared(Sender: TObject);
     { Games }
     function Current: Integer;
+    function ExistingInstall: Integer;
     function LanGame: Integer;
     function GameLanguage(const Game: TGame; Build: TBuild; var German: Boolean): Boolean;
     function HasOriginal: Boolean;
@@ -1076,6 +1078,13 @@ begin
   Result := BestGame(FGames, FSettings.Folder, FSettings.Build);
 end;
 
+{ An already-installed game matching the Install page's selection when the player did not type a custom folder, or -1. }
+function TMainForm.ExistingInstall: Integer;
+begin
+  if FTarget <> '' then Result := -1
+  else Result := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German);
+end;
+
 { The one for the lobby, or -1. }
 function TMainForm.LanGame: Integer;
 begin
@@ -1538,7 +1547,11 @@ begin
   else
     case FPage of
       pgPlay, pgSettings: TakePlay;
-      pgInstall: Take(acInstall, 'Install', 'Installieren', True);
+      pgInstall:
+        if ExistingInstall >= 0 then
+          Take(acPlayExisting, 'Play existing', 'Vorhandenes spielen', FGame = 0,
+            ShortPath(FGames[ExistingInstall].Folder))
+        else Take(acInstall, 'Install', 'Installieren', True);
       pgLan:
         if FSurveyed and (LanGame < 0) then Take(acInstallPage, 'Install the game', 'Spiel installieren')
         else if FLobby.State in [lsBrowsing, lsJoining] then
@@ -1586,6 +1599,18 @@ begin
       begin
         FNote := '';
         Index := Current;
+        Launch(Index, BuildOf(FGames[Index], FSettings.Build), gmSolo, '');
+      end;
+    acPlayExisting:
+      begin
+        Index := ExistingInstall;
+        if Index < 0 then Exit;
+        FSettings.Folder := FGames[Index].Folder;
+        FNote := '';
+        FNew := False;
+        FUnfolded := False;
+        Changed;
+        ShowPage(pgPlay);
         Launch(Index, BuildOf(FGames[Index], FSettings.Build), gmSolo, '');
       end;
     acGet:
@@ -1854,27 +1879,37 @@ var
   Items: array of string;
   Build: TBuild;
   Selected: Integer;
+  UsableOnly: Boolean;
 begin
   Selected := -1;
   Items := nil;
   FOffered := Copy(FGames, Current, 1);
+  UsableOnly := False;
   with FOffered[0] do
+  begin
     for Build := Low(TBuild) to High(TBuild) do
-      if Build in Builds then
+      if (Build in Builds) and (Missing[Build] = '') then UsableOnly := True;
+    for Build := Low(TBuild) to High(TBuild) do
+      if (Build in Builds) and (not UsableOnly or (Missing[Build] = '')) then
       begin
         SetLength(Items, Length(Items) + 1);
         Items[High(Items)] := Titles[Build];
         if Build = BuildOf(FOffered[0], FSettings.Build) then Selected := High(Items);
       end;
+  end;
   Offer(FBuildDrop, Items, Selected, BuildChosen);
 end;
 
 procedure TMainForm.BuildChosen(Index: Integer);
 var
   Build: TBuild;
+  UsableOnly: Boolean;
 begin
+  UsableOnly := False;
   for Build := Low(TBuild) to High(TBuild) do
-    if Build in FOffered[0].Builds then
+    if (Build in FOffered[0].Builds) and (FOffered[0].Missing[Build] = '') then UsableOnly := True;
+  for Build := Low(TBuild) to High(TBuild) do
+    if (Build in FOffered[0].Builds) and (not UsableOnly or (FOffered[0].Missing[Build] = '')) then
     begin
       if Index = 0 then FSettings.Build := Build;
       Dec(Index);
@@ -2623,7 +2658,7 @@ begin
     else Line := T('The game as it was on the CD, with the Plus version. ',
       'Das Spiel wie auf der CD, dazu die Version Plus. ') + Line;
     Y := Y + 10 + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 256, Line, 5);
-    I := FindMix(FGames, -1, FOriginal, gbPlus, FSettings.German);
+    I := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German);
     if I >= 0 then
     begin
       PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 256);
@@ -2912,10 +2947,20 @@ end;
 procedure TMainForm.SourceClick(Sender: TObject);
 var
   Folder: string;
+  Pick: TPickGame;
 begin
   if FWork <> nil then Exit;
-  if PickFolder(T('CD drive, copied CD or free assets', 'CD-Laufwerk, kopierte CD oder freie Daten'), Folder) then
-    OpenSource(Folder, FirstStart or FNew and (FPage <> pgInstall));
+  if not PickFolder(T('Installed game folder, CD drive or free assets',
+    'Spielordner, CD-Laufwerk oder freie Daten'), Folder) then Exit;
+  if FirstStart or (FPage <> pgInstall) then
+  begin
+    { Use an already-installed or writable data folder directly instead of copying it into a new folder. }
+    Pick := TPickGame.Create(FJobs, GamePicked);
+    Pick.Folder := Folder;
+    Run(Pick);
+    Exit;
+  end;
+  OpenSource(Folder, False);
 end;
 
 procedure TMainForm.UseClick(Sender: TObject);
