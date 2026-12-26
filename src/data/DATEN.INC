@@ -505,7 +505,6 @@ var
   PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;
   ClassSlotsAndTerrainKindStorage: array[0..31] of Byte absolute ClassCategoryTailBytes;
   AdjacentTerrainKindSetStorage: array[0..31] of Byte absolute TerrainLikeKindSetTailBytes;
-  PadData1200_018A: array[0..117] of Byte absolute PadData1200_018A_L0000;
   Data1400: array[0..511] of Byte absolute Data1400_L0000;
   SlopeCornerHeightDeltas: array[0..18] of array[0..3] of Word absolute SlopeCornerDeltaHeadBytes;
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;

@@ -90,7 +90,7 @@ extern int8_t NEAR FinanceItemHints[], NEAR OverviewItemHints[],
 extern uint8_t NEAR PadData1600_0000_L0000[]; /* Tables (SCHIRM.Data1600); SabotageKeyboardOrder at 0x130 */
 extern int NEAR AuctionRegionBounds[][4];     /* auction window region bounds: Left, Top, Right, Bottom */
 extern int NEAR AuctionRegions[][4];          /* Tables.AuctionRegions: Left, Top, Right, Bottom */
-extern int NEAR SaboButtonBounds[][4];        /* Tables.SaboButtonBounds: Left, Top, Right, Bottom */
+extern int NEAR SaboButtonBounds[][4];        /* Tables.SabotageControlBounds: Left, Top, Right, Bottom */
 extern int NEAR SabotageControlBounds[][4];   /* Tables.SabotageControlBounds: Left, Top, Right, Bottom */
 extern uint8_t NEAR SabotageRowToItem[];      /* Tables.SabotageRowToItem */
 /* the VMTs of the file menu's controls */

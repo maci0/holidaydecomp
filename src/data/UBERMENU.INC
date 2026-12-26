@@ -202,7 +202,6 @@ var
   Data3600: array[0..2083] of Byte;
   Data3C00: array[0..547] of Byte; { assembled by SPANDATA }
 {$ELSE}
-  Data3400: array[0..511] of Byte absolute Data3400_L0000;
   Data3600: array[0..511] of Byte absolute Data3600_L0000;
   Data3C00: array[0..511] of Byte absolute Data3C00_L0000;
 {$ENDIF}

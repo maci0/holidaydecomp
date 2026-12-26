@@ -224,7 +224,6 @@ var
   BytesStartScenario5ToggleVMT: array[0..31] of Byte absolute StartScenario5ToggleVMTAnchor;
   StartScenario6ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario6ToggleVMTAnchor;
   BytesStartScenario6ToggleVMT: array[0..31] of Byte absolute StartScenario6ToggleVMTAnchor;
-  PadData1A00_00B6: array[0..2889] of Byte absolute StartAuxiliaryButtonVMTAnchor;
 {$IFDEF ENGLISH}
   StartScenario8ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario8ToggleVMTAnchor;
   StartScenario9ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario9ToggleVMTAnchor;

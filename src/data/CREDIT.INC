@@ -29,6 +29,4 @@ var
   BytesCreditCloseButtonVMT: array[0..35] of Byte absolute CreditCloseButtonVMTAnchor;
 {$IFDEF WIN32}
   SoundReplayDelayBytes: array[0..85] of Byte; { assembled by SPANDATA }
-{$ELSE}
-  Data3E00: array[0..105] of Byte absolute Data3E00_L0000;
 {$ENDIF}
