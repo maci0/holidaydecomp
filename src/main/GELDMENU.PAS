@@ -93,7 +93,7 @@ type
   TFinanceModeByItem = array[9..14] of Byte;
   TFinanceSelectedItems = array[0..5] of ShortInt;
   TFinanceModeTables = packed record
-    UnrecoveredModeTablePrefix: array[0..49] of Byte;
+    MidiPlaylistTail: array[0..49] of Byte; { Tail of SCHLUSS.TMidiPlaylistNamesView plus 1 pad byte. }
     PreviousMode, NextMode: TFinanceModeCycle;
     ModeByItem: TFinanceModeByItem;
     SelectedItem: TFinanceSelectedItems;
