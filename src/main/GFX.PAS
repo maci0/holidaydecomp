@@ -386,15 +386,12 @@ end;
 
 { ADDRESS: MAIN 0x00060465 }
 function GetMappedCategoryName(ClassID: Byte): string;
-type
-  TCategoryNameSlots = array[0..10] of string[25];
-  PCategoryNameSlots = ^TCategoryNameSlots;
 begin
   if (ClassID >= 2) and (ClassID <> 7) and (ClassID <= 11) then
     if ClassID <= 10 then
-      GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[ClassID]]
+      GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[ClassID]]
     else
-      GetMappedCategoryName := PCategoryNameSlots(MAP.InfoBoxTables.CategoryNames)^[7];
+      GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[7];
 end;
 
 { ADDRESS: MAIN 0x000604e3 }

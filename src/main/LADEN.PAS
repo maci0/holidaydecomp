@@ -260,11 +260,10 @@ end;
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
 const
-  ButtonBytes = 278 + ControlExtraBytes;
-  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = ButtonBytes);
-  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = ButtonBytes);
-  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = ButtonBytes);
-  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = ButtonBytes);
+  LoaderUpButtonSizeCheck = 1 div Ord(SizeOf(TLoaderUpButton) = ControlButtonBytes);
+  LoaderDownButtonSizeCheck = 1 div Ord(SizeOf(TLoaderDownButton) = ControlButtonBytes);
+  LoaderLoadButtonSizeCheck = 1 div Ord(SizeOf(TLoaderLoadButton) = ControlButtonBytes);
+  LoaderCancelButtonSizeCheck = 1 div Ord(SizeOf(TLoaderCancelButton) = ControlButtonBytes);
 begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');

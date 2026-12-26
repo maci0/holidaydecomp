@@ -119,6 +119,10 @@ type
     EndingAndFinanceFlags: array[0..3] of Byte;
     PlayerColorOrder: array[0..7] of Byte;
   end;
+  TOwnerPaletteIndicesView = packed record
+    Prefix: array[0..2] of Byte;
+    Values: array[0..8] of Byte;
+  end;
 const
   OwnerColorStateSizeCheck = 1 div Ord(SizeOf(TOwnerColorState) = 12);
 type

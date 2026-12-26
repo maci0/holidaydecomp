@@ -9,11 +9,6 @@ interface
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE;
 
 type
-  TOptionsDragState = packed record
-    Active: Byte;
-    OriginX, OriginY, CurrentX, CurrentY, SavedHeight: Integer;
-    Latched: Byte;
-  end;
   TOptionsSoundEffectsEnabledToggle = object(DATEN.TAlternateToggleCallbacks)
     procedure Activate; virtual;
   end;
@@ -131,7 +126,7 @@ type
   published
     bild: TImage;
   private
-    Drag: TOptionsDragState;
+    Drag: UIBASE.TWindowDragState;
     BackgroundBitmap: TBitmap;
     ToggleBitmap: TBitmap;
     ToggleSelectedBitmap: TBitmap;

@@ -85,7 +85,6 @@ type
       True: (WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
         TargetHeights, SampledTileOwners: array[1..8] of Byte);
   end;
-  TLoanRequestFlags = array[1..8] of Byte;
 
 var
   BuildStates: PActorByteTable absolute MAP.AIBuildStateTablePtr;
@@ -98,7 +97,7 @@ var
   BuildingChoiceRules: PBuildingChoiceRuleTable absolute MAP.AIBuildingRulesTablePtr;
   BuildFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
-  LoanRequestFlags: TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
+  LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
   AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;

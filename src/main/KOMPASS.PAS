@@ -9,12 +9,6 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
-  TCompassDragState = packed record
-    Active: Byte;
-    OriginX, OriginY, CurrentX, CurrentY: Integer;
-    SavedHeight: Integer;
-    Latched: Byte;
-  end;
   TCompassSouthToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
@@ -38,7 +32,7 @@ type
     Bitmaps: array[0..8] of Graphics.TBitmap;
     ModeButtons: array[0..3] of UIBASE.TBitmapToggle;
     CollapseButton: TCompassCollapseButton;
-    Drag: TCompassDragState;
+    Drag: UIBASE.TWindowDragState;
   public
     { InitializeGameSubsystems calls this (GFX; GAMELOAD in the English build). }
     procedure InitializeCompass;

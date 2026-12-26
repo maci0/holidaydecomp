@@ -70,10 +70,6 @@ type
   end;
   TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
   PSabotageListEntries = ^TSabotageListEntries;
-  TAuctionBidderSeatMap = packed record
-    Prefix: array[0..2] of Byte;
-    OwnerPaletteIndices: array[0..8] of Byte;
-  end;
   TAuctionSabotageTablesView = packed record
     Prefix: array[0..83] of Byte;
     AuctionRegions: array[0..6] of TAuctionRegionBounds;
@@ -546,12 +542,12 @@ end;
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var
-  BidderSeatMap: TAuctionBidderSeatMap absolute DATEN.EndingFinanceColorState;
+  BidderSeatMap: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   Stamp: LongInt;
   SpriteY: Integer;
 begin
   Auction.Form.Timer3.Enabled := False;
-  Auction.BidderSeat := BidderSeatMap.OwnerPaletteIndices[Bidder];
+  Auction.BidderSeat := BidderSeatMap.Values[Bidder];
   Auction.Phase := 0;
   Auction.Amounts[0] := Auction.Amounts[0] div 20 + Auction.Amounts[0];
   Auction.LastBidAmount := Auction.Amounts[0];

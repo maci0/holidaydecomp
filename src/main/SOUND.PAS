@@ -323,13 +323,11 @@ end;
 
 { ADDRESS: MAIN 0x0014074d }
 procedure BeginOilSpill(var OutputPosition);
-type
-  TPlacementCoord = packed record X, Y: SmallInt; end;
 var
   AttemptIndex, StepIndex: Integer;
-  Coord, Next: TPlacementCoord;
-  OutCoord: TPlacementCoord absolute OutputPosition;
-  SpillCenter: TPlacementCoord absolute MAP.OilSpillCenterX;
+  Coord, Next: GFX.TSignedMapPoint;
+  OutCoord: GFX.TSignedMapPoint absolute OutputPosition;
+  SpillCenter: GFX.TSignedMapPoint absolute MAP.OilSpillCenterX;
 begin
   for AttemptIndex := 0 to 1000 do
   begin

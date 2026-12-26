@@ -940,9 +940,8 @@ end;
 { ADDRESS: MAIN 0x00122373 }
 procedure SpawnWorldAndViewportActors;
 type
-  TTileOffset = packed record X, Y: SmallInt; end;
-  TSpawnOffsetPair = array[0..3, 123..124] of TTileOffset;
-  TSpawnOffsetQuad = array[0..3, 104..107] of TTileOffset;
+  TSpawnOffsetPair = array[0..3, 123..124] of GFX.TSignedMapPoint;
+  TSpawnOffsetQuad = array[0..3, 104..107] of GFX.TSignedMapPoint;
   TSpawnOffsetPairView = packed record
     LeadingTableBytes: array[0..67] of Byte;
     Directions: TSpawnOffsetPair;

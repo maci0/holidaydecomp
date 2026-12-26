@@ -1312,7 +1312,6 @@ type
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
   TGroundSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroundSpritePositions; end;
-  TTerrainSpriteTables = packed record Road: DARSTELL.PRoadSpritePositions; River: DARSTELL.PRiverSpritePositions; end;
   TTileDrawParametersView = packed record
 {$IFNDEF WIN32}
     Prefix: array[0..1] of Byte;
@@ -1330,7 +1329,7 @@ var
   Tiles: TOcclusionTileView absolute UBERMENU.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
   Ground: TGroundSpriteView absolute MAP.GraphicResourceStorage;
-  Terrain: TTerrainSpriteTables absolute MAP.TerrainPositionPointerStorage;
+  Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionPointerStorage;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
   TileData: TTileDrawParametersView absolute DATEN.{$IFDEF WIN32}TerrainSlopeTableOffsets{$ELSE}PadData1200_0000{$ENDIF};
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;

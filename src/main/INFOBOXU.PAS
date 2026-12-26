@@ -42,6 +42,7 @@ type
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
   TInfoBoxCategoryTable = array[0..10] of string[25];
+  PInfoBoxCategoryTable = ^TInfoBoxCategoryTable;
   TInfoBoxRowMaskTable = array[0..14, 0..16] of Byte;
   PInfoBoxRowMaskTable = ^TInfoBoxRowMaskTable;
   TInfoBoxMapPoint = packed record
@@ -175,14 +176,12 @@ type
   PInfoBoxGroupButtonFlags = ^TInfoBoxGroupButtonFlags;
   TInfoBoxModeGroupFlags = TInfoBoxModeGroupMaskTable;
   PInfoBoxModeGroupFlags = ^TInfoBoxModeGroupFlags;
-  TInfoBoxCategoryNames = TInfoBoxCategoryTable;
-  PInfoBoxCategoryNames = ^TInfoBoxCategoryNames;
   TInfoBoxTableView = packed record
     GroupLayouts: PInfoGroupLayouts;
     Buttons: PInfoBoxButtonTable;
     GroupButtonMasks: PInfoBoxGroupButtonFlags;
     ModeGroupMasks: PInfoBoxModeGroupFlags;
-    CategoryNames: PInfoBoxCategoryNames;
+    CategoryNames: PInfoBoxCategoryTable;
   end;
 
 var

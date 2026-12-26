@@ -75,7 +75,8 @@ class BaumenuPickerTest(unittest.TestCase):
         sprite_position = re.search(r"(?ms)^  TGroundSpritePosition = packed record.*?^  end;", renderer)
         assert sprite_position is not None
         slope_types = "type\n" + "\n".join(line for line in renderer.splitlines()
-                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n" + sprite_position[0] + "\n"
+                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n" + sprite_position[0] + "\n" + "\n".join(
+            line for line in renderer.splitlines() if line.strip().startswith(("TGroundSpritePositions =", "PGroundSpritePositions ="))) + "\n"
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")

@@ -511,10 +511,9 @@ end;
 { ADDRESS: MAIN 0x0010145f }
 procedure Tumenuform.InitializeMenu;
 const
-  ButtonBytes = 278 + ControlExtraBytes;
-  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ButtonBytes) and
-      (SizeOf(TMenuLocateButton) = ButtonBytes) and (SizeOf(TMenuDecreaseButton) = ButtonBytes) and
-      (SizeOf(TMenuIncreaseButton) = ButtonBytes) and (SizeOf(TMenuCloseButton) = ButtonBytes));
+  MenuButtonSizeCheck = 1 div Ord((SizeOf(TMenuRepairButton) = ControlButtonBytes) and
+      (SizeOf(TMenuLocateButton) = ControlButtonBytes) and (SizeOf(TMenuDecreaseButton) = ControlButtonBytes) and
+      (SizeOf(TMenuIncreaseButton) = ControlButtonBytes) and (SizeOf(TMenuCloseButton) = ControlButtonBytes));
   MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = {$IFDEF WIN32}76{$ELSE}62{$ENDIF});
 begin
   Mode := 0;

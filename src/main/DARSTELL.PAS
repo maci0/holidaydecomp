@@ -40,6 +40,10 @@ type
   TRatingMarkRectangleTableWords = array[1..3, 0..10, 0..11] of SmallInt;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of SmallInt;
   PSlopeRotationRows = ^TSlopeRotationRows;
+  TTerrainSprites = packed record
+    Road: PRoadSpritePositions;
+    River: PRiverSpritePositions;
+  end;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
@@ -597,10 +601,6 @@ type
     Graphic: PGraphicPositionView;
     Ground: PGroundSpritePositions;
   end;
-  TTerrainSprites = packed record
-    Road: PRoadSpritePositions;
-    River: PRiverSpritePositions;
-  end;
   TRenderBackground = packed record
 {$IFNDEF WIN32}
     LeadingDataBytes: array[0..1] of Byte;
@@ -611,10 +611,6 @@ type
   TRenderHalfWidths = packed record
     LeadingTableBytes: array[0..137] of Byte;
     Values: array[0..1] of SmallInt;
-  end;
-  TPlayerColorView = packed record
-    LeadingColorStateBytes: array[0..2] of Byte;
-    Values: array[0..8] of Byte;
   end;
   TRenderDCs = array[0..16] of HDC;
 const
@@ -640,7 +636,7 @@ var
   Background: TRenderBackground absolute DATEN.PadData1200_0000;
 {$ENDIF}
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
-  PlayerColors: TPlayerColorView absolute DATEN.EndingFinanceColorState;
+  PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   DCs: TRenderDCs absolute PalmAtlasDC;
   Painted: Byte absolute RenderedTilePaintedStorage;
   ObjectSheet: Word absolute RenderedObjectSheet;

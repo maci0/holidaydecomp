@@ -16,8 +16,14 @@ const
   VclFormBytes = 380;
   ControlExtraBytes = 0;
 {$ENDIF}
+  ControlButtonBytes = 278 + ControlExtraBytes;
 
 type
+  TWindowDragState = packed record
+    Active: Byte;
+    OriginX, OriginY, CurrentX, CurrentY, SavedHeight: Integer;
+    Latched: Byte;
+  end;
   PBitmapReference = ^TBitmap;
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object

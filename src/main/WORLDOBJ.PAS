@@ -833,10 +833,8 @@ end;
 
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
-type
-  TPositionWords = packed record X, Y: SmallInt; end;
 var
-  CoordinateWords: TPositionWords absolute Position;
+  CoordinateWords: GFX.TSignedMapPoint absolute Position;
 begin
   if Kind = MAP.PalmTreeTileKind then
     DATEN.PlacePalmTree(CoordinateWords.Y, CoordinateWords.X)
@@ -1325,11 +1323,9 @@ end;
 
 { ADDRESS: MAIN 0x000f3271 }
 procedure InitializeFinanceAndRegionState;
-type
-  TLoanRequestFlagArray = array[1..8] of Byte;
 var
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
-  LoanRequestFlags: TLoanRequestFlagArray absolute MAP.ActorLoanRequestFlags;
+  LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   ActorIndex: Word;
 begin
   for ActorIndex := 2 to 8 do

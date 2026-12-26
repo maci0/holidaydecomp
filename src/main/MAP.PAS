@@ -441,6 +441,7 @@ type
   end;
   TAICategoryCapacityTable = array[2..8, 0..12] of LongInt;
   PAICategoryCapacityTable = ^TAICategoryCapacityTable;
+  TLoanRequestFlags = array[1..8] of Byte;
   TEconomyModelStateView = packed record
     Statistics: TEconomyStatisticsView;
     RoadConnectionDivisor, UnusedBeforeConversions: Byte;
@@ -2410,22 +2411,20 @@ end;
 
 { ADDRESS: MAIN 0x00163904 }
 procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
-type
-  TTerrainPolygonPoint = packed record X, Y: SmallInt; end;
 const
   PolygonRadiusLimit = 50;
   PolygonRaiseHeightLimit = 20;
 var
-  CornerMinusXMinusY: TTerrainPolygonPoint;
-  CornerPlusXMinusY: TTerrainPolygonPoint;
-  CornerMinusXPlusY: TTerrainPolygonPoint;
-  CornerPlusXPlusY: TTerrainPolygonPoint;
+  CornerMinusXMinusY: GFX.TSignedMapPoint;
+  CornerPlusXMinusY: GFX.TSignedMapPoint;
+  CornerMinusXPlusY: GFX.TSignedMapPoint;
+  CornerPlusXPlusY: GFX.TSignedMapPoint;
   FirstEdgeX: Integer;
   LastEdgeX: Integer;
   OffsetX: Integer;
   OffsetY: Integer;
   { ADDRESS: MAIN 0x0016375a }
-  procedure RasterizeTerrainPolygonEdge(EdgeStart, EdgeEnd: TTerrainPolygonPoint);
+  procedure RasterizeTerrainPolygonEdge(EdgeStart, EdgeEnd: GFX.TSignedMapPoint);
   var
     AxisIndex: Integer;
     Slope: Double;
