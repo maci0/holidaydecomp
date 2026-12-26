@@ -879,7 +879,6 @@ begin
     ControlBounds^[LayoutIndex, 30].Right - ControlBounds^[LayoutIndex, 30].Left + 1,
     ControlBounds^[LayoutIndex, 30].Bottom - ControlBounds^[LayoutIndex, 30].Top + 1,
     MenuBitmaps.PressedButton, 0, 0);
-  DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -889,8 +888,8 @@ begin
     ControlBounds^[LayoutIndex, 30].Right - ControlBounds^[LayoutIndex, 30].Left + 1,
     ControlBounds^[LayoutIndex, 30].Bottom - ControlBounds^[LayoutIndex, 30].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
-  DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
 {$ENDIF}
+  DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
 end;
 
 { ADDRESS: MAIN 0x00032069 }
@@ -905,7 +904,6 @@ begin
     ControlBounds^[LayoutIndex, 28].Right - ControlBounds^[LayoutIndex, 28].Left + 1,
     ControlBounds^[LayoutIndex, 28].Bottom - ControlBounds^[LayoutIndex, 28].Top + 1,
     MenuBitmaps.PressedButton, 0, 0);
-  DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
@@ -915,8 +913,8 @@ begin
     ControlBounds^[LayoutIndex, 28].Right - ControlBounds^[LayoutIndex, 28].Left + 1,
     ControlBounds^[LayoutIndex, 28].Bottom - ControlBounds^[LayoutIndex, 28].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
-  DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
 {$ENDIF}
+  DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
 end;
 
 { ADDRESS: MAIN 0x00032171 }

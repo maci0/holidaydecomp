@@ -48,46 +48,23 @@ type
   TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
-  TStartScenario1Toggle = object(DATEN.TScenarioToggleCallbacks)
-{$ELSE}
-  TStartScenario1Toggle = object(DATEN.TExtendedToggleCallbacks)
-{$ENDIF}
+  TStartScenarioToggleBase = {$IFDEF ENGLISH}DATEN.TScenarioToggleCallbacks{$ELSE}DATEN.TExtendedToggleCallbacks{$ENDIF};
+  TStartScenario1Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
-  TStartScenario2Toggle = object(DATEN.TScenarioToggleCallbacks)
-{$ELSE}
-  TStartScenario2Toggle = object(DATEN.TExtendedToggleCallbacks)
-{$ENDIF}
+  TStartScenario2Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
-  TStartScenario3Toggle = object(DATEN.TScenarioToggleCallbacks)
-{$ELSE}
-  TStartScenario3Toggle = object(DATEN.TExtendedToggleCallbacks)
-{$ENDIF}
+  TStartScenario3Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
-  TStartScenario4Toggle = object(DATEN.TScenarioToggleCallbacks)
-{$ELSE}
-  TStartScenario4Toggle = object(DATEN.TExtendedToggleCallbacks)
-{$ENDIF}
+  TStartScenario4Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
-  TStartScenario5Toggle = object(DATEN.TScenarioToggleCallbacks)
-{$ELSE}
-  TStartScenario5Toggle = object(DATEN.TExtendedToggleCallbacks)
-{$ENDIF}
+  TStartScenario5Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
-  TStartScenario6Toggle = object(DATEN.TScenarioToggleCallbacks)
-{$ELSE}
-  TStartScenario6Toggle = object(DATEN.TExtendedToggleCallbacks)
-{$ENDIF}
+  TStartScenario6Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
 {$IFDEF ENGLISH}
@@ -1156,11 +1133,8 @@ begin
   ReadLn(CaptionFile, Line);
   EconomyLevelRightLabel.Text := Line;
   System.Close(CaptionFile);
-{$IFDEF ENGLISH}
-  System.Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'szenario.txt');
-{$ELSE}
-  System.Assign(CaptionFile, MAP.TextDirectory + 'szenario.txt');
-{$ENDIF}
+  System.Assign(CaptionFile,
+    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF} + 'szenario.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   Scenario1Toggle.Text := Line;

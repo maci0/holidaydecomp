@@ -299,15 +299,12 @@ procedure LoadAndValidateInstallationPaths;
 const
   MissingSetupMessage = 'Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
   MissingMediaMessage = 'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
-{$IFDEF ENGLISH}
-var
-  SetupFile: Text;
-  SetupLine, MessageText: string;
-  AdditionalEndingMoviesAvailable: Boolean;
-{$ELSE}
 var
   SetupFile: Text;
   SetupLine: string;
+{$IFDEF ENGLISH}
+  MessageText: string;
+  AdditionalEndingMoviesAvailable: Boolean;
 {$ENDIF}
 begin
   if not FileExists('setup.dat') then
@@ -319,18 +316,13 @@ begin
       MAP.LocaleFrench: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       MAP.LocaleAmerican, MAP.LocaleBritish: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
     end;
-    { The original tests the dialog result although both branches halt. }
-    if MessageDlg(MessageText, mtInformation, [mbOK], 0) = mrOK then
-      Halt(0)
-    else
-      Halt(0);
-{$ELSE}
-    { The original tests the dialog result although both branches halt. }
-    if MessageDlg(MissingSetupMessage, mtInformation, [mbOK], 0) = mrOK then
-      Halt(0)
-    else
-      Halt(0);
 {$ENDIF}
+    { The original tests the dialog result although both branches halt. }
+    if MessageDlg({$IFDEF ENGLISH}MessageText{$ELSE}MissingSetupMessage{$ENDIF},
+      mtInformation, [mbOK], 0) = mrOK then
+      Halt(0)
+    else
+      Halt(0);
   end;
   {$I-}
   AssignFile(SetupFile, 'setup.dat');

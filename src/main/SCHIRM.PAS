@@ -1296,12 +1296,11 @@ begin
         MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
         if MainMenuItem <> BAUMENU.NoMainMenuItem then
         begin
-{$IFDEF PLUS}
           HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+{$IFDEF PLUS}
             DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left * UIScale + Left + ButtonImage.Left,
             Top + Hauptbild.Top,
 {$ELSE}
-          HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
             DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
 {$ENDIF}
             Hints.Main[MainMenuItem]);
