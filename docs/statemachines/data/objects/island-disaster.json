@@ -142,7 +142,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "The surge ends and the companies get storm compensation.",
-      "src": "TIMEEVNT.PAS:141"
+      "src": "TIMEEVNT.PAS:142"
     },
     {
       "from": "earthquake",
@@ -155,7 +155,7 @@
         "SOUND.CreditEarthquakeCompensation"
       ],
       "doc": "The quake ends: compensation is paid and the main and news windows move back to their saved places.",
-      "src": "TIMEEVNT.PAS:147"
+      "src": "TIMEEVNT.PAS:148"
     },
     {
       "from": "oil-spill",
@@ -168,11 +168,11 @@
         "SOUND.FinishOilSpill"
       ],
       "doc": "The oil spill is cleaned up.",
-      "src": "TIMEEVNT.PAS:156"
+      "src": "TIMEEVNT.PAS:157"
     }
   ],
   "notes": [
-    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:132). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
+    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:133). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
     "Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared."
   ]
 }

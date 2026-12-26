@@ -45,9 +45,9 @@ stateDiagram-v2
 | 0 | Calm | start | `news == 1` | Storm surge | A storm surge hits the island. | `storm = 1` | `SOUND.ApplyStormSurge` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:70`](../../../../src/main/TIMEEVNT.PAS#L70) |
 | 1 | Calm | start | `news == 2` | Earthquake | An earthquake starts; the window position is remembered so it can be restored. | `quake = 1` | `SOUND.BeginEarthquake` | [`TIMEEVNT.PAS:76`](../../../../src/main/TIMEEVNT.PAS#L76) |
 | 2 | Calm | start | `news == 3` | Oil spill | A tanker spills oil. | `oil = 1` | `SOUND.BeginOilSpill` | [`TIMEEVNT.PAS:83`](../../../../src/main/TIMEEVNT.PAS#L83) |
-| 3 | Storm surge | complete |  | Calm | The surge ends and the companies get storm compensation. | `storm = 0` | `SOUND.CreditStormSurgeCompensation` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:141`](../../../../src/main/TIMEEVNT.PAS#L141) |
-| 4 | Earthquake | complete |  | Calm | The quake ends: compensation is paid and the main and news windows move back to their saved places. | `quake = 0` | `SOUND.CreditEarthquakeCompensation` | [`TIMEEVNT.PAS:147`](../../../../src/main/TIMEEVNT.PAS#L147) |
-| 5 | Oil spill | complete |  | Calm | The oil spill is cleaned up. | `oil = 0` | `SOUND.FinishOilSpill` | [`TIMEEVNT.PAS:156`](../../../../src/main/TIMEEVNT.PAS#L156) |
+| 3 | Storm surge | complete |  | Calm | The surge ends and the companies get storm compensation. | `storm = 0` | `SOUND.CreditStormSurgeCompensation` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:142`](../../../../src/main/TIMEEVNT.PAS#L142) |
+| 4 | Earthquake | complete |  | Calm | The quake ends: compensation is paid and the main and news windows move back to their saved places. | `quake = 0` | `SOUND.CreditEarthquakeCompensation` | [`TIMEEVNT.PAS:148`](../../../../src/main/TIMEEVNT.PAS#L148) |
+| 5 | Oil spill | complete |  | Calm | The oil spill is cleaned up. | `oil = 0` | `SOUND.FinishOilSpill` | [`TIMEEVNT.PAS:157`](../../../../src/main/TIMEEVNT.PAS#L157) |
 
 ## Events
 
@@ -73,5 +73,5 @@ stateDiagram-v2
 
 ## Notes
 
-- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:132). Two disasters overlapping is not excluded by this code; the map follows one at a time.
+- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:133). Two disasters overlapping is not excluded by this code; the map follows one at a time.
 - Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.

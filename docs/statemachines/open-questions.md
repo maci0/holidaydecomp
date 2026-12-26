@@ -289,7 +289,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
-- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:132). Two disasters overlapping is not excluded by this code; the map follows one at a time.
+- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:133). Two disasters overlapping is not excluded by this code; the map follows one at a time.
 - Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
@@ -331,8 +331,8 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
-- LoadTimedEventsFromFile (TIMEEVNT.PAS:177) reads the same row format from another path; the caller is outside this slice.
-- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:285).
+- LoadTimedEventsFromFile (TIMEEVNT.PAS:178) reads the same row format from another path; the caller is outside this slice.
+- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:286).
 
 ### [Whale actor](machines/objects/whale-actor.md)
 

@@ -161,7 +161,7 @@
         "AllocateAndLoadTimedEvents"
       ],
       "doc": "Loading the row from ereignis.dat replaces all its fields.",
-      "src": "TIMEEVNT.PAS:238"
+      "src": "TIMEEVNT.PAS:239"
     },
     {
       "from": "waiting",
@@ -327,7 +327,7 @@
         "SOUND.FinishOilSpill"
       ],
       "doc": "Kind 2 reaches completion: the disaster ends and compensation is credited, if a disaster flag is still set.",
-      "src": "TIMEEVNT.PAS:132"
+      "src": "TIMEEVNT.PAS:133"
     },
     {
       "from": "running",
@@ -341,7 +341,7 @@
         "AUKTION.ScheduleAuction"
       ],
       "doc": "Kinds 3 and 5 schedule their auction and reset to waiting; they can start again only after ArmTimedEvent restores the threshold.",
-      "src": "TIMEEVNT.PAS:165"
+      "src": "TIMEEVNT.PAS:166"
     },
     {
       "from": "running",
@@ -368,7 +368,7 @@
     "Retail English build: TIMEEVNT is linked only under {$IFDEF ENGLISH}; the German build calls DATEN.AdvanceTimedEvents (DATEN.PAS:1803) and DATEN.ArmTimedEvent (DATEN.PAS:1793) instead (SCHIRM.PAS:1293). This machine follows TIMEEVNT.PAS; the DATEN copy was not compared.",
     "RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.",
     "Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.",
-    "LoadTimedEventsFromFile (TIMEEVNT.PAS:177) reads the same row format from another path; the caller is outside this slice.",
-    "Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:285)."
+    "LoadTimedEventsFromFile (TIMEEVNT.PAS:178) reads the same row format from another path; the caller is outside this slice.",
+    "Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:286)."
   ]
 }
