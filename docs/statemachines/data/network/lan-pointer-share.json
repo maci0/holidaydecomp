@@ -93,7 +93,7 @@
     {
       "from": "hidden",
       "to": "shown",
-      "src": "LANPLAY.PAS:1241",
+      "src": "LANPLAY.PAS:1243",
       "doc": "Send the tile and the place within it.",
       "event": "frame",
       "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && OnMap",
@@ -107,7 +107,7 @@
     {
       "from": "hidden",
       "to": "hidden",
-      "src": "LANPLAY.PAS:1234",
+      "src": "LANPLAY.PAS:1236",
       "doc": "Send nothing while the pointer stays off the map.",
       "event": "frame",
       "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && !OnMap"
@@ -115,7 +115,7 @@
     {
       "from": "shown",
       "to": "shown",
-      "src": "LANPLAY.PAS:1241",
+      "src": "LANPLAY.PAS:1243",
       "doc": "Send the new place.",
       "event": "frame",
       "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && OnMap && Moved",
@@ -129,7 +129,7 @@
     {
       "from": "shown",
       "to": "shown",
-      "src": "LANPLAY.PAS:1234",
+      "src": "LANPLAY.PAS:1236",
       "doc": "Send nothing while the pointer rests.",
       "event": "frame",
       "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && OnMap && !Moved"
@@ -137,7 +137,7 @@
     {
       "from": "shown",
       "to": "hidden",
-      "src": "LANPLAY.PAS:1241",
+      "src": "LANPLAY.PAS:1243",
       "doc": "Send an empty message once the pointer leaves the map.",
       "event": "frame",
       "guard": "Ready && (Along || InTheirView && Elapsed >= 15) && !OnMap",
@@ -151,7 +151,7 @@
     {
       "from": "*",
       "to": "*",
-      "src": "LANPLAY.PAS:1237",
+      "src": "LANPLAY.PAS:1239",
       "doc": "Wait while the other player would not see it or the last message is under 15 milliseconds old.",
       "event": "frame",
       "guard": "!(Ready && (Along || InTheirView && Elapsed >= 15))"

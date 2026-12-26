@@ -188,14 +188,14 @@
     {
       "to": "window",
       "doc": "Read the token from the action payload.",
-      "src": "LANPLAY.PAS:784",
+      "src": "LANPLAY.PAS:786",
       "from": "ready",
       "event": "action"
     },
     {
       "to": "token",
       "doc": "Reset the window and count this as its first action.",
-      "src": "LANPLAY.PAS:788",
+      "src": "LANPLAY.PAS:790",
       "from": "window",
       "guard": "Elapsed >= 1000",
       "actions": [
@@ -205,7 +205,7 @@
     {
       "to": "token",
       "doc": "Count the action against the current window.",
-      "src": "LANPLAY.PAS:790",
+      "src": "LANPLAY.PAS:792",
       "from": "window",
       "guard": "Elapsed < 1000",
       "actions": [
@@ -215,7 +215,7 @@
     {
       "to": "rejected",
       "doc": "Reject more than 200 actions in the window.",
-      "src": "LANPLAY.PAS:791",
+      "src": "LANPLAY.PAS:793",
       "from": "token",
       "guard": "FActions > 200",
       "returns": "False"
@@ -223,7 +223,7 @@
     {
       "to": "ignored",
       "doc": "Ignore an old token while keeping the peer connected.",
-      "src": "LANPLAY.PAS:800",
+      "src": "LANPLAY.PAS:802",
       "from": "token",
       "guard": "FActions <= 200 && (FTurn == 0 || Turn != FTurn)",
       "returns": "True"
@@ -231,7 +231,7 @@
     {
       "to": "dispatch",
       "doc": "Pass the action to the host's game.",
-      "src": "LANPLAY.PAS:800",
+      "src": "LANPLAY.PAS:802",
       "from": "token",
       "guard": "FActions <= 200 && FTurn != 0 && Turn == FTurn",
       "calls": [
@@ -241,7 +241,7 @@
     {
       "to": "ignored",
       "doc": "Ignore the action when the guest cannot play on the host.",
-      "src": "LANGAME.PAS:557",
+      "src": "LANGAME.PAS:558",
       "from": "dispatch",
       "guard": "!NameAction && !(GameExists && Connected && !Paused)",
       "returns": "True"
@@ -249,7 +249,7 @@
     {
       "to": "named",
       "doc": "Take the guest's name.",
-      "src": "LANGAME.PAS:550",
+      "src": "LANGAME.PAS:551",
       "from": "dispatch",
       "guard": "NameAction",
       "returns": "True"
@@ -257,7 +257,7 @@
     {
       "to": "apply-command",
       "doc": "Send other payloads to the world command dispatcher.",
-      "src": "LANGAME.PAS:564",
+      "src": "LANGAME.PAS:565",
       "from": "dispatch",
       "guard": "!NameAction && GameExists && Connected && !Paused",
       "calls": [
@@ -267,7 +267,7 @@
     {
       "to": "agreed",
       "doc": "Count the action as answered and let the next world say so.",
-      "src": "LANPLAY.PAS:803",
+      "src": "LANPLAY.PAS:805",
       "from": "apply-command",
       "guard": "CommandAccepted && SameResult",
       "returns": "True"
@@ -275,7 +275,7 @@
     {
       "to": "corrected",
       "doc": "Publish at once after sabotage or a refusal.",
-      "src": "LANPLAY.PAS:804",
+      "src": "LANPLAY.PAS:806",
       "from": "apply-command",
       "guard": "CommandAccepted && !SameResult",
       "returns": "True"
@@ -283,7 +283,7 @@
     {
       "to": "rejected",
       "doc": "Propagate the command validator failure.",
-      "src": "LANGAME.PAS:564",
+      "src": "LANGAME.PAS:565",
       "from": "apply-command",
       "guard": "!CommandAccepted",
       "returns": "False"

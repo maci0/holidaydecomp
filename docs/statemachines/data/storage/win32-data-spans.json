@@ -77,7 +77,7 @@
   "transitions": [
     {
       "to": "base-tables",
-      "src": "SPANDATA.PAS:50",
+      "src": "SPANDATA.PAS:59",
       "doc": "Copy source chunks into the mode-bar, screen and news category tables.",
       "from": "idle",
       "event": "initialize",
@@ -87,7 +87,7 @@
     },
     {
       "to": "animation-tables",
-      "src": "SPANDATA.PAS:64",
+      "src": "SPANDATA.PAS:75",
       "doc": "Copy chunks whose start addresses fall within each animation or sound table.",
       "from": "base-tables",
       "calls": [
@@ -97,7 +97,7 @@
     },
     {
       "to": "verified",
-      "src": "SPANDATA.PAS:69",
+      "src": "SPANDATA.PAS:80",
       "doc": "Verify direct map header, playlist and actor lookup backing adjacency.",
       "from": "animation-tables",
       "event": "check",
@@ -108,7 +108,7 @@
     },
     {
       "to": "failed",
-      "src": "SPANDATA.PAS:46",
+      "src": "SPANDATA.PAS:55",
       "doc": "Raise if a checked pair lacks the required address difference.",
       "from": "animation-tables",
       "event": "check",

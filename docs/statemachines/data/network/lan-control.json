@@ -148,7 +148,7 @@
     {
       "to": "running",
       "doc": "Update the button and the connection sample.",
-      "src": "LANGAME.PAS:180",
+      "src": "LANGAME.PAS:181",
       "from": "running",
       "event": "poll",
       "actions": [
@@ -161,7 +161,7 @@
     {
       "to": "running",
       "doc": "Show the end form once the match has an outcome.",
-      "src": "LANGAME.PAS:217",
+      "src": "LANGAME.PAS:218",
       "from": "running",
       "event": "state-button",
       "guard": "LanOutcome != 0",
@@ -172,7 +172,7 @@
     {
       "to": "running",
       "doc": "Take the guest's name, also after the match has ended.",
-      "src": "LANGAME.PAS:550",
+      "src": "LANGAME.PAS:551",
       "from": "running",
       "event": "guest-action",
       "guard": "NameAction"
@@ -180,7 +180,7 @@
     {
       "to": "running",
       "doc": "Ignore a command while the guest is gone or after the match has ended.",
-      "src": "LANGAME.PAS:557",
+      "src": "LANGAME.PAS:558",
       "from": "running",
       "event": "guest-action",
       "guard": "!NameAction && (!Connected || Paused)"
@@ -188,7 +188,7 @@
     {
       "to": "guest-command",
       "doc": "Keep the host player's pointer and act as the guest's company.",
-      "src": "LANGAME.PAS:560",
+      "src": "LANGAME.PAS:561",
       "from": "running",
       "event": "guest-action",
       "guard": "!NameAction && Connected && !Paused",
@@ -202,7 +202,7 @@
     {
       "to": "running",
       "doc": "Act as company one again, also after a failure.",
-      "src": "LANGAME.PAS:567",
+      "src": "LANGAME.PAS:568",
       "from": "guest-command",
       "actions": [
         "ActiveCompany = 1"
@@ -211,7 +211,7 @@
     {
       "to": "saving",
       "doc": "Open the save dialog, invalidating the guest's turn while Saving is set.",
-      "src": "LANGAME.PAS:227",
+      "src": "LANGAME.PAS:228",
       "from": "running",
       "event": "save",
       "calls": [
@@ -222,7 +222,7 @@
     {
       "to": "running",
       "doc": "Free the dialog, clear the saving flag, and re-publish state so the guest's turn resumes.",
-      "src": "LANGAME.PAS:246",
+      "src": "LANGAME.PAS:247",
       "from": "saving",
       "event": "save-return",
       "calls": [

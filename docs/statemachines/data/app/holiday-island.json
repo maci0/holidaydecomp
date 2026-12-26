@@ -250,14 +250,14 @@
       "to": "network",
       "event": "explore-network",
       "doc": "See how the experimental Plus edition connects a LAN guest and coordinates turns.",
-      "src": "LANGAME.PAS:581",
+      "src": "LANGAME.PAS:582",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "LANGAME.PAS:581",
+      "src": "LANGAME.PAS:582",
       "from": "network"
     }
   ],

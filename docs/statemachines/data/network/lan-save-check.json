@@ -125,7 +125,7 @@
     {
       "to": "size",
       "doc": "Read the file size before inspecting the envelope.",
-      "src": "LANSTATE.PAS:88",
+      "src": "LANSTATE.PAS:90",
       "from": "ready",
       "event": "check",
       "calls": [
@@ -135,7 +135,7 @@
     {
       "to": "rejected",
       "doc": "Reject files without a body or larger than 64 MiB.",
-      "src": "LANSTATE.PAS:89",
+      "src": "LANSTATE.PAS:91",
       "from": "size",
       "guard": "Size <= 12 || Size > 67108864",
       "returns": "False"
@@ -143,7 +143,7 @@
     {
       "to": "tag",
       "doc": "Read the six-byte LAN save tag.",
-      "src": "LANSTATE.PAS:91",
+      "src": "LANSTATE.PAS:93",
       "from": "size",
       "guard": "Size > 12 && Size <= 67108864",
       "calls": [
@@ -153,7 +153,7 @@
     {
       "to": "rejected",
       "doc": "Reject a file with a different save tag.",
-      "src": "LANSTATE.PAS:92",
+      "src": "LANSTATE.PAS:94",
       "from": "tag",
       "guard": "!TagMatches",
       "returns": "False"
@@ -161,7 +161,7 @@
     {
       "to": "turn",
       "doc": "Seek to and read the turn and stored checksum.",
-      "src": "LANSTATE.PAS:93",
+      "src": "LANSTATE.PAS:95",
       "from": "tag",
       "guard": "TagMatches",
       "calls": [
@@ -172,7 +172,7 @@
     {
       "to": "rejected",
       "doc": "Reject impossible mode or outcome values.",
-      "src": "LANSTATE.PAS:96",
+      "src": "LANSTATE.PAS:98",
       "from": "turn",
       "guard": "Mode < 1 || Mode > 3 || Outcome > 3",
       "returns": "False"
@@ -180,7 +180,7 @@
     {
       "to": "checksum",
       "doc": "Compute the checksum of the tag, body and turn and rewind the file.",
-      "src": "LANSTATE.PAS:97",
+      "src": "LANSTATE.PAS:99",
       "from": "turn",
       "guard": "Mode >= 1 && Mode <= 3 && Outcome <= 3",
       "calls": [
@@ -191,7 +191,7 @@
     {
       "to": "accepted",
       "doc": "Accept the envelope when the checksums agree.",
-      "src": "LANSTATE.PAS:99",
+      "src": "LANSTATE.PAS:101",
       "from": "checksum",
       "guard": "ChecksumMatches",
       "returns": "True"
@@ -199,7 +199,7 @@
     {
       "to": "rejected",
       "doc": "Reject the envelope when the checksum differs.",
-      "src": "LANSTATE.PAS:99",
+      "src": "LANSTATE.PAS:101",
       "from": "checksum",
       "guard": "!ChecksumMatches",
       "returns": "False"

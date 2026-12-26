@@ -268,7 +268,7 @@
     },
     {
       "to": "win32-data-spans",
-      "src": "SPANDATA.PAS:50",
+      "src": "SPANDATA.PAS:59",
       "doc": "Inspect the HD Win32 data reconstruction.",
       "from": "idle",
       "event": "win32-data-spans"

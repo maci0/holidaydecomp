@@ -61,16 +61,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | evaluate |  | Rule | Evaluate the calendar cutoff before the bankruptcy rules. |  |  | [`LANSTATE.PAS:39`](../../../../src/plus/lan/LANSTATE.PAS#L39) |
-| 1 | Rule | automatic | `Year >= 2056` | Worth | At year 2056 or later compare net worth. |  |  | [`LANSTATE.PAS:39`](../../../../src/plus/lan/LANSTATE.PAS#L39) |
-| 2 | Rule | automatic | `Year < 2056` | Bankruptcy | Compute bankruptcy from worth below the loan threshold and a negative prior total. | `FirstBankrupt = FirstWorth < -LoanLimit && FirstPreviousTotal < 0`<br>`SecondBankrupt = SecondWorth < -LoanLimit && SecondPreviousTotal < 0` |  | [`LANSTATE.PAS:45`](../../../../src/plus/lan/LANSTATE.PAS#L45) |
-| 3 | Worth | automatic | `FirstWorth > SecondWorth` | First wins | Award victory to the first company for greater net worth. | `Outcome = 1`<br>returns `1` |  | [`LANSTATE.PAS:40`](../../../../src/plus/lan/LANSTATE.PAS#L40) |
-| 4 | Worth | automatic | `SecondWorth > FirstWorth` | Second wins | Award victory to the second company for greater net worth. | `Outcome = 2`<br>returns `2` |  | [`LANSTATE.PAS:41`](../../../../src/plus/lan/LANSTATE.PAS#L41) |
-| 5 | Worth | automatic | `FirstWorth == SecondWorth` | Draw | End the match in a draw when net worth is tied. | `Outcome = 3`<br>returns `3` |  | [`LANSTATE.PAS:42`](../../../../src/plus/lan/LANSTATE.PAS#L42) |
-| 6 | Bankruptcy | automatic | `FirstBankrupt && SecondBankrupt` | Draw | End the match in a draw when both companies are bankrupt. | `Outcome = 3`<br>returns `3` |  | [`LANSTATE.PAS:47`](../../../../src/plus/lan/LANSTATE.PAS#L47) |
-| 7 | Bankruptcy | automatic | `FirstBankrupt && !SecondBankrupt` | Second wins | Award victory to company two when only company one is bankrupt. | `Outcome = 2`<br>returns `2` |  | [`LANSTATE.PAS:48`](../../../../src/plus/lan/LANSTATE.PAS#L48) |
-| 8 | Bankruptcy | automatic | `!FirstBankrupt && SecondBankrupt` | First wins | Award victory to company one when only company two is bankrupt. | `Outcome = 1`<br>returns `1` |  | [`LANSTATE.PAS:49`](../../../../src/plus/lan/LANSTATE.PAS#L49) |
-| 9 | Bankruptcy | automatic | `!FirstBankrupt && !SecondBankrupt` | In progress | Continue play when neither company is bankrupt. | `Outcome = 0`<br>returns `0` |  | [`LANSTATE.PAS:50`](../../../../src/plus/lan/LANSTATE.PAS#L50) |
+| 0 | Ready | evaluate |  | Rule | Evaluate the calendar cutoff before the bankruptcy rules. |  |  | [`LANSTATE.PAS:41`](../../../../src/plus/lan/LANSTATE.PAS#L41) |
+| 1 | Rule | automatic | `Year >= 2056` | Worth | At year 2056 or later compare net worth. |  |  | [`LANSTATE.PAS:41`](../../../../src/plus/lan/LANSTATE.PAS#L41) |
+| 2 | Rule | automatic | `Year < 2056` | Bankruptcy | Compute bankruptcy from worth below the loan threshold and a negative prior total. | `FirstBankrupt = FirstWorth < -LoanLimit && FirstPreviousTotal < 0`<br>`SecondBankrupt = SecondWorth < -LoanLimit && SecondPreviousTotal < 0` |  | [`LANSTATE.PAS:47`](../../../../src/plus/lan/LANSTATE.PAS#L47) |
+| 3 | Worth | automatic | `FirstWorth > SecondWorth` | First wins | Award victory to the first company for greater net worth. | `Outcome = 1`<br>returns `1` |  | [`LANSTATE.PAS:42`](../../../../src/plus/lan/LANSTATE.PAS#L42) |
+| 4 | Worth | automatic | `SecondWorth > FirstWorth` | Second wins | Award victory to the second company for greater net worth. | `Outcome = 2`<br>returns `2` |  | [`LANSTATE.PAS:43`](../../../../src/plus/lan/LANSTATE.PAS#L43) |
+| 5 | Worth | automatic | `FirstWorth == SecondWorth` | Draw | End the match in a draw when net worth is tied. | `Outcome = 3`<br>returns `3` |  | [`LANSTATE.PAS:44`](../../../../src/plus/lan/LANSTATE.PAS#L44) |
+| 6 | Bankruptcy | automatic | `FirstBankrupt && SecondBankrupt` | Draw | End the match in a draw when both companies are bankrupt. | `Outcome = 3`<br>returns `3` |  | [`LANSTATE.PAS:49`](../../../../src/plus/lan/LANSTATE.PAS#L49) |
+| 7 | Bankruptcy | automatic | `FirstBankrupt && !SecondBankrupt` | Second wins | Award victory to company two when only company one is bankrupt. | `Outcome = 2`<br>returns `2` |  | [`LANSTATE.PAS:50`](../../../../src/plus/lan/LANSTATE.PAS#L50) |
+| 8 | Bankruptcy | automatic | `!FirstBankrupt && SecondBankrupt` | First wins | Award victory to company one when only company two is bankrupt. | `Outcome = 1`<br>returns `1` |  | [`LANSTATE.PAS:51`](../../../../src/plus/lan/LANSTATE.PAS#L51) |
+| 9 | Bankruptcy | automatic | `!FirstBankrupt && !SecondBankrupt` | In progress | Continue play when neither company is bankrupt. | `Outcome = 0`<br>returns `0` |  | [`LANSTATE.PAS:52`](../../../../src/plus/lan/LANSTATE.PAS#L52) |
 
 ## Events
 
