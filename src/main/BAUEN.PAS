@@ -46,6 +46,35 @@ uses DATEN, TIMEEVNT, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
 uses DATEN, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
 {$ENDIF}
 
+const
+  RouteTileClear = 0;
+  RouteTileWater = 1;
+  RouteTileRiver = 2;
+  RouteTileBlockedStructure = 3;
+  RouteTileRoadOrBridge = 4;
+  RouteTileBadSlope = 5;
+  RouteTileOutOfBounds = 6;
+
+  BuildStateChooseCategory = 0;
+  BuildStateChooseBuilding = 1;
+  BuildStateFindBuildSeed = 2;
+  BuildStateFindBuildSite = 3;
+  BuildStateBuild = 4;
+  BuildStateLevelBuildSite = 5;
+  BuildStateEqualizeBuildHeight = 6;
+  BuildStateBuildRoad = 7;
+  BuildStateChangeIsland = 8;
+  BuildStateFindStartingIsland = 9;
+  BuildStateFindRoadStart = 10;
+  BuildStateIdle = 11;
+
+  TaskStateBuild = 0;
+  TaskStateBuildAssigned = 1;
+  TaskStatePlanNextStep = 2;
+  TaskStateSellBuilding = 3;
+  TaskStateWait = 4;
+  TaskStateDemolishBuilding = 5;
+
 type
   TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
@@ -323,22 +352,22 @@ begin
 {$ELSE}
   if not IsValidPackedMapPoint(PackedTile) then
 {$ENDIF}
-    TileClass := 6
+    TileClass := RouteTileOutOfBounds
   else if not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) then
-    TileClass := 3
+    TileClass := RouteTileBlockedStructure
   else if TerrainBaseKindMap^[TileX, TileY] = WaterTerrainKind then
-    TileClass := 1
+    TileClass := RouteTileWater
   else if (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
     (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) then
-    TileClass := 4
+    TileClass := RouteTileRoadOrBridge
   else if (TerrainBaseKindMap^[TileX, TileY] > LastRiverBridgeTerrainKind) and
     (TerrainBaseKindMap^[TileX, TileY] <= LastRiverTerrainKind) and
     not (TerrainBaseKindMap^[TileX, TileY] in DATEN.RestrictedLineTerrainKinds) then
-    TileClass := 2
+    TileClass := RouteTileRiver
   else if not (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) then
-    TileClass := 5
+    TileClass := RouteTileBadSlope
   else
-    TileClass := 0;
+    TileClass := RouteTileClear;
   ClassifyBuildRouteTile := TileClass;
 end;
 
@@ -949,9 +978,9 @@ begin
       if TryOffsetBuildCoordinate(RouteCoord, 1, RouteDirection) then
       begin
         TileClass := ClassifyBuildRouteTile(RouteCoord.Y, RouteCoord.X);
-        if TileClass = 0 then
+        if TileClass = RouteTileClear then
           PositionFound := True
-        else if TileClass <> 5 then
+        else if TileClass <> RouteTileBadSlope then
           Inc(Attempts)
         else if MAP.TryLevelTerrainEdge(RouteCoord.Y, RouteCoord.X, RouteDirection, Actor) <> 0 then
           PositionFound := True
@@ -1072,25 +1101,25 @@ var
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
   case ShortInt(BuildStates^[Actor]) of
-    11: AIBuildStateText := IdleText;
-    9:
+    BuildStateIdle: AIBuildStateText := IdleText;
+    BuildStateFindStartingIsland:
       begin
         AIBuildStateText := FindStartingIslandText;
         if FindActorStartingIsland(Actor) then
         begin
-          BuildStates^[Actor] := 1;
+          BuildStates^[Actor] := BuildStateChooseBuilding;
           ChosenCategories^[Actor] := 0;
           BuildBeforeCoverageFlags^[Actor] := 1;
           InitialRouteFlags^[Actor] := 1;
         end;
       end;
-    8:
+    BuildStateChangeIsland:
       begin
         AIBuildStateText := ChangeIslandText;
         if FindDifferentIslandForActor(Actor) then
         begin
           BuildStepCounters^[Actor].IslandSearchFailures := 0;
-          BuildStates^[Actor] := 1;
+          BuildStates^[Actor] := BuildStateChooseBuilding;
           ChosenCategories^[Actor] := 0;
           BuildBeforeCoverageFlags^[Actor] := 1;
           InitialRouteFlags^[Actor] := 1;
@@ -1101,34 +1130,34 @@ begin
           if BuildStepCounters^[Actor].IslandSearchFailures >= 100 then
           begin
             BuildStepCounters^[Actor].IslandSearchFailures := 0;
-            BuildStates^[Actor] := 1;
+            BuildStates^[Actor] := BuildStateChooseBuilding;
             ChosenCategories^[Actor] := 0;
             BuildBeforeCoverageFlags^[Actor] := 1;
             InitialRouteFlags^[Actor] := 1;
           end;
         end;
       end;
-    0:
+    BuildStateChooseCategory:
       begin
         AIBuildStateText := ChooseCategoryText;
         ChooseActorBuildCategory(Actor);
-        BuildStates^[Actor] := 1;
+        BuildStates^[Actor] := BuildStateChooseBuilding;
       end;
-    1:
+    BuildStateChooseBuilding:
       begin
         AIBuildStateText := ChooseBuildingText;
         if SelectActorBuildingChoice(Actor) then
         begin
-          BuildStates^[Actor] := 2;
+          BuildStates^[Actor] := BuildStateFindBuildSeed;
           BuildStepCounters^[Actor].SeedAttempts := 0;
         end
         else
         begin
-          BuildStates^[Actor] := 0;
-          TaskStates^[Actor] := 4;
+          BuildStates^[Actor] := BuildStateChooseCategory;
+          TaskStates^[Actor] := TaskStateWait;
         end;
       end;
-    2:
+    BuildStateFindBuildSeed:
       begin
         AIBuildStateText := FindBuildSeedText;
         Inc(BuildStepCounters^[Actor].SeedAttempts);
@@ -1136,25 +1165,25 @@ begin
             BuildFootprints^[ChosenBuildings^[Actor]].VariantSpan)
           * 4 then
         begin
-          BuildStates^[Actor] := 10;
-          if TaskStates^[Actor] <> 1 then
-            TaskStates^[Actor] := 2;
+          BuildStates^[Actor] := BuildStateFindRoadStart;
+          if TaskStates^[Actor] <> TaskStateBuildAssigned then
+            TaskStates^[Actor] := TaskStatePlanNextStep;
         end
         else if PrepareActorBuildSearchSeed(Actor) then
-          BuildStates^[Actor] := 3;
+          BuildStates^[Actor] := BuildStateFindBuildSite;
       end;
-    3:
+    BuildStateFindBuildSite:
       begin
         AIBuildStateText := FindBuildSiteText;
         if FindActorBuildingPlacement(Actor) then
         begin
-          BuildStates^[Actor] := 4;
+          BuildStates^[Actor] := BuildStateBuild;
           BuildStepCounters^[Actor].ConstructionAttempts := 0;
         end
         else
-          BuildStates^[Actor] := 2;
+          BuildStates^[Actor] := BuildStateFindBuildSeed;
       end;
-    4:
+    BuildStateBuild:
       begin
         AIBuildStateText := BuildText;
         Inc(BuildStepCounters^[Actor].ConstructionAttempts);
@@ -1163,52 +1192,52 @@ begin
         begin
           if BuildBeforeCoverageFlags^[Actor] <> 0 then
           begin
-            TaskStates^[Actor] := 2;
-            BuildStates^[Actor] := 10;
+            TaskStates^[Actor] := TaskStatePlanNextStep;
+            BuildStates^[Actor] := BuildStateFindRoadStart;
             BuildBeforeCoverageFlags^[Actor] := 0;
           end
           else
           begin
-            BuildStates^[Actor] := 0;
-            TaskStates^[Actor] := 2;
+            BuildStates^[Actor] := BuildStateChooseCategory;
+            TaskStates^[Actor] := TaskStatePlanNextStep;
           end;
         end
         else if BuildStepCounters^[Actor].ConstructionAttempts > 1 then
-          BuildStates^[Actor] := 2
+          BuildStates^[Actor] := BuildStateFindBuildSeed
         else
           case ConstructionResult of
-            MAP.StatusLevelGroundRequired: BuildStates^[Actor] := 5;
-            MAP.StatusTerrainTooUneven: BuildStates^[Actor] := 6;
+            MAP.StatusLevelGroundRequired: BuildStates^[Actor] := BuildStateLevelBuildSite;
+            MAP.StatusTerrainTooUneven: BuildStates^[Actor] := BuildStateEqualizeBuildHeight;
           else
-            BuildStates^[Actor] := 2;
+            BuildStates^[Actor] := BuildStateFindBuildSeed;
           end;
       end;
-    5:
+    BuildStateLevelBuildSite:
       begin
         AIBuildStateText := LevelBuildSiteText;
         if StepActorFootprintLeveling(Actor) then
-          BuildStates^[Actor] := 4;
+          BuildStates^[Actor] := BuildStateBuild;
       end;
-    6:
+    BuildStateEqualizeBuildHeight:
       begin
         AIBuildStateText := EqualizeBuildHeightText;
         if StepActorFootprintLeveling(Actor) then
-          BuildStates^[Actor] := 4;
+          BuildStates^[Actor] := BuildStateBuild;
       end;
-    7:
+    BuildStateBuildRoad:
       begin
         AIBuildStateText := BuildRoadText;
         if DragPreviewActiveFlag = 0 then
           if ExtendActorBuildRoute(Actor) then
           begin
-            if TaskStates^[Actor] <> 1 then
+            if TaskStates^[Actor] <> TaskStateBuildAssigned then
             begin
-              TaskStates^[Actor] := 2;
-              BuildStates^[Actor] := 0;
+              TaskStates^[Actor] := TaskStatePlanNextStep;
+              BuildStates^[Actor] := BuildStateChooseCategory;
             end
             else
             begin
-              BuildStates^[Actor] := 2;
+              BuildStates^[Actor] := BuildStateFindBuildSeed;
               BuildStepCounters^[Actor].SeedAttempts := 0;
             end;
             BuildStepCounters^[Actor].RoadPointSearchAttempts := 0;
@@ -1216,21 +1245,21 @@ begin
               InitialRouteFlags^[Actor] := 0;
           end
           else
-            BuildStates^[Actor] := 10;
+            BuildStates^[Actor] := BuildStateFindRoadStart;
       end;
-    10:
+    BuildStateFindRoadStart:
       begin
         AIBuildStateText := FindRoadStartText;
         Inc(BuildStepCounters^[Actor].RoadPointSearchAttempts);
         if BuildStepCounters^[Actor].RoadPointSearchAttempts <= 20 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
-            BuildStates^[Actor] := 7;
+            BuildStates^[Actor] := BuildStateBuildRoad;
         end
         else
         begin
           BuildStepCounters^[Actor].RoadPointSearchAttempts := 0;
-          BuildStates^[Actor] := 8;
+          BuildStates^[Actor] := BuildStateChangeIsland;
         end;
       end;
   end;
@@ -1290,9 +1319,9 @@ end;
 { ADDRESS: MAIN 0x00152cc1 }
 procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 begin
-  TaskStates^[ActorIndex] := 1;
+  TaskStates^[ActorIndex] := TaskStateBuildAssigned;
   ChosenBuildings^[ActorIndex] := BuildingKind;
-  BuildStates^[ActorIndex] := 2;
+  BuildStates^[ActorIndex] := BuildStateFindBuildSeed;
 end;
 
 {$F-}
@@ -1311,25 +1340,25 @@ var
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
   case ShortInt(TaskStates^[Actor]) of
-    0: AdvanceActorBuildingState(Actor);
-    1: AdvanceActorBuildingState(Actor);
-    2:
+    TaskStateBuild: AdvanceActorBuildingState(Actor);
+    TaskStateBuildAssigned: AdvanceActorBuildingState(Actor);
+    TaskStatePlanNextStep:
       begin
         AIBuildStateText := PlanNextStepText;
         BalanceActorLoans(Actor);
         if (LoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
           if Random(100) < 1 then
-            TaskStates^[Actor] := 5
+            TaskStates^[Actor] := TaskStateDemolishBuilding
           else
-            TaskStates^[Actor] := 4;
+            TaskStates^[Actor] := TaskStateWait;
         end
         else if Random(1000) >= 1 then
-          TaskStates^[Actor] := 0
+          TaskStates^[Actor] := TaskStateBuild
         else
-          TaskStates^[Actor] := 5;
+          TaskStates^[Actor] := TaskStateDemolishBuilding;
       end;
-    5:
+    TaskStateDemolishBuilding:
       begin
         AIBuildStateText := DemolishBuildingText;
         Inc(AIRedevelopmentTicks[Actor]);
@@ -1358,23 +1387,23 @@ begin
               DemolishTileOrBuilding(Pointer(DemolitionTarget), Actor);
               ClearToolPreviewActorSlots(DemolitionTarget.Y, DemolitionTarget.X);
             end;
-            TaskStates^[Actor] := 2;
+            TaskStates^[Actor] := TaskStatePlanNextStep;
           end
           else
-            TaskStates^[Actor] := 4;
+            TaskStates^[Actor] := TaskStateWait;
         end;
       end;
-    4:
+    TaskStateWait:
       begin
         AIBuildStateText := WaitText;
         Inc(AIWaitTicks[Actor]);
         if AIWaitTicks[Actor] > 10 then
         begin
           AIWaitTicks[Actor] := 0;
-          TaskStates^[Actor] := 2;
+          TaskStates^[Actor] := TaskStatePlanNextStep;
         end;
       end;
-    3: AIBuildStateText := SellBuildingText;
+    TaskStateSellBuilding: AIBuildStateText := SellBuildingText;
   end;
 end;
 {$F+}
@@ -1495,8 +1524,8 @@ begin
     PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[2])^[Actor] := Random(2) + 7;
     PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[3])^[Actor] :=
       PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[0])^[Actor];
-    PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := 9;
-    PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := 2;
+    PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := BuildStateFindStartingIsland;
+    PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := TaskStatePlanNextStep;
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
     PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
     for CategoryIndex := 0 to 12 do
