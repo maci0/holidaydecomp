@@ -402,6 +402,7 @@ begin
   FInput := '';
   FPeerName := '';
   FPeerProtocol := '';
+  FPeerAddress := '';
   FAddress := '';
   FReady := False;
   FHostStarted := False;
@@ -417,6 +418,7 @@ begin
     { A stranger that never greeted leaves without a word. }
     Close(FPeer);
     FInput := '';
+    FPeerAddress := '';
     if HasPeer then
     begin
       FPeerName := '';
@@ -479,9 +481,9 @@ begin
     FOpened := False;
     FReady := False;
     Send('END');
+    Changed;
   end
   else if FState = lsJoined then SetReady(False);
-  Changed;
 end;
 
 procedure TLobby.Handle(const Line: string);
@@ -491,7 +493,8 @@ begin
   if not HasPeer then
   begin
     if (FState <> lsHosting) and (Line = 'BUSY') then DropPeer(Local('the game is full', 'die Lobby ist voll'))
-    else if (Copy(Line, 1, Length(Greeting)) <> Greeting) or (CleanText(Copy(Line, 16, MaxName), MaxName) = '') then
+    else if (Copy(Line, 1, Length(Greeting)) <> Greeting) or (Length(Line) < 16) or (Line[15] <> ' ') or
+      (CleanText(Copy(Line, 16, MaxName), MaxName) = '') then
       DropPeer(Local('not a compatible launcher', 'kein passender Launcher'))
     else
     begin
@@ -588,6 +591,7 @@ begin
   if Socket = INVALID_SOCKET then Exit;
   NonBlocking := 1;
   ioctlsocket(Socket, FIONBIO, NonBlocking);
+  SetHandleInformation(Socket, HANDLE_FLAG_INHERIT, 0);
   if FPeer <> INVALID_SOCKET then
   begin
     Busy := 'BUSY'#10;

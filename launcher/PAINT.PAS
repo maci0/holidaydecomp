@@ -14,15 +14,20 @@ type
   TSheet = class
   private
     FBitmap, FFormer: HBITMAP;
+    FRaw: Boolean;
   public
     DC: HDC;
     Inks: PInks; { rows from the top, without gaps }
     Width, Height: Integer;
     Clip: TRect;
     constructor Create(AWidth, AHeight: Integer);
+    { Memory-only sheet without a GDI DC or DIBSection, for fast caches and offscreen buffers. }
+    constructor CreateRaw(AWidth, AHeight: Integer);
     destructor Destroy; override;
     { Copies Area to the same place. Both sheets have the same size. }
     procedure Take(From: TSheet; const Area: TRect);
+    { Copies SrcArea from From to (DstX, DstY). Sheets may have different sizes. }
+    procedure TakeFrom(From: TSheet; const SrcArea: TRect; DstX, DstY: Integer);
     { The smallest part of Area that holds every difference, else an empty one. }
     function Difference(From: TSheet; const Area: TRect): TRect;
     procedure Fill(const Area: TRect; Ink: TInk);
@@ -100,12 +105,16 @@ type
     procedure Write(Shape: TShape; X, Y, Size: Double; const Text: string);
     { The same at once, from letters that were drawn before. }
     procedure Print(Sheet: TSheet; Ink: TInk; X: Double; Y: Integer; Size: Double; const Text: string);
+    { Pre-renders all subpixel masks for Chars at Size. }
+    procedure Warm(Size: Double; const Chars: string);
   end;
 
 const
   NoTurn: TTurn = (A: 1; B: 0; C: 0; D: 1; X: 0; Y: 0);
 
 function Scaled(Factor: Double): TTurn;
+procedure Stamp(Sheet: TSheet; Ink: TInk; const Mask: TMask; X, Y: Integer);
+function Common(const A, B: TRect): TRect;
 
 implementation
 
@@ -158,9 +167,23 @@ begin
   FFormer := SelectObject(DC, FBitmap);
 end;
 
+constructor TSheet.CreateRaw(AWidth, AHeight: Integer);
+begin
+  inherited Create;
+  Width := AWidth;
+  Height := AHeight;
+  Clip := Rect(0, 0, Width, Height);
+  FRaw := True;
+  GetMem(Inks, Width * Height * SizeOf(TInk));
+end;
+
 destructor TSheet.Destroy;
 begin
-  if DC <> 0 then
+  if FRaw then
+  begin
+    if Inks <> nil then FreeMem(Inks);
+  end
+  else if DC <> 0 then
   begin
     SelectObject(DC, FFormer);
     DeleteObject(FBitmap);
@@ -174,36 +197,132 @@ begin
   if not IntersectRect(Result, A, B) then Result := Rect(0, 0, 0, 0);
 end;
 
+procedure FillDWords(Dest: Pointer; Count: Integer; Value: LongWord);
+asm
+  push edi
+  mov edi, eax
+  mov eax, ecx
+  mov ecx, edx
+  test ecx, ecx
+  jle @done
+  cld
+  rep stosd
+@done:
+  pop edi
+end;
+
+function FirstDiff(A, B: Pointer; Count: Integer): Integer;
+asm
+  push esi
+  push edi
+  mov esi, eax
+  mov edi, edx
+  mov eax, ecx
+  test ecx, ecx
+  jle @done
+  cld
+  repe cmpsd
+  je @done
+  sub eax, ecx
+  dec eax
+@done:
+  pop edi
+  pop esi
+end;
+
+function LastDiff(A, B: Pointer; Count: Integer): Integer;
+asm
+  push esi
+  push edi
+  test ecx, ecx
+  jle @none
+  lea esi, [eax + ecx * 4 - 4]
+  lea edi, [edx + ecx * 4 - 4]
+  std
+  repe cmpsd
+  cld
+  je @none
+  mov eax, ecx
+  jmp @done
+@none:
+  mov eax, -1
+@done:
+  pop edi
+  pop esi
+end;
+
 procedure TSheet.Take(From: TSheet; const Area: TRect);
 var
   Part: TRect;
-  Y: Integer;
+  Y, Bytes: Integer;
 begin
   Part := Common(Area, Rect(0, 0, Width, Height));
+  if (Part.Left >= Part.Right) or (Part.Top >= Part.Bottom) then Exit;
+  if (Part.Left = 0) and (Part.Right = Width) then
+  begin
+    Move(From.Inks^[Part.Top * Width], Inks^[Part.Top * Width], (Part.Bottom - Part.Top) * Width * SizeOf(TInk));
+    Exit;
+  end;
+  Bytes := (Part.Right - Part.Left) * SizeOf(TInk);
   for Y := Part.Top to Part.Bottom - 1 do
-    Move(From.Inks^[Y * Width + Part.Left], Inks^[Y * Width + Part.Left], (Part.Right - Part.Left) * SizeOf(TInk));
+    Move(From.Inks^[Y * Width + Part.Left], Inks^[Y * Width + Part.Left], Bytes);
+end;
+
+procedure TSheet.TakeFrom(From: TSheet; const SrcArea: TRect; DstX, DstY: Integer);
+var
+  Src: TRect;
+  W, H, Y, Bytes: Integer;
+begin
+  Src := Common(SrcArea, Rect(0, 0, From.Width, From.Height));
+  if DstX < 0 then
+  begin
+    Dec(Src.Left, DstX);
+    DstX := 0;
+  end;
+  if DstY < 0 then
+  begin
+    Dec(Src.Top, DstY);
+    DstY := 0;
+  end;
+  W := Src.Right - Src.Left;
+  H := Src.Bottom - Src.Top;
+  if DstX + W > Width then W := Width - DstX;
+  if DstY + H > Height then H := Height - DstY;
+  if (W <= 0) or (H <= 0) then Exit;
+  Bytes := W * SizeOf(TInk);
+  for Y := 0 to H - 1 do
+    Move(From.Inks^[(Src.Top + Y) * From.Width + Src.Left], Inks^[(DstY + Y) * Width + DstX], Bytes);
 end;
 
 function TSheet.Difference(From: TSheet; const Area: TRect): TRect;
 var
   Part: TRect;
-  Y, First, Last, RowStart: Integer;
+  Y, W, First, Last, RowStart, Tail: Integer;
   Mine, Other: PInks;
 begin
   Part := Common(Area, Rect(0, 0, Width, Height));
   Result := Rect(Part.Right, Part.Bottom, Part.Left, Part.Top);
+  W := Part.Right - Part.Left;
+  if W <= 0 then
+  begin
+    Result := Rect(0, 0, 0, 0);
+    Exit;
+  end;
   for Y := Part.Top to Part.Bottom - 1 do
   begin
-    RowStart := Y * Width;
+    RowStart := Y * Width + Part.Left;
     Mine := @Inks^[RowStart];
     Other := @From.Inks^[RowStart];
-    First := Part.Left;
-    while (First < Part.Right) and (Mine^[First] = Other^[First]) do Inc(First);
-    if First = Part.Right then Continue;
-    Last := Part.Right - 1;
-    while (Last >= Result.Right) and (Mine^[Last] = Other^[Last]) do Dec(Last);
-    if First < Result.Left then Result.Left := First;
-    if Last >= Result.Right then Result.Right := Last + 1;
+    First := FirstDiff(Mine, Other, W);
+    if First = W then Continue;
+    if Part.Left + First < Result.Left then Result.Left := Part.Left + First;
+    if Result.Right < Part.Right then
+    begin
+      Tail := Result.Right;
+      if Tail < Part.Left + First then Tail := Part.Left + First;
+      Last := LastDiff(@Inks^[Y * Width + Tail], @From.Inks^[Y * Width + Tail], Part.Right - Tail);
+      if Last >= 0 then Result.Right := Tail + Last + 1;
+    end;
     if Y < Result.Top then Result.Top := Y;
     Result.Bottom := Y + 1;
   end;
@@ -213,21 +332,18 @@ end;
 procedure TSheet.Fill(const Area: TRect; Ink: TInk);
 var
   Part: TRect;
-  X, Y, Count: Integer;
-  Dot: ^TInk;
+  Y, Count: Integer;
 begin
   Part := Common(Area, Clip);
   Count := Part.Right - Part.Left;
-  if Count <= 0 then Exit;
-  for Y := Part.Top to Part.Bottom - 1 do
+  if (Count <= 0) or (Part.Top >= Part.Bottom) then Exit;
+  if (Part.Left = 0) and (Part.Right = Width) then
   begin
-    Dot := @Inks^[Y * Width + Part.Left];
-    for X := 1 to Count do
-    begin
-      Dot^ := Ink;
-      Inc(Dot);
-    end;
+    FillDWords(@Inks^[Part.Top * Width], (Part.Bottom - Part.Top) * Width, Ink);
+    Exit;
   end;
+  for Y := Part.Top to Part.Bottom - 1 do
+    FillDWords(@Inks^[Y * Width + Part.Left], Count, Ink);
 end;
 
 { Each new pixel is the average of those it covers, first by columns and then by rows. }
@@ -959,7 +1075,7 @@ begin
 end;
 
 const
-  Quarters = 4;
+  Quarters = 2;
   { Titles that were made to fit have odd sizes. }
   MaxSizes = 32;
 
@@ -1016,7 +1132,7 @@ begin
     if (Proof <> nil) and (Proof.Width > X) then X := Proof.Width;
     if (Proof <> nil) and (Proof.Height > Y) then Y := Proof.Height;
     Proof.Free;
-    Proof := TSheet.Create(X, Y);
+    Proof := TSheet.CreateRaw(X, Y);
   end;
   if ProofShape = nil then ProofShape := TShape.Create;
   Proof.Clip := Rect(0, 0, Result^.Width, Result^.Height);
@@ -1082,6 +1198,20 @@ begin
     Stamp(Sheet, Ink, MaskOf(Masks, Glyph, Place mod Quarters)^, Place div Quarters - 1000, Y);
     X := X + Advance(Glyph) * Scale;
     Former := Glyph;
+  end;
+end;
+
+procedure TFace.Warm(Size: Double; const Chars: string);
+var
+  Masks: TMasks;
+  I, Q, Glyph: Integer;
+begin
+  Masks := MasksOf(Size);
+  for I := 1 to Length(Chars) do
+  begin
+    Glyph := FGlyphs[Chars[I]];
+    if Glyph = 0 then Continue;
+    for Q := 0 to Quarters - 1 do MaskOf(Masks, Glyph, Q);
   end;
 end;
 

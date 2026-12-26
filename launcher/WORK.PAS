@@ -63,6 +63,7 @@ type
     Tunnel: TTunnel; { the window takes it }
     HasTailcat: Boolean;
     Moves: Boolean; { the settings are only beside the program so far }
+    Addresses: string; { of this computer }
     constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
     destructor Destroy; override;
     { Waits for everything but the games. }
@@ -473,6 +474,9 @@ begin
 end;
 
 procedure TOpening.Work;
+var
+  List: TStringList;
+  I: Integer;
 begin
   try
     Prepare;
@@ -482,6 +486,18 @@ begin
   { With the chosen game the window can already play. }
   Only := Settings.Folder;
   inherited Work;
+  List := TStringList.Create;
+  try
+    LocalAddresses(List);
+    for I := 0 to List.Count - 1 do
+      if I < 4 then
+      begin
+        if I > 0 then Addresses := Addresses + ', ';
+        Addresses := Addresses + List[I];
+      end;
+  finally
+    List.Free;
+  end;
 end;
 
 procedure TPickGame.Work;
@@ -547,6 +563,7 @@ var
   I: Integer;
   Drive: Char;
   Seen: TStringList;
+  Source: TAssetSource;
 
   procedure TryAdd(const Path: string);
   var
@@ -588,7 +605,8 @@ begin
   begin
     if FCancelled then Exit;
     try
-      PostMessage(Window, WM_SOURCE, 0, Integer(TAssetSource.Create(First[I])));
+      Source := TAssetSource.Create(First[I]);
+      if not PostMessage(Window, WM_SOURCE, 0, Integer(Source)) then Source.Free;
     except
       on Exception do; { not a source }
     end;

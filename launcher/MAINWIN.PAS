@@ -18,6 +18,11 @@ type
   TAction = (acNone, acPlay, acPlayExisting, acGet, acLocate, acInstallPage, acInstall, acBuild, acSource, acOpenLobby,
     acCopyCode, acStart, acReady);
   TChosen = procedure(Index: Integer) of object;
+  TStageSnap = record
+    Key: string;
+    Wide: Boolean;
+    Sheet: TSheet;
+  end;
   TMainForm = class(TPoster)
   private
     FBase, FOwnIni, FUserIni: string;
@@ -59,7 +64,7 @@ type
     FTaken: TStringList; { names in FHome\play }
     { What the last glance was at and saw. }
     FSeen, FAddresses: string;
-    FSeenExists: Boolean;
+    FSeenExists, FAddressesChecked: Boolean;
     { The files to play with, chosen on the Play page. }
     FWish: TAssetTypes;
     FUnfolded: Boolean; { the choice by type is open }
@@ -79,6 +84,17 @@ type
     FPainter: TPainter; { at work on a new size }
     FScene: TSheet; { the picture and the title }
     FBoards: array[Boolean] of TSheet; { the same with an empty pass, narrow or wide }
+    FStageCache: array[0..11] of TStageSnap;
+    FStageNext: Integer;
+    FPassCache: array[0..15] of TStageSnap;
+    FPassNext: Integer;
+    FShownPageSig: string;
+    FLastStubKey: string;
+    FShownWide: Boolean;
+    FStageSynced: Boolean;
+    FChoicesForInstall: Boolean;
+    FTabZoom: Double;
+    FTabGerman: Boolean;
     FDirty: Boolean; { the settings are not saved }
     FTimer, FTearTimer: TTimer;
     FTicks: Integer;
@@ -119,6 +135,12 @@ type
     procedure CreateControls;
     procedure SetZoom(Dpi: Integer);
     procedure TakePicture;
+    procedure ClearStageCache;
+    function PageSignature: string;
+    function StubSignature: string;
+    function PassSignature: string;
+    function PassRect(Wide: Boolean): TRect;
+    procedure ComposeStage;
     procedure Arrange;
     procedure Refresh_;
     function Busy: Boolean;
@@ -249,6 +271,9 @@ type
     procedure CreateParams(var Params: TCreateParams); override;
     procedure CreateWnd; override;
     procedure Compose; override;
+    function TryFastPage(var FastArea: TRect): Boolean; override;
+    procedure AfterPageRender(const Area: TRect); override;
+    procedure EnsureStage(const Area: TRect); override;
     function UseKey(Key: Word): Boolean; override;
   public
     constructor Create(AOwner: TComponent); override;
@@ -387,6 +412,7 @@ begin
   FKnown.Free;
   FTaken.Free;
   FPainter.Free;
+  ClearStageCache;
   FScene.Free;
   FBoards[False].Free;
   FBoards[True].Free;
@@ -631,8 +657,233 @@ begin
     FBoards[Wide] := FPainter.Boards[Wide];
   end;
   FreeAndNil(FPainter);
+  ClearStageCache;
   Resized(FScene.Width, FScene.Height);
   Stage.Take(FScene, Rect(0, 0, Stage.Width, Stage.Height));
+  FShownWide := False;
+end;
+
+procedure TMainForm.ClearStageCache;
+var
+  I: Integer;
+begin
+  for I := Low(FStageCache) to High(FStageCache) do
+  begin
+    FStageCache[I].Key := '';
+    FreeAndNil(FStageCache[I].Sheet);
+  end;
+  FStageNext := 0;
+  for I := Low(FPassCache) to High(FPassCache) do
+  begin
+    FPassCache[I].Key := '';
+    FreeAndNil(FPassCache[I].Sheet);
+  end;
+  FPassNext := 0;
+  FShownPageSig := '';
+  FLastStubKey := '';
+  FStageSynced := False;
+  FTabZoom := 0;
+end;
+
+function TMainForm.StubSignature: string;
+begin
+  Result := FStub.Caption + '|' + FStub.Detail + '|' + FStub.Code + '|' +
+    IntToStr(FStub.Percent) + '|' + IntToStr(Ord(FStub.Enabled)) + '|' + IntToStr(Ord(FStub.Visible));
+end;
+
+function TMainForm.PassRect(Wide: Boolean): TRect;
+begin
+  if Wide then Result := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(PassBottom + 14))
+  else Result := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + NarrowPass + 14), Px(PassBottom + 14));
+  Result := Common(Result, Rect(0, 0, Stage.Width, Stage.Height));
+end;
+
+function TMainForm.PassSignature: string;
+var
+  Kind: TSourceKind;
+  Asset: TAssetType;
+begin
+  Result := PageSignature + '#S:' + StubSignature + '|';
+  case FPage of
+    pgPlay:
+      begin
+        Result := Result + FGameDrop.Caption + '|' + FGameDrop.Detail + '|' + IntToStr(Ord(FGameDrop.Enabled)) + '|' +
+          FBuildDrop.Caption + '|' + IntToStr(Ord(FBuildDrop.Enabled)) + '|' +
+          IntToStr(Ord(FUses[0].Checked)) + IntToStr(Ord(FUses[1].Checked)) + IntToStr(Ord(FUses[2].Checked)) +
+          IntToStr(Ord(FUses[0].Enabled)) + '|' + IntToStr(Byte(FWish)) + '|' +
+          IntToStr(Ord(FCancel.Visible));
+        if FKinds[True].Visible then
+          Result := Result + '|' + IntToStr(Ord(FKinds[True].Checked)) + IntToStr(Ord(FKinds[False].Checked)) + '|' +
+            FKinds[True].Detail + '|' + FKinds[False].Detail;
+        if FHelpers[0].Visible then Result := Result + '|' + FHelpers[2].Caption;
+      end;
+    pgLan:
+      Result := Result + FName.Text + '|' + FLanGame.Caption + '|' + FLanGame.Detail + '|' +
+        IntToStr(Ord(FLanGame.Enabled)) + '|' + FAddress.Text + '|' + FCode.Text + '|' +
+        FLobbies.Items.Text + '|' + IntToStr(FLobbies.Selected) + '|' + IntToStr(FChat.Items.Count) + '|' +
+        FJoinAddress.Caption + '|' + IntToStr(Ord(FJoinAddress.Enabled)) + '|' +
+        FJoinCode.Caption + '|' + IntToStr(Ord(FJoinCode.Enabled)) + '|' +
+        IntToStr(Ord(FSend.Enabled)) + '|' + IntToStr(Ord(FUnready.Visible)) + IntToStr(Ord(FUnready.Enabled));
+    pgSettings:
+      Result := Result + FSize.Caption + '|' + FSizeText.Text + '|' +
+        IntToStr(FSettings.Scale) + '|' + IntToStr(FSettings.MapScale) + '|' +
+        IntToStr(FSettings.FrameLimit) + '|' + IntToStr(Ord(FSettings.VSync)) +
+        IntToStr(Ord(FSettings.Fixes)) + IntToStr(Ord(FSettings.SkipIntro));
+    pgInstall:
+      begin
+        Result := Result + FTargetText.Text + '|' + IntToStr(Ord(FTargetText.Enabled)) + '|' +
+          IntToStr(Ord(FBrowse.Visible)) + '|' + IntToStr(Ord(FCancel.Visible)) + '|' +
+          IntToStr(Ord(FUses[0].Enabled)) + IntToStr(Ord(FUses[1].Enabled)) + IntToStr(Ord(FUses[2].Enabled)) +
+          IntToStr(Ord(FUses[0].Checked)) + IntToStr(Ord(FUses[1].Checked)) + IntToStr(Ord(FUses[2].Checked)) + '|';
+        for Kind := Low(TSourceKind) to High(TSourceKind) do
+          Result := Result + IntToStr(Ord(FSourceButtons[Kind].Enabled)) + FSourceButtons[Kind].Caption + '|';
+        for Asset := Low(TAssetType) to High(TAssetType) do
+          Result := Result + IntToStr(Ord(FAssets[Asset, True].Checked)) + IntToStr(Ord(FAssets[Asset, False].Checked));
+      end;
+  end;
+end;
+
+function TMainForm.TryFastPage(var FastArea: TRect): Boolean;
+var
+  Wide: Boolean;
+  Key, StubKey: string;
+  I, Slot, CW, CH: Integer;
+  Target, BodyOnly, NarrowRect, WideRect, RightStrip: TRect;
+begin
+  Result := False;
+  if (FTear > 0) or (Opened <> nil) or Keyboard or (Focus is TField) then Exit;
+  Wide := PassWide > NarrowPass;
+  Target := PassRect(Wide);
+  CW := Target.Right - Target.Left;
+  CH := Target.Bottom - Target.Top;
+  if (CW <= 0) or (CH <= 0) then Exit;
+  StubKey := StubSignature;
+  Key := PassSignature;
+  Slot := -1;
+  for I := Low(FPassCache) to High(FPassCache) do
+    if (FPassCache[I].Key = Key) and (FPassCache[I].Sheet <> nil) and
+      (FPassCache[I].Sheet.Width = CW) and (FPassCache[I].Sheet.Height = CH) then
+    begin
+      Slot := I;
+      Break;
+    end;
+  if Slot < 0 then Exit;
+  if (Wide = FShownWide) and (StubKey = FLastStubKey) then
+  begin
+    { Same pass width and identical stub: only copy and blit the interior body above the perforation. }
+    BodyOnly := Common(Rect(Px(PassLeft) + Thin, Px(PassTop + 10) + Thin,
+      Px(PassLeft + PassWide) - Thin, Px(Perforation)), Target);
+    Desk.TakeFrom(FPassCache[Slot].Sheet,
+      Rect(BodyOnly.Left - Target.Left, BodyOnly.Top - Target.Top,
+        BodyOnly.Right - Target.Left, BodyOnly.Bottom - Target.Top),
+      BodyOnly.Left, BodyOnly.Top);
+    FastArea := BodyOnly;
+  end
+  else
+  begin
+    Desk.TakeFrom(FPassCache[Slot].Sheet, Rect(0, 0, CW, CH), Target.Left, Target.Top);
+    FastArea := Target;
+    if FShownWide and not Wide then
+    begin
+      { Restore the ocean background where the wide pass used to sit. }
+      NarrowRect := Target;
+      WideRect := PassRect(True);
+      RightStrip := Rect(NarrowRect.Right, WideRect.Top, WideRect.Right, WideRect.Bottom);
+      Desk.Take(FBoards[False], RightStrip);
+      FastArea := WideRect;
+    end;
+  end;
+  FShownPageSig := PageSignature;
+  FLastStubKey := StubKey;
+  FShownWide := Wide;
+  FStageSynced := False;
+  Result := True;
+end;
+
+procedure TMainForm.AfterPageRender(const Area: TRect);
+var
+  Wide: Boolean;
+  Target: TRect;
+  CW, CH, I, Slot: Integer;
+  Key: string;
+begin
+  if (FTear > 0) or (Opened <> nil) or Keyboard or (Focus is TField) then Exit;
+  Wide := PassWide > NarrowPass;
+  Target := PassRect(Wide);
+  { Only capture when the entire pass (including stub) is currently rendered on Desk. }
+  if (Area.Left > Target.Left) or (Area.Top > Target.Top) or (Area.Right < Target.Right) then Exit;
+  CW := Target.Right - Target.Left;
+  CH := Target.Bottom - Target.Top;
+  if (CW <= 0) or (CH <= 0) then Exit;
+  Key := PassSignature;
+  Slot := -1;
+  for I := Low(FPassCache) to High(FPassCache) do
+    if FPassCache[I].Key = Key then
+    begin
+      Slot := I;
+      Break;
+    end;
+  if Slot < 0 then
+  begin
+    Slot := FPassNext;
+    FPassNext := (FPassNext + 1) mod Length(FPassCache);
+  end;
+  if (FPassCache[Slot].Sheet = nil) or (FPassCache[Slot].Sheet.Width <> CW) or
+    (FPassCache[Slot].Sheet.Height <> CH) then
+  begin
+    FPassCache[Slot].Sheet.Free;
+    FPassCache[Slot].Sheet := TSheet.CreateRaw(CW, CH);
+  end;
+  CaptureAreaClean(FPassCache[Slot].Sheet, Target);
+  FPassCache[Slot].Key := Key;
+  FPassCache[Slot].Wide := Wide;
+end;
+
+procedure TMainForm.EnsureStage(const Area: TRect);
+var
+  Wide: Boolean;
+  Sig: string;
+  BodyRect, Part: TRect;
+  I, Slot, CW, CH: Integer;
+begin
+  if FStageSynced or (Stage = nil) or (FBoards[False] = nil) then Exit;
+  { Top navigation bar and static resort margins above the pass never change in Stage. }
+  if Area.Bottom <= Px(PassTop - 4) then Exit;
+  Wide := PassWide > NarrowPass;
+  if Wide then BodyRect := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(Perforation) + 2)
+  else BodyRect := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + NarrowPass + 14), Px(Perforation) + 2);
+  BodyRect := Common(BodyRect, Rect(0, 0, Stage.Width, Stage.Height));
+  CW := BodyRect.Right - BodyRect.Left;
+  CH := BodyRect.Bottom - BodyRect.Top;
+  if FTear = 0 then
+  begin
+    Sig := PageSignature;
+    Slot := -1;
+    for I := Low(FStageCache) to High(FStageCache) do
+      if (FStageCache[I].Key = Sig) and (FStageCache[I].Sheet <> nil) and
+        (FStageCache[I].Sheet.Width = CW) and (FStageCache[I].Sheet.Height = CH) then
+      begin
+        Slot := I;
+        Break;
+      end;
+    if Slot >= 0 then
+    begin
+      { Sync only the requested sub-rect instead of copying the whole pass. }
+      Part := Common(Area, BodyRect);
+      if not IsRectEmpty(Part) then
+        Stage.TakeFrom(FStageCache[Slot].Sheet,
+          Rect(Part.Left - BodyRect.Left, Part.Top - BodyRect.Top, Part.Right - BodyRect.Left, Part.Bottom - BodyRect.Top),
+          Part.Left, Part.Top);
+      if Area.Bottom > BodyRect.Bottom then
+        Stage.Take(FBoards[Wide], Rect(Area.Left, BodyRect.Bottom, Area.Right, Area.Bottom));
+      if Area.Right > BodyRect.Right then
+        Stage.Take(FBoards[Wide], Rect(BodyRect.Right, Area.Top, Area.Right, Area.Bottom));
+      Exit;
+    end;
+  end;
+  FStageSynced := True;
+  Stage.Take(FBoards[Wide], PassRect(True));
+  if FTear = 0 then ComposeStage;
 end;
 
 { Every item has one place, whatever page it is on. }
@@ -700,30 +951,121 @@ begin
   Item.Visible := Visible;
 end;
 
+function TMainForm.PageSignature: string;
+var
+  Index, Percent: Integer;
+  Build: TBuild;
+  Kind: TSourceKind;
+  WorkText: string;
+  Wide: Boolean;
+begin
+  Wide := PassWide > NarrowPass;
+  Result := IntToStr(Ord(FPage)) + '|' + IntToStr(Ord(FSettings.German)) + '|' + IntToStr(Ord(Wide)) + '|' +
+    IntToStr(Ord(FNoteIsError)) + '|' + FNote + '|';
+  case FPage of
+    pgPlay:
+      if PlayJob then
+      begin
+        Result := Result + 'W|' + IntToStr(Ord(FWork is TInstall)) + '|' + IntToStr(Ord(FWork is TDownload)) + '|' +
+          IntToStr(Ord(FThenPlay)) + '|' + IntToStr(Ord(FUnfolded));
+        if FWork is TInstall then Result := Result + '|' + TInstall(FWork).Into;
+      end
+      else if FirstStart and not FNew then
+      begin
+        if FWork <> nil then
+          Result := Result + 'FW|' + IntToStr(Ord(FWork is TInstall)) + '|' + IntToStr(Ord(FWork is TDownload)) + '|' +
+            IntToStr(Ord(FThenPlay))
+        else Result := Result + 'F|' + FLost;
+      end
+      else
+      begin
+        Index := Current;
+        Result := Result + 'P|' + IntToStr(Ord(FNew)) + '|' + IntToStr(Ord(FUnfolded)) + '|' +
+          IntToStr(Ord(FGameDrop.Visible)) + '|' + IntToStr(Ord(FBuildDrop.Visible)) + '|' +
+          IntToStr(Ord(FHelpers[0].Visible)) + '|' + IntToStr(FSettings.Width) + 'x' + IntToStr(FSettings.Height) + '|';
+        if FNew then
+          Result := Result + IntToStr(Byte(FWish)) + '|' + IntToStr(Ord(FChoice)) + '|' +
+            IntToStr(Ord(Searching)) + '|' + IntToStr(Ord(FInstaller.Speaks(FWish, FSettings.German))) + '|' +
+            FLack + '|' + FNewFolder
+        else if Index >= 0 then
+        begin
+          Build := BuildOf(FGames[Index], FSettings.Build);
+          Result := Result + FGames[Index].Folder + '|' + IntToStr(Ord(Build)) + '|' +
+            IntToStr(Ord(FGame <> 0)) + '|' + IntToStr(Ord(FStarting <> nil)) + '|' +
+            FGames[Index].Missing[Build] + '|' + FGames[Index].Titles[Build] + '|' +
+            IntToStr(Byte(FGames[Index].Data.Original)) + '|' + IntToStr(Byte(FGames[Index].Data.Free)) + '|' +
+            IntToStr(Ord(FGames[Index].Data.English)) + '|' + IntToStr(Ord(FGames[Index].Data.German)) + '|' +
+            IntToStr(Ord(Build in FGames[Index].English)) + '|' + IntToStr(Ord(Build in FGames[Index].German));
+        end
+        else Result := Result + 'NONE';
+      end;
+    pgLan:
+      if FLobby.State in [lsBrowsing, lsJoining] then
+      begin
+        WorkText := '';
+        if FWork is TSetUpTunnel then FWork.Progress(Percent, WorkText);
+        Result := Result + 'L|' + IntToStr(Ord(FLobby.State)) + '|' + IntToStr(Ord(FSettings.Internet)) + '|' +
+          IntToStr(Ord(FDialing)) + '|' + IntToStr(Ord(FSurveyed)) + '|' + IntToStr(Ord(LanGame >= 0)) + '|' +
+          IntToStr(Ord(FHasTailcat)) + '|' + IntToStr(Ord(FWork is TSetUpTunnel)) + '|' + WorkText + '|' +
+          FLobby.Address + '|' + FFindText;
+      end
+      else
+        Result := Result + 'R|' + IntToStr(Ord(FLobby.State)) + '|' + FSettings.PlayerName + '|' +
+          FLobby.PeerName + '|' + IntToStr(Ord(FLobby.HasPeer)) + '|' + IntToStr(Ord(FLobby.SameGame)) + '|' +
+          IntToStr(Ord(FLobby.Ready)) + '|' + IntToStr(Ord(FLobby.HostStarted)) + '|' +
+          IntToStr(Ord(FLobby.CanStart)) + '|' + IntToStr(Ord(FTunnel.State)) + '|' +
+          IntToStr(Ord(FCopied)) + '|' + FTunnel.Error + '|' + FAddresses;
+    pgSettings:
+      begin
+        Index := Current;
+        Result := Result + 'S|' + IntToStr(Ord(FOtherSize)) + '|' + IntToStr(FSettings.Scale) + '|';
+        if Index >= 0 then Result := Result + IntToStr(Ord(Builds[BuildOf(FGames[Index], FSettings.Build)].Retail));
+      end;
+    pgInstall:
+      begin
+        Result := Result + 'I|' + FProblem + '|' + IntToStr(Ord(FWork <> nil)) + '|' + IntToStr(Ord(FSearch <> nil)) + '|' +
+          IntToStr(Ord(FMix)) + '|' + IntToStr(Ord(FOriginal = [])) + '|' +
+          FInstaller.Languages(FOriginal) + '|' + IntToStr(Ord(HasOriginal)) + '|';
+        for Kind := Low(TSourceKind) to High(TSourceKind) do Result := Result + FInstaller.SourcePath(Kind) + '|';
+        if not FMix then
+        begin
+          Index := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German);
+          if Index >= 0 then Result := Result + FGames[Index].Folder;
+        end;
+      end;
+  end;
+end;
+
 procedure TMainForm.Refresh_;
 var
   Page: TPage;
-  German: Boolean;
-  Wide, At: Double;
+  German, Wide: Boolean;
+  W, At: Double;
   Titles: array[TPage] of string;
+  Sig: string;
 begin
   { Not while the window is created or destroyed. }
   if (Stage = nil) or (FStub = nil) then Exit;
-  Titles[pgPlay] := T('Play', 'Spielen');
-  Titles[pgLan] := T('Multiplayer', 'Mehrspieler');
-  Titles[pgSettings] := T('Settings', 'Einstellungen');
-  Titles[pgInstall] := T('Install', 'Installieren');
-  { The tabs sit in the sand top bar beside the wordmark, as in the state machine atlas. }
-  At := 304;
-  for Page := Low(TPage) to High(TPage) do
+  if (FTabZoom <> Zoom) or (FTabGerman <> FSettings.German) then
   begin
-    Wide := TextWide(tsTab, Titles[Page]) + 32;
-    FTabs[Page].Caption := Titles[Page];
-    FTabs[Page].Checked := Page = FPage;
-    FTabs[Page].Place(At, 0, Wide, HeaderHigh - 2);
-    Show_(FTabs[Page], True);
-    At := At + Wide + 4;
+    FTabZoom := Zoom;
+    FTabGerman := FSettings.German;
+    Titles[pgPlay] := T('Play', 'Spielen');
+    Titles[pgLan] := T('Multiplayer', 'Mehrspieler');
+    Titles[pgSettings] := T('Settings', 'Einstellungen');
+    Titles[pgInstall] := T('Install', 'Installieren');
+    { The tabs sit in the sand top bar beside the wordmark, as in the state machine atlas. }
+    At := 304;
+    for Page := Low(TPage) to High(TPage) do
+    begin
+      W := TextWide(tsTab, Titles[Page]) + 32;
+      FTabs[Page].Caption := Titles[Page];
+      FTabs[Page].Place(At, 0, W, HeaderHigh - 2);
+      Show_(FTabs[Page], True);
+      At := At + W + 4;
+    end;
   end;
+  for Page := Low(TPage) to High(TPage) do FTabs[Page].Checked := Page = FPage;
   for German := False to True do
   begin
     FLanguages[German].Checked := FSettings.German = German;
@@ -734,7 +1076,20 @@ begin
   RefreshSettings;
   RefreshInstall;
   RefreshStub;
-  Redraw;
+  Wide := PassWide > NarrowPass;
+  Sig := PageSignature;
+  if (FTear > 0) or (Sig <> FShownPageSig) or (Wide <> FShownWide) then
+  begin
+    if FTear > 0 then
+      PageArea := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(UnitsHigh))
+    else if Wide <> FShownWide then
+      PageArea := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(PassBottom + 14))
+    else if Wide then
+      PageArea := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(Perforation) + 2)
+    else
+      PageArea := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + NarrowPass + 14), Px(Perforation) + 2);
+    Redraw;
+  end;
   KeepTicking;
   FocusStub;
 end;
@@ -763,16 +1118,8 @@ begin
   FTimer.Enabled := Busy;
 end;
 
-procedure TMainForm.Compose;
-var
-  Angle, Far: Double;
+procedure TMainForm.ComposeStage;
 begin
-  if FTear = 0 then Stage.Take(FBoards[PassWide > NarrowPass], PageArea)
-  else
-  begin
-    Stage.Take(FScene, PageArea);
-    PrintPass(Stage, PassWide, True);
-  end;
   case FPage of
     pgPlay:
       if PlayJob then ComposeWork
@@ -785,11 +1132,83 @@ begin
     pgSettings: ComposeSettings;
     pgInstall: ComposeInstall;
   end;
-  if FTear = 0 then Exit;
-  { Fast at first. The right end falls further. }
-  Far := 1 - Sqr(1 - FTear);
-  Angle := ArcTan(26 * Far / PassWide) * 180 / Pi;
-  PrintStub(Stage, PassWide, 12 * Far, Angle, ikCoral, ikInk, FTornText, '', FStub.Code, -1, False);
+end;
+
+procedure TMainForm.Compose;
+var
+  Angle, Far: Double;
+  Wide: Boolean;
+  Sig: string;
+  I, Slot, CW, CH: Integer;
+  BodyRect, LowerRect: TRect;
+begin
+  Wide := PassWide > NarrowPass;
+  if FTear > 0 then
+  begin
+    FShownPageSig := '';
+    FLastStubKey := '';
+    FShownWide := Wide;
+    FStageSynced := True;
+    Stage.Take(FScene, PageArea);
+    PrintPass(Stage, PassWide, True);
+    ComposeStage;
+    { Fast at first. The right end falls further. }
+    Far := 1 - Sqr(1 - FTear);
+    Angle := ArcTan(26 * Far / PassWide) * 180 / Pi;
+    PrintStub(Stage, PassWide, 12 * Far, Angle, ikCoral, ikInk, FTornText, '', FStub.Code, -1, False);
+    Exit;
+  end;
+  Sig := PageSignature;
+  if Wide then BodyRect := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(Perforation) + 2)
+  else BodyRect := Rect(Px(PassLeft - 4), Px(PassTop - 4), Px(PassLeft + NarrowPass + 14), Px(Perforation) + 2);
+  BodyRect := Common(BodyRect, Rect(0, 0, Stage.Width, Stage.Height));
+  CW := BodyRect.Right - BodyRect.Left;
+  CH := BodyRect.Bottom - BodyRect.Top;
+  Slot := -1;
+  for I := Low(FStageCache) to High(FStageCache) do
+    if (FStageCache[I].Key = Sig) and (FStageCache[I].Sheet <> nil) and
+      (FStageCache[I].Sheet.Width = CW) and (FStageCache[I].Sheet.Height = CH) then
+    begin
+      Slot := I;
+      Break;
+    end;
+  if Slot >= 0 then
+  begin
+    if (Wide <> FShownWide) or not FStageSynced then
+    begin
+      { Update lower stub background and any uncovered right margin without double-copying BodyRect. }
+      LowerRect := Common(Rect(PageArea.Left, BodyRect.Bottom, PageArea.Right, PageArea.Bottom),
+        Rect(0, 0, Stage.Width, Stage.Height));
+      Stage.Take(FBoards[Wide], LowerRect);
+      if PageArea.Right > BodyRect.Right then
+        Stage.Take(FBoards[Wide], Rect(BodyRect.Right, PageArea.Top, PageArea.Right, BodyRect.Bottom));
+    end;
+    Stage.TakeFrom(FStageCache[Slot].Sheet, Rect(0, 0, CW, CH), BodyRect.Left, BodyRect.Top);
+  end
+  else
+  begin
+    if (Wide <> FShownWide) or not FStageSynced then Stage.Take(FBoards[Wide], PageArea)
+    else Stage.Take(FBoards[Wide], BodyRect);
+    ComposeStage;
+    if (CW > 0) and (CH > 0) then
+    begin
+      Slot := FStageNext;
+      FStageNext := (FStageNext + 1) mod Length(FStageCache);
+      if (FStageCache[Slot].Sheet = nil) or (FStageCache[Slot].Sheet.Width <> CW) or
+        (FStageCache[Slot].Sheet.Height <> CH) then
+      begin
+        FStageCache[Slot].Sheet.Free;
+        FStageCache[Slot].Sheet := TSheet.CreateRaw(CW, CH);
+      end;
+      FStageCache[Slot].Sheet.TakeFrom(Stage, BodyRect, 0, 0);
+      FStageCache[Slot].Key := Sig;
+      FStageCache[Slot].Wide := Wide;
+    end;
+  end;
+  FShownPageSig := Sig;
+  FLastStubKey := StubSignature;
+  FShownWide := Wide;
+  FStageSynced := True;
 end;
 
 procedure TMainForm.ShowPage(Page: TPage);
@@ -798,11 +1217,14 @@ var
   Next: TItem;
   Asset: TAssetType;
   Original: Boolean;
+  OldPage: TPage;
 begin
+  OldPage := FPage;
   if Page <> FPage then FNote := '';
   { The choice of files comes first on the Play page and last on the Install page. }
-  if (Page <> FPage) and (Page in [pgPlay, pgInstall]) then
+  if (Page in [pgPlay, pgInstall]) and ((Page = pgInstall) <> FChoicesForInstall) then
   begin
+    FChoicesForInstall := Page = pgInstall;
     if Page = pgPlay then Next := FGameDrop else Next := FTabs[Low(TPage)];
     for I := 0 to High(FUses) do Reorder(FUses[I], Next);
     for Asset := Low(TAssetType) to High(TAssetType) do
@@ -811,11 +1233,12 @@ begin
   FPage := Page;
   { The sources matter only here and at the first start. }
   if (Page = pgInstall) and not FSearched then SearchSources;
-  if (Page = pgInstall) or (Page = pgLan) and (FAddresses = '') then Glance;
+  if ((Page = pgInstall) and (FTarget <> '') and (FSeen <> FTarget)) or
+    ((Page = pgLan) and not FAddressesChecked) then Glance;
   { They may have changed there. }
   if FNew then Decide;
   Refresh_;
-  PostMessage(Handle, WM_LISTEN, 0, 0);
+  if (Page = pgLan) or (OldPage = pgLan) then PostMessage(Handle, WM_LISTEN, 0, 0);
 end;
 
 { Opens and closes the ports of the search once the page is there. }
@@ -826,8 +1249,16 @@ begin
 end;
 
 procedure TMainForm.TabClick(Sender: TObject);
+var
+  Target: TPage;
 begin
-  ShowPage(TPage(TFlat(Sender).Tag));
+  Target := TPage(TFlat(Sender).Tag);
+  if Target = FPage then
+  begin
+    FocusStub;
+    Exit;
+  end;
+  ShowPage(Target);
 end;
 
 procedure TMainForm.Say_(const Text: string; IsError: Boolean);
@@ -838,7 +1269,8 @@ end;
 
 procedure TMainForm.LanguageClick(Sender: TObject);
 var
-  Index: Integer;
+  I, Index: Integer;
+  Build: TBuild;
 begin
   if FSettings.German = (TFlat(Sender).Tag = 1) then Exit;
   FSettings.German := not FSettings.German;
@@ -846,6 +1278,13 @@ begin
   FFindText := '';
   FNote := '';
   FProblemKey := '';
+  { Re-translate cached missing-file labels in memory instead of rescanning disk. }
+  for I := 0 to High(FGames) do
+    for Build := Low(TBuild) to High(TBuild) do
+      if (FGames[I].Missing[Build] = 'German game files') or (FGames[I].Missing[Build] = 'deutsche Spieldateien') then
+        FGames[I].Missing[Build] := T('German game files', 'deutsche Spieldateien')
+      else if (FGames[I].Missing[Build] = 'English game files') or (FGames[I].Missing[Build] = 'englische Spieldateien') then
+        FGames[I].Missing[Build] := T('English game files', 'englische Spieldateien');
   Changed;
   { The same files in the new language may be installed, too. }
   if FNew then Decide
@@ -855,8 +1294,6 @@ begin
     if Index >= 0 then FSettings.Folder := FGames[Index].Folder;
   end;
   Refresh_;
-  { What a game lacks is told in the language, too. }
-  if FFinding = nil then FindGames;
 end;
 
 { The keys of the window as a whole. Text fields and lists have their own use for Enter. }
@@ -999,7 +1436,9 @@ begin
           Job.Free;
         end;
       end;
-    WM_SOURCE: SourceFound(TAssetSource(Msg.LParam));
+    WM_SOURCE:
+      if csDestroying in ComponentState then TAssetSource(Msg.LParam).Free
+      else SourceFound(TAssetSource(Msg.LParam));
   else
     Msg.Result := DefWindowProc(FJobs, Msg.Msg, Msg.WParam, Msg.LParam);
   end;
@@ -1030,12 +1469,17 @@ procedure TMainForm.GlanceDone(Sender: TObject);
 var
   Changed_: Boolean;
 begin
+  if TJob(Sender).Cancelled then Exit;
   with TGlance(Sender) do
   begin
     Changed_ := (FSeen <> Path) or (FSeenExists <> Exists) or NeedAddresses and (FAddresses <> Addresses);
     FSeen := Path;
     FSeenExists := Exists;
-    if NeedAddresses then FAddresses := Addresses;
+    if NeedAddresses then
+    begin
+      FAddresses := Addresses;
+      FAddressesChecked := True;
+    end;
   end;
   { The player has typed on. }
   if FSeen <> FTarget then Glance;
@@ -1046,6 +1490,12 @@ procedure TMainForm.GamesFound(Sender: TObject);
 var
   I: Integer;
 begin
+  if TJob(Sender).Cancelled then Exit;
+  if Sender is TOpening then
+  begin
+    FAddresses := TOpening(Sender).Addresses;
+    FAddressesChecked := True;
+  end;
   with TFindGames(Sender) do
   begin
     FGames := Games;
@@ -1188,10 +1638,13 @@ begin
   for Asset := Low(TAssetType) to High(TAssetType) do
     for Second := False to True do
     begin
-      if Second then FAssets[Asset, Second].Place(Inner + 448 + 124, RowTop + Ord(Asset) * RowStep, 76, High_)
-      else FAssets[Asset, Second].Place(Inner + 448 + 198, RowTop + Ord(Asset) * RowStep, 58, High_);
-      if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
-      FAssets[Asset, Second].Checked := (Asset in Original) = Second;
+      if Page and Mix then
+      begin
+        if Second then FAssets[Asset, Second].Place(Inner + 448 + 124, RowTop + Ord(Asset) * RowStep, 76, High_)
+        else FAssets[Asset, Second].Place(Inner + 448 + 198, RowTop + Ord(Asset) * RowStep, 58, High_);
+        if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
+        FAssets[Asset, Second].Checked := (Asset in Original) = Second;
+      end;
       Show_(FAssets[Asset, Second], Page and Mix);
     end;
 end;
@@ -1223,15 +1676,18 @@ begin
   Choosing := Page and not PlayJob and ((Index >= 0) or FNew);
   if FPage <> pgInstall then
   begin
-    RefreshChoices(Choosing or Page and PlayJob and FUnfolded, FUnfolded, Inner, 250, 410 / 3, 156, MixStep, FWish);
-    for Index := 0 to High(FUses) do
+    if Page or FUses[0].Visible or FAssets[Low(TAssetType), False].Visible then
     begin
-      if PlayJob then Show_(FUses[Index], False);
-      FUses[Index].Enabled := not Working and (FGame = 0) and (FStarting = nil);
+      RefreshChoices(Choosing or Page and PlayJob and FUnfolded, FUnfolded, Inner, 250, 410 / 3, 156, MixStep, FWish);
+      for Index := 0 to High(FUses) do
+      begin
+        if PlayJob then Show_(FUses[Index], False);
+        FUses[Index].Enabled := not Working and (FGame = 0) and (FStarting = nil);
+      end;
+      for Asset := Low(TAssetType) to High(TAssetType) do
+        for Kind := False to True do FAssets[Asset, Kind].Enabled := FUses[0].Enabled;
+      Index := Current;
     end;
-    for Asset := Low(TAssetType) to High(TAssetType) do
-      for Kind := False to True do FAssets[Asset, Kind].Enabled := FUses[0].Enabled;
-    Index := Current;
   end;
   Show_(FGameDrop, Choosing and (Index >= 0));
   Show_(FBuildDrop, False);
@@ -1510,6 +1966,7 @@ var
         Take(acBuild, 'Play', 'Spielen', True, T('Installs it first, ', 'Installiert zuerst, ') +
           IntToStr(FNewBytes div (1024 * 1024)) + #160'MB')
       else if Searching then Take(acNone, 'Searching', 'Suche', False)
+      else if FChoice = chNoFree then Take(acSource, 'Download and play', 'Laden und spielen', True, FreeSize)
       else Take(acSource, 'Choose the ISO...', 'ISO w'#228'hlen...')
     else if Index < 0 then
     begin
@@ -1549,7 +2006,7 @@ begin
       pgPlay, pgSettings: TakePlay;
       pgInstall:
         if ExistingInstall >= 0 then
-          Take(acPlayExisting, 'Play existing', 'Vorhandenes spielen', FGame = 0,
+          Take(acPlayExisting, 'Play existing', 'Vorhandenes spielen', (FGame = 0) and (FStarting = nil),
             ShortPath(FGames[ExistingInstall].Folder))
         else Take(acInstall, 'Install', 'Installieren', True);
       pgLan:
@@ -1572,6 +2029,7 @@ begin
   FStub.Percent := Percent;
   FStub.Enabled := Possible;
   { The bars name the version that will start. }
+  if (FPage = pgLan) or ((FPage = pgInstall) and (FAction = acInstall)) then Build := gbPlus;
   case Build of
     gbEnglish32: FStub.Code := '32EN';
     gbGerman32: FStub.Code := '32DE';
@@ -1599,6 +2057,7 @@ begin
       begin
         FNote := '';
         Index := Current;
+        if Index < 0 then Exit;
         Launch(Index, BuildOf(FGames[Index], FSettings.Build), gmSolo, '');
       end;
     acPlayExisting:
@@ -1608,9 +2067,9 @@ begin
         FSettings.Folder := FGames[Index].Folder;
         FNote := '';
         FNew := False;
-        FUnfolded := False;
+        with FGames[Index].Data do FUnfolded := (Original <> []) and (Original <> AllAssets);
+        FPage := pgPlay;
         Changed;
-        ShowPage(pgPlay);
         Launch(Index, BuildOf(FGames[Index], FSettings.Build), gmSolo, '');
       end;
     acGet:
@@ -1626,7 +2085,8 @@ begin
         if FPage <> pgPlay then ShowPage(pgPlay);
         Install(FWish, FNewFolder, True);
       end;
-    acSource: ImageClick(nil);
+    acSource:
+      if FChoice = chNoFree then Download(True) else ImageClick(nil);
     acLocate: PickGame;
     acInstallPage: ShowPage(pgInstall);
     acInstall: if FTarget <> '' then Install(FOriginal, FTarget, False) else Install(FOriginal, FDefaultTarget, False);
@@ -1648,9 +2108,11 @@ begin
       end;
     acStart:
       begin
+        Index := BestGame(FGames, FLanFolder, gbPlus);
+        if Index < 0 then Exit;
         Address := '';
         if FTunnel.State <> tsOff then Address := Loopback;
-        Launch(BestGame(FGames, FLanFolder, gbPlus), gbPlus, gmHost, Address, FLobby.PeerAddress);
+        Launch(Index, gbPlus, gmHost, Address, FLobby.PeerAddress);
       end;
     acReady: FLobby.SetReady(True);
   end;
@@ -1735,7 +2197,7 @@ begin
   FTear := 0;
   FTearTimer.Enabled := False;
   if FMode <> gmSolo then FLobby.GameEnded;
-  ShowWindow(Handle, SW_RESTORE);
+  if IsIconic(Handle) then ShowWindow(Handle, SW_RESTORE);
   Text := '';
   if Code <> 0 then Text := Format(T('The game ended with error %d.', 'Das Spiel endete mit Fehler %d.'), [Code]);
   if Text <> '' then
@@ -1780,14 +2242,12 @@ begin
   Items[High(Items) - 1] := T('Add a folder with a game...', 'Ordner mit einem Spiel hinzuf'#252'gen...');
   Items[High(Items)] := T('Install another game...', 'Weiteres Spiel installieren...');
   Offer(FGameDrop, Items, Current, GameChosen);
-  { For the next time: a game may have come or gone. }
-  if FFinding = nil then FindGames;
 end;
 
 { From the open list. False if Index is below the games. }
 function TMainForm.TakeGame(Index: Integer): Boolean;
 begin
-  Result := Index <= High(FOffered);
+  Result := (Index >= 0) and (Index <= High(FOffered));
   if not Result then Exit;
   FSettings.Folder := FOffered[Index].Folder;
   FNote := '';
@@ -1878,12 +2338,14 @@ procedure TMainForm.BuildClick(Sender: TObject);
 var
   Items: array of string;
   Build: TBuild;
-  Selected: Integer;
+  Selected, Index: Integer;
   UsableOnly: Boolean;
 begin
+  Index := Current;
+  if Index < 0 then Exit;
   Selected := -1;
   Items := nil;
-  FOffered := Copy(FGames, Current, 1);
+  FOffered := Copy(FGames, Index, 1);
   UsableOnly := False;
   with FOffered[0] do
   begin
@@ -1905,6 +2367,7 @@ var
   Build: TBuild;
   UsableOnly: Boolean;
 begin
+  if Length(FOffered) = 0 then Exit;
   UsableOnly := False;
   for Build := Low(TBuild) to High(TBuild) do
     if (Build in FOffered[0].Builds) and (FOffered[0].Missing[Build] = '') then UsableOnly := True;
@@ -1984,14 +2447,17 @@ begin
     FChat.Cue := T('Messages appear here.', 'Hier erscheinen die Nachrichten.');
     Exit;
   end;
-  List := TStringList.Create;
-  try
-    for I := 0 to High(FLobby.Found) do
-      if FLobby.Found[I].Full then List.Add(FLobby.Found[I].Name + T(' (full)', ' (voll)') + #9 + FLobby.Found[I].Address)
-      else List.Add(FLobby.Found[I].Name + #9 + FLobby.Found[I].Address);
-    FLobbies.SetItems(List);
-  finally
-    List.Free;
+  if (Length(FLobby.Found) > 0) or (FLobbies.Items.Count > 0) then
+  begin
+    List := TStringList.Create;
+    try
+      for I := 0 to High(FLobby.Found) do
+        if FLobby.Found[I].Full then List.Add(FLobby.Found[I].Name + T(' (full)', ' (voll)') + #9 + FLobby.Found[I].Address)
+        else List.Add(FLobby.Found[I].Name + #9 + FLobby.Found[I].Address);
+      FLobbies.SetItems(List);
+    finally
+      List.Free;
+    end;
   end;
   FLobbies.Action := T('Join', 'Beitreten');
   FLobbies.Cue := T('Looking for lobbies on this network...', 'Lobbys in diesem Netzwerk werden gesucht...');
@@ -2118,9 +2584,8 @@ begin
       'computers and start it once.', 'Die beiden Spiele haben verschiedene LAN-Versionen und k'#246'nnen nicht zusammen ' +
       'spielen. Laden Sie auf beiden Computern dieselbe Version und starten Sie sie einmal.')
   else if FLobby.HostStarted and Hosting then
-    Line := T('Choose 2 players or load a LAN game. When the map opens, the other player joins: select Allow Guest.',
-      'W'#228'hlen Sie 2 Spieler oder laden Sie ein LAN-Spiel. '#214'ffnet sich die Karte, tritt der andere Spieler bei: ' +
-      'w'#228'hlen Sie Gast zulassen.')
+    Line := T('Choose 2 players or load a LAN game. When the map opens, the other player joins automatically.',
+      'W'#228'hlen Sie 2 Spieler oder laden Sie ein LAN-Spiel. '#214'ffnet sich die Karte, tritt der andere Spieler von selbst bei.')
   else if FLobby.HostStarted and FLobby.Ready then
     Line := T('The host is setting up the island. Your game starts by itself.',
       'Der Gastgeber bereitet die Insel vor. Ihr Spiel startet von selbst.')
@@ -2188,7 +2653,7 @@ begin
       FTunnel.Serve;
     end;
     FLobby.Host(FSettings.PlayerName, FGames[LanGame].Protocol, Address);
-    if not FSettings.Internet then Glance;
+    if not FSettings.Internet and (FAddresses = '') then Glance;
   except
     { Tick then stops the tunnel. }
     on E: Exception do
@@ -2241,6 +2706,7 @@ end;
 
 procedure TMainForm.NetClick(Sender: TObject);
 begin
+  if FSettings.Internet = (TFlat(Sender).Tag = 1) then Exit;
   FSettings.Internet := TFlat(Sender).Tag = 1;
   FFindText := '';
   Changed;
@@ -2334,19 +2800,25 @@ begin
 end;
 
 procedure TMainForm.SayClick(Sender: TObject);
+var
+  Text: string;
 begin
-  if not FLobby.HasPeer or (CleanText(FSay.Text, MaxChat) = '') then Exit;
-  FLobby.Say(FSay.Text);
-  FChat.Add(FSettings.PlayerName + ': ' + CleanText(FSay.Text, MaxChat));
+  Text := CleanText(FSay.Text, MaxChat);
+  if not FLobby.HasPeer or (Text = '') then Exit;
+  FLobby.Say(Text);
+  if FLobby.HasPeer then FChat.Add(FSettings.PlayerName + ': ' + Text);
   FSay.Text := '';
 end;
 
 procedure TMainForm.LobbyLeft(const Text: string);
+var
+  End_: string;
 begin
   if FLobby.State = lsHosting then FChat.Add(T('The other player: ', 'Der andere Spieler: ') + Text)
   else
   begin
-    FFindText := T('Lobby closed: ', 'Lobby geschlossen: ') + Text + '.';
+    if (Text <> '') and (Text[Length(Text)] = '.') then End_ := '' else End_ := '.';
+    FFindText := T('Lobby closed: ', 'Lobby geschlossen: ') + Text + End_;
     if FTunnel.State <> tsOff then
       FFindText := FFindText + T(' An invite code works only while its lobby is open.',
         ' Ein Einladungscode gilt nur, solange die Lobby offen ist.');
@@ -2355,8 +2827,11 @@ begin
 end;
 
 procedure TMainForm.LobbyLaunch(Sender: TObject);
+var
+  Index: Integer;
 begin
-  Launch(BestGame(FGames, FLanFolder, gbPlus), gbPlus, gmJoin, FLobby.Address);
+  Index := BestGame(FGames, FLanFolder, gbPlus);
+  if Index >= 0 then Launch(Index, gbPlus, gmJoin, FLobby.Address);
 end;
 
 procedure TMainForm.RefreshSettings;
@@ -2471,8 +2946,21 @@ begin
 end;
 
 procedure TMainForm.ScaleClick(Sender: TObject);
+var
+  Value: Integer;
 begin
-  if TFlat(Sender).Tag > 2 then FSettings.MapScale := TFlat(Sender).Tag - 2 else FSettings.Scale := TFlat(Sender).Tag;
+  if TFlat(Sender).Tag > 2 then
+  begin
+    Value := TFlat(Sender).Tag - 2;
+    if FSettings.MapScale = Value then Exit;
+    FSettings.MapScale := Value;
+  end
+  else
+  begin
+    Value := TFlat(Sender).Tag;
+    if FSettings.Scale = Value then Exit;
+    FSettings.Scale := Value;
+  end;
   Changed;
   Refresh_;
 end;
@@ -2593,8 +3081,9 @@ begin
     end;
   end;
   FProblem := FPlanProblem;
-  if FTarget = '' then FTargetText.Text := ShortPath(FDefaultTarget)
-  else if (FProblem = '') and (FTarget = FSeen) and FSeenExists then
+  if not FTargetText.Focused then
+    if FTarget <> '' then FTargetText.Text := FTarget else FTargetText.Text := FDefaultTarget;
+  if (FTarget <> '') and (FProblem = '') and (FTarget = FSeen) and FSeenExists then
     FProblem := T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
 end;
 
@@ -2969,6 +3458,10 @@ var
 begin
   if FPage = pgInstall then
   begin
+    if (FMix = (TFlat(Sender).Tag = 2)) and
+      (((TFlat(Sender).Tag = 0) and (FOriginal = AllAssets)) or
+       ((TFlat(Sender).Tag = 1) and (FOriginal = [])) or
+       (TFlat(Sender).Tag = 2)) then Exit;
     FMix := TFlat(Sender).Tag = 2;
     case TFlat(Sender).Tag of
       0: FOriginal := AllAssets;
@@ -2978,6 +3471,10 @@ begin
     Refresh_;
     Exit;
   end;
+  if (FUnfolded = (TFlat(Sender).Tag = 2)) and
+    (((TFlat(Sender).Tag = 0) and (FWish = AllAssets) and not FNew) or
+     ((TFlat(Sender).Tag = 1) and (FWish = []) and not FNew) or
+     (TFlat(Sender).Tag = 2)) then Exit;
   FUnfolded := TFlat(Sender).Tag = 2;
   case TFlat(Sender).Tag of
     0: Wish(AllAssets);

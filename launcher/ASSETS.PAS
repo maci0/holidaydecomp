@@ -51,7 +51,13 @@ type
     FPlan: TStringList; { target=source name; the object is the source }
     FPlanned: TStringList; { the targets of FPlan, sorted: it has about 900 }
     FBytes: Int64;
-    procedure Put(const Name, From: string; Source: TAssetSource);
+    FHasPlan: Boolean;
+    FPlanOriginal: TAssetTypes;
+    FCheckValid: array[0..63] of Boolean;
+    FCheckMissing: array[0..63] of string;
+    FCheckBytes: array[0..63] of Int64;
+    procedure InvalidatePlans;
+    procedure Put(const Name, From: string; Size: Integer; Source: TAssetSource);
     procedure Plan(Original: TAssetTypes);
     function GermanTable(const Name: string): string;
   public
@@ -482,6 +488,14 @@ begin
   inherited Destroy;
 end;
 
+procedure TInstaller.InvalidatePlans;
+var
+  I: Integer;
+begin
+  FHasPlan := False;
+  for I := 0 to 63 do FCheckValid[I] := False;
+end;
+
 function TInstaller.Accept(Source: TAssetSource; Always: Boolean): Boolean;
 var
   Former: TAssetSource;
@@ -492,6 +506,7 @@ begin
   begin
     FSources[Source.Kind] := Source;
     Former.Free;
+    InvalidatePlans;
   end
   else Source.Free;
 end;
@@ -547,7 +562,9 @@ end;
 
 procedure TInstaller.Remove(Kind: TSourceKind);
 begin
+  if FSources[Kind] = nil then Exit;
   FreeAndNil(FSources[Kind]);
+  InvalidatePlans;
 end;
 
 function TInstaller.SourcePath(Kind: TSourceKind): string;
@@ -556,11 +573,11 @@ begin
 end;
 
 { The first source of a file wins. }
-procedure TInstaller.Put(const Name, From: string; Source: TAssetSource);
+procedure TInstaller.Put(const Name, From: string; Size: Integer; Source: TAssetSource);
 begin
   if FPlanned.IndexOf(Name) >= 0 then Exit;
   FPlanned.Add(Name);
-  FBytes := FBytes + Source.Size(From);
+  FBytes := FBytes + Size;
   FPlan.AddObject(Name + '=' + From, Source);
 end;
 
@@ -590,7 +607,7 @@ var
       if (Kind = skGerman) and not GermanOnly and (Entry.Group = grTexte) then Continue;
       if (Kind = skFree) = (Entry.Asset in Original) then Continue;
       Name := FSources[Kind].FFiles[I];
-      Put(Name, Name, FSources[Kind]);
+      Put(Name, Name, Entry.Size, FSources[Kind]);
     end;
   end;
 
@@ -610,23 +627,31 @@ var
       { Tables describe their own graphics. }
       if (Entry.Asset = atGraphics) and (Entry.Group <> grUpgrade) then Continue;
       Name := FSources[Kind].FFiles[I];
-      Put(Name, Name, FSources[Kind]);
+      Put(Name, Name, Entry.Size, FSources[Kind]);
     end;
   end;
 
   { The German folder gets a file that the plan has in another one. }
   procedure TakeGerman(At: Integer);
+  var
+    From: string;
+    Src: TAssetSource;
   begin
     if At < 0 then Exit;
     Name := FPlan[At];
-    Put('DEUTSCH\' + ExtractFileName(FPlan.Names[At]), Copy(Name, Pos('=', Name) + 1, MaxInt), TAssetSource(FPlan.Objects[At]));
+    From := Copy(Name, Pos('=', Name) + 1, MaxInt);
+    Src := TAssetSource(FPlan.Objects[At]);
+    Put('DEUTSCH\' + ExtractFileName(FPlan.Names[At]), From, Src.Size(From), Src);
   end;
 
 begin
+  if FHasPlan and (FPlanOriginal = Original) then Exit;
   FreeAndNil(FPlan);
   FreeAndNil(FPlanned);
   FPlan := TStringList.Create;
+  FPlan.Capacity := 1024;
   FPlanned := TNames.Create;
+  FPlanned.Capacity := 1024;
   FPlanned.Sorted := True;
   FBytes := 0;
   GermanOnly := (atRules in Original) and (FSources[skEnglish] = nil);
@@ -637,21 +662,25 @@ begin
   Take(skGerman);
   Take(skFree);
   for Kind := High(TSourceKind) downto Low(TSourceKind) do Fill(Kind);
-  if GermanOnly or not German then Exit;
-  { A bilingual game reads German from its own folder, which no CD has. }
-  for I := 0 to FPlan.Count - 1 do
+  if not (GermanOnly or not German) then
   begin
-    Name := FPlan.Names[I];
-    if (ExtractFileDir(Name) = 'UPGRADE') and (ExtractFileExt(Name) <> '.TXT') then TakeGerman(I);
+    { A bilingual game reads German from its own folder, which no CD has. }
+    for I := 0 to FPlan.Count - 1 do
+    begin
+      Name := FPlan.Names[I];
+      if (ExtractFileDir(Name) = 'UPGRADE') and (ExtractFileExt(Name) <> '.TXT') then TakeGerman(I);
+    end;
+    if (atRules in Original) and not Bilingual then
+    begin
+      with FSources[skGerman] do
+        for I := 0 to FFiles.Count - 1 do
+          if ExtractFileDir(FFiles[I]) = 'TEXTE' then
+            Put('DEUTSCH\' + ExtractFileName(FFiles[I]), FFiles[I], TEntry(FFiles.Objects[I]).Size, FSources[skGerman]);
+      TakeGerman(FPlan.IndexOfName('UPGRADE\HIGHSCO2.TXT'));
+    end;
   end;
-  if (atRules in Original) and not Bilingual then
-  begin
-    with FSources[skGerman] do
-      for I := 0 to FFiles.Count - 1 do
-        if ExtractFileDir(FFiles[I]) = 'TEXTE' then
-          Put('DEUTSCH\' + ExtractFileName(FFiles[I]), FFiles[I], FSources[skGerman]);
-    TakeGerman(FPlan.IndexOfName('UPGRADE\HIGHSCO2.TXT'));
-  end;
+  FHasPlan := True;
+  FPlanOriginal := Original;
 end;
 
 { The English edition added six challenges. Their rows go where its tables have them, in English. }
@@ -705,13 +734,19 @@ const
     'MAPS\TUTORIAL.MAP');
 var
   Asset: TAssetType;
-  I: Integer;
+  I, Mask: Integer;
+  Missing: string;
 
   procedure Need(const Name: string);
   begin
-    if (Result = '') and (FPlanned.IndexOf(Name) < 0) then
-      Result := Local('The chosen sources have no ', 'In den gew'#228'hlten Quellen fehlt ') + Name + ' (' +
-        AssetTitle(TypeOf(Name)) + ').';
+    if (Missing = '') and (FPlanned.IndexOf(Name) < 0) then Missing := Name;
+  end;
+
+  function MissingMessage(const Name: string): string;
+  begin
+    if Name = '' then Result := ''
+    else Result := Local('The chosen sources have no ', 'In den gew'#228'hlten Quellen fehlt ') + Name + ' (' +
+      AssetTitle(TypeOf(Name)) + ').';
   end;
 
 begin
@@ -729,7 +764,15 @@ begin
       'HOLIDAYPLUS.EXE und WAVEMIX.DLL fehlen in ') + Programs + '.';
     Exit;
   end;
+  Mask := Byte(Original);
+  if FCheckValid[Mask] and (Programs = '') then
+  begin
+    FBytes := FCheckBytes[Mask];
+    Result := MissingMessage(FCheckMissing[Mask]);
+    Exit;
+  end;
   Plan(Original);
+  Missing := '';
   for I := Low(Needed) to High(Needed) do Need(Needed[I]);
   for I := Low(Movies) to High(Movies) do Need('FILMHI\' + Movies[I] + '.AVI');
   if not ((atRules in Original) and (FSources[skEnglish] = nil)) then
@@ -738,6 +781,10 @@ begin
     Need('UPGRADE\DATWIN1D.BMP');
     Need('UPGRADE\SZENARIO.TXT');
   end;
+  FCheckValid[Mask] := True;
+  FCheckMissing[Mask] := Missing;
+  FCheckBytes[Mask] := FBytes;
+  Result := MissingMessage(Missing);
 end;
 
 function TInstaller.Speaks(Original: TAssetTypes; German: Boolean): Boolean;
@@ -851,6 +898,7 @@ var
 begin
   FileName := Problem(Programs, Original);
   if FileName <> '' then raise Exception.Create(FileName);
+  Plan(Original);
   Into := ExcludeTrailingPathDelimiter(ExpandFileName(Target));
   if FileExists(Into) or DirectoryExists(Into) then
     raise Exception.Create(Into + Local(' already exists.', ' ist schon vorhanden.'));

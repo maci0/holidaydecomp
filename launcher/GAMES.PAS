@@ -481,6 +481,8 @@ begin
     else CheckSubfolders(ExtractFilePath(ExcludeTrailingPathDelimiter(Known[I])));
 end;
 
+function MissingPartWithData(const Folder: string; Build: TBuild; const Data: TGameData): string; forward;
+
 function Survey(const Folder: string): TGame;
 var
   Build: TBuild;
@@ -498,7 +500,7 @@ begin
     if not HasBuild(Folder, Build) then Continue;
     Include(Result.Builds, Build);
     Result.Titles[Build] := BuildTitle(Folder, Build);
-    Result.Missing[Build] := MissingPart(Folder, Build);
+    Result.Missing[Build] := MissingPartWithData(Folder, Build, Result.Data);
     if HasLanguage(Folder, Build, False) then Include(Result.English, Build);
     if HasLanguage(Folder, Build, True) then Include(Result.German, Build);
   end;
@@ -562,7 +564,7 @@ begin
   if Asset in [atSound, atMusic] then Result := WithSlash(Folder) else Result := Layout.Root;
 end;
 
-function MissingPart(const Folder: string; Build: TBuild): string;
+function MissingPartWithData(const Folder: string; Build: TBuild; const Data: TGameData): string;
 var
   Layout: TLayout;
   Asset: TAssetType;
@@ -599,9 +601,14 @@ begin
     if (Asset <> atSound) or (FileBytes(WithSlash(Folder) + 'SOUNDLO\BREMS8B.WAV') = 0) then
       Need(MarkRoot(Folder, Layout, Asset), MarkNames[Asset]);
   Need(Layout.Graphics, 'GRAFIK\FONT.BMP');
-  if (Result = '') and not Fits(GameData(Folder), Build) then
+  if (Result = '') and not Fits(Data, Build) then
     if Build = gbGerman32 then Result := Local('German game files', 'deutsche Spieldateien')
     else Result := Local('English game files', 'englische Spieldateien');
+end;
+
+function MissingPart(const Folder: string; Build: TBuild): string;
+begin
+  Result := MissingPartWithData(Folder, Build, GameData(Folder));
 end;
 
 procedure PrepareFolder(const Folder: string);

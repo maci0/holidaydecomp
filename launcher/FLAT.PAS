@@ -178,11 +178,11 @@ type
     FItems: TList; { in the order of the Tab key }
     FFocus, FHeld, FOver: TItem;
     FEditor: TEditor;
-    FShown: TSheet; { what the window has }
-    FAreas, FChanges: array[0..7] of TRect; { what to draw again, and what then was different }
+    FAreas, FChanges: array[0..31] of TRect; { what to draw again, and what to blit }
     FAreaCount, FChangeCount, FPasses: Integer;
     FPageStale: Boolean; { Compose has something new }
     FAsked: Boolean; { WM_SHOW_ is on its way }
+    FInInput: Boolean; { input handler calls Present directly }
     FPainted: Boolean;
     FMouse: TPoint;
     FInside, FTracking: Boolean; { the mouse is in the window, and Windows tells when it leaves }
@@ -206,7 +206,12 @@ type
     PageArea: TRect; { the part that Compose draws, in pixels }
     Opened: TRoll; { the menu that is open, or nil }
     Opener: TItem; { its button }
+    procedure CreateParams(var Params: TCreateParams); override;
     procedure Compose; virtual; abstract;
+    function TryFastPage(var FastArea: TRect): Boolean; virtual;
+    procedure AfterPageRender(const Area: TRect); virtual;
+    procedure EnsureStage(const Area: TRect); virtual;
+    procedure CaptureAreaClean(Target: TSheet; const Area: TRect);
     { The page is out of date. It is drawn at the end of the message. }
     procedure Redraw;
     { Shows what has changed. }
@@ -222,12 +227,16 @@ type
     procedure KeyDown(var Key: Word; Shift: TShiftState); override;
     function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean; override;
     property Focus: TItem read GetFocus write SetFocus_;
+    property OverItem: TItem read FOver;
   public
     constructor CreateNew(AOwner: TComponent; Dummy: Integer = 0); override;
     destructor Destroy; override;
     { The visible item at a pixel, or nil. }
     function ItemAt(X, Y: Integer): TItem;
     property Passes: Integer read FPasses; { how often the window has been drawn }
+  end;
+  TPerfStats = record
+    ComposeUs, ItemsUs, DiffUs, BlitUs, BlitPixels, BlitRects: Integer;
   end;
   { Prepares the picture while the window is being created: it is the longest work of the start. }
   TPainter = class(TThread)
@@ -249,6 +258,7 @@ var
   Stage, Desk: TSheet; { the page, and the page with its items }
   { The focus is shown once the keyboard is used. }
   Keyboard: Boolean;
+  LastPerf: TPerfStats;
 
 function Px(Units: Double): Integer;
 { Registers the font of the text fields and returns its name, or '' if the system refuses it. }
@@ -274,6 +284,8 @@ procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; cons
   Percent: Integer; Ring: Boolean);
 { An SVG path from the resources, scaled so that its width of Units becomes W. }
 procedure PrintPath(Sheet: TSheet; const Resource: string; X, Y, W: Double);
+{ Clears cached stubs and stamps after Zoom or background boards change. }
+procedure ClearFlatCaches;
 
 implementation
 
@@ -291,10 +303,263 @@ const
 
 type
   TFaces = (fcPoster, fcLabel, fcText, fcStrong);
+  TCornerKind = (ckSolid4, ckThin4, ckThick4, ckSolid2, ckThin2, ckSolid25);
+  TCornerStamp = record
+    Band, Border: Integer;
+    Outer, Inner: array of Byte;
+  end;
+  TStubCacheEntry = record
+    Used: Boolean;
+    PassW, Drop: Double;
+    Fill, Ink: TInk;
+    Text, Detail, Code: string;
+    Percent: Integer;
+    Ring: Boolean;
+    Bitmap: TSheet;
+  end;
+  TStubShellEntry = record
+    Used: Boolean;
+    PassW, Drop: Double;
+    Fill: TInk;
+    Bitmap: TSheet;
+  end;
 
 var
   Faces: array[TFaces] of TFace;
   Pen: TShape;
+  StampZoom: Double = 0;
+  Corners: array[TCornerKind] of TCornerStamp;
+  TickMask, DropMask, RadioOuterMask, RadioInnerMask, RadioDotMask, MenuDotMask: TMask;
+  StubCache: array[0..23] of TStubCacheEntry;
+  StubNext: Integer;
+  StubShells: array[0..7] of TStubShellEntry;
+  StubShellNext: Integer;
+
+procedure ClearFlatCaches;
+var
+  I: Integer;
+begin
+  StampZoom := 0;
+  for I := Low(StubCache) to High(StubCache) do
+  begin
+    StubCache[I].Used := False;
+    FreeAndNil(StubCache[I].Bitmap);
+  end;
+  StubNext := 0;
+  for I := Low(StubShells) to High(StubShells) do
+  begin
+    StubShells[I].Used := False;
+    FreeAndNil(StubShells[I].Bitmap);
+  end;
+  StubShellNext := 0;
+end;
+
+function MixPixel(Under, Ink: TInk; Level: LongWord): TInk;
+begin
+  Inc(Level, Level shr 7);
+  Result := (((Ink and $FF00FF - Under and $FF00FF) * Level) shr 8 + Under and $FF00FF) and $FF00FF or
+    (((Ink and $FF00 - Under and $FF00) * Level) shr 8 + Under and $FF00) and $FF00;
+end;
+
+procedure BuildCorner(var Stamp_: TCornerStamp; Radius: Double; Border: Integer);
+var
+  Rad: Double;
+  Band, Size, X, Y: Integer;
+  Scratch: TSheet;
+begin
+  Rad := Radius * Zoom;
+  Band := Trunc(Rad) + 2;
+  if Band < Border + 1 then Band := Border + 1;
+  Stamp_.Band := Band;
+  Stamp_.Border := Border;
+  SetLength(Stamp_.Outer, Band * Band);
+  if Border > 0 then SetLength(Stamp_.Inner, Band * Band) else Stamp_.Inner := nil;
+  Size := Band * 4;
+  Scratch := TSheet.CreateRaw(Band, Band);
+  try
+    Scratch.Fill(Rect(0, 0, Band, Band), 0);
+    Pen.Clear;
+    Pen.Turn := NoTurn;
+    Pen.Box(0, 0, Size, Size, Rad);
+    Pen.Draw(Scratch, $FFFFFF);
+    for Y := 0 to Band - 1 do
+      for X := 0 to Band - 1 do Stamp_.Outer[Y * Band + X] := Scratch.Inks^[Y * Band + X] and $FF;
+    if Border > 0 then
+    begin
+      Scratch.Fill(Rect(0, 0, Band, Band), 0);
+      Pen.Clear;
+      Pen.Turn := NoTurn;
+      if Rad - Border > 0 then Pen.Box(Border, Border, Size - 2 * Border, Size - 2 * Border, Rad - Border)
+      else Pen.Box(Border, Border, Size - 2 * Border, Size - 2 * Border, 0);
+      Pen.Draw(Scratch, $FFFFFF);
+      for Y := 0 to Band - 1 do
+        for X := 0 to Band - 1 do Stamp_.Inner[Y * Band + X] := Scratch.Inks^[Y * Band + X] and $FF;
+    end;
+  finally
+    Scratch.Free;
+  end;
+end;
+
+procedure BuildIcon(var Mask: TMask; Left_, Top_, W, H: Integer);
+var
+  Scratch: TSheet;
+  X, Y: Integer;
+begin
+  Mask.Left := Left_;
+  Mask.Top := Top_;
+  Mask.Width := W;
+  Mask.Height := H;
+  SetLength(Mask.Levels, W * H);
+  Scratch := TSheet.CreateRaw(W, H);
+  try
+    Scratch.Fill(Rect(0, 0, W, H), 0);
+    Pen.Draw(Scratch, $FFFFFF);
+    for Y := 0 to H - 1 do
+      for X := 0 to W - 1 do Mask.Levels[Y * W + X] := Scratch.Inks^[Y * W + X] and $FF;
+  finally
+    Scratch.Free;
+  end;
+end;
+
+procedure EnsureStamps;
+var
+  R, S: Integer;
+begin
+  if StampZoom = Zoom then Exit;
+  StampZoom := Zoom;
+  BuildCorner(Corners[ckSolid4], 4, 0);
+  BuildCorner(Corners[ckThin4], 4, Thin);
+  BuildCorner(Corners[ckThick4], 4, Round(3.0 * Zoom) + Ord(Round(3.0 * Zoom) < 3) * (3 - Round(3.0 * Zoom)));
+  BuildCorner(Corners[ckSolid2], 2, 0);
+  BuildCorner(Corners[ckThin2], 2, Thin);
+  BuildCorner(Corners[ckSolid25], 2.5, 0);
+  { Checkbox tick around (0, 0). }
+  R := Trunc(3 * Zoom) + 3;
+  Pen.Clear;
+  Pen.Turn := NoTurn;
+  Pen.Stroke(R, Trunc(6 * Zoom) + 3, R + Zoom * 3.5, Trunc(6 * Zoom) + 3 + Zoom * 3.5, Zoom * 2.4);
+  Pen.Stroke(R + Zoom * 3.5, Trunc(6 * Zoom) + 3 + Zoom * 3.5, R + Zoom * 10, Trunc(6 * Zoom) + 3 - Zoom * 4, Zoom * 2.4);
+  BuildIcon(TickMask, -R, -(Trunc(6 * Zoom) + 3), Trunc(10 * Zoom) + 2 * R + 2, Trunc(10 * Zoom) + R + 6);
+  { Dropdown chevron centered at (0, 0). }
+  R := Trunc(8 * Zoom) + 4;
+  S := Trunc(6 * Zoom) + 4;
+  Pen.Clear;
+  Pen.Turn := NoTurn;
+  Pen.Stroke(R - Zoom * 5.5, S - Zoom * 2.5, R, S + Zoom * 3, Zoom * 2.4);
+  Pen.Stroke(R, S + Zoom * 3, R + Zoom * 5.5, S - Zoom * 2.5, Zoom * 2.4);
+  BuildIcon(DropMask, -R, -S, 2 * R + 1, 2 * S + 1);
+  { Radio circles centered at (0, 0). }
+  R := Trunc(10 * Zoom) + 3;
+  Pen.Clear;
+  Pen.Turn := NoTurn;
+  Pen.Circle(R, R, Zoom * 10);
+  BuildIcon(RadioOuterMask, -R, -R, 2 * R + 1, 2 * R + 1);
+  Pen.Clear;
+  Pen.Turn := NoTurn;
+  Pen.Circle(R, R, Zoom * 10 - Thin);
+  BuildIcon(RadioInnerMask, -R, -R, 2 * R + 1, 2 * R + 1);
+  R := Trunc(5.5 * Zoom) + 3;
+  Pen.Clear;
+  Pen.Turn := NoTurn;
+  Pen.Circle(R, R, Zoom * 5.5);
+  BuildIcon(RadioDotMask, -R, -R, 2 * R + 1, 2 * R + 1);
+  { Menu checked dot centered at (0, 0). }
+  R := Trunc(4 * Zoom) + 3;
+  Pen.Clear;
+  Pen.Turn := NoTurn;
+  Pen.Circle(R, R, Zoom * 4);
+  BuildIcon(MenuDotMask, -R, -R, 2 * R + 1, 2 * R + 1);
+end;
+
+procedure StampCornerSolid(Sheet: TSheet; const Corner: TCornerStamp; X0, Y0: Integer; FlipX, FlipY: Boolean; Ink: TInk);
+var
+  Band, X, Y, SX, SY, L, T, R, B: Integer;
+  Level: LongWord;
+  Dot: ^TInk;
+begin
+  Band := Corner.Band;
+  L := X0;
+  if L < Sheet.Clip.Left then L := Sheet.Clip.Left;
+  T := Y0;
+  if T < Sheet.Clip.Top then T := Sheet.Clip.Top;
+  R := X0 + Band;
+  if R > Sheet.Clip.Right then R := Sheet.Clip.Right;
+  B := Y0 + Band;
+  if B > Sheet.Clip.Bottom then B := Sheet.Clip.Bottom;
+  if (L >= R) or (T >= B) then Exit;
+  for Y := T to B - 1 do
+  begin
+    if FlipY then SY := Band - 1 - (Y - Y0) else SY := Y - Y0;
+    Dot := @Sheet.Inks^[Y * Sheet.Width + L];
+    for X := L to R - 1 do
+    begin
+      if FlipX then SX := Band - 1 - (X - X0) else SX := X - X0;
+      Level := Corner.Outer[SY * Band + SX];
+      if Level = 255 then Dot^ := Ink
+      else if Level > 0 then Dot^ := MixPixel(Dot^, Ink, Level);
+      Inc(Dot);
+    end;
+  end;
+end;
+
+procedure StampCornerFramed(Sheet: TSheet; const Corner: TCornerStamp; X0, Y0: Integer; FlipX, FlipY: Boolean;
+  Fill, Edge: TInk);
+var
+  Band, X, Y, SX, SY, Idx, L, T, R, B: Integer;
+  AE, AF: LongWord;
+  C: TInk;
+  Dot: ^TInk;
+begin
+  Band := Corner.Band;
+  L := X0;
+  if L < Sheet.Clip.Left then L := Sheet.Clip.Left;
+  T := Y0;
+  if T < Sheet.Clip.Top then T := Sheet.Clip.Top;
+  R := X0 + Band;
+  if R > Sheet.Clip.Right then R := Sheet.Clip.Right;
+  B := Y0 + Band;
+  if B > Sheet.Clip.Bottom then B := Sheet.Clip.Bottom;
+  if (L >= R) or (T >= B) then Exit;
+  for Y := T to B - 1 do
+  begin
+    if FlipY then SY := Band - 1 - (Y - Y0) else SY := Y - Y0;
+    Dot := @Sheet.Inks^[Y * Sheet.Width + L];
+    for X := L to R - 1 do
+    begin
+      if FlipX then SX := Band - 1 - (X - X0) else SX := X - X0;
+      Idx := SY * Band + SX;
+      AE := Corner.Outer[Idx];
+      if AE > 0 then
+      begin
+        AF := Corner.Inner[Idx];
+        if AF = 255 then Dot^ := Fill
+        else
+        begin
+          if AE = 255 then C := Edge else C := MixPixel(Dot^, Edge, AE);
+          if AF > 0 then C := MixPixel(C, Fill, AF);
+          Dot^ := C;
+        end;
+      end;
+      Inc(Dot);
+    end;
+  end;
+end;
+
+function MatchCorner(Radius: Double; Border: Integer; out Kind: TCornerKind): Boolean;
+begin
+  Result := True;
+  if Border = 0 then
+  begin
+    if Abs(Radius - 4) < 0.01 then Kind := ckSolid4
+    else if Abs(Radius - 2) < 0.01 then Kind := ckSolid2
+    else if Abs(Radius - 2.5) < 0.01 then Kind := ckSolid25
+    else Result := False;
+  end
+  else if (Abs(Radius - 4) < 0.01) and (Border = Thin) then Kind := ckThin4
+  else if (Abs(Radius - 4) < 0.01) and (Border = Corners[ckThick4].Border) then Kind := ckThick4
+  else if (Abs(Radius - 2) < 0.01) and (Border = Thin) then Kind := ckThin2
+  else Result := False;
+end;
 
 function AddFontMemResourceEx(Data: Pointer; Size: DWORD; Reserved: Pointer; var Count: DWORD): THandle; stdcall;
   external 'gdi32.dll';
@@ -497,6 +762,7 @@ var
   L, T, R, B, Band: Integer;
   Rad: Double;
   Clip, Strip: TRect;
+  Kind: TCornerKind;
 begin
   L := Px(X);
   T := Px(Y);
@@ -507,6 +773,22 @@ begin
   begin
     Sheet.Fill(Rect(L, T, R, B), Ink);
     Exit;
+  end;
+  EnsureStamps;
+  if MatchCorner(Radius, 0, Kind) then
+  begin
+    Band := Corners[Kind].Band;
+    if (R - L >= 2 * Band) and (B - T >= 2 * Band) then
+    begin
+      StampCornerSolid(Sheet, Corners[Kind], L, T, False, False, Ink);
+      StampCornerSolid(Sheet, Corners[Kind], R - Band, T, True, False, Ink);
+      StampCornerSolid(Sheet, Corners[Kind], L, B - Band, False, True, Ink);
+      StampCornerSolid(Sheet, Corners[Kind], R - Band, B - Band, True, True, Ink);
+      Sheet.Fill(Rect(L + Band, T, R - Band, T + Band), Ink);
+      Sheet.Fill(Rect(L, T + Band, R, B - Band), Ink);
+      Sheet.Fill(Rect(L + Band, B - Band, R - Band, B), Ink);
+      Exit;
+    end;
   end;
   Band := Trunc(Rad) + 2;
   if B - T <= 2 * Band then
@@ -536,55 +818,18 @@ end;
 
 { A block with a line around it, Thick pixels wide. }
 procedure Framed(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer);
-var
-  L, T, R, B, Band: Integer;
-  Rad: Double;
-  Clip, Part: TRect;
-
-  procedure Strip(Top_, Bottom_: Integer);
-  begin
-    if not IntersectRect(Part, Clip, Rect(L - 1, Top_, R + 1, Bottom_)) then Exit;
-    Sheet.Clip := Part;
-    Pen.Clear;
-    Pen.Box(L, T, R - L, B - T, Rad);
-    Pen.Draw(Sheet, Edge);
-    Pen.Clear;
-    Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Rad - Thick);
-    Pen.Draw(Sheet, Fill);
-  end;
-
 begin
-  L := Px(X);
-  T := Px(Y);
-  R := Px(X + W);
-  B := Px(Y + H);
-  Rad := Radius * Zoom;
-  Band := Trunc(Rad) + 2;
-  if (Rad <= 0) or (B - T <= 2 * Band) or (R - L <= 2 * Thick) then
-  begin
-    Pen.Clear;
-    Pen.Box(L, T, R - L, B - T, Rad);
-    Pen.Draw(Sheet, Edge);
-    Pen.Clear;
-    Pen.Box(L + Thick, T + Thick, R - L - 2 * Thick, B - T - 2 * Thick, Rad - Thick);
-    Pen.Draw(Sheet, Fill);
-    Exit;
-  end;
-  Clip := Sheet.Clip;
-  Strip(T - 1, T + Band);
-  Strip(B - Band, B + 1);
-  Sheet.Clip := Clip;
-  Sheet.Fill(Rect(L, T + Band, L + Thick, B - Band), Edge);
-  Sheet.Fill(Rect(R - Thick, T + Band, R, B - Band), Edge);
-  Sheet.Fill(Rect(L + Thick, T + Band, R - Thick, B - Band), Fill);
+  FramedSegment(Sheet, X, Y, W, H, Radius, Fill, Edge, Thick, sgSingle);
 end;
 
 { A framed box whose inner seams in a segmented control stay square, as on the atlas toggle. }
 procedure FramedSegment(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: TInk; Thick: Integer; Segment: TSegment);
 var
-  L, T, R, B, Band: Integer;
+  L, T, R, B, Band, BL, BR, InL, InR: Integer;
   Rad, RL, RR: Double;
   Clip, Part: TRect;
+  Kind: TCornerKind;
+  RoundLeft, RoundRight: Boolean;
 
   procedure BoxPath(Left_, Top_, Wide_, High_, RadL, RadR: Double);
   begin
@@ -615,11 +860,6 @@ var
   end;
 
 begin
-  if Segment = sgSingle then
-  begin
-    Framed(Sheet, X, Y, W, H, Radius, Fill, Edge, Thick);
-    Exit;
-  end;
   L := Px(X);
   T := Px(Y);
   R := Px(X + W);
@@ -630,9 +870,43 @@ begin
     Sheet.Fill(Rect(L + Thick, T + Thick, R - Thick, B - Thick), Fill);
     Exit;
   end;
+  RoundLeft := Segment in [sgSingle, sgLeft];
+  RoundRight := Segment in [sgSingle, sgRight];
+  EnsureStamps;
+  if MatchCorner(Radius, Thick, Kind) then
+  begin
+    Band := Corners[Kind].Band;
+    BL := Band * Ord(RoundLeft);
+    BR := Band * Ord(RoundRight);
+    if (R - L >= BL + BR) and (B - T >= 2 * Band) and (R - L > 2 * Thick) then
+    begin
+      if RoundLeft then
+      begin
+        StampCornerFramed(Sheet, Corners[Kind], L, T, False, False, Fill, Edge);
+        StampCornerFramed(Sheet, Corners[Kind], L, B - Band, False, True, Fill, Edge);
+      end;
+      if RoundRight then
+      begin
+        StampCornerFramed(Sheet, Corners[Kind], R - Band, T, True, False, Fill, Edge);
+        StampCornerFramed(Sheet, Corners[Kind], R - Band, B - Band, True, True, Fill, Edge);
+      end;
+      Sheet.Fill(Rect(L, T + BL, L + Thick, B - BL), Edge);
+      Sheet.Fill(Rect(R - Thick, T + BR, R, B - BR), Edge);
+      Sheet.Fill(Rect(L + BL, T, R - BR, T + Thick), Edge);
+      Sheet.Fill(Rect(L + BL, B - Thick, R - BR, B), Edge);
+      InL := BL;
+      if InL < Thick then InL := Thick;
+      InR := BR;
+      if InR < Thick then InR := Thick;
+      Sheet.Fill(Rect(L + InL, T + Thick, R - InR, T + Band), Fill);
+      Sheet.Fill(Rect(L + InL, B - Band, R - InR, B - Thick), Fill);
+      Sheet.Fill(Rect(L + Thick, T + Band, R - Thick, B - Band), Fill);
+      Exit;
+    end;
+  end;
   Rad := Radius * Zoom;
-  if Segment = sgLeft then begin RL := Rad; RR := 0; end
-  else begin RL := 0; RR := Rad; end;
+  if RoundLeft then RL := Rad else RL := 0;
+  if RoundRight then RR := Rad else RR := 0;
   Band := Trunc(Rad) + 2;
   if (Rad <= 0) or (B - T <= 2 * Band) or (R - L <= 2 * Thick) then
   begin
@@ -866,8 +1140,8 @@ begin
   Result := Result + Patterns[Sum mod 103] + Patterns[Stop];
 end;
 
-procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
-  Percent: Integer; Ring: Boolean);
+procedure PrintStubDirect(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
+  Percent: Integer; Ring: Boolean; OffX, OffY: Integer; SkipShell: Boolean = False);
 const
   Largest = 88;
   Module = 2; { width of the thinnest bar }
@@ -876,9 +1150,47 @@ const
 var
   Place: TTurn;
   Bars: string;
-  I, BarY, BarBot, BarL, BarR: Integer;
+  I, BarY, BarBot, BarL, BarR, L, R, MidTop, MidBot, EdgePx: Integer;
   X, Room, Size, BarWide, Middle, Base, Edge, B: Double;
-  Clip: TRect;
+  Clip, Part: TRect;
+
+  procedure FillHolesAt(DX, DY: Integer);
+  var
+    J, Count: Integer;
+    Prev: TTurn;
+  begin
+    Count := Trunc((W - 2 * Notch - Pitch) / Pitch);
+    Prev := Pen.Turn;
+    Pen.Clear;
+    Pen.Turn := Scaled(Zoom);
+    Pen.Turn.X := DX;
+    Pen.Turn.Y := DY;
+    for J := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + J * Pitch, Perforation, Bite + 0.8);
+    Pen.Draw(Sheet, ikInk);
+    Pen.Clear;
+    Pen.Turn := Prev;
+  end;
+
+  procedure DrawStubFill(const SubClip: TRect);
+  begin
+    if not IntersectRect(Part, Clip, SubClip) then Exit;
+    Sheet.Clip := Part;
+    Pen.Clear;
+    Pen.Turn := Place;
+    StubShape(W, 0);
+    Pen.Draw(Sheet, ikInk);
+    Pen.Clear;
+    StubShape(W, B);
+    if Percent < 0 then Pen.Draw(Sheet, Fill)
+    else
+    begin
+      Pen.Draw(Sheet, ikSandDeep);
+      Edge := (PassLeft + W * Percent / 100) * Zoom + OffX;
+      if Sheet.Clip.Right > Round(Edge) then Sheet.Clip.Right := Round(Edge);
+      Pen.Draw(Sheet, Fill);
+    end;
+  end;
+
 begin
   B := Thin / Zoom;
   { Turns around the left end of the perforation. }
@@ -886,43 +1198,77 @@ begin
   Place.B := Sin(Angle * Pi / 180) * Zoom;
   Place.C := -Place.B;
   Place.D := Place.A;
-  Place.X := PassLeft * Zoom - (PassLeft * Place.A + Perforation * Place.C);
-  Place.Y := (Perforation + Drop) * Zoom - (PassLeft * Place.B + Perforation * Place.D);
-  if (Angle = 0) then Place.Y := Round(Place.Y);
-  if Drop = 0 then FillHoles(Sheet, W)
-  else if Angle = 0 then
+  Place.X := PassLeft * Zoom - (PassLeft * Place.A + Perforation * Place.C) + OffX;
+  Place.Y := (Perforation + Drop) * Zoom - (PassLeft * Place.B + Perforation * Place.D) + OffY;
+  if Angle = 0 then Place.Y := Round((Perforation + Drop) * Zoom) - Round(Perforation * Zoom) + OffY;
+  if not SkipShell then
   begin
-    { The gap has the colour of the holes, not the many of the scene. }
-    Sheet.Fill(Rect(Px(PassLeft + Notch), Px(Perforation), Px(PassLeft + W - Notch), Px(Perforation + Drop + Bite + 1)), ikInk);
-  end;
-  Pen.Clear;
-  Pen.Turn := Place;
-  if Drop > Lift then
-  begin
-    Pen.Turn.X := Place.X + ShadowX * Zoom;
-    Pen.Turn.Y := Place.Y + ShadowDrop * Zoom;
-    StubShape(W, 0);
-    Pen.Draw(Sheet, ikInk, ShadowAlpha);
+    if Drop = 0 then FillHolesAt(OffX, OffY)
+    else if Angle = 0 then
+    begin
+      { The gap has the colour of the holes, not the many of the scene. }
+      Sheet.Fill(Rect(Px(PassLeft + Notch) + OffX, Px(Perforation) + OffY,
+        Px(PassLeft + W - Notch) + OffX, Px(Perforation + Drop + Bite + 1) + OffY), ikInk);
+    end;
     Pen.Clear;
     Pen.Turn := Place;
-  end;
-  StubShape(W, 0);
-  Pen.Draw(Sheet, ikInk);
-  Pen.Clear;
-  StubShape(W, B);
-  if Percent < 0 then Pen.Draw(Sheet, Fill)
-  else
-  begin
-    Pen.Draw(Sheet, ikSandDeep);
-    Clip := Sheet.Clip;
-    Edge := (PassLeft + W * Percent / 100) * Zoom;
-    if Sheet.Clip.Right > Round(Edge) then Sheet.Clip.Right := Round(Edge);
-    Pen.Draw(Sheet, Fill);
-    Sheet.Clip := Clip;
+    if Drop > Lift then
+    begin
+      Pen.Turn.X := Place.X + ShadowX * Zoom;
+      Pen.Turn.Y := Place.Y + ShadowDrop * Zoom;
+      StubShape(W, 0);
+      Pen.Draw(Sheet, ikInk, ShadowAlpha);
+      Pen.Clear;
+      Pen.Turn := Place;
+    end;
+    if Angle = 0 then
+    begin
+      { Split horizontal stub into notched top strip, solid-filled middle band, and rounded bottom strip. }
+      Clip := Sheet.Clip;
+      L := Px(PassLeft) + OffX;
+      R := Px(PassLeft + W) + OffX;
+      MidTop := Px(Perforation + Drop + Notch + B) + 2 + OffY;
+      MidBot := Px(PassBottom + Drop - 4 - B) - 2 + OffY;
+      DrawStubFill(Rect(L - 1, Px(Perforation + Drop) - 2 + OffY, R + 1, MidTop));
+      DrawStubFill(Rect(L - 1, MidBot, R + 1, Px(PassBottom + Drop) + 2 + OffY));
+      Sheet.Clip := Clip;
+      if MidBot > MidTop then
+      begin
+        Sheet.Fill(Rect(L, MidTop, L + Thin, MidBot), ikInk);
+        Sheet.Fill(Rect(R - Thin, MidTop, R, MidBot), ikInk);
+        if Percent < 0 then Sheet.Fill(Rect(L + Thin, MidTop, R - Thin, MidBot), Fill)
+        else
+        begin
+          EdgePx := Round((PassLeft + W * Percent / 100) * Zoom) + OffX;
+          if EdgePx < L + Thin then EdgePx := L + Thin;
+          if EdgePx > R - Thin then EdgePx := R - Thin;
+          Sheet.Fill(Rect(L + Thin, MidTop, EdgePx, MidBot), Fill);
+          Sheet.Fill(Rect(EdgePx, MidTop, R - Thin, MidBot), ikSandDeep);
+        end;
+      end;
+    end
+    else
+    begin
+      StubShape(W, 0);
+      Pen.Draw(Sheet, ikInk);
+      Pen.Clear;
+      StubShape(W, B);
+      if Percent < 0 then Pen.Draw(Sheet, Fill)
+      else
+      begin
+        Pen.Draw(Sheet, ikSandDeep);
+        Clip := Sheet.Clip;
+        Edge := (PassLeft + W * Percent / 100) * Zoom + OffX;
+        if Sheet.Clip.Right > Round(Edge) then Sheet.Clip.Right := Round(Edge);
+        Pen.Draw(Sheet, Fill);
+        Sheet.Clip := Clip;
+      end;
+    end;
   end;
   if Ring then
   begin
     Pen.Clear;
+    Pen.Turn := Place;
     Pen.Box(PassLeft + 8, Perforation + 10, W - 16, PassBottom - Perforation - 18, 4);
     Pen.Box(PassLeft + 11, Perforation + 13, W - 22, PassBottom - Perforation - 24, 2, True);
     Pen.Draw(Sheet, ikInk);
@@ -946,12 +1292,13 @@ begin
   Base := Middle + 0.35 * Size;
   if Angle = 0 then
   begin
-    WriteOn(Sheet, Faces[fcPoster], Ink, (PassLeft + Padding) * Zoom, Px(Base + Drop), Size * Zoom, Text);
-    WriteOn(Sheet, Faces[fcText], Ink, (PassLeft + Padding + 1) * Zoom, Px(Base + 28 + Drop), SizeOf_(tsText), Detail);
+    WriteOn(Sheet, Faces[fcPoster], Ink, (PassLeft + Padding) * Zoom + OffX, Px(Base + Drop) + OffY, Size * Zoom, Text);
+    WriteOn(Sheet, Faces[fcText], Ink, (PassLeft + Padding + 1) * Zoom + OffX, Px(Base + 28 + Drop) + OffY, SizeOf_(tsText), Detail);
   end
   else
   begin
     Pen.Clear;
+    Pen.Turn := Place;
     Faces[fcPoster].Write(Pen, PassLeft + Padding, Base, Size, Text);
     Pen.Draw(Sheet, Ink);
   end;
@@ -960,19 +1307,20 @@ begin
     X := PassLeft + W - Padding - BarWide;
     if Angle = 0 then
     begin
-      BarY := Px(BarTop + Drop);
-      BarBot := Px(BarTop + BarHigh + Drop);
+      BarY := Px(BarTop + Drop) + OffY;
+      BarBot := Px(BarTop + BarHigh + Drop) + OffY;
       for I := 1 to Length(Bars) do
       begin
-        BarL := Px(X);
+        BarL := Px(X) + OffX;
         X := X + Module * (Ord(Bars[I]) - Ord('0'));
-        BarR := Px(X);
+        BarR := Px(X) + OffX;
         if Odd(I) then Sheet.Fill(Rect(BarL, BarY, BarR, BarBot), Ink);
       end;
     end
     else
     begin
       Pen.Clear;
+      Pen.Turn := Place;
       for I := 1 to Length(Bars) do
       begin
         if Odd(I) then Pen.Box(X, BarTop, Module * (Ord(Bars[I]) - Ord('0')), BarHigh, 0);
@@ -982,6 +1330,105 @@ begin
     end;
   end;
   Pen.Turn := NoTurn;
+end;
+
+procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
+  Percent: Integer; Ring: Boolean);
+var
+  I, Slot, ShellSlot, CW, CH: Integer;
+  StubRect, Part: TRect;
+begin
+  if (Angle <> 0) or (Stage = nil) or (Sheet <> Desk) or
+    not Faces[fcPoster].Covers(Text) or not Faces[fcText].Covers(Detail) then
+  begin
+    PrintStubDirect(Sheet, W, Drop, Angle, Fill, Ink, Text, Detail, Code, Percent, Ring, 0, 0);
+    Exit;
+  end;
+  StubRect := Common(Rect(Px(PassLeft) - 1, Px(Perforation) - 1,
+    Px(PassLeft + W + ShadowX) + 2, Px(PassBottom + Lift + ShadowDrop) + 2),
+    Rect(0, 0, Stage.Width, Stage.Height));
+  CW := StubRect.Right - StubRect.Left;
+  CH := StubRect.Bottom - StubRect.Top;
+  if (CW <= 0) or (CH <= 0) then Exit;
+  Slot := -1;
+  for I := Low(StubCache) to High(StubCache) do
+    if StubCache[I].Used and (StubCache[I].Bitmap <> nil) and
+      (StubCache[I].Bitmap.Width = CW) and (StubCache[I].Bitmap.Height = CH) and
+      (Abs(StubCache[I].PassW - W) < 0.01) and (Abs(StubCache[I].Drop - Drop) < 0.01) and
+      (StubCache[I].Fill = Fill) and (StubCache[I].Ink = Ink) and
+      (StubCache[I].Text = Text) and (StubCache[I].Detail = Detail) and
+      (StubCache[I].Code = Code) and (StubCache[I].Percent = Percent) and
+      (StubCache[I].Ring = Ring) then
+    begin
+      Slot := I;
+      Break;
+    end;
+  if Slot < 0 then
+  begin
+    Slot := StubNext;
+    StubNext := (StubNext + 1) mod Length(StubCache);
+    if (StubCache[Slot].Bitmap = nil) or (StubCache[Slot].Bitmap.Width <> CW) or (StubCache[Slot].Bitmap.Height <> CH) then
+    begin
+      StubCache[Slot].Bitmap.Free;
+      StubCache[Slot].Bitmap := TSheet.CreateRaw(CW, CH);
+    end;
+    StubCache[Slot].Bitmap.Clip := Rect(0, 0, CW, CH);
+    if Percent < 0 then
+    begin
+      ShellSlot := -1;
+      for I := Low(StubShells) to High(StubShells) do
+        if StubShells[I].Used and (StubShells[I].Bitmap <> nil) and
+          (StubShells[I].Bitmap.Width = CW) and (StubShells[I].Bitmap.Height = CH) and
+          (Abs(StubShells[I].PassW - W) < 0.01) and (Abs(StubShells[I].Drop - Drop) < 0.01) and
+          (StubShells[I].Fill = Fill) then
+        begin
+          ShellSlot := I;
+          Break;
+        end;
+      if ShellSlot < 0 then
+      begin
+        ShellSlot := StubShellNext;
+        StubShellNext := (StubShellNext + 1) mod Length(StubShells);
+        if (StubShells[ShellSlot].Bitmap = nil) or (StubShells[ShellSlot].Bitmap.Width <> CW) or
+          (StubShells[ShellSlot].Bitmap.Height <> CH) then
+        begin
+          StubShells[ShellSlot].Bitmap.Free;
+          StubShells[ShellSlot].Bitmap := TSheet.CreateRaw(CW, CH);
+        end;
+        StubShells[ShellSlot].Bitmap.Clip := Rect(0, 0, CW, CH);
+        StubShells[ShellSlot].Bitmap.TakeFrom(Stage, StubRect, 0, 0);
+        PrintStubDirect(StubShells[ShellSlot].Bitmap, W, Drop, 0, Fill, Ink, '', '', '', -1, False,
+          -StubRect.Left, -StubRect.Top);
+        StubShells[ShellSlot].Used := True;
+        StubShells[ShellSlot].PassW := W;
+        StubShells[ShellSlot].Drop := Drop;
+        StubShells[ShellSlot].Fill := Fill;
+      end;
+      StubCache[Slot].Bitmap.Take(StubShells[ShellSlot].Bitmap, Rect(0, 0, CW, CH));
+      PrintStubDirect(StubCache[Slot].Bitmap, W, Drop, 0, Fill, Ink, Text, Detail, Code, Percent, Ring,
+        -StubRect.Left, -StubRect.Top, True);
+    end
+    else
+    begin
+      StubCache[Slot].Bitmap.TakeFrom(Stage, StubRect, 0, 0);
+      PrintStubDirect(StubCache[Slot].Bitmap, W, Drop, 0, Fill, Ink, Text, Detail, Code, Percent, Ring,
+        -StubRect.Left, -StubRect.Top);
+    end;
+    StubCache[Slot].Used := True;
+    StubCache[Slot].PassW := W;
+    StubCache[Slot].Drop := Drop;
+    StubCache[Slot].Fill := Fill;
+    StubCache[Slot].Ink := Ink;
+    StubCache[Slot].Text := Text;
+    StubCache[Slot].Detail := Detail;
+    StubCache[Slot].Code := Code;
+    StubCache[Slot].Percent := Percent;
+    StubCache[Slot].Ring := Ring;
+  end;
+  Part := Common(Sheet.Clip, StubRect);
+  Sheet.TakeFrom(StubCache[Slot].Bitmap,
+    Rect(Part.Left - StubRect.Left, Part.Top - StubRect.Top, Part.Right - StubRect.Left, Part.Bottom - StubRect.Top),
+    Part.Left, Part.Top);
 end;
 
 { Lines of a color, a space and a path. The first line is the picture's left, top and width. }
@@ -1194,13 +1641,13 @@ begin
     Exit;
   end;
   FDown := True;
-  Stale;
+  if Kind in [fkPlain, fkQuiet, fkStub] then Stale;
 end;
 
 procedure TFlat.Release(X, Y: Integer);
 begin
   FDown := False;
-  Stale;
+  if Kind in [fkPlain, fkQuiet, fkStub] then Stale;
   if CanFocus and PtInRect(FBounds, Point(X, Y)) then Click;
 end;
 
@@ -1235,10 +1682,8 @@ var
 
   procedure Tick(X, Y: Double);
   begin
-    Pen.Clear;
-    Pen.Stroke(Zoom * X, Zoom * Y, Zoom * (X + 3.5), Zoom * (Y + 3.5), Zoom * 2.4);
-    Pen.Stroke(Zoom * (X + 3.5), Zoom * (Y + 3.5), Zoom * (X + 10), Zoom * (Y - 4), Zoom * 2.4);
-    Pen.Draw(Desk, ikInk);
+    EnsureStamps;
+    Stamp(Desk, ikInk, TickMask, Px(X), Px(Y));
   end;
 
 begin
@@ -1283,8 +1728,8 @@ begin
         end
         else FramedSegment(Desk, X, Y, W, H, 4, Fill, ikInk, Thin, Segment);
         Wide := TextWide(Style, Caption);
-        if Wide > W - 10 then Wide := W - 10;
-        PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption, W - 8);
+        if Wide > W - 10 then PrintLine(Desk, Style, Ink, X + 5, Middle - 11, Caption, W - 8)
+        else PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption);
       end;
     fkPlain, fkQuiet, fkChoice, fkDrop:
       begin
@@ -1302,7 +1747,7 @@ begin
           else if Kind = fkQuiet then
           begin
             Fill := ikFoam;
-            if FDown then
+            if FDown and FHover then
             begin
               Fill := ikInk;
               Ink := ikFoam;
@@ -1312,7 +1757,7 @@ begin
           else
           begin
             Ink := ikFoam;
-            if FDown then Fill := ikLagoonDeep else if FHover then Fill := ikDeep;
+            if FDown and FHover then Fill := ikLagoonDeep else if FHover then Fill := ikDeep;
             Edge := ikInk;
           end;
         end
@@ -1355,17 +1800,15 @@ begin
           end;
           if Enabled then
           begin
-            Pen.Clear;
-            Pen.Stroke(Zoom * (X + W - 24), Zoom * (Middle - 2.5), Zoom * (X + W - 18.5), Zoom * (Middle + 3), Zoom * 2.4);
-            Pen.Stroke(Zoom * (X + W - 18.5), Zoom * (Middle + 3), Zoom * (X + W - 13), Zoom * (Middle - 2.5), Zoom * 2.4);
-            Pen.Draw(Desk, ikInk);
+            EnsureStamps;
+            Stamp(Desk, ikInk, DropMask, Px(X + W - 18.5), Px(Middle));
           end;
         end
         else
         begin
           Wide := TextWide(Style, Caption);
-          if Wide > W - 12 then Wide := W - 12;
-          PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption, W - 10);
+          if Wide > W - 12 then PrintLine(Desk, Style, Ink, X + 6, Middle - 11, Caption, W - 10)
+          else PrintLine(Desk, Style, Ink, X + (W - Wide) / 2, Middle - 11, Caption);
         end;
       end;
     fkCheck:
@@ -1386,18 +1829,10 @@ begin
         else if FHover and Enabled then Fill := ikSand;
         if Ring then Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thick)
         else Framed(Desk, X, Y, W, H, 4, Fill, ikInk, Thin);
-        Pen.Clear;
-        Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 10);
-        Pen.Draw(Desk, ikInk);
-        Pen.Clear;
-        Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 10 - Thin);
-        Pen.Draw(Desk, ikFoam);
-        if FChecked then
-        begin
-          Pen.Clear;
-          Pen.Circle(Zoom * (X + 24), Zoom * Middle, Zoom * 5.5);
-          Pen.Draw(Desk, ikCoral);
-        end;
+        EnsureStamps;
+        Stamp(Desk, ikInk, RadioOuterMask, Px(X + 24), Px(Middle));
+        Stamp(Desk, ikFoam, RadioInnerMask, Px(X + 24), Px(Middle));
+        if FChecked then Stamp(Desk, ikCoral, RadioDotMask, Px(X + 24), Px(Middle));
         PrintLine(Desk, tsStrong, ikInk, X + 46, Middle - 20, Caption, W - 56);
         PrintLine(Desk, tsSmall, ikDeep, X + 46, Middle + 2, FDetail, W - 56, True);
       end;
@@ -1485,11 +1920,24 @@ end;
 procedure TRoll.Add(const Text: string);
 const
   MaxLines = 500;
+var
+  Before: Integer;
 begin
   FItems.Add(Text);
+  Before := FLines.Count;
   Wrap(Text);
-  if FItems.Count > MaxLines then FItems.Delete(0);
-  while FLines.Count > MaxLines do FLines.Delete(0);
+  FItems.Objects[FItems.Count - 1] := Pointer(FLines.Count - Before);
+  while (FLines.Count > MaxLines) and (FItems.Count > 1) do
+  begin
+    Before := Integer(FItems.Objects[0]);
+    if Before < 1 then Before := 1;
+    FItems.Delete(0);
+    while (Before > 0) and (FLines.Count > 0) do
+    begin
+      FLines.Delete(0);
+      Dec(Before);
+    end;
+  end;
   Change(FLines.Count, FSelected);
   Stale;
 end;
@@ -1637,9 +2085,8 @@ begin
     begin
       if I = Checked then
       begin
-        Pen.Clear;
-        Pen.Circle(Zoom * (X + Rim + 12), Zoom * (Top + RowHigh / 2), Zoom * 4);
-        Pen.Draw(Desk, ikCoral);
+        EnsureStamps;
+        Stamp(Desk, ikCoral, MenuDotMask, Px(X + Rim + 12), Px(Top + RowHigh / 2));
       end;
       PrintLine(Desk, tsText, ikInk, X + Rim + 26, Top + RowHigh / 2 - 11, First, Room - 34, Rest = '');
       if Rest = '' then Continue;
@@ -1733,31 +2180,77 @@ begin
   FAsked := True;
   inherited Destroy;
   FItems.Free;
-  FShown.Free;
   FreeAndNil(Stage);
   FreeAndNil(Desk);
 end;
 
+procedure TPoster.CreateParams(var Params: TCreateParams);
+begin
+  inherited CreateParams(Params);
+  Params.WindowClass.Style := Params.WindowClass.Style or CS_OWNDC;
+end;
+
+function TPoster.TryFastPage(var FastArea: TRect): Boolean;
+begin
+  Result := False;
+end;
+
+procedure TPoster.AfterPageRender(const Area: TRect);
+begin
+end;
+
+procedure TPoster.EnsureStage(const Area: TRect);
+begin
+end;
+
+procedure TPoster.CaptureAreaClean(Target: TSheet; const Area: TRect);
+var
+  Hit: TRect;
+  HadHover: Boolean;
+begin
+  HadHover := (FOver <> nil) and FOver.Visible and FOver.FHover and IntersectRect(Hit, FOver.FBounds, Area);
+  if HadHover then
+  begin
+    FOver.FHover := False;
+    EnsureStage(Hit);
+    Desk.Take(Stage, Hit);
+    Desk.Clip := Hit;
+    FOver.Draw;
+  end;
+  Target.TakeFrom(Desk, Area, 0, 0);
+  if HadHover then
+  begin
+    FOver.FHover := True;
+    EnsureStage(Hit);
+    Desk.Take(Stage, Hit);
+    Desk.Clip := Hit;
+    FOver.Draw;
+  end;
+end;
+
 procedure TPoster.Resized(Width, Height: Integer);
 begin
-  FShown.Free;
-  FShown := nil;
+  ClearFlatCaches;
   FreeAndNil(Stage);
   FreeAndNil(Desk);
-  FShown := TSheet.Create(Width, Height);
   Stage := TSheet.Create(Width, Height);
   Desk := TSheet.Create(Width, Height);
   FAreaCount := 0;
   Mark(Rect(0, 0, Width, Height));
   FPageStale := True;
   FPainted := False;
+  if FFocus is TField then
+  begin
+    StopEditing;
+    Edit(TField(FFocus));
+  end;
   if HandleAllocated then InvalidateRect(Handle, nil, False);
 end;
 
 procedure TPoster.AskToShow;
 begin
   { Whatever changes it, a job or a click, the window follows at once. Clicks and keys do not wait for the message. }
-  if FAsked or not FPainted then Exit;
+  if FAsked or FInInput or not FPainted then Exit;
   FAsked := True;
   PostMessage(Handle, WM_SHOW_, 0, 0);
 end;
@@ -1797,32 +2290,81 @@ begin
   AskToShow;
 end;
 
-{ Brings FShown up to date and notes where it was not. }
+{ Brings Desk up to date and notes the areas to blit. }
 procedure TPoster.Render;
 var
   I, J: Integer;
-  Area, Common: TRect;
+  Area, Common_, FastArea: TRect;
   Last: TItem;
+  DidPage, DidFast: Boolean;
+  Freq, T0, T1, T2, T3: Int64;
 
   procedure Show_(Item: TItem);
   begin
-    if (Item <> nil) and Item.Visible and IntersectRect(Common, Item.FBounds, Area) then Item.Draw;
+    if (Item <> nil) and Item.Visible and IntersectRect(Common_, Item.FBounds, Area) then Item.Draw;
+  end;
+
+  function Covered(const Inner, Outer: TRect): Boolean;
+  begin
+    Result := (Inner.Left >= Outer.Left) and (Inner.Top >= Outer.Top) and
+      (Inner.Right <= Outer.Right) and (Inner.Bottom <= Outer.Bottom);
   end;
 
 begin
+  QueryPerformanceFrequency(Freq);
+  if Freq = 0 then Freq := 1;
+  QueryPerformanceCounter(T0);
   Track;
+  DidPage := False;
+  DidFast := False;
+  FastArea := Rect(0, 0, 0, 0);
   if FPageStale then
   begin
     FPageStale := False;
-    Compose;
-    Mark(PageArea);
+    if TryFastPage(FastArea) then
+    begin
+      DidFast := True;
+      if not IsRectEmpty(FastArea) then
+      begin
+        Area := Common(FastArea, Rect(0, 0, Desk.Width, Desk.Height));
+        Desk.Clip := Area;
+        if (FOver <> nil) and FOver.Visible and IntersectRect(Common_, FOver.FBounds, Area) then
+        begin
+          EnsureStage(Common_);
+          Desk.Take(Stage, Common_);
+          Desk.Clip := Common_;
+          FOver.Draw;
+          Desk.Clip := Area;
+        end;
+        if Keyboard and (Focus <> nil) then Show_(Focus);
+        Show_(Opened);
+      end;
+    end
+    else
+    begin
+      DidPage := True;
+      Compose;
+      Mark(PageArea);
+    end;
   end;
+  QueryPerformanceCounter(T1);
   FChangeCount := 0;
   Last := nil;
   if Keyboard then Last := Focus;
+  LastPerf.ItemsUs := 0;
+  LastPerf.DiffUs := 0;
+  if DidFast and not IsRectEmpty(FastArea) then
+  begin
+    FChanges[FChangeCount] := FastArea;
+    Inc(FChangeCount);
+  end;
   for I := 0 to FAreaCount - 1 do
   begin
-    IntersectRect(Area, FAreas[I], Rect(0, 0, Stage.Width, Stage.Height));
+    IntersectRect(Area, FAreas[I], Rect(0, 0, Desk.Width, Desk.Height));
+    if IsRectEmpty(Area) then Continue;
+    if DidFast and Covered(Area, FastArea) then Continue;
+    QueryPerformanceCounter(T2);
+    EnsureStage(Area);
     Desk.Take(Stage, Area);
     Desk.Clip := Area;
     for J := 0 to FItems.Count - 1 do
@@ -1830,12 +2372,13 @@ begin
     { Its ring lies on its neighbors. }
     Show_(Last);
     Show_(Opened);
-    Area := Desk.Difference(FShown, Area);
-    if IsRectEmpty(Area) then Continue;
-    FShown.Take(Desk, Area);
+    QueryPerformanceCounter(T3);
+    Inc(LastPerf.ItemsUs, (T3 - T2) * 1000000 div Freq);
     FChanges[FChangeCount] := Area;
     Inc(FChangeCount);
   end;
+  if DidPage then AfterPageRender(PageArea);
+  LastPerf.ComposeUs := (T1 - T0) * 1000000 div Freq;
   FAreaCount := 0;
   if FChangeCount > 0 then Inc(FPasses);
 end;
@@ -1844,14 +2387,26 @@ procedure TPoster.Present;
 var
   DC: HDC;
   I: Integer;
+  Freq, T0, T1: Int64;
 begin
   if not FPainted then Exit;
   Render;
   if FChangeCount = 0 then Exit;
+  QueryPerformanceFrequency(Freq);
+  if Freq = 0 then Freq := 1;
+  QueryPerformanceCounter(T0);
+  LastPerf.BlitPixels := 0;
+  LastPerf.BlitRects := FChangeCount;
   DC := GetDC(Handle);
   for I := 0 to FChangeCount - 1 do
-    with FChanges[I] do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, FShown.DC, Left, Top, SRCCOPY);
+    with FChanges[I] do
+    begin
+      Inc(LastPerf.BlitPixels, (Right - Left) * (Bottom - Top));
+      BitBlt(DC, Left, Top, Right - Left, Bottom - Top, Desk.DC, Left, Top, SRCCOPY);
+    end;
   ReleaseDC(Handle, DC);
+  QueryPerformanceCounter(T1);
+  LastPerf.BlitUs := (T1 - T0) * 1000000 div Freq;
 end;
 
 procedure TPoster.WMPaint(var Msg: TWMPaint);
@@ -1860,12 +2415,12 @@ var
   DC: HDC;
 begin
   DC := BeginPaint(Handle, Info);
-  if FShown <> nil then
+  if Desk <> nil then
   begin
     Present;
     if not FPainted then Render;
     FPainted := True;
-    with Info.rcPaint do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, FShown.DC, Left, Top, SRCCOPY);
+    with Info.rcPaint do BitBlt(DC, Left, Top, Right - Left, Bottom - Top, Desk.DC, Left, Top, SRCCOPY);
   end;
   EndPaint(Handle, Info);
 end;
@@ -1924,21 +2479,27 @@ var
   Tracking: TTrackMouseEvent;
 begin
   inherited MouseMove(Shift, X, Y);
-  FMouse := Point(X, Y);
-  FInside := True;
-  Track;
-  { Wine looks at the mouse again and again to answer this, so only when something has to change on leaving. }
-  if (FOver <> nil) and not FTracking then
-  begin
-    FTracking := True;
-    Tracking.cbSize := SizeOf(Tracking);
-    Tracking.dwFlags := TME_LEAVE;
-    Tracking.hwndTrack := Handle;
-    Tracking.dwHoverTime := 0;
-    TrackMouseEvent(Tracking);
+  FInInput := True;
+  try
+    FMouse := Point(X, Y);
+    FInside := True;
+    Track;
+    { Wine looks at the mouse again and again to answer this, so only when something has to change on leaving. }
+    if (FOver <> nil) and not FTracking then
+    begin
+      FTracking := True;
+      Tracking.cbSize := SizeOf(Tracking);
+      Tracking.dwFlags := TME_LEAVE;
+      Tracking.hwndTrack := Handle;
+      Tracking.dwHoverTime := 0;
+      TrackMouseEvent(Tracking);
+    end;
+    if FHeld <> nil then FHeld.Slide(X, Y) else if FOver <> nil then FOver.Slide(X, Y);
+    Present;
+  finally
+    FInInput := False;
+    if FAreaCount > 0 then AskToShow;
   end;
-  if FHeld <> nil then FHeld.Slide(X, Y) else if FOver <> nil then FOver.Slide(X, Y);
-  Present;
 end;
 
 procedure TPoster.LeaveMenu;
@@ -1949,42 +2510,51 @@ end;
 procedure TPoster.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 const
   Buttons: array[Boolean] of Integer = (WM_RBUTTONDOWN, WM_LBUTTONDOWN);
+  Flags: array[Boolean] of Integer = (MK_RBUTTON, MK_LBUTTON);
 var
   Item, Button_: TItem;
 begin
   inherited MouseDown(Button, Shift, X, Y);
-  FMouse := Point(X, Y);
-  if Keyboard then
-  begin
-    Keyboard := False;
-    if FFocus <> nil then FFocus.Stale;
-  end;
-  Item := ItemAt(X, Y);
-  if (Opened <> nil) and (Item <> Opened) then
-  begin
-    { A click beside the menu does what it does without one, but the menu's button only closes it. }
-    Button_ := Opener;
-    LeaveMenu;
-    if Item = Button_ then Item := nil;
-  end;
-  if (Item <> nil) and not Item.Enabled then Item := nil;
-  if (Item is TField) and (Button in [mbLeft, mbRight]) then
-  begin
-    MouseCapture := False;
-    Focus := Item;
+  FInInput := True;
+  try
+    FMouse := Point(X, Y);
+    if Keyboard then
+    begin
+      Keyboard := False;
+      if FFocus <> nil then FFocus.Stale;
+    end;
+    Item := ItemAt(X, Y);
+    if (Opened <> nil) and (Item <> Opened) then
+    begin
+      { A click beside the menu does what it does without one, but the menu's button only closes it. }
+      Button_ := Opener;
+      LeaveMenu;
+      if Item = Button_ then Item := nil;
+    end;
+    if (Item <> nil) and not Item.Enabled then Item := nil;
+    if (Item is TField) and (Button in [mbLeft, mbRight]) then
+    begin
+      MouseCapture := False;
+      Focus := Item;
+      Present;
+      { The editor goes on with this click. }
+      if TField(Item).Whole and (Button = mbLeft) then FEditor.SelectAll
+      else FEditor.Perform(Buttons[Button = mbLeft], Flags[Button = mbLeft],
+        MakeLong(Word(X - FEditor.Left), Word(Y - FEditor.Top)));
+      Exit;
+    end;
+    if (Item = nil) and (FFocus is TField) then Focus := nil;
+    if (Item <> nil) and (Button = mbLeft) then
+    begin
+      if Item <> Opened then Focus := Item;
+      FHeld := Item;
+      Item.Press(X, Y);
+    end;
     Present;
-    { The editor goes on with this click. }
-    if TField(Item).Whole and (Button = mbLeft) then FEditor.SelectAll
-    else FEditor.Perform(Buttons[Button = mbLeft], MK_LBUTTON, MakeLong(Word(X - FEditor.Left), Word(Y - FEditor.Top)));
-    Exit;
+  finally
+    FInInput := False;
+    if FAreaCount > 0 then AskToShow;
   end;
-  if (Item <> nil) and (Button = mbLeft) then
-  begin
-    if Item <> Opened then Focus := Item;
-    FHeld := Item;
-    Item.Press(X, Y);
-  end;
-  Present;
 end;
 
 procedure TPoster.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -1994,19 +2564,31 @@ begin
   inherited MouseUp(Button, Shift, X, Y);
   Item := FHeld;
   if (Button <> mbLeft) or (Item = nil) then Exit;
-  FHeld := nil;
-  Item.Release(X, Y);
-  Present;
+  FInInput := True;
+  try
+    FHeld := nil;
+    Item.Release(X, Y);
+    Present;
+  finally
+    FInInput := False;
+    if FAreaCount > 0 then AskToShow;
+  end;
 end;
 
 function TPoster.DoMouseWheel(Shift: TShiftState; WheelDelta: Integer; MousePos: TPoint): Boolean;
 var
   Item: TItem;
 begin
-  Item := FOver;
-  if Opened <> nil then Item := Opened;
-  if Item <> nil then Item.Scroll(-3 * WheelDelta div WHEEL_DELTA);
-  Present;
+  FInInput := True;
+  try
+    Item := FOver;
+    if Opened <> nil then Item := Opened;
+    if Item <> nil then Item.Scroll(-3 * WheelDelta div WHEEL_DELTA);
+    Present;
+  finally
+    FInInput := False;
+    if FAreaCount > 0 then AskToShow;
+  end;
   Result := True;
 end;
 
@@ -2015,7 +2597,8 @@ begin
   inherited;
   if (Msg.Active <> WA_INACTIVE) or (csDestroying in ComponentState) then Exit;
   LeaveMenu;
-  if FHeld is TFlat then TFlat(FHeld).FDown := False;
+  if FHeld is TFlat then TFlat(FHeld).FDown := False
+  else if FHeld is TRoll then TRoll(FHeld).FDragging := False;
   if FHeld <> nil then FHeld.Stale;
   FHeld := nil;
 end;
@@ -2032,10 +2615,10 @@ begin
   if (Item <> nil) and not Item.CanFocus then Exit;
   if Item <> FFocus then
   begin
-    if FFocus <> nil then FFocus.Stale;
+    if (FFocus <> nil) and (Keyboard or (FFocus is TField)) then FFocus.Stale;
     if FFocus is TField then StopEditing;
     FFocus := Item;
-    if Item <> nil then Item.Stale;
+    if (Item <> nil) and (Keyboard or (Item is TField)) then Item.Stale;
   end;
   if Item is TField then Edit(TField(Item));
 end;
@@ -2110,16 +2693,28 @@ end;
 
 procedure TPoster.CMDialogKey(var Msg: TCMDialogKey);
 begin
-  Msg.Result := Ord(UseKey(Msg.CharCode));
-  Present;
+  FInInput := True;
+  try
+    Msg.Result := Ord(UseKey(Msg.CharCode));
+    Present;
+  finally
+    FInInput := False;
+    if FAreaCount > 0 then AskToShow;
+  end;
 end;
 
 { The keys that are no dialog keys. The editor has its own use for them. }
 procedure TPoster.KeyDown(var Key: Word; Shift: TShiftState);
 begin
   inherited KeyDown(Key, Shift);
-  if not (Key in [VK_TAB, VK_RETURN, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]) then UseKey(Key);
-  Present;
+  FInInput := True;
+  try
+    if not (Key in [VK_TAB, VK_RETURN, VK_ESCAPE, VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN]) then UseKey(Key);
+    Present;
+  finally
+    FInInput := False;
+    if FAreaCount > 0 then AskToShow;
+  end;
 end;
 
 constructor TPainter.Create(Width, Height: Integer);
@@ -2146,7 +2741,7 @@ begin
   Bitmap := nil;
   try
     try
-      Scene := TSheet.Create(FWidth, FHeight);
+      Scene := TSheet.CreateRaw(FWidth, FHeight);
       Stream := TResourceStream.Create(HInstance, 'SCENE', RT_RCDATA);
       Picture := TJPEGImage.Create;
       { It is stored at twice the size of a small screen's window. }
@@ -2158,7 +2753,7 @@ begin
       if (Bitmap.Width = FWidth) and (Bitmap.Height = FHeight) then Target := Scene
       else
       begin
-        Art := TSheet.Create(Bitmap.Width, Bitmap.Height);
+        Art := TSheet.CreateRaw(Bitmap.Width, Bitmap.Height);
         Target := Art;
       end;
       for Y := 0 to Target.Height - 1 do
@@ -2180,10 +2775,17 @@ begin
       PrintPath(Scene, 'WORDMARK', 76, 16, 190);
       for Wide := False to True do
       begin
-        Boards[Wide] := TSheet.Create(FWidth, FHeight);
+        Boards[Wide] := TSheet.CreateRaw(FWidth, FHeight);
         Boards[Wide].Take(Scene, Rect(0, 0, FWidth, FHeight));
         if Wide then PrintPass(Boards[Wide], WidePass, False) else PrintPass(Boards[Wide], NarrowPass, False);
       end;
+      EnsureStamps;
+      { Pre-warm all subpixel masks for common glyphs so the first click to any tab or language never stalls. }
+      for X := Ord(tsTitle) to Ord(tsSmall) do
+        FaceOf(TStyle(X)).Warm(SizeOf_(TStyle(X)),
+          'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:-/()?!'#196#214#220#228#246#252#223);
+      Faces[fcPoster].Warm(88 * Zoom, 'PlaySpielenInstall');
+      Faces[fcPoster].Warm(64 * Zoom, 'PlaySpielenInstallOpenLadenVorhandenes');
     except
       on E: Exception do Error := E.Message;
     end;
@@ -2204,6 +2806,7 @@ end;
 initialization
 
 finalization
+  ClearFlatCaches;
   Pen.Free;
   Faces[fcPoster].Free;
   Faces[fcLabel].Free;

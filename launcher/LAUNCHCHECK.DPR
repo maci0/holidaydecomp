@@ -262,11 +262,13 @@ procedure CheckPaint;
 const
   White = $FFFFFF;
 var
-  Sheet, Large: TSheet;
+  Sheet, Large, Raw: TSheet;
   Shape: TShape;
+  Diff: TRect;
 begin
   Sheet := TSheet.Create(20, 10);
   Large := TSheet.Create(40, 20);
+  Raw := TSheet.CreateRaw(20, 10);
   Shape := TShape.Create;
   Shape.Box(2, 2, 10, 6, 0);
   Shape.Box(4, 4, 2, 2, 0, True);
@@ -289,6 +291,17 @@ begin
   Large.Fill(Rect(0, 0, 40, 20), $204060);
   Sheet.Fit(Large);
   Check((Sheet.Inks[0] = $204060) and (Sheet.Inks[199] = $204060), 'a picture made smaller');
+  { Fast raw sheet, TakeFrom clipping, FillDWords, and Difference. }
+  Raw.Fill(Rect(0, 0, 20, 10), $204060);
+  Diff := Sheet.Difference(Raw, Rect(0, 0, 20, 10));
+  Check(IsRectEmpty(Diff), 'identical sheets have empty difference');
+  Raw.Fill(Rect(3, 2, 8, 5), $112233);
+  Diff := Sheet.Difference(Raw, Rect(0, 0, 20, 10));
+  Check((Diff.Left = 3) and (Diff.Top = 2) and (Diff.Right = 8) and (Diff.Bottom = 5), 'difference bounds');
+  Sheet.TakeFrom(Raw, Rect(3, 2, 8, 5), 10, 4);
+  Check((Sheet.Inks[4 * 20 + 10] = $112233) and (Sheet.Inks[6 * 20 + 14] = $112233) and
+    (Sheet.Inks[4 * 20 + 9] = $204060), 'TakeFrom sub-rect');
+  Raw.Free;
   Shape.Free;
   Large.Free;
   Sheet.Free;
@@ -871,10 +884,11 @@ begin
   Check(Host.CanStart, 'second game');
   Guest.Leave;
   Run(10);
-  Check(not Host.HasPeer and (HostEars.Why = 'left'), 'guest left');
+  Check(not Host.HasPeer and (Host.PeerAddress = '') and (HostEars.Why = 'left'), 'guest left');
   Check(HangsUp('GET / HTTP/1.0'#13#10), 'stranger');
   Check(HangsUp(StringOfChar('x', 400)), 'long line');
   Check(HangsUp('HOLI1 0123ABCD  '#10), 'empty name');
+  Check(HangsUp('HOLI1 0123ABCDxBob'#10), 'malformed greeting without separator');
   Check(not HangsUp(Hello + 'PING'#10'READY 0'#10), 'known lines');
   Check(HangsUp(Hello + 'OPEN'#10), 'a guest cannot open');
   Check(HangsUp(Hello + #0#1#2#10), 'control characters');
@@ -1144,7 +1158,8 @@ var
     the click starts something that reports after it. }
   procedure Click(Item: TFlat; Passes: Integer; const What: string; Later: Boolean = False);
   var
-    Place, Before: Integer;
+    Place, Before, TotalUs: Integer;
+    Freq, T0, T1: Int64;
   begin
     Place := MakeLong(Px(Item.X + Item.W / 2), Px(Item.Y + Item.H / 2));
     Calls := '';
@@ -1153,9 +1168,17 @@ var
     SendMessage(Form.Handle, WM_MOUSEMOVE, 0, Place);
     Check(Form.Passes <= Before + 1, What + ': the mouse draws once');
     Before := Form.Passes;
+    QueryPerformanceFrequency(Freq);
+    QueryPerformanceCounter(T0);
     SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, Place);
     SendMessage(Form.Handle, WM_LBUTTONUP, 0, Place);
+    QueryPerformanceCounter(T1);
     Watching := False;
+    TotalUs := (T1 - T0) * 1000000 div Freq;
+    if GetEnvironmentVariable('LAUNCHCHECK_PERF') <> '' then
+      WriteLn(Format('  click %-24s total=%4dus  compose=%4dus  items=%4dus  blit=%4dus (%d rects, %dk px)',
+        [What, TotalUs, LastPerf.ComposeUs, LastPerf.ItemsUs, LastPerf.BlitUs,
+         LastPerf.BlitRects, LastPerf.BlitPixels div 1000]));
     Check(Form.Passes = Before + Passes, Format('%s: drawn %d times', [What, Form.Passes - Before]));
     Check(Calls = '', What + ' waits for' + Calls);
     { The real mouse is elsewhere, and Windows would tell the window later. }
@@ -1164,6 +1187,43 @@ var
     Shot.Take(Desk, Whole);
     Pump(300);
     Check(Later or not Changed, Format('%s: drawn %d times more after it', [What, Form.Passes - Before]));
+  end;
+
+  { Measures an already-warm click over several repetitions and checks that its latency stays within 1 ms. }
+  procedure CheckFastClick(Item: TFlat; const What: string; Reset: TFlat = nil);
+  var
+    I, Place, ResetPlace, Us, BestUs: Integer;
+    Freq, T0, T1: Int64;
+  begin
+    QueryPerformanceFrequency(Freq);
+    Place := MakeLong(Px(Item.X + Item.W / 2), Px(Item.Y + Item.H / 2));
+    if Reset <> nil then ResetPlace := MakeLong(Px(Reset.X + Reset.W / 2), Px(Reset.Y + Reset.H / 2))
+    else ResetPlace := 0;
+    { Warm the target state once before timing. }
+    SendMessage(Form.Handle, WM_MOUSEMOVE, 0, Place);
+    SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, Place);
+    SendMessage(Form.Handle, WM_LBUTTONUP, 0, Place);
+    BestUs := MaxInt;
+    for I := 1 to 5 do
+    begin
+      if Reset <> nil then
+      begin
+        SendMessage(Form.Handle, WM_MOUSEMOVE, 0, ResetPlace);
+        SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, ResetPlace);
+        SendMessage(Form.Handle, WM_LBUTTONUP, 0, ResetPlace);
+      end;
+      SendMessage(Form.Handle, WM_MOUSEMOVE, 0, Place);
+      QueryPerformanceCounter(T0);
+      SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, Place);
+      SendMessage(Form.Handle, WM_LBUTTONUP, 0, Place);
+      QueryPerformanceCounter(T1);
+      Us := (T1 - T0) * 1000000 div Freq;
+      if Us < BestUs then BestUs := Us;
+    end;
+    SendMessage(Form.Handle, WM_MOUSELEAVE, 0, 0);
+    if GetEnvironmentVariable('LAUNCHCHECK_PERF') <> '' then
+      WriteLn(Format('  fast  %-24s best=%4dus', [What, BestUs]));
+    Check(BestUs <= 1000, Format('%s latency %d us exceeds 1000 us', [What, BestUs]));
   end;
 
   { As from the Explorer. }
@@ -1276,16 +1336,59 @@ begin
     PostMessage(GetFocus, WM_CHAR, Ord('b'), 0);
     Pump(50);
     Check(Name.Text = 'Annab', 'typing: ' + Name.Text);
+    { Clicking empty background blurs the focused text field. }
+    SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(Px(950), Px(500)));
+    SendMessage(Form.Handle, WM_LBUTTONUP, 0, MakeLong(Px(950), Px(500)));
+    Check(not Name.Focused, 'background click blurs text field');
     Click(Item(fkTab, 'Einstellungen'), 1, 'settings again');
+    { Already-selected scale is a no-op; checkbox toggles in 1 pass without recomposing. }
+    Click(Item(fkChoice, '2x'), 0, 'same scale');
+    Click(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 1, 'vsync checkbox');
+    Click(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 1, 'vsync checkbox back');
     Settle;
     Recall(Base + '\' + HomeFolder + '\LAUNCHER.INI', '', Settings, Nothing, Nothing);
     Check((Settings.PlayerName = 'Annab') and (Settings.Folder = Base + '\games\two'), 'the settings are saved: ' +
       Settings.PlayerName + ', ' + Settings.Folder);
+    { Sub-millisecond click latency check across every interactive control and page. }
+    CheckFastClick(Item(fkTab, 'Spielen'), 'tab play', Item(fkTab, 'Einstellungen'));
+    CheckFastClick(Item(fkTab, 'Einstellungen'), 'tab settings', Item(fkTab, 'Spielen'));
+    CheckFastClick(Item(fkTab, 'Mehrspieler'), 'tab multiplayer', Item(fkTab, 'Spielen'));
+    CheckFastClick(Item(fkTab, 'Installieren'), 'tab install', Item(fkTab, 'Spielen'));
+    Click(Item(fkTab, 'Spielen'), 1, 'back to play for perf');
+    CheckFastClick(Item(fkChoice, 'Original'), 'choice original', Item(fkChoice, 'Frei'));
+    CheckFastClick(Item(fkChoice, 'Frei'), 'choice free', Item(fkChoice, 'Original'));
+    CheckFastClick(Item(fkChoice, 'Mischen'), 'choice mix', Item(fkChoice, 'Original'));
+    CheckFastClick(Item(fkDrop, ''), 'game dropdown toggle');
+    SendMessage(Form.Handle, WM_KEYDOWN, VK_ESCAPE, 0);
+    CheckFastClick(Item(fkLang, 'English'), 'lang English', Item(fkLang, 'Deutsch'));
+    CheckFastClick(Item(fkLang, 'Deutsch'), 'lang Deutsch', Item(fkLang, 'English'));
+    Click(Item(fkTab, 'Einstellungen'), 1, 'settings for perf');
+    CheckFastClick(Item(fkCheck, 'Auf den Bildschirm warten (VSync)'), 'settings checkbox');
+    CheckFastClick(Item(fkChoice, '1x'), 'settings scale 1x', Item(fkChoice, '2x'));
+    CheckFastClick(Item(fkChoice, '2x'), 'settings scale 2x', Item(fkChoice, '1x'));
+    Click(Item(fkTab, 'Mehrspieler'), 1, 'lan for perf');
+    CheckFastClick(Item(fkChoice, 'Internet'), 'lan internet', Item(fkChoice, 'Dieses Netzwerk'));
+    CheckFastClick(Item(fkChoice, 'Dieses Netzwerk'), 'lan local', Item(fkChoice, 'Internet'));
     { A source for an installation, and a screen with larger dots. }
     Drop(Base + '\games\one');
     Check(Item(fkTab, 'Installieren').Checked, 'a dropped folder opens the installation');
     Settle;
     Item(fkQuiet, 'Entfernen');
+    { Clearing a focused install target path does not snap back while editing. }
+    Name := nil;
+    for I := Form.ComponentCount - 1 downto 0 do
+      if (Form.Components[I] is TField) and TField(Form.Components[I]).Visible and TField(Form.Components[I]).Path then
+        Name := TField(Form.Components[I]);
+    Check(Name <> nil, 'install target field');
+    if Name <> nil then
+    begin
+      Name.SetFocus;
+      PostMessage(GetFocus, WM_KEYDOWN, VK_BACK, 0);
+      Pump(50);
+      Check(Name.Text = '', 'clearing target field stays empty while focused: ' + Name.Text);
+      SendMessage(Form.Handle, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(Px(950), Px(500)));
+      SendMessage(Form.Handle, WM_LBUTTONUP, 0, MakeLong(Px(950), Px(500)));
+    end;
     Moved := Form.BoundsRect;
     SendMessage(Form.Handle, WM_DPICHANGED, MakeLong(72, 72), Integer(@Moved));
     Check((Zoom = 0.75) and (Form.ClientWidth = 900) and (Stage.Width = 900) and (Desk.Height = 486), 'another scale');

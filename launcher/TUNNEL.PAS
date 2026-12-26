@@ -94,7 +94,7 @@ const
   StartTimeout = 10000;
   StopTimeout = 2000;
   UnpackTimeout = 60000;
-  PollInterval = 50;
+  PollInterval = 10;
   CheckInterval = 1000;
   EndMark = '# ended';
 
@@ -464,6 +464,8 @@ var
 begin
   Start('"\\?\unix\bin\sh" "' + SaveScript('TUNNEL', FFolder + 'tunnel.sh') + '" "' + Native(FPipeName) + '" "' + Native(FLog) + '" "' +
     Native(Archive) + '" "' + Native(Program_) + '" ' + Arguments, FFolder, 0, 0, Process);
+  CloseHandle(Process.hThread);
+  CloseHandle(Process.hProcess);
   { The script creates the pipe and waits for the launcher at its other end. Until then it only writes errors. }
   Started := GetTickCount;
   repeat
@@ -495,6 +497,8 @@ begin
   end;
   Start('"\\?\unix\usr\bin\env" python3 "' + SaveScript('CLIPBOARD', FFolder + 'clipboard.py') + '" "' +
     Native(FFolder + 'code') + '"', FFolder, 0, 0, Process);
+  CloseHandle(Process.hThread);
+  CloseHandle(Process.hProcess);
 end;
 
 procedure TTunnel.Serve;
