@@ -876,6 +876,7 @@ var
   WindowUiState: TWindowUiStateView absolute WindowUiStateStorage;
   BlockedTileX: Word;
   BlockedTileY: Word;
+  PackedBlockedTile: LongInt absolute BlockedTileX;
   LocaleModeStorage: array[0..0] of Byte;
   LocaleMode: Byte absolute LocaleModeStorage;
   CoarseMapEffectExtent: Byte;
@@ -1232,7 +1233,6 @@ var
   FailureY: Word;
   FailureX: Word;
   PackedFailurePosition: LongInt{$IFNDEF WIN32} absolute FailureX{$ENDIF};
-  PackedBlockedTile: LongInt absolute BlockedTileX;
   RaisedCells: PWordValue;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
@@ -1609,7 +1609,6 @@ var
   FailureY: Word;
   FailureX: Word;
   PackedFailurePosition: LongInt{$IFNDEF WIN32} absolute FailureX{$ENDIF};
-  PackedBlockedTile: LongInt absolute BlockedTileX;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
   DirtyMinY: Byte;

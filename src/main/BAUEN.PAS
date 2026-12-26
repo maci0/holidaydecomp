@@ -101,6 +101,7 @@ var
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
   AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;
+  BuildFixedState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00160002 }
@@ -749,9 +750,8 @@ var
   UnusedFrameByte: Byte;
   LevelingResult: Word;
   RowAttempt, ColumnAttempt, ColumnCount, RowCount: Integer;
-  LevelingState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 begin
-  if LevelingState.LevelingPhases[Actor] = SelectLevelHeight then
+  if BuildFixedState.LevelingPhases[Actor] = SelectLevelHeight then
   begin
     FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
     BuildingKind := ChosenBuildings^[Actor];
@@ -771,18 +771,18 @@ begin
         ((BytePlacementRules^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
         (BytePlacementRules^[BuildingKind].TerrainPlacementRule = 2)) then
     begin
-      LevelingState.TargetHeights[Actor] := TargetHeight;
-      LevelingState.LevelingPhases[Actor] := LevelFootprint;
+      BuildFixedState.TargetHeights[Actor] := TargetHeight;
+      BuildFixedState.LevelingPhases[Actor] := LevelFootprint;
       StepActorFootprintLeveling := False;
     end
     else
     begin
       { kept: the phase is already SelectLevelHeight here; dropping the store changes the generated code. }
-      LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
+      BuildFixedState.LevelingPhases[Actor] := SelectLevelHeight;
       StepActorFootprintLeveling := True;
     end;
   end
-  else if LevelingState.LevelingPhases[Actor] = LevelFootprint then
+  else if BuildFixedState.LevelingPhases[Actor] = LevelFootprint then
   begin
     Cost := 0;
     FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
@@ -802,16 +802,16 @@ begin
         if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
           (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
         begin
-          LevelingState.SampledTileOwners[Actor] :=
+          BuildFixedState.SampledTileOwners[Actor] :=
             TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1];
           TileHandled := True;
           LevelingResult := 1;
         end
         else if TerrainHeightMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <>
-          GFX.MinInt32(10, LevelingState.TargetHeights[Actor]) then
+          GFX.MinInt32(10, BuildFixedState.TargetHeights[Actor]) then
         begin
           LevelingResult := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
-            GFX.MinInt32(10, LevelingState.TargetHeights[Actor]), Actor, Cost);
+            GFX.MinInt32(10, BuildFixedState.TargetHeights[Actor]), Actor, Cost);
           TileHandled := True;
         end;
         Inc(RowAttempt);
@@ -823,7 +823,7 @@ begin
     if not TileHandled or (LevelingResult <> 0) then
     begin
       StepActorFootprintLeveling := True;
-      LevelingState.LevelingPhases[Actor] := SelectLevelHeight;
+      BuildFixedState.LevelingPhases[Actor] := SelectLevelHeight;
     end
     else
       StepActorFootprintLeveling := False;
@@ -1395,9 +1395,6 @@ begin
     AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2
       {$IFDEF PLUS} + DATEN.HumanCompanies - 1{$ENDIF});
 end;
-
-var
-  BuildFixedState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 
 { ADDRESS: MAIN 0x00153080 }
 procedure WriteBuildState(var StateFile: file);
