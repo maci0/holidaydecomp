@@ -166,6 +166,25 @@ const
   InfoBoxBackgroundBitmapIndex = 8;
   InfoBoxCursorGap = 10;
   InfoBoxCursorClearance = 20;
+  LastInfoBoxButtonIndex = 8;
+  LastInfoBoxGroupIndex = 7;
+  LastInfoBoxModeIndex = 14;
+  LastInfoBoxRowIndex = 16;
+  InfoBoxModeRoadOrBridge = 11;
+  InfoBoxModeTerrain = 12;
+  InfoBoxModeRegion = 14;
+  InfoBoxGroupFee = 1;
+  InfoBoxGroupPrice = 2;
+  InfoBoxGroupClose = 7;
+  InfoBoxActionRepair = 0;
+  InfoBoxActionDecreasePrice = 1;
+  InfoBoxActionIncreasePrice = 2;
+  InfoBoxActionSpeedupConstruction = 3;
+  InfoBoxActionAuctionBuilding = 4;
+  InfoBoxActionClose1 = 5;
+  InfoBoxActionClose2 = 6;
+  InfoBoxActionShowRegion = 7;
+  InfoBoxActionOpenMenu = 8;
 {$IFDEF PLUS}
   UntrackedBuildingInfoMode = -1;
 
@@ -260,7 +279,7 @@ begin
         TextPairs^[9, 0] :=
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
-    10: ValueText := IntToStr(Condition * 100 div 127);
+    10: ValueText := IntToStr(Condition * 100 div MAP.FullBuildingCondition);
     11:
       ValueText := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingPrefix] + ' ' +
         IntToStr(Placement^.TicksRemaining) + ' ' +
@@ -342,7 +361,7 @@ end;
 { ADDRESS: MAIN 0x00070b40 }
 procedure TInfobox2.DrawInfoGroupHeader(Group: ShortInt);
 begin
-  if Group = 2 then
+  if Group = InfoBoxGroupPrice then
     with InfoTables.GroupLayouts^[Group] do
       with Building^ do
         DrawBitmapText(Infoimage, 9, HeaderLeft, LayoutHeight,
@@ -359,12 +378,12 @@ procedure TInfobox2.DrawInfoGroupFooter(Group: ShortInt);
 begin
   with InfoTables.GroupLayouts^[Group] do
     case Group of
-      1:
+      InfoBoxGroupFee:
         DrawBitmapText(Infoimage, 9, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Building^.Fee div 4) + ' ' +
             MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
-      2:
+      InfoBoxGroupPrice:
         with Building^ do
           DrawBitmapText(Infoimage, 9, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
@@ -378,9 +397,9 @@ procedure TInfobox2.DrawInfoGroup(Group: ShortInt);
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to 8 do
+  for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     if (InfoTables.GroupButtonMasks^[Group, ButtonIndex] <> 0)
-      {$IFDEF PLUS}and (not LanMatch or (ButtonIndex <> 4)){$ENDIF} then
+      {$IFDEF PLUS}and (not LanMatch or (ButtonIndex <> InfoBoxActionAuctionBuilding)){$ENDIF} then
       PlaceInfoBoxButton(ButtonIndex);
   with InfoTables.GroupLayouts^[Group] do
   begin
@@ -707,7 +726,7 @@ begin
     begin
       Region := PInfoBoxRegionView(FindRegionById(GetRegionIdAtCell(SelectedPoint.TileX,
         SelectedPoint.TileY)));
-      DisplayMode := 14;
+      DisplayMode := InfoBoxModeRegion;
     end
     else
     begin
@@ -720,9 +739,9 @@ begin
           (BaseTerrainKind <= LastRiverBridgeTerrainKind)) or
           ((BaseTerrainKind >= FirstBridgeSpanTerrainKind) and
             (BaseTerrainKind <= LastBridgeSpanTerrainKind)) then
-          DisplayMode := 11
+          DisplayMode := InfoBoxModeRoadOrBridge
         else
-          DisplayMode := 12;
+          DisplayMode := InfoBoxModeTerrain;
       end
       else
       begin
@@ -755,7 +774,7 @@ begin
   end
   else
   begin
-    DisplayMode := 12;
+    DisplayMode := InfoBoxModeTerrain;
     BaseTerrainKind := WaterTerrainKind;
     MaxTerrainCornerHeight := 0;
   end;
@@ -766,18 +785,18 @@ procedure TInfobox2.DrawVisibleInfoBoxSections;
 var
   RowIndex, GroupIndex, ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to 8 do
+  for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     InfoTables.Buttons^[ButtonIndex].Visible := 0;
 {$IFDEF PLUS}
   if DisplayMode = UntrackedBuildingInfoMode then
   begin
     DrawInfoBoxTextRow(0);
     if MAP.WindowUiState.InfoBoxLatched <> 0 then
-      DrawInfoGroup(7);
+      DrawInfoGroup(InfoBoxGroupClose);
     Exit;
   end;
 {$ENDIF}
-  for RowIndex := 0 to 16 do
+  for RowIndex := 0 to LastInfoBoxRowIndex do
     if RowVisibilityMasks^[DisplayMode, RowIndex] <> 0 then
       DrawInfoBoxTextRow(RowIndex);
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
@@ -791,15 +810,15 @@ begin
 {$ENDIF}
         (TerrainBaseKindMap^[SelectedPoint.TileX, SelectedPoint.TileY] <> WaterTerrainKind) then
       begin
-        for GroupIndex := 0 to 7 do
+        for GroupIndex := 0 to LastInfoBoxGroupIndex do
           if InfoTables.ModeGroupMasks^[DisplayMode, GroupIndex] <> 0 then
             DrawInfoGroup(GroupIndex);
       end
       else
-        DrawInfoGroup(7);
+        DrawInfoGroup(InfoBoxGroupClose);
     end
     else
-      DrawInfoGroup(7);
+      DrawInfoGroup(InfoBoxGroupClose);
 end;
 
 { ADDRESS: MAIN 0x00071b92 }
@@ -1030,7 +1049,7 @@ var
 begin
   if not IsValidPackedMapPoint(Position) then Exit;
   if MAP.TileOwnerIdMap^[Point.X, Point.Y] <> ActiveCompany then Exit;
-  if Action = 3 then
+  if Action = InfoBoxActionSpeedupConstruction then
   begin
     Placement := FindPlacementContainingPoint(Point.Y, Point.X);
     if Placement <> nil then DATEN.PayForConstructionSpeedup(Placement, ActiveCompany);
@@ -1042,12 +1061,12 @@ begin
   if Building = nil then Exit;
   with Building^ do
     case Action of
-      0: DATEN.RepairBuilding(Building, ActiveCompany);
-      1: if DATEN.ClassCategories[PlacementRules^[Kind].ClassID] = 0 then
+      InfoBoxActionRepair: DATEN.RepairBuilding(Building, ActiveCompany);
+      InfoBoxActionDecreasePrice: if DATEN.ClassCategories[PlacementRules^[Kind].ClassID] = 0 then
            Fee := DATEN.StepFeeDown(Fee)
          else
            Price := DATEN.StepPriceDown(Price);
-      2: if DATEN.ClassCategories[PlacementRules^[Kind].ClassID] = 0 then
+      InfoBoxActionIncreasePrice: if DATEN.ClassCategories[PlacementRules^[Kind].ClassID] = 0 then
            Fee := DATEN.StepFeeUp(Fee)
          else
            Price := DATEN.StepPriceUp(Price, Kind);
@@ -1063,8 +1082,8 @@ begin
 {$IFDEF PLUS}
   if LanMatch then
   begin
-    if Action = 4 then Exit;
-    if (Action >= 0) and (Action <= 3) then
+    if Action = InfoBoxActionAuctionBuilding then Exit;
+    if (Action >= InfoBoxActionRepair) and (Action <= InfoBoxActionSpeedupConstruction) then
     begin
       if LANPLAY.IsGuest then LANCMD.QueueBuildingAction(Action, SelectedPoint.PackedValue)
       else ApplyLanBuildingAction(Action, SelectedPoint.PackedValue);
@@ -1074,12 +1093,12 @@ begin
   end;
 {$ENDIF}
   case Action of
-    0:
+    InfoBoxActionRepair:
       begin
         DATEN.RepairBuilding(Building, ActiveCompany);
         RedrawInfoBox;
       end;
-    1:
+    InfoBoxActionDecreasePrice:
       begin
         if DATEN.ClassCategories[BytePlacementRules^[Building^.Kind].ClassID] = 0 then
           with Building^ do Fee := DATEN.StepFeeDown(Fee)
@@ -1087,7 +1106,7 @@ begin
           with Building^ do Price := DATEN.StepPriceDown(Price);
         RedrawInfoBox;
       end;
-    2:
+    InfoBoxActionIncreasePrice:
       begin
         if DATEN.ClassCategories[BytePlacementRules^[Building^.Kind].ClassID] = 0 then
           with Building^ do Fee := DATEN.StepFeeUp(Fee)
@@ -1095,7 +1114,7 @@ begin
           with Building^ do Price := DATEN.StepPriceUp(Price, Kind);
         RedrawInfoBox;
       end;
-    4:
+    InfoBoxActionAuctionBuilding:
       with Building^ do
         if MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].ElapsedTicks = 0 then
         begin
@@ -1107,15 +1126,15 @@ begin
               BuildingPrices^[Self.Kind].BasePrice div 4, 0, TileY, TileX);
           RedrawInfoBox;
         end;
-    3:
+    InfoBoxActionSpeedupConstruction:
       begin
         DATEN.PayForConstructionSpeedup(Placement, ActiveCompany);
         RedrawInfoBox;
       end;
-    5: HideInfoBox;
-    6: HideInfoBox;
-    7: ShowAtStoredPosition;
-    8:
+    InfoBoxActionClose1: HideInfoBox;
+    InfoBoxActionClose2: HideInfoBox;
+    InfoBoxActionShowRegion: ShowAtStoredPosition;
+    InfoBoxActionOpenMenu:
       begin
         HideInfoBox;
         UBERMENU.Tumenuform(MAP.MenuFormPtr).ShowMenu;
@@ -1128,7 +1147,7 @@ procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Sh
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to 8 do
+  for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     if (InfoTables.Buttons^[ButtonIndex].Visible <> 0) and
       PointInInfoBoxButton(X, Y, ButtonIndex) then
     begin
@@ -1144,7 +1163,7 @@ procedure TInfobox2.InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shif
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to 8 do
+  for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     if (InfoTables.Buttons^[ButtonIndex].Visible <> 0) and
       (InfoTables.Buttons^[ButtonIndex].Pressed <> 0) then
     begin

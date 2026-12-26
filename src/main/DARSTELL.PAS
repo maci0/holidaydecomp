@@ -430,8 +430,8 @@ var
   TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
 begin
   case Tile.Kind of
-    11: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
-    52: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
+    MAP.RiverBridgeTileKind: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
+    MAP.BridgeSpanTileKind: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
     MAP.CampingSiteTileKind, MAP.KioskTileKind, MAP.PalmTreeTileKind, MAP.ConstructionSiteTileKind,
       MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else

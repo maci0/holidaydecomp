@@ -411,8 +411,8 @@ end;
 { ADDRESS: MAIN 0x00010660 }
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 begin
-  ComputeBuildingRepairCost := (PBuildingBasePrices(BuildingPricesPtr)^[TileKind].BasePrice * ((127 - Integer(Condition)) *
-    MAP.FinanceTerms.RepairCostFactor)) div 1000;
+  ComputeBuildingRepairCost := (PBuildingBasePrices(BuildingPricesPtr)^[TileKind].BasePrice *
+    ((MAP.FullBuildingCondition - Integer(Condition)) * MAP.FinanceTerms.RepairCostFactor)) div 1000;
 end;
 
 const
@@ -530,7 +530,7 @@ type
   TBuildingValueDivisors = array[0..255] of TAccountingKind;
   PBuildingValueDivisors = ^TBuildingValueDivisors;
 const
-  FullCondition = 127;
+  FullCondition = MAP.FullBuildingCondition;
 begin
   with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value > 0 then
@@ -1916,23 +1916,23 @@ begin
           case SecondChildCursor^.Kind of
             26:
               case Random(2) of
-                0: AdjustOriginActorsNearClearRegionRoadTile(17);
-                1: AdjustOriginActorsNearClearRegionRoadTile(18);
+                0: AdjustOriginActorsNearClearRegionRoadTile(MAP.FirstRoadTrafficActorKind);
+                1: AdjustOriginActorsNearClearRegionRoadTile(MAP.FirstRoadTrafficActorKind + 1);
               end;
-            10:
+            MAP.BicycleRentalTileKind:
               case Random(2) of
-                0: AdjustOriginActorsNearClearRegionRoadTile(21);
-                1: AdjustOriginActorsNearClearRegionRoadTile(22);
+                0: AdjustOriginActorsNearClearRegionRoadTile(MAP.Bicycle1ActorKind);
+                1: AdjustOriginActorsNearClearRegionRoadTile(MAP.Bicycle2ActorKind);
               end;
             27:
               case Random(2) of
-                0: AdjustOriginActorsNearClearRegionRoadTile(19);
-                1: AdjustOriginActorsNearClearRegionRoadTile(20);
+                0: AdjustOriginActorsNearClearRegionRoadTile(MAP.FirstRoadTrafficActorKind + 2);
+                1: AdjustOriginActorsNearClearRegionRoadTile(MAP.FirstRoadTrafficActorKind + 3);
               end;
             SurfRentalTileKind:
               case Random(2) of
-                0: AdjustOriginActorsNearClearFlatWaterTile(32);
-                1: AdjustOriginActorsNearClearFlatWaterTile(33);
+                0: AdjustOriginActorsNearClearFlatWaterTile(MAP.Surfer1ActorKind);
+                1: AdjustOriginActorsNearClearFlatWaterTile(MAP.Surfer2ActorKind);
               end;
           end;
           SecondChildCursor := SecondChildCursor^.Next;
@@ -2020,7 +2020,7 @@ begin
             -ComputeBuildingRepairCost(StructureKind, Condition)
             {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
-        Condition := 127;
+        Condition := MAP.FullBuildingCondition;
       end;
     FirstChildCursor := FirstChildCursor^.Next;
   end;
@@ -2040,7 +2040,7 @@ begin
             -ComputeBuildingRepairCost(StructureKind, Condition)
             {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
         end;
-        Condition := 127;
+        Condition := MAP.FullBuildingCondition;
       end;
     SecondChildCursor := SecondChildCursor^.Next;
   end;

@@ -682,7 +682,7 @@ begin
             RemoveActorSlot(ActorIndex);
             Dec(SpawnedWhaleCount);
             PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-              Actors^[ActorIndex].TileY] := 255;
+              Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
           end
           else
           begin
@@ -702,7 +702,7 @@ begin
                   if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                     PlaySoundEffect(SoundWhale);
                   PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := 255;
+                    Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
                   Actors^[ActorIndex].TileY := Frame.ProbeTileY;
                   Actors^[ActorIndex].TileX := Frame.ProbeTileX;
                   PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
@@ -713,7 +713,7 @@ begin
                   Dec(SpawnedWhaleCount);
                   RemoveActorSlot(ActorIndex);
                   PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := 255;
+                    Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
                 end;
               end
               else
@@ -721,12 +721,12 @@ begin
                 Dec(SpawnedWhaleCount);
                 RemoveActorSlot(ActorIndex);
                 PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                  Actors^[ActorIndex].TileY] := 255;
+                  Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
               end;
             end;
           end;
         end;
-      26:
+      MAP.PowerPlantActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -743,7 +743,7 @@ begin
             end;
           end;
         end;
-      27:
+      MAP.SewagePlantActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -762,7 +762,7 @@ begin
             RemoveActorSlot(ActorIndex);
             Dec(SpawnedSharkCount);
             PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-              Actors^[ActorIndex].TileY] := 255;
+              Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
           end
           else
             Actors^[ActorIndex].SpriteIndex :=
@@ -770,7 +770,7 @@ begin
                   Actors^[ActorIndex].TileX +
                   Actors^[ActorIndex].TileY) mod 12 + 10] + 24;
         end;
-      28:
+      MAP.ElephantActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -780,7 +780,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 259;
         end;
-      29:
+      MAP.LionActorKind:
         begin
           if (IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0) and
             (Actors^[ActorIndex].KindSpecificCounter = 0) then
@@ -853,14 +853,14 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 372;
         end;
-      32, 33:
+      MAP.Surfer1ActorKind, MAP.Surfer2ActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificLimit);
           if Actors^[ActorIndex].KindSpecificLimit > 15 then
           begin
             Actors^[ActorIndex].KindSpecificLimit := 0;
             PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-              Actors^[ActorIndex].TileY] := 255;
+              Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
             Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
               Directions.MotionDeltas[Actors^[ActorIndex].Direction].X;
             Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
@@ -925,7 +925,7 @@ begin
           end;
           UpdateSurfChampionshipSpriteOffsets(ActorIndex);
         end;
-      34, 35, 36:
+      MAP.HarborShip1ActorKind, MAP.HarborShip2ActorKind, MAP.HarborShip3ActorKind:
         begin
           if Actors^[ActorIndex].KindSpecificCounter = 0 then
           begin
@@ -934,7 +934,7 @@ begin
             begin
               Actors^[ActorIndex].KindSpecificLimit := 0;
               PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                Actors^[ActorIndex].TileY] := 255;
+                Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
               Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
                 Directions.MotionDeltas[Actors^[ActorIndex].Direction].X;
               Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
@@ -1006,7 +1006,7 @@ begin
                   MAP.LastMapTileIndex) then
               begin
                 PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                  Actors^[ActorIndex].TileY] := 255;
+                  Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
                 PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX +
                       Directions.MotionDeltas[Actors^[ActorIndex].Direction].X,
                     Actors^[ActorIndex].TileY +
@@ -1022,9 +1022,11 @@ begin
           begin
             Dec(Actors^[ActorIndex].KindSpecificCounter);
             { kept: the 34, 35, 36 arm already fixes Kind; dropping the test changes the generated code. }
-            if Actors^[ActorIndex].Kind in [34..36] then UpdateHarborActorSpriteOffsets(ActorIndex);
+            if Actors^[ActorIndex].Kind in [MAP.HarborShip1ActorKind..MAP.HarborShip3ActorKind] then
+              UpdateHarborActorSpriteOffsets(ActorIndex);
           end;
-          if Actors^[ActorIndex].Kind in [34..36] then UpdateHarborActorSpriteOffsets(ActorIndex);
+          if Actors^[ActorIndex].Kind in [MAP.HarborShip1ActorKind..MAP.HarborShip3ActorKind] then
+            UpdateHarborActorSpriteOffsets(ActorIndex);
         end;
       MAP.HelicopterActorKind:
         begin
@@ -1042,14 +1044,14 @@ begin
                 begin
                   RemoveActorSlot(ActorIndex);
                   PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := 255;
+                    Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
                 end;
               end;
             0:
               begin
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundHelicopter);
-                if Actors^[ActorIndex].KindSpecificTailWord < 220 then
+                if Actors^[ActorIndex].KindSpecificTailWord < MAP.AirActorCruiseElevation then
                   Actors^[ActorIndex].KindSpecificTailWord :=
                     Actors^[ActorIndex].KindSpecificTailWord + 3
                 else
@@ -1085,9 +1087,9 @@ begin
                     Directions.MotionDeltas[Actors^[ActorIndex].Direction].X;
                   Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
                     Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y;
-                  Actors^[ActorIndex + 100].TileX :=
+                  Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileX :=
                     Actors^[ActorIndex].TileX;
-                  Actors^[ActorIndex + 100].TileY :=
+                  Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileY :=
                     Actors^[ActorIndex].TileY;
                 end;
                 if (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
@@ -1280,7 +1282,7 @@ begin
           Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 58] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
-      59:
+      MAP.DiscoActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1340,7 +1342,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter div 2 + 543;
         end;
-      65:
+      MAP.MissHolidayActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1390,7 +1392,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 593;
         end;
-      71:
+      MAP.FirstGolfActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter = 9 then
@@ -1403,7 +1405,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 603;
         end;
-      72:
+      MAP.FirstGolfActorKind + 1:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter = 9 then
@@ -1416,7 +1418,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 613;
         end;
-      73:
+      MAP.FirstGolfActorKind + 2:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter = 9 then
@@ -1429,7 +1431,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 623;
         end;
-      74:
+      MAP.FirstGolfActorKind + 3:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter = 9 then
@@ -1442,7 +1444,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 633;
         end;
-      75:
+      MAP.FirstGolfActorKind + 4:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter = 9 then
@@ -1455,7 +1457,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 643;
         end;
-      76:
+      MAP.LastGolfActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter = 9 then
@@ -1468,7 +1470,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter + 653;
         end;
-      77:
+      MAP.FirstTennisEventActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1478,7 +1480,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter mod 10 + 663;
         end;
-      78:
+      MAP.FirstTennisEventActorKind + 1:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1488,7 +1490,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter mod 10 + 673;
         end;
-      79:
+      MAP.FirstTennisEventActorKind + 2:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1498,7 +1500,7 @@ begin
             Actors^[ActorIndex].SpriteIndex :=
               Actors^[ActorIndex].KindSpecificCounter mod 10 + 663;
         end;
-      80:
+      MAP.LastTennisEventActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificCounter);
           if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1510,14 +1512,14 @@ begin
         end;
     end;
   case Actors^[ActorIndex].Kind of
-    42:
+    MAP.ShortTileHighlightActorKind:
       begin
         Inc(Actors^[ActorIndex].KindSpecificCounter);
         if Actors^[ActorIndex].KindSpecificCounter >=
           Actors^[ActorIndex].KindSpecificLimit then
           RemoveActorSlot(ActorIndex);
       end;
-    70:
+    MAP.LongTileHighlightActorKind:
       begin
         Inc(Actors^[ActorIndex].KindSpecificCounter);
         if Actors^[ActorIndex].KindSpecificCounter >=
@@ -1544,19 +1546,19 @@ begin
           Actors^[ActorIndex].SpriteIndex :=
             Actors^[ActorIndex].KindSpecificCounter + 331;
       end;
-    1:
+    MAP.FloatingValueActorKind:
       begin
         Dec(Actors^[ActorIndex].PixelOffsetY);
         if Actors^[ActorIndex].PixelOffsetY = 0 then RemoveActorSlot(ActorIndex);
       end;
-    43, 44, 45:
+    MAP.OilSpill1ActorKind, MAP.OilSpill2ActorKind, MAP.OilSpill3ActorKind:
       begin
         Inc(Actors^[ActorIndex].KindSpecificCounter);
         if Actors^[ActorIndex].KindSpecificCounter >=
           Actors^[ActorIndex].KindSpecificLimit then
           Actors^[ActorIndex].KindSpecificCounter := 0;
         Actors^[ActorIndex].SpriteIndex :=
-          (Actors^[ActorIndex].Kind - 43) * 3 + 399 +
+          (Actors^[ActorIndex].Kind - MAP.OilSpill1ActorKind) * 3 + 399 +
           Actors^[ActorIndex].KindSpecificCounter div 10;
       end;
   end;

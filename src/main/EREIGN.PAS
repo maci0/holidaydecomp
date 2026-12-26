@@ -103,7 +103,7 @@ begin
               Preview.TileX := MAP.Slots^[SlotIndex].TileX;
               Preview.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
-              MAP.Slots^[SlotIndex].Kind := 6;
+              MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.ActorCount);
             end;
@@ -130,7 +130,7 @@ begin
               Preview.TileX := MAP.Slots^[SlotIndex].TileX;
               Preview.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
-              MAP.Slots^[SlotIndex].Kind := 6;
+              MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
               ANIM.SaveActorBackgroundForDrawing(SlotIndex);
               Inc(Preview.ActorCount);
             end;
@@ -158,7 +158,7 @@ begin
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
-            MAP.Slots^[SlotIndex].Kind := 6;
+            MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.ActorCount);
           end;
@@ -185,7 +185,7 @@ begin
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
-            MAP.Slots^[SlotIndex].Kind := 6;
+            MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.ActorCount);
           end;
@@ -212,7 +212,7 @@ begin
           Preview.TileX := MAP.Slots^[SlotIndex].TileX;
           Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
-          MAP.Slots^[SlotIndex].Kind := 6;
+          MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
           ANIM.SaveActorBackgroundForDrawing(SlotIndex);
           Inc(Preview.ActorCount);
           Inc(ScanX);
@@ -235,7 +235,7 @@ begin
           Preview.TileX := MAP.Slots^[SlotIndex].TileX;
           Preview.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
-          MAP.Slots^[SlotIndex].Kind := 6;
+          MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
           ANIM.SaveActorBackgroundForDrawing(SlotIndex);
           Inc(Preview.ActorCount);
           Dec(ScanX);
@@ -259,7 +259,7 @@ begin
         Preview.TileX := MAP.Slots^[SlotIndex].TileX;
         Preview.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
-        MAP.Slots^[SlotIndex].Kind := 6;
+        MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
         ANIM.SaveActorBackgroundForDrawing(SlotIndex);
         Inc(Preview.ActorCount);
         Inc(ScanY);
@@ -282,7 +282,7 @@ begin
         Preview.TileX := MAP.Slots^[SlotIndex].TileX;
         Preview.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
-        MAP.Slots^[SlotIndex].Kind := 6;
+        MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
         ANIM.SaveActorBackgroundForDrawing(SlotIndex);
         Inc(Preview.ActorCount);
         Dec(ScanY);
@@ -379,7 +379,7 @@ begin
               MAP.SabotageRunwaySoap:
                 if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
                   (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-                      MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = 9) then
+                      MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = MAP.AirportBuildingClassId) then
                   PreviewInvalid := False;
               MAP.SabotageConstructionDelay:
                 if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then
@@ -415,7 +415,7 @@ begin
                 Preview.TileX := MAP.Slots^[SlotIndex].TileX;
                 Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
-                MAP.Slots^[SlotIndex].Kind := 6;
+                MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
                 ANIM.SaveActorBackgroundForDrawing(SlotIndex);
                 Inc(Preview.ActorCount);
               end
@@ -427,11 +427,12 @@ begin
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
                 MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-                MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+                MAP.Slots^[SlotIndex].SpriteIndex := MAP.RedTileOverlaySpriteBase +
+              ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
                 Preview.TileX := MAP.Slots^[SlotIndex].TileX;
                 Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
-                MAP.Slots^[SlotIndex].Kind := 6;
+                MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
                 ANIM.SaveActorBackgroundForDrawing(SlotIndex);
                 Inc(Preview.ActorCount);
               end;
@@ -459,7 +460,7 @@ begin
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
-            MAP.Slots^[SlotIndex].Kind := 6;
+            MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.ActorCount);
           end
@@ -471,11 +472,12 @@ begin
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
-            MAP.Slots^[SlotIndex].SpriteIndex := 380 + ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+            MAP.Slots^[SlotIndex].SpriteIndex := MAP.RedTileOverlaySpriteBase +
+              ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
             Preview.TileX := MAP.Slots^[SlotIndex].TileX;
             Preview.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
-            MAP.Slots^[SlotIndex].Kind := 6;
+            MAP.Slots^[SlotIndex].Kind := MAP.ConstructionPreviewActorKind;
             ANIM.SaveActorBackgroundForDrawing(SlotIndex);
             Inc(Preview.ActorCount);
           end;
@@ -492,7 +494,7 @@ begin
       begin
         ReadCursorMapCellAbovePointer(HoveredTileX);
         { kept: the mode 6 and 7 arms below set Kind again before any read; dropping this store changes the generated code. }
-        Slots^[0].Kind := 0;
+        Slots^[0].Kind := MAP.EmptyActorKind;
         ToolPreviewState.ActorCount := 0;
         SignedSlots^[0].TileX := HoveredTileX;
         SignedSlots^[0].TileY := HoveredTileY;
@@ -507,12 +509,12 @@ begin
           MapToolRaiseTerrain:
             begin
               Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 16;
-              Slots^[0].Kind := 14;
+              Slots^[0].Kind := MAP.RaiseTerrainPreviewActorKind;
             end;
           MapToolLowerTerrain:
             begin
               Slots^[0].SpriteIndex := ToolPreviewState.AnimationFrame + 8;
-              Slots^[0].Kind := 15;
+              Slots^[0].Kind := MAP.LowerTerrainPreviewActorKind;
             end;
         end;
         ProjectedTileColumn := (SignedSlots^[0].TileX - Integer(ViewportOriginX) -
@@ -524,15 +526,15 @@ begin
         Slots^[0].Visible := 1;
         SaveActorBackgroundForDrawing(0);
       end;
-    8..21:
+    MapToolDemolish..MapToolSabotage:
       begin
         ReadCursorMapCell(HoveredTileX);
-        Slots^[0].Kind := 0;
+        Slots^[0].Kind := MAP.EmptyActorKind;
         ToolPreviewState.ActorCount := 0;
         UpdateConstructionPreview;
         if ActiveMapToolMode = MapToolDemolish then
         begin
-          Slots^[0].Kind := 13;
+          Slots^[0].Kind := MAP.DemolishPreviewActorKind;
           SignedSlots^[0].TileX := HoveredTileX;
           SignedSlots^[0].TileY := HoveredTileY;
           Slots^[0].PixelOffsetX := 16;
@@ -554,7 +556,7 @@ begin
         end;
         if ActiveMapToolMode = MapToolSabotage then
         begin
-          Slots^[0].Kind := 16;
+          Slots^[0].Kind := MAP.SabotagePreviewActorKind;
           SignedSlots^[0].TileX := HoveredTileX;
           SignedSlots^[0].TileY := HoveredTileY;
           Slots^[0].PixelOffsetX := 22;
@@ -668,7 +670,7 @@ begin
 {$IFDEF WIN32}
   ANIM.RefreshMapCanvasHandles;
 {$ENDIF}
-  if Slots^[0].Kind <> 0 then
+  if Slots^[0].Kind <> MAP.EmptyActorKind then
 {$IFDEF PLUS}
     RestoreMapActorBackground(0);
 {$ELSE}
@@ -777,39 +779,39 @@ begin
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 52, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 52);
       end;
-    65:
+    MAP.GolfCourseTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
         OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
         OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
         case Random(6) of
           0:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 71, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 71);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.FirstGolfActorKind, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.FirstGolfActorKind);
           1:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 72, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 72);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.FirstGolfActorKind + 1, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.FirstGolfActorKind + 1);
           2:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 73, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 73);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.FirstGolfActorKind + 2, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.FirstGolfActorKind + 2);
           3:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 74, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 74);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.FirstGolfActorKind + 3, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.FirstGolfActorKind + 3);
           4:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 75, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 75);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.FirstGolfActorKind + 4, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.FirstGolfActorKind + 4);
           5:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 76, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 76);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.LastGolfActorKind, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.LastGolfActorKind);
         end;
       end;
-    74:
+    MAP.DiscoTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
         OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
         OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
-        if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 59, 0) then
-          ANIM.SpawnActorAtPosition(SpawnCoord.Value, 59);
+        if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.DiscoActorKind, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.DiscoActorKind);
       end;
     55:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
@@ -851,21 +853,21 @@ begin
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 63, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 63);
       end;
-    32:
+    MAP.PowerPlantTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
         OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
         OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
-        if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 26, 0) then
-          ANIM.SpawnActorAtPosition(SpawnCoord.Value, 26);
+        if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.PowerPlantActorKind, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.PowerPlantActorKind);
       end;
-    33:
+    MAP.SewagePlantTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
         OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
         OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
-        if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 27, 0) then
-          ANIM.SpawnActorAtPosition(SpawnCoord.Value, 27);
+        if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.SewagePlantActorKind, 0) then
+          ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.SewagePlantActorKind);
       end;
     20:
       if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, 39, 0) then
@@ -892,11 +894,11 @@ begin
         OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
         case Random(4) of
           0:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 28, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 28);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.ElephantActorKind, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.ElephantActorKind);
           1:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 29, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 29);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.LionActorKind, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.LionActorKind);
           2:
             if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 30, 0) then
               ANIM.SpawnActorAtPosition(SpawnCoord.Value, 30);
@@ -905,19 +907,19 @@ begin
               ANIM.SpawnActorAtPosition(SpawnCoord.Value, 31);
         end;
       end;
-    40..51:
+    MAP.FirstAirportTileKind..MAP.LastAirportTileKind:
       if Random(35) = 12 then
         if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
           case Random(3) of
             0:
-              if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, 7, 0) then
-                ANIM.SpawnActorAtPosition(SpawnCoord.Value, 7);
+              if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, MAP.Airplane1ActorKind, 0) then
+                ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.Airplane1ActorKind);
             1:
-              if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, 8, 0) then
-                ANIM.SpawnActorAtPosition(SpawnCoord.Value, 8);
+              if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, MAP.Airplane2ActorKind, 0) then
+                ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.Airplane2ActorKind);
             2:
-              if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, 9, 0) then
-                ANIM.SpawnActorAtPosition(SpawnCoord.Value, 9);
+              if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, MAP.Airplane3ActorKind, 0) then
+                ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.Airplane3ActorKind);
           end;
     MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
       if Random(30) < 1 then
@@ -925,13 +927,13 @@ begin
           case Random(3) of
             0:
               if not ANIM.HasAnyActorAtTile(SpawnCoord.Y, SpawnCoord.X) then
-                ANIM.SpawnActorAtPosition(SpawnCoord.Value, 34);
+                ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.HarborShip1ActorKind);
             1:
               if not ANIM.HasAnyActorAtTile(SpawnCoord.Y, SpawnCoord.X) then
-                ANIM.SpawnActorAtPosition(SpawnCoord.Value, 35);
+                ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.HarborShip2ActorKind);
             2:
               if not ANIM.HasAnyActorAtTile(SpawnCoord.Y, SpawnCoord.X) then
-                ANIM.SpawnActorAtPosition(SpawnCoord.Value, 36);
+                ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.HarborShip3ActorKind);
           end;
   end;
 end;
@@ -997,36 +999,36 @@ begin
           PackedTile := GFX.PackTile(X, Y);
 {$ENDIF}
           case DUMMY.ReadBoundedStructureTileKind(X, Y) of
-            112:
+            MAP.TennisArenaActiveTileKind:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
                 OffsetTileX := SpawnOffsets[DATEN.MapFacing].X2 + X;
                 OffsetTileY := SpawnOffsets[DATEN.MapFacing].Y2 + Y;
-                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 77, 0) then
-                  ANIM.SpawnActorAtPosition(PackedTile, 77);
-                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 78, 0) then
-                  ANIM.SpawnActorAtPosition(PackedTile, 78);
-                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 79, 0) then
-                  ANIM.SpawnActorAtPosition(PackedTile, 79);
-                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 80, 0) then
-                  ANIM.SpawnActorAtPosition(PackedTile, 80);
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, MAP.FirstTennisEventActorKind, 0) then
+                  ANIM.SpawnActorAtPosition(PackedTile, MAP.FirstTennisEventActorKind);
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, MAP.FirstTennisEventActorKind + 1, 0) then
+                  ANIM.SpawnActorAtPosition(PackedTile, MAP.FirstTennisEventActorKind + 1);
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, MAP.FirstTennisEventActorKind + 2, 0) then
+                  ANIM.SpawnActorAtPosition(PackedTile, MAP.FirstTennisEventActorKind + 2);
+                if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, MAP.LastTennisEventActorKind, 0) then
+                  ANIM.SpawnActorAtPosition(PackedTile, MAP.LastTennisEventActorKind);
               end;
             { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-            124, 123:
+            MAP.LastMissHolidayActiveTileKind, MAP.FirstMissHolidayActiveTileKind:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
                 { kept: this arm never reads OffsetTileX/Y; dropping the stores changes the generated code. }
                 OffsetTileX := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
                 OffsetTileY := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
-                if not ANIM.HasActorSpawnConflict(Y, X, 65, 0) then
-                  ANIM.SpawnActorAtPosition(PackedTile, 65);
+                if not ANIM.HasActorSpawnConflict(Y, X, MAP.MissHolidayActorKind, 0) then
+                  ANIM.SpawnActorAtPosition(PackedTile, MAP.MissHolidayActorKind);
               end;
             MAP.ConstructionSiteTileKind:
               if (DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0) and (Random(50) = 1) then
                 if not ANIM.HasActorSpawnConflict(Y, X, MAP.ConstructionSiteActorKind, 0) then
                   ANIM.SpawnActorAtPosition(PackedTile,
                     MAP.ConstructionSiteActorKind);
-            40..51:
+            MAP.FirstAirportTileKind..MAP.LastAirportTileKind:
               if Random(100) = 1 then
                 case DUMMY.ReadBoundedStructureTileKind(X, Y) of
                   40:
@@ -1204,13 +1206,13 @@ begin
   with MAP.Slots^[ActorIndex] do
   begin
     StructureKind := DUMMY.ReadBoundedStructureTileKind(OriginTileX, OriginTileY);
-    if (StructureKind >= 40) and (StructureKind <= 51) then
+    if (StructureKind >= MAP.FirstAirportTileKind) and (StructureKind <= MAP.LastAirportTileKind) then
     begin
       GFX.NormalizeMapPoint(SpawnOriginPosition, BuildingOrigin);
-      if ((EventSites[StructureKind - 40].X + BuildingOrigin.X = OriginTileX) and
-          (EventSites[StructureKind - 40].Y + BuildingOrigin.Y = OriginTileY)) or
-        (EventSites[StructureKind - 40].AlternateX + BuildingOrigin.X = OriginTileX) or
-        (EventSites[StructureKind - 40].AlternateY + BuildingOrigin.Y = OriginTileY) then
+      if ((EventSites[StructureKind - MAP.FirstAirportTileKind].X + BuildingOrigin.X = OriginTileX) and
+          (EventSites[StructureKind - MAP.FirstAirportTileKind].Y + BuildingOrigin.Y = OriginTileY)) or
+        (EventSites[StructureKind - MAP.FirstAirportTileKind].AlternateX + BuildingOrigin.X = OriginTileX) or
+        (EventSites[StructureKind - MAP.FirstAirportTileKind].AlternateY + BuildingOrigin.Y = OriginTileY) then
         MatchesActorEventSite := True
       else
         MatchesActorEventSite := False;
@@ -1263,7 +1265,7 @@ begin
   SkipSpriteUpdate := False;
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
     case Actors^[ActorIndex].Kind of
-      7, 8, 9:
+      MAP.Airplane1ActorKind, MAP.Airplane2ActorKind, MAP.Airplane3ActorKind:
         begin
           Inc(Actors^[ActorIndex].KindSpecificValue);
           if (Actors^[ActorIndex].KindSpecificSelector <> 27) and
@@ -1280,9 +1282,9 @@ begin
                     MovementData.MotionDeltas[Actors^[ActorIndex].Motion].X;
                   Actors^[ActorIndex].Position.Y := Actors^[ActorIndex].Position.Y +
                     MovementData.MotionDeltas[Actors^[ActorIndex].Motion].Y;
-                  Actors^[ActorIndex + 100].Position.X :=
+                  Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].Position.X :=
                     Actors^[ActorIndex].Position.X;
-                  Actors^[ActorIndex + 100].Position.Y :=
+                  Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].Position.Y :=
                     Actors^[ActorIndex].Position.Y;
                 end;
               61:
@@ -1317,7 +1319,7 @@ begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
                         if MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                          Actors^[ActorIndex].OriginTileY] = 255 then
+                          Actors^[ActorIndex].OriginTileY] = MAP.EmptyActorTileState then
                         begin
                           MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
                             Actors^[ActorIndex].OriginTileY] := 0;
@@ -1375,7 +1377,7 @@ begin
                       if MatchesActorEventSite(ActorIndex) then
                       begin
                         if MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                          Actors^[ActorIndex].OriginTileY] = 255 then
+                          Actors^[ActorIndex].OriginTileY] = MAP.EmptyActorTileState then
                         begin
                           MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
                             Actors^[ActorIndex].OriginTileY] := 0;
@@ -1446,7 +1448,7 @@ begin
                           if MatchesActorEventSite(ActorIndex) then
                           begin
                             if MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                              Actors^[ActorIndex].OriginTileY] = 255 then
+                              Actors^[ActorIndex].OriginTileY] = MAP.EmptyActorTileState then
                             begin
                               MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
                                 Actors^[ActorIndex].OriginTileY] := 0;
@@ -1491,7 +1493,7 @@ begin
                           if MatchesActorEventSite(ActorIndex) then
                           begin
                             if MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                              Actors^[ActorIndex].OriginTileY] = 255 then
+                              Actors^[ActorIndex].OriginTileY] = MAP.EmptyActorTileState then
                             begin
                               MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
                                 Actors^[ActorIndex].OriginTileY] := 0;
@@ -1560,7 +1562,7 @@ begin
                     if ANIM.IsPackedPositionVisible(Actors^[ActorIndex].Position.Value) <> 0 then
                       PlaySoundEffect(SoundBrakes);
                     Actors^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
-                    Actors^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
+                    Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 0;
                     Actors^[ActorIndex].ElevationPixels :=
                       (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                             Actors^[ActorIndex].Position.Y)) - 1) * 9 +
@@ -1577,25 +1579,25 @@ begin
                         Actors^[ActorIndex].Position.Y)] then
                   begin
                     if (DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y) >= 40) and
+                          Actors^[ActorIndex].Position.Y) >= MAP.FirstAirportTileKind) and
                       (DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y) <= 51) then
+                          Actors^[ActorIndex].Position.Y) <= MAP.LastAirportTileKind) then
                     begin
                       if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
                             Actors^[ActorIndex].Position.Y) = Integer(EventSites[
                               DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                                Actors^[ActorIndex].Position.Y) - 40].PrimaryAscentVariant)) or
+                                Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
                         (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
                             Actors^[ActorIndex].Position.Y) = Integer(EventSites[
                               DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                                Actors^[ActorIndex].Position.Y) - 40].AlternateAscentVariant)) then
+                                Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].AlternateAscentVariant)) then
                       begin
                         MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                          Actors^[ActorIndex].OriginTileY] := 255;
+                          Actors^[ActorIndex].OriginTileY] := MAP.EmptyActorTileState;
                         MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y] := 255;
+                          Actors^[ActorIndex].Position.Y] := MAP.EmptyActorTileState;
                         Actors^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
-                        Actors^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
+                        Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 1;
                         Actors^[ActorIndex].ElevationPixels :=
                           Actors^[ActorIndex].ElevationPixels + 3;
                         if ANIM.IsPackedPositionVisible(Actors^[ActorIndex].Position.Value) <> 0 then
@@ -1614,9 +1616,9 @@ begin
                   begin
                     Actors^[ActorIndex].ElevationPixels :=
                       Actors^[ActorIndex].ElevationPixels + 3;
-                    if Actors^[ActorIndex].ElevationPixels >= 220 then
+                    if Actors^[ActorIndex].ElevationPixels >= MAP.AirActorCruiseElevation then
                     begin
-                      Actors^[ActorIndex].ElevationPixels := 220;
+                      Actors^[ActorIndex].ElevationPixels := MAP.AirActorCruiseElevation;
                       Actors^[ActorIndex].KindSpecificSelector := 30;
                       Actors^[ActorIndex].KindSpecificValue := 0;
                       Actors^[ActorIndex].Motion := 3;
@@ -1653,14 +1655,14 @@ begin
                     Actors^[ActorIndex].ElevationPixels :=
                       Actors^[ActorIndex].ElevationPixels - 3
                   else if (DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                        Actors^[ActorIndex].Position.Y) >= 40) and
+                        Actors^[ActorIndex].Position.Y) >= MAP.FirstAirportTileKind) and
                     (DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                        Actors^[ActorIndex].Position.Y) <= 51) then
+                        Actors^[ActorIndex].Position.Y) <= MAP.LastAirportTileKind) then
                   begin
                     if ANIM.IsPackedPositionVisible(Actors^[ActorIndex].Position.Value) <> 0 then
                       PlaySoundEffect(SoundBrakes);
                     Actors^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
-                    Actors^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 0;
+                    Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 0;
                     Actors^[ActorIndex].ElevationPixels :=
                       (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                             Actors^[ActorIndex].Position.Y)) - 1) * 9 +
@@ -1670,11 +1672,11 @@ begin
                     if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y) = Integer(EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                              Actors^[ActorIndex].Position.Y) - 40].PrimaryDescentVariant)) or
+                              Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].PrimaryDescentVariant)) or
                       (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y) = Integer(EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                              Actors^[ActorIndex].Position.Y) - 40].AlternateDescentVariant)) then
+                              Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].AlternateDescentVariant)) then
                       case Actors^[ActorIndex].KindSpecificSelector of
                         26:
                           if SOUND.HasSabotageKindAtPosition(Actors^[ActorIndex].Position.Value,
@@ -1769,18 +1771,18 @@ begin
                     if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y) = Integer(EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                              Actors^[ActorIndex].Position.Y) - 40].PrimaryAscentVariant)) or
+                              Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
                       (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y) = Integer(EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
-                              Actors^[ActorIndex].Position.Y) - 40].AlternateAscentVariant)) then
+                              Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].AlternateAscentVariant)) then
                     begin
                       MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].Position.X,
-                        Actors^[ActorIndex].Position.Y] := 255;
+                        Actors^[ActorIndex].Position.Y] := MAP.EmptyActorTileState;
                       MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                        Actors^[ActorIndex].OriginTileY] := 255;
+                        Actors^[ActorIndex].OriginTileY] := MAP.EmptyActorTileState;
                       Actors^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
-                      Actors^[ActorIndex + 100].SkipOcclusionAndTileCleanup := 1;
+                      Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 1;
                       Actors^[ActorIndex].ElevationPixels :=
                         Actors^[ActorIndex].ElevationPixels + 3;
                       if ANIM.IsPackedPositionVisible(Actors^[ActorIndex].Position.Value) <> 0 then
@@ -1791,9 +1793,9 @@ begin
                   begin
                     Actors^[ActorIndex].ElevationPixels :=
                       Actors^[ActorIndex].ElevationPixels + 3;
-                    if Actors^[ActorIndex].ElevationPixels >= 220 then
+                    if Actors^[ActorIndex].ElevationPixels >= MAP.AirActorCruiseElevation then
                     begin
-                      Actors^[ActorIndex].ElevationPixels := 220;
+                      Actors^[ActorIndex].ElevationPixels := MAP.AirActorCruiseElevation;
                       Actors^[ActorIndex].KindSpecificSelector := 30;
                       Actors^[ActorIndex].KindSpecificValue := 0;
                       Actors^[ActorIndex].Motion := 3;
@@ -1862,16 +1864,16 @@ begin
                     Actors^[ActorIndex].Position.Y)) - 1) * 9 +
               DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedSlopeKind(Actors^[ActorIndex].Position.X,
                   Actors^[ActorIndex].Position.Y)] - MAP.SpriteHalfHeight;
-            Actors^[ActorIndex + 100].SpriteIndex :=
-              ((Integer(Actors^[ActorIndex].Kind) - 7) shl 3) + 131 +
+            Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex :=
+              ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 131 +
               Sprites.SpriteOffsets[DATEN.MapFacing,
                 CoordinateFrameBanks^[Actors^[ActorIndex].Motion,
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
-            Actors^[ActorIndex + 100].PixelOffsetX :=
+            Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetX :=
               Integer(CoordinateFrameBanks^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
-            Actors^[ActorIndex + 100].PixelOffsetY :=
+            Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetY :=
               Integer(CoordinateFrameBanks^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedY) - MAP.SpriteHalfHeight;
@@ -1882,7 +1884,7 @@ begin
                 begin
                   SOUND.ShortenRunwaySoapCountdown(Actors^[ActorIndex].Position.Value);
                   MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                    Actors^[ActorIndex].OriginTileY] := 255;
+                    Actors^[ActorIndex].OriginTileY] := MAP.EmptyActorTileState;
                   Dec(Actors^[ActorIndex].Position.X);
                   ANIM.SpawnActorAtPosition(Actors^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                   WORLDOBJ.DemolishTileOrBuilding(Actors^[ActorIndex].Position.Raw, 0);
@@ -1892,7 +1894,7 @@ begin
                 begin
                   SOUND.ShortenRunwaySoapCountdown(Actors^[ActorIndex].Position.Value);
                   MAP.PrimaryActorTileStateMap^[Actors^[ActorIndex].OriginTileX,
-                    Actors^[ActorIndex].OriginTileY] := 255;
+                    Actors^[ActorIndex].OriginTileY] := MAP.EmptyActorTileState;
                   Dec(Actors^[ActorIndex].Position.Y);
                   ANIM.SpawnActorAtPosition(Actors^[ActorIndex].Position.Value, MAP.ExplosionActorKind);
                   WORLDOBJ.DemolishTileOrBuilding(Actors^[ActorIndex].Position.Raw, 0);
@@ -1925,7 +1927,9 @@ begin
     AdvanceActorEventState(Index);
     if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
       case MAP.Slots^[Index].Kind of
-        17, 18, 19, 20, 21, 22:
+        MAP.FirstRoadTrafficActorKind, MAP.FirstRoadTrafficActorKind + 1,
+        MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
+        MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
           begin
             Inc(MAP.Slots^[Index].KindSpecificValue);
             RoadPieceIndex := DUMMY.ReadBoundedTerrainBaseKind(MAP.Slots^[Index].TileX,

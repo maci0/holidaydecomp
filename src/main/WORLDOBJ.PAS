@@ -897,7 +897,7 @@ begin
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
         LongInt(Rules^[Kind].Capacity);
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
-    if Kind in [111..124] then
+    if Kind in [MAP.TennisArenaIdleTileKind..MAP.LastMissHolidayActiveTileKind] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
     else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
       MAP.ActorStatusPtr^.Ratings[Owner] := Byte(GFX.MinInt32(100, LongInt(MAP.ActorStatusPtr^.Ratings[Owner] + 30)));
@@ -1036,7 +1036,7 @@ procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
   case MAP.StructureTileKindMap^[TileX, TileY] of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    26, 10, 27, MAP.SurfRentalTileKind: ANIM.RemoveOriginLinkedActors(TileY, TileX);
+    26, MAP.BicycleRentalTileKind, 27, MAP.SurfRentalTileKind: ANIM.RemoveOriginLinkedActors(TileY, TileX);
   end;
 end;
 {$F+}

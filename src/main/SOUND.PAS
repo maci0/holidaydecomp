@@ -118,6 +118,11 @@ uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MON
   SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
+const
+  BuildingEventTennisTournament = 0;
+  BuildingEventSurfChampionship = 1;
+  BuildingEventMissHoliday = 2;
+
 var
   UnsignedFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
@@ -159,14 +164,14 @@ var
   ActorIndex: Integer;
 begin
   case Kind of
-    111:
+    MAP.TennisArenaIdleTileKind:
       for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
-        if Slots^[ActorIndex].Kind in [77..80] then
+        if Slots^[ActorIndex].Kind in [MAP.FirstTennisEventActorKind..MAP.LastTennisEventActorKind] then
           ANIM.RemoveActorSlot(ActorIndex);
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    122, 121:
+    MAP.LastMissHolidayIdleTileKind, MAP.FirstMissHolidayIdleTileKind:
       for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
-        if Slots^[ActorIndex].Kind in [65] then
+        if Slots^[ActorIndex].Kind in [MAP.MissHolidayActorKind] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := SCHLUSS.PSecondRegionChildNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
@@ -214,19 +219,20 @@ begin
         Location := Position;
         Used := 1;
         case BuildingKind of
-          111:
+          MAP.TennisArenaIdleTileKind:
             begin
-              Kind := 0;
+              Kind := BuildingEventTennisTournament;
               Delay := 60;
             end;
-          113, 114, 115, 116:
+          MAP.FirstSurfVenueIdleTileKind, MAP.FirstSurfVenueIdleTileKind + 1,
+            MAP.FirstSurfVenueIdleTileKind + 2, MAP.LastSurfVenueIdleTileKind:
             begin
-              Kind := 1;
+              Kind := BuildingEventSurfChampionship;
               Delay := 60;
             end;
-          121, 122:
+          MAP.FirstMissHolidayIdleTileKind, MAP.LastMissHolidayIdleTileKind:
             begin
-              Kind := 2;
+              Kind := BuildingEventMissHoliday;
               Delay := 30;
             end;
         end;
@@ -351,9 +357,9 @@ begin
           Coord := Next;
           if not ANIM.HasAnyActorAtTile(Coord.Y, Coord.X) then
             case Random(3) of
-              0: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, 43);
-              1: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, 44);
-              2: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, 45);
+              0: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, MAP.OilSpill1ActorKind);
+              1: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, MAP.OilSpill2ActorKind);
+              2: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, MAP.OilSpill3ActorKind);
             end;
         end;
       end;
@@ -382,7 +388,8 @@ begin
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
   for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
-    if (Slots^[ActorIndex].Kind = 43) or (Slots^[ActorIndex].Kind = 44) or (Slots^[ActorIndex].Kind = 45) then
+    if (Slots^[ActorIndex].Kind = MAP.OilSpill1ActorKind) or (Slots^[ActorIndex].Kind = MAP.OilSpill2ActorKind) or
+      (Slots^[ActorIndex].Kind = MAP.OilSpill3ActorKind) then
     begin
       ANIM.RemoveActorSlot(ActorIndex);
       PrimaryActorTileStateMap^[Slots^[ActorIndex].TileX, Slots^[ActorIndex].TileY] := EmptyActorTileState;
@@ -613,10 +620,10 @@ begin
     if FindClearFlatWaterTileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
         0:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 32) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, MAP.Surfer1ActorKind) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
         1:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, 33) then
+          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, MAP.Surfer2ActorKind) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
       end;
 end;
@@ -719,22 +726,22 @@ begin
       if Used <> 0 then
       begin
         case Kind of
-          0:
+          BuildingEventTennisTournament:
             case StructureTileKindMap^[X, Y] of
-              111, 112:
+              MAP.TennisArenaIdleTileKind, MAP.TennisArenaActiveTileKind:
                 case Delay of
-                  55: ReplaceBuildingFootprintKind(Y, X, 112);
+                  55: ReplaceBuildingFootprintKind(Y, X, MAP.TennisArenaActiveTileKind);
                   54: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
                   53:
                     ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                       GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
                   52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
                   2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
-                  1: ReplaceBuildingFootprintKind(Y, X, 111);
+                  1: ReplaceBuildingFootprintKind(Y, X, MAP.TennisArenaIdleTileKind);
                 end;
             end;
-          1:
-            if StructureTileKindMap^[X, Y] in [113..120] then
+          BuildingEventSurfChampionship:
+            if StructureTileKindMap^[X, Y] in [MAP.FirstSurfVenueIdleTileKind..MAP.LastSurfVenueActiveTileKind] then
               case Delay of
                 56: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 4);
                 55: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
@@ -756,8 +763,8 @@ begin
                 2: ANIM.RemoveOriginLinkedActors(Y, X);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 4);
               end;
-          2:
-            if StructureTileKindMap^[X, Y] in [121..124] then
+          BuildingEventMissHoliday:
+            if StructureTileKindMap^[X, Y] in [MAP.FirstMissHolidayIdleTileKind..MAP.LastMissHolidayActiveTileKind] then
               case Delay of
                 25: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] + 2);
                 24: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 0);
@@ -954,7 +961,8 @@ begin
       MAP.SabotageRunwaySoap:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID = 9 then
+          if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID =
+            MAP.AirportBuildingClassId then
           begin
             GFX.NormalizeMapPoint(PackedTile, Coord);
             ChargeAndAttemptSabotage(Actor, Kind, Coord.Y, Coord.X, 90);

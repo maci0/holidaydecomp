@@ -6742,8 +6742,9 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
         import decompile
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure QueueNewsMessage('))
-        self.assertIn('(Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25)', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('for ShiftIndex := 0 to 24 do', body)
+        self.assertIn('(Queue^[SlotIndex].Stamp = -1) or (SlotIndex = LastNewsQueueIndex)',
+                      ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('for ShiftIndex := 0 to LastNewsQueueIndex - 1 do', body)
         self.assertIn('Queue^[ShiftIndex].DateText := Queue^[ShiftIndex + 1].DateText;', ' '.join(body.split()).replace('] .', '].'))
         for field in ('Stamp', 'FirstNameIndex', 'SecondNameIndex', 'FirstAmount', 'SecondAmount',
                       'TemplateCode', 'Kind', 'EventPoint', 'PreviousViewportOrigin'):
@@ -6790,7 +6791,12 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count(".Sound <> 'kein'"), 1)
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
         self.assertEqual(body.count('PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
-        self.assertEqual(body.count('(Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1)'), 2)
+        self.assertEqual(
+            ' '.join(body.split()).count(
+                '(Playback.Phase <> NewsPlaybackVideoStopped) and (Playback.Phase <> NewsPlaybackManualBrowse) and (MAP.NewsVideoPlaying = 1)'
+            ),
+            2,
+        )
         self.assertEqual(body.count('(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and (MAP.NewsVideoPlaying = 1)'), 2)
 
     def test_house_video_start_restores_timer_and_enabled_state(self) -> None:
@@ -6810,13 +6816,16 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1', body)
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
-        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, 70);', body)
+        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, MAP.LongTileHighlightActorKind);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
         self.assertTrue(' '.join(body.split()).endswith('else DeactivateModeButton(ModeButtonNewsMonitor); end;'))
 
     def test_house_button_release_keeps_signed_bounds_and_post_close_recheck(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseUp(')))
-        self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
+        self.assertEqual(
+            re.findall(r'if IsMonitorControlHit\(X, Y, (\w+)\)', body),
+            ['MonitorRegionPreviousNews', 'MonitorRegionNextNews', 'MonitorRegionJumpToEvent', 'MonitorRegionCloseButton'],
+        )
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 0)'), 4)
         self.assertEqual(body.count('PlaySoundEffect(SoundButtonLow);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
@@ -6827,7 +6836,10 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorImageMouseDown(')))
-        self.assertEqual(re.findall(r'if IsMonitorControlHit\(X, Y, ([0-9]+)\)', body), ['2', '3', '1', '4'])
+        self.assertEqual(
+            re.findall(r'if IsMonitorControlHit\(X, Y, (\w+)\)', body),
+            ['MonitorRegionPreviousNews', 'MonitorRegionNextNews', 'MonitorRegionJumpToEvent', 'MonitorRegionCloseButton'],
+        )
         self.assertEqual(body.count('(MAP.NewsMonitorInputReady = 1)'), 4)
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('PlaySoundEffect(SoundButtonHigh);'), 4)
@@ -6838,9 +6850,12 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_title_release_keeps_close_gate_and_latch(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseUp('))
-        self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 5)', body)
-        self.assertIn('if PressedRegion = 6 then\n    TV.ClientHeight := 335;', body)
-        self.assertIn('Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,', body)
+        self.assertIn(
+            'IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = MonitorRegionTitleClose)',
+            ' '.join(body.split()),
+        )
+        self.assertIn('if PressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight;', body)
+        self.assertIn('Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,', body)
         self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
@@ -7683,14 +7698,14 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_image_button_keeps_shared_latch_and_relative_cursor(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseDown('))
         self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
-        self.assertIn('IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1)', body)
-        self.assertIn('IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1)', body)
+        self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 1)', body)
+        self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleBar) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('ButtonBitmaps[1].Canvas.Handle;', body)
         self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
         self.assertIn('WinProcs.GetCursorPos(DragOffset);', body)
         self.assertIn('DragOffset.X := DragOffset.X - TV.Left;', body)
         self.assertIn('DragOffset.Y := DragOffset.Y - TV.Top;', body)
-        self.assertIn('TV.ClientHeight := 16;', body)
+        self.assertIn('TV.ClientHeight := MonitorTitleBarHeight;', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
     def test_stock_typinfo_source_claims_stay_retired(self) -> None:
@@ -8049,7 +8064,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure StopMonitorVideo;')
         self.assertEqual(re.findall(r'TV\.([A-Za-z0-9]+\.[A-Za-z0-9]+);', body),
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
-        self.assertIn('Playback.Phase := 2;', body)
+        self.assertIn('Playback.Phase := NewsPlaybackVideoStopped;', body)
         self.assertIn('if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('SetWaveOutputVolume(MAP.WaveEffectsVolume);', body)
 

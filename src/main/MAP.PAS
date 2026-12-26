@@ -19,6 +19,12 @@ const
   LastActorSlotIndex = 1600;
   LastReservedActorSlot = 35;
   ActorSlotHighWaterStart = 47;
+  FirstAirActorSlot = 1400;
+  LastAirActorSlot = 1500;
+  AirShadowActorSlotOffset = 100;
+  AirActorCruiseElevation = 220;
+  RedTileOverlaySpriteBase = 380;
+  FullBuildingCondition = 127;
   EmptyActorTileState = 255;
   { Sound effects are numbered 1..SoundEffectCount. PlaySoundEffect plays the two aliases
     past that range as effects 3 and 2; they have no wave of their own. }
@@ -188,25 +194,89 @@ type
 const
   { Structure tile kinds: rows of DATA/HAUSDATA.DAT, named as in TEXTE/HAUSNAME.TXT. }
   CampingSiteTileKind = 0;
+  BicycleRentalTileKind = 10;
   RiverBridgeTileKind = 11;
   PalmTreeTileKind = 12;
   KioskTileKind = 21;
+  EasterStatuesTileKind = 29;
+  StonehengeTileKind = 30;
   ConstructionSiteTileKind = 31;
+  PowerPlantTileKind = 32;
+  SewagePlantTileKind = 33;
+  StatueOfLibertyTileKind = 35;
   TouristTileKind = 36;
+  LeaningTowerTileKind = 37;
+  FirstAirportTileKind = 40;
+  LastAirportTileKind = 51;
   BridgeSpanTileKind = 52;
+  EiffelTowerTileKind = 60;
+  GolfCourseTileKind = 65;
+  DiscoTileKind = 74;
   FirstHarborTileKind = 88;
   LastHarborTileKind = 107;
+  SphinxTileKind = 108;
   SurfRentalTileKind = 109;
+  BigBenTileKind = 110;
+  TennisArenaIdleTileKind = 111;
+  TennisArenaActiveTileKind = 112;
+  FirstSurfVenueIdleTileKind = 113;
+  LastSurfVenueIdleTileKind = 116;
+  FirstSurfVenueActiveTileKind = 117;
+  LastSurfVenueActiveTileKind = 120;
+  FirstMissHolidayIdleTileKind = 121;
+  LastMissHolidayIdleTileKind = 122;
+  FirstMissHolidayActiveTileKind = 123;
+  LastMissHolidayActiveTileKind = 124;
+  PyramidTileKind = 125;
+  BrandenburgGateTileKind = 126;
   EmptyStructureTileKind = 255;
-  { Actor kinds: whale, shark, tennis and helicopter by their DATA/ANIMDAT1.DAT sprite rows, explosion, demolition and
-    construction-site actors by the effects they play. }
+  AirportBuildingClassId = 9;
+  { Actor kinds: named from DATA/ANIMDAT1.DAT sprite rows, spawning sites, and sound effects. }
+  EmptyActorKind = 0;
+  FloatingValueActorKind = 1;
   WhaleActorKind = 2;
   SharkActorKind = 3;
   TennisActorKind = 4;
+  ConstructionPreviewActorKind = 6;
+  Airplane1ActorKind = 7;
+  Airplane2ActorKind = 8;
+  Airplane3ActorKind = 9;
+  AirplaneShadow1ActorKind = 10;
+  AirplaneShadow2ActorKind = 11;
+  AirplaneShadow3ActorKind = 12;
+  DemolishPreviewActorKind = 13;
+  RaiseTerrainPreviewActorKind = 14;
+  LowerTerrainPreviewActorKind = 15;
+  SabotagePreviewActorKind = 16;
+  FirstRoadTrafficActorKind = 17;
+  LastRoadTrafficActorKind = 22;
+  Bicycle1ActorKind = 21;
+  Bicycle2ActorKind = 22;
   ExplosionActorKind = 25;
+  PowerPlantActorKind = 26;
+  SewagePlantActorKind = 27;
+  ElephantActorKind = 28;
+  LionActorKind = 29;
+  Surfer1ActorKind = 32;
+  Surfer2ActorKind = 33;
+  HarborShip1ActorKind = 34;
+  HarborShip2ActorKind = 35;
+  HarborShip3ActorKind = 36;
   DemolitionActorKind = 37;
   ConstructionSiteActorKind = 38;
+  ShortTileHighlightActorKind = 42;
+  OilSpill1ActorKind = 43;
+  OilSpill2ActorKind = 44;
+  OilSpill3ActorKind = 45;
   HelicopterActorKind = 46;
+  HelicopterShadowActorKind = 47;
+  DiscoActorKind = 59;
+  MissHolidayActorKind = 65;
+  LongTileHighlightActorKind = 70;
+  FirstGolfActorKind = 71;
+  LastGolfActorKind = 76;
+  FirstTennisEventActorKind = 77;
+  LastTennisEventActorKind = 80;
   { Sabotage kinds: 6-line blocks of TEXTE/SABOTAGE.TXT, counted from 0. }
   SabotagePiranhas = 0;
   SabotageBomb = 1;
@@ -218,14 +288,23 @@ const
   SabotageSmearCampaign = 7;
   SabotageRoad = 8;
   { News message kinds: template groups of TEXTE/NACHRICH.TXT (lines Kind * 3 + 2 to + 4), named from the German text. }
+  NewsEasterStatuesAuction = 1;
   NewsEasterStatuesAuctioned = 2;
   NewsKillerSharksSighted = 4;
   NewsOilSpill = 5;
   NewsEarthquake = 6;
+  NewsSurfChampionshipAuction = 7;
+  NewsIslandOpenAuction = 8;
+  NewsStonehengeAuction = 10;
   NewsStonehengeHandedOver = 11;
+  NewsEiffelTowerAuction = 13;
   NewsEiffelTowerDismantling = 14;
+  NewsStatueOfLibertyAuction = 16;
   NewsStatueOfLibertySold = 17;
+  NewsLeaningTowerAuction = 19;
   NewsLeaningTowerSold = 20;
+  NewsBuildingAuction = 21;
+  NewsActorLiquidationAuction = 22;
   NewsGasExplosion = 23;
   NewsConstructionStrike = 24;
   NewsResortOwnerCriticized = 25;
@@ -244,15 +323,20 @@ const
   NewsStormSurge = 43;
   NewsStenchAttack = 47;
   NewsRatPlague = 48;
+  NewsSphinxAuction = 51;
   NewsSphinxSold = 52;
+  NewsPyramidAuction = 54;
   NewsPyramidSold = 55;
+  NewsBrandenburgGateAuction = 57;
   NewsBrandenburgGateSold = 58;
+  NewsBigBenAuction = 60;
   NewsBigBenSold = 61;
   NewsStinkBombsSolved = 62;
   NewsSaboteurArrested = 63;
   NewsRunwaySoapRemoved = 64;
   NewsRoadSabotageThwarted = 65;
   NewsPlaneCrash = 66;
+  NewsMissHolidayAuction = 85;
   NewsMissHolidaySponsored = 86;
   NewsSurfChampionshipRunning = 87;
   NewsTennisEventCrowds = 88;
@@ -1418,7 +1502,7 @@ begin
 {$IFDEF WIN32}
     PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
 {$ENDIF}
-    SpawnActorAtPosition(PackedFailurePosition, 42);
+    SpawnActorAtPosition(PackedFailurePosition, ShortTileHighlightActorKind);
     PackedBlockedTile := PackedFailurePosition;
   end;
   RaiseTerrainVertexWithCost := EditResult;
@@ -1796,7 +1880,7 @@ begin
 {$IFDEF WIN32}
     PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
 {$ENDIF}
-    SpawnActorAtPosition(PackedFailurePosition, 42);
+    SpawnActorAtPosition(PackedFailurePosition, ShortTileHighlightActorKind);
     PackedBlockedTile := PackedFailurePosition;
   end;
   LowerTerrainVertexWithCost := EditResult;

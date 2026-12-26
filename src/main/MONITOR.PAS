@@ -121,6 +121,23 @@ uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
   GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
   UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
+const
+  LastNewsQueueIndex = 25;
+  LastNewsMessageKind = 89;
+  MonitorRegionJumpToEvent = 1;
+  MonitorRegionPreviousNews = 2;
+  MonitorRegionNextNews = 3;
+  MonitorRegionCloseButton = 4;
+  MonitorRegionTitleClose = 5;
+  MonitorRegionTitleBar = 6;
+  NewsPlaybackIdle = 0;
+  NewsPlaybackVideoPlaying = 1;
+  NewsPlaybackVideoStopped = 2;
+  NewsPlaybackManualBrowse = 3;
+  MonitorWindowWidth = 352;
+  MonitorWindowHeight = 335;
+  MonitorTitleBarHeight = 16;
+  MonitorImageHeight = 319;
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
@@ -161,7 +178,7 @@ begin
     Main.SetFocus;
     Main.Enabled := SavedMainEnabled;
     Application.ProcessMessages;
-    Playback.Phase := 1;
+    Playback.Phase := NewsPlaybackVideoPlaying;
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
     InfoBox.SetFocus;
@@ -191,7 +208,7 @@ end;
 { ADDRESS: MAIN 0x0009034f }
 procedure StopMonitorVideo;
 begin
-  Playback.Phase := 2;
+  Playback.Phase := NewsPlaybackVideoStopped;
   TV.Panel1.Hide;
   TV.MediaPlayer1.Eject;
   MAP.NewsVideoPlaying := 0;
@@ -327,7 +344,7 @@ begin
 {$ELSE}
   Handles.Dest := TV.tvimage.Canvas.Handle;
 {$ENDIF}
-  WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 319, Handles.Back, 0, 0, SRCCOPY);
+  WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorImageHeight, Handles.Back, 0, 0, SRCCOPY);
   Photo := Graphics.TBitmap.Create;
   Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
   Handles.Source := Photo.Canvas.Handle;
@@ -341,7 +358,8 @@ begin
   if MAP.NewsCenterOnEvent = 1 then
   begin
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[1].MinX, Bounds.Regions[1].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionJumpToEvent].MinX,
+      Bounds.Regions[MonitorRegionJumpToEvent].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(TV.tvimage, 9, 192, 38, 135, 0, TextAlignCenter, Queue^[NewsIndex].DateText);
   GFX.DrawBitmapText(TV.tvimage, 10, 24, 214, 305, 0, TextAlignCenter, FormatNewsMessage(NewsIndex));
@@ -363,13 +381,13 @@ begin
   end;
 {$ENDIF}
   MAP.NewsQueueEmptyFlag := 0;
-  for SlotIndex := 0 to 25 do
-    if (Queue^[SlotIndex].Stamp = -1) or (SlotIndex = 25) then
+  for SlotIndex := 0 to LastNewsQueueIndex do
+    if (Queue^[SlotIndex].Stamp = -1) or (SlotIndex = LastNewsQueueIndex) then
     begin
       MAP.SelectedNewsIndex := SlotIndex;
       MAP.LatestNewsSlotIndex := SlotIndex;
-      if SlotIndex = 25 then
-        for ShiftIndex := 0 to 24 do
+      if SlotIndex = LastNewsQueueIndex then
+        for ShiftIndex := 0 to LastNewsQueueIndex - 1 do
         begin
           Queue^[ShiftIndex].Stamp := Queue^[ShiftIndex + 1].Stamp;
           Queue^[ShiftIndex].FirstNameIndex := Queue^[ShiftIndex + 1].FirstNameIndex;
@@ -385,7 +403,7 @@ begin
 {$IFDEF WIN32}
       Break;
 {$ELSE}
-      SlotIndex := 25;
+      SlotIndex := LastNewsQueueIndex;
 {$ENDIF}
     end;
   MAP.NewsCenterOnEvent := Ord(CenterOnEvent);
@@ -532,10 +550,10 @@ begin
     MAP.NewsAutoPlaybackActive := 0;
     ActivateModeButton(ModeButtonNewsMonitor);
     MAP.NewsSpeechStartStateBytes[0] := 0;
-    Playback.Phase := 0;
+    Playback.Phase := NewsPlaybackIdle;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
-    if Queue^[NewsIndex].Kind = 21 then
+    if Queue^[NewsIndex].Kind = MAP.NewsBuildingAuction then
     begin
       GFX.NormalizeMapPoint(Queue^[NewsIndex].EventPoint, Base);
       StructureKind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
@@ -544,25 +562,25 @@ begin
         begin
           FootprintTile.X := Integer(Base.X) + OffsetX;
           FootprintTile.Y := Integer(Base.Y) + OffsetY;
-          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, 70);
+          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, MAP.LongTileHighlightActorKind);
         end;
       TV.Left := 0;
     end;
 {$IFDEF PLUS}
-    TV.ClientWidth := 352 * UIScale;
-    TV.ClientHeight := 335 * UIScale;
+    TV.ClientWidth := MonitorWindowWidth * UIScale;
+    TV.ClientHeight := MonitorWindowHeight * UIScale;
 {$ELSE}
-    TV.ClientWidth := 352;
-    TV.ClientHeight := 335;
+    TV.ClientWidth := MonitorWindowWidth;
+    TV.ClientHeight := MonitorWindowHeight;
 {$ENDIF}
-    TV.tvimage.Top := 16;
+    TV.tvimage.Top := MonitorTitleBarHeight;
     TV.tvimage.Left := 0;
-    TV.tvleiimage.Width := 352;
-    TV.tvleiimage.Height := 16;
+    TV.tvleiimage.Width := MonitorWindowWidth;
+    TV.tvleiimage.Height := MonitorTitleBarHeight;
     TV.tvleiimage.Top := 0;
     TV.tvleiimage.Left := 0;
-    TV.tvimage.Width := 352;
-    TV.tvimage.Height := 319;
+    TV.tvimage.Width := MonitorWindowWidth;
+    TV.tvimage.Height := MonitorImageHeight;
 {$IFDEF PLUS}
     PrepareScaledBitmap(TV.tvleiimage);
     ScaleChild(TV.tvleiimage);
@@ -576,8 +594,9 @@ begin
 {$ELSE}
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
 {$ENDIF}
-    WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
-    GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
+    WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
+    GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0,
+      Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,
       0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
     INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
@@ -622,30 +641,33 @@ begin
   Handles.Dest := TV.tvimage.Canvas.Handle;
 {$ENDIF}
   MAP.NewsMonitorCloseRequested := 0;
-  if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionPreviousNews) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    PressedRegion := 2;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[2].MinX, Bounds.Regions[2].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
+    PressedRegion := MonitorRegionPreviousNews;
+    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionPreviousNews].MinX,
+      Bounds.Regions[MonitorRegionPreviousNews].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
-  if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionNextNews) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    PressedRegion := 3;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[3].MinX, Bounds.Regions[3].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
+    PressedRegion := MonitorRegionNextNews;
+    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionNextNews].MinX,
+      Bounds.Regions[MonitorRegionNextNews].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
-  if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionJumpToEvent) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    PressedRegion := 1;
+    PressedRegion := MonitorRegionJumpToEvent;
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
-  if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionCloseButton) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    PressedRegion := 4;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[4].MinX, Bounds.Regions[4].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
+    PressedRegion := MonitorRegionCloseButton;
+    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionCloseButton].MinX,
+      Bounds.Regions[MonitorRegionCloseButton].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
@@ -655,27 +677,30 @@ end;
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 begin
-  if IsMonitorControlHit(X, Y, 2) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 2) then
+  if IsMonitorControlHit(X, Y, MonitorRegionPreviousNews) and (MAP.NewsMonitorInputReady = 0) and
+    (PressedRegion = MonitorRegionPreviousNews) then
   begin
     if Integer(MAP.SelectedNewsIndex) > 0 then
       Dec(MAP.SelectedNewsIndex)
     else
       MAP.SelectedNewsIndex := 0;
-    Playback.Phase := 3;
+    Playback.Phase := NewsPlaybackManualBrowse;
     DrawNewsEntry(MAP.SelectedNewsIndex);
     PlaySoundEffect(SoundButtonLow);
   end;
-  if IsMonitorControlHit(X, Y, 3) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 3) then
+  if IsMonitorControlHit(X, Y, MonitorRegionNextNews) and (MAP.NewsMonitorInputReady = 0) and
+    (PressedRegion = MonitorRegionNextNews) then
   begin
     if Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex) then
       Inc(MAP.SelectedNewsIndex)
     else
       MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
-    Playback.Phase := 3;
+    Playback.Phase := NewsPlaybackManualBrowse;
     DrawNewsEntry(MAP.SelectedNewsIndex);
     PlaySoundEffect(SoundButtonLow);
   end;
-  if IsMonitorControlHit(X, Y, 1) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionJumpToEvent) and (MAP.NewsMonitorInputReady = 0) and
+    (PressedRegion = MonitorRegionJumpToEvent) then
   begin
     if MAP.NewsCenterOnEvent = 1 then
     begin
@@ -694,7 +719,8 @@ begin
       PlaySoundEffect(SoundButtonLow);
     end;
   end;
-  if IsMonitorControlHit(X, Y, 4) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 4) then
+  if IsMonitorControlHit(X, Y, MonitorRegionCloseButton) and (MAP.NewsMonitorInputReady = 0) and
+    (PressedRegion = MonitorRegionCloseButton) then
   begin
     MAP.NewsMonitorCloseRequested := 1;
     PlaySoundEffect(SoundButtonLow);
@@ -720,28 +746,28 @@ begin
     SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
-  if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    PressedRegion := 5;
+    PressedRegion := MonitorRegionTitleClose;
     Handles.Source := ButtonBitmaps[1].Canvas.Handle;
 {$IFDEF PLUS}
     Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
 {$ENDIF}
-    WinProcs.BitBlt(Handles.Dest, 0, 0, 16, 16, Handles.Source, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorTitleBarHeight, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
     TV.tvleiimage.Refresh;
   end;
-  if IsMonitorControlHit(X, Y, 6) and (MAP.NewsMonitorInputReady = 1) then
+  if IsMonitorControlHit(X, Y, MonitorRegionTitleBar) and (MAP.NewsMonitorInputReady = 1) then
   begin
-    PressedRegion := 6;
+    PressedRegion := MonitorRegionTitleBar;
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TV.Left;
     DragOffset.Y := DragOffset.Y - TV.Top;
 {$IFDEF PLUS}
-    TV.ClientHeight := 16 * UIScale;
+    TV.ClientHeight := MonitorTitleBarHeight * UIScale;
 {$ELSE}
-    TV.ClientHeight := 16;
+    TV.ClientHeight := MonitorTitleBarHeight;
 {$ENDIF}
   end;
   MAP.NewsMonitorInputReady := 0;
@@ -750,14 +776,15 @@ end;
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 begin
-  if IsMonitorControlHit(X, Y, 5) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = 5) then
+  if IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 0) and
+    (PressedRegion = MonitorRegionTitleClose) then
     MAP.NewsMonitorCloseRequested := 1;
 {$IFDEF PLUS}
-  if PressedRegion = 6 then
-    TV.ClientHeight := 335 * UIScale;
+  if PressedRegion = MonitorRegionTitleBar then
+    TV.ClientHeight := MonitorWindowHeight * UIScale;
 {$ELSE}
-  if PressedRegion = 6 then
-    TV.ClientHeight := 335;
+  if PressedRegion = MonitorRegionTitleBar then
+    TV.ClientHeight := MonitorWindowHeight;
 {$ENDIF}
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
@@ -767,8 +794,9 @@ begin
 {$ELSE}
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
 {$ENDIF}
-  WinProcs.BitBlt(Handles.Dest, 0, 0, 352, 16, Handles.Source, 0, 0, SRCCOPY);
-  GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0, Bounds.Regions[6].MaxX - Bounds.Regions[6].MinX,
+  WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
+  GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0,
+    Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,
     0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
@@ -837,10 +865,11 @@ begin
       begin
         if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
         begin
-          if Playback.Phase = 0 then
+          if Playback.Phase = NewsPlaybackIdle then
             PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
           { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
-          if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
+          if (Playback.Phase <> NewsPlaybackVideoStopped) and (Playback.Phase <> NewsPlaybackManualBrowse) and
+            (MAP.NewsVideoPlaying = 1) then
 {$IFDEF WIN32}
             if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
 {$ELSE}
@@ -859,10 +888,11 @@ begin
     begin
       if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
       begin
-        if Playback.Phase = 0 then
+        if Playback.Phase = NewsPlaybackIdle then
           PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
         { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
-        if (Playback.Phase <> 2) and (Playback.Phase <> 3) and (MAP.NewsVideoPlaying = 1) then
+        if (Playback.Phase <> NewsPlaybackVideoStopped) and (Playback.Phase <> NewsPlaybackManualBrowse) and
+          (MAP.NewsVideoPlaying = 1) then
 {$IFDEF WIN32}
           if (MAP.NewsVideoPlaying = 1) and AVIPlaybackFinished(TV.MediaPlayer1) then
 {$ELSE}
@@ -896,7 +926,7 @@ begin
   Reset(DataFile);
   ReadLn(DataFile, Line);
   PSharedMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
-  for EntryIndex := 0 to 89 do
+  for EntryIndex := 0 to LastNewsMessageKind do
     for TemplateIndex := 0 to 2 do
     begin
       ReadLn(DataFile, Line);
@@ -907,7 +937,7 @@ begin
   GetMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   Assign(DataFile, MAP.GameDataDirectory + 'filename.dat');
   Reset(DataFile);
-  for EntryIndex := 0 to 89 do
+  for EntryIndex := 0 to LastNewsMessageKind do
   begin
     ReadLn(DataFile, Line);
 {$IFDEF WIN32}
@@ -919,7 +949,7 @@ begin
   Close(DataFile);
   Assign(DataFile, MAP.GameDataDirectory + 'filmname.dat');
   Reset(DataFile);
-  for EntryIndex := 0 to 89 do
+  for EntryIndex := 0 to LastNewsMessageKind do
   begin
     ReadLn(DataFile, Line);
     MediaNames^[EntryIndex].Video := Line;
@@ -927,13 +957,13 @@ begin
   Close(DataFile);
   Assign(DataFile, MAP.GameDataDirectory + 'sounname.dat');
   Reset(DataFile);
-  for EntryIndex := 0 to 89 do
+  for EntryIndex := 0 to LastNewsMessageKind do
   begin
     ReadLn(DataFile, Line);
     MediaNames^[EntryIndex].Sound := Line;
   end;
   Close(DataFile);
-  for EntryIndex := 0 to 25 do
+  for EntryIndex := 0 to LastNewsQueueIndex do
   begin
     Queue^[EntryIndex].Stamp := -1;
     Queue^[EntryIndex].FirstNameIndex := 0;
@@ -945,7 +975,7 @@ begin
     Queue^[EntryIndex].DateText := 'kein Datum';
   end;
   MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
-  MAP.NewsWindowLeft := (ScreenWidth - 352) div 2;
+  MAP.NewsWindowLeft := (ScreenWidth - MonitorWindowWidth) div 2;
   MAP.NewsQueueEmptyFlag := 1;
   MAP.NewsMonitorInputReady := 1;
   MAP.NewsMonitorCloseRequested := 0;
@@ -1064,7 +1094,7 @@ begin
             Dec(MAP.SelectedNewsIndex)
           else
             MAP.SelectedNewsIndex := 0;
-          Playback.Phase := 3;
+          Playback.Phase := NewsPlaybackManualBrowse;
           DrawNewsEntry(MAP.SelectedNewsIndex);
           PlaySoundEffect(SoundButtonMid);
         end;
@@ -1075,7 +1105,7 @@ begin
             Inc(MAP.SelectedNewsIndex)
           else
             MAP.SelectedNewsIndex := MAP.LatestNewsSlotIndex;
-          Playback.Phase := 3;
+          Playback.Phase := NewsPlaybackManualBrowse;
           DrawNewsEntry(MAP.SelectedNewsIndex);
           PlaySoundEffect(SoundButtonMid);
         end;
