@@ -6886,7 +6886,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('until Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('TileOwnerDisplayNames: array[0..8] of string[255]', (ROOT / 'src/data/DATEN.INC').read_text())
         self.assertIn('TSharedMonitorTemplateTable = array[0..89] of string;', (ROOT / 'src/main/MONITOR.PAS').read_text())
-        self.assertIn('Templates: array[0..2] of PSharedMonitorTemplateTable', body)
+        self.assertIn('Templates: array[0..2] of PSharedMonitorTemplateTable', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('FormatNewsMessage := FormattedMessage;', body)
 
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:

@@ -243,11 +243,40 @@ def menu_form_declaration(*methods):
     return MENU_FORM_VIEW.replace('  end;\n', header + '  end;\n', 1)
 
 
+def add_menu_aliases(source):
+    text = source.read_text()
+    aliases = [
+        ('MenuWindowOffset', '  MenuForm: Tumenuform absolute MenuWindowOffset;\n'),
+        ('MenuMode', '  Mode: SmallInt absolute MenuMode;\n'),
+        ('MenuSelectedIndex', '  Selected: SmallInt absolute MenuSelectedIndex;\n'),
+        ('MenuLastEntryIndex', '  Limit: SmallInt absolute MenuLastEntryIndex;\n'),
+        ('MenuEntriesOffset', '  Entries: PMenuEntryTable absolute MenuEntriesOffset;\n'),
+        ('MenuTextTablePointer', '  Texts: PMenuTextLines absolute MenuTextTablePointer;\n'),
+    ]
+    impl_pos = text.index('\nimplementation\n')
+    var_pos = text.find('\nvar ', impl_pos)
+    if var_pos == -1:
+        var_pos = text.find('\nvar\n', impl_pos)
+    if var_pos != -1:
+        end_pos = min(p for p in (text.find('\nprocedure ', var_pos), text.find('\nfunction ', var_pos),
+                                  text.find('\n{$F', var_pos)) if p != -1)
+        extra = ''.join(decl for sym, decl in aliases
+                        if re.search(rf'\b{sym}\b', text[var_pos:end_pos])
+                        and decl.strip() not in text
+                        and (sym != 'MenuWindowOffset' or 'Tumenuform' in text)
+                        and (sym != 'MenuEntriesOffset' or 'PMenuEntryTable' in text)
+                        and (sym != 'MenuTextTablePointer' or 'PMenuTextLines' in text))
+        if extra:
+            text = text[:end_pos] + '\n' + extra + text[end_pos:]
+            source.write_text(text)
+
+
 def add_menu_form_view(source, *methods):
     text = source.read_text()
     anchor = '    SliderTailAfterValue: array[0..13] of Byte;\n  end;\n'
     assert text.count(anchor) == 1
     source.write_text(text.replace(anchor, anchor + menu_form_declaration(*methods), 1))
+    add_menu_aliases(source)
 
 
 @unittest.skipUnless((ROOT / 'original/holiday.exe').is_file() and
@@ -481,6 +510,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'var TextFilesDirectory:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
                           '\nprocedure Run;var Menu:Tumenuform;begin Menu.LoadMenuText;Anchor:=Ofs(TextFilesDirectory);end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
+        add_menu_aliases(source)
         probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
         self.assertTrue(probes)
         literal = native.segments[16].data[0x1137:0x1141]
@@ -1072,13 +1102,17 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 """+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN)\.', '', body)+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         add_types(source, RENDER_TABLE_TYPES + 'type\n' +
-                  source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions') +
+                  source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
+                               'PAllocatedBuildingSpritePositions') +
                   source_types('DARSTELL', 'TMainMapImageView', 'PMainMapImageView',
                                'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
-                               'TRiverSpritePositions', 'PRiverSpritePositions') +
+                               'TRiverSpritePositions', 'PRiverSpritePositions',
+                               'TTerrainSprites', 'TTileDrawParametersView') +
+                  source_types('DATEN', 'TOwnerPaletteIndicesView') +
                   source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries', 'TGroundPositionTable',
-                               'TRoadPositionTable', 'TRiverPositionTable') +
+                               'TRoadPositionTable', 'TRiverPositionTable',
+                               'PViewportColumnOffsets', 'PViewportRowOffsets', 'PViewportSteps') +
                   source_types('DATEN.INC', 'TTerrainSlopeHeightTable', 'TTerrainSlopeHeightView'))
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -2255,6 +2289,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'function StepFeeUp(N:LongInt):LongInt;begin StepFeeUp:=N;end;\n' + body.replace('DATEN.','') +
                           '\nprocedure Run;begin IncreaseSelectedMenuValue(0,0);Anchor:=Ofs(MenuMode);end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
+        add_menu_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-menu-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x235, 135,
@@ -2461,6 +2496,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\n'.join(r[1] for r in helpers) + '\n' + body +
                           '\nprocedure Run;\nbegin DecreaseSelectedMenuValue(0, 0); Anchor := Ofs(MenuMode); end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
+        add_menu_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-menu-entry-adjustment-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B2, 131,
@@ -2813,6 +2849,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure Tumenuform.HideMenu; begin end;\n'
                           'procedure Tumenuform.ReleaseMenuResources; begin end;\n' + body +
                           '\nprocedure Run; begin CloseMenu(0,0); Anchor:=Ofs(MenuWindowOffset); end;\nend.\n')
+        add_menu_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-menu-close-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x2BC, 29, (0x6FB4,), 0x6FB4, 16)
@@ -2828,6 +2865,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\nprocedure Run; var Menu: Tumenuform; begin Menu.ReleaseMenuResources; Anchor:=Ofs(MenuTextTablePointer); end;\nend.\n')
         add_menu_form_view(source, 'procedure ReleaseMenuResources;')
         add_types(source, MENU_ENTRY_TYPES)
+        add_menu_aliases(source)
         probes = self.compile_widget_probe(source, 'g10-menu-release-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assert_anchor_fields(native, probes, 0x1B24, 279,
@@ -2922,6 +2960,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure THauptschirm.RecenterMainMapViewport(MapX,MapY:Integer);begin end;\n' + body +
                           '\nprocedure Run;begin LocateSelectedMenuEntry(0,0);Anchor:=Ofs(MainScreenFormPtr);end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
+        add_menu_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-menu-navigation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         raw = native.segments[16].data[0x17F:0x1B2]
@@ -2947,6 +2986,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'procedure RepairBuilding(A0: Pointer; A1: Byte); begin end;\n' + body +
                           '\nprocedure Run;\nbegin RepairSelectedMenuEntry(0,0); Anchor:=Ofs(MenuMode); end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
+        add_menu_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-menu-selection-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         self.assertEqual(native.segments[16].data[0x14C:0x14F], bytes.fromhex('5589e5'))

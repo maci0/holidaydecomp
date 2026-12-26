@@ -42,7 +42,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         start = gfx.index("function ClampNonNegative(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
-        sprites = gfx[gfx.index("  TMultiTileFootprintView = "):gfx.index("const\n  BuildingSpritePositionSizeCheck")]
+        sprites = gfx[gfx.index("  TMultiTileFootprintView = "):gfx.index("\nconst\n", gfx.index("  TMultiTileFootprintView = ")) + 1]
         (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + sprites + clamp.splitlines()[0]
                                       + "\nprocedure CacheBitmapCanvasHandles;\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + clamp + "\nend.\n")
         draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
