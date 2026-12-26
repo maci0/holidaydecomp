@@ -56,7 +56,6 @@ function GetNearestMapCorner(Position: LongInt): LongInt;
 const
   LastCornerIndex = 3;
 type
-  TPackedTilePoint = packed record TileX, TileY: Word; end;
   TMapCornerCoordinateView = packed record
     Prefix: array[0..227] of Byte;
     Corners: array[0..LastCornerIndex, 0..1] of Word;
@@ -64,21 +63,21 @@ type
   TPackedMapCorners = array[0..LastCornerIndex] of LongInt;
   PPackedMapCorners = ^TPackedMapCorners;
 var
-  InputPoint: TPackedTilePoint absolute Position;
+  InputPoint: MAP.TMapTilePoint absolute Position;
   CornerIndex: Integer;
   CornerDistances: array[0..LastCornerIndex] of Integer;
   BestDistance, BestCorner: Integer;
   MapCorners: TMapCornerCoordinateView absolute UBERMENU.Data3C00;
 begin
   BestDistance := 5000;
-  CornerDistances[0] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[0, 0])) +
-    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[0, 1]));
-  CornerDistances[1] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[1, 0])) +
-    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[1, 1]));
-  CornerDistances[2] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[2, 0])) +
-    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[2, 1]));
-  CornerDistances[3] := Abs(Integer(InputPoint.TileX) - Integer(MapCorners.Corners[3, 0])) +
-    Abs(Integer(InputPoint.TileY) - Integer(MapCorners.Corners[3, 1]));
+  CornerDistances[0] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[0, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[0, 1]));
+  CornerDistances[1] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[1, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[1, 1]));
+  CornerDistances[2] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[2, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[2, 1]));
+  CornerDistances[3] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[3, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[3, 1]));
   for CornerIndex := 0 to LastCornerIndex do
     if CornerDistances[CornerIndex] < BestDistance then
     begin

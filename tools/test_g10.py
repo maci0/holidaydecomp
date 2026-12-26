@@ -55,8 +55,8 @@ function TMenuButtonStub.MouseUp(X, Y: Integer; Control: Pointer): Boolean; begi
 PROBE_UNIT_DECLARATIONS = {
     1: ('ABRECHNE', ('MaximumPercent', 'PercentDivisor')),
     10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference', 'TMainModeImageView',
-                      'PMainModeImageView', 'TRiverRotationRows', 'TRoadRotationRows', 'TRowStepPairs',
-                      'TColumnOffsetRows', 'TRowOffsetRows', 'TRatingMarkRectangleWords', 'TOwnerMarkRectangleWords')),
+                      'PMainModeImageView', 'TRiverRotationRows', 'TRoadRotationRows',
+                      'TRatingMarkRectangleWords', 'TOwnerMarkRectangleWords')),
 }
 
 
@@ -1105,6 +1105,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                   source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
                                'PAllocatedBuildingSpritePositions') +
                   source_types('DARSTELL', 'TMainMapImageView', 'PMainMapImageView',
+                               'PRiverRotations', 'PRoadRotations',
                                'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
                                'TRiverSpritePositions', 'PRiverSpritePositions',

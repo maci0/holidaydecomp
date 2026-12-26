@@ -40,6 +40,8 @@ type
   TRatingMarkRectangleTableWords = array[1..3, 0..10, 0..11] of SmallInt;
   TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of SmallInt;
   PSlopeRotationRows = ^TSlopeRotationRows;
+  PRiverRotations = ^TRiverRotations;
+  PRoadRotations = ^TRoadRotations;
   TTerrainSprites = packed record
     Road: PRoadSpritePositions;
     River: PRiverSpritePositions;
@@ -108,9 +110,6 @@ type
     Image: TImage;
   end;
   PMainMapImageView = ^TMainMapImageView;
-  TRowStepPairs = MAP.TViewportSteps;
-  TColumnOffsetRows = MAP.TViewportColumnOffsets;
-  TRowOffsetRows = MAP.TViewportRowOffsets;
 
 {$IFDEF PLUS}
 var
@@ -121,10 +120,7 @@ var
 {$IFDEF PLUS}
 { Every two columns repeat the native parity pattern one tile farther along each axis. }
 procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
-type
-  PColumns = ^TColumnOffsetRows;
-  PSteps = ^TRowStepPairs;
-  function Offset(Columns: PColumns; Steps: PSteps): Integer;
+  function Offset(Columns: MAP.PViewportColumnOffsets; Steps: MAP.PViewportSteps): Integer;
   begin
     Offset := Columns^[MapFacing, Parity, Column mod 2] +
       ((Column - Column mod 2 - HDColumnInset) div 2) *
@@ -572,16 +568,14 @@ end;
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First, Last, Shift: Integer);
 type
-  PRenderRiverRotations = ^TRiverRotations;
-  PRenderRoadRotations = ^TRoadRotations;
   TRenderOwnerRects = array[1..3, 1..8] of GFX.TBuildingSpritePosition;
   PRenderOwnerRects = ^TRenderOwnerRects;
   TRenderRatingRects = array[1..3, 0..10] of GFX.TBuildingSpritePosition;
   PRenderRatingRects = ^TRenderRatingRects;
   TMapColumnRenderState = packed record
     SlopeRotations: PSlopeRotationRows;
-    RiverRotations: PRenderRiverRotations;
-    RoadRotations: PRenderRoadRotations;
+    RiverRotations: PRiverRotations;
+    RoadRotations: PRoadRotations;
     RowStepX, RowStepY: MAP.PViewportSteps;
     ColumnOffsetX: MAP.PViewportColumnOffsets;
     RowOffsetX: MAP.PViewportRowOffsets;
@@ -1266,11 +1260,6 @@ end;
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
 type
-  PRiverRotationRows = ^TRiverRotations;
-  PRoadRotationRows = ^TRoadRotations;
-  PRowStepPairs = ^TRowStepPairs;
-  PColumnOffsetRows = ^TColumnOffsetRows;
-  PRowOffsetRows = ^TRowOffsetRows;
   PRatingMarkRectangleWords = ^TRatingMarkRectangleTableWords;
   POwnerMarkRectangleWords = ^TOwnerMarkRectangleTableWords;
 var
@@ -1281,14 +1270,14 @@ var
   ByteValue: Byte;
   IntegerValue: Integer;
   SlopeRotations: PSlopeRotationRows absolute SlopeRotationTablePtr;
-  RiverRotations: PRiverRotationRows absolute RotatedRiverTilesPtr;
-  RoadRotations: PRoadRotationRows absolute RotatedRoadTilesPtr;
-  RowStepsX: PRowStepPairs absolute RowStepXTablePtr;
-  RowStepsY: PRowStepPairs absolute RowStepYTablePtr;
-  ColumnOffsetsX: PColumnOffsetRows absolute ColumnTileXOffsetsPtr;
-  RowOffsetsX: PRowOffsetRows absolute RowTileXOffsetsPtr;
-  ColumnOffsetsY: PColumnOffsetRows absolute ColumnTileYOffsetsPtr;
-  RowOffsetsY: PRowOffsetRows absolute RowTileYOffsetsPtr;
+  RiverRotations: PRiverRotations absolute RotatedRiverTilesPtr;
+  RoadRotations: PRoadRotations absolute RotatedRoadTilesPtr;
+  RowStepsX: MAP.PViewportSteps absolute RowStepXTablePtr;
+  RowStepsY: MAP.PViewportSteps absolute RowStepYTablePtr;
+  ColumnOffsetsX: MAP.PViewportColumnOffsets absolute ColumnTileXOffsetsPtr;
+  RowOffsetsX: MAP.PViewportRowOffsets absolute RowTileXOffsetsPtr;
+  ColumnOffsetsY: MAP.PViewportColumnOffsets absolute ColumnTileYOffsetsPtr;
+  RowOffsetsY: MAP.PViewportRowOffsets absolute RowTileYOffsetsPtr;
   RatingMarkRectangleWords: PRatingMarkRectangleWords absolute RenderRatingMarkRectsPtr;
   OwnerMarkRectangleWords: POwnerMarkRectangleWords absolute RenderOwnerMarkRectsPtr;
 begin
@@ -1452,12 +1441,12 @@ begin
   GetMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
   GetMem(RotatedRiverTilesPtr, SizeOf(TRiverRotations));
   GetMem(RotatedRoadTilesPtr, SizeOf(TRoadRotations));
-  GetMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
-  GetMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
-  GetMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
-  GetMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
-  GetMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
-  GetMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
+  GetMem(RowStepXTablePtr, SizeOf(MAP.TViewportSteps));
+  GetMem(RowStepYTablePtr, SizeOf(MAP.TViewportSteps));
+  GetMem(ColumnTileXOffsetsPtr, SizeOf(MAP.TViewportColumnOffsets));
+  GetMem(RowTileXOffsetsPtr, SizeOf(MAP.TViewportRowOffsets));
+  GetMem(ColumnTileYOffsetsPtr, SizeOf(MAP.TViewportColumnOffsets));
+  GetMem(RowTileYOffsetsPtr, SizeOf(MAP.TViewportRowOffsets));
   LoadRenderTablesFromFile;
 {$IFDEF PLUS}
   LoadMapArt;
@@ -1473,12 +1462,12 @@ begin
   FreeMem(SlopeRotationTablePtr, SizeOf(TSlopeRotationRows));
   FreeMem(RotatedRiverTilesPtr, SizeOf(TRiverRotations));
   FreeMem(RotatedRoadTilesPtr, SizeOf(TRoadRotations));
-  FreeMem(RowStepXTablePtr, SizeOf(TRowStepPairs));
-  FreeMem(RowStepYTablePtr, SizeOf(TRowStepPairs));
-  FreeMem(ColumnTileXOffsetsPtr, SizeOf(TColumnOffsetRows));
-  FreeMem(RowTileXOffsetsPtr, SizeOf(TRowOffsetRows));
-  FreeMem(ColumnTileYOffsetsPtr, SizeOf(TColumnOffsetRows));
-  FreeMem(RowTileYOffsetsPtr, SizeOf(TRowOffsetRows));
+  FreeMem(RowStepXTablePtr, SizeOf(MAP.TViewportSteps));
+  FreeMem(RowStepYTablePtr, SizeOf(MAP.TViewportSteps));
+  FreeMem(ColumnTileXOffsetsPtr, SizeOf(MAP.TViewportColumnOffsets));
+  FreeMem(RowTileXOffsetsPtr, SizeOf(MAP.TViewportRowOffsets));
+  FreeMem(ColumnTileYOffsetsPtr, SizeOf(MAP.TViewportColumnOffsets));
+  FreeMem(RowTileYOffsetsPtr, SizeOf(MAP.TViewportRowOffsets));
   FreeMem(RenderRatingMarkRectsPtr, SizeOf(TRatingMarkRectangleTableWords));
   FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
 end;
@@ -1490,12 +1479,12 @@ begin
   BlockWrite(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
   BlockWrite(StateFile, RotatedRiverTilesPtr^, SizeOf(TRiverRotations));
   BlockWrite(StateFile, RotatedRoadTilesPtr^, SizeOf(TRoadRotations));
-  BlockWrite(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
-  BlockWrite(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
-  BlockWrite(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
-  BlockWrite(StateFile, RowTileXOffsetsPtr^, SizeOf(TRowOffsetRows));
-  BlockWrite(StateFile, ColumnTileYOffsetsPtr^, SizeOf(TColumnOffsetRows));
-  BlockWrite(StateFile, RowTileYOffsetsPtr^, SizeOf(TRowOffsetRows));
+  BlockWrite(StateFile, RowStepXTablePtr^, SizeOf(MAP.TViewportSteps));
+  BlockWrite(StateFile, RowStepYTablePtr^, SizeOf(MAP.TViewportSteps));
+  BlockWrite(StateFile, ColumnTileXOffsetsPtr^, SizeOf(MAP.TViewportColumnOffsets));
+  BlockWrite(StateFile, RowTileXOffsetsPtr^, SizeOf(MAP.TViewportRowOffsets));
+  BlockWrite(StateFile, ColumnTileYOffsetsPtr^, SizeOf(MAP.TViewportColumnOffsets));
+  BlockWrite(StateFile, RowTileYOffsetsPtr^, SizeOf(MAP.TViewportRowOffsets));
   BlockWrite(StateFile, RenderSpanWidth, 2);
   BlockWrite(StateFile, RenderHalfWidth, 2);
   BlockWrite(StateFile, RenderObjectElevation, 2);
@@ -1527,12 +1516,12 @@ begin
   BlockRead(StateFile, SlopeRotationTablePtr^, SizeOf(TSlopeRotationRows));
   BlockRead(StateFile, RotatedRiverTilesPtr^, SizeOf(TRiverRotations));
   BlockRead(StateFile, RotatedRoadTilesPtr^, SizeOf(TRoadRotations));
-  BlockRead(StateFile, RowStepXTablePtr^, SizeOf(TRowStepPairs));
-  BlockRead(StateFile, RowStepYTablePtr^, SizeOf(TRowStepPairs));
-  BlockRead(StateFile, ColumnTileXOffsetsPtr^, SizeOf(TColumnOffsetRows));
-  BlockRead(StateFile, RowTileXOffsetsPtr^, SizeOf(TRowOffsetRows));
-  BlockRead(StateFile, ColumnTileYOffsetsPtr^, SizeOf(TColumnOffsetRows));
-  BlockRead(StateFile, RowTileYOffsetsPtr^, SizeOf(TRowOffsetRows));
+  BlockRead(StateFile, RowStepXTablePtr^, SizeOf(MAP.TViewportSteps));
+  BlockRead(StateFile, RowStepYTablePtr^, SizeOf(MAP.TViewportSteps));
+  BlockRead(StateFile, ColumnTileXOffsetsPtr^, SizeOf(MAP.TViewportColumnOffsets));
+  BlockRead(StateFile, RowTileXOffsetsPtr^, SizeOf(MAP.TViewportRowOffsets));
+  BlockRead(StateFile, ColumnTileYOffsetsPtr^, SizeOf(MAP.TViewportColumnOffsets));
+  BlockRead(StateFile, RowTileYOffsetsPtr^, SizeOf(MAP.TViewportRowOffsets));
   BlockRead(StateFile, RenderSpanWidth, 2);
   BlockRead(StateFile, RenderHalfWidth, 2);
   BlockRead(StateFile, RenderObjectElevation, 2);
