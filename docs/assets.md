@@ -41,11 +41,12 @@ The underlying composition may remain protected in MIDI form, and original arran
 ## Build with the replacement pack
 
 ```sh
-./build.sh main --free-data
-./build.sh english --free-data
+./build.sh main
+./build.sh english
+make win32
 ```
 
-Writes `dist/free-data/main/HOLIDAY.EXE` and `dist/free-data/english/HOLIDAY.EXE` for the [replacement pack installer](https://github.com/maci0/holiday-free-data#running-a-source-build). `--free-data` lets opponents retry island search if a saved construction seed hits water; default builds keep original behavior for byte comparisons.
+Classic builds (`dist/HOLIDAY.EXE`, `dist/HOLIDAYE.EXE`, `dist/HOLIDAY32.EXE`, `dist/HOLIDAY32E.EXE`) share the original Classic data shape with no separate free-data binary; `dist/HOLIDAYPLUS.EXE` adds 2× and 24-bit HD support for the [replacement pack installer](https://github.com/maci0/holiday-free-data#running-a-source-build).
 
 ## What the manifest records
 

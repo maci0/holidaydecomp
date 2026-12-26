@@ -1,7 +1,6 @@
-"""Stage sources and resources for the free-data, Win32 Classic and Plus builds outside src/main.
+"""Stage sources and resources for Win16 replay, 32-bit Classic and Plus builds outside src/main.
 
-win32 is the original game with its own icon, win16 and plus have the free data icon. plus also gets its
-pictures from src/art."""
+win16 and win32 use the original icon; plus uses the replacement icon and gets its pictures from src/art."""
 import argparse
 import json
 from pathlib import Path
@@ -45,7 +44,7 @@ def prepare(system: str, stage: Path, target: str = "english", root: Path = ROOT
     stage_data(root, stage)
     if system == 'win16':
         stage_runtime(root, stage)
-        write_resources(root, stage, target, ICON)
+        write_resources(root, stage, target, ORIGINAL_ICON)
         return
     model = ICON if system == 'plus' else ORIGINAL_ICON
     icon, _ = icon_resources(json.loads((root / 'src/data' / model).read_text()))

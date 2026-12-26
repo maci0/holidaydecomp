@@ -19,7 +19,7 @@ export type ProcedureGraph = { nodes: ProcedureNode[]; edges: [number, number][]
 // Symbols of the German and English retail builds.
 export const RETAIL_BUILDS: readonly string[][] = [[], ["ENGLISH"]];
 // The Plus build (build.sh), and the same without ENGLISH for the German routines the full atlas covers.
-const MOD = ["PLUS", "WIN32", "FREE_DATA"];
+const MOD = ["PLUS", "WIN32"];
 export const MOD_BUILDS: readonly string[][] = [[...MOD, "ENGLISH"], MOD];
 
 const SKIPPED = /'(?:''|[^'\r\n])*'|\{[^}]*\}|\(\*[\s\S]*?\*\)|\/\/[^\r\n]*/g;

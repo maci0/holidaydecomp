@@ -1028,7 +1028,7 @@ begin
   CandidateCoord := AIConstructionPtrs.CandidatePoints^[Actor];
   InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   InitialRegion := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(InitialRegionId));
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   if InitialRegion = nil then
   begin
     FindDifferentIslandForActor := FindActorStartingIsland(Actor);

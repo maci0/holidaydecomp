@@ -23,7 +23,7 @@ from pascal_source import CONDITIONAL
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = "tools/original"
-FEATURES = {"PLUS", "WIN32", "FREE_DATA", "FREE_TERRAIN_PASS", "FILM_END_CHECK"}
+FEATURES = {"PLUS", "WIN32"}
 INCLUDED = (
     ".gitignore", ".python-version", "pyproject.toml", "uv.lock", "original/README.md", "layout/main",
     "rebrew-project.toml", "rebrew-functions.toml", "rebrew-data.toml",

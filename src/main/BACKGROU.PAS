@@ -4,12 +4,6 @@ unit Backgrou;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
-{$IFDEF WIN32}
-{$DEFINE FILM_END_CHECK}
-{$ENDIF}
-{$IFDEF FREE_DATA}
-{$DEFINE FILM_END_CHECK}
-{$ENDIF}
 interface
 
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs;
@@ -19,9 +13,6 @@ function IsMidiPlayerOpen: Boolean;
 function TryOpenMidiPlayer: Boolean;
 procedure PlayOpenMidiPlayer;
 procedure CloseOpenMidiPlayer;
-{$ENDIF}
-
-{$IFDEF FILM_END_CHECK}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 {$ENDIF}
 
@@ -127,7 +118,7 @@ begin
 end;
 {$ENDIF}
 
-{$IFDEF FILM_END_CHECK}
+{$IFDEF WIN32}
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 var
   Position, MediaLength: LongInt;
@@ -346,7 +337,7 @@ begin
           Timer1.Tag := 420;
       end;
     410:
-{$IFDEF FILM_END_CHECK}
+{$IFDEF WIN32}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
@@ -510,7 +501,7 @@ begin
         FilmPanel.BringToFront;
       end;
     1113:
-{$IFDEF FILM_END_CHECK}
+{$IFDEF WIN32}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then

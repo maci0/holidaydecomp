@@ -5,12 +5,6 @@ unit Schluss;
   Published members follow native RTTI and form streams.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
-{$IFDEF WIN32}
-{$DEFINE FILM_END_CHECK}
-{$ENDIF}
-{$IFDEF FREE_DATA}
-{$DEFINE FILM_END_CHECK}
-{$ENDIF}
 interface
 
 uses MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, OPTIONEN, DATEN, UIBASE;
@@ -198,10 +192,10 @@ implementation
 {$IFDEF ENGLISH}
 uses {$IFDEF PLUS}HDVIEW, LANGAME, {$ENDIF}
   HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
-  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF FILM_END_CHECK}, BACKGROU{$ENDIF};
+  MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF WIN32}, BACKGROU{$ENDIF};
 {$ELSE}
 uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU, WASNUN, PAUSE,
-  HELP, SOUND, MAP{$IFDEF FILM_END_CHECK}, BACKGROU{$ENDIF};
+  HELP, SOUND, MAP{$IFDEF WIN32}, BACKGROU{$ENDIF};
 {$ENDIF}
 
 var
@@ -915,7 +909,7 @@ end;
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
 begin
-{$IFDEF FILM_END_CHECK}
+{$IFDEF WIN32}
   if (FilmPlaying <> 0) and AVIPlaybackFinished(Filmplayer) then
 {$ELSE}
   if (FilmPlaying <> 0) and (Filmplayer.Length = Filmplayer.Position) then

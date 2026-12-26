@@ -52,11 +52,11 @@ With both references in `original/`, `make win32` builds the three experimental 
 
 | Program | Defines |
 | --- | --- |
-| `HOLIDAYPLUS.EXE` | `ENGLISH`, `WIN32`, `FREE_DATA`, `PLUS` |
-| `HOLIDAY32.EXE` | `WIN32`, `FREE_DATA` |
-| `HOLIDAY32E.EXE` | `ENGLISH`, `WIN32`, `FREE_DATA` |
+| `HOLIDAYPLUS.EXE` | `ENGLISH`, `WIN32`, `PLUS` |
+| `HOLIDAY32.EXE` | `WIN32` |
+| `HOLIDAY32E.EXE` | `ENGLISH`, `WIN32` |
 
-`HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using its own source, forms and icon, with no options or HD fixes; they fill the desktop, open windows at original size, and work with matching-language original or free assets. [Mission replays](#mission-replays) compare them against retail.
+`HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using the original Classic data shape, forms and icon, with no options or HD fixes; they fill the desktop and open windows at original size. [Mission replays](#mission-replays) compare them against retail.
 
 Win32 builds require `i686-w64-mingw32-windres` and either Docker image `rebrew/borland:5.6-win32` (default, override via `BORLAND_IMAGE`) or Wine with a local Delphi 6 SDK (`BIN/DCC32.EXE`, `LIB/Obj`) at `DELPHI32`. Tracked forms compile as Win32 resources. `SPANDATA` (Win32-only) assembles multi-chunk retail tables into single arrays at startup. (An earlier Free Pascal 3.2.2 attempt stopped at Delphi 1 `Forms`.)
 
@@ -66,15 +66,15 @@ Win32 builds require `i686-w64-mingw32-windres` and either Docker image `rebrew/
 
 `make launcher` builds and checks the single-file [launcher and installer](../launcher/README.md) (`DELPHI32`, `i686-w64-mingw32-windres`) and copies `WAVEMIX.DLL` into `dist/` from a sibling free-data checkout.
 
-To stage editions for the [Python launcher](../launcher/README.md#python-launcher) using a sibling [free data checkout](https://github.com/maci0/holiday-free-data) (each installer requires a new directory; classic Win16 free builds need no retail references; `--free-data` uses `src/data/free-data-icon.json`):
+To stage editions for the [Python launcher](../launcher/README.md#python-launcher) using a sibling [free data checkout](https://github.com/maci0/holiday-free-data) (each installer requires a new directory; Classic builds use the original Classic data shape while Plus adds 2× and 24-bit HD assets):
 
 ```sh
 mkdir -p play
-./build.sh main --free-data
-./build.sh english --free-data
-../holiday-free-data/install.sh german dist/free-data/main/HOLIDAY.EXE play/german-free
-../holiday-free-data/install.sh english dist/free-data/english/HOLIDAYE.EXE play/english-free
+./build.sh main
+./build.sh english
 make win32
+../holiday-free-data/install.sh german dist/HOLIDAY.EXE play/german-free
+../holiday-free-data/install.sh english dist/HOLIDAYE.EXE play/english-free
 ../holiday-free-data/install.sh plus dist/HOLIDAYPLUS.EXE play/plus-rgb
 ../holiday-free-data/install.sh plus dist/HOLIDAYPLUS.EXE play/plus-free free
 python3 launcher/holiday.py

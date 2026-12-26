@@ -25,7 +25,7 @@ var Peer: Integer;
 {$ELSE}
   Size := {$IFDEF WIN32}400{$ELSE}383{$ENDIF};
 {$ENDIF}
-{$IFNDEF FREE_DATA}
+{$IFNDEF WIN32}
   Call(1{$IFDEF PLUS}, 2{$ENDIF});
 {$ENDIF}
 """

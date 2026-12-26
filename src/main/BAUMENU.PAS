@@ -422,7 +422,7 @@ var
   Column, Row: Integer;
   ColumnCount, RowCount: Word;
   Sum, WholeWidth, WholeHeight, XBase, YBase: Integer;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   PreviewScale, PreviewLeft, PreviewTop, HeightScale, StretchMode: Integer;
 {$ENDIF}
   Tile: Word;
@@ -436,28 +436,19 @@ var
   var
     LeftClip, RightClip, TopClip, BottomClip, BlitWidth, BlitHeight: Integer;
   begin
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
     if PreviewScale < 100 then
     begin
       BlitWidth := ((X + Frames^[Tile].Width) * PreviewScale) div 100 - (X * PreviewScale) div 100;
       BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 - (Y * PreviewScale) div 100;
       X := PreviewLeft + (X * PreviewScale) div 100;
       Y := PreviewTop + (Y * PreviewScale) div 100;
-{$IFDEF PLUS}
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight,
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight,
         MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
         Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
-{$ELSE}
-      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
-        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
-        Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
-      WinProcs.StretchBlt(DestinationDC, X, Y, BlitWidth, BlitHeight,
-        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
-        Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
-{$ENDIF}
       Exit;
     end;
 {$ENDIF}
@@ -526,7 +517,7 @@ begin
   WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
   XBase := (ClipWidth - WholeWidth) div 2;
   YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   PreviewScale := 100;
   if (Frames^[FirstTile].Ground = 0) and (Frames^[FirstTile].Height = 48) then
   begin
@@ -553,7 +544,7 @@ begin
         (Integer(RowCount) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
         YBase - Frames^[Tile].Lift + (Column + Row) * 16);
     end;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   if PreviewScale < 100 then
     WinProcs.SetStretchBltMode(DestinationDC, StretchMode);
 {$ENDIF}

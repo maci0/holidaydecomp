@@ -714,7 +714,7 @@ procedure TOptionenform.LoadOptionsText;
 var
   OptionsFile: System.Text;
   CaptionText: string;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   TrackNames: array[1..7] of string;
   TrackIndex, CharIndex: Integer;
   ValidTracks, HasVisible: Boolean;
@@ -775,7 +775,7 @@ begin
   ScoresButton.Text := CaptionText;
   System.ReadLn(OptionsFile, CaptionText);
   CreditsButton.Text := CaptionText;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   { Free-data Optionen.txt appends exactly 7 non-empty track names after line 26.
     Retail German Optionen.txt has a blank line 27 followed by leftover dev strings;
     keep the built-in track names unless all 7 lines are non-empty and nothing non-empty follows. }

@@ -290,7 +290,7 @@ const
   StatusSpectatorsProtest = 29;
   StatusInTheWay = 30;
   StatusBridgeNotPossible = 31;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   { A 35-level replacement island can propagate an edit 35 tiles before the neighbor check. }
   EditRadius = 36;
 {$ELSE}
@@ -1282,7 +1282,7 @@ var
       ValidateRaiseTerrainCell := CellStatus;
     end;
   begin
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
     if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
     begin
       EditResult := StatusTerrainTooSteep;
@@ -1451,7 +1451,7 @@ var
       ValidateFreeRaiseTerrainCell := CellStatus;
     end;
   begin
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
     if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
     begin
       EditResult := StatusTerrainTooSteep;
@@ -1597,7 +1597,7 @@ var
   { ADDRESS: MAIN 0x001612c7 }
   procedure PropagateTerrainLower(OffsetX, OffsetY: Integer);
   begin
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
     if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
     begin
       EditResult := StatusTerrainTooSteep;
@@ -1803,7 +1803,7 @@ var
   { ADDRESS: MAIN 0x00161c54 }
   procedure PropagateFreeTerrainLower(OffsetX, OffsetY: Integer);
   begin
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
     if (Abs(OffsetX) >= EditRadius) or (Abs(OffsetY) >= EditRadius) then
     begin
       EditResult := StatusTerrainTooSteep;

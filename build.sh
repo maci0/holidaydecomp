@@ -2,19 +2,6 @@
 set -eu
 cd "$(dirname "$0")"
 
-build_free_win16() {
-    target=$1
-    output=$2
-    work=$3
-    defines=$4
-    system=${5:-win16}
-    mkdir -p "$work"
-    stage=$(mktemp -d "$work/source.XXXXXX")
-    uv run --frozen python tools/prepare_feature_inputs.py "$system" "$stage" "$target"
-    exec uv run --frozen rebrew build delphi "$stage/HOLIDAY.DPR" --target "$target" \
-        "--dcc-args=$defines" --output "$output.EXE" --map "$output.MAP" --work-dir "$work"
-}
-
 if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     ./build.sh main
     cmp original/holiday.exe dist/HOLIDAY.EXE
@@ -52,9 +39,9 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
             mv HOLIDAY.map "../$1.MAP"
         )
     }
-    build_win32 HOLIDAY32 win32 main HOLIDAY 'WIN32;FREE_DATA'
-    build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;WIN32;FREE_DATA'
-    build_win32 HOLIDAYPLUS plus english HOLIDAYE 'ENGLISH;WIN32;FREE_DATA;PLUS'
+    build_win32 HOLIDAY32 win32 main HOLIDAY 'WIN32'
+    build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;WIN32'
+    build_win32 HOLIDAYPLUS plus english HOLIDAYE 'ENGLISH;WIN32;PLUS'
     cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR "$work/HOLIDAYPLUS/"
     (
         cd "$work/HOLIDAYPLUS"
@@ -71,19 +58,11 @@ fi
 target=${1:-main}
 case "$target" in
     main|english) ;;
-    *) echo 'Usage: ./build.sh win32 | ./build.sh [main|english] [--free-data]' >&2; exit 2 ;;
+    *) echo 'Usage: ./build.sh win32 | ./build.sh [main|english]' >&2; exit 2 ;;
 esac
-if [ "$#" -gt 2 ] || { [ "$#" -eq 2 ] && [ "$2" != --free-data ]; }; then
-    echo 'Usage: ./build.sh win32 | ./build.sh [main|english] [--free-data]' >&2
+if [ "$#" -gt 1 ]; then
+    echo 'Usage: ./build.sh win32 | ./build.sh [main|english]' >&2
     exit 2
-fi
-
-if [ "${2:-}" = --free-data ]; then
-    executable=HOLIDAY
-    if [ "$target" = english ]; then
-        executable=HOLIDAYE
-    fi
-    build_free_win16 "$target" "dist/free-data/$target/$executable" "build/$target" -DFREE_DATA
 fi
 
 uv run --frozen python tools/prepare_build_inputs.py "$target"

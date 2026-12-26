@@ -4,12 +4,6 @@ unit DARSTELL;
   Stock Printers code follows it in the native segment.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
-{$IFDEF FREE_DATA}
-{ The Win16 free-data build draws all terrain before the buildings. }
-{$IFNDEF WIN32}
-{$DEFINE FREE_TERRAIN_PASS}
-{$ENDIF}
-{$ENDIF}
 
 interface
 
@@ -638,9 +632,6 @@ const
   RiverSpriteSizeCheck = 1 div Ord(SizeOf(TRiverSpritePositions) = SizeOf(MAP.TRiverPositionTable));
 var
   StartRow: Integer;
-{$IFDEF FREE_TERRAIN_PASS}
-  BackdropOnly: Boolean;
-{$ENDIF}
 {$IFDEF WIN32}
   ColumnIndex, ExtraRowIndex: Integer;
 {$ENDIF}
@@ -721,13 +712,6 @@ begin
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, MapImageHeight,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
 {$ENDIF}
-{$IFDEF FREE_TERRAIN_PASS}
-  { Shared building frames can cover parts of adjacent tiles. }
-  for BackdropOnly := True downto False do
-  begin
-    R.ScreenX := First * 32;
-    R.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
-{$ENDIF}
   for {$IFDEF WIN32}ColumnIndex{$ELSE}R.ColumnIndex{$ENDIF} := First to Last do
   begin
 {$IFDEF WIN32}
@@ -798,7 +782,7 @@ begin
                     Integer(R.TileVariant) mod TileDefs^[R.StructureKind].FramePeriod;
               end;
           end;
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
         if (R.GroundKind >= FirstBridgeSpanTerrainKind) and (R.GroundKind <= LastBridgeSpanTerrainKind) then
           R.GroundKind := WaterTerrainKind;
 {$ENDIF}
@@ -819,13 +803,6 @@ begin
           else
             AllowGround := False;
         end;
-{$IFDEF FREE_TERRAIN_PASS}
-        if BackdropOnly then
-        begin
-          AllowGround := True;
-          HasObject := False;
-        end;
-{$ENDIF}
         if AllowGround then
           if R.GroundKind >= FirstRoadTerrainKind then
           begin
@@ -836,9 +813,7 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
-{$IFNDEF FREE_TERRAIN_PASS}
                 if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
-{$ENDIF}
                 begin
                   {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
                     (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
@@ -859,9 +834,7 @@ begin
               R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
-{$IFNDEF FREE_TERRAIN_PASS}
                 if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
-{$ENDIF}
                 begin
                   {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
                     (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
@@ -891,13 +864,7 @@ begin
             if R.DestinationY <= R.LimitY then
             begin
               { Clear overlapping edges before compositing replacement terrain. }
-{$IFDEF PLUS}
-              if R.GroundMaskPending or FixTerrainMasks then
-{$ELSE}
-{$IFNDEF FREE_TERRAIN_PASS}
-              if R.GroundMaskPending then
-{$ENDIF}
-{$ENDIF}
+              if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
               begin
                 {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
                   (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
@@ -1029,9 +996,6 @@ begin
       R.WorldY := R.WorldY + R.RowStepY^[MapFacing, R.RowParity];
       R.RowParity := 1 - R.RowParity;
     until Painted = 0;
-{$IFDEF FREE_TERRAIN_PASS}
-    if not BackdropOnly then
-{$ENDIF}
     for {$IFDEF WIN32}ExtraRowIndex{$ELSE}R.ExtraRowIndex{$ENDIF} := 1 to 15 do
     begin
 {$IFDEF WIN32}
@@ -1058,7 +1022,7 @@ begin
             ObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
             {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
               MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height),
 {$ELSE}
               R.LimitY - R.DestinationY,
@@ -1067,7 +1031,7 @@ begin
               Objects^[SpriteIndex].MaskY, SRCAND);
             {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
               MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height),
 {$ELSE}
               R.LimitY - R.DestinationY,
@@ -1085,9 +1049,6 @@ begin
     R.ScreenX := R.ScreenX + 32;
     R.ColumnParity := 1 - R.ColumnParity;
   end;
-{$IFDEF FREE_TERRAIN_PASS}
-  end;
-{$ENDIF}
 {$IFDEF WIN32}
   RenderSpanWidth := R.SpanWidth;
   RenderHalfWidth := R.HalfWidth;
@@ -1608,7 +1569,7 @@ begin
   BlockRead(StateFile, RenderRatingMarkRectsPtr^, SizeOf(TRatingMarkRectangleTableWords));
   BlockRead(StateFile, RenderOwnerMarkRectsPtr^, SizeOf(TOwnerMarkRectangleTableWords));
   {$I+}
-{$IFDEF FREE_DATA}
+{$IFDEF PLUS}
   { Saved maps retain the graphics tables of the pack that created them. }
   LoadRenderTablesFromFile;
 {$ENDIF}

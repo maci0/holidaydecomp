@@ -36,15 +36,12 @@ class SourceBuildInputsTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((source / 'HOLIDAYE.RES').read_bytes()).hexdigest(),
                              '171ed28d98005b7105c6d6de8967e4302a7b91e62bb29eb2e9aef18d2853cf65')
             replacement = json.loads((root / 'src/data/free-data-icon.json').read_text())
-            replacement_icon, replacement_prefix = icon_resources(replacement)
+            replacement_icon, _ = icon_resources(replacement)
             retail_inputs = {path.name: path.read_bytes() for path in source.iterdir()}
             for target, name in (('main', 'HOLIDAY.RES'), ('english', 'HOLIDAYE.RES')):
                 win16 = root / f'win16-{target}'
                 prepare_feature_inputs.prepare('win16', win16, target, root)
-                free = (win16 / name).read_bytes()
-                self.assertNotEqual(free, retail_inputs[name])
-                self.assertTrue(free.startswith(replacement_prefix))
-                self.assertIn(replacement_icon, free)
+                self.assertEqual((win16 / name).read_bytes(), retail_inputs[name])
                 self.assertEqual((win16 / 'HOLIDAY.DPR').read_bytes(), retail_inputs['HOLIDAY.DPR'])
                 for filename in ('GRAPHICS.PAS', 'SDKPRIM.INC', 'DATEN.INC'):
                     self.assertEqual((win16 / filename).read_bytes(), retail_inputs[filename])

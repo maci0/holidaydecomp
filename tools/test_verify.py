@@ -33,18 +33,7 @@ class VerifyTest(unittest.TestCase):
             tools = {
                 "uv": r'''set -eu
 case "$*" in
-    *prepare_feature_inputs.py\ win16*) touch "$6/HOLIDAY.DPR" ;;
     *prepare_feature_inputs.py\ win32*|*prepare_feature_inputs.py\ plus*) mkdir -p "$6"; touch win32-prepared ;;
-    *--dcc-args=*FREE_DATA*)
-        test -f "$6"
-        test "$6" != src/main/HOLIDAY.DPR
-        status=${DCC_STATUS:-0}
-        if [ "$status" -ne 0 ]; then exit "$status"; fi
-        printf '%s\n' "$@" > compiler-options
-        while [ "$1" != --output ]; do shift; done
-        mkdir -p "$(dirname "$2")"
-        mv compiler-options "$2"
-        ;;
 esac
 ''',
                 "winepath": 'printf "%s\\n" "$2"\n',
@@ -76,24 +65,10 @@ esac
                     self.assertFalse((root / "win32-prepared").exists())
                 output.write_bytes(b"retail")
 
-            for target, args, marker, defines in (
-                ("main", ["main", "--free-data"], "dist/free-data/main/HOLIDAY.EXE", "-DFREE_DATA"),
-                ("english", ["english", "--free-data"], "dist/free-data/english/HOLIDAYE.EXE", "-DFREE_DATA"),
-            ):
-                with self.subTest(args=args):
-                    output = root / marker
-                    failed = subprocess.run([build, *args], env=env | {"DCC_STATUS": "19"}, check=False)
-                    self.assertEqual(failed.returncode, 19)
-                    self.assertFalse(output.exists())
-                    subprocess.run([build, *args], env=env, check=True)
-                    options = output.read_text().splitlines()
-                    self.assertEqual(options[6:9], ["--target", target, f"--dcc-args={defines}"])
-                    self.assertIn(marker.replace(".EXE", ".MAP"), options)
-
             subprocess.run([build, "win32"], env=env, check=True)
             self.assertTrue((root / "win32-prepared").exists())
-            for name, defines in (("HOLIDAY32", "WIN32;FREE_DATA"), ("HOLIDAY32E", "ENGLISH;WIN32;FREE_DATA"),
-                                  ("HOLIDAYPLUS", "ENGLISH;WIN32;FREE_DATA;PLUS")):
+            for name, defines in (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "ENGLISH;WIN32"),
+                                  ("HOLIDAYPLUS", "ENGLISH;WIN32;PLUS")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
 
@@ -114,8 +89,8 @@ esac
             docker.chmod(0o755)
             docker_env = {k: v for k, v in env.items() if k != "DELPHI32"}
             subprocess.run([build, "win32"], env=docker_env, check=True)
-            for name, defines in (("HOLIDAY32", "WIN32;FREE_DATA"), ("HOLIDAY32E", "ENGLISH;WIN32;FREE_DATA"),
-                                  ("HOLIDAYPLUS", "ENGLISH;WIN32;FREE_DATA;PLUS")):
+            for name, defines in (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "ENGLISH;WIN32"),
+                                  ("HOLIDAYPLUS", "ENGLISH;WIN32;PLUS")):
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
                 self.assertIn(r"-UZ:\opt\bcc56\LIB\Obj", options)
