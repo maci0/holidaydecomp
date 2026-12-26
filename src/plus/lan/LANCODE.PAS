@@ -223,6 +223,14 @@ const
   StepBits = 16;
   ConfidenceLimit = 250;
   CodeBytes = SizeOf(LongWord);
+  InitialModelState = LongWord($80000000);
+  MaxRangeWord = LongWord($FFFFFFFF);
+  ModelSeenMask = $3FF;
+  ModelProbMask = LongWord($FFFFFC00);
+  MaxModelProb = $3FFFFF;
+  MinProbChance = 16;
+  MaxProbChance = 65520;
+  HeaderPrevByteContextBase = $10000;
   Multiplier: LongWord = $2F0B4C47;
   Spreader: LongWord = $9E3779B1;
   KeyFactor = Integer($9E3779B1);
@@ -440,7 +448,7 @@ var
 begin
   inherited Create;
   SetLength(FModels, 1 shl ModelBits);
-  for I := 0 to High(FModels) do FModels[I] := $80000000;
+  for I := 0 to High(FModels) do FModels[I] := InitialModelState;
   SetLength(FSteps, 1 shl StepBits);
   FFigures := AllocMem(SizeOf(TLanFigures));
   FKnown := AllocMem(SizeOf(TLanFigures));
@@ -490,7 +498,7 @@ begin
   FData := '';
   FAt := 0;
   FLow := 0;
-  FHigh := $FFFFFFFF;
+  FHigh := MaxRangeWord;
 end;
 
 procedure TLanCoder.StartDecoding(const Body: AnsiString);
@@ -526,15 +534,15 @@ var
 begin
   Model := @FModels[ModelOf(Context)];
   Chance := Model^ shr 16;
-  if Chance < 16 then Chance := 16
-  else if Chance > 65520 then Chance := 65520;
+  if Chance < MinProbChance then Chance := MinProbChance
+  else if Chance > MaxProbChance then Chance := MaxProbChance;
   Middle := FLow + ((FHigh - FLow) shr 16) * Chance;
   if FDecoding then Result := FCode <= Middle else Result := Value;
-  Seen := Model^ and 1023;
+  Seen := Model^ and ModelSeenMask;
   if Result then
   begin
     FHigh := Middle;
-    Inc(Model^, ((4194303 - (Model^ shr 10)) shr 3) * Rates[Seen]);
+    Inc(Model^, ((MaxModelProb - (Model^ shr 10)) shr 3) * Rates[Seen]);
   end
   else
   begin
@@ -542,7 +550,7 @@ begin
     Dec(Model^, (Model^ shr 13) * Rates[Seen]);
   end;
   if Seen < ConfidenceLimit then Inc(Seen);
-  Model^ := (Model^ and $FFFFFC00) or Seen;
+  Model^ := (Model^ and ModelProbMask) or Seen;
   while (FLow xor FHigh) shr 24 = 0 do
   begin
     if FDecoding then FCode := (FCode shl 8) or NextByte
@@ -576,18 +584,18 @@ var
   More: Boolean;
 begin
   Context := Mix(Context, 11) shl 12;
-  if Value = $FFFFFFFF then Shifted := 0 else Shifted := Value + 1;
+  if Value = MaxRangeWord then Shifted := 0 else Shifted := Value + 1;
   Count := 0;
   while Count < 32 do
   begin
-    if Value = $FFFFFFFF then More := True
+    if Value = MaxRangeWord then More := True
     else More := (Count < 31) and (Shifted shr (Count + 1) <> 0);
     if not Bit(Context + LongWord(Count), More) then Break;
     Inc(Count);
   end;
   if Count = 32 then
   begin
-    Result := $FFFFFFFF;
+    Result := MaxRangeWord;
     Exit;
   end;
   Result := 1;
@@ -652,7 +660,7 @@ begin
     if (Next < At) or (Next >= CountsAt) then Damaged;
     if FHasWorld then Place := Next
     else if Next = 0 then Place := -1
-    else Place := $10000 + Ord(FHeader[Next - 1]);
+    else Place := HeaderPrevByteContextBase + Ord(FHeader[Next - 1]);
     if not FHasWorld or (Next > CountsAt - SizeOf(LongInt)) then
     begin
       if FDecoding then At := 0 else At := Ord(New[Next]);
@@ -1568,7 +1576,7 @@ begin
   PredictFigures;
   LearnSteps;
   UsePredicted;
-  NewDay := FModels[ModelOf(Context(cxDay, [FDayTicks]))] > $80000000;
+  NewDay := FModels[ModelOf(Context(cxDay, [FDayTicks]))] > InitialModelState;
   Inc(FForeseenDays, Ord(NewDay));
   CountDay(NewDay);
 end;
@@ -1647,11 +1655,11 @@ begin
   Value := 0;
   for Bytes := 0 to CodeBytes do
   begin
-    if Bytes = 0 then Mask := $FFFFFFFF
+    if Bytes = 0 then Mask := MaxRangeWord
     else if Bytes = CodeBytes then Mask := 0
-    else Mask := LongWord($FFFFFFFF) shr (8 * Bytes);
+    else Mask := MaxRangeWord shr (8 * Bytes);
     if FLow = 0 then Value := 0
-    else if FLow > $FFFFFFFF - Mask then Continue
+    else if FLow > MaxRangeWord - Mask then Continue
     else Value := (FLow + Mask) and not Mask;
     if Value > FHigh then Continue;
     for I := 1 to Bytes do Result := Result + Char(Value shr (32 - 8 * I));

@@ -362,6 +362,8 @@ begin
 end;
 
 constructor TLanPeer.Create(Hosting, German: Boolean; Side: TLanSide);
+const
+  WinsockVersion11 = $0101;
 var
   Info: TWSAData;
 begin
@@ -370,7 +372,7 @@ begin
   FListener := INVALID_SOCKET;
   FSocket := INVALID_SOCKET;
   FGerman := German;
-  if WSAStartup($0101, Info) <> 0 then
+  if WSAStartup(WinsockVersion11, Info) <> 0 then
     raise Exception.Create(Local('Windows networking could not start.',
       'Das Windows-Netzwerk konnte nicht gestartet werden.'));
   FSocketReady := True;

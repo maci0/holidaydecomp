@@ -28,8 +28,6 @@ const
   TextHeight = 14;
   GraphGap = 2;
   Margin = 4;
-  PreferTrueType = 7;
-  AntialiasedQuality = 4;
   PanelBg = $001A1814;
   PanelBorder = $0046423C;
   TrackBg = $00262420;
@@ -263,10 +261,10 @@ begin
   end;
   if FontRegular = 0 then
     FontRegular := CreateFont(-11 * UIScale, 0, 0, 0, FW_NORMAL, 0, 0, 0, ANSI_CHARSET,
-      PreferTrueType, CLIP_DEFAULT_PRECIS, AntialiasedQuality, DEFAULT_PITCH, 'Arial');
+      OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Arial');
   if FontBold = 0 then
     FontBold := CreateFont(-11 * UIScale, 0, 0, 0, FW_BOLD, 0, 0, 0, ANSI_CHARSET,
-      PreferTrueType, CLIP_DEFAULT_PRECIS, AntialiasedQuality, DEFAULT_PITCH, 'Arial');
+      OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Arial');
 end;
 
 procedure TPerformanceView.SampleTraffic;
@@ -376,11 +374,11 @@ var
   procedure Graph(var Samples: TSamples; LineColor, FillColor: TColorRef; Smallest, Reference: Extended);
   var
     I, Count, Bottom, SpanX, SpanY, Py, RefY: Integer;
-    TargetScale, Scale, Value, Unused, Decay: Extended;
+    TargetScale, Scale, Value, Mean, Decay: Extended;
     FillBrush, OldBrush: HBRUSH;
     LinePen, OldPen: HPEN;
   begin
-    Measure(Samples, SampleCount, Unused, TargetScale);
+    Measure(Samples, SampleCount, Mean, TargetScale);
     if TargetScale < Smallest then TargetScale := Smallest;
     if (Samples.DisplayScale <= 0) or (TargetScale > Samples.DisplayScale) then
       Samples.DisplayScale := TargetScale

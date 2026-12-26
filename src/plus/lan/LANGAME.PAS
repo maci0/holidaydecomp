@@ -30,6 +30,7 @@ const
   NameAction = 'N'; { followed by the guest's name; the other actions are in LANCMD }
   WelcomeDelay = 4; { polls, in which the guest's name arrives }
   GuestPollInterval = 15; { milliseconds; the guest's timer only looks whether a tick is due }
+  KeyRepeatFlag = $40000000; { WM_KEYDOWN lParam bit 30: key was already down }
 
 type
   TLanGame = class(TComponent)
@@ -338,7 +339,7 @@ begin
     begin
       if (Msg.message = WM_KEYDOWN) and (Msg.wParam = Ord('S')) and (GetKeyState(VK_CONTROL) < 0) then
       begin
-        if (Msg.lParam and $40000000) = 0 then SaveButtonClick(nil);
+        if (Msg.lParam and KeyRepeatFlag) = 0 then SaveButtonClick(nil);
         Handled := True;
       end
       else if (Msg.message = WM_KEYDOWN) and (Msg.wParam = VK_F8) and (GetKeyState(VK_CONTROL) < 0) then
@@ -454,7 +455,7 @@ begin
             GFX.DrawStatusText(WorldStatus);
             DATEN.StatusMessageTicks := 20;
           end;
-        $FFFF: GFX.ShowTileStatusMessage(WorldStatusTileY, WorldStatusTileX);
+        TileStatusCode: GFX.ShowTileStatusMessage(WorldStatusTileY, WorldStatusTileX);
       else
         GFX.ShowStatusMessage(WorldStatusCode);
       end;

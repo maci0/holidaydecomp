@@ -382,6 +382,8 @@ end;
 
 
 procedure LoadMapAtlas(Kind: TMapAtlasKind; Original: Graphics.TBitmap; FileName: string);
+const
+  BmpSignature = $4D42;
 var
   Stream: TFileStream;
   Header: TBitmapFileHeader;
@@ -396,7 +398,7 @@ begin
     try
       if Stream.Read(Header, SizeOf(Header)) <> SizeOf(Header) then Exit;
       if Stream.Read(Info, SizeOf(Info)) <> SizeOf(Info) then Exit;
-      if (Header.bfType <> $4D42) or (Header.bfSize <> Stream.Size) or
+      if (Header.bfType <> BmpSignature) or (Header.bfSize <> Stream.Size) or
         (Header.bfOffBits <> Stream.Position) or (Info.biSize <> SizeOf(Info)) or
         (Info.biPlanes <> 1) or (Info.biBitCount <> 24) or (Info.biCompression <> BI_RGB) or
         (Info.biClrUsed <> 0) then Exit;
@@ -768,18 +770,21 @@ begin
 end;
 
 function TUpscaledBitmap.ComputeHash: LongWord;
+const
+  FnvOffsetBasis = $811C9DC5;
+  FnvPrime = $01000193;
 var
   Y, X, RowBytes: Integer;
   Row: PByteArray;
   H: LongWord;
 begin
-  H := 2166136261;
+  H := FnvOffsetBasis;
   RowBytes := Width * 3;
   for Y := 0 to Height - 1 do
   begin
     Row := ScanLine[Y];
     for X := 0 to RowBytes - 1 do
-      H := (H xor Row^[X]) * 16777619;
+      H := (H xor Row^[X]) * FnvPrime;
   end;
   Result := H;
 end;

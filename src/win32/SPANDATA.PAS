@@ -40,10 +40,19 @@ begin
   Copy(CREDIT.Data3E00_L0000, SizeOf(CREDIT.Data3E00_L0000), $3E00);
 end;
 
+const
+  ChunkBlockBytes = 512;
+  Data1600SplitOffset = $14C;
+  NewsCategoryTableBytes = 180;
+  Data3200BaseOffset = $3200;
+  Data3600BaseOffset = $3600;
+  Data3C00BaseOffset = $3C00;
+  SoundReplayDelayOffset = $3DCE;
+
 { The map header, playlist and actor lookup tables run on from a full 512-byte chunk, which the linker does not pad. }
 procedure CheckAdjacent(const First, Second);
 begin
-  if PChar(@Second) - PChar(@First) <> 512 then raise Exception.Create('Data chunks are not adjacent');
+  if PChar(@Second) - PChar(@First) <> ChunkBlockBytes then raise Exception.Create('Data chunks are not adjacent');
 end;
 
 initialization
@@ -54,17 +63,19 @@ initialization
 
   CopyChunk(SCHIRM.PadData1600_0000_L0000, SizeOf(SCHIRM.PadData1600_0000_L0000),
     SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), 0);
-  CopyChunk(GFX.PadData1600_0000_L014C, SizeOf(GFX.PadData1600_0000_L014C), SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), $14C);
+  CopyChunk(GFX.PadData1600_0000_L014C, SizeOf(GFX.PadData1600_0000_L014C),
+    SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), Data1600SplitOffset);
 
-  CopyChunk(KOMPASS.NewsCategoryTableStartBytes, 30, KOMPASS.NewsCategoryByMessageKind, 180, 0);
-  CopyChunk(KOMPASS.NewsCategoryWords15And16Bytes, 4, KOMPASS.NewsCategoryByMessageKind, 180, 30);
-  CopyChunk(KOMPASS.NewsCategoryWords17To48Bytes, 64, KOMPASS.NewsCategoryByMessageKind, 180, 34);
-  CopyChunk(KOMPASS.Data1A00_0000, SizeOf(KOMPASS.Data1A00_0000), KOMPASS.NewsCategoryByMessageKind, 180, 98);
+  CopyChunk(KOMPASS.NewsCategoryTableStartBytes, 30, KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, 0);
+  CopyChunk(KOMPASS.NewsCategoryWords15And16Bytes, 4, KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, 30);
+  CopyChunk(KOMPASS.NewsCategoryWords17To48Bytes, 64, KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, 34);
+  CopyChunk(KOMPASS.Data1A00_0000, SizeOf(KOMPASS.Data1A00_0000),
+    KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, 98);
 
-  CopyAnimationChunks(SCHLUSS.Data3200, SizeOf(SCHLUSS.Data3200), $3200);
-  CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), $3600);
-  CopyAnimationChunks(UBERMENU.Data3C00, SizeOf(UBERMENU.Data3C00), $3C00);
-  CopyAnimationChunks(CREDIT.SoundReplayDelayBytes, SizeOf(CREDIT.SoundReplayDelayBytes), $3DCE);
+  CopyAnimationChunks(SCHLUSS.Data3200, SizeOf(SCHLUSS.Data3200), Data3200BaseOffset);
+  CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), Data3600BaseOffset);
+  CopyAnimationChunks(UBERMENU.Data3C00, SizeOf(UBERMENU.Data3C00), Data3C00BaseOffset);
+  CopyAnimationChunks(CREDIT.SoundReplayDelayBytes, SizeOf(CREDIT.SoundReplayDelayBytes), SoundReplayDelayOffset);
 
   CheckAdjacent(SCHLUSS.Data2E00, SCHLUSS.Data3000);
   CheckAdjacent(SCHLUSS.Data3000, SCHLUSS.Data3200_L0000);

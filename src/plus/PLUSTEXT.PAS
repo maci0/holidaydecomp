@@ -37,9 +37,9 @@ const
   Baseline = 11;
   MaxFontWidth = 24;
   MaxTextLines = 16;
-  TrueTypePitchFlag = 4;
-  PreferTrueType = 7;
-  AntialiasedQuality = 4;
+  Windows1252CodePage = 1252;
+  GgiMarkNonExistingGlyphs = 1;
+  MissingGlyphIndex = $FFFF;
   InvalidPixel = $FFFFFFFF;
 
 var
@@ -104,7 +104,7 @@ begin
   else if Width > MaxFontWidth then Width := MaxFontWidth;
   if Fonts[Scale, Width] = 0 then
     Fonts[Scale, Width] := CreateFont(-FontHeight * Scale, Width, 0, 0, FW_NORMAL, 0, 0, 0, ANSI_CHARSET,
-      PreferTrueType, CLIP_DEFAULT_PRECIS, AntialiasedQuality, DEFAULT_PITCH, 'Arial');
+      OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Arial');
   OutlineFont := Fonts[Scale, Width];
 end;
 
@@ -122,9 +122,9 @@ begin
     if IsOutlineCandidate(Chr(Code)) then
     begin
       Ch := Chr(Code);
-      if MultiByteToWideChar(1252, 0, @Ch, 1, @WideCh, 1) = 1 then
-        if (GetGlyphIndicesW(Render.Target, @WideCh, 1, @GlyphIndex, 1) <> InvalidPixel) and
-          (GlyphIndex <> $FFFF) then
+      if MultiByteToWideChar(Windows1252CodePage, 0, @Ch, 1, @WideCh, 1) = 1 then
+        if (GetGlyphIndicesW(Render.Target, @WideCh, 1, @GlyphIndex, GgiMarkNonExistingGlyphs) <> InvalidPixel) and
+          (GlyphIndex <> MissingGlyphIndex) then
         begin
           WideChars[Code] := WideCh;
           OutlineValid[Render.Scale, Code] := True;
@@ -169,7 +169,7 @@ begin
   if Font = 0 then Exit;
   if SelectObject(Target, Font) = 0 then Exit;
   if not GetTextMetrics(Target, Metrics) then Exit;
-  if Metrics.tmPitchAndFamily and TrueTypePitchFlag = 0 then Exit;
+  if Metrics.tmPitchAndFamily and TMPF_TRUETYPE = 0 then Exit;
   Render.AverageWidth := Metrics.tmAveCharWidth;
   EnsureGlyphCache(Render);
   SetBkMode(Target, TRANSPARENT);
@@ -344,9 +344,6 @@ end;
 procedure DrawScaledText(Target, Atlas: HDC; Scale, Band, Left, Top, Width: Integer;
   TextAlignment: Word; SingleLine: Boolean; const Text: string;
   const Columns, Advances: TFontByteTable);
-const
-  TextAlignCenter = 1;
-  TextAlignRight = 2;
 type
   TSpan = record
     StartIdx, EndIdx: Integer;
@@ -521,7 +518,7 @@ begin
     SetMapMode(DC, MM_TEXT);
     Font := OutlineFont(Scale, 0);
     if (Font <> 0) and (SelectObject(DC, Font) <> 0) and GetTextMetrics(DC, Metrics) and
-      (Metrics.tmPitchAndFamily and TrueTypePitchFlag <> 0) then
+      (Metrics.tmPitchAndFamily and TMPF_TRUETYPE <> 0) then
     begin
       Render.AverageWidth := Metrics.tmAveCharWidth;
       EnsureGlyphCache(Render);

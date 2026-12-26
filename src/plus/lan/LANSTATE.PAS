@@ -30,6 +30,8 @@ uses SysUtils;
 const
   FirstVictoryYear = 2056;
   MaxSaveBytes = 64 * 1024 * 1024;
+  FnvOffsetBasis = $811C9DC5;
+  FnvPrime = $01000193;
 
 function DecideLanOutcome(Year: Word; FirstWorth, SecondWorth, LoanLimit,
   FirstPreviousTotal, SecondPreviousTotal: LongInt): Byte;
@@ -66,13 +68,13 @@ var
   Count, I: Integer;
 begin
   Seek(Data, 0);
-  Result := $811C9DC5;
+  Result := FnvOffsetBasis;
   while Bytes > 0 do
   begin
     Count := SizeOf(Chunk);
     if Bytes < Count then Count := Bytes;
     BlockRead(Data, Chunk, Count);
-    for I := 0 to Count - 1 do Result := (Result xor Chunk[I]) * $01000193;
+    for I := 0 to Count - 1 do Result := (Result xor Chunk[I]) * FnvPrime;
     Dec(Bytes, Count);
   end;
 end;

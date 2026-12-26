@@ -26,6 +26,9 @@ procedure RemoveBuiltChoices;
 { The palms grow by random numbers that both games know. }
 procedure GrowPalms;
 
+const
+  TileStatusCode = $FFFF;
+
 type
   TWorldTile = record
     X, Y: Integer;
@@ -50,6 +53,7 @@ uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, MAP, OBJEKT, SCHLU
 
 const
   WorldVersion = 7;
+  NoRegionId = $FFFF;
   LastBuildingKind = 126;
   LastTimeUnit = 7;
   LargestCurrencyFactor = 1000;
@@ -885,7 +889,7 @@ begin
     (Integer(Header^.RegionCount) > High(SmallInt)) or
     (Integer(Header^.FirstCount) + Header^.SecondCount + Header^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
-  if Header^.StatusCode = $FFFF then
+  if Header^.StatusCode = TileStatusCode then
   begin
     if (Header^.StatusTileX > LastMapTileIndex) or (Header^.StatusTileY > LastMapTileIndex) then Exit;
   end
@@ -953,7 +957,7 @@ begin
     WorldError := 'region grid';
     for X := 0 to LastHalfTileIndex do
       for Y := 0 to LastMapTileIndex do
-        if (Grids^.Region[X, Y] > Header^.RegionCount) and (Grids^.Region[X, Y] <> $FFFF) then Exit;
+        if (Grids^.Region[X, Y] > Header^.RegionCount) and (Grids^.Region[X, Y] <> NoRegionId) then Exit;
   end;
 
   if not SameKeys then
@@ -1163,7 +1167,7 @@ begin
     TileRegionIdHalfMap^ := Grids^.Region;
     for X := 0 to LastHalfTileIndex do
       for Y := 0 to LastMapTileIndex do
-        if TileRegionIdHalfMap^[X, Y] = $FFFF then TileRegionIdHalfMap^[X, Y] := 0;
+        if TileRegionIdHalfMap^[X, Y] = NoRegionId then TileRegionIdHalfMap^[X, Y] := 0;
   end;
   for I := 1 to 2 do DATEN.LanNames[I] := Header^.LanNames[I];
   WorldStatusLocale := Header^.Locale;

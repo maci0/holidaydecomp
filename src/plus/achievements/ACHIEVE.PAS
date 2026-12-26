@@ -31,7 +31,22 @@ const
   ToastWidth = 286;
   ToastHeight = 56;
   ToastMargin = 8;
-  AntialiasedQuality = 4;
+
+  FnvOffsetBasis = $811C9DC5;
+  FnvPrime = $01000193;
+  TutorialScenarioIndex = 7;
+  FullConditionThreshold = 127;
+
+  KindPowerPlant = 32;
+  KindSewagePlant = 33;
+  KindZoo = 69;
+  KindWaterPark = 70;
+  KindCasino = 73;
+  KindTheatre = 75;
+
+  EventBitSurfChampionship = 1;
+  EventBitIslandOpen = 2;
+  EventBitMissHoliday = 4;
 
   { BGR color constants }
   ColCardBg = $001C1914;
@@ -46,6 +61,8 @@ const
   ColGreen = $0060D878;
   ColText = $00F0ECE4;
   ColMuted = $00A8A094;
+  ColLockedDesc = $007C756A;
+  ColLockedMeta = $006A645B;
   ColBadgeBg = $00322D25;
 
 type
@@ -167,7 +184,7 @@ end;
 function MakeFont(HeightPx, Weight: Integer): HFONT;
 begin
   Result := CreateFont(-HeightPx, 0, 0, 0, Weight, 0, 0, 0, DEFAULT_CHARSET,
-    OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, AntialiasedQuality,
+    OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
     DEFAULT_PITCH or FF_SWISS, 'Tahoma');
 end;
 
@@ -271,12 +288,12 @@ var
   P: PByte;
   I: Integer;
 begin
-  Result := $811C9DC5;
+  Result := FnvOffsetBasis;
   if MAP.TerrainHeightMap = nil then Exit;
   P := PByte(MAP.TerrainHeightMap);
   for I := 0 to MAP.TerrainGridBytes - 1 do
   begin
-    Result := (Result xor P^) * $01000193;
+    Result := (Result xor P^) * FnvPrime;
     Inc(P);
   end;
 end;
@@ -328,7 +345,7 @@ begin
     with FNode^ do
       if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
-        if Condition >= 127 then Inc(FullCond) else Inc(Damaged);
+        if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
     FNode := FNode^.Next;
   end;
   SNode := SCHLUSS.PSecondRegionChildNode(MAP.SecondRegionChildHeadOffset);
@@ -337,7 +354,7 @@ begin
     with SNode^ do
       if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
-        if Condition >= 127 then Inc(FullCond) else Inc(Damaged);
+        if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
     SNode := SNode^.Next;
   end;
 end;
@@ -349,7 +366,7 @@ var
 begin
   if DATEN.LanMatch then Exit;
   if ScenarioAchievement(DATEN.ScenarioIndex, Id) then Unlock(Id);
-  if (DATEN.ScenarioIndex <> 7) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
+  if (DATEN.ScenarioIndex <> TutorialScenarioIndex) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
     Unlock(achHardVictory);
   if Score.RatingScore >= 80 then
     Unlock(achHighScorer);
@@ -392,12 +409,12 @@ begin
           Inc(OwnedTiles);
           if CheckMilestones then
           begin
-            if Kind = 32 then HasPower := True
-            else if Kind = 33 then HasSewage := True
-            else if Kind = 69 then HasZoo := True
-            else if Kind = 70 then HasWaterPark := True
-            else if Kind = 75 then HasTheatre := True
-            else if Kind = 73 then HasCasino := True;
+            if Kind = KindPowerPlant then HasPower := True
+            else if Kind = KindSewagePlant then HasSewage := True
+            else if Kind = KindZoo then HasZoo := True
+            else if Kind = KindWaterPark then HasWaterPark := True
+            else if Kind = KindTheatre then HasTheatre := True
+            else if Kind = KindCasino then HasCasino := True;
             if IsAirportKind(Kind) then HasAirport := True;
             if IsJumboAirportKind(Kind) then HasJumbo := True;
             if IsHarborKind(Kind) then HasHarbor := True;
@@ -998,7 +1015,7 @@ begin
   else
   begin
     TitleColor := ColMuted;
-    DescColor := $007C756A;
+    DescColor := ColLockedDesc;
   end;
 
   TextRect := Classes.Rect(TextLeft, Rect.Top + 6 * UIScale, Rect.Right - RightW - Pad, Rect.Top + 24 * UIScale);
@@ -1018,7 +1035,7 @@ begin
     MetaText := Copy(Progress.UnlockedAt[Id], 1, 10)
   else
     MetaText := Local('Locked', 'Offen');
-  if Unlocked then TitleColor := ColGreen else TitleColor := $006A645B;
+  if Unlocked then TitleColor := ColGreen else TitleColor := ColLockedMeta;
   DrawTextBox(DC, FontMeta, TitleColor, RightRect, MetaText,
     DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
 
@@ -1191,11 +1208,11 @@ begin
 
     { Special event auctions (FirstName = sponsor) }
     MAP.NewsSurfChampionshipSponsored:
-      if CanEarnFor(Byte(FirstName)) then RecordEventBit(1);
+      if CanEarnFor(Byte(FirstName)) then RecordEventBit(EventBitSurfChampionship);
     MAP.NewsIslandOpenSigned:
-      if CanEarnFor(Byte(FirstName)) then RecordEventBit(2);
+      if CanEarnFor(Byte(FirstName)) then RecordEventBit(EventBitIslandOpen);
     MAP.NewsMissHolidaySponsored:
-      if CanEarnFor(Byte(FirstName)) then RecordEventBit(4);
+      if CanEarnFor(Byte(FirstName)) then RecordEventBit(EventBitMissHoliday);
 
     { Auction selector 6 (FirstName = bidder > 0; disaster end passes 0) }
     MAP.NewsEarthquakeOver:

@@ -26,6 +26,7 @@ const
   TextLeft = Margin + MarkSize + 5;
   InputHeight = 18;
   Background = TColor($00302820);
+  NoticeColor = TColor($00A0D8E8);
 
 type
   TLine = record
@@ -120,7 +121,7 @@ begin
     begin
       Bottom := Y + TextHeight(Canvas, Text, ClientWidth - (TextLeft + Margin) * UIScale);
       Area := Rect(TextLeft * UIScale, Y, ClientWidth - Margin * UIScale, Bottom);
-      if Mark = clNone then Canvas.Font.Color := TColor($00A0D8E8) else Canvas.Font.Color := clWhite;
+      if Mark = clNone then Canvas.Font.Color := NoticeColor else Canvas.Font.Color := clWhite;
       Canvas.Brush.Style := bsClear;
       DrawText(Canvas.Handle, PChar(Text), Length(Text), Area, DT_WORDBREAK or DT_NOPREFIX);
       Canvas.Brush.Style := bsSolid;
