@@ -62,7 +62,7 @@
     },
     {
       "to": "terrain-layers",
-      "src": "STATEIO.PAS:42",
+      "src": "STATEIO.PAS:37",
       "doc": "Write height, base kind, structure, slope, variant, owner and rating grids.",
       "from": "before-map",
       "calls": [
@@ -71,7 +71,7 @@
     },
     {
       "to": "region-index",
-      "src": "STATEIO.PAS:49",
+      "src": "STATEIO.PAS:44",
       "doc": "Write coarse values, half-resolution region IDs and the highest region ID.",
       "from": "terrain-layers",
       "calls": [

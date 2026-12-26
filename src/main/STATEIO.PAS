@@ -30,11 +30,6 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
   SOUND, BAUEN, MAP, UEMAP2{$IFDEF WIN32}, UIBASE{$ENDIF};
 {$ENDIF}
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
-
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot(var StateFile: file);
 begin

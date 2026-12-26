@@ -59,18 +59,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Start | initialize | `loadMap \|\| scenario` | Complete | Clear layers for a load or scenario and finish progress immediately. | `progress = 100` | `ShowProgressMessage(3)` `ResetMapLayers` `UpdateProgressPercent(100)` | [`MAP.PAS:3159`](../../../../src/main/MAP.PAS#L3159) |
-| 1 | Start | initialize | `!loadMap && !scenario` | Choose generator | Clear layers and allocate the two polygon work buffers. | `progress = 5` | `ShowProgressMessage(1)` `ResetMapLayers` `UpdateProgressPercent(5)` `GetMem (mask and backup)` | [`MAP.PAS:3171`](../../../../src/main/MAP.PAS#L3171) |
-| 2 | Choose generator | automatic | `generator == 0` | Smooth | Raise terrain along the closed path. |  | `GenerateClosedPathTerrain` | [`MAP.PAS:3174`](../../../../src/main/MAP.PAS#L3174) |
-| 3 | Choose generator | automatic | `generator == 1` | Smooth | Scatter twenty terrain groups around the map. |  | `GenerateScatteredTerrain(20)` | [`MAP.PAS:3175`](../../../../src/main/MAP.PAS#L3175) |
-| 4 | Choose generator | automatic | `generator == 2` | Smooth | Generate terrain around the central area. |  | `GenerateCentralTerrain` | [`MAP.PAS:3176`](../../../../src/main/MAP.PAS#L3176) |
-| 5 | Choose generator | automatic | `generator < 0 \|\| generator > 2` | Smooth | Proceed to smoothing when the selector matches no generator. |  |  | [`MAP.PAS:3178`](../../../../src/main/MAP.PAS#L3178) |
-| 6 | Smooth | automatic |  | Slopes | Release both polygon buffers and smooth the height grid. | `progress = 32` | `FreeMem (mask and backup)` `UpdateProgressPercent(26)` `SmoothTerrainHeights` `UpdateProgressPercent(32)` | [`MAP.PAS:3178`](../../../../src/main/MAP.PAS#L3178) |
-| 7 | Slopes | automatic |  | Variants | Recompute slopes across the map after smoothing. | `progress = 48` | `UpdateAllTerrainSlopes` `UpdateProgressPercent(48)` | [`MAP.PAS:3183`](../../../../src/main/MAP.PAS#L3183) |
-| 8 | Variants | automatic |  | Rivers | Populate tile variants and palm trees before laying rivers. | `progress = 51` | `PopulateTerrainVariantsAndPalmTrees` `UpdateProgressPercent(51)` | [`MAP.PAS:3185`](../../../../src/main/MAP.PAS#L3185) |
-| 9 | Rivers | automatic |  | Regions | Attempt the configured number of rivers. | `progress = 70` | `GenerateRivers` `UpdateProgressPercent(70)` | [`MAP.PAS:3187`](../../../../src/main/MAP.PAS#L3187) |
-| 10 | Regions | automatic |  | Coarse effects | Rebuild connected land regions for subsequent world logic. | `progress = 74` | `RebuildLandRegions` `UpdateProgressPercent(74)` | [`MAP.PAS:3189`](../../../../src/main/MAP.PAS#L3189) |
-| 11 | Coarse effects | automatic |  | Complete | Apply the initial coarse map effects and finish progress. | `progress = 100` | `ApplyInitialCoarseMapEffects` `UpdateProgressPercent(100)` | [`MAP.PAS:3191`](../../../../src/main/MAP.PAS#L3191) |
+| 0 | Start | initialize | `loadMap \|\| scenario` | Complete | Clear layers for a load or scenario and finish progress immediately. | `progress = 100` | `ShowProgressMessage(3)` `ResetMapLayers` `UpdateProgressPercent(100)` | [`MAP.PAS:3164`](../../../../src/main/MAP.PAS#L3164) |
+| 1 | Start | initialize | `!loadMap && !scenario` | Choose generator | Clear layers and allocate the two polygon work buffers. | `progress = 5` | `ShowProgressMessage(1)` `ResetMapLayers` `UpdateProgressPercent(5)` `GetMem (mask and backup)` | [`MAP.PAS:3176`](../../../../src/main/MAP.PAS#L3176) |
+| 2 | Choose generator | automatic | `generator == 0` | Smooth | Raise terrain along the closed path. |  | `GenerateClosedPathTerrain` | [`MAP.PAS:3179`](../../../../src/main/MAP.PAS#L3179) |
+| 3 | Choose generator | automatic | `generator == 1` | Smooth | Scatter twenty terrain groups around the map. |  | `GenerateScatteredTerrain(20)` | [`MAP.PAS:3180`](../../../../src/main/MAP.PAS#L3180) |
+| 4 | Choose generator | automatic | `generator == 2` | Smooth | Generate terrain around the central area. |  | `GenerateCentralTerrain` | [`MAP.PAS:3181`](../../../../src/main/MAP.PAS#L3181) |
+| 5 | Choose generator | automatic | `generator < 0 \|\| generator > 2` | Smooth | Proceed to smoothing when the selector matches no generator. |  |  | [`MAP.PAS:3183`](../../../../src/main/MAP.PAS#L3183) |
+| 6 | Smooth | automatic |  | Slopes | Release both polygon buffers and smooth the height grid. | `progress = 32` | `FreeMem (mask and backup)` `UpdateProgressPercent(26)` `SmoothTerrainHeights` `UpdateProgressPercent(32)` | [`MAP.PAS:3183`](../../../../src/main/MAP.PAS#L3183) |
+| 7 | Slopes | automatic |  | Variants | Recompute slopes across the map after smoothing. | `progress = 48` | `UpdateAllTerrainSlopes` `UpdateProgressPercent(48)` | [`MAP.PAS:3188`](../../../../src/main/MAP.PAS#L3188) |
+| 8 | Variants | automatic |  | Rivers | Populate tile variants and palm trees before laying rivers. | `progress = 51` | `PopulateTerrainVariantsAndPalmTrees` `UpdateProgressPercent(51)` | [`MAP.PAS:3190`](../../../../src/main/MAP.PAS#L3190) |
+| 9 | Rivers | automatic |  | Regions | Attempt the configured number of rivers. | `progress = 70` | `GenerateRivers` `UpdateProgressPercent(70)` | [`MAP.PAS:3192`](../../../../src/main/MAP.PAS#L3192) |
+| 10 | Regions | automatic |  | Coarse effects | Rebuild connected land regions for subsequent world logic. | `progress = 74` | `RebuildLandRegions` `UpdateProgressPercent(74)` | [`MAP.PAS:3194`](../../../../src/main/MAP.PAS#L3194) |
+| 11 | Coarse effects | automatic |  | Complete | Apply the initial coarse map effects and finish progress. | `progress = 100` | `ApplyInitialCoarseMapEffects` `UpdateProgressPercent(100)` | [`MAP.PAS:3196`](../../../../src/main/MAP.PAS#L3196) |
 
 ## Events
 

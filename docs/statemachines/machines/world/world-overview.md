@@ -55,11 +55,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GFX.PAS:1839`](../../../../src/main/GFX.PAS#L1839) |
+| 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GFX.PAS:1836`](../../../../src/main/GFX.PAS#L1836) |
 | 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:883`](../../../../src/main/SCHIRM.PAS#L883) |
 | 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1956`](../../../../src/main/ABRECHNE.PAS#L1956) |
 | 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`SESSION.PAS:554`](../../../../src/main/SESSION.PAS#L554) |
-| 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GFX.PAS:1839`](../../../../src/main/GFX.PAS#L1839) |
+| 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GFX.PAS:1836`](../../../../src/main/GFX.PAS#L1836) |
 | 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:883`](../../../../src/main/SCHIRM.PAS#L883) |
 | 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1956`](../../../../src/main/ABRECHNE.PAS#L1956) |
 | 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SESSION.PAS:554`](../../../../src/main/SESSION.PAS#L554) |

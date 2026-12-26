@@ -75,8 +75,8 @@ stateDiagram-v2
 | 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2090`](../../../../src/main/ABRECHNE.PAS#L2090) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:226`](../../../../src/main/WAVEFX.PAS#L226) |
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:226`](../../../../src/main/WAVEFX.PAS#L226) |
-| 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
-| 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:59`](../../../../src/main/STATEIO.PAS#L59) |
+| 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
+| 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:54`](../../../../src/main/STATEIO.PAS#L54) |
 | 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
 | 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:577`](../../../../src/main/LANGAME.PAS#L577) |
 

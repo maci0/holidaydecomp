@@ -233,7 +233,7 @@
     },
     {
       "to": "core-state-stream",
-      "src": "STATEIO.PAS:182",
+      "src": "STATEIO.PAS:177",
       "doc": "Inspect the core record traversal inside full-game persistence.",
       "from": "idle",
       "event": "core-state-stream"
@@ -254,7 +254,7 @@
     },
     {
       "to": "game-resources",
-      "src": "GAMELOAD.PAS:288",
+      "src": "GAMELOAD.PAS:283",
       "doc": "Inspect loading and releasing the English game resources.",
       "from": "idle",
       "event": "game-resources"

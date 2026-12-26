@@ -44,11 +44,6 @@ begin
 end;
 {$F+}
 
-const
-  TerrainGridBytes = SizeOf(MAP.TTileByteGrid);
-  CoarseMapBytes = SizeOf(MAP.TCoarseMapValues);
-  RegionIdGridBytes = SizeOf(MAP.TTileWordGrid);
-
 {$F-}
 procedure AllocateMapLayers;
 begin

@@ -69,10 +69,10 @@ stateDiagram-v2
 | 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1440`](../../../../src/main/MONITOR.PAS#L1440) |
 | 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:799`](../../../../src/main/MONITOR.PAS#L799) |
 | 4 | Storage entry points | terrain-export |  | Terrain export | Inspect the terrain export record sequence. |  |  | [`MONITOR.PAS:1580`](../../../../src/main/MONITOR.PAS#L1580) |
-| 5 | Storage entry points | core-state-stream |  | Core game stream | Inspect the core record traversal inside full-game persistence. |  |  | [`STATEIO.PAS:182`](../../../../src/main/STATEIO.PAS#L182) |
+| 5 | Storage entry points | core-state-stream |  | Core game stream | Inspect the core record traversal inside full-game persistence. |  |  | [`STATEIO.PAS:177`](../../../../src/main/STATEIO.PAS#L177) |
 | 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1520`](../../../../src/main/MONITOR.PAS#L1520) |
 | 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1328`](../../../../src/main/MONITOR.PAS#L1328) |
-| 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:288`](../../../../src/main/GAMELOAD.PAS#L288) |
+| 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:283`](../../../../src/main/GAMELOAD.PAS#L283) |
 | 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:511`](../../../../src/main/DATEN.PAS#L511) |
 | 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:50`](../../../../src/main/SPANDATA.PAS#L50) |
 

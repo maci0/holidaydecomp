@@ -236,14 +236,14 @@
       "to": "storage",
       "event": "explore-storage",
       "doc": "Trace how the game saves the island and restores it from a file.",
-      "src": "STATEIO.PAS:59",
+      "src": "STATEIO.PAS:54",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "STATEIO.PAS:59",
+      "src": "STATEIO.PAS:54",
       "from": "storage"
     },
     {

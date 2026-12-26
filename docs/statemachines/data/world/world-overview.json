@@ -87,7 +87,7 @@
     {
       "from": "entry-points",
       "to": "terrain-generation",
-      "src": "GFX.PAS:1839",
+      "src": "GFX.PAS:1836",
       "doc": "Terrain setup runs during map initialization.",
       "event": "initialize-terrain",
       "calls": [
@@ -127,7 +127,7 @@
     {
       "from": "terrain-generation",
       "to": "entry-points",
-      "src": "GFX.PAS:1839",
+      "src": "GFX.PAS:1836",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },

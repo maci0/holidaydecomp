@@ -116,6 +116,11 @@ type
   PTileWordGrid = ^TTileWordGrid;
   TCoarseMapValues = array[0..LastHalfTileIndex, 0..LastHalfTileIndex] of Byte;
   PCoarseMapValues = ^TCoarseMapValues;
+const
+  TerrainGridBytes = SizeOf(TTileByteGrid);
+  CoarseMapBytes = SizeOf(TCoarseMapValues);
+  RegionIdGridBytes = SizeOf(TTileWordGrid);
+type
   TByteAnimationFrame = packed record
     case Boolean of
       False: (PixelOffsetX, PixelOffsetY, Direction, StepAction: Byte);
