@@ -639,7 +639,6 @@ var
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   DCs: TRenderDCs absolute PalmAtlasDC;
   Painted: Byte absolute RenderedTilePaintedStorage;
-  ObjectSheet: Word absolute RenderedObjectSheet;
   SpriteIndex: SmallInt absolute SpriteDescriptorIndex;
   ImageTop: SmallInt absolute ElevationPixelOffset;
   ImageHeight: SmallInt absolute RenderedTileImageHeightStorage;
@@ -891,7 +890,7 @@ begin
               Painted := 1;
             end;
           end;
-          ObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
+          RenderedObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
           SpriteIndex := ObjectIndex;
           ImageTop := R.ObjectElevation * 9 + Objects^[SpriteIndex].Top;
           R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
@@ -901,11 +900,11 @@ begin
           begin
             {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[ObjectSheet],
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[RenderedObjectSheet],
               Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].MaskY, SRCAND);
             {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[ObjectSheet],
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[RenderedObjectSheet],
               Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].SourceY, SRCINVERT);
             Painted := 1;
           end;
@@ -1006,7 +1005,7 @@ begin
           begin
             R.HalfWidth := Objects^[SpriteIndex].HalfWidth;
             R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth - Objects^[SpriteIndex].UnsignedWidth * R.RowParity);
-            ObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
+            RenderedObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
             {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
 {$IFDEF PLUS}
@@ -1014,7 +1013,7 @@ begin
 {$ELSE}
               R.LimitY - R.DestinationY,
 {$ENDIF}
-              DCs[ObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
+              DCs[RenderedObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].MaskY, SRCAND);
             {$IFDEF PLUS}MapSpriteBlt{$ELSE}WinProcs.BitBlt{$ENDIF}
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
@@ -1023,7 +1022,7 @@ begin
 {$ELSE}
               R.LimitY - R.DestinationY,
 {$ENDIF}
-              DCs[ObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
+              DCs[RenderedObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].SourceY, SRCPAINT);
           end;
         end;

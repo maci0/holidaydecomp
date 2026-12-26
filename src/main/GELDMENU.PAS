@@ -305,15 +305,14 @@ const
   RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
 var
   CaptionBanks: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
+  RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
 
 {$IFDEF PLUS}
 procedure ApplyLanFinanceAction(Button: Byte);
-var
-  Cycles: TRenovationCycles absolute SCHLUSS.Data3200;
 begin
   case Button of
-    18: DATEN.RenovationPeriods[ActiveCompany - 1] := Cycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
-    19: DATEN.RenovationPeriods[ActiveCompany - 1] := Cycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
+    18: DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
+    19: DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
     20: with MAP.ActorStatusPtr^ do
           if AdvertisingLevels[ActiveCompany] > 0 then Dec(AdvertisingLevels[ActiveCompany]);
     21: with MAP.ActorStatusPtr^ do
@@ -329,9 +328,8 @@ end;
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 const
   FinanceTermsSizeCheck = 1 div Ord(SizeOf(MAP.TFinanceTerms) = 24);
-var
-  RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
 {$IFDEF PLUS}
+var
   ReleasedButton: Byte;
 {$ENDIF}
 begin

@@ -210,6 +210,9 @@ type
   TBitmap = Graphics.TBitmap;
 {$ENDIF}
 
+var
+  OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
+
 { ADDRESS: MAIN 0x001702e9 }
 function TUebersichtsmap2.HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt): Byte;
 begin
@@ -257,8 +260,6 @@ end;
 
 { ADDRESS: MAIN 0x001704b1 }
 function GetOwnershipReliefAtlasY(CellX, CellY: Word): Word;
-var
-  OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
       (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or
@@ -295,8 +296,6 @@ end;
 
 { ADDRESS: MAIN 0x00170684 }
 function GetOwnershipSlopeAtlasY(CellX, CellY: Word): Word;
-var
-  OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 begin
   if ((TerrainBaseKindMap^[CellX, CellY] >= FirstRoadTerrainKind) and
       (TerrainBaseKindMap^[CellX, CellY] <= LastRiverBridgeTerrainKind)) or

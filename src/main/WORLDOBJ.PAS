@@ -63,6 +63,13 @@ type
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
+  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
+  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
+  LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
+  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
+  Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
+  FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
+  SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
@@ -97,16 +104,12 @@ end;
 
 { ADDRESS: MAIN 0x000f014c }
 function GetActorClassZeroCount(Actor: Byte): LongInt;
-var
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorClassZeroCount := ClassZeroCounts.Counts[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f0172 }
 procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
-var
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   ClassZeroCounts.Counts[Actor] := Count;
 end;
@@ -174,8 +177,6 @@ var
 
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
-var
-  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   Loans.Balances[Actor] := Amount;
   LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
@@ -184,8 +185,6 @@ end;
 {$F-}
 { ADDRESS: MAIN 0x000f04ce }
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
-var
-  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
   if Loans.Balances[Actor] < 0 then
@@ -202,16 +201,12 @@ end;
 
 { ADDRESS: MAIN 0x000f05a0 }
 function GetActorLoanInterestCharge(Actor: Byte): LongInt;
-var
-  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
 begin
   GetActorLoanInterestCharge := LoanCharges.Charges[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f05c6 }
 procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
-var
-  LoanRequestFlags: array[1..8] of Byte absolute MAP.ActorLoanRequestFlags;
 begin
   if MAP.FinanceTerms.LoanLimit - Amount >= GetActorLoanBalance(Actor) then
   begin
@@ -224,8 +219,6 @@ end;
 
 { ADDRESS: MAIN 0x000f061b }
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
-var
-  LoanRequestFlags: array[1..8] of Byte absolute MAP.ActorLoanRequestFlags;
 begin
   if (GetActorBalance(Actor) >= Amount) and (GetActorLoanBalance(Actor) > 0) then
   begin
@@ -447,8 +440,6 @@ var
   Region: SCHLUSS.PRegionState;
   Owner: Byte;
   RegionId: Word;
-  Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
@@ -525,8 +516,6 @@ var
   Region: SCHLUSS.PRegionState;
   Owner: Byte;
   RegionId: Word;
-  Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   RegionId := GFX.GetRegionIdAtCell(TileX, TileY);
@@ -676,8 +665,6 @@ var
 {$IFNDEF WIN32}
   PackedTile: LongInt absolute TileX;
 {$ENDIF}
-  FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
 begin
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
@@ -759,8 +746,6 @@ end;
 { ADDRESS: MAIN 0x000f1a66 }
 procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; DistanceLookupValue: Byte);
 var
-  FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
   FirstChild: SCHLUSS.PFirstRegionChildNode;
   SecondChild: SCHLUSS.PSecondRegionChildNode;
   Found: Boolean;
@@ -807,7 +792,6 @@ procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt
 var
   Region: SCHLUSS.PRegionState;
   TileX, TileY: Byte;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(OriginX, OriginY));
   for TileX := Byte(OriginX) to Byte(Footprints^[Kind].Width + OriginX - 1) do
@@ -864,7 +848,6 @@ procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);
 var
   TileX, TileY, Variant: Byte;
   UnusedFrameBytes: array[0..4] of Byte;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 begin
   with SCHLUSS.PPlacementNode(PlacementPtr)^ do
   begin
@@ -1073,7 +1056,6 @@ var
   Node: SCHLUSS.PPlacementNode;
   BridgeDemolitionCost: LongInt;
   TargetPoint: TPoint absolute PackedPoint;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 {$IFNDEF WIN32}
   ScanPoint: TPoint absolute ScanX;
 {$ENDIF}
@@ -1325,7 +1307,6 @@ end;
 procedure InitializeFinanceAndRegionState;
 var
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
-  LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   ActorIndex: Word;
 begin
   for ActorIndex := 2 to 8 do
