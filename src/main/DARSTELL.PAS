@@ -44,6 +44,13 @@ type
     Road: PRoadSpritePositions;
     River: PRiverSpritePositions;
   end;
+  TTileDrawParametersView = packed record
+{$IFNDEF WIN32}
+    Prefix: array[0..1] of Byte;
+{$ENDIF}
+    SpriteBase: array[0..9] of Byte;
+    Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt;
+  end;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
@@ -601,13 +608,6 @@ type
     Graphic: PGraphicPositionView;
     Ground: PGroundSpritePositions;
   end;
-  TRenderBackground = packed record
-{$IFNDEF WIN32}
-    LeadingDataBytes: array[0..1] of Byte;
-{$ENDIF}
-    SlopeTableOffsets: array[0..9] of Byte;
-    RoofHeight, Reserved, SourceX, SourceY, MaskX, MaskY, Top: SmallInt;
-  end;
   TRenderHalfWidths = packed record
     LeadingTableBytes: array[0..137] of Byte;
     Values: array[0..1] of SmallInt;
@@ -631,9 +631,9 @@ var
   Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
 {$IFDEF WIN32}
-  Background: TRenderBackground absolute DATEN.TerrainSlopeTableOffsets;
+  Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
 {$ELSE}
-  Background: TRenderBackground absolute DATEN.PadData1200_0000;
+  Background: TTileDrawParametersView absolute DATEN.PadData1200_0000;
 {$ENDIF}
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
@@ -839,7 +839,7 @@ begin
           end
           else
           begin
-            GroundIndex := Background.SlopeTableOffsets[R.GroundKind] + R.SlopeKind;
+            GroundIndex := Background.SpriteBase[R.GroundKind] + R.SlopeKind;
             if R.StructureKind = EmptyStructureTileKind then
               SpriteIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.TileVariant
             else
@@ -870,11 +870,11 @@ begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           if (R.SlopeKind <> FlatTerrainSlopeKind) and (Objects^[ObjectIndex].Roof = 1) then
           begin
-            ImageTop := R.ObjectElevation * 9 + Background.Top;
+            ImageTop := R.ObjectElevation * 9 + Background.HeightBias;
             if R.TerrainElevation = R.ObjectElevation then
-              ImageHeight := Background.RoofHeight - 9
+              ImageHeight := Background.Height - 9
             else
-              ImageHeight := Background.RoofHeight;
+              ImageHeight := Background.Height;
             R.DestinationY := R.ScreenY - ImageTop;
             if R.DestinationY <= R.LimitY then
             begin

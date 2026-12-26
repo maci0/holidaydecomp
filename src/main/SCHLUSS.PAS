@@ -200,6 +200,7 @@ uses ABRECHNE, BAUMENU, SCHIRM, ENDE, GFX, DATMENU, MONITOR, HIGHSCOR, GELDMENU,
 
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
+  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -247,7 +248,6 @@ procedure TSchlussform.LoadEndingText;
 var
   CaptionFile: System.Text;
   TextLine: string;
-  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 
 {$F-}
   { ADDRESS: ENGLISH 0x000e023a }
@@ -789,8 +789,6 @@ end;
 
 { ADDRESS: MAIN 0x000d1340 }
 procedure TSchlussform.ShowEndingSummary;
-var
-  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
   Image1.Hide;
   Height := 320;

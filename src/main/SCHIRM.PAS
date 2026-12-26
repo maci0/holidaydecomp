@@ -161,6 +161,9 @@ var
   MainScreenForm: THauptschirm absolute MAP.MainScreenFormPtr;
   OverviewMapForm: TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
+{$IFNDEF WIN32}
+  BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
@@ -1528,7 +1531,6 @@ procedure THauptschirm.FormShow(Sender: TObject);
 {$IFNDEF WIN32}
 var
   SavedTag: Pointer;
-  BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
 {$ENDIF}
 begin
 {$IFDEF WIN32}
@@ -1639,7 +1641,6 @@ var
 {$IFNDEF WIN32}
   var
     SavedTag: Pointer;
-    BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
 {$ENDIF}
   begin
     MAP.MainMenuItemIndex := ModeIndex;

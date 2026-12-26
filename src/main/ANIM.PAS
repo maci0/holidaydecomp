@@ -162,6 +162,8 @@ var
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
   Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
   MissHolidayActorOffsets: TMissHolidayActorOffsetSpan absolute UBERMENU.Data3600;
+  CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
+  PreviewKind: Word absolute PreviewKindStorage;
   SignedSlots: PSignedActorSlots absolute MAP.Slots;
   SpriteMetrics: PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
   CoordinateFrameBanks: PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
@@ -259,7 +261,6 @@ var
   Point: GFX.TMapPoint absolute Position;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
   Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
-  CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
 begin
   if (Kind <> 7) and (Kind <> 8) and (Kind <> 9) and (Kind <> MAP.HelicopterActorKind) then
   begin
@@ -1312,13 +1313,6 @@ type
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
   TGroundSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroundSpritePositions; end;
-  TTileDrawParametersView = packed record
-{$IFNDEF WIN32}
-    Prefix: array[0..1] of Byte;
-{$ENDIF}
-    SpriteBase: array[0..9] of Byte;
-    Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt;
-  end;
   TRenderHandles = array[0..17] of HDC;
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
@@ -1331,7 +1325,11 @@ var
   Ground: TGroundSpriteView absolute MAP.GraphicResourceStorage;
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionPointerStorage;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
-  TileData: TTileDrawParametersView absolute DATEN.{$IFDEF WIN32}TerrainSlopeTableOffsets{$ELSE}PadData1200_0000{$ENDIF};
+{$IFDEF WIN32}
+  TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
+{$ELSE}
+  TileData: DARSTELL.TTileDrawParametersView absolute DATEN.PadData1200_0000;
+{$ENDIF}
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin
   SampleX := TileX;
@@ -2225,7 +2223,6 @@ end;
 procedure ClearToolPreviewActorSlots(UnusedFirst, UnusedSecond: Word);
 var
   SlotIndex: Word;
-  PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 0 to LastReservedActorSlot do
     Slots^[SlotIndex].Kind := 0;
@@ -2237,7 +2234,6 @@ end;
 procedure ClearToolPreviewActors;
 var
   SlotIndex: Word;
-  PreviewKind: Word absolute PreviewKindStorage;
 begin
   for SlotIndex := 0 to LastReservedActorSlot do
     Slots^[SlotIndex].Kind := 0;
@@ -2618,7 +2614,6 @@ var
   EntryIndex: Integer;
   AnimationFile: Text;
   DataLine: string;
-  CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
 begin
   {$I-}
   Assign(AnimationFile, MAP.GameDataDirectory + 'animdat1.dat');
