@@ -77,4 +77,3 @@ Full builds run `tools/cbuild/callees.py` first, failing unless every C call/dat
 
 Limits: DCC rejects System standard routines as `EXTRN` (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`, `Random`: "Error 52: Invalid EXTRN definition"), string/file/LongInt helpers are unnamed, and constructors like `TBitmap.Create` fail identically (System methods like `TObject.Free` and cross-unit routines link); string-result functions use a different ABI.
 
-An earlier mechanical transpile in [experiments/p2c](../experiments/p2c) compiles no unit.
