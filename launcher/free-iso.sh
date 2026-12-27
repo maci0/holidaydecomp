@@ -4,6 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 free=${FREE_DATA:-../holiday-free-data}
+mkdir -p build dist
 work=$(mktemp -d "$PWD/build/free-iso.XXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 "$free/install.sh" plus dist/HOLIDAYPLUS.EXE "$work/free" >/dev/null

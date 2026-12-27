@@ -98,7 +98,6 @@ const
   SourceNames: array[TSourceKind] of string = ('original German', 'original English', 'free');
 
 procedure RemoveTree(const Folder: string);
-function IsSource(const Path: string): Boolean;
 
 implementation
 
@@ -650,17 +649,6 @@ begin
     on Exception do Exit; { not a source }
   end;
   Accept(Source);
-end;
-
-function IsSource(const Path: string): Boolean;
-begin
-  Result := False;
-  try
-    TAssetSource.Create(Path).Free;
-    Result := True;
-  except
-    on Exception do;
-  end;
 end;
 
 function TInstaller.Complete: Boolean;

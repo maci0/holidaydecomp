@@ -27,6 +27,7 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     fi
     mkdir -p build dist
     work=$(mktemp -d "build/$1.XXXXXX")
+    trap 'rm -rf -- "$work"' EXIT
     # HOLIDAY32 and HOLIDAY32E are the original German and English game, HOLIDAYPLUS has every addition.
     build_win32() {
         uv run --frozen python tools/prepare_feature_inputs.py "$2" "$work/$1" "$3"

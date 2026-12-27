@@ -234,4 +234,4 @@ Both packaged EXEs match retail byte for byte and run under 32-bit Wine 8.0; Win
 
 ## Cleanup
 
-`make clean` removes `build`, `bin`, `output`, `dist`, `.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/`, `.scratch/`, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and staged `src/main/GRAPHICS.PAS`, preserving tracked Pascal, form layouts, metadata, docs and `status.json` (checked by [test_project.py](../tools/test_project.py) for Pascal, form sources, `rebrew-functions.toml`, `STATUS.md` vs `DATAVAL.PAS`, `build/`, `.scratch/`).
+`make clean` removes `build`, `bin`, `output`, `dist`, `.scratch`, `.rebrew`, `.ruff_cache`, `.pytest_cache`, `__pycache__` under `tools/` and `launcher/`, extracted data units, `HOLIDAY.RES`, `HOLIDAYE.RES` and staged `src/main/GRAPHICS.PAS`, preserving tracked Pascal, form layouts, metadata, docs and `status.json` (checked by [test_project.py](../tools/test_project.py) for Pascal, form sources, `rebrew-functions.toml`, `STATUS.md` vs `DATAVAL.PAS`, `build/`, `.scratch/`).
