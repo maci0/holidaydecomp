@@ -72,7 +72,7 @@ stateDiagram-v2
 | 5 | Storage entry points | core-state-stream |  | Core game stream | Inspect the core record traversal inside full-game persistence. |  |  | [`STATEIO.PAS:170`](../../../../src/main/STATEIO.PAS#L170) |
 | 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1541`](../../../../src/main/MONITOR.PAS#L1541) |
 | 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1340`](../../../../src/main/MONITOR.PAS#L1340) |
-| 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:274`](../../../../src/main/GAMELOAD.PAS#L274) |
+| 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:272`](../../../../src/main/GAMELOAD.PAS#L272) |
 | 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:553`](../../../../src/main/DATEN.PAS#L553) |
 | 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:65`](../../../../src/win32/SPANDATA.PAS#L65) |
 

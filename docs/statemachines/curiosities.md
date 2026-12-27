@@ -18,7 +18,7 @@ Target a rival building outside the piranha sabotage allowlist and the action do
 
 After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:966-988` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:967-989` · recovered Object Pascal source
 
 ## Oddities (8)
 
@@ -56,7 +56,7 @@ The sabotage charge is taken before the outcome roll and before reserving an eve
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1671-1718`, `src/main/EREIGN.PAS:1880-1901`, `src/main/SOUND.PAS:503-525`, `src/main/SOUND.PAS:679-683` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1672-1719`, `src/main/EREIGN.PAS:1881-1902`, `src/main/SOUND.PAS:503-525`, `src/main/SOUND.PAS:679-683` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 

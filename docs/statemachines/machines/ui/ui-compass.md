@@ -40,10 +40,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Collapsed | expand-compass |  | Expanded | Draw the current facing selection and restore compass panel height. | `selectedFacing = facing` | `CollapseButton.Enable` `ModeButtons.Draw` | [`KOMPASS.PAS:221`](../../../../src/main/KOMPASS.PAS#L221) |
+| 0 | Collapsed | expand-compass |  | Expanded | Draw the current facing selection and restore compass panel height. | `selectedFacing = facing` | `CollapseButton.Enable` `ModeButtons.Draw` | [`KOMPASS.PAS:225`](../../../../src/main/KOMPASS.PAS#L225) |
 | 1 | Expanded | toggle-compass-off |  | Collapsed | The main compass toggle collapses the panel when cleared. |  | `CollapseCompass` | [`SCHIRM.PAS:173`](../../../../src/main/SCHIRM.PAS#L173) |
 | 2 | Expanded | collapse-button |  | Collapsed | Collapse the compass and clear the main window compass selection. |  | `CollapseCompass` `ClearCompassSelection` | [`KOMPASS.PAS:128`](../../../../src/main/KOMPASS.PAS#L128) |
-| 3 | Expanded | refresh-facing |  | Expanded | Rebuild selection from the current DATEN.MapFacing and refresh the compass image. | `selectedFacing = facing` | `ModeButtons.Draw` `Bild.Refresh` | [`KOMPASS.PAS:240`](../../../../src/main/KOMPASS.PAS#L240) |
+| 3 | Expanded | refresh-facing |  | Expanded | Rebuild selection from the current DATEN.MapFacing and refresh the compass image. | `selectedFacing = facing` | `ModeButtons.Draw` `Bild.Refresh` | [`KOMPASS.PAS:244`](../../../../src/main/KOMPASS.PAS#L244) |
 | 4 | Expanded | face-south |  | Expanded | Orient the map south and clear the other three selections. | `selectedFacing = 0` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:80`](../../../../src/main/KOMPASS.PAS#L80) |
 | 5 | Expanded | face-east |  | Expanded | Orient the map east and clear the other three selections. | `selectedFacing = 3` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:92`](../../../../src/main/KOMPASS.PAS#L92) |
 | 6 | Expanded | face-north |  | Expanded | Orient the map north and clear the other three selections. | `selectedFacing = 2` | `SetMapOrientation` `ClearSelection on the other mode buttons` | [`KOMPASS.PAS:104`](../../../../src/main/KOMPASS.PAS#L104) |

@@ -76,7 +76,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
-- Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1531); German retail handles only toggles 1 to 6.
+- Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1575); German retail handles only toggles 1 to 6.
 - Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:522-546) and Start calls InitializeLanCompanies; those paths are not modelled.
 - TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:354, START.PAS:1014).
 - Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254).
@@ -270,7 +270,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1517), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:667) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1562).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1100). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1930); see plane-landing and road-traffic-step.
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1100). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1931); see plane-landing and road-traffic-step.
 - The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:233). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1372).
 
 ### [Company bank loan](machines/objects/company-loan.md)
@@ -307,15 +307,15 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1889).
-- EREIGN.PAS:1550 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1314); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1644 that checks runway variants and SabotageRunwaySoap.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1890).
+- EREIGN.PAS:1551 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1315); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1645 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:882); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:876).
-- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1249) holds for both.
+- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1250) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2235); the simulator folds them into the segment-end transition.
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2236); the simulator folds them into the segment-end transition.
 - In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2195), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1103).
 - The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1372).

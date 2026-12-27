@@ -77,7 +77,7 @@ stateDiagram-v2
 | 1 | Options | visit-midi-playlist |  | MIDI playlist | Dispatch the music toggle to the playlist player. |  |  | [`OPTIONEN.PAS:256`](../../../../src/main/OPTIONEN.PAS#L256) |
 | 2 | Credits | visit-bitmap-button |  | Bitmap button | Delegate a click to the common bitmap button protocol. |  |  | [`CREDIT.PAS:102`](../../../../src/main/CREDIT.PAS#L102) |
 | 3 | Main map | visit-info-box |  | Info box | Open tile information at the map cursor. |  |  | [`SCHIRM.PAS:906`](../../../../src/main/SCHIRM.PAS#L906) |
-| 4 | Info box | visit-building-overview |  | Building overview | Open the overview from information-box action 8. |  |  | [`INFOBOXU.PAS:1167`](../../../../src/main/INFOBOXU.PAS#L1167) |
+| 4 | Info box | visit-building-overview |  | Building overview | Open the overview from information-box action 8. |  |  | [`INFOBOXU.PAS:1169`](../../../../src/main/INFOBOXU.PAS#L1169) |
 | 5 | Main map | visit-options |  | Options | Open Options and acquire control of other windows. |  |  | [`OPTIONEN.PAS:572`](../../../../src/main/OPTIONEN.PAS#L572) |
 | 6 | Options | visit-high-scores |  | High scores | Open high scores from Options. |  |  | [`OPTIONEN.PAS:237`](../../../../src/main/OPTIONEN.PAS#L237) |
 | 7 | Options | visit-credits |  | Credits | Create the credits panel from Options. |  |  | [`OPTIONEN.PAS:249`](../../../../src/main/OPTIONEN.PAS#L249) |

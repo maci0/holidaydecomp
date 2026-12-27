@@ -254,7 +254,7 @@
     },
     {
       "to": "game-resources",
-      "src": "GAMELOAD.PAS:274",
+      "src": "GAMELOAD.PAS:272",
       "doc": "Inspect loading and releasing the English game resources.",
       "from": "idle",
       "event": "game-resources"

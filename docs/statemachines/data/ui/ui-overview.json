@@ -276,7 +276,7 @@
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1167",
+      "src": "INFOBOXU.PAS:1169",
       "event": "visit-building-overview"
     },
     {
