@@ -16,7 +16,7 @@ function FindOtherCursor(var DeltaX, DeltaY: Integer): Boolean;
 procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
 
 implementation
-uses Controls, Forms, Math, SysUtils,
+uses Forms, Math, SysUtils,
   BAUMENU, DARSTELL, DATEN, GFX, PLUSVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
 
 const

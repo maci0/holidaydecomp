@@ -23,7 +23,7 @@ implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
   ACHIEVE, BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, PLUSVIEW, INFOBOXU, LANCHAT, LANCMD, LANCODE, LANCURS, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
-  MAP, MONITOR, SCHIRM, SESSION, UBERMENU, UEMAP2, WORLDOBJ;
+  MAP, MONITOR, SCHIRM, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
   AllOverviewLayers = 63;
@@ -449,7 +449,7 @@ begin
             GFX.DrawStatusText(WorldStatus);
             DATEN.StatusMessageTicks := 20;
           end;
-        TileStatusCode: GFX.ShowTileStatusMessage(WorldStatusTileY, WorldStatusTileX);
+        GFX.TileStatusCode: GFX.ShowTileStatusMessage(WorldStatusTileY, WorldStatusTileX);
       else
         GFX.ShowStatusMessage(WorldStatusCode);
       end;

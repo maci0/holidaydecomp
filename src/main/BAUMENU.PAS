@@ -588,7 +588,9 @@ end;
 { ADDRESS: MAIN 0x000310a9 }
 procedure TBaumenue.DrawBuildingPreviewBackground;
 var
+{$IFNDEF PLUS}
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
   SelectedKind: SmallInt absolute MAP.SelectedConstructionKindStorage;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
@@ -611,8 +613,7 @@ begin
       ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom -
         ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1,
       MenuBitmaps.GrassBackground, 0, 0);
-  Exit;
-{$ENDIF}
+{$ELSE}
   { The terrain placement rule also selects the preview background. }
   if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
     SourceDC := MenuBitmaps.SandBackground.Canvas.Handle
@@ -627,12 +628,15 @@ begin
     ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom -
       ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x000311ce }
 procedure TBaumenue.RestoreBuildMenuControlBitmap(ControlIndex: ShortInt);
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   case LayoutIndex of
@@ -653,8 +657,7 @@ begin
          ControlBounds^[LayoutIndex, ControlIndex].Left,
          ControlBounds^[LayoutIndex, ControlIndex].Top);
   end;
-  Exit;
-{$ENDIF}
+{$ELSE}
   case LayoutIndex of
     1: SourceDC := MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
@@ -667,12 +670,15 @@ begin
     ControlBounds^[LayoutIndex, ControlIndex].Bottom - ControlBounds^[LayoutIndex, ControlIndex].Top + 1,
     SourceDC, ControlBounds^[LayoutIndex, ControlIndex].Left,
     ControlBounds^[LayoutIndex, ControlIndex].Top, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00031374 }
 procedure TBaumenue.RestoreBuildRotationButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   DrawBuildRotateGlyph(Baumenuebild,
@@ -699,22 +705,24 @@ end;
 
 { ADDRESS: MAIN 0x00031468 }
 procedure TBaumenue.RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer);
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   case LayoutIndex of
     1: BlitScaledUI(Baumenuebild, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, MenuBitmaps.FirstLayoutBackground, X0, Y0);
     2: BlitScaledUI(Baumenuebild, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, MenuBitmaps.SecondLayoutBackground, X0, Y0);
   end;
-  Exit;
-{$ENDIF}
+{$ELSE}
   case LayoutIndex of
     1: SourceDC := MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, SourceDC, X0, Y0, SRCCOPY);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x00031502 }
@@ -879,8 +887,10 @@ end;
 
 { ADDRESS: MAIN 0x00031d7d }
 procedure TBaumenue.DrawPressedBuildMenuCloseButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
@@ -907,8 +917,10 @@ end;
 
 { ADDRESS: MAIN 0x00031e6d }
 procedure TBaumenue.DrawPressedBuildRotationButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   DrawBuildRotateGlyph(Baumenuebild,
@@ -935,8 +947,10 @@ end;
 
 { ADDRESS: MAIN 0x00031f61 }
 procedure TBaumenue.DrawPressedBuildMenuKeepToolButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
@@ -964,8 +978,10 @@ end;
 
 { ADDRESS: MAIN 0x00032069 }
 procedure TBaumenue.DrawPressedBuildMenuCancelButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
@@ -993,8 +1009,10 @@ end;
 
 { ADDRESS: MAIN 0x00032171 }
 procedure TBaumenue.DrawPressedBuildScrollUpButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
@@ -1027,8 +1045,10 @@ end;
 
 { ADDRESS: MAIN 0x00032278 }
 procedure TBaumenue.DrawPressedBuildScrollDownButton;
+{$IFNDEF PLUS}
 var
   SourceDC, DestinationDC: HDC;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,

@@ -26,9 +26,6 @@ procedure RemoveBuiltChoices;
 { The palms grow by random numbers that both games know. }
 procedure GrowPalms;
 
-const
-  TileStatusCode = $FFFF;
-
 type
   TWorldTile = record
     X, Y: Integer;
@@ -59,7 +56,6 @@ const
   LargestCurrencyFactor = 1000;
   LastActorSprite = 682;
   FirstWorldActor = ActorSlotHighWaterStart;
-  MaxWorldActors = LastActorSlotIndex - FirstWorldActor + 1;
   MaxWorldNodes = (LastMapTileIndex + 1) * (LastMapTileIndex + 1);
   { Of the figures that come and go everywhere. Planes and helicopters have the slots after these. }
   LastCommonSlot = 1399;
@@ -889,7 +885,7 @@ begin
     (Integer(Header^.RegionCount) > High(SmallInt)) or
     (Integer(Header^.LodgingCount) + Header^.FacilityCount + Header^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
-  if Header^.StatusCode = TileStatusCode then
+  if Header^.StatusCode = GFX.TileStatusCode then
   begin
     if (Header^.StatusTileX > LastMapTileIndex) or (Header^.StatusTileY > LastMapTileIndex) then Exit;
   end

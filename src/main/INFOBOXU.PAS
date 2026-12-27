@@ -876,7 +876,7 @@ begin
 {$IFDEF PLUS}
   { Free-data INFOBOX.BMP places its 2px right border (white + dark) at x=285..286;
     retail INFOBOX.BMP places its 3px bevel at x=283..285 (x=285 is black). }
-  if (GetPixel(SourceDC, 285, 30) = $FFFFFF) and (GetPixel(SourceDC, 286, 30) <> $FFFFFF) then
+  if (GetPixel(SourceDC, 285, 30) = clWhite) and (GetPixel(SourceDC, 286, 30) <> clWhite) then
   begin
     WinProcs.BitBlt(DestinationDC, 0, LayoutHeight - 3, LayoutWidth, 3, SourceDC, 0, 203, SRCCOPY);
     WinProcs.BitBlt(DestinationDC, LayoutWidth - 2, 0, 2, LayoutHeight - 1, SourceDC, 285, 0, SRCCOPY);

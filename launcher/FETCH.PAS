@@ -142,15 +142,30 @@ begin
 end;
 
 function FetchErrorText(Code: DWORD): string;
+const
+  InternetErrTimeout = 12002;
+  InternetErrNameNotResolved = 12007;
+  InternetErrCannotConnect = 12029;
+  InternetErrSecCertDateInvalid = 12037;
+  InternetErrSecCertCnInvalid = 12038;
+  InternetErrClientAuthCertNeeded = 12044;
+  InternetErrInvalidCa = 12045;
+  InternetErrSecCertErrors = 12055;
+  InternetErrSecCertRevFailed = 12057;
+  InternetErrSecurityChannelError = 12157;
+  InternetErrSecCertNoRev = 12169;
+  InternetErrSecCertRevoked = 12170;
 begin
   case Code of
-    12002: Result := Local('The download timed out. Check the internet connection.',
+    InternetErrTimeout: Result := Local('The download timed out. Check the internet connection.',
       'Zeit'#252'berschreitung beim Download. Pr'#252'fen Sie die Internetverbindung.');
-    12007: Result := Local('Could not find the download server. Check the internet connection.',
+    InternetErrNameNotResolved: Result := Local('Could not find the download server. Check the internet connection.',
       'Der Download-Server wurde nicht gefunden. Pr'#252'fen Sie die Internetverbindung.');
-    12029: Result := Local('Could not connect to the download server. Check the internet connection.',
+    InternetErrCannotConnect: Result := Local('Could not connect to the download server. Check the internet connection.',
       'Verbindung zum Download-Server fehlgeschlagen. Pr'#252'fen Sie die Internetverbindung.');
-    12037, 12038, 12044, 12045, 12055, 12057, 12157, 12169, 12170:
+    InternetErrSecCertDateInvalid, InternetErrSecCertCnInvalid, InternetErrClientAuthCertNeeded,
+    InternetErrInvalidCa, InternetErrSecCertErrors, InternetErrSecCertRevFailed,
+    InternetErrSecurityChannelError, InternetErrSecCertNoRev, InternetErrSecCertRevoked:
       Result := Local('Secure connection failed (TLS error). Check the system date and certificates.',
         'Sichere Verbindung fehlgeschlagen (TLS-Fehler). Pr'#252'fen Sie Systemdatum und Zertifikate.');
   else

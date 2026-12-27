@@ -1060,17 +1060,17 @@ begin
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountCompanyCharge,
             -Ledger.OwnerLedgerRows[8, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLoanInterest,
             -Ledger.OwnerLedgerRows[10, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
             Ledger.OwnerLedgerRows[9, LedgerOwner], LedgerOwner);
         end;
 {$ELSE}
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger8,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountCompanyCharge,
           -Ledger.OwnerLedgerRows[8, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger10,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLoanInterest,
           -Ledger.OwnerLedgerRows[10, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
           Ledger.OwnerLedgerRows[9, LedgerOwner]);
@@ -1323,23 +1323,23 @@ begin
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingRevenue,
             Ledger.OwnerLedgerRows[0, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingMaintenance,
             -Ledger.OwnerLedgerRows[4, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingRevenue,
             Ledger.OwnerLedgerRows[1, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingMaintenance,
             -Ledger.OwnerLedgerRows[5, LedgerOwner], LedgerOwner);
         end;
 {$ELSE}
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger0,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingRevenue,
           Ledger.OwnerLedgerRows[0, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger4,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingMaintenance,
           -Ledger.OwnerLedgerRows[4, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger1,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingRevenue,
           Ledger.OwnerLedgerRows[1, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger5,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingMaintenance,
           -Ledger.OwnerLedgerRows[5, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
@@ -1777,23 +1777,23 @@ begin
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Revenue,
             Ledger.OwnerLedgerRows[2, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Maintenance,
             -Ledger.OwnerLedgerRows[6, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityRevenue,
             Ledger.OwnerLedgerRows[3, LedgerOwner], LedgerOwner);
-          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
+          GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityMaintenance,
             -Ledger.OwnerLedgerRows[7, LedgerOwner], LedgerOwner);
         end;
 {$ELSE}
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger2,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Revenue,
           Ledger.OwnerLedgerRows[2, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger6,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Maintenance,
           -Ledger.OwnerLedgerRows[6, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger3,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityRevenue,
           Ledger.OwnerLedgerRows[3, LedgerOwner]);
-        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLedger7,
+        GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityMaintenance,
           -Ledger.OwnerLedgerRows[7, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;

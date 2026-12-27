@@ -253,7 +253,7 @@ const
   { Their picture and place on the tile come from their state. }
   Placed = [17..22, 32..36, 46];
   PlaneShadows = [10..12];
-  { How sure a figure's next step is. }
+  { How sure a figure's next step is. Habitual and KnownGround reserve contiguous levels 0..4. }
   Unknown = 0;
   Habitual = 1;
   Known = 2;
@@ -1676,10 +1676,12 @@ begin
 end;
 
 procedure SetRates;
+const
+  RangeCoderScale = 16384;
 var
   I: Integer;
 begin
-  for I := 0 to High(Rates) do Rates[I] := 16384 div (2 * I + 3);
+  for I := 0 to High(Rates) do Rates[I] := RangeCoderScale div (2 * I + 3);
 end;
 
 initialization

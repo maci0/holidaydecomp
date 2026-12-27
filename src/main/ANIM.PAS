@@ -1359,7 +1359,6 @@ type
     Prefix: array[0..417] of Byte;
     Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
   end;
-  TGroundSpriteView = packed record Prefix: array[0..5] of Byte; Sprites: DARSTELL.PGroundSpritePositions; end;
   TRenderHandles = array[0..17] of HDC;
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
@@ -1369,7 +1368,6 @@ var
   Frame: Byte;
   Tiles: TOcclusionTileView absolute UBERMENU.Data3600;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
-  Ground: TGroundSpriteView absolute MAP.GraphicResourceStorage;
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionPointerStorage;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
 {$IFDEF WIN32}
@@ -1457,12 +1455,18 @@ begin
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight := Ground.Sprites^[MAP.SpriteDescriptorIndex].Height;
-          Draw.ClipWidth := Ground.Sprites^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipSourceX := Ground.Sprites^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipSourceY := Ground.Sprites^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipMaskX := Ground.Sprites^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipMaskY := Ground.Sprites^[MAP.SpriteDescriptorIndex].MaskY;
+          Draw.ClipHeight :=
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].Height;
+          Draw.ClipWidth :=
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].Width;
+          Draw.ClipSourceX :=
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].ImageX;
+          Draw.ClipSourceY :=
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].ImageY;
+          Draw.ClipMaskX :=
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].MaskX;
+          Draw.ClipMaskY :=
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       1:
@@ -2159,7 +2163,7 @@ end;
 { ADDRESS: MAIN 0x00116769 }
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 begin
-  if MatchesActorStepTerrain(Direction, ActorIndex) = False then
+  if not MatchesActorStepTerrain(Direction, ActorIndex) then
     case MotionState of
       5, 7, 9, 11:
         if Random(100) < 60 then

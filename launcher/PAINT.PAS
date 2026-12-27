@@ -124,8 +124,9 @@ uses SysUtils;
 
 const
   Whole = 256; { of a pixel's height, and of its opacity }
-  Full = Whole * 512; { a covered pixel in Cover }
   MB_ERR_INVALID_CHARS = 8;
+  Utf8CodePage = 65001;
+  Windows1252CodePage = 1252;
 
 var
   { How much each edge changes the pixels from its place to the right end of the row. }
@@ -1017,9 +1018,9 @@ begin
   for Letter := ' ' to High(Char) do
   begin
     { Use CP1252 when Windows runs with UTF-8 ACP (65001), where single bytes >= $80 are invalid UTF-8. }
-    if GetACP = 65001 then
+    if GetACP = Utf8CodePage then
     begin
-      if MultiByteToWideChar(1252, MB_ERR_INVALID_CHARS, @Letter, 1, Wide, 2) <> 1 then Continue;
+      if MultiByteToWideChar(Windows1252CodePage, MB_ERR_INVALID_CHARS, @Letter, 1, Wide, 2) <> 1 then Continue;
     end
     else if MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, @Letter, 1, Wide, 2) <> 1 then Continue;
     Code := Ord(Wide[0]);

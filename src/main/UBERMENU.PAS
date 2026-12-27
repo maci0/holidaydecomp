@@ -236,15 +236,10 @@ var
   FacilityHead: PMenuEntryView absolute FacilityHeadOffset;
 begin
   UnusedFrameWord := 0;
-{$IFDEF PLUS}
-  WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 0, 47, 290, 201,
-    MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
-  WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 200, 265, 67, 16,
-    MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
-{$ELSE}
-  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 0, 47, 290, 201, MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
-  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 200, 265, 67, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
-{$ENDIF}
+  WinProcs.BitBlt({$IFDEF PLUS}LogicalCanvas(MenuForm.bild){$ELSE}MenuForm.bild.Canvas{$ENDIF}.Handle,
+    0, 47, 290, 201, MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
+  WinProcs.BitBlt({$IFDEF PLUS}LogicalCanvas(MenuForm.bild){$ELSE}MenuForm.bild.Canvas{$ENDIF}.Handle,
+    200, 265, 67, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 200, 67, SRCCOPY);
   case MenuMode of
     0, 1:
       begin

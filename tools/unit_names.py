@@ -94,7 +94,3 @@ def form_unit(cls: str) -> tuple[int, str]:
     """(segment, unit) of the source unit declaring form class *cls*."""
     return next((segment, unit) for segment, unit, classes, _ in SOURCE_UNITS if cls in classes)
 
-
-def segment_unit(segment: int) -> str:
-    """The first source unit in a native code segment, or `?`."""
-    return next((unit for index, unit, _, _ in SOURCE_UNITS if index == segment), "?")

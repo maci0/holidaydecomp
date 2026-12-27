@@ -6854,7 +6854,7 @@ class NativeRecoveryTest(unittest.TestCase):
             'IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = MonitorRegionTitleClose)',
             ' '.join(body.split()),
         )
-        self.assertIn('if PressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight;', body)
+        self.assertIn('if PressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};', body)
         self.assertIn('Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,', body)
         self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)

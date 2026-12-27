@@ -52,26 +52,8 @@ uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
 uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
 
-type
-  TActorClassZeroCountView = packed record
-    SkippedBeforeClassZeroCounts: array[0..91] of Byte;
-    Counts: array[0..8] of LongInt;
-  end;
-  TActorLoanBalanceView = packed record
-    SkippedBeforeLoanBalances: array[0..27] of Byte;
-    Balances: array[0..8] of LongInt;
-  end;
-  TActorLoanChargeView = packed record
-    SkippedBeforeLoanCharges: array[0..59] of Byte;
-    Charges: array[0..8] of LongInt;
-  end;
-  TBalances = array[1..8] of LongInt;
-
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
-  Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
-  GuestCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
-  LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
@@ -110,13 +92,13 @@ end;
 { ADDRESS: MAIN 0x000f014c }
 function GetActorGuestCount(Actor: Byte): LongInt;
 begin
-  GetActorGuestCount := GuestCounts.Counts[Actor];
+  GetActorGuestCount := MAP.ActorLedgerAndWave.GuestCounts[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f0172 }
 procedure SetActorGuestCount(Count: LongInt; Actor: Byte);
 begin
-  GuestCounts.Counts[Actor] := Count;
+  MAP.ActorLedgerAndWave.GuestCounts[Actor] := Count;
 end;
 
 { ADDRESS: MAIN 0x000f0191 }
@@ -125,7 +107,7 @@ begin
   if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0 then
   begin
     if (Actor >= 1) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
-      GetActorBalance := Balances[Actor]
+      GetActorBalance := MAP.ActorLedgerAndWave.Balances[Actor]
     else
       GetActorBalance := 100000000;
   end
@@ -142,65 +124,68 @@ begin
   if (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) and (Actor >= 1) and
     (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
-    if (Amount > 0) and (Balances[Actor] > 0) then
+    if (Amount > 0) and (MAP.ActorLedgerAndWave.Balances[Actor] > 0) then
     begin
-      if MaxBalance - Balances[Actor] - Amount < 0 then
-        Balances[Actor] := MaxBalance
+      if MaxBalance - MAP.ActorLedgerAndWave.Balances[Actor] - Amount < 0 then
+        MAP.ActorLedgerAndWave.Balances[Actor] := MaxBalance
       else
-        Balances[Actor] := Balances[Actor] + Amount;
+        MAP.ActorLedgerAndWave.Balances[Actor] := MAP.ActorLedgerAndWave.Balances[Actor] + Amount;
     end
-    else if (Amount < 0) and (Balances[Actor] < 0) then
+    else if (Amount < 0) and (MAP.ActorLedgerAndWave.Balances[Actor] < 0) then
     begin
-      if MinBalance - Balances[Actor] - Amount > 0 then
-        Balances[Actor] := MinBalance
+      if MinBalance - MAP.ActorLedgerAndWave.Balances[Actor] - Amount > 0 then
+        MAP.ActorLedgerAndWave.Balances[Actor] := MinBalance
       else
-        Balances[Actor] := Balances[Actor] + Amount;
+        MAP.ActorLedgerAndWave.Balances[Actor] := MAP.ActorLedgerAndWave.Balances[Actor] + Amount;
     end
     else
-      Balances[Actor] := Balances[Actor] + Amount;
+      MAP.ActorLedgerAndWave.Balances[Actor] := MAP.ActorLedgerAndWave.Balances[Actor] + Amount;
     if Actor = ActiveCompany then
-      GFX.DrawSignedInfoText(GFX.FormatScaledInteger(Balances[ActiveCompany]) + ' ' +
+      GFX.DrawSignedInfoText(GFX.FormatScaledInteger(MAP.ActorLedgerAndWave.Balances[ActiveCompany]) + ' ' +
         MAP.SharedTextPointers.CurrencyTextPtr^);
     if ({$IFDEF PLUS}not IsHumanCompany(Actor){$ELSE}Actor > 1{$ENDIF}) and (Amount < 0) then
       case DATEN.EconomyDifficulty of
-        DATEN.EconomyDifficultyNormal: Balances[Actor] := Balances[Actor] - Amount div 6;
-        DATEN.EconomyDifficultyHard: Balances[Actor] := Balances[Actor] - Amount div 3;
+        DATEN.EconomyDifficultyNormal:
+          MAP.ActorLedgerAndWave.Balances[Actor] := MAP.ActorLedgerAndWave.Balances[Actor] - Amount div 6;
+        DATEN.EconomyDifficultyHard:
+          MAP.ActorLedgerAndWave.Balances[Actor] := MAP.ActorLedgerAndWave.Balances[Actor] - Amount div 3;
       end;
   end;
 end;
 
 var
-  Loans: TActorLoanBalanceView absolute MAP.ActorLedgerAndWaveStorage;
   GlobalStatisticsSlot: DATEN.TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 begin
-  Loans.Balances[Actor] := Amount;
-  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
+  MAP.ActorLedgerAndWave.LoanBalances[Actor] := Amount;
+  MAP.ActorLedgerAndWave.LoanCharges[Actor] := ((MAP.ActorLedgerAndWave.LoanBalances[Actor] div 24) *
+    MAP.FinanceTerms.LoanChargeFactor) div 50;
 end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f04ce }
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 begin
-  Loans.Balances[Actor] := Loans.Balances[Actor] + Amount;
-  if Loans.Balances[Actor] < 0 then
-    Loans.Balances[Actor] := 0;
-  LoanCharges.Charges[Actor] := ((Loans.Balances[Actor] div 24) * MAP.FinanceTerms.LoanChargeFactor) div 50;
+  MAP.ActorLedgerAndWave.LoanBalances[Actor] := MAP.ActorLedgerAndWave.LoanBalances[Actor] + Amount;
+  if MAP.ActorLedgerAndWave.LoanBalances[Actor] < 0 then
+    MAP.ActorLedgerAndWave.LoanBalances[Actor] := 0;
+  MAP.ActorLedgerAndWave.LoanCharges[Actor] := ((MAP.ActorLedgerAndWave.LoanBalances[Actor] div 24) *
+    MAP.FinanceTerms.LoanChargeFactor) div 50;
 end;
 {$F+}
 
 { ADDRESS: MAIN 0x000f057a }
 function GetActorLoanBalance(Actor: Byte): LongInt;
 begin
-  GetActorLoanBalance := Loans.Balances[Actor];
+  GetActorLoanBalance := MAP.ActorLedgerAndWave.LoanBalances[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f05a0 }
 function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 begin
-  GetActorLoanInterestCharge := LoanCharges.Charges[Actor];
+  GetActorLoanInterestCharge := MAP.ActorLedgerAndWave.LoanCharges[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f05c6 }
@@ -251,7 +236,6 @@ end;
 { ADDRESS: MAIN 0x000f0780 }
 procedure TransformStatisticsVector(Vector: Pointer);
 var
-  Transform: MAP.TEconomyStatisticsView absolute MAP.EconomyModelStorage;
   TransformedVector: DATEN.TRegionStatisticsRow;
   OutputIndex, InputIndex: Word;
   RemainderCarry, Product: LongInt;
@@ -264,13 +248,14 @@ begin
     for InputIndex := 0 to 9 do
     begin
       Product := DATEN.PRegionStatisticsRow(Vector)^.Bands[InputIndex] *
-        LongInt(Transform.StatisticsMatrix^[OutputIndex, InputIndex]);
-      TransformedVector.Bands[OutputIndex] := TransformedVector.Bands[OutputIndex] + Product div Transform.StatisticsDivisor;
-      RemainderCarry := RemainderCarry + Product mod Transform.StatisticsDivisor;
-      if RemainderCarry >= Transform.StatisticsDivisor then
+        LongInt(MAP.EconomyModelState.Statistics.StatisticsMatrix^[OutputIndex, InputIndex]);
+      TransformedVector.Bands[OutputIndex] := TransformedVector.Bands[OutputIndex] +
+        Product div MAP.EconomyModelState.Statistics.StatisticsDivisor;
+      RemainderCarry := RemainderCarry + Product mod MAP.EconomyModelState.Statistics.StatisticsDivisor;
+      if RemainderCarry >= MAP.EconomyModelState.Statistics.StatisticsDivisor then
       begin
         Inc(TransformedVector.Bands[OutputIndex]);
-        RemainderCarry := RemainderCarry - Transform.StatisticsDivisor;
+        RemainderCarry := RemainderCarry - MAP.EconomyModelState.Statistics.StatisticsDivisor;
       end;
     end;
     TransformedVector.Total := TransformedVector.Total + TransformedVector.Bands[OutputIndex];
@@ -1312,7 +1297,7 @@ var
 begin
   for ActorIndex := 2 to 8 do
   begin
-    Balances[ActorIndex] := MAP.FinanceTerms.InitialFunds;
+    MAP.ActorLedgerAndWave.Balances[ActorIndex] := MAP.FinanceTerms.InitialFunds;
     SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, Byte(ActorIndex));
   end;
   case DATEN.EconomyDifficulty of
@@ -1339,13 +1324,13 @@ begin
         DATEN.PlayerRatingPenaltyFlag := 0;
       end;
   end;
-  Balances[1] := MAP.FinanceTerms.InitialFunds;
+  MAP.ActorLedgerAndWave.Balances[1] := MAP.FinanceTerms.InitialFunds;
   SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
 {$IFDEF PLUS}
   if IsHumanCompany(2) then
   begin
-    Balances[2] := Balances[1];
-    SetActorLoanBalance(Loans.Balances[1], 2);
+    MAP.ActorLedgerAndWave.Balances[2] := MAP.ActorLedgerAndWave.Balances[1];
+    SetActorLoanBalance(MAP.ActorLedgerAndWave.LoanBalances[1], 2);
   end;
 {$ENDIF}
   for ActorIndex := 1 to 8 do

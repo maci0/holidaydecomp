@@ -633,13 +633,8 @@ begin
   begin
     SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-{$IFDEF PLUS}
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Picture.Height - 16, 16, 16,
-      SourceDC, 0, NSScrollbild.Picture.Height - 16, SRCCOPY);
-{$ELSE}
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.Height - 16, 16, 16,
-      SourceDC, 0, NSScrollbild.Height - 16, SRCCOPY);
-{$ENDIF}
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16,
+      SourceDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, SRCCOPY);
     DownArrowPressed := 0;
     NSScrollbild.Refresh;
   end;
@@ -1173,14 +1168,10 @@ end;
 { ADDRESS: MAIN 0x00041e4f }
 procedure THauptschirm.DrawMainWindowHeading;
 begin
-{$IFDEF PLUS}
-  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, GFX.FontTitle, 0, 1,
-    MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter, Application.Title);
-{$ELSE}
   GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, GFX.FontTitle, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,
-    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);
-{$ENDIF}
+    {$IFDEF PLUS}Application.Title{$ELSE}
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]{$ENDIF});
 end;
 
 { ADDRESS: MAIN 0x00041e9b }
@@ -1227,23 +1218,15 @@ begin
       begin
         WinProcs.GetCursorPos(CursorPos);
         for FinanceItem := 9 to 14 do
-{$IFDEF PLUS}
-          if HitTestFinanceItem((CursorPos.X - (MenuImage.Left + Left)) div UIScale,
-            (CursorPos.Y - (Top + MenuImage.Top)) div UIScale, FinanceItem) <> 0 then
+          if HitTestFinanceItem(
+            {$IFDEF PLUS}({$ENDIF}CursorPos.X - (MenuImage.Left + Left){$IFDEF PLUS}) div UIScale{$ENDIF},
+            {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + MenuImage.Top){$IFDEF PLUS}) div UIScale{$ENDIF},
+            FinanceItem) <> 0 then
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(FinanceItemBounds^[FinanceItem].Left) * UIScale + MenuImage.Left + Left,
-              Integer(FinanceItemBounds^[FinanceItem].Bottom) * UIScale + Top + MenuImage.Top,
+              Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} + MenuImage.Left + Left,
+              Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} + Top + MenuImage.Top,
               Hints.Money[FinanceItem]);
-{$ELSE}
-          if HitTestFinanceItem(CursorPos.X - (MenuImage.Left + Left),
-            CursorPos.Y - (Top + MenuImage.Top), FinanceItem) <> 0 then
-          begin
-            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(FinanceItemBounds^[FinanceItem].Left) + MenuImage.Left + Left,
-              Integer(FinanceItemBounds^[FinanceItem].Bottom) + Top + MenuImage.Top,
-              Hints.Money[FinanceItem]);
-{$ENDIF}
             SetFocus;
             Found := True;
             Break;
@@ -1255,27 +1238,17 @@ begin
       begin
         WinProcs.GetCursorPos(CursorPos);
         for OverviewItem := 16 to 20 do
-{$IFDEF PLUS}
-          if HitTestOverviewControl((CursorPos.X - (Menubild.Left + Left)) div UIScale,
-            (CursorPos.Y - (Top + Menubild.Top)) div UIScale, OverviewItem) <> 0 then
+          if HitTestOverviewControl(
+            {$IFDEF PLUS}({$ENDIF}CursorPos.X - (Menubild.Left + Left){$IFDEF PLUS}) div UIScale{$ENDIF},
+            {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + Menubild.Top){$IFDEF PLUS}) div UIScale{$ENDIF},
+            OverviewItem) <> 0 then
           begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left) * UIScale +
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} +
                  Menubild.Left + Left,
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom) * UIScale +
+              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} +
                  Top + Menubild.Top,
               Hints.Overview[OverviewItem]);
-{$ELSE}
-          if HitTestOverviewControl(CursorPos.X - (Menubild.Left + Left),
-            CursorPos.Y - (Top + Menubild.Top), OverviewItem) <> 0 then
-          begin
-            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left) +
-                 Menubild.Left + Left,
-              Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom) +
-                 Top + Menubild.Top,
-              Hints.Overview[OverviewItem]);
-{$ENDIF}
             SetFocus;
             Found := True;
             Break;

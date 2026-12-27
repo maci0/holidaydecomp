@@ -68,17 +68,17 @@ const
   FinanceAccountArrayLow = $52;
   FinanceAccountPreviousTotal = $5E;
   FinanceAccountPeriodFirst = $5F;
-  FinanceAccountLedger0 = FinanceAccountPeriodFirst;
-  FinanceAccountLedger1 = $60;
-  FinanceAccountLedger2 = $61;
-  FinanceAccountLedger3 = $62;
-  FinanceAccountLedger4 = $63;
-  FinanceAccountLedger5 = $64;
-  FinanceAccountLedger6 = $65;
-  FinanceAccountLedger7 = $66;
+  FinanceAccountLodgingRevenue = FinanceAccountPeriodFirst;
+  FinanceAccountOtherLodgingRevenue = $60;
+  FinanceAccountFacilityClass2Revenue = $61;
+  FinanceAccountOtherFacilityRevenue = $62;
+  FinanceAccountLodgingMaintenance = $63;
+  FinanceAccountOtherLodgingMaintenance = $64;
+  FinanceAccountFacilityClass2Maintenance = $65;
+  FinanceAccountOtherFacilityMaintenance = $66;
   FinanceAccountInvestments = $67;
-  FinanceAccountLedger8 = $68;
-  FinanceAccountLedger10 = $69;
+  FinanceAccountCompanyCharge = $68;
+  FinanceAccountLoanInterest = $69;
   FinanceAccountPeriodLast = $6A;
   FinanceAccountPeriodTotal = $6B;
   FinanceAccountBalance = $6C;
@@ -245,12 +245,6 @@ const
   FinanceStyleCenterReleased = 9;
 type
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
-  TFinanceCaptionBanks = packed record
-    LeadingWindowUiState: array[0..85] of Byte;
-    AdvertisingCaptions: MAP.PAdvertisingCaptions;
-    RenovationCaptions: MAP.PRenovationCaptions;
-    Tail: Word;
-  end;
 var
   FinanceMenuForm: TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
@@ -349,7 +343,6 @@ type
 const
   RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
 var
-  CaptionBanks: TFinanceCaptionBanks absolute MAP.WindowUiStateStorage;
   RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
 
 {$IFDEF PLUS}
@@ -436,7 +429,7 @@ begin
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
             DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
-              CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
+              MAP.WindowUiState.RenovationCaptionsPtr^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
@@ -449,7 +442,7 @@ begin
             DATEN.RenovationPeriods[ActiveCompany - 1] :=
               RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
             DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
-              CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
+              MAP.WindowUiState.RenovationCaptionsPtr^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
@@ -462,7 +455,7 @@ begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
               Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) - 1));
             DrawFinanceText(FinanceItemAdvertisingLevel, FinanceStyleCenterRedraw,
-              CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
+              MAP.WindowUiState.AdvertisingCaptionsPtr^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
             DrawFinanceText(FinanceItemAdvertisingCost, FinanceStyleRightRedraw,
               GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
@@ -479,7 +472,7 @@ begin
               Byte(GFX.MinInt32(FinanceMaxAdvertisingLevel,
                 Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) + 1));
             DrawFinanceText(FinanceItemAdvertisingLevel, FinanceStyleCenterRedraw,
-              CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
+              MAP.WindowUiState.AdvertisingCaptionsPtr^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
             DrawFinanceText(FinanceItemAdvertisingCost, FinanceStyleRightRedraw,
               GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
@@ -1209,7 +1202,6 @@ end;
 { ADDRESS: MAIN 0x000e270f }
 procedure TGeldmenuform.DrawFinanceAccountValues;
 const
-  FinanceCaptionBanksSizeCheck = 1 div Ord(SizeOf(TFinanceCaptionBanks) = 96);
 {$IFNDEF WIN32}
   RenovationStorageSizeCheck = 1 div Ord(SizeOf(DATEN.PadData1200_00CA) = 128);
 {$ENDIF}
@@ -1222,12 +1214,12 @@ begin
     FinanceViewAccounts:
       begin
         DrawFinanceText(FinanceItemAdvertisingLevel, FinanceStyleCenterRedraw,
-          CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
+          MAP.WindowUiState.AdvertisingCaptionsPtr^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
         DrawFinanceText(FinanceItemAdvertisingCost, FinanceStyleRightRedraw,
           GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
             MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
         DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
-          CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
+          MAP.WindowUiState.RenovationCaptionsPtr^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
         for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
           if FinanceAccountValues[ItemIndex] >= 0 then
             DrawFinanceText(ItemIndex, FinanceStyleRightRedraw,

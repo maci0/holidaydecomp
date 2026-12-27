@@ -743,6 +743,10 @@ const
   KeySeedB = $9E3779B9;
   KeySeedC = $85EBCA6B;
   KeySeedD = $C2B2AE35;
+  KeyPrimeA = 16777619;
+  KeyPrimeB = 2246822519;
+  KeyPrimeC = 3266489917;
+  KeyPrimeD = 668265263;
   DragQueryFileCount = $FFFFFFFF;
 
 procedure KeyInit(out K: TKey128);
@@ -755,10 +759,10 @@ end;
 
 procedure KeyInt(var K: TKey128; V: Integer);
 begin
-  K.A := (K.A xor Cardinal(V)) * 16777619;
-  K.B := (K.B xor (Cardinal(V) + KeySeedB)) * 2246822519;
-  K.C := (K.C xor K.A) * 3266489917;
-  K.D := (K.D xor K.B) * 668265263;
+  K.A := (K.A xor Cardinal(V)) * KeyPrimeA;
+  K.B := (K.B xor (Cardinal(V) + KeySeedB)) * KeyPrimeB;
+  K.C := (K.C xor K.A) * KeyPrimeC;
+  K.D := (K.D xor K.B) * KeyPrimeD;
 end;
 
 procedure KeyStr(var K: TKey128; const S: string);
@@ -769,11 +773,11 @@ begin
   KeyInt(K, N);
   for I := 1 to N do
   begin
-    K.A := (K.A xor Ord(S[I])) * 16777619;
-    K.B := (K.B xor (Ord(S[I]) + Cardinal(I))) * 2246822519;
+    K.A := (K.A xor Ord(S[I])) * KeyPrimeA;
+    K.B := (K.B xor (Ord(S[I]) + Cardinal(I))) * KeyPrimeB;
   end;
-  K.C := (K.C xor K.A) * 3266489917;
-  K.D := (K.D xor K.B) * 668265263;
+  K.C := (K.C xor K.A) * KeyPrimeC;
+  K.D := (K.D xor K.B) * KeyPrimeD;
 end;
 
 function KeyEqual(const X, Y: TKey128): Boolean;

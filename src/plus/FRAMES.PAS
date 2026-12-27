@@ -323,6 +323,8 @@ end;
 
 { DwmFlush returns at the next screen refresh. Without it, or if it does not wait, the clock paces frames. }
 procedure TFrameThread.WaitForFrame(var Due: Int64);
+const
+  MinFlushDeltaDivisor = 10000;
 var
   Started: Int64;
 begin
@@ -331,7 +333,7 @@ begin
   if Assigned(Flush) then
     repeat
       Started := Clock;
-      if (Flush <> S_OK) or (Clock - Started < ClockRate div 10000) then
+      if (Flush <> S_OK) or (Clock - Started < ClockRate div MinFlushDeltaDivisor) then
       begin
         @Flush := nil;
         Break;

@@ -779,13 +779,8 @@ begin
   if IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 0) and
     (PressedRegion = MonitorRegionTitleClose) then
     MAP.NewsMonitorCloseRequested := 1;
-{$IFDEF PLUS}
   if PressedRegion = MonitorRegionTitleBar then
-    TV.ClientHeight := MonitorWindowHeight * UIScale;
-{$ELSE}
-  if PressedRegion = MonitorRegionTitleBar then
-    TV.ClientHeight := MonitorWindowHeight;
-{$ENDIF}
+    TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
   Handles.Source := TitleBackground.Canvas.Handle;

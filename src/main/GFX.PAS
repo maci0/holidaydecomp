@@ -16,6 +16,9 @@ const
   FontBody = 9;
   FontHighlight = 10;
   FontAlert = 11;
+{$IFDEF PLUS}
+  TileStatusCode = $FFFF;
+{$ENDIF}
 
 type
   TByteBuffer = array[0..255] of Byte;
@@ -1317,7 +1320,7 @@ begin
 {$IFDEF PLUS}
       if ActsForGuest then
       begin
-        LanCompanyStatusCode := $FFFF;
+        LanCompanyStatusCode := TileStatusCode;
         LanCompanyStatusTileX := TileX;
         LanCompanyStatusTileY := TileY;
       end;

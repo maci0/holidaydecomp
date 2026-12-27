@@ -327,7 +327,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _method("THauptschirm", "DrawMainWindowHeading")
         self.assertIn("GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, GFX.FontTitle, 0, 1,", body)
-        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);", body)
+        self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n"
+                      "    {$IFDEF PLUS}Application.Title{$ELSE}\n"
+                      "    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]{$ENDIF});", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
     def test_heading_reload_keeps_compiler_managed_string_expression(self) -> None:

@@ -4,7 +4,7 @@ program LAUNCHCHECK;
 {$APPTYPE CONSOLE}
 {$R LAUNCHER.RES}
 
-uses Windows, Messages, WinSock, ShellAPI, ShlObj, SysUtils, Classes, FileCtrl, Forms, ASSETS in 'ASSETS.PAS', FLAT in 'FLAT.PAS',
+uses Windows, Messages, WinSock, SysUtils, Classes, FileCtrl, Forms, ShlObj, ASSETS in 'ASSETS.PAS', FLAT in 'FLAT.PAS',
   GAMES in 'GAMES.PAS', LOBBY in 'LOBBY.PAS', MAINWIN in 'MAINWIN.PAS', PAINT in 'PAINT.PAS', TUNNEL in 'TUNNEL.PAS',
   WORK in 'WORK.PAS';
 

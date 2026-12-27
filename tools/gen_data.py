@@ -784,26 +784,6 @@ def _rows(blob) -> str:
     return rows.rstrip()
 
 
-def _decl(name, blob) -> str:
-    return (
-        f"{{ data segment offset, {len(blob)} bytes }}\n"
-        f"{name}: array[0..{len(blob) - 1}] of Byte = (\n{_rows(blob)});"
-    )
-
-
-def _rows(blob) -> str:
-    rows = ""
-    line = "    "
-    for index, byte in enumerate(blob):
-        token = f"${byte:02X}" + ("," if index < len(blob) - 1 else "")
-        if len(line) + len(token) > 96:
-            rows += line.rstrip() + "\n"
-            line = "    "
-        line += token + " "
-    rows += line.rstrip()
-    return rows.rstrip()
-
-
 def _data_last_index(name: str, size: int) -> str:
     if name == 'FileEndMenuBoundsBytes':
         assert size == 190, (name, size)
@@ -1229,71 +1209,6 @@ def distributed_data(image):
                      + '\n' + '\n'.join(compatibility_types) + '\nvar\n'
                      + '\n'.join(compatibility_owners) + '\n' + flat[stop + len('\nvar\n'):])
     return blocks, mapping, support, unit_aliases, dependencies, compatibility, total
-
-
-def distribute_sources(files: dict[str, str], image, wrap_uses) -> None:
-    """Use owning declarations directly so DCC emits the native relocation chains."""
-    blocks, mapping, support, aliases, dependencies, _, _ = distributed_data(image)
-    for unit in set(blocks) | set(aliases) | {'UIBASE'}:
-        filename = unit + '.PAS'
-        source = files[filename]
-        assert source.count('\nimplementation\n') == 1, filename
-        files[filename] = source.replace('\nimplementation\n',
-                                         f'\n{{$I {unit}.INC}}\n\nimplementation\n')
-    for filename, source in list(files.items()):
-        unit = Path(filename).stem.upper()
-        split = source.find('\nimplementation\n')
-        split = len(source) if split < 0 else split
-        parts = [source[:split], source[split:]]
-        needed = [set(dependencies.get(unit, set())), set()]
-        for index, text in enumerate(parts):
-            def replace_reference(match):
-                name = match[1]
-                assert name in mapping, (filename, name)
-                owner = mapping[name]
-                if owner == unit:
-                    return name
-                needed[index].add(owner)
-                return owner + '.' + name
-            parts[index] = re.sub(r'\bDataVal\.(\w+)', replace_reference, text, flags=re.I)
-        imported = set()
-        for index, text in enumerate(parts):
-            match = re.search(r'^uses\s+.*?;', text, re.M | re.S | re.I)
-            names = [name.strip() for name in match[0][5:-1].replace('\n', ' ').split(',')] if match else []
-            names = [name for name in names if name.upper() != 'DATAVAL' and name.upper() not in imported]
-            names.extend(sorted(needed[index] - {name.upper() for name in names} - imported - {unit}))
-            block = wrap_uses(names) if names else ''
-            if match:
-                parts[index] = text[:match.start()] + block + text[match.end():]
-            elif names:
-                assert index == 1, (filename, names)
-                parts[index] = text.replace('\nimplementation\n', '\nimplementation\n\n' + block + '\n', 1)
-            imported.update(name.upper() for name in names)
-        files[filename] = ''.join(parts)
-    rank = {unit: index for index, unit in enumerate(DATA_UNIT_ORDER)}
-    for current, following in zip(DATA_UNIT_ORDER, DATA_UNIT_ORDER[1:]):
-        filename = current + '.PAS'
-        interface, implementation = files[filename].split('\nimplementation\n', 1)
-        front = re.search(r'^uses\s+.*?;', interface, re.M | re.S | re.I)
-        imported = {name.strip().upper() for name in front[0][5:-1].replace('\n', ' ').split(',')} if front else set()
-        match = re.search(r'^uses\s+.*?;', implementation, re.M | re.S | re.I)
-        names = [name.strip() for name in match[0][5:-1].replace('\n', ' ').split(',')] if match else []
-        names = [name for name in names if name.upper() not in imported]
-        if following not in imported and following not in {name.upper() for name in names}:
-            names.append(following)
-        external = [name for name in names if name.upper() not in rank]
-        local = sorted((name for name in names if name.upper() in rank), key=lambda name: rank[name.upper()])
-        block = wrap_uses([*external, *local])
-        if match:
-            implementation = implementation[:match.start()] + block + implementation[match.end():]
-        else:
-            implementation = '\n' + block + '\n' + implementation
-        files[filename] = interface + '\nimplementation\n' + implementation
-    program = files['HOLIDAY.DPR']
-    match = re.search(r'^uses\s+.*?;', program, re.M | re.S)
-    assert match
-    files['HOLIDAY.DPR'] = (program[:match.start()] + wrap_uses(['Forms', 'WinProcs', *DATA_UNIT_ORDER])
-                            + program[match.end():])
 
 
 def data_includes(blocks, support, aliases) -> dict[str, str]:

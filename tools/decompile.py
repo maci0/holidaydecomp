@@ -215,13 +215,6 @@ def far_calls(image: Image | None = None) -> tuple[dict[int, dict], int]:
     return out, indirect
 
 
-def _prologue_at(segment: Segment, offset: int) -> bool:
-    data = segment.data
-    return offset < len(data) and (
-        data[offset : offset + 3] == PROLOGUE or data[offset] == ENTER_OPCODE
-    )
-
-
 def fixup_offset_targets(image: Image) -> dict[int, int]:
     """`offset -> callee_segment` where all fixup-covered sites agree (`fixup_call_targets`).
 
@@ -281,30 +274,6 @@ def fixup_call_targets(image: Image) -> dict[tuple[int, int], int]:
     Walks full atype-2 selector chains (`chained_head_call_sites`, stopping on `0xFFFF`/OOB/cycle; direct 9A heads win over walks) and projects type-3 records via `internal_call_address_targets` (preserving addends instead of `seg:FFFF`).
     """
     return {site: seg for site, (seg, _off) in internal_call_address_targets(image).items()}
-
-
-def call_targets(image: Image) -> dict[tuple[int, int], int]:
-    """Resolve program-segment far calls: NE fixups first (using addend offsets for type-3 sites, never raw `FFFF` -> `seg:FFFF`), then unique-candidate prologue rule; ambiguous offsets stay omitted."""
-    address_map = internal_call_address_targets(image)
-    out = {site: seg for site, (seg, _off) in address_map.items()}
-    classes = form_classes_by_segment(image)
-    for segment in image.program_segments():
-        for function in discover(segment, classes.get(segment.index, [])):
-            for ins in procedure_body(segment, function):
-                if ins.mnemonic not in ("lcall", "ljmp") or len(ins.operands) < 2:
-                    continue
-                key = (segment.index, ins.address)
-                if key in out:
-                    continue
-                offset = ins.operands[1].imm
-                candidates = [
-                    s
-                    for s in range(len(image.segments))
-                    if entry_point_at(image.segments[s], offset)
-                ]
-                if len(candidates) == 1:
-                    out[key] = candidates[0]
-    return out
 
 
 # Rebrew 6.94 removed this target-specific Delphi RTTI probe.
@@ -1055,109 +1024,6 @@ def instruction_census(image, strides: int = 6) -> dict:
                  lambda: _instruction_census_uncached(image, strides))
 
 
-def memory_displacement(ins, position: int = 0) -> int | None:
-    """Signed displacement of memory operand `position` (avoids capstone decimal `< 0x10` like `es:[di + 8]` vs hex `es:[di + 0x17]`, round 188, and preserves `[bp - 9]` = -9 vs 65527 / `0xFBFE` in round 144; callers apply `& 0xFFFF`)."""
-    memory = [
-        operand for operand in ins.operands if operand.type == capstone.x86.X86_OP_MEM
-    ]
-    if position >= len(memory):
-        return None
-    return memory[position].mem.disp or 0
-
-
-def disasm_first(body: list) -> str:
-    """The first instruction of a disassembled procedure, as text.
-
-    A procedure's opening instruction says how its frame is built: `push bp` for the
-    push/mov form, `enter N, L` for the other. Scanners keep needing it.
-    """
-    if not body:
-        return ""
-    return f"{body[0].mnemonic} {body[0].op_str}".strip()
-
-
-def frame_base(image, segment: int, offset: int) -> int | None:
-    """First-argument BP displacement (`[bp+4]` near, `[bp+6]` far, or None; rounds 214–215): checks `ret N`/`retf`/`ret`, then callers (`call` -> 4, `lcall` -> 6, handling shared `jmp` exits)."""
-    if not hasattr(image, "segments"):
-        image = Image(Path(image))
-    if not 0 <= segment < len(image.segments):
-        return None
-    call_forms: set[str] = set()
-    classes = form_classes_by_segment(image)
-    for index, seg in enumerate(image.segments):
-        if index > 24:
-            continue
-        for other in discover(seg, classes.get(index, [])):
-            for ins in engine().disasm(seg.data[other.offset : other.end], other.offset):
-                if ins.mnemonic not in ("call", "lcall"):
-                    continue
-                target = ins.op_str.split(", ")[-1]
-                if not target.startswith("0x"):
-                    continue
-                if int(target, 16) == offset and (index == segment or ins.mnemonic == "lcall"):
-                    call_forms.add(ins.mnemonic)
-            if other.offset == offset and index == segment:
-                for ins in engine().disasm(seg.data[other.offset : other.end], other.offset):
-                    if ins.mnemonic == "retf":
-                        return 6
-                    if ins.mnemonic == "ret":
-                        break
-    if call_forms == {"lcall"}:
-        return 6
-    if call_forms == {"call"}:
-        return 4
-    if not call_forms:
-        return None
-    return None
-
-
-def argument_slot(index: int, base: int) -> int:
-    """The displacement of argument `index` (1-based) for a frame `base`."""
-    if index < 1:
-        raise ValueError("arguments are numbered from 1")
-    return base + 2 * (index - 1)
-
-
-def call_pushes(body: list, position: int) -> list[str]:
-    """`push` operands preceding `body[position]` back to the prior `call`/`lcall`/`ret`/`retf`, arg 1 first (rounds 214–216; stopping on non-push or branches split `17:0x0025`'s 39 calls into 19/17/13, while skipping same-target calls merged them into 38/57/55)."""
-    boundaries = {"call", "lcall", "ret", "retf"}
-    pushed: list[str] = []
-    cursor = position - 1
-    while cursor >= 0:
-        ins = body[cursor]
-        if ins.mnemonic in boundaries:
-            break
-        if ins.mnemonic == "push":
-            pushed.append(ins.op_str)
-        cursor -= 1
-    pushed.reverse()
-    return pushed
-
-
-def address_taken_globals(image: Image | None = None) -> dict[int, list[str]]:
-    """DGROUP addresses passed by address (`var` params: `mov di, 0x6F04; push ds; push di; ...; lcall`, written by callee; round 237 found 477 such addresses absent from round 143's store scan)."""
-    import re as _re
-
-    image = image or Image(ORIGINAL)
-    found: dict[int, list[str]] = {}
-    for index, segment in enumerate(image.segments):
-        if index > 34:
-            continue
-        body = list(engine().disasm(segment.data, 0))
-        for position, ins in enumerate(body):
-            match = _re.fullmatch(r"mov (?:di|si|bx|ax), (0x[0-9a-f]+)",
-                                  f"{ins.mnemonic} {ins.op_str}")
-            if not match:
-                continue
-            address = int(match.group(1), 16)
-            if not 0x1000 <= address <= 0x7786:
-                continue
-            window = [f"{later.mnemonic} {later.op_str}" for later in body[position : position + 5]]
-            if any("push ds" in line for line in window):
-                found.setdefault(address, []).append(f"seg{index}:{ins.address:#06x}")
-    return found
-
-
 _MEMO: dict[tuple, object] = {}
 
 
@@ -1222,31 +1088,6 @@ def _datamap_uncached(image: Image | None = None) -> tuple[dict[int, dict], int]
     return out, dropped
 
 
-def heap_allocations(
-    image: Image | None = None, segment: int = 17, offset: int = 0x868C, length: int = 160
-) -> list[tuple[int, int]]:
-    """The program's startup allocations as `(size, global)`.
-
-    Delphi 1 allocates through the System wrapper at `33:0182`: `push <size>`
-    is followed by the call and by two stores of the returned far pointer,
-    `mov [g],ax` and `mov [g+2],dx`.  Reading those pairs names the game's
-    global heap state; the buffer sizes are the arrays' shapes.
-    """
-    image = image or Image(ORIGINAL)
-    md = engine()
-    data = image.segments[segment].data[offset : offset + length]
-    out: list[tuple[int, int]] = []
-    pending: int | None = None
-    for ins in md.disasm(data, offset):
-        if ins.mnemonic == "push" and re.fullmatch(r"0x[0-9a-f]+", ins.op_str):
-            pending = int(ins.op_str, 16)
-        match = re.search(r"\[(0x[0-9a-f]+)\], ax", ins.op_str)
-        if match and pending is not None:
-            out.append((pending, int(match.group(1), 16)))
-            pending = None
-    return out
-
-
 def inventory(function: Function, segment: Segment) -> dict[str, object]:
     """What one procedure touches: the calls it makes and the data it reads.
 
@@ -1268,11 +1109,6 @@ def inventory(function: Function, segment: Segment) -> dict[str, object]:
 
 
 # --- rendering ------------------------------------------------------------
-
-
-def fixup_sites(ne: NeImage) -> list[list[int]]:
-    """Recorded source offsets grouped by zero-based segment index."""
-    return [[source for source, _ in ne.fixup_records(i)] for i in range(ne.seg_count)]
 
 
 def relocation_records(image: Image) -> list[tuple[int, int, int, int, int, int]]:

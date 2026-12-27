@@ -1104,22 +1104,12 @@ begin
       Category5Toggle.SelectAtPoint(X, Y, Bild) or
       Category6Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF ENGLISH}
-{$IFDEF PLUS}
-      ((not MAP.GermanRetailMedia) and
-       (Category8Toggle.SelectAtPoint(X, Y, Bild) or
-        Category9Toggle.SelectAtPoint(X, Y, Bild) or
-        Category10Toggle.SelectAtPoint(X, Y, Bild) or
-        Category11Toggle.SelectAtPoint(X, Y, Bild) or
-        Category12Toggle.SelectAtPoint(X, Y, Bild) or
-        Category13Toggle.SelectAtPoint(X, Y, Bild))) or
-{$ELSE}
-      Category8Toggle.SelectAtPoint(X, Y, Bild) or
+      {$IFDEF PLUS}((not MAP.GermanRetailMedia) and ({$ENDIF}Category8Toggle.SelectAtPoint(X, Y, Bild) or
       Category9Toggle.SelectAtPoint(X, Y, Bild) or
       Category10Toggle.SelectAtPoint(X, Y, Bild) or
       Category11Toggle.SelectAtPoint(X, Y, Bild) or
       Category12Toggle.SelectAtPoint(X, Y, Bild) or
-      Category13Toggle.SelectAtPoint(X, Y, Bild) or
-{$ENDIF}
+      Category13Toggle.SelectAtPoint(X, Y, Bild){$IFDEF PLUS})){$ENDIF} or
 {$ENDIF}
       Category0Toggle.SelectAtPoint(X, Y, Bild)) then
     Bild.Refresh;

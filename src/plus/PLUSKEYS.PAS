@@ -7,7 +7,7 @@ uses Classes;
 function HandleHDKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;
 
 implementation
-uses Windows, Forms, SysUtils, ACHIEVE, DATEN, GFX, PLUSVIEW, LANCHAT, LANCURS, LANGAME, MAP;
+uses Windows, Forms, SysUtils, ACHIEVE, DATEN, GFX, PLUSVIEW, LANCHAT, LANCURS, LANGAME;
 
 const
   { DATEN.GameSpeedPeriod at the ends of the slider in the options }

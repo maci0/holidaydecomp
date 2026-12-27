@@ -68,6 +68,9 @@ const
   MaxAutoSaveMinutes = 24 * 60;
   DefaultLanguage = 2;
   DefaultAutoSaveMinutes = 5;
+  MinScale2Width = 1280;
+  MinUIScale2Height = 960;
+  MinMapScale2Height = 720;
   MaxWindowPixels = LongInt(MaxWindowDimension) * MaxWindowHeight4K;
 var
   I, Language: Integer;
@@ -192,8 +195,8 @@ begin
     WindowHeight := Trunc(WindowHeight * FitScale);
   end;
   if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
-  if (WindowWidth < 1280) or (WindowHeight < 960) then UIScale := 1;
-  if not MapScaleSet and ((WindowWidth < 1280) or (WindowHeight < 720)) then MapScale := 1;
+  if (WindowWidth < MinScale2Width) or (WindowHeight < MinUIScale2Height) then UIScale := 1;
+  if not MapScaleSet and ((WindowWidth < MinScale2Width) or (WindowHeight < MinMapScale2Height)) then MapScale := 1;
   WindowWidth := WindowWidth div UIScale * UIScale;
   WindowHeight := WindowHeight div UIScale * UIScale;
   if (Language <> 0) and (Language <> 1) then
@@ -491,9 +494,11 @@ type
   TByteArray = array[0..$3FFFFFFF] of Byte;
 
 function ClampByte256(Value: Integer): Byte;
+const
+  FixedPoint88Max = 65280;
 begin
   if Value <= 0 then Result := 0
-  else if Value >= 65280 then Result := 255
+  else if Value >= FixedPoint88Max then Result := 255
   else Result := Value shr 8;
 end;
 

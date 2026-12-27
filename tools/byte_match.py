@@ -159,23 +159,6 @@ def _call_site_counts(data: bytes) -> dict[int, int]:
 
 
 
-def _code_ranges(image) -> list[tuple[int, int]]:
-        """Probe code-segment `(file_offset, length)` pairs (confines search to real code, avoiding data coincidences in `image.data` like round 355 `0x00E3E0`)."""
-        ranges = []
-        for segment in image.segments:
-                if segment.data:
-                        ranges.append((segment.at(), len(segment.data)))
-        return ranges
-
-
-def _in_code(ranges: list[tuple[int, int]], position: int) -> bool:
-        for start, length in ranges:
-                if start <= position < start + length:
-                        return True
-        return False
-
-
-
 def _trim_at_ret(body):
     """Round 646: bound a scoring window at its first near/far return.
 

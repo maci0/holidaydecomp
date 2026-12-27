@@ -398,6 +398,7 @@ const
   StatusAlreadyYours = 25;
   StatusSabotageNotPossible = 26;
   StatusPalmAlreadyHere = 27;
+  StatusActorInWay = 28;
   StatusSpectatorsProtest = 29;
   StatusInTheWay = 30;
   StatusBridgeNotPossible = 31;
@@ -1389,7 +1390,7 @@ var
           CellStatus := StatusRiverInWay;
       if CellStatus = StatusSuccess then
         if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> EmptyActorTileState then
-          CellStatus := 28;
+          CellStatus := StatusActorInWay;
       if CellStatus <> StatusSuccess then
       begin
         FailureX := OffsetX + X;

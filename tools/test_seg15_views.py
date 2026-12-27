@@ -13,29 +13,33 @@ class Seg15ViewTest(unittest.TestCase):
         implementation = text.split("\nimplementation\n", 1)[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
         backing = int(re.search(r"ActorLedgerAndWaveStorage: array\[0\.\.(\d+)\]", owner)[1]) + 1
-        for name, address, view, field in (
-                ("014C", 0x6F8C, "TActorClassZeroCountView", "Counts"),
-                ("0172", 0x6F8C, "TActorClassZeroCountView", "Counts"),
-                ("057A", 0x6F4C, "TActorLoanBalanceView", "Balances"),
-                ("05A0", 0x6F6C, "TActorLoanChargeView", "Charges")):
+        ledger_match = re.search(
+            r"TActorLedgerAndWaveView = packed record\s+"
+            r"Balances, LoanBalances, LoanCharges, GuestCounts: array\[(\d+)\.\.(\d+)\] of LongInt;",
+            owner,
+        )
+        self.assertIsNotNone(ledger_match)
+        self.assertIn("ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;", owner)
+        lower, upper = int(ledger_match[1]), int(ledger_match[2])
+        self.assertEqual((lower, upper), (1, 8))
+        span = (upper - lower + 1) * 4
+        for name, address, slot_index, field in (
+                ("014C", 0x6F8C, 3, "GuestCounts"),
+                ("0172", 0x6F8C, 3, "GuestCounts"),
+                ("057A", 0x6F4C, 1, "LoanBalances"),
+                ("05A0", 0x6F6C, 2, "LoanCharges")):
             with self.subTest(name=name):
                 symbol = load_metadata(ROOT)["MAIN", 0xF0000 + int(name, 16)]["symbol"]
-                routine = re.search(rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;(.*?)\nbegin\b",
-                                    implementation, re.DOTALL)
+                routine = re.search(
+                    rf"(?:function|procedure) {re.escape(symbol)}[^\n]+;.*?\nend;",
+                    implementation,
+                    re.DOTALL,
+                )
                 self.assertIsNotNone(routine)
-                self.assertRegex(implementation, rf"\b{re.escape(view)} absolute MAP\.ActorLedgerAndWaveStorage")
-                pattern = (rf"{re.escape(view)} = packed record\s+"
-                           r"SkippedBefore\w+: array\[0\.\.(\$[0-9A-F]+|\d+)\] of Byte;\s+"
-                           rf"{re.escape(field)}: array\[(\d+)\.\.(\d+)\] of LongInt;")
-                match = re.search(pattern, text)
-                self.assertIsNotNone(match)
-                bound = match[1]
-                prefix = int(bound[1:], 16) + 1 if bound.startswith("$") else int(bound) + 1
-                lower, upper = int(match[2]), int(match[3])
-                self.assertLessEqual(lower, 0)
-                self.assertGreaterEqual(upper, 8)
-                self.assertEqual(0x6F30 + prefix - lower * 4, address)
-                self.assertLessEqual(prefix + (upper - lower + 1) * 4, backing)
+                self.assertIn(f"MAP.ActorLedgerAndWave.{field}[", routine[0])
+                offset = slot_index * span
+                self.assertEqual(0x6F30 + offset - lower * 4, address)
+                self.assertLessEqual(offset + span, backing)
 
     @unittest.skipUnless((ROOT / "original/holiday.exe").is_file(), "local reference required")
     def test_native_setter_caller_includes_player_eight(self):
@@ -109,8 +113,6 @@ class Seg15ViewTest(unittest.TestCase):
         body = source[start:source.index("\nend;", start)]
         self.assertIn("DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag]", body)
         self.assertIn("DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]", body)
-        self.assertIn("TBalances = array[1..8] of LongInt;", source)
-        self.assertIn("Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;", source)
-        self.assertIn("Balances[Actor]", body)
+        self.assertIn("MAP.ActorLedgerAndWave.Balances[Actor]", body)
         balance = next(decompile.engine().disasm(native.segments[15].at(0x01B5, 4), 0x01B5))
         self.assertEqual(0x6F30 - 4, balance.disp)

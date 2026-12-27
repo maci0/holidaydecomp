@@ -1603,22 +1603,12 @@ begin
       Scenario5Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario6Toggle.SelectAtPoint(X, Y, Bild) or
 {$IFDEF ENGLISH}
-{$IFDEF PLUS}
-      ((not MAP.GermanRetailMedia) and
-       (Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
-        Scenario9Toggle.SelectAtPoint(X, Y, Bild) or
-        Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
-        Scenario11Toggle.SelectAtPoint(X, Y, Bild) or
-        Scenario12Toggle.SelectAtPoint(X, Y, Bild) or
-        Scenario13Toggle.SelectAtPoint(X, Y, Bild))) or
-{$ELSE}
-      Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
+      {$IFDEF PLUS}((not MAP.GermanRetailMedia) and ({$ENDIF}Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario9Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario11Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario12Toggle.SelectAtPoint(X, Y, Bild) or
-      Scenario13Toggle.SelectAtPoint(X, Y, Bild) or
-{$ENDIF}
+      Scenario13Toggle.SelectAtPoint(X, Y, Bild){$IFDEF PLUS})){$ENDIF} or
 {$ENDIF}
       PlayerNameInput.HandlePointer(X, Y, Bild, BackgroundBitmap) then
       Bild.Refresh;

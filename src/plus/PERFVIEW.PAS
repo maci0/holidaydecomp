@@ -12,7 +12,7 @@ procedure CountChange(ArrivedAt: Extended);
 implementation
 uses Windows,
   Classes, Controls, Graphics, Messages, SysUtils,
-  DATEN, LANPLAY, PLUSVIEW, MAP;
+  DATEN, LANPLAY, PLUSVIEW;
 
 const
   SampleCount = 260;

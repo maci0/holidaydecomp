@@ -16,7 +16,7 @@ Taking the address of an existing typed record view can select `les` pushes with
 
 ## Locals and results
 
-Empty bodies can require unused locals for the native frame (e.g., `TGeldmenuform.MenuImageMouseMove`). Single Boolean assignments differ from explicit `true`/`false` branches.
+Empty bodies can require unused locals for the native frame (e.g., `TGeldmenuform.MenuImageMouseMove`). Single Boolean assignments differ from explicit `true`/`false` branches, and explicit `= True` comparisons emit `cmp ..., 1` rather than `or`/`test` (keep them where the original wrote `= True`).
 
 `absolute` global views allocate nothing and shift no frame offsets; repeated views in a unit can be declared once in `implementation` with identical builds (note: inherited members like `TForm.WindowState` shadow same-named unit views inside methods).
 
