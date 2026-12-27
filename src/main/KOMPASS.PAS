@@ -135,15 +135,15 @@ begin
   Bitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'kompwepr.bmp');
   PNativeCompassCollapseButton(@CollapseButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
-    @Bitmaps[1], @Bitmaps[2], '', 0, 9, 20, 53, 20, 20);
+    @Bitmaps[1], @Bitmaps[2], '', 0, GFX.FontBody, 20, 53, 20, 20);
   PNativeCompassEastToggle(@ModeButtons[1])^.Initialize(
-    @Bitmaps[3], @Bitmaps[4], '', 0, 9, 37, 36, 20, 20);
+    @Bitmaps[3], @Bitmaps[4], '', 0, GFX.FontBody, 37, 36, 20, 20);
   PNativeCompassNorthToggle(@ModeButtons[2])^.Initialize(
-    @Bitmaps[5], @Bitmaps[6], '', 0, 9, 20, 19, 20, 20);
+    @Bitmaps[5], @Bitmaps[6], '', 0, GFX.FontBody, 20, 19, 20, 20);
   PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
-    @Bitmaps[7], @Bitmaps[8], '', 0, 9, 3, 36, 20, 20);
+    @Bitmaps[7], @Bitmaps[8], '', 0, GFX.FontBody, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[0]);
   ModeButtons[0].Enable(Bild);
   ModeButtons[1].Enable(Bild);

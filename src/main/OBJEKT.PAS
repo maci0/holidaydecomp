@@ -26,6 +26,9 @@ uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, SOUND, MAP;
 uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, MAP;
 {$ENDIF}
 
+const
+  NoRouteDirection = 255;
+
 var
   Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
 
@@ -887,7 +890,7 @@ begin
             if Actors^[ActorIndex].TileY <
               Actors^[ActorIndex].KindSpecificSecondWord then
               RouteMask := RouteMask + 8;
-            if Routes.DirectionByRoute[RouteMask] = 255 then
+            if Routes.DirectionByRoute[RouteMask] = NoRouteDirection then
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
             else
             begin
@@ -911,7 +914,7 @@ begin
               if Actors^[ActorIndex].TileY <
                 Actors^[ActorIndex].KindSpecificSecondWord then
                 RouteMask := RouteMask + 8;
-              if Routes.DirectionByRoute[RouteMask] = 255 then
+              if Routes.DirectionByRoute[RouteMask] = NoRouteDirection then
                 ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
               else
               begin
@@ -963,7 +966,7 @@ begin
                 if Actors^[ActorIndex].TileY <
                   Actors^[ActorIndex].KindSpecificSecondWord then
                   RouteMask := RouteMask + 8;
-                if Routes.DirectionByRoute[RouteMask] = 255 then
+                if Routes.DirectionByRoute[RouteMask] = NoRouteDirection then
                 begin
                   if (Actors^[ActorIndex].TileX =
                       Actors^[ActorIndex].KindSpecificFirstWord) and

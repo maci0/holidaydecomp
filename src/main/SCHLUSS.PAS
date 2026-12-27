@@ -572,13 +572,12 @@ end;
 
 const
   SummaryBitmapSlot = 0;
-
-{ ADDRESS: MAIN 0x000d09a5 }
-procedure TSchlussform.InitializeEndingWindow;
-const
   MovieFrameBitmapSlot = 1;
   SummaryButtonBitmapSlot = 2;
   PressedSummaryButtonBitmapSlot = 3;
+
+{ ADDRESS: MAIN 0x000d09a5 }
+procedure TSchlussform.InitializeEndingWindow;
 begin
   MusicActive := 0;
   Bitmaps[SummaryBitmapSlot] := TBitmap.Create;
@@ -589,24 +588,24 @@ begin
   Bitmaps[SummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schlkn.bmp');
   Bitmaps[PressedSummaryButtonBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schlknpr.bmp');
   PNativeEndingResumeButton(@SummaryButtons[1])^.Initialize(
-    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 15, 294, 90, 22);
+    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', GFX.FontBody, 15, 294, 90, 22);
   PNativeEndingScoresButton(@SummaryButtons[2])^.Initialize(
-    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 119, 294, 90, 22);
+    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', GFX.FontBody, 119, 294, 90, 22);
   PNativeEndingQuitButton(@SummaryButtons[3])^.Initialize(
-    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 223, 294, 90, 22);
+    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', GFX.FontBody, 223, 294, 90, 22);
   PNativeEndingStartMenuButton(@SummaryButtons[4])^.Initialize(
-    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 327, 294, 90, 22);
+    @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', GFX.FontBody, 327, 294, 90, 22);
   PNativeEndingCloseButton(@SummaryButtons[5])^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
-  DATEN.PNativeTextLabel(@SummaryLabels[1])^.Initialize('', 1, 1, 16, 0, 416, 16);
-  DATEN.PNativeTextLabel(@SummaryLabels[2])^.Initialize('', 1, 9, 16, 32, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[3])^.Initialize('', 1, 9, 16, 74, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[4])^.Initialize('', 1, 9, 16, 116, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[5])^.Initialize('', 1, 9, 16, 158, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[6])^.Initialize('', 1, 9, 16, 200, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[7])^.Initialize('', 1, 9, 16, 242, 400, 16);
-  DATEN.PNativeTextLabel(@SummaryLabels[8])^.Initialize('', 1, 9, 16, 268, 400, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
+  DATEN.PNativeTextLabel(@SummaryLabels[1])^.Initialize('', 1, GFX.FontTitle, 16, 0, 416, 16);
+  DATEN.PNativeTextLabel(@SummaryLabels[2])^.Initialize('', 1, GFX.FontBody, 16, 32, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[3])^.Initialize('', 1, GFX.FontBody, 16, 74, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[4])^.Initialize('', 1, GFX.FontBody, 16, 116, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[5])^.Initialize('', 1, GFX.FontBody, 16, 158, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[6])^.Initialize('', 1, GFX.FontBody, 16, 200, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[7])^.Initialize('', 1, GFX.FontBody, 16, 242, 400, 16);
+  DATEN.PNativeTextLabel(@SummaryLabels[8])^.Initialize('', 1, GFX.FontBody, 16, 268, 400, 16);
   Height := 330;
   Width := 442;
   with Bild do
@@ -641,10 +640,10 @@ end;
 { ADDRESS: MAIN 0x000d0e1a }
 procedure TSchlussform.FreeEndingWindowBitmaps;
 begin
-  Bitmaps[2].Free;
-  Bitmaps[3].Free;
-  Bitmaps[0].Free;
-  Bitmaps[1].Free;
+  Bitmaps[SummaryButtonBitmapSlot].Free;
+  Bitmaps[PressedSummaryButtonBitmapSlot].Free;
+  Bitmaps[SummaryBitmapSlot].Free;
+  Bitmaps[MovieFrameBitmapSlot].Free;
 end;
 
 {$IFDEF WIN32}

@@ -361,8 +361,8 @@ begin
     WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionJumpToEvent].MinX,
       Bounds.Regions[MonitorRegionJumpToEvent].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(TV.tvimage, 9, 192, 38, 135, 0, TextAlignCenter, Queue^[NewsIndex].DateText);
-  GFX.DrawBitmapText(TV.tvimage, 10, 24, 214, 305, 0, TextAlignCenter, FormatNewsMessage(NewsIndex));
+  GFX.DrawBitmapText(TV.tvimage, GFX.FontBody, 192, 38, 135, 0, TextAlignCenter, Queue^[NewsIndex].DateText);
+  GFX.DrawBitmapText(TV.tvimage, GFX.FontHighlight, 24, 214, 305, 0, TextAlignCenter, FormatNewsMessage(NewsIndex));
   TV.tvimage.Refresh;
 end;
 {$F+}
@@ -595,7 +595,7 @@ begin
     Handles.Dest := TV.tvleiimage.Canvas.Handle;
 {$ENDIF}
     WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
-    GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0,
+    GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
       Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,
       0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
@@ -749,7 +749,7 @@ begin
   if IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := MonitorRegionTitleClose;
-    Handles.Source := ButtonBitmaps[1].Canvas.Handle;
+    Handles.Source := ButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
 {$IFDEF PLUS}
     Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
@@ -1136,7 +1136,7 @@ begin
   else if Shift = [ssAlt] then
     if Key = VK_F4 then
     begin
-      Key := 255;
+      Key := MAP.KeyConsumed;
       CloseNewsMonitor;
     end;
 end;

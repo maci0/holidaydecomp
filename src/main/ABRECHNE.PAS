@@ -207,7 +207,7 @@ begin
   while LodgingCursor <> nil do
   begin
     with LodgingCursor^ do
-      if TileOwnerIdMap^[TileX, TileY] = 1 then
+      if TileOwnerIdMap^[TileX, TileY] = DATEN.ActiveCompany then
       begin
         CellRegionId := GFX.GetRegionIdAtCell(TileX, TileY);
         RegionGuestTotals[CellRegionId] := LongInt(OccupiedGuests) + RegionGuestTotals[CellRegionId];
@@ -354,9 +354,9 @@ begin
       LanOutcome := DecideCoopOutcome(PCalendarState(GameCalendar)^.GetYear, ComputeActorNetWorth(1),
         RichestRivalWorth, MAP.FinanceTerms.LoanLimit, GELDMENU.LanPreviousFinanceTotal(1))
     else
-    LanOutcome := DecideLanOutcome(PCalendarState(GameCalendar)^.GetYear,
-      ComputeActorNetWorth(1), ComputeActorNetWorth(2), MAP.FinanceTerms.LoanLimit,
-      GELDMENU.LanPreviousFinanceTotal(1), GELDMENU.LanPreviousFinanceTotal(2));
+      LanOutcome := DecideLanOutcome(PCalendarState(GameCalendar)^.GetYear,
+        ComputeActorNetWorth(1), ComputeActorNetWorth(2), MAP.FinanceTerms.LoanLimit,
+        GELDMENU.LanPreviousFinanceTotal(1), GELDMENU.LanPreviousFinanceTotal(2));
     if LanOutcome <> LanInProgress then LANGAME.ShowLanOutcome;
     Exit;
   end;
@@ -1222,7 +1222,8 @@ begin
                   if RequestedTotal > 0 then
                   begin
                     MAP.AccountingTotal := RequestedQuantity * RegionCursor^.AllowedTotal;
-                    MAP.AccountingRemainder := MAP.AccountingRemainder + MAP.AccountingTotal mod RegionCursor^.RequestedTotal;
+                    MAP.AccountingRemainder := MAP.AccountingRemainder +
+                      MAP.AccountingTotal mod RegionCursor^.RequestedTotal;
                     OccupiedGuests := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
                     if MAP.AccountingRemainder >= RegionCursor^.RequestedTotal then
                     begin
@@ -1290,7 +1291,7 @@ begin
         begin
           with LodgingCursor^ do
           begin
-            MAP.AccountingTileRating := (OccupiedGuests * 100) div BuildingRules^[Kind].Capacity;
+            MAP.AccountingTileRating := (OccupiedGuests * MaximumPercent) div BuildingRules^[Kind].Capacity;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
               MAP.AccountingRatingBandChanged := True
             else
@@ -1453,10 +1454,10 @@ begin
           with FacilityCursor^ do
           begin
             ValueRatioScore :=
-              ComputeCategoryValueRatioScore((Price * 100) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
+              ComputeCategoryValueRatioScore((Price * MaximumPercent) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
                 WeightedTargetPercent, ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
             ValueBand :=
-              QuantizeCategoryValueBand((Price * 100) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
+              QuantizeCategoryValueBand((Price * MaximumPercent) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
                 ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
           end;
           FacilityCursor := FacilityCursor^.Next;
@@ -1700,7 +1701,7 @@ begin
         while FacilityCursor <> nil do
         begin
           with FacilityCursor^ do
-            AllocatedPercent := (AllocatedQuantity * 100) div BuildingRules^[Kind].Capacity;
+            AllocatedPercent := (AllocatedQuantity * MaximumPercent) div BuildingRules^[Kind].Capacity;
           FacilityCursor := FacilityCursor^.Next;
         end;
       end;
@@ -1803,7 +1804,8 @@ begin
         while LodgingCursor <> nil do
         begin
           with LodgingCursor^ do
-            if (Condition > 0) and (MAP.EconomyModelState.DecayProbabilities[0] > Random(100)) then Dec(Condition);
+            if (Condition > 0) and (MAP.EconomyModelState.DecayProbabilities[0] > Random(PercentDivisor)) then
+              Dec(Condition);
           LodgingCursor := LodgingCursor^.Next;
         end;
       end;
@@ -1815,7 +1817,7 @@ begin
           with FacilityCursor^ do
             if (Condition > 0) and
               (MAP.EconomyModelState.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
-                Random(100)) then
+                Random(PercentDivisor)) then
               Dec(Condition);
           FacilityCursor := FacilityCursor^.Next;
         end;
@@ -2019,7 +2021,8 @@ begin
         if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition),
+            TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
             -ComputeBuildingRepairCost(StructureKind, Condition)
             {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
@@ -2039,7 +2042,8 @@ begin
         if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition), TileOwnerIdMap^[SignedX, SignedY]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition),
+            TileOwnerIdMap^[SignedX, SignedY]);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
             -ComputeBuildingRepairCost(StructureKind, Condition)
             {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
@@ -2182,7 +2186,7 @@ begin
   {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'abrechne.dat');
   Reset(DataFile);
-  for BoundIndex := 0 to 37 do
+  for BoundIndex := 0 to High(TAccountingBoundValues) do
   begin
     ReadLn(DataFile);
     Read(DataFile, AccountingSaveTailAndBoundStorage.WeightNumerators^[BoundIndex]);

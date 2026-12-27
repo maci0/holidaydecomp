@@ -15,6 +15,7 @@ var
   LanHostAddress: string[15]; { of this computer, the only one guests can reach; all if empty }
   LanInvitedAddress: string[15]; { of the guest who may enter unasked, or empty }
 
+function LocalText(const English, German: AnsiString): AnsiString;
 function ReadLaunchOptions: Byte;
 procedure FitStrip(Strip: Graphics.TBitmap; W, L, R: Integer);
 procedure ScaleChild(Image: TImage);
@@ -51,15 +52,23 @@ procedure MapPreviewTileBlt(Image: TImage; DestX, DestY, DestW, DestH: Integer; 
 procedure DrawBuildRotateGlyph(Image: TImage; DestX, DestY, W, H: Integer; Source: Graphics.TBitmap; Pressed: Boolean);
 
 implementation
-uses SysUtils, DATEN;
+uses SysUtils, DATEN, MAP;
+
+function LocalText(const English, German: AnsiString): AnsiString;
+begin
+  if MAP.LocaleMode = MAP.LocaleGerman then Result := German else Result := English;
+end;
 
 function ReadLaunchOptions: Byte;
 const
   GameTitle = 'Holiday Island Plus';
   MaxWindowDimension = 8192;
+  MaxWindowHeight4K = 4320;
   MaxFrameLimit = 1000;
   MaxAutoSaveMinutes = 24 * 60;
-  MaxWindowPixels = LongInt(MaxWindowDimension) * 4320;
+  DefaultLanguage = 2;
+  DefaultAutoSaveMinutes = 5;
+  MaxWindowPixels = LongInt(MaxWindowDimension) * MaxWindowHeight4K;
 var
   I, Language: Integer;
   Split: Integer;
@@ -96,7 +105,7 @@ var
 
 begin
   StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
-  Language := GetPrivateProfileInt('Game', 'Language', 2, Settings);
+  Language := GetPrivateProfileInt('Game', 'Language', DefaultLanguage, Settings);
   MapScale := 2;
   MapScaleSet := False;
   FixTerrainMasks := True;
@@ -104,7 +113,7 @@ begin
   AchievementsEnabled := GetPrivateProfileInt('Game', 'Achievements', 1, Settings) <> 0;
   FrameLimit := GetPrivateProfileInt('Game', 'FPS', 0, Settings);
   if (FrameLimit < 0) or (FrameLimit > MaxFrameLimit) then FrameLimit := 0;
-  AutoSaveMinutes := GetPrivateProfileInt('Game', 'AutoSave', 5, Settings);
+  AutoSaveMinutes := GetPrivateProfileInt('Game', 'AutoSave', DefaultAutoSaveMinutes, Settings);
   if (AutoSaveMinutes < 0) or (AutoSaveMinutes > MaxAutoSaveMinutes) then AutoSaveMinutes := 0;
   WindowWidth := Screen.Width;
   WindowHeight := Screen.Height;

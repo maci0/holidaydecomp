@@ -6919,7 +6919,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('StopTV;'), 4)
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
-        self.assertIn('Key := 255;', body)
+        self.assertIn('Key := MAP.KeyConsumed;', body)
         self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
 
@@ -7701,7 +7701,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
         self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleBar) and (MAP.NewsMonitorInputReady = 1)', body)
-        self.assertIn('ButtonBitmaps[1].Canvas.Handle;', body)
+        self.assertIn('ButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;', body)
         self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
         self.assertIn('WinProcs.GetCursorPos(DragOffset);', body)
         self.assertIn('DragOffset.X := DragOffset.X - TV.Left;', body)

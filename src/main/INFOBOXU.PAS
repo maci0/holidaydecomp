@@ -290,17 +290,17 @@ begin
     16: ValueText := IntToStr(Region^.LandTileCount);
   end;
   if TextRows^[RowIndex].LeadingTextRight <> 0 then
-    DrawBitmapText(Infoimage, 9,
+    DrawBitmapText(Infoimage, GFX.FontBody,
       TextRows^[RowIndex].LeadingTextLeft, LayoutHeight,
       TextRows^[RowIndex].LeadingTextRight - TextRows^[RowIndex].LeadingTextLeft, 0,
       TextAlignments^[RowIndex, LeadingTextAlignmentColumn], TextPairs^[RowIndex, 0]);
   if TextRows^[RowIndex].ValueTextRight <> 0 then
-    DrawBitmapText(Infoimage, 9,
+    DrawBitmapText(Infoimage, GFX.FontBody,
       TextRows^[RowIndex].ValueTextLeft, LayoutHeight,
       TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft, 0,
       TextAlignments^[RowIndex, ValueTextAlignmentColumn], ValueText);
   if TextRows^[RowIndex].TrailingTextRight <> 0 then
-    DrawBitmapText(Infoimage, 9,
+    DrawBitmapText(Infoimage, GFX.FontBody,
       TextRows^[RowIndex].TrailingTextLeft, LayoutHeight,
       TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft, 0,
       TextAlignments^[RowIndex, TrailingTextAlignmentColumn], TextPairs^[RowIndex, 1]);
@@ -322,7 +322,7 @@ begin
 {$ENDIF}
     SourceDC := Bitmaps[ReleasedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(Infoimage, 9, Left, Top + 2, Width, 0,
+    DrawBitmapText(Infoimage, GFX.FontBody, Left, Top + 2, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
@@ -341,7 +341,7 @@ begin
 {$ENDIF}
     SourceDC := Bitmaps[PressedBitmapIndex].Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
-    DrawBitmapText(Infoimage, 9, Left + 1, Top + 3, Width, 0,
+    DrawBitmapText(Infoimage, GFX.FontBody, Left + 1, Top + 3, Width, 0,
       TextAlignCenter, Text);
   end;
 end;
@@ -364,12 +364,12 @@ begin
   if Group = InfoBoxGroupPrice then
     with InfoTables.GroupLayouts^[Group] do
       with Building^ do
-        DrawBitmapText(Infoimage, 9, HeaderLeft, LayoutHeight,
+        DrawBitmapText(Infoimage, GFX.FontBody, HeaderLeft, LayoutHeight,
           HeaderWidth, 0, TextAlignLeft,
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])
   else
     with InfoTables.GroupLayouts^[Group] do
-      DrawBitmapText(Infoimage, 9, HeaderLeft, LayoutHeight,
+      DrawBitmapText(Infoimage, GFX.FontBody, HeaderLeft, LayoutHeight,
         HeaderWidth, 0, TextAlignLeft, Text);
 end;
 
@@ -379,13 +379,13 @@ begin
   with InfoTables.GroupLayouts^[Group] do
     case Group of
       InfoBoxGroupFee:
-        DrawBitmapText(Infoimage, 9, FooterLeft, LayoutHeight,
+        DrawBitmapText(Infoimage, GFX.FontBody, FooterLeft, LayoutHeight,
           FooterWidth, 0, TextAlignCenter,
           FormatScaledInteger(Building^.Fee div 4) + ' ' +
             MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
       InfoBoxGroupPrice:
         with Building^ do
-          DrawBitmapText(Infoimage, 9, FooterLeft, LayoutHeight,
+          DrawBitmapText(Infoimage, GFX.FontBody, FooterLeft, LayoutHeight,
             FooterWidth, 0, TextAlignCenter,
             FormatScaledHundredths((Price * 100 div 30) div BytePlacementRules^[Kind].Capacity) + ' ' +
               MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
@@ -427,6 +427,10 @@ var
   Line: string;
   UnusedFrameWord: Word;
   FlagValue: Integer;
+{$IFDEF PLUS}
+  MeasuredWidth: Word;
+  MaxOverflow: Integer;
+{$ENDIF}
 begin
   {$I-}
   AssignFile(DataFile, MAP.GameDataDirectory + 'Infobox.dat');
@@ -629,38 +633,38 @@ begin
 {$IFDEF PLUS}
   { Widen the trailing unit column uniformly when retail unit strings (e.g. DM/M, müNN)
     exceed free-data INFOBOX.DAT's 27px trailing slot, keeping value columns aligned. }
-  FlagValue := 0;
+  MaxOverflow := 0;
   for RowIndex := 0 to 16 do
     if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
       (TextPairs^[RowIndex, 1] <> '') then
     begin
-      UnusedFrameWord := PLUSTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, 1], UIScale,
+      MeasuredWidth := PLUSTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, 1], UIScale,
         TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
-      if Integer(UnusedFrameWord) >
+      if Integer(MeasuredWidth) >
         TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft then
       begin
-        if Integer(UnusedFrameWord) -
-          (TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft) > FlagValue then
-          FlagValue := Integer(UnusedFrameWord) -
+        if Integer(MeasuredWidth) -
+          (TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft) > MaxOverflow then
+          MaxOverflow := Integer(MeasuredWidth) -
             (TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft);
       end;
     end;
-  if FlagValue > 0 then
+  if MaxOverflow > 0 then
   begin
     for RowIndex := 0 to 16 do
       if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
         (TextRows^[RowIndex].ValueTextRight > TextRows^[RowIndex].ValueTextLeft) then
       begin
-        if TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36 < FlagValue then
-          FlagValue := TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36;
+        if TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36 < MaxOverflow then
+          MaxOverflow := TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36;
       end;
-    if FlagValue > 0 then
+    if MaxOverflow > 0 then
       for RowIndex := 0 to 16 do
         if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
           (TextRows^[RowIndex].ValueTextRight > TextRows^[RowIndex].ValueTextLeft) then
         begin
-          Dec(TextRows^[RowIndex].TrailingTextLeft, FlagValue);
-          Dec(TextRows^[RowIndex].ValueTextRight, FlagValue);
+          Dec(TextRows^[RowIndex].TrailingTextLeft, MaxOverflow);
+          Dec(TextRows^[RowIndex].ValueTextRight, MaxOverflow);
         end;
   end;
 {$ENDIF}
@@ -1190,7 +1194,7 @@ begin
   else if RawShift = 2 then
     if Key = VK_F4 then
     begin
-      Key := 255;
+      Key := MAP.KeyConsumed;
       HideInfoBox;
     end;
 end;

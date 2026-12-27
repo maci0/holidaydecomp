@@ -18,6 +18,9 @@ uses Controls, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils, DATEN, G
 const
   MaxLines = 6;
   ShowTime = 15000; { milliseconds }
+  KeyDeleteChar = #127;
+  KeyReturnChar = #13;
+  KeyEscapeChar = #27;
   CheckInterval = 500;
   BoxWidth = 400;
   LineGap = 3;
@@ -61,7 +64,7 @@ var
 begin
   Result := '';
   for I := 1 to Length(Text) do
-    if (Text[I] >= ' ') and (Text[I] <> #127) and (Length(Result) < LanMaxTextLength) then Result := Result + Text[I];
+    if (Text[I] >= ' ') and (Text[I] <> KeyDeleteChar) and (Length(Result) < LanMaxTextLength) then Result := Result + Text[I];
   Result := Trim(Result);
 end;
 
@@ -177,8 +180,8 @@ end;
 { The character, not the key: the edit would beep at either one. }
 procedure TChatBox.InputKeyPress(Sender: TObject; var Key: Char);
 begin
-  if (Key <> #13) and (Key <> #27) then Exit;
-  if Key = #13 then Send;
+  if (Key <> KeyReturnChar) and (Key <> KeyEscapeChar) then Exit;
+  if Key = KeyReturnChar then Send;
   Key := #0;
   CloseChat;
 end;

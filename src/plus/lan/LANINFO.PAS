@@ -109,12 +109,6 @@ var
   Total, Rate: Integer;
   Text: string;
   Color: TColor;
-
-  function Local(const English, German: string): string;
-  begin
-    if LocaleMode = LocaleGerman then Result := German else Result := English;
-  end;
-
 begin
   if StatusLine = nil then Exit;
   Total := LANPLAY.Traffic.Sent.Bytes + LANPLAY.Traffic.Received.Bytes;
@@ -126,22 +120,22 @@ begin
     Color := Good;
     if Rate < 1024 then Text := IntToStr(Rate) + ' B/s' else Text := Format('%.1f KB/s', [Rate / 1024]);
     if LANPLAY.Traffic.Pings > 0 then Text := Text + Format(', %.0f ms', [LANPLAY.Traffic.PingMicroseconds / 1000]);
-    Text := Local('Connected, ', 'Verbunden, ') + Text;
+    Text := PLUSVIEW.LocalText('Connected, ', 'Verbunden, ') + Text;
     if LANPLAY.Silence > 0 then
     begin
       Color := Waiting;
-      Text := Local('No answer for ', 'Keine Antwort seit ') + IntToStr(LANPLAY.Silence div 1000) + ' s';
+      Text := PLUSVIEW.LocalText('No answer for ', 'Keine Antwort seit ') + IntToStr(LANPLAY.Silence div 1000) + ' s';
     end;
   end
   else if LANPLAY.IsGuest or (LanOutcome <> LanInProgress) then
   begin
     Color := Lost;
-    Text := Local('Not connected', 'Nicht verbunden');
+    Text := PLUSVIEW.LocalText('Not connected', 'Nicht verbunden');
   end
   else
   begin
     Color := Waiting;
-    Text := Local('Waiting for player 2', 'Warte auf Spieler 2');
+    Text := PLUSVIEW.LocalText('Waiting for player 2', 'Warte auf Spieler 2');
   end;
   StatusLine.Visible := DATEN.StatusMessageTicks = 0;
   if (Text = StatusLine.Caption) and (Color = LightColor) then Exit;

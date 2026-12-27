@@ -29,6 +29,10 @@ type
 const
   SabotageOperation = 'S'; { the guest's game does not know what comes of it }
   DustMargin = 5; { ticks }
+  BuildingActionRepair = 0;
+  BuildingActionDecreasePrice = 1;
+  BuildingActionIncreasePrice = 2;
+  BuildingActionSpeedup = 3;
   CommandSizeCheck = 1 div Ord(SizeOf(TCommand) = 6);
 
 { Buildings that the menu offers. A company builds some kinds once: they leave its own player's menu then, and the host cannot
@@ -39,7 +43,7 @@ var
   Mode, Choice, Variant: Integer;
 begin
   Result := False;
-  if Kind >= 127 then Exit;
+  if Kind >= GFX.BuildingKindCount then Exit;
   Menu := TBaumenue(MAP.BuildMenuFormPtr);
   for Mode := 9 to 20 do
     if Mode <> 16 then
@@ -60,11 +64,11 @@ begin
     Result := IsValidMapPoint(X, Y) and IsValidMapPoint(EndX, EndY);
     if Result then
       case Operation of
-        'B': Result := CanSelectBuilding(Argument) or (Argument < 127) and
+        'B': Result := CanSelectBuilding(Argument) or (Argument < GFX.BuildingKindCount) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
         'C', 'D', 'L', 'R': ;
         'F': Result := Argument in [18..21, 23, 24];
-        'I': Result := Argument <= 3;
+        'I': Result := Argument in [BuildingActionRepair..BuildingActionSpeedup];
         SabotageOperation: Result := Argument < AUKTION.SabotageActionCount;
       else
         Result := False;
@@ -128,7 +132,7 @@ begin
         if DATEN.MapFacing in [1, 2] then Dec(Point.X);
         if DATEN.MapFacing in [2, 3] then Dec(Point.Y);
       end;
-    8:
+    MAP.MapToolDemolish:
       begin
         Operation := 'D';
         BAUMENU.ReadCursorMapCell(Point);

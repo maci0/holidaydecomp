@@ -51,7 +51,7 @@ while [ "$count" -gt 0 ]; do
             fi
             [ -e "$argument" ] || { echo "Not found: $argument" >&2; exit 1; }
             path=$(realpath -- "$argument")
-            if [ -d "$path/pack" ] && [ -f "$path/install.sh" ]; then
+            if [ -d "$path/pack" ] && [ -x "$path/install.sh" ]; then
                 echo "Preparing the free assets from $path"
                 if [ -z "$stage" ]; then
                     stage=$(mktemp -d "${TMPDIR:-/var/tmp}/holiday-free.XXXXXX")

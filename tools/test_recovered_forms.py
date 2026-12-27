@@ -326,7 +326,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_heading_text_uses_main_image_and_borrowed_first_string(self) -> None:
         body = _method("THauptschirm", "DrawMainWindowHeading")
-        self.assertIn("GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, 1, 0, 1,", body)
+        self.assertIn("GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, GFX.FontTitle, 0, 1,", body)
         self.assertIn("MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,\n    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);", body)
         self.assertNotIn("THauptschirm(Window)", body)
 
@@ -452,7 +452,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("  LastActorSlotIndex = 1600;", _unit("MAP"))
         self.assertIn("for Index := 1 to LastActorSlotIndex do", body)
         self.assertIn("  LastReservedActorSlot = 35;", _unit("MAP"))
-        self.assertIn("for Index := 1 to LastReservedActorSlot do\n    Slots^[Index].Kind := 6;", body)
+        self.assertIn("for Index := 1 to LastReservedActorSlot do\n    Slots^[Index].Kind := MAP.ConstructionPreviewActorKind;", body)
         self.assertIn("for Index := 0 to LastActorSlotIndex do", body)
         self.assertIn("ActorSlotHighWater := ActorSlotHighWaterStart;", body)
         self.assertIn("  ActorSlotHighWaterStart = 47;", _unit("MAP"))

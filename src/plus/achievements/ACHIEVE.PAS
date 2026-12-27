@@ -35,6 +35,7 @@ const
   FnvOffsetBasis = $811C9DC5;
   FnvPrime = $01000193;
   FullConditionThreshold = 127;
+  HighScoreThreshold = 80;
 
   KindPowerPlant = 32;
   KindSewagePlant = 33;
@@ -155,11 +156,6 @@ var
 function IsGerman: Boolean;
 begin
   Result := MAP.LocaleMode = MAP.LocaleGerman;
-end;
-
-function Local(const English, German: AnsiString): AnsiString;
-begin
-  if IsGerman then Result := German else Result := English;
 end;
 
 function AchievementTitle(Id: TAchievementId): AnsiString;
@@ -321,40 +317,40 @@ end;
 
 procedure CountNodes(Company: Byte; out Placements, Damaged, FullCond: Integer);
 var
-  PNode: SCHLUSS.PPlacementNode;
-  FNode: SCHLUSS.PLodgingNode;
-  SNode: SCHLUSS.PFacilityNode;
+  PlacementNode: SCHLUSS.PPlacementNode;
+  LodgingNode: SCHLUSS.PLodgingNode;
+  FacilityNode: SCHLUSS.PFacilityNode;
 begin
   Placements := 0;
   Damaged := 0;
   FullCond := 0;
   if MAP.TileOwnerIdMap = nil then Exit;
-  PNode := SCHLUSS.PPlacementNode(MAP.PlacementHeadOffset);
-  while PNode <> nil do
+  PlacementNode := SCHLUSS.PPlacementNode(MAP.PlacementHeadOffset);
+  while PlacementNode <> nil do
   begin
-    with PNode^ do
+    with PlacementNode^ do
       if (CellX >= 0) and (CellX <= MAP.LastMapTileIndex) and (CellY >= 0) and (CellY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[CellX, CellY] = Company) then
         Inc(Placements);
-    PNode := PNode^.Next;
+    PlacementNode := PlacementNode^.Next;
   end;
-  FNode := SCHLUSS.PLodgingNode(MAP.LodgingHeadOffset);
-  while FNode <> nil do
+  LodgingNode := SCHLUSS.PLodgingNode(MAP.LodgingHeadOffset);
+  while LodgingNode <> nil do
   begin
-    with FNode^ do
+    with LodgingNode^ do
       if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
         if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
-    FNode := FNode^.Next;
+    LodgingNode := LodgingNode^.Next;
   end;
-  SNode := SCHLUSS.PFacilityNode(MAP.FacilityHeadOffset);
-  while SNode <> nil do
+  FacilityNode := SCHLUSS.PFacilityNode(MAP.FacilityHeadOffset);
+  while FacilityNode <> nil do
   begin
-    with SNode^ do
+    with FacilityNode^ do
       if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
         if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
-    SNode := SNode^.Next;
+    FacilityNode := FacilityNode^.Next;
   end;
 end;
 
@@ -367,7 +363,7 @@ begin
   if ScenarioAchievement(DATEN.ScenarioIndex, Id) then Unlock(Id);
   if (DATEN.ScenarioIndex <> DATEN.ScenarioTutorial) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
     Unlock(achHardVictory);
-  if Score.RatingScore >= 80 then
+  if Score.RatingScore >= HighScoreThreshold then
     Unlock(achHighScorer);
 end;
 
@@ -659,7 +655,7 @@ begin
     DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
 
   TextLeft := CircleRect.Right + Pad;
-  Kicker := Local('ACHIEVEMENT UNLOCKED', 'ERFOLG FREIGESCHALTET');
+  Kicker := PLUSVIEW.LocalText('ACHIEVEMENT UNLOCKED', 'ERFOLG FREIGESCHALTET');
   TitleText := AchievementTitle(CurrentId);
   DescText := AchievementDesc(CurrentId);
 
@@ -763,7 +759,7 @@ begin
   Done := UnlockedCount(Progress);
   Pts := UnlockedPoints(Progress);
 
-  TitleText := Local('Achievements', 'Erfolge');
+  TitleText := PLUSVIEW.LocalText('Achievements', 'Erfolge');
   if IsGerman then
     SubText := Format('%d / %d freigeschaltet   -   %d / %d Punkte',
       [Done, AchievementCount, Pts, TotalAchievementPoints])
@@ -874,11 +870,11 @@ var
 begin
   Done := UnlockedCount(Progress);
   LeftCount := AchievementCount - Done;
-  Caption := Local('Holiday Island Plus - Achievements', 'Holiday Island Plus - Erfolge');
-  FilterButtons[afAll].Caption := Format(Local('All (%d)', 'Alle (%d)'), [AchievementCount]);
-  FilterButtons[afUnlocked].Caption := Format(Local('Unlocked (%d)', 'Erreicht (%d)'), [Done]);
-  FilterButtons[afLocked].Caption := Format(Local('Locked (%d)', 'Offen (%d)'), [LeftCount]);
-  CloseButton.Caption := Local('Close', 'Schlie'#223'en');
+  Caption := PLUSVIEW.LocalText('Holiday Island Plus - Achievements', 'Holiday Island Plus - Erfolge');
+  FilterButtons[afAll].Caption := Format(PLUSVIEW.LocalText('All (%d)', 'Alle (%d)'), [AchievementCount]);
+  FilterButtons[afUnlocked].Caption := Format(PLUSVIEW.LocalText('Unlocked (%d)', 'Erreicht (%d)'), [Done]);
+  FilterButtons[afLocked].Caption := Format(PLUSVIEW.LocalText('Locked (%d)', 'Offen (%d)'), [LeftCount]);
+  CloseButton.Caption := PLUSVIEW.LocalText('Close', 'Schlie'#223'en');
 end;
 
 procedure TAchievementForm.RebuildList;
@@ -1033,7 +1029,7 @@ begin
   if Unlocked then
     MetaText := Copy(Progress.UnlockedAt[Id], 1, 10)
   else
-    MetaText := Local('Locked', 'Offen');
+    MetaText := PLUSVIEW.LocalText('Locked', 'Offen');
   if Unlocked then TitleColor := ColGreen else TitleColor := ColLockedMeta;
   DrawTextBox(DC, FontMeta, TitleColor, RightRect, MetaText,
     DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);

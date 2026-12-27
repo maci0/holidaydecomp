@@ -766,7 +766,8 @@ begin
     begin
       SourceDC := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
-      WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
+      WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0,
+        16, 16, SourceDC, 0, 0, SRCCOPY);
       RightArrowPressed := 1;
       WOScrollbild.Refresh;
       StepHorizontalMapScrollbar(1);
@@ -983,7 +984,7 @@ begin
           else
 {$ENDIF}
           PlaceSelectedConstructionLine;
-    22: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox;
+    MAP.MapToolPointer: if MAP.WindowUiState.InfoBoxLatched = 0 then HideMainInfoBox;
   end;
 end;
 
@@ -1173,10 +1174,10 @@ end;
 procedure THauptschirm.DrawMainWindowHeading;
 begin
 {$IFDEF PLUS}
-  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, 1, 0, 1,
+  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, GFX.FontTitle, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter, Application.Title);
 {$ELSE}
-  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, 1, 0, 1,
+  GFX.DrawBitmapText(MainScreenForm.Ueberschriftbild, GFX.FontTitle, 0, 1,
     MainControlLayoutRows[HeadingImageRow].Width, 1, TextAlignCenter,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]);
 {$ENDIF}
@@ -1700,14 +1701,14 @@ begin
       Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(MAP.ModeButtonNewsMonitor);
       Ord('5'), Ord('G'): ToggleModeButtonFromKeyboard(MAP.ModeButtonFinances);
       { 186 is the German-layout U-umlaut key. }
-      Ord('6'), Ord('U'), 186: ToggleModeButtonFromKeyboard(MAP.ModeButtonOverviewMap);
+      Ord('6'), Ord('U'), UIBASE.VkGermanUUmlaut: ToggleModeButtonFromKeyboard(MAP.ModeButtonOverviewMap);
       Ord('7'), Ord('H'): ToggleModeButtonFromKeyboard(MAP.MapToolRaiseTerrain);
       Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(MAP.MapToolLowerTerrain);
       Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(MAP.MapToolDemolish);
       Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(MAP.MapToolSabotage);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       { 219 is the German-layout sharp-s key. }
-      219, Ord('I'): ToggleModeButtonFromKeyboard(MAP.MapToolPointer);
+      UIBASE.VkGermanSharpS, Ord('I'): ToggleModeButtonFromKeyboard(MAP.MapToolPointer);
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:
 {$IFDEF ENGLISH}
@@ -1755,7 +1756,7 @@ begin
   begin
     if Key = VK_F4 then
     begin
-      Key := 255;
+      Key := MAP.KeyConsumed;
       if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
         TForm(MAP.EndFormPtr).Show;
     end;

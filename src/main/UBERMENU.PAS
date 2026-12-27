@@ -350,10 +350,11 @@ begin
     case MenuMode of
       0, 1:
         with Entries^[Selected]^ do
-          DrawBitmapText(MenuForm.bild, 9, 200, 265, 67, 0, TextAlignCenter, GFX.FormatScaledInteger(UnitFee div 4));
+          DrawBitmapText(MenuForm.bild, GFX.FontBody, 200, 265, 67, 0, TextAlignCenter,
+            GFX.FormatScaledInteger(UnitFee div 4));
     else
       with Entries^[Selected]^ do
-        DrawBitmapText(MenuForm.bild, 9, 200, 265, 67, 0, TextAlignCenter,
+        DrawBitmapText(MenuForm.bild, GFX.FontBody, 200, 265, 67, 0, TextAlignCenter,
           GFX.FormatScaledHundredths(((CategoryPrice * 100) div 30) div
               GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
     end;
@@ -377,7 +378,7 @@ begin
     if ButtonIndex < 7 then
 {$IFDEF PLUS}
       WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle,
-   ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
+        ButtonIndex * 25 + 8, 286, 25, 25, SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
 {$ELSE}
       WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
         SourceDC, ButtonIndex * 25 + 264, 0, SRCCOPY)
@@ -392,14 +393,14 @@ begin
   SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
 {$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle,
-   184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+    184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ELSE}
   WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ENDIF}
   case SelectedMode of
-    0, 1: DrawBitmapText(MenuForm.bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
+    0, 1: DrawBitmapText(MenuForm.bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   else
-    DrawBitmapText(MenuForm.bild, 9, 180, 249, 103, 0, TextAlignCenter,
+    DrawBitmapText(MenuForm.bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter,
       GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + SharedTextPointers.CurrencyTextPtr^);
   end;
   if SelectedMode < 7 then
@@ -456,13 +457,13 @@ begin
   IncreaseButton.Enable(bild);
   CloseButton.Enable(bild);
   DrawMenuModeHeader(MenuMode);
-  DrawBitmapText(bild, 1, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
-  DrawBitmapText(bild, 9, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
-  DrawBitmapText(bild, 9, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
-  DrawBitmapText(bild, 9, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
-  DrawBitmapText(bild, 9, 205, 32, 100, 0, TextAlignRight,
+  DrawBitmapText(bild, GFX.FontTitle, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
+  DrawBitmapText(bild, GFX.FontBody, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
+  DrawBitmapText(bild, GFX.FontBody, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
+  DrawBitmapText(bild, GFX.FontBody, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
+  DrawBitmapText(bild, GFX.FontBody, 205, 32, 100, 0, TextAlignRight,
     Texts^[4] + '_' + SharedTextPointers.CurrencyTextPtr^);
-  DrawBitmapText(bild, 9, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
+  DrawBitmapText(bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
   DrawMenuRows(MenuMode);
   bild.Refresh;
   MenuForm.Show;
@@ -555,15 +556,16 @@ begin
   ScrollBar.Minimum := 0;
   ScrollBar.Value := 0;
   PNativeMenuRepairButton(@RepairButton)^.Initialize(
-    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[9], 9, 8, 261, 80, 20);
+    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[9], GFX.FontBody, 8, 261, 80, 20);
   PNativeMenuLocateButton(@LocateButton)^.Initialize(
-    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[10], 9, 96, 261, 80, 20);
+    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[10], GFX.FontBody, 96, 261, 80, 20);
   PNativeMenuDecreaseButton(@DecreaseButton)^.Initialize(
-    @DecreaseBitmap, @DecreasePressedBitmap, '', 9, 182, 265, 16, 16);
+    @DecreaseBitmap, @DecreasePressedBitmap, '', GFX.FontBody, 182, 265, 16, 16);
   PNativeMenuIncreaseButton(@IncreaseButton)^.Initialize(
-    @IncreaseBitmap, @IncreasePressedBitmap, '', 9, 267, 265, 16, 16);
+    @IncreaseBitmap, @IncreasePressedBitmap, '', GFX.FontBody, 267, 265, 16, 16);
   PNativeMenuCloseButton(@CloseButton)^.Initialize(
-    @SharedButtonBitmaps[MAP.SharedBitmapClose], @SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
+    @SharedButtonBitmaps[MAP.SharedBitmapClose], @SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody,
+    0, 0, 16, 16);
   MenuControlNoOp;
   Height := 320;
   Width := 320;
@@ -757,14 +759,14 @@ begin
           bild.Refresh;
         end;
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-      187, VK_ADD: { 187 is the main-keyboard plus key }
+      UIBASE.VkOemPlus, VK_ADD:
         begin
           IncreaseButton.Activate;
           DrawMenuModeHeader(Mode);
           bild.Refresh;
         end;
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-      189, VK_SUBTRACT: { 189 is the main-keyboard minus key }
+      UIBASE.VkOemMinus, VK_SUBTRACT:
         begin
           DecreaseButton.Activate;
           DrawMenuModeHeader(Mode);
@@ -778,7 +780,7 @@ begin
     end
   else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
-    Key := 255;
+    Key := MAP.KeyConsumed;
     HideMenu;
   end;
 end;
@@ -1018,7 +1020,8 @@ begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = EmptyStructureTileKind) or
       (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
     ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind)) then
-    if (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
+    if (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
       (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
       (ReadBoundedTerrainSlopeKind(TileX, TileY) = 3) then
       CanPlaceConstructionGroundTile := True
@@ -1032,7 +1035,8 @@ end;
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 begin
   if (ReadBoundedTerrainBaseKind(TileX, TileY) = 3) or (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) then
-    if (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
+    if (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
       (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
       (ReadBoundedTerrainSlopeKind(TileX, TileY) = 3) then
       CanPlaceConstructionCrossingTile := True

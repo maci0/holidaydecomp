@@ -56,6 +56,8 @@ const
   SabotageListRegion = 12;
   SabotageNameRegion = 13;
   SabotageDetailsRegion = 14;
+  SabotageListRowHeight = 14;
+  SabotageAllowedKindFieldWidth = 5;
 
 var
   Tables: TAuctionSabotageTablesView absolute SCHIRM.Data1600;
@@ -80,7 +82,7 @@ end;
 { ADDRESS: MAIN 0x00052b24 }
 procedure TSabowin.Schreibaufpressedbutton(ControlIndex: ShortInt; Caption: string);
 begin
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 3,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[ControlIndex].Left + 3,
     Tables.SabotageControlBounds[ControlIndex].Top + 2,
     Tables.SabotageControlBounds[ControlIndex].Right -
       Tables.SabotageControlBounds[ControlIndex].Left{$IFDEF PLUS} - 4{$ENDIF},
@@ -90,7 +92,7 @@ end;
 { ADDRESS: MAIN 0x00052b9f }
 procedure TSabowin.Schreibaufunpressedbutton(ControlIndex: ShortInt; Caption: string);
 begin
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[ControlIndex].Left + 2,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[ControlIndex].Left + 2,
     Tables.SabotageControlBounds[ControlIndex].Top + 1,
     Tables.SabotageControlBounds[ControlIndex].Right -
       Tables.SabotageControlBounds[ControlIndex].Left{$IFDEF PLUS} - 4{$ENDIF},
@@ -131,9 +133,6 @@ begin
     SabotageApplyRegion: Schreibaufpressedbutton(ControlIndex, MAP.SharedTextPointers.SabotageApplyPtr^);
   end;
 end;
-
-const
-  SabotageListRowHeight = 14;
 
 { ADDRESS: MAIN 0x00052d67 }
 procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
@@ -254,7 +253,7 @@ var
 begin
   Schreibaufunpressedbutton(SabotageCancelRegion, MAP.SharedTextPointers.SabotageCancelPtr^);
   Schreibaufunpressedbutton(SabotageApplyRegion, MAP.SharedTextPointers.SabotageApplyPtr^);
-  GFX.DrawBitmapText(Saboimage, 1, Tables.SabotageControlBounds[SabotageTitleRegion].Left,
+  GFX.DrawBitmapText(Saboimage, GFX.FontTitle, Tables.SabotageControlBounds[SabotageTitleRegion].Left,
     Tables.SabotageControlBounds[SabotageTitleRegion].Top,
     Tables.SabotageControlBounds[SabotageTitleRegion].Right - Tables.SabotageControlBounds[SabotageTitleRegion].Left,
     0, TextAlignCenter,
@@ -263,13 +262,13 @@ begin
   for ItemIndex := 0 to SabotageActionCount - 1 do
   begin
     if ItemIndex = SelectionState.SelectedSabotageItem then
-      GFX.DrawBitmapText(Saboimage, 11, Tables.SabotageControlBounds[SabotageListRegion].Left,
+      GFX.DrawBitmapText(Saboimage, GFX.FontAlert, Tables.SabotageControlBounds[SabotageListRegion].Left,
         DisplayRow * SabotageListRowHeight + Tables.SabotageControlBounds[SabotageListRegion].Top,
         Tables.SabotageControlBounds[SabotageListRegion].Right - Tables.SabotageControlBounds[SabotageListRegion].Left,
         0, TextAlignLeft,
         SabotageActions^[ItemIndex].Name)
     else
-      GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageListRegion].Left,
+      GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageListRegion].Left,
         DisplayRow * SabotageListRowHeight + Tables.SabotageControlBounds[SabotageListRegion].Top,
         Tables.SabotageControlBounds[SabotageListRegion].Right - Tables.SabotageControlBounds[SabotageListRegion].Left,
         0, TextAlignLeft,
@@ -277,34 +276,34 @@ begin
     Inc(DisplayRow);
   end;
   ErneuerFenster(SabotageNameRegion);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageNameRegion].Left,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageNameRegion].Left,
     Tables.SabotageControlBounds[SabotageNameRegion].Top,
     Tables.SabotageControlBounds[SabotageNameRegion].Right - Tables.SabotageControlBounds[SabotageNameRegion].Left,
     0, TextAlignCenter,
     SabotageActions^[SelectionState.SelectedSabotageItem].Name);
   ErneuerFenster(SabotageDetailsRegion);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Top,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right -
       Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     SabotageActions^[SelectionState.SelectedSabotageItem].Description);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
-    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 56,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 4 * SabotageListRowHeight,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right -
       Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     SabotageWindowState.DetailLabels^[0]);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
-    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 42,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 3 * SabotageListRowHeight,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right -
       Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     SabotageActions^[SelectionState.SelectedSabotageItem].UsableOnText);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
-    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 28,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 2 * SabotageListRowHeight,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right -
       Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     SabotageWindowState.DetailLabels^[1]);
-  GFX.DrawBitmapText(Saboimage, 9, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
-    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - 14,
+  GFX.DrawBitmapText(Saboimage, GFX.FontBody, Tables.SabotageControlBounds[SabotageDetailsRegion].Left,
+    Tables.SabotageControlBounds[SabotageDetailsRegion].Bottom - SabotageListRowHeight,
     Tables.SabotageControlBounds[SabotageDetailsRegion].Right -
       Tables.SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     GFX.FormatScaledInteger(SabotageActions^[SelectionState.SelectedSabotageItem].Cost) + ' ' +
@@ -426,8 +425,9 @@ begin
       ReadLn(DataFile, Line);
       for AllowedKindIndex := 0 to SabotageAllowedBuildingCount - 1 do
       begin
-        SabotageActions^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] := Integer(StrToInt(Copy(Line, 1, 5)));
-        Delete(Line, 1, 5);
+        SabotageActions^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] :=
+          Integer(StrToInt(Copy(Line, 1, SabotageAllowedKindFieldWidth)));
+        Delete(Line, 1, SabotageAllowedKindFieldWidth);
       end;
     end
     else
@@ -490,7 +490,7 @@ begin
   end
   else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
-    Key := 255;
+    Key := MAP.KeyConsumed;
     SaboForm.Hide;
     DeactivateModeButton(MapToolSabotage);
     ActivateModeButton(MapToolPointer);

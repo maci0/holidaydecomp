@@ -69,7 +69,7 @@ class Clipboard:
                 select.select([fd], [], [], wait)
                 continue
             self.x11.XNextEvent(self.display, event)
-            if event[0] & 0xFF == SELECTION_NOTIFY:
+            if event[0] & 0x7F == SELECTION_NOTIFY:
                 got_notify = event[7] != 0
                 break
         if not got_notify:
@@ -102,9 +102,9 @@ class Clipboard:
                 select.select([fd], [], [], min(0.5, remaining))
                 continue
             self.x11.XNextEvent(self.display, event)
-            if event[0] & 0xFF == SELECTION_CLEAR:
+            if event[0] & 0x7F == SELECTION_CLEAR:
                 return
-            if event[0] & 0xFF == SELECTION_REQUEST:
+            if event[0] & 0x7F == SELECTION_REQUEST:
                 requestor, selection, target, prop, stamp = event[5:10]
                 prop = prop or target
                 if target == self.targets:

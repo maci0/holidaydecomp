@@ -13,13 +13,9 @@ const
   { DATEN.GameSpeedPeriod at the ends of the slider in the options }
   FastestPeriod = 1;
   SlowestPeriod = 20;
-  Plus = 187; { on every keyboard layout }
-  Minus = 189;
-
-function Local(const English, German: AnsiString): AnsiString;
-begin
-  if MAP.LocaleMode = MAP.LocaleGerman then Result := German else Result := English;
-end;
+  StatusMessageDurationTicks = 20;
+  Plus = 187; { matches UIBASE.VkOemPlus; on every keyboard layout }
+  Minus = 189; { matches UIBASE.VkOemMinus }
 
 procedure ChangeSpeed(Faster: Integer);
 var
@@ -37,8 +33,8 @@ begin
     LANGAME.TellBothPlayers('Game speed' + Speed, 'Spieltempo' + Speed);
     Exit;
   end;
-  GFX.DrawStatusText(Local('Game speed' + Speed, 'Spieltempo' + Speed));
-  DATEN.StatusMessageTicks := 20;
+  GFX.DrawStatusText(PLUSVIEW.LocalText('Game speed' + Speed, 'Spieltempo' + Speed));
+  DATEN.StatusMessageTicks := StatusMessageDurationTicks;
 end;
 
 procedure ShowKeys;
@@ -78,8 +74,8 @@ begin
   Text := '';
   for I := 1 to Last do
     if (not LanMatch or (I <> PauseRow)) and (PLUSVIEW.AchievementsEnabled or (I <> AchievementsRow)) then
-      Text := Text + Local(Rows[I].English, Rows[I].German) + #13#10;
-  Application.MessageBox(PChar(Text), PChar(Local('Keys', 'Tasten')), MB_OK);
+      Text := Text + PLUSVIEW.LocalText(Rows[I].English, Rows[I].German) + #13#10;
+  Application.MessageBox(PChar(Text), PChar(PLUSVIEW.LocalText('Keys', 'Tasten')), MB_OK);
 end;
 
 function HandleHDKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;

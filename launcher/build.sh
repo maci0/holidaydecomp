@@ -13,14 +13,12 @@ if [ -n "${DELPHI32:-}" ]; then
 else
     borland_image=${BORLAND_IMAGE:-rebrew/borland:5.6-win32}
     units='Z:\opt\bcc56\LIB\Obj'
-    run_dcc32() {
-        docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work \
-            --entrypoint wine "$borland_image" /opt/bcc56/BIN/DCC32.EXE "$@"
-    }
-    run_win32() {
+    run_wine_docker() {
         docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/work" -w /work \
             --entrypoint wine "$borland_image" "$@"
     }
+    run_dcc32() { run_wine_docker /opt/bcc56/BIN/DCC32.EXE "$@"; }
+    run_win32() { run_wine_docker "$@"; }
 fi
 mkdir -p "$root/build" "$root/dist"
 work=$(mktemp -d "$root/build/launcher.XXXXXX")

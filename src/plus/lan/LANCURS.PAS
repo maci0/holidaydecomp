@@ -21,6 +21,11 @@ uses Controls, Forms, Math, SysUtils,
 
 const
   AcrossUnits = 64; { of TLanCursor in one tile }
+  TileHalfWidth = 32;
+  TileHalfHeight = 16;
+  TileFullWidth = TileHalfWidth * 2;
+  TileFullHeight = TileHalfHeight * 2;
+  HeightStepPixels = 9;
   NameLeft = 11;
   NameTop = 15;
   { Indexed by the color of a company, as on the start window. }
@@ -44,25 +49,25 @@ begin
   case Byte(MapFacing) of
     0:
       begin
-        X := 32 * (Difference + ViewportParityBias);
-        Y := 16 * Sum;
+        X := TileHalfWidth * (Difference + ViewportParityBias);
+        Y := TileHalfHeight * Sum;
       end;
     1:
       begin
-        X := 32 * Sum;
-        Y := 16 * (20 - Difference - ViewportParityBias);
+        X := TileHalfWidth * Sum;
+        Y := TileHalfHeight * (20 - Difference - ViewportParityBias);
       end;
     2:
       begin
-        X := 32 * (20 - Difference - ViewportParityBias);
-        Y := 16 * (26 - Sum);
+        X := TileHalfWidth * (20 - Difference - ViewportParityBias);
+        Y := TileHalfHeight * (26 - Sum);
       end;
   else
-    X := 32 * (26 - Sum);
-    Y := 16 * (Difference + ViewportParityBias);
+    X := TileHalfWidth * (26 - Sum);
+    Y := TileHalfHeight * (Difference + ViewportParityBias);
   end;
-  X := X + HDColumnInset * 32;
-  Y := Y + HDRowInset * 16 - 9; { the game counts heights from one step below the sea }
+  X := X + HDColumnInset * TileHalfWidth;
+  Y := Y + HDRowInset * TileHalfHeight - HeightStepPixels; { the game counts heights from one step below the sea }
 end;
 
 { The same from every side: the mean of the tile's corners. }
@@ -73,7 +78,7 @@ begin
   Left := GFX.MaxInt32(X - 1, 0);
   Top := GFX.MaxInt32(Y - 1, 0);
   Result := (TerrainHeightMap^[X, Y] + TerrainHeightMap^[Left, Y] + TerrainHeightMap^[X, Top] +
-    TerrainHeightMap^[Left, Top]) * 9 / 4;
+    TerrainHeightMap^[Left, Top]) * HeightStepPixels / 4;
 end;
 
 { The place in the middle of the map, and how far the view reaches from there at sea level. }
@@ -83,8 +88,8 @@ var
   View: TLanView;
   Info: INFOBOXU.TInfobox2;
 begin
-  Across := HDMapWidth div 64 - HDColumnInset;
-  Down := HDMapHeight div 32 - HDRowInset;
+  Across := HDMapWidth div TileFullWidth - HDColumnInset;
+  Down := HDMapHeight div TileFullHeight - HDRowInset;
   case Byte(MapFacing) of
     0:
       begin
@@ -114,13 +119,13 @@ begin
   View.TileY := NearY;
   if Byte(MapFacing) in [0, 2] then
   begin
-    View.Sum := HDMapHeight div 32 + Beyond;
-    View.Difference := HDMapWidth div 64 + Beyond;
+    View.Sum := HDMapHeight div TileFullHeight + Beyond;
+    View.Difference := HDMapWidth div TileFullWidth + Beyond;
   end
   else
   begin
-    View.Sum := HDMapWidth div 64 + Beyond;
-    View.Difference := HDMapHeight div 32 + Beyond;
+    View.Sum := HDMapWidth div TileFullWidth + Beyond;
+    View.Difference := HDMapHeight div TileFullHeight + Beyond;
   end;
   { A closed window has no height. }
   View.WholeMap := TForm(OverviewMapFormPtr).Height > 0;
@@ -169,10 +174,15 @@ begin
     X := (Point.X - MapImage.Left) / MapScale - MiddleX;
     Y := (Point.Y - MapImage.Top) / MapScale - MiddleY + HeightAt(Cell.X, Cell.Y);
     Area := XStepX * YStepY - XStepY * YStepX;
-    Cursor.TileX := Cell.X;
-    Cursor.TileY := Cell.Y;
-    Cursor.AcrossX := Across((X * YStepY - Y * YStepX) / Area);
-    Cursor.AcrossY := Across((Y * XStepX - X * XStepY) / Area);
+    if Abs(Area) < 1E-6 then
+      OnMap := False
+    else
+    begin
+      Cursor.TileX := Cell.X;
+      Cursor.TileY := Cell.Y;
+      Cursor.AcrossX := Across((X * YStepY - Y * YStepX) / Area);
+      Cursor.AcrossY := Across((Y * XStepX - X * XStepY) / Area);
+    end;
   end;
   LANPLAY.SendCursor(Cursor, OnMap);
   ShareView;
@@ -249,12 +259,15 @@ end;
 
 procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
 var
-  Company: Integer;
+  Company, ColorIndex: Integer;
 begin
   if LanCoop then Company := 1 else Company := Player;
   Name := LanNames[Player];
   if Name = '' then Name := LanCompanyName(Player);
-  Color := CompanyColors[OwnerColorState.PlayerColorOrder[Company - 1]];
+  ColorIndex := OwnerColorState.PlayerColorOrder[Company - 1];
+  if (ColorIndex < Low(CompanyColors)) or (ColorIndex > High(CompanyColors)) then
+    ColorIndex := Low(CompanyColors);
+  Color := CompanyColors[ColorIndex];
 end;
 
 function FindOtherCursor(var DeltaX, DeltaY: Integer): Boolean;
@@ -265,8 +278,8 @@ begin
   Result := LANPLAY.OtherCursor(Cursor);
   if not Result then Exit;
   ProjectFlat(Cursor.TileX, Cursor.TileY, X, Y);
-  DeltaX := Round((X - HDMapWidth div 2) / 32);
-  DeltaY := Round((Y - HeightAt(Cursor.TileX, Cursor.TileY) - HDMapHeight div 2) / 16);
+  DeltaX := Round((X - HDMapWidth div 2) / TileHalfWidth);
+  DeltaY := Round((Y - HeightAt(Cursor.TileX, Cursor.TileY) - HDMapHeight div 2) / TileHalfHeight);
 end;
 
 procedure DrawOtherCursor(MapImage: TImage; var Area: TRect);

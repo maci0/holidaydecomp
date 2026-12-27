@@ -729,7 +729,8 @@ begin
               end;
 {$ENDIF}
           end;
-          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
+          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
+            DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
           for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
           for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do

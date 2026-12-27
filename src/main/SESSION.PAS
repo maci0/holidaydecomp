@@ -386,7 +386,7 @@ procedure RefreshModeButtonBar;
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to 22 do
+  for ButtonIndex := ModeButtonFileMenu to MapToolPointer do
     if MAP.ModeButtonStates[ButtonIndex] <> 0 then
       DARSTELL.DrawActiveModeButton(ButtonIndex)
     else
@@ -518,7 +518,8 @@ begin
     else
     begin
       ActivateModeButton(ShortInt(MAP.MainMenuItemIndex));
-      if (ShortInt(MAP.MainMenuItemIndex) >= 6) and (ShortInt(MAP.MainMenuItemIndex) <= 22) then
+      if (ShortInt(MAP.MainMenuItemIndex) >= MapToolRaiseTerrain) and
+        (ShortInt(MAP.MainMenuItemIndex) <= MapToolPointer) then
         DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
         ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Show;
@@ -621,7 +622,7 @@ procedure ResetModeButtonStates;
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to 23 do MAP.ModeButtonStates[ButtonIndex] := 0;
+  for ButtonIndex := 0 to BAUMENU.NoMainMenuItem do MAP.ModeButtonStates[ButtonIndex] := 0;
   MAP.ModeButtonStates[MapToolPointer] := 1;
 end;
 

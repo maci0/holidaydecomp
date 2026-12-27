@@ -19,7 +19,9 @@ const
   FinancePressedMenuBitmap = 6;
   FinanceGraphColorsBitmap = 0;
   FinancePressedLoanBitmap = 7;
+  FinancePressedAdvertisingBitmap = 8;
   FinancePressedCloseBitmap = 9;
+  FinancePressedRenovationBitmap = 10;
   FinanceValueToggleBitmap = 11;
   FinancePressedValueToggleBitmap = 12;
   FinanceMenuButtonBitmap = 13;
@@ -623,22 +625,22 @@ begin
   Image := SelectFinanceItemImage(ItemIndex);
   case Style of
     2, 6:
-      GFX.DrawBitmapText(Image, 9, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
+      GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignLeft, Text);
     1, 5, 9:
-      GFX.DrawBitmapText(Image, 9, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
+      GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
     3:
-      GFX.DrawBitmapText(Image, 1, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
+      GFX.DrawBitmapText(Image, GFX.FontTitle, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
     0, 4:
-      GFX.DrawBitmapText(Image, 9, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
+      GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
     7:
-      GFX.DrawBitmapText(Image, 11, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
+      GFX.DrawBitmapText(Image, GFX.FontAlert, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
     8:
-      GFX.DrawBitmapText(Image, 9, FinanceItemBounds^[ItemIndex].Left + 1, FinanceItemBounds^[ItemIndex].Top + 1,
+      GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left + 1, FinanceItemBounds^[ItemIndex].Top + 1,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
   end;
 end;
@@ -664,8 +666,8 @@ begin
     5: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     23, 24: SourceDC := FinanceBitmaps[FinancePressedLoanBitmap].Canvas.Handle;
     { kept: these label orders are the native compare order; sorting the labels changes the generated code. }
-    20, 18: SourceDC := FinanceBitmaps[8].Canvas.Handle;
-    21, 19: SourceDC := FinanceBitmaps[10].Canvas.Handle;
+    20, 18: SourceDC := FinanceBitmaps[FinancePressedAdvertisingBitmap].Canvas.Handle;
+    21, 19: SourceDC := FinanceBitmaps[FinancePressedRenovationBitmap].Canvas.Handle;
     15: SourceDC := FinanceBitmaps[FinancePressedCloseBitmap].Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
@@ -1182,7 +1184,7 @@ begin
   if MAP.LocaleMode = MAP.LocaleGerman then NetLabel := 'Gesamt' else NetLabel := 'Total';
   if (Length(BalanceLabel) > 0) and (BalanceLabel[Length(BalanceLabel)] = ':') then
     NetLabel := NetLabel + ':';
-  GFX.DrawBitmapText(SelectFinanceItemImage(51), 9, FinanceItemBounds^[51].Left,
+  GFX.DrawBitmapText(SelectFinanceItemImage(51), GFX.FontBody, FinanceItemBounds^[51].Left,
     FinanceItemBounds^[FinanceAccountNet].Top,
     FinanceItemBounds^[51].Right - FinanceItemBounds^[51].Left + 1, 0, TextAlignLeft, NetLabel);
 end;
@@ -1376,9 +1378,9 @@ begin
   FinanceBitmaps[FinanceMenuBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceHeadingBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinancePressedLoanBitmap] := Graphics.TBitmap.Create;
-  FinanceBitmaps[8] := Graphics.TBitmap.Create;
+  FinanceBitmaps[FinancePressedAdvertisingBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinancePressedCloseBitmap] := Graphics.TBitmap.Create;
-  FinanceBitmaps[10] := Graphics.TBitmap.Create;
+  FinanceBitmaps[FinancePressedRenovationBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinancePressedMenuBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceGraphColorsBitmap].LoadFromFile(MAP.BitmapDirectory + 'spieler.bmp');
   FinanceBitmaps[FinanceMode0Bitmap].LoadFromFile(MAP.BitmapDirectory + 'geldfin.bmp');
@@ -1387,9 +1389,9 @@ begin
   FinanceBitmaps[FinanceMenuBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldmenu.BMP');
   FinanceBitmaps[FinanceHeadingBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldueb.BMP');
   FinanceBitmaps[FinancePressedLoanBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb1pr.BMP');
-  FinanceBitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'geldb7pr.BMP');
+  FinanceBitmaps[FinancePressedAdvertisingBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb7pr.BMP');
   FinanceBitmaps[FinancePressedCloseBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb3pr.BMP');
-  FinanceBitmaps[10].LoadFromFile(MAP.BitmapDirectory + 'geldb2pr.BMP');
+  FinanceBitmaps[FinancePressedRenovationBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb2pr.BMP');
   FinanceBitmaps[FinancePressedMenuBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldmepr.BMP');
   FinanceBitmaps[FinanceMenuButtonBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinancePressedMenuButtonBitmap] := Graphics.TBitmap.Create;
@@ -1397,19 +1399,19 @@ begin
   FinanceBitmaps[FinancePressedMenuButtonBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldb5pr.BMP');
   PNativeFinanceMenuButton(@FinanceMenuButton)^.Initialize(
     @FinanceBitmaps[FinanceMenuButtonBitmap], @FinanceBitmaps[FinancePressedMenuButtonBitmap],
-    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFinanceMenu], 9, 8, 5, 112, 32);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFinanceMenu], GFX.FontBody, 8, 5, 112, 32);
   FinanceBitmaps[FinanceValueToggleBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinancePressedValueToggleBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldch.BMP');
   FinanceBitmaps[FinancePressedValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   PNativeFinanceValueToggle(@FinanceValueToggle)^.Initialize(
     @FinanceBitmaps[FinanceValueToggleBitmap], @FinanceBitmaps[FinancePressedValueToggleBitmap],
-    FinanceWindowLabels^[31], 0, 9, 242, 124, 130, 18);
+    FinanceWindowLabels^[31], 0, GFX.FontBody, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@FinancePrimaryCaption)^.Initialize(
-    MAP.SharedTextPointers.CommonCaptionsPtr^[22], 0, 9, 10, 124, 200, 18);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[22], 0, GFX.FontBody, 10, 124, 200, 18);
   DATEN.PNativeTextLabel(@FinanceSecondaryCaption)^.Initialize(
-    MAP.SharedTextPointers.CommonCaptionsPtr^[23], 0, 9, 20, 145, 190, 18);
-  DATEN.PNativeTextLabel(@FinanceValueCaption)^.Initialize('', 2, 9, 266, 145, 104, 18);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[23], 0, GFX.FontBody, 20, 145, 190, 18);
+  DATEN.PNativeTextLabel(@FinanceValueCaption)^.Initialize('', 2, GFX.FontBody, 266, 145, 104, 18);
   Width := FinanceItemBounds^[0].Right + 1;
   Top := 0;
   Left := Integer(MAP.DisplayWidth) - Integer(FinanceItemBounds^[0].Right);
@@ -1460,9 +1462,9 @@ begin
   FinanceBitmaps[FinanceOtherModeBitmap].Free;
   FinanceBitmaps[FinancePressedMenuBitmap].Free;
   FinanceBitmaps[FinancePressedLoanBitmap].Free;
-  FinanceBitmaps[8].Free;
+  FinanceBitmaps[FinancePressedAdvertisingBitmap].Free;
   FinanceBitmaps[FinancePressedCloseBitmap].Free;
-  FinanceBitmaps[10].Free;
+  FinanceBitmaps[FinancePressedRenovationBitmap].Free;
 end;
 
 { ADDRESS: MAIN 0x000e39bf }
@@ -1505,7 +1507,7 @@ begin
   else if Shift = [ssAlt] then
     if Key = VK_F4 then
     begin
-      Key := 255;
+      Key := MAP.KeyConsumed;
       CloseFinanceWindow;
     end;
 end;

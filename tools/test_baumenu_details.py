@@ -50,7 +50,7 @@ class BaumenuDetailsTest(unittest.TestCase):
         rule_and_price_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;", gfx)
         self.assertIsNotNone(rule_and_price_types)
         formatter = "function FormatScaledInteger(Value:LongInt):string;"
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\ntype\n" + rule_and_price_types[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n" + rule_and_price_types[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
                                       + formatter + "begin FormatScaledInteger:='';end;\n"
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"

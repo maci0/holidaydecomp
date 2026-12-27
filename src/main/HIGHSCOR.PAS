@@ -241,17 +241,17 @@ begin
   for RowIndex := 0 to 9 do
   begin
     if RowIndex <> 9 then
-      GFX.DrawBitmapText(Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+      GFX.DrawBitmapText(Bild, GFX.FontBody, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
         IntToStr(RowIndex + 1))
     else
-      GFX.DrawBitmapText(Bild, 9, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter, '...');
-    GFX.DrawBitmapText(Bild, 9, 128, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+      GFX.DrawBitmapText(Bild, GFX.FontBody, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter, '...');
+    GFX.DrawBitmapText(Bild, GFX.FontBody, 128, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
-    GFX.DrawBitmapText(Bild, 9, 256, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, GFX.FontBody, 256, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
-    GFX.DrawBitmapText(Bild, 9, 384, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, GFX.FontBody, 384, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       IntToStr(HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
-    GFX.DrawBitmapText(Bild, 9, 512, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
+    GFX.DrawBitmapText(Bild, GFX.FontBody, 512, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
       HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
   end;
 end;
@@ -291,7 +291,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 1;
+  SelectedHighScoreCategory := DATEN.ScenarioMoney;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -317,7 +317,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 2;
+  SelectedHighScoreCategory := DATEN.ScenarioGuests;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -343,7 +343,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 3;
+  SelectedHighScoreCategory := DATEN.ScenarioKing;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -369,7 +369,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 4;
+  SelectedHighScoreCategory := DATEN.ScenarioLuxury;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -395,7 +395,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 5;
+  SelectedHighScoreCategory := DATEN.ScenarioSurfer;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -421,7 +421,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 6;
+  SelectedHighScoreCategory := DATEN.ScenarioEco;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -441,7 +441,7 @@ begin
   HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
-  SelectedHighScoreCategory := 8;
+  SelectedHighScoreCategory := DATEN.ScenarioEastFrisia;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -460,7 +460,7 @@ begin
   HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
-  SelectedHighScoreCategory := 9;
+  SelectedHighScoreCategory := DATEN.ScenarioCamper;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -479,7 +479,7 @@ begin
   HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
-  SelectedHighScoreCategory := 10;
+  SelectedHighScoreCategory := DATEN.ScenarioBedAndBreakfast;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -498,7 +498,7 @@ begin
   HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
-  SelectedHighScoreCategory := 11;
+  SelectedHighScoreCategory := DATEN.ScenarioPrMiracle;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -517,7 +517,7 @@ begin
   HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
-  SelectedHighScoreCategory := 12;
+  SelectedHighScoreCategory := DATEN.ScenarioHurry;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -536,7 +536,7 @@ begin
   HighscoreForm.Category11Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category12Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category0Toggle.ClearSelection(HighscoreForm.Bild);
-  SelectedHighScoreCategory := 13;
+  SelectedHighScoreCategory := DATEN.ScenarioChallenge;
   HighscoreForm.RedrawHighScoreRows;
 end;
 {$ENDIF}
@@ -563,7 +563,7 @@ begin
   HighscoreForm.Category13Toggle.ClearSelection(HighscoreForm.Bild);
 {$ENDIF}
 {$ENDIF}
-  SelectedHighScoreCategory := 0;
+  SelectedHighScoreCategory := DATEN.ScenarioRetirement;
   HighscoreForm.RedrawHighScoreRows;
 end;
 
@@ -725,20 +725,20 @@ begin
     Category13Toggle.Enable(Bild);
   end;
 {$ENDIF}
-  GFX.DrawBitmapText(Bild, 1, 16, 0, MAP.DefaultMapViewportWidth, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, GFX.FontTitle, 16, 0, MAP.DefaultMapViewportWidth, 0, TextAlignCenter,
     ScoreCaptions^[0]);
-  GFX.DrawBitmapText(Bild, 9, 0,
+  GFX.DrawBitmapText(Bild, GFX.FontBody, 0,
     {$IFDEF PLUS}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}{$IFDEF ENGLISH}214{$ELSE}220{$ENDIF}{$ENDIF},
     640, 0, TextAlignCenter, ScoreCaptions^[3]);
-  GFX.DrawBitmapText(Bild, 11, 0, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, GFX.FontAlert, 0, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[11]);
-  GFX.DrawBitmapText(Bild, 11, 128, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, GFX.FontAlert, 128, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[12]);
-  GFX.DrawBitmapText(Bild, 11, 256, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, GFX.FontAlert, 256, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[13]);
-  GFX.DrawBitmapText(Bild, 11, 384, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, GFX.FontAlert, 384, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[14]);
-  GFX.DrawBitmapText(Bild, 11, 512, 32, 128, 0, TextAlignCenter,
+  GFX.DrawBitmapText(Bild, GFX.FontAlert, 512, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[15]);
   RedrawHighScoreRows;
   Bild.Refresh;
@@ -870,104 +870,104 @@ begin
 {$ENDIF}
   PNativeHighScoreCloseButton(@CloseButton)^.Initialize(
     @ActionButtonBitmap, @PressedActionButtonBitmap,
-    ScoreCaptions^[1], 9, 528, 265, 100, 20);
+    ScoreCaptions^[1], GFX.FontBody, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@BackButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@ClearButton)^.Initialize(
     @ActionButtonBitmap, @PressedActionButtonBitmap,
-    ScoreCaptions^[2], 9, 421, 265, 100, 20);
+    ScoreCaptions^[2], GFX.FontBody, 421, 265, 100, 20);
 {$IFDEF ENGLISH}
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], 0, 9, 10, 8, 237, 160, 16);
+    ScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], 0, 9, 10, 8, 257, 160, 16);
+    ScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], 0, 9, 10, 8, 277, 160, 16);
+    ScoreCaptions^[6], 0, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], 0, 9, 10, 192, 237, 160, 16);
+    ScoreCaptions^[7], 0, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], 0, 9, 10, 192, 257, 160, 16);
+    ScoreCaptions^[8], 0, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], 0, 9, 10, 192, 277, 160, 16);
+    ScoreCaptions^[9], 0, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], 0, 9, 10, 392, 237, 160, 16);
+    ScoreCaptions^[10], 0, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
   end
   else
 {$ENDIF}
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], 0, 9, 10, 3, 230, 126, 13);
+    ScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 3, 230, 126, 13);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], 0, 9, 10, 3, 247, 126, 13);
+    ScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 3, 247, 126, 13);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], 0, 9, 10, 3, 264, 126, 13);
+    ScoreCaptions^[6], 0, GFX.FontBody, GFX.FontHighlight, 3, 264, 126, 13);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], 0, 9, 10, 3, 281, 126, 13);
+    ScoreCaptions^[7], 0, GFX.FontBody, GFX.FontHighlight, 3, 281, 126, 13);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], 0, 9, 10, 129, 230, 126, 13);
+    ScoreCaptions^[8], 0, GFX.FontBody, GFX.FontHighlight, 129, 230, 126, 13);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], 0, 9, 10, 129, 247, 126, 13);
+    ScoreCaptions^[9], 0, GFX.FontBody, GFX.FontHighlight, 129, 247, 126, 13);
   PNativeHighScoreCategory8Toggle(@Category8Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[0], 0, 9, 10, 129, 264, 126, 13);
+    AdditionalScoreCaptions^[0], 0, GFX.FontBody, GFX.FontHighlight, 129, 264, 126, 13);
   PNativeHighScoreCategory9Toggle(@Category9Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[1], 0, 9, 10, 129, 281, 126, 13);
+    AdditionalScoreCaptions^[1], 0, GFX.FontBody, GFX.FontHighlight, 129, 281, 126, 13);
   PNativeHighScoreCategory10Toggle(@Category10Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[2], 0, 9, 10, 265, 230, 126, 13);
+    AdditionalScoreCaptions^[2], 0, GFX.FontBody, GFX.FontHighlight, 265, 230, 126, 13);
   PNativeHighScoreCategory11Toggle(@Category11Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[3], 0, 9, 10, 265, 247, 126, 13);
+    AdditionalScoreCaptions^[3], 0, GFX.FontBody, GFX.FontHighlight, 265, 247, 126, 13);
   PNativeHighScoreCategory12Toggle(@Category12Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[4], 0, 9, 10, 265, 264, 126, 13);
+    AdditionalScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 265, 264, 126, 13);
   PNativeHighScoreCategory13Toggle(@Category13Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[5], 0, 9, 10, 265, 281, 126, 13);
+    AdditionalScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 265, 281, 126, 13);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], 0, 9, 10, 421, 230, 126, 13);
+    ScoreCaptions^[10], 0, GFX.FontBody, GFX.FontHighlight, 421, 230, 126, 13);
   end;
 {$ELSE}
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], 0, 9, 10, 8, 237, 160, 16);
+    ScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], 0, 9, 10, 8, 257, 160, 16);
+    ScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], 0, 9, 10, 8, 277, 160, 16);
+    ScoreCaptions^[6], 0, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], 0, 9, 10, 192, 237, 160, 16);
+    ScoreCaptions^[7], 0, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], 0, 9, 10, 192, 257, 160, 16);
+    ScoreCaptions^[8], 0, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], 0, 9, 10, 192, 277, 160, 16);
+    ScoreCaptions^[9], 0, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], 0, 9, 10, 392, 237, 160, 16);
+    ScoreCaptions^[10], 0, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
 {$ENDIF}
   Height := 300;
   Width := 640;

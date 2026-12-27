@@ -731,7 +731,7 @@ end;
 { ADDRESS: MAIN 0x000315e1 }
 procedure TBaumenue.DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string);
 begin
-  GFX.DrawBitmapText(Baumenuebild, 9,
+  GFX.DrawBitmapText(Baumenuebild, GFX.FontBody,
     ControlBounds^[LayoutIndex, ControlIndex].Left,
     ControlBounds^[LayoutIndex, ControlIndex].Top + 1,
     ControlBounds^[LayoutIndex, ControlIndex].Right -
@@ -754,22 +754,22 @@ begin
           MAP.SelectedConstructionKindWord := ChoiceVariants^[BuildMode, SelectedChoice[BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(BuildCtrlBuildingName, TextAlignCenter, 10,
+  DrawBuildMenuControlText(BuildCtrlBuildingName, TextAlignCenter, GFX.FontHighlight,
     MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord]);
-  DrawBuildMenuControlText(BuildCtrlPriceValue, TextAlignRight, 9,
+  DrawBuildMenuControlText(BuildCtrlPriceValue, TextAlignRight, GFX.FontBody,
     GFX.FormatScaledInteger(
       GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].BasePrice));
-  DrawBuildMenuControlText(BuildCtrlBuildTimeValue, TextAlignRight, 9,
+  DrawBuildMenuControlText(BuildCtrlBuildTimeValue, TextAlignRight, GFX.FontBody,
     IntToStr(
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].BuildTime));
-  DrawBuildMenuControlText(BuildCtrlCategoryValue, TextAlignLeft, 9,
+  DrawBuildMenuControlText(BuildCtrlCategoryValue, TextAlignLeft, GFX.FontBody,
     MAP.BuildingCategoryNamesPtr^[
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category]);
-  DrawBuildMenuControlText(BuildCtrlMaintenanceValue, TextAlignRight, 9, GFX.FormatScaledInteger(
+  DrawBuildMenuControlText(BuildCtrlMaintenanceValue, TextAlignRight, GFX.FontBody, GFX.FormatScaledInteger(
     GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].MaintenanceCost));
-  DrawBuildMenuControlText(BuildCtrlRevenueValue, TextAlignRight, 9, GFX.FormatScaledInteger(
+  DrawBuildMenuControlText(BuildCtrlRevenueValue, TextAlignRight, GFX.FontBody, GFX.FormatScaledInteger(
     GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].RevenueRate));
-  DrawBuildMenuControlText(BuildCtrlCapacityValue, TextAlignRight, 9,
+  DrawBuildMenuControlText(BuildCtrlCapacityValue, TextAlignRight, GFX.FontBody,
     IntToStr(
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Capacity));
   DrawBuildingPreviewBackground;
@@ -789,10 +789,10 @@ begin
   RestoreBuildMenuRect(ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left, RowTop + 1,
     ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Right, RowTop + ChoiceRowHeight);
   if Selected <> 0 then
-    GFX.DrawBitmapText(Baumenuebild, 10, ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left + 2,
+    GFX.DrawBitmapText(Baumenuebild, GFX.FontHighlight, ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left + 2,
       RowTop, 200, 0, TextAlignLeft, Text)
   else
-    GFX.DrawBitmapText(Baumenuebild, 9, ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left + 2,
+    GFX.DrawBitmapText(Baumenuebild, GFX.FontBody, ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left + 2,
       RowTop, 200, 0, TextAlignLeft, Text);
 end;
 
@@ -823,21 +823,28 @@ end;
 { ADDRESS: MAIN 0x00031b5e }
 procedure TBaumenue.DrawBuildMenuModeLabels;
 begin
-  DrawBuildMenuControlText(BuildCtrlHeading, TextAlignCenter, 1, ModeCaptions^[BuildMode]);
-  DrawBuildMenuControlText(BuildCtrlPriceLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionPrice]);
-  DrawBuildMenuControlText(BuildCtrlPriceCurrency, TextAlignLeft, 9, MAP.SharedTextPointers.CurrencyTextPtr^);
-  DrawBuildMenuControlText(BuildCtrlBuildTimeLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionBuildTime]);
-  DrawBuildMenuControlText(BuildCtrlMaintenanceLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionMaintenance]);
-  DrawBuildMenuControlText(BuildCtrlMaintenanceCurrency, TextAlignLeft, 9,
+  DrawBuildMenuControlText(BuildCtrlHeading, TextAlignCenter, GFX.FontTitle, ModeCaptions^[BuildMode]);
+  DrawBuildMenuControlText(BuildCtrlPriceLabel, TextAlignLeft, GFX.FontBody, ControlCaptions^[BuildCaptionPrice]);
+  DrawBuildMenuControlText(BuildCtrlPriceCurrency, TextAlignLeft, GFX.FontBody,
+    MAP.SharedTextPointers.CurrencyTextPtr^);
+  DrawBuildMenuControlText(BuildCtrlBuildTimeLabel, TextAlignLeft, GFX.FontBody,
+    ControlCaptions^[BuildCaptionBuildTime]);
+  DrawBuildMenuControlText(BuildCtrlMaintenanceLabel, TextAlignLeft, GFX.FontBody,
+    ControlCaptions^[BuildCaptionMaintenance]);
+  DrawBuildMenuControlText(BuildCtrlMaintenanceCurrency, TextAlignLeft, GFX.FontBody,
     ControlCaptions^[BuildCaptionCurrencyPerMonth]);
-  DrawBuildMenuControlText(BuildCtrlCapacityLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionCapacity]);
-  DrawBuildMenuControlText(BuildCtrlCapacityUnit, TextAlignLeft, 9, ControlCaptions^[BuildCaptionCapacityUnit]);
+  DrawBuildMenuControlText(BuildCtrlCapacityLabel, TextAlignLeft, GFX.FontBody,
+    ControlCaptions^[BuildCaptionCapacity]);
+  DrawBuildMenuControlText(BuildCtrlCapacityUnit, TextAlignLeft, GFX.FontBody,
+    ControlCaptions^[BuildCaptionCapacityUnit]);
   case BuildMode of
-    9, 10: DrawBuildMenuControlText(BuildCtrlRevenueLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionRent]);
+    9, 10: DrawBuildMenuControlText(BuildCtrlRevenueLabel, TextAlignLeft, GFX.FontBody,
+      ControlCaptions^[BuildCaptionRent]);
   else
-    DrawBuildMenuControlText(BuildCtrlRevenueLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionFee]);
+    DrawBuildMenuControlText(BuildCtrlRevenueLabel, TextAlignLeft, GFX.FontBody,
+      ControlCaptions^[BuildCaptionFee]);
   end;
-  DrawBuildMenuControlText(BuildCtrlRevenueCurrency, TextAlignLeft, 9,
+  DrawBuildMenuControlText(BuildCtrlRevenueCurrency, TextAlignLeft, GFX.FontBody,
     ControlCaptions^[BuildCaptionCurrencyPerMonth]);
   DrawBuildMenuButtonLabel(BuildCtrlKeepTool, ControlCaptions^[BuildCaptionKeepTool]);
   DrawBuildMenuButtonLabel(BuildCtrlCancel, ControlCaptions^[BuildCaptionCancel]);
@@ -1570,7 +1577,7 @@ begin
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
 {$ELSE}
   MAP.MainMenuItemIndex := NoMainMenuItem;
-  for ItemIndex := 0 to 22 do
+  for ItemIndex := 0 to MAP.MapToolPointer do
     if (DATEN.ModeBarGeometry.Bounds[ItemIndex].Left <= MAP.PointerInput.MouseX) and
       (DATEN.ModeBarGeometry.Bounds[ItemIndex].Right >= MAP.PointerInput.MouseX) then
     begin
@@ -1578,7 +1585,7 @@ begin
 {$IFDEF WIN32}
       Break;
 {$ELSE}
-      ItemIndex := 22;
+      ItemIndex := MAP.MapToolPointer;
 {$ENDIF}
     end;
 {$ENDIF}
@@ -1597,7 +1604,7 @@ begin
 {$ELSE}
   GetMainMenuItemUnderCursor := NoMainMenuItem;
 {$ENDIF}
-  for ItemIndex := 0 to 22 do
+  for ItemIndex := 0 to MAP.MapToolPointer do
     if (DATEN.ModeBarGeometry.Bounds[ItemIndex].Left <= MAP.PointerInput.MouseX) and
       (DATEN.ModeBarGeometry.Bounds[ItemIndex].Right >= MAP.PointerInput.MouseX) then
     begin
@@ -1609,7 +1616,7 @@ begin
 {$IFDEF WIN32}
       Break;
 {$ELSE}
-      ItemIndex := 22;
+      ItemIndex := MAP.MapToolPointer;
 {$ENDIF}
     end;
 {$IFDEF ENGLISH}

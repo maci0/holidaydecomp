@@ -48,7 +48,11 @@ class OverviewInterpolationTest(unittest.TestCase):
         form_start = source.index("  TUebersichtsmap2 = class(TForm)")
         form_end = source.index("    function HitTestOverviewControl(", form_start)
         form = source[form_start:form_end].replace("\n  private\n", "\n  public\n")
-        declarations = "\n    ".join(body.splitlines()[0].replace("TUebersichtsmap2.", "") for body in bodies)
+        declarations = "\n    ".join(
+            re.match(r"(?s)^(?:procedure|function) [^(\n;]+(?:\([^)]*\))?(?:\s*:\s*[^;\n]+)?;", body)
+            .group().strip().replace("TUebersichtsmap2.", "")
+            for body in bodies
+        )
         grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                 for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds")]
 
@@ -76,7 +80,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         for name in ("MaxInt32", "MinInt32", "ClampNonNegative", "PointWithinBounds"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
-        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\ntype PPointerSlot=^Pointer;\n"
+        (work / "GFX.PAS").write_text("unit GFX;\n{$F+}\ninterface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\n  FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype PPointerSlot=^Pointer;\n"
                                       + "\n".join(body.splitlines()[0] for body in math)
                                       + "\n" + draw_decl + "\nimplementation\n" + "\n".join(math)
                                       + "\n" + draw_decl + "\nbegin end;\nend.\n")
@@ -92,7 +96,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         text_start = map_source.index("  PShortString = ^string;")
         text_end = map_source.index("\n  end;", map_source.index("  TSharedTextPointerView = packed record")) + len("\n  end;")
         sound_consts = "\n".join(line for line in map_source.splitlines()
-                                 if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+) = ", line))
+                                 if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+|KeyConsumed) = ", line))
         (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts + "\ntype\n" + map_source[start:end]
                                       + "\n" + map_source[text_start:text_end]
                                       + "\nvar\n" + "\n".join(globals_)

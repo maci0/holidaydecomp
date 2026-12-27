@@ -63,10 +63,10 @@ begin
   CreditPressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   PNativeCreditCloseButton(@CreditCloseButton)^.Initialize(
     @CreditButtonBitmap, @CreditPressedButtonBitmap,
-    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionClose], 9, 248, 452, 144, 22);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionClose], GFX.FontBody, 248, 452, 144, 22);
   PNativeCreditCloseButton(@CreditCornerCloseButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   Bild.Height := 480;
   Bild.Width := 640;
   Bild.Top := 0;

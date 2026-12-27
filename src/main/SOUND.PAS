@@ -124,7 +124,7 @@ const
   BuildingEventMissHoliday = 2;
 
 var
-  UnsignedFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
+  Footprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
   BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsOffset;
@@ -175,8 +175,8 @@ begin
           ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := SCHLUSS.PFacilityNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
-  for TileX := Byte(OriginX) to Byte(Word(UnsignedFootprints^[Kind].Width) + OriginX - 1) do
-    for TileY := Byte(OriginY) to Byte(Word(UnsignedFootprints^[Kind].Height) + OriginY - 1) do
+  for TileX := Byte(OriginX) to Byte(Word(Footprints^[Kind].Width) + OriginX - 1) do
+    for TileY := Byte(OriginY) to Byte(Word(Footprints^[Kind].Height) + OriginY - 1) do
       StructureTileKindMap^[TileX, TileY] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
@@ -194,11 +194,11 @@ begin
       AllocatedPercent := 0;
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY,
-    Word(UnsignedFootprints^[Kind].Width) + OriginX - 1,
-    Word(UnsignedFootprints^[Kind].Height) + OriginY - 1);
+    Word(Footprints^[Kind].Width) + OriginX - 1,
+    Word(Footprints^[Kind].Height) + OriginY - 1);
   UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(OriginX, OriginY,
-    Word(UnsignedFootprints^[Kind].Width) + OriginX - 1,
-    Word(UnsignedFootprints^[Kind].Height) + OriginY - 1);
+    Word(Footprints^[Kind].Width) + OriginX - 1,
+    Word(Footprints^[Kind].Height) + OriginY - 1);
 end;
 {$F+}
 
@@ -265,33 +265,33 @@ begin
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Y, Coord.X))^ do
     begin
       for TileX := Byte(Coord.X) to
-        Byte(Word(UnsignedFootprints^[Kind].Width) + Coord.X - 1) do
+        Byte(Word(Footprints^[Kind].Width) + Coord.X - 1) do
         for TileY := Byte(Coord.Y) to
-          Byte(Word(UnsignedFootprints^[Kind].Height) + Coord.Y - 1) do
+          Byte(Word(Footprints^[Kind].Height) + Coord.Y - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
       DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-        Word(UnsignedFootprints^[Kind].Width) + Coord.X - 1,
-        Word(UnsignedFootprints^[Kind].Height) + Coord.Y - 1);
+        Word(Footprints^[Kind].Width) + Coord.X - 1,
+        Word(Footprints^[Kind].Height) + Coord.Y - 1);
       UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-        Word(UnsignedFootprints^[Kind].Width) + Coord.X - 1,
-        Word(UnsignedFootprints^[Kind].Height) + Coord.Y - 1);
+        Word(Footprints^[Kind].Width) + Coord.X - 1,
+        Word(Footprints^[Kind].Height) + Coord.Y - 1);
     end
   else if StructureTileKindMap^[Coord.X, Coord.Y] <> EmptyStructureTileKind then
   begin
     for TileX := Byte(Coord.X) to
-      Byte(Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
+      Byte(Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
         Coord.X - 1) do
       for TileY := Byte(Coord.Y) to
-        Byte(Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+        Byte(Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
           Coord.Y - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
     UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(UnsignedFootprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
   end;
 end;
@@ -601,8 +601,8 @@ begin
   DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(X, Y)){$ELSE}PackedTile{$ENDIF}, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for TileX := X to UnsignedFootprints^[Kind].Width + X - 1 do
-      for TileY := Y to UnsignedFootprints^[Kind].Height + Y - 1 do
+    for TileX := X to Footprints^[Kind].Width + X - 1 do
+      for TileY := Y to Footprints^[Kind].Height + Y - 1 do
         SpawnActorAtPosition({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}MAP.PLongIntValue(@TileX)^{$ENDIF}, 219);
 end;
 
@@ -829,7 +829,8 @@ begin
     MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageRunwaySoap: MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageRunwaySoap:
+      MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageConstructionDelay:
       MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSmearCampaign:

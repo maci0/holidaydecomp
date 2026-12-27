@@ -105,6 +105,7 @@ var
 
   procedure AddArea(const Area: TRect);
   begin
+    if PaintedCount >= High(Painted) then Exit;
     Inc(PaintedCount);
     Painted[PaintedCount] := Area;
     if not DARSTELL.MapRedrawn then Invalidate(Area);

@@ -25,7 +25,9 @@ const
   AirActorCruiseElevation = 220;
   RedTileOverlaySpriteBase = 380;
   FullBuildingCondition = 127;
+  NeutralCoarseMapValue = 127;
   EmptyActorTileState = 255;
+  KeyConsumed = 255;
   { Sound effects are numbered 1..SoundEffectCount. PlaySoundEffect plays the two aliases
     past that range as effects 3 and 2; they have no wave of their own. }
   SoundWhale = 1;
@@ -661,6 +663,7 @@ type
   end;
   TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
 const
+  { Mirrors DATEN.CommonMenuCaptionCount; MAP interface cannot use DATEN. }
   CommonMenuCaptionCount = {$IFDEF ENGLISH}25{$ELSE}24{$ENDIF};
   CommonCaptionMainHeading = 0;
   CommonCaptionEndTitle = 1;
@@ -1198,7 +1201,8 @@ var
   MapWorkspacePointers: array[0..17] of Pointer;
   OverviewMapFormPtr: Pointer;
   SoundReplayCountdownAnchor: TMapTilePoint;
-  SwapP22B: TMapTilePoint;
+  { Countdown slots 3..4 following SoundReplayCountdownAnchor (1..2). }
+  SoundReplayCountdown34: TMapTilePoint;
   WaveMixerHintAndCurrencyStorage: array[0..259] of Byte;
   ContextHintFormSlot: TContextHintFormSlot absolute WaveMixerHintAndCurrencyStorage;
   CurrencyDisplayState: TCurrencyDisplayState absolute WaveMixerHintAndCurrencyStorage;
@@ -1266,7 +1270,8 @@ function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
       RaiseHeightRecursive(X, Y - 1);
   end;
 begin
-  if (TerrainHeightMap^[VertexX, VertexY] < 20) and (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexX - 2) and
+  if (TerrainHeightMap^[VertexX, VertexY] < 20) and
+    (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexX - 2) and
     (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
     (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexY - 2) then
   begin
@@ -1365,10 +1370,10 @@ var
       CellStatus: Word;
     begin
       CellStatus := 0;
-      if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> 255 then
+      if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> EmptyStructureTileKind then
         if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
         begin
-          Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
+          Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := EmptyStructureTileKind;
           EditCost := EditCost + PalmRemovalCost;
         end
         else
@@ -1460,7 +1465,8 @@ begin
       GetMem(MapWorkspacePointers[TerrainEditStructureSlot], SizeOf(TLocalByteGrid));
       for ScanX := -EditRadius to EditRadius do
         for ScanY := -EditRadius to EditRadius do
-          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and (Y + ScanY >= 0) and (Y + ScanY <= LastMapTileIndex) then
+          if (X + ScanX >= 0) and (X + ScanX <= LastMapTileIndex) and
+            (Y + ScanY >= 0) and (Y + ScanY <= LastMapTileIndex) then
           begin
             Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] :=
               TerrainHeightMap^[X + ScanX, Y + ScanY];
@@ -1470,7 +1476,7 @@ begin
           else
           begin
             Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
-            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := EmptyStructureTileKind;
           end;
       DirtyMinX := X;
       DirtyMaxX := X;
@@ -1551,7 +1557,7 @@ var
     begin
       CellStatus := 0;
       if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
-        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := EmptyStructureTileKind;
       { kept: CellStatus is still 0 here, but dropping the test changes the generated code. }
       if CellStatus = 0 then
         if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
@@ -1631,7 +1637,7 @@ begin
           else
           begin
             Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
-            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := EmptyStructureTileKind;
           end;
       DirtyMinX := VertexX;
       DirtyMaxX := VertexX;
@@ -1712,10 +1718,10 @@ var
       Exit;
     end;
 {$ENDIF}
-    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> 255 then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> EmptyStructureTileKind then
       if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
       begin
-        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := EmptyStructureTileKind;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1724,10 +1730,10 @@ var
         FailureX := OffsetX + X;
         FailureY := OffsetY + Y;
       end;
-    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] <> 255 then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] <> EmptyStructureTileKind then
       if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
       begin
-        Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] := EmptyStructureTileKind;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1736,10 +1742,10 @@ var
         FailureX := OffsetX + X + 1;
         FailureY := OffsetY + Y;
       end;
-    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] <> 255 then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] <> EmptyStructureTileKind then
       if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
       begin
-        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := EmptyStructureTileKind;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1748,11 +1754,11 @@ var
         FailureX := OffsetX + X;
         FailureY := OffsetY + Y + 1;
       end;
-    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] <> 255 then
+    if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] <> EmptyStructureTileKind then
       if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] =
         PalmTreeTileKind then
       begin
-        Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := 255;
+        Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := EmptyStructureTileKind;
         EditCost := EditCost + PalmRemovalCost;
       end
       else
@@ -1849,7 +1855,7 @@ begin
           else
           begin
             Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
-            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := EmptyStructureTileKind;
           end;
       DirtyMinX := X;
       DirtyMaxX := X;
@@ -1919,13 +1925,13 @@ var
     end;
 {$ENDIF}
     if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
-      Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := 255;
+      Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := EmptyStructureTileKind;
     if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] = PalmTreeTileKind then
-      Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] := 255;
+      Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY] := EmptyStructureTileKind;
     if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] = PalmTreeTileKind then
-      Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := 255;
+      Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := EmptyStructureTileKind;
     if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] = PalmTreeTileKind then
-      Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := 255;
+      Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := EmptyStructureTileKind;
     if EditResult = 0 then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
@@ -1985,7 +1991,7 @@ begin
           else
           begin
             Workspace.TerrainEditHeight^.Cells[ScanX, ScanY] := 0;
-            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := 255;
+            Workspace.TerrainEditStructure^.Cells[ScanX, ScanY] := EmptyStructureTileKind;
           end;
       DirtyMinX := VertexX;
       DirtyMaxX := VertexX;
@@ -2385,7 +2391,7 @@ begin
   HighestRegionId := 0;
   for Row := 0 to LastHalfTileIndex do
     for Col := 0 to LastHalfTileIndex do
-      CoarseMapValues^[Col, Row] := 127;
+      CoarseMapValues^[Col, Row] := NeutralCoarseMapValue;
 end;
 {$F+}
 
@@ -2705,7 +2711,7 @@ end;
 { ADDRESS: MAIN 0x0016412c }
 procedure GenerateCentralTerrain;
 begin
-  ScatterTerrainPolygonsInCircle(125, 125,
+  ScatterTerrainPolygonsInCircle(LastHalfTileIndex, LastHalfTileIndex,
     Workspace.CentralRadius^[TerrainPresetRow, TerrainPresetColumn],
     Workspace.CentralOdds^[TerrainPresetRow, TerrainPresetColumn], 35);
   ScatterTerrainPolygonsInCircle(Random(50) + 100, Random(50) + 100,
@@ -2891,7 +2897,8 @@ var
   SharedHeight: Byte;
   EditResult: Word;
 begin
-  SharedHeight := GFX.MinInt32(GetMinCellHeight(SourceCell.X, SourceCell.Y), GetMinCellHeight(AdjacentCell.X, AdjacentCell.Y));
+  SharedHeight := GFX.MinInt32(GetMinCellHeight(SourceCell.X, SourceCell.Y),
+    GetMinCellHeight(AdjacentCell.X, AdjacentCell.Y));
   if SharedHeight >= 3 then
   begin
     EditResult := LevelCellCornersToHeight(SourceCell.Y, SourceCell.X, SharedHeight);

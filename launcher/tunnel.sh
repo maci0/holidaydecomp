@@ -34,7 +34,7 @@ if [ ! -f "$program" ]; then
 fi
 "$program" "$@" 3<&- &
 tailcat=$!
-{ read -r _ <&3; kill "$tailcat" 2>/dev/null; sleep 0.5; kill -9 "$tailcat" 2>/dev/null; } 2>/dev/null &
+{ read -r _ <&3; kill "$tailcat" 2>/dev/null; sleep 0.5; if kill -0 "$tailcat" 2>/dev/null; then kill -9 "$tailcat" 2>/dev/null; fi; } 2>/dev/null &
 watcher=$!
 wait "$tailcat"
 kill "$watcher" 2>/dev/null || true

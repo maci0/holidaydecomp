@@ -269,18 +269,18 @@ begin
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
   PNativeLoaderCancelButton(@CancelButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapButton], @MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed],
-    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad], 9, 34, 186, 78, 17);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad], GFX.FontBody, 34, 186, 78, 17);
   PNativeLoaderMapList(@MapList)^.Initialize(
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapList], 9, 10, 15, 24, 46, 96, 108);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapList], GFX.FontBody, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed], '', 9, 57, 159, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed], '', GFX.FontBody, 57, 159, 28, 17);
   PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', 9, 57, 25, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', GFX.FontBody, 57, 25, 28, 17);
   MapFileCache.Loaded := False;
   PopulateMapLoaderList;
   Height := 210;

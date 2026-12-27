@@ -833,6 +833,12 @@ end;
 
 { The English edition added six challenges. Their rows go where its tables have them, in English. }
 function TInstaller.GermanTable(const Name: string): string;
+const
+  ScenarioChallengeRow = 13;
+  EndingFirstChallengeRow = 13;
+  EndingSecondChallengeRow = 27;
+  MenuInsertRow = 51;
+  MenuDeleteRow = 52;
 var
   Rows, English: TStringList;
 
@@ -853,18 +859,18 @@ begin
     SplitLines(FSources[skEnglish].Read('UPGRADE\' + Name), English);
     if Name = 'SZENARIO.TXT' then
     begin
-      while Rows.Count > 13 do Rows.Delete(Rows.Count - 1);
-      Insert(13, 2 * Challenges);
+      while Rows.Count > ScenarioChallengeRow do Rows.Delete(Rows.Count - 1);
+      Insert(ScenarioChallengeRow, 2 * Challenges);
     end
     else if Name = 'SCHLUSS.TXT' then
     begin
-      Insert(13, Challenges);
-      Insert(27, Challenges);
+      Insert(EndingFirstChallengeRow, Challenges);
+      Insert(EndingSecondChallengeRow, Challenges);
     end
     else
     begin
-      Insert(51, 2);
-      Rows[52] := 'L'#246'schen';
+      Insert(MenuInsertRow, 2);
+      if Rows.Count > MenuDeleteRow then Rows[MenuDeleteRow] := 'L'#246'schen';
     end;
     Result := Rows.Text;
   finally

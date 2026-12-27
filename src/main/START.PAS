@@ -1169,28 +1169,28 @@ begin
   begin
     ReadLn(CaptionFile, Line);
     Scenario8Toggle.Text := Line;
-  ReadLn(CaptionFile, Line);
-  MAP.StartScenarioDescriptions[6] := Line;
-  ReadLn(CaptionFile, Line);
-  Scenario9Toggle.Text := Line;
-  ReadLn(CaptionFile, Line);
-  MAP.StartScenarioDescriptions[7] := Line;
-  ReadLn(CaptionFile, Line);
-  Scenario10Toggle.Text := Line;
-  ReadLn(CaptionFile, Line);
-  MAP.StartScenarioDescriptions[8] := Line;
-  ReadLn(CaptionFile, Line);
-  Scenario11Toggle.Text := Line;
-  ReadLn(CaptionFile, Line);
-  MAP.StartScenarioDescriptions[9] := Line;
-  ReadLn(CaptionFile, Line);
-  Scenario12Toggle.Text := Line;
-  ReadLn(CaptionFile, Line);
-  MAP.StartScenarioDescriptions[10] := Line;
-  ReadLn(CaptionFile, Line);
-  Scenario13Toggle.Text := Line;
-  ReadLn(CaptionFile, Line);
-  MAP.StartScenarioDescriptions[11] := Line;
+    ReadLn(CaptionFile, Line);
+    MAP.StartScenarioDescriptions[6] := Line;
+    ReadLn(CaptionFile, Line);
+    Scenario9Toggle.Text := Line;
+    ReadLn(CaptionFile, Line);
+    MAP.StartScenarioDescriptions[7] := Line;
+    ReadLn(CaptionFile, Line);
+    Scenario10Toggle.Text := Line;
+    ReadLn(CaptionFile, Line);
+    MAP.StartScenarioDescriptions[8] := Line;
+    ReadLn(CaptionFile, Line);
+    Scenario11Toggle.Text := Line;
+    ReadLn(CaptionFile, Line);
+    MAP.StartScenarioDescriptions[9] := Line;
+    ReadLn(CaptionFile, Line);
+    Scenario12Toggle.Text := Line;
+    ReadLn(CaptionFile, Line);
+    MAP.StartScenarioDescriptions[10] := Line;
+    ReadLn(CaptionFile, Line);
+    Scenario13Toggle.Text := Line;
+    ReadLn(CaptionFile, Line);
+    MAP.StartScenarioDescriptions[11] := Line;
   end;
 {$ENDIF}
   System.Close(CaptionFile);
@@ -1292,132 +1292,132 @@ begin
     @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, 322, 220, 96, 16);
   PNativeStartGameButton(@StartGameButton)^.Initialize(
-    @ButtonBitmap, @ButtonPressedBitmap, '', 9, 338, 306, 144, 22);
+    @ButtonBitmap, @ButtonPressedBitmap, '', GFX.FontBody, 338, 306, 144, 22);
   PNativeStartScenarioModeButton(@ScenarioModeButton)^.Initialize(
-    @ButtonBitmap, @ButtonPressedBitmap, '', 9, 18, 306, 144, 22);
+    @ButtonBitmap, @ButtonPressedBitmap, '', GFX.FontBody, 18, 306, 144, 22);
   PNativeStartLoadButton(@LoadGameButton)^.Initialize(
-    @ButtonBitmap, @ButtonPressedBitmap, '', 9, 178, 306, 144, 22);
+    @ButtonBitmap, @ButtonPressedBitmap, '', GFX.FontBody, 178, 306, 144, 22);
   PNativeStartExitButton(@ExitButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
-  DATEN.PNativeTextLabel(@FullWidthLabel)^.Initialize('', 1, 1, 0, 60, 500, 16);
-  DATEN.PNativeTextLabel(@CreditHeaderLabel)^.Initialize('', 0, 10, 18, 85, 140, 16);
-  DATEN.PNativeTextLabel(@FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, 172, 28, 140, 24);
-  DATEN.PNativeTextLabel(@SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, 9, 172, 52, 140, 24);
-  DATEN.PNativeTextLabel(@ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, 9, 172, 76, 140, 24);
-  DATEN.PNativeTextLabel(@SecondaryWideLabel)^.Initialize('', 1, 9, 0, 104, 425, 15);
-  DATEN.PNativeTextLabel(@OpponentCountRowMiddleLabel)^.Initialize('', 0, 9, 170, 220, 180, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
+  DATEN.PNativeTextLabel(@FullWidthLabel)^.Initialize('', 1, GFX.FontTitle, 0, 60, 500, 16);
+  DATEN.PNativeTextLabel(@CreditHeaderLabel)^.Initialize('', 0, GFX.FontHighlight, 18, 85, 140, 16);
+  DATEN.PNativeTextLabel(@FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, GFX.FontBody, 172, 28, 140, 24);
+  DATEN.PNativeTextLabel(@SecondCreditNameLabel)^.Initialize('Niels Kokkelink', 0, GFX.FontBody, 172, 52, 140, 24);
+  DATEN.PNativeTextLabel(@ThirdCreditNameLabel)^.Initialize('Rainer Michael', 0, GFX.FontBody, 172, 76, 140, 24);
+  DATEN.PNativeTextLabel(@SecondaryWideLabel)^.Initialize('', 1, GFX.FontBody, 0, 104, 425, 15);
+  DATEN.PNativeTextLabel(@OpponentCountRowMiddleLabel)^.Initialize('', 0, GFX.FontBody, 170, 220, 180, 16);
 {$IFDEF PLUS}
   if DATEN.LanMatch then LimitLanOpponents;
 {$ENDIF}
   DATEN.PNativeTextLabel(@OpponentCountLabel)^.Initialize(
-    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, 9, 304, 220, 16, 16);
-  DATEN.PNativeTextLabel(@TerrainPresetRowLeftLabel)^.Initialize('', 0, 9, 170, 240, 85, 16);
-  DATEN.PNativeTextLabel(@TerrainPresetRowCenterLabel)^.Initialize('', 2, 9, 260, 240, 52, 16);
-  DATEN.PNativeTextLabel(@TerrainPresetRowRightLabel)^.Initialize('', 0, 9, 428, 240, 60, 16);
-  DATEN.PNativeTextLabel(@TerrainPresetColumnLeftLabel)^.Initialize('', 0, 9, 170, 260, 85, 16);
-  DATEN.PNativeTextLabel(@TerrainPresetColumnCenterLabel)^.Initialize('', 2, 9, 260, 260, 52, 16);
-  DATEN.PNativeTextLabel(@TerrainPresetColumnRightLabel)^.Initialize('', 0, 9, 428, 260, 60, 16);
-  DATEN.PNativeTextLabel(@RiverCountLeftLabel)^.Initialize('', 0, 9, 170, 280, 85, 16);
-  DATEN.PNativeTextLabel(@RiverCountCenterLabel)^.Initialize('', 2, 9, 260, 280, 52, 16);
-  DATEN.PNativeTextLabel(@RiverCountRightLabel)^.Initialize('', 0, 9, 428, 280, 60, 16);
-  DATEN.PNativeTextLabel(@EconomyLevelCaptionLabel)^.Initialize('', 1, 9, 300, 174, 140, 16);
-  DATEN.PNativeTextLabel(@EconomyLevelCenterLabel)^.Initialize('', 2, 9, 260, 194, 52, 16);
-  DATEN.PNativeTextLabel(@EconomyLevelRightLabel)^.Initialize('', 0, 9, 428, 194, 60, 16);
-  DATEN.PNativeTextLabel(@TerrainGeneratorModeLabel)^.Initialize('', 0, 9, 18, 220, 118, 16);
-  DATEN.PNativeTextLabel(@ColorRowLeftLabel)^.Initialize('', 2, 9, 4, 194, 65, 16);
-  DATEN.PNativeTextLabel(@PlayerNameLabel)^.Initialize('', 2, 9, 4, 174, 65, 16);
+    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), 1, GFX.FontBody, 304, 220, 16, 16);
+  DATEN.PNativeTextLabel(@TerrainPresetRowLeftLabel)^.Initialize('', 0, GFX.FontBody, 170, 240, 85, 16);
+  DATEN.PNativeTextLabel(@TerrainPresetRowCenterLabel)^.Initialize('', 2, GFX.FontBody, 260, 240, 52, 16);
+  DATEN.PNativeTextLabel(@TerrainPresetRowRightLabel)^.Initialize('', 0, GFX.FontBody, 428, 240, 60, 16);
+  DATEN.PNativeTextLabel(@TerrainPresetColumnLeftLabel)^.Initialize('', 0, GFX.FontBody, 170, 260, 85, 16);
+  DATEN.PNativeTextLabel(@TerrainPresetColumnCenterLabel)^.Initialize('', 2, GFX.FontBody, 260, 260, 52, 16);
+  DATEN.PNativeTextLabel(@TerrainPresetColumnRightLabel)^.Initialize('', 0, GFX.FontBody, 428, 260, 60, 16);
+  DATEN.PNativeTextLabel(@RiverCountLeftLabel)^.Initialize('', 0, GFX.FontBody, 170, 280, 85, 16);
+  DATEN.PNativeTextLabel(@RiverCountCenterLabel)^.Initialize('', 2, GFX.FontBody, 260, 280, 52, 16);
+  DATEN.PNativeTextLabel(@RiverCountRightLabel)^.Initialize('', 0, GFX.FontBody, 428, 280, 60, 16);
+  DATEN.PNativeTextLabel(@EconomyLevelCaptionLabel)^.Initialize('', 1, GFX.FontBody, 300, 174, 140, 16);
+  DATEN.PNativeTextLabel(@EconomyLevelCenterLabel)^.Initialize('', 2, GFX.FontBody, 260, 194, 52, 16);
+  DATEN.PNativeTextLabel(@EconomyLevelRightLabel)^.Initialize('', 0, GFX.FontBody, 428, 194, 60, 16);
+  DATEN.PNativeTextLabel(@TerrainGeneratorModeLabel)^.Initialize('', 0, GFX.FontBody, 18, 220, 118, 16);
+  DATEN.PNativeTextLabel(@ColorRowLeftLabel)^.Initialize('', 2, GFX.FontBody, 4, 194, 65, 16);
+  DATEN.PNativeTextLabel(@PlayerNameLabel)^.Initialize('', 2, GFX.FontBody, 4, 174, 65, 16);
   PNativeStartMode0Toggle(@Mode0Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 240, 118, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 240, 118, 16);
   PNativeStartMode2Toggle(@Mode2Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 280, 118, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 280, 118, 16);
   PNativeStartMode1Toggle(@Mode1Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 260, 118, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 260, 118, 16);
 {$IFDEF PLUS}
   if DATEN.LanMatch and (DATEN.LanPlayerName <> '') then DATEN.TileOwnerDisplayNames[1] := DATEN.LanPlayerName;
 {$ENDIF}
   DATEN.PNativeStartTextInput(@PlayerNameInput)^.Initialize(
-    12, DATEN.TileOwnerDisplayNames[1], 9, 11, 74, 174, 156, 16);
+    12, DATEN.TileOwnerDisplayNames[1], GFX.FontBody, GFX.FontAlert, 74, 174, 156, 16);
   PNativeStartYellowToggle(@YellowToggle)^.Initialize(
-    @YellowToggleBitmap, @YellowToggleSelectedBitmap, '', 0, 9, 74, 194, 16, 16);
+    @YellowToggleBitmap, @YellowToggleSelectedBitmap, '', 0, GFX.FontBody, 74, 194, 16, 16);
   PNativeStartOrangeToggle(@OrangeToggle)^.Initialize(
-    @OrangeToggleBitmap, @OrangeToggleSelectedBitmap, '', 0, 9, 94, 194, 16, 16);
+    @OrangeToggleBitmap, @OrangeToggleSelectedBitmap, '', 0, GFX.FontBody, 94, 194, 16, 16);
   PNativeStartRedToggle(@RedToggle)^.Initialize(
-    @RedToggleBitmap, @RedToggleSelectedBitmap, '', 0, 9, 114, 194, 16, 16);
+    @RedToggleBitmap, @RedToggleSelectedBitmap, '', 0, GFX.FontBody, 114, 194, 16, 16);
   PNativeStartPurpleToggle(@PurpleToggle)^.Initialize(
-    @PurpleToggleBitmap, @PurpleToggleSelectedBitmap, '', 0, 9, 134, 194, 16, 16);
+    @PurpleToggleBitmap, @PurpleToggleSelectedBitmap, '', 0, GFX.FontBody, 134, 194, 16, 16);
   PNativeStartPinkToggle(@PinkToggle)^.Initialize(
-    @PinkToggleBitmap, @PinkToggleSelectedBitmap, '', 0, 9, 154, 194, 16, 16);
+    @PinkToggleBitmap, @PinkToggleSelectedBitmap, '', 0, GFX.FontBody, 154, 194, 16, 16);
   PNativeStartCyanToggle(@CyanToggle)^.Initialize(
-    @CyanToggleBitmap, @CyanToggleSelectedBitmap, '', 0, 9, 174, 194, 16, 16);
+    @CyanToggleBitmap, @CyanToggleSelectedBitmap, '', 0, GFX.FontBody, 174, 194, 16, 16);
   PNativeStartBlueToggle(@BlueToggle)^.Initialize(
-    @BlueToggleBitmap, @BlueToggleSelectedBitmap, '', 0, 9, 194, 194, 16, 16);
+    @BlueToggleBitmap, @BlueToggleSelectedBitmap, '', 0, GFX.FontBody, 194, 194, 16, 16);
   PNativeStartGreenToggle(@GreenToggle)^.Initialize(
-    @GreenToggleBitmap, @GreenToggleSelectedBitmap, '', 0, 9, 214, 194, 16, 16);
+    @GreenToggleBitmap, @GreenToggleSelectedBitmap, '', 0, GFX.FontBody, 214, 194, 16, 16);
 {$IFDEF ENGLISH}
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
-  DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
+  DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, GFX.FontHighlight, 16, 260, 468, 37);
   PNativeStartScenario1Toggle(@Scenario1Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 220, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 220, 130, 16);
   PNativeStartScenario2Toggle(@Scenario2Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 240, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 240, 130, 16);
   PNativeStartScenario3Toggle(@Scenario3Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 179, 220, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 179, 220, 130, 16);
   PNativeStartScenario4Toggle(@Scenario4Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 179, 240, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 179, 240, 130, 16);
   PNativeStartScenario5Toggle(@Scenario5Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 220, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 339, 220, 130, 16);
   PNativeStartScenario6Toggle(@Scenario6Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 240, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 339, 240, 130, 16);
   end
   else
 {$ENDIF}
   begin
-  DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 269, 468, 30);
+  DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, GFX.FontHighlight, 16, 269, 468, 30);
   PNativeStartScenario1Toggle(@Scenario1Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 219, 111, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 5, 219, 111, 13);
   PNativeStartScenario2Toggle(@Scenario2Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 236, 111, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 5, 236, 111, 13);
   PNativeStartScenario3Toggle(@Scenario3Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 5, 253, 111, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 5, 253, 111, 13);
   PNativeStartScenario4Toggle(@Scenario4Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 119, 219, 129, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 119, 219, 129, 13);
   PNativeStartScenario5Toggle(@Scenario5Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 119, 236, 129, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 119, 236, 129, 13);
   PNativeStartScenario6Toggle(@Scenario6Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 119, 253, 129, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 119, 253, 129, 13);
   PNativeStartScenario8Toggle(@Scenario8Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 251, 219, 120, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 251, 219, 120, 13);
   PNativeStartScenario9Toggle(@Scenario9Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 251, 236, 120, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 251, 236, 120, 13);
   PNativeStartScenario10Toggle(@Scenario10Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 251, 253, 120, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 251, 253, 120, 13);
   PNativeStartScenario11Toggle(@Scenario11Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 219, 120, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 374, 219, 120, 13);
   PNativeStartScenario12Toggle(@Scenario12Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 236, 120, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 374, 236, 120, 13);
   PNativeStartScenario13Toggle(@Scenario13Toggle)^.Initialize(
-    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, 9, 10, 374, 253, 120, 13);
+    @ScenarioToggleBitmap, @ScenarioToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 374, 253, 120, 13);
   end;
 {$ELSE}
-  DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, 10, 16, 260, 468, 37);
+  DATEN.PNativeTextLabel(@ScenarioDescriptionLabel)^.Initialize('', 1, GFX.FontHighlight, 16, 260, 468, 37);
   PNativeStartScenario1Toggle(@Scenario1Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 220, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 220, 130, 16);
   PNativeStartScenario2Toggle(@Scenario2Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 18, 240, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 18, 240, 130, 16);
   PNativeStartScenario3Toggle(@Scenario3Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 179, 220, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 179, 220, 130, 16);
   PNativeStartScenario4Toggle(@Scenario4Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 179, 240, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 179, 240, 130, 16);
   PNativeStartScenario5Toggle(@Scenario5Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 220, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 339, 220, 130, 16);
   PNativeStartScenario6Toggle(@Scenario6Toggle)^.Initialize(
-    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, 9, 10, 339, 240, 130, 16);
+    @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', 0, GFX.FontBody, GFX.FontHighlight, 339, 240, 130, 16);
 {$ENDIF}
   PNativeStartAuxiliaryButton(@AuxiliaryButton)^.Initialize(
-    @ButtonBitmap, @ButtonPressedBitmap, '', 9, 8, 142, 144, 22);
+    @ButtonBitmap, @ButtonPressedBitmap, '', GFX.FontBody, 8, 142, 144, 22);
   Height := 334;
   Width := 500;
   Bild.Height := 334;
@@ -1618,7 +1618,7 @@ const
 begin
   if (Shift = [ssAlt]) and (Key = VirtualKeyF4) then
   begin
-    Key := 255;
+    Key := MAP.KeyConsumed;
     ReleaseGameResources;
     Application.Terminate;
   end

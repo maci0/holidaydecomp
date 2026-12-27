@@ -548,7 +548,8 @@ begin
                     4: PlaySoundEffect(SoundCrane);
                   end;
               end;
-            39: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 14, 3, 0, 359, 1, 0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
+            39:
+              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 14, 3, 0, 359, 1, 0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
             40:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -557,7 +558,8 @@ begin
                   0, 0, 0, 0);
               end;
             41: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 32, 3, 0, 372, 1, 0, 1, Byte(Kind), 0, 8, 0, 0, 0, 0, 0);
-            48: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 15, 0, 432, 1, 0, 1, Byte(Kind), 0, 6, 0, 0, 0, 0, 0);
+            48:
+              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 15, 0, 432, 1, 0, 1, Byte(Kind), 0, 6, 0, 0, 0, 0, 0);
             49:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -619,8 +621,8 @@ begin
               end;
             55:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 7, 11, 0, Maps.FacingSpriteBases[DATEN.MapFacing, Kind], 1,
-                  0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 2, 0, 0, 0);
+                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 7, 11, 0, Maps.FacingSpriteBases[DATEN.MapFacing, Kind],
+                  1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 2, 0, 0, 0);
                 OBJEKT.UpdateActorTwoStepNegativeYOffsets(ActorIndex);
               end;
             56:
@@ -669,8 +671,8 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 0, 2, 0, 533, 1, 0, 1, Byte(Kind), 0, 40, 0, 0,
-                  0, 0, 0);
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 0, 2, 0, 533, 1, 0, 1, Byte(Kind), 0, 40,
+                  0, 0, 0, 0, 0);
               end;
             64:
               begin
@@ -706,9 +708,11 @@ begin
                   0);
               end;
             66:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 19, 12, 0, 563, 1, 0, 1, Byte(Kind), 0, 255, 0, 0, 0, 0, 0);
+              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 19, 12, 0, 563, 1, 0, 1, Byte(Kind), 0, 255, 0, 0, 0,
+                0, 0);
             67:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 14, 0, 573, 1, 0, 1, Byte(Kind), 0, 100, 0, 0, 0, 0, 0);
+              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 14, 0, 573, 1, 0, 1, Byte(Kind), 0, 100, 0, 0, 0,
+                0, 0);
             68:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -763,8 +767,8 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 27, 11, 0, 643, 1, 0, 1, Byte(Kind), 0, 10, 0,
-                  0, 0, 0, 0);
+                  Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 27, 11, 0, 643, 1, 0, 1, Byte(Kind), 0, 10,
+                  0, 0, 0, 0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundGolfPutt);
               end;
@@ -795,8 +799,8 @@ begin
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(ActorIndex, Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X),
-                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, 9, 0, 663, 1, 0, 1, Byte(Kind), 0, 60, 0, 0,
-                  0, 0, 0);
+                  Maps.FacingOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), 0, 9, 0, 663, 1, 0, 1, Byte(Kind), 0, 60,
+                  0, 0, 0, 0, 0);
               end;
             MAP.LastTennisEventActorKind:
               begin
@@ -1310,7 +1314,7 @@ var
 begin
   VisibleActorCount := 0;
   for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
-    if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].Visible = 1) then
+    if (Slots^[ActorIndex].Kind <> MAP.EmptyActorKind) and (Slots^[ActorIndex].Visible = 1) then
 {$IFDEF PLUS}
       if DARSTELL.IsMapTileVisible(SignedSlots^[ActorIndex].TileX,
         SignedSlots^[ActorIndex].TileY) then
@@ -1412,8 +1416,12 @@ begin
   Inc(ProjectedRow, HDRowInset);
 {$ENDIF}
   case Slots^[SpriteOrActorIndex].Kind of
-    26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
-      68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
+    MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
+      MAP.ConstructionSiteActorKind, 39, 40, 41, MAP.HelicopterActorKind, MAP.HelicopterShadowActorKind, 48, 49, 50, 51, 52,
+      MAP.DiscoActorKind, 60, 61, 62, 63, 64, MAP.MissHolidayActorKind, 66, 67, 68, 69,
+      MAP.FirstGolfActorKind, MAP.FirstGolfActorKind + 1, MAP.FirstGolfActorKind + 2, MAP.FirstGolfActorKind + 3,
+      MAP.FirstGolfActorKind + 4, MAP.LastGolfActorKind, MAP.FirstTennisEventActorKind,
+      MAP.FirstTennisEventActorKind + 1, MAP.FirstTennisEventActorKind + 2, MAP.LastTennisEventActorKind:
       begin
         MAP.ProjectedSlopeKind := GetRotatedSlopeKind(SampleX, SampleY);
         MAP.ElevationPixelOffset := GFX.GetMaxCellHeight(SampleX, SampleY) * 9;
@@ -1421,12 +1429,13 @@ begin
   else
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(SampleX, SampleY);
     MAP.ProjectedSlopeKind := GetRotatedSlopeKind(SampleX, SampleY);
-    MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
+    MAP.ElevationPixelOffset :=
+      (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
   Draw.ClipX := SmallInt(Slots^[SpriteOrActorIndex].ScreenLeft);
   Draw.ClipY := SmallInt(Slots^[SpriteOrActorIndex].ScreenTop);
-  if Slots^[SpriteOrActorIndex].Kind <> 1 then
+  if Slots^[SpriteOrActorIndex].Kind <> MAP.FloatingValueActorKind then
   begin
     case SpriteSourceMode of
       0:
@@ -1754,7 +1763,7 @@ begin
     end;
   end
   else
-    GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, 1, Draw.ClipX, Draw.ClipY,
+    GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, GFX.FontTitle, Draw.ClipX, Draw.ClipY,
       100, 0, TextAlignLeft, GFX.FormatScaledInteger(Slots^[SpriteOrActorIndex].KindSpecificValue) +
         ' ' + MAP.SharedTextPointers.CurrencyTextPtr^);
 end;
@@ -1766,7 +1775,9 @@ var
 begin
   HasActorSpawnConflict := False;
   case Kind of
-    17, 18, 19, 20, 21, 22:
+    MAP.FirstRoadTrafficActorKind, MAP.FirstRoadTrafficActorKind + 1,
+      MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
+      MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
       begin
         if (PrimaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) or
           (SecondaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) then
@@ -1786,7 +1797,8 @@ var
 begin
   HasAnyActorAtTile := False;
   for ActorIndex := ActorSlotHighWaterStart to ActorSlotHighWater do
-    if (Slots^[ActorIndex].Kind <> 0) and (Slots^[ActorIndex].TileX = TileX) and (Slots^[ActorIndex].TileY = TileY) then
+    if (Slots^[ActorIndex].Kind <> MAP.EmptyActorKind) and (Slots^[ActorIndex].TileX = TileX) and
+      (Slots^[ActorIndex].TileY = TileY) then
       HasAnyActorAtTile := True;
 end;
 
@@ -1817,7 +1829,7 @@ begin
   Slots^[ActorIndex].SpriteIndex := Maps.SpriteOffsets[DATEN.MapFacing,
       ActorFrameTable^[Slots^[ActorIndex].KindSpecificState,
         Word(Slots^[ActorIndex].KindSpecificValue)].Direction] +
-    155 + (Integer(Slots^[ActorIndex].Kind) - 17) * 8;
+    155 + (Integer(Slots^[ActorIndex].Kind) - MAP.FirstRoadTrafficActorKind) * 8;
   ActorSpriteHalfWidth :=
     SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=
@@ -1856,7 +1868,7 @@ function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word;
 begin
   NextTileMatchesAnyLayerState := False;
   if SecondaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
+    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = MAP.EmptyActorTileState then
   begin
     if PrimaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then
@@ -1878,7 +1890,7 @@ begin
       NextTileMatchesAnyLayerState := True;
   end;
   if PrimaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
+    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = MAP.EmptyActorTileState then
   begin
     if SecondaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
       SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = State1 then
@@ -1908,9 +1920,9 @@ var
 begin
   IsNextActorStepBlocked := False;
   if (PrimaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-        SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> 255) or
+        SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> MAP.EmptyActorTileState) or
     (SecondaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-        SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> 255) then
+        SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] <> MAP.EmptyActorTileState) then
     case Slots^[ActorIndex].KindSpecificState of
       0, 9, 10, 12, 16, 22:
         if (ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -1918,7 +1930,8 @@ begin
           (ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 33) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then IsNextActorStepBlocked := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 6, 17, 23) then
+            IsNextActorStepBlocked := True;
         end
         else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 1, 5, 11, 13, 17, 23) then
           IsNextActorStepBlocked := True;
@@ -1928,7 +1941,8 @@ begin
           (ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 35) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then IsNextActorStepBlocked := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 10, 16, 22) then
+            IsNextActorStepBlocked := True;
         end
         else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 0, 7, 9, 12, 16, 22) then
           IsNextActorStepBlocked := True;
@@ -1948,7 +1962,8 @@ begin
           (ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
               SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y) = 32) then
         begin
-          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then IsNextActorStepBlocked := True;
+          if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 4, 19, 21) then
+            IsNextActorStepBlocked := True;
         end
         else if not NextTileMatchesAnyLayerState(Direction, ActorIndex, 2, 9, 11, 14, 19, 21) then
           IsNextActorStepBlocked := True;
@@ -2046,7 +2061,7 @@ var
   UnusedFrameWord: Word;
 begin
   if PrimaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
+    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = MAP.EmptyActorTileState then
     case Direction of
       0:
         if DUMMY.ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
@@ -2481,13 +2496,17 @@ var
 begin
   for ActorIndex := 0 to LastActorSlotIndex do
     case Slots^[ActorIndex].Kind of
-      26, 27, 40, 49, 59, 63, 68, 69, 71, 72, 73, 74, 75, 76:
+      MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, 40, 49, MAP.DiscoActorKind, 63, 68, 69,
+        MAP.FirstGolfActorKind, MAP.FirstGolfActorKind + 1, MAP.FirstGolfActorKind + 2, MAP.FirstGolfActorKind + 3,
+        MAP.FirstGolfActorKind + 4, MAP.LastGolfActorKind:
         begin
           GFX.NormalizeMapPoint(Slots^[ActorIndex].Position, Origin);
           SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X);
           SignedSlots^[ActorIndex].TileY := Maps.FacingOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
         end;
-      28, 29, 30, 31, 50, 52, 60, 61, 64, 77, 78, 79, 80:
+      MAP.ElephantActorKind, MAP.LionActorKind, 30, 31, 50, 52, 60, 61, 64,
+        MAP.FirstTennisEventActorKind, MAP.FirstTennisEventActorKind + 1, MAP.FirstTennisEventActorKind + 2,
+        MAP.LastTennisEventActorKind:
         begin
           GFX.NormalizeMapPoint(Slots^[ActorIndex].Position, Origin);
           SignedSlots^[ActorIndex].TileX := Maps.FacingOffsets[DATEN.MapFacing, 1].X + Integer(Origin.X);
@@ -2802,12 +2821,12 @@ begin
     Slots^[Index].ScreenWidth := 0;
     Slots^[Index].ScreenHeight := 0;
     Slots^[Index].Visible := 0;
-    Slots^[Index].Kind := 0;
+    Slots^[Index].Kind := MAP.EmptyActorKind;
     Slots^[Index].KindSpecificState := 0;
     Slots^[Index].KindSpecificValue := 100;
   end;
   for Index := 1 to LastReservedActorSlot do
-    Slots^[Index].Kind := 6;
+    Slots^[Index].Kind := MAP.ConstructionPreviewActorKind;
   for Index := 0 to LastActorSlotIndex do
   begin
     Slots^[Index].UnusedSlotFlag := 1;

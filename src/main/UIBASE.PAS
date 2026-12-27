@@ -17,6 +17,12 @@ const
   ControlExtraBytes = 0;
 {$ENDIF}
   ControlButtonBytes = 278 + ControlExtraBytes;
+  VkGermanUUmlaut = 186;
+  VkOemPlus = 187;
+  VkOemMinus = 189;
+  VkGermanOUmlaut = 192;
+  VkGermanSharpS = 219;
+  VkGermanAUmlaut = 222;
 
 type
   TWindowDragState = packed record
@@ -905,22 +911,22 @@ begin
           InsertCharacter(ShortInt(Key))
         else
           InsertCharacter(ShortInt(Key - Ord('A') + Ord('a')));
-      222: { German-layout key for A-umlaut (Latin-1 196 and 228) }
+      VkGermanAUmlaut: { German-layout key for A-umlaut (Latin-1 196 and 228) }
         if 0 in Shift then
           InsertCharacter(-60)
         else
           InsertCharacter(-28);
-      192: { German-layout key for O-umlaut (Latin-1 214 and 246) }
+      VkGermanOUmlaut: { German-layout key for O-umlaut (Latin-1 214 and 246) }
         if 0 in Shift then
           InsertCharacter(-42)
         else
           InsertCharacter(-10);
-      186: { German-layout key for U-umlaut (Latin-1 220 and 252) }
+      VkGermanUUmlaut: { German-layout key for U-umlaut (Latin-1 220 and 252) }
         if 0 in Shift then
           InsertCharacter(-36)
         else
           InsertCharacter(-4);
-      219: { German-layout key for sharp s (Latin-1 223); Shift gives '?' }
+      VkGermanSharpS: { German-layout key for sharp s (Latin-1 223); Shift gives '?' }
         if 0 in Shift then
           InsertCharacter(Ord('?'))
         else

@@ -916,13 +916,15 @@ end;
 { ADDRESS: MAIN 0x001716fa }
 procedure TUebersichtsmap2.DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
-  DrawOverviewPixelsForActiveLayer([0..5], LeftPixel, TopPixel, RightPixel, BottomPixel, 0);
+  DrawOverviewPixelsForActiveLayer([OverviewLayerOwnership..OverviewLayerTerrain],
+    LeftPixel, TopPixel, RightPixel, BottomPixel, 0);
 end;
 
 { ADDRESS: MAIN 0x0017171b }
 procedure TUebersichtsmap2.DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
-  RedrawOverviewPixelsWithOutline([0..5], LeftPixel, TopPixel, RightPixel, BottomPixel, 0, 0);
+  RedrawOverviewPixelsWithOutline([OverviewLayerOwnership..OverviewLayerTerrain],
+    LeftPixel, TopPixel, RightPixel, BottomPixel, 0, 0);
 end;
 
 { ADDRESS: MAIN 0x0017173e }
@@ -1014,7 +1016,8 @@ end;
 { ADDRESS: MAIN 0x00171a49 }
 procedure TUebersichtsmap2.RedrawWholeOverview;
 begin
-  RedrawOverviewPixelsWithOutline([0..5], 0, 0, MapImageWidth, MapImageHeight, 0, 0);
+  RedrawOverviewPixelsWithOutline([OverviewLayerOwnership..OverviewLayerTerrain],
+    0, 0, MapImageWidth, MapImageHeight, 0, 0);
 end;
 
 { ADDRESS: MAIN 0x00171a6e }
@@ -1236,7 +1239,8 @@ begin
   begin
     SourceDC := TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
-    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16, SourceDC, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16,
+      16, 16, SourceDC, 0, 0, SRCCOPY);
     ScrollDownPressed := 1;
     NSScrollbild.Refresh;
     PlaySoundEffect(SoundButtonMid);
@@ -1732,7 +1736,7 @@ begin
   else
     CopyOverviewImageBackground(Umschaltbild, OverviewCtrlReliefToggle, SlopeToggleBitmap);
   DrawOverviewCloseCaption;
-  GFX.DrawBitmapText(Ueberschriftbild, 9, 0, 2,
+  GFX.DrawBitmapText(Ueberschriftbild, GFX.FontBody, 0, 2,
     Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlHeading].Right), 1,
     TextAlignCenter, PString(HeadingCaption)^);
 end;
@@ -1820,7 +1824,8 @@ begin
 end;
 
 { ADDRESS: MAIN 0x00173ac3 }
-procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton;
+  Shift: TShiftState; X, Y: Integer);
 var
   DestinationDC, SourceDC: HDC;
 begin
@@ -1934,7 +1939,7 @@ end;
 { ADDRESS: MAIN 0x00173eee }
 procedure TUebersichtsmap2.DrawOverviewCloseCaption;
 begin
-  GFX.DrawBitmapText(Menubild, 9,
+  GFX.DrawBitmapText(Menubild, GFX.FontBody,
     LayoutControlBounds^[LayoutIndex, OverviewCtrlCloseButton].Left,
     Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlCloseButton].Top) + 8,
     Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlCloseButton].Right) -
@@ -2205,7 +2210,7 @@ begin
   else if Shift = [ssAlt] then
     if Key = VK_F4 then
     begin
-      Key := 255;
+      Key := MAP.KeyConsumed;
       CloseOverviewWindow;
     end;
 end;

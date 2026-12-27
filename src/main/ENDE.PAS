@@ -112,7 +112,7 @@ end;
 { ADDRESS: MAIN 0x00043588 }
 procedure TEndeform.DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  DrawBitmapText(EndeImage, 9,
+  DrawBitmapText(EndeImage, GFX.FontBody,
     EndMenuBounds.Rows[ButtonIndex].Left + 3,
     EndMenuBounds.Rows[ButtonIndex].Top + 2,
     EndMenuBounds.Rows[ButtonIndex].Right -
@@ -123,7 +123,7 @@ end;
 { ADDRESS: MAIN 0x00043603 }
 procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
-  DrawBitmapText(EndeImage, 9,
+  DrawBitmapText(EndeImage, GFX.FontBody,
     EndMenuBounds.Rows[ButtonIndex].Left + 2,
     EndMenuBounds.Rows[ButtonIndex].Top + 1,
     EndMenuBounds.Rows[ButtonIndex].Right -
@@ -298,13 +298,13 @@ begin
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
   DrawReleasedEndMenuButtonCaption(EndMenuRegionCancel,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-  DrawBitmapText(EndeImage, 1,
+  DrawBitmapText(EndeImage, GFX.FontTitle,
     EndMenuBounds.Rows[EndMenuRegionTitleBar].Left,
     EndMenuBounds.Rows[EndMenuRegionTitleBar].Top + 1,
     EndMenuBounds.Rows[EndMenuRegionTitleBar].Right -
       EndMenuBounds.Rows[EndMenuRegionTitleBar].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionEndTitle]);
-  GFX.DrawBitmapText(EndeImage, 7,
+  GFX.DrawBitmapText(EndeImage, GFX.FontPrompt,
     EndMenuBounds.Rows[EndMenuRegionPrompt].Left,
     EndMenuBounds.Rows[EndMenuRegionPrompt].Top,
     EndMenuBounds.Rows[EndMenuRegionPrompt].Right -

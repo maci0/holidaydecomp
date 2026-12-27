@@ -100,7 +100,7 @@ type
     History: TFinanceHistoryTable;
     Rules: TWorldRules;
     LanNames: array[1..2] of string[16];
-    PlacementCount, FirstCount, SecondCount, RegionCount: Word;
+    PlacementCount, LodgingCount, FacilityCount, RegionCount: Word;
   end;
 
   TWorldMap = packed record
@@ -164,8 +164,8 @@ var
   HiddenTiles: array[0..MaxHiddenTiles - 1] of THiddenTile; { no figures of the host are shown there for a while }
   HiddenCount: Integer;
   PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
-  FirstHead: PLodgingNode absolute MAP.LodgingHeadOffset;
-  SecondHead: PFacilityNode absolute MAP.FacilityHeadOffset;
+  LodgingHead: PLodgingNode absolute MAP.LodgingHeadOffset;
+  FacilityHead: PFacilityNode absolute MAP.FacilityHeadOffset;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
@@ -311,8 +311,8 @@ var
   Calendar: PCalendarState;
   Finance: TGeldmenuform;
   Placement: PPlacementNode;
-  First: PLodgingNode;
-  Second: PFacilityNode;
+  Lodging: PLodgingNode;
+  Facility: PFacilityNode;
   Region: PRegionState;
   List: TLanList;
   Counts: TLanCounts;
@@ -352,8 +352,8 @@ begin
   CaptureRules(Header.Rules);
   for I := 1 to 2 do Header.LanNames[I] := DATEN.LanNames[I];
   Header.PlacementCount := PlacementNodeCount;
-  Header.FirstCount := LodgingCount;
-  Header.SecondCount := FacilityCount;
+  Header.LodgingCount := LodgingCount;
+  Header.FacilityCount := FacilityCount;
   Header.RegionCount := HighestRegionId;
   Move(Header.PlacementCount, Counts, SizeOf(Counts));
   World.Header := @Header;
@@ -378,35 +378,35 @@ begin
       Category := Placement^.CategoryIndex;
       Placement := Placement^.Next;
     end;
-  First := FirstHead;
-  for I := 0 to Integer(Header.FirstCount) - 1 do
+  Lodging := LodgingHead;
+  for I := 0 to Integer(Header.LodgingCount) - 1 do
     with TBuildings(Pointer(World.Lists[llFirst])^)[I] do
     begin
-      X := First^.UnsignedX;
-      Y := First^.UnsignedY;
-      Kind := First^.Kind;
-      Age := First^.WeightedTargetPercent;
-      Distance := First^.DistanceLookupValue;
-      Condition := First^.Condition;
-      Count := First^.OccupiedGuests;
-      UnitValue := First^.Fee;
-      ValueScore := First^.ValueRatioScore;
-      First := First^.Next;
+      X := Lodging^.UnsignedX;
+      Y := Lodging^.UnsignedY;
+      Kind := Lodging^.Kind;
+      Age := Lodging^.WeightedTargetPercent;
+      Distance := Lodging^.DistanceLookupValue;
+      Condition := Lodging^.Condition;
+      Count := Lodging^.OccupiedGuests;
+      UnitValue := Lodging^.Fee;
+      ValueScore := Lodging^.ValueRatioScore;
+      Lodging := Lodging^.Next;
     end;
-  Second := SecondHead;
-  for I := 0 to Integer(Header.SecondCount) - 1 do
+  Facility := FacilityHead;
+  for I := 0 to Integer(Header.FacilityCount) - 1 do
     with TBuildings(Pointer(World.Lists[llSecond])^)[I] do
     begin
-      X := Second^.UnsignedX;
-      Y := Second^.UnsignedY;
-      Kind := Second^.Kind;
-      Age := Second^.WeightedTargetPercent;
-      Distance := Second^.DistanceLookupValue;
-      Condition := Second^.Condition;
-      Count := Second^.AllocatedPercent;
-      UnitValue := Second^.Price;
-      ValueScore := Second^.ValueRatioScore;
-      Second := Second^.Next;
+      X := Facility^.UnsignedX;
+      Y := Facility^.UnsignedY;
+      Kind := Facility^.Kind;
+      Age := Facility^.WeightedTargetPercent;
+      Distance := Facility^.DistanceLookupValue;
+      Condition := Facility^.Condition;
+      Count := Facility^.AllocatedPercent;
+      UnitValue := Facility^.Price;
+      ValueScore := Facility^.ValueRatioScore;
+      Facility := Facility^.Next;
     end;
   Region := RegionHead;
   for I := 0 to Integer(Header.RegionCount) - 1 do
@@ -423,8 +423,8 @@ end;
 procedure RemoveBuiltChoices;
 var
   Placement: PPlacementNode;
-  First: PLodgingNode;
-  Second: PFacilityNode;
+  Lodging: PLodgingNode;
+  Facility: PFacilityNode;
   Menu: BAUMENU.TBaumenue;
   Before: Integer;
 
@@ -452,17 +452,17 @@ begin
     Check(Placement^.Kind);
     Placement := Placement^.Next;
   end;
-  First := FirstHead;
-  while First <> nil do
+  Lodging := LodgingHead;
+  while Lodging <> nil do
   begin
-    Check(First^.Kind);
-    First := First^.Next;
+    Check(Lodging^.Kind);
+    Lodging := Lodging^.Next;
   end;
-  Second := SecondHead;
-  while Second <> nil do
+  Facility := FacilityHead;
+  while Facility <> nil do
   begin
-    Check(Second^.Kind);
-    Second := Second^.Next;
+    Check(Facility^.Kind);
+    Facility := Facility^.Next;
   end;
   if (Choices <> Before) and (Menu.ActiveToolLayoutShown <> 0) then Menu.RefreshBuildMenuForActiveTool;
 end;
@@ -769,21 +769,21 @@ var
   SameKeys, NewRegions: Boolean;
   Finance: TGeldmenuform;
   Placement, Placements: PPlacementNode;
-  First, FirstList: PLodgingNode;
-  Second, SecondList: PFacilityNode;
+  Lodging, LodgingList: PLodgingNode;
+  Facility, FacilityList: PFacilityNode;
   Region, Regions: PRegionState;
   RegionLink: PRegionLink;
   PlacementLink: PPlacementLink;
-  FirstLink: PLodgingNodeLink;
-  SecondLink: PFacilityNodeLink;
+  LodgingLink: PLodgingNodeLink;
+  FacilityLink: PFacilityNodeLink;
   PlacementData: ^TPlacements;
-  FirstData, SecondData: ^TBuildings;
+  LodgingData, FacilityData: ^TBuildings;
   RegionData: ^TRegions;
   Coverage, RegionIds: PTileByteGrid;
   I, X, Y, Kind, ClassId, Width, Height, CellOffset, OriginX, OriginY: Integer;
   ChangedCount, Series, Sample: Integer;
 
-  procedure FillFirst(var Node: TLodgingNode; const BuildingData: TBuilding);
+  procedure FillLodging(var Node: TLodgingNode; const BuildingData: TBuilding);
   begin
     Node.UnsignedX := BuildingData.X;
     Node.UnsignedY := BuildingData.Y;
@@ -796,7 +796,7 @@ var
     Node.ValueRatioScore := BuildingData.ValueScore;
   end;
 
-  procedure FillSecond(var Node: TFacilityNode; const BuildingData: TBuilding);
+  procedure FillFacility(var Node: TFacilityNode; const BuildingData: TBuilding);
   begin
     Node.UnsignedX := BuildingData.X;
     Node.UnsignedY := BuildingData.Y;
@@ -879,15 +879,15 @@ begin
   Header := Pointer(World.Header);
   Grids := Pointer(World.Grids[lgHeight]); { the coder keeps the grids as TWorldMap has them }
   PlacementData := Pointer(World.Lists[llPlacements]);
-  FirstData := Pointer(World.Lists[llFirst]);
-  SecondData := Pointer(World.Lists[llSecond]);
+  LodgingData := Pointer(World.Lists[llFirst]);
+  FacilityData := Pointer(World.Lists[llSecond]);
   RegionData := Pointer(World.Lists[llRegions]);
   if (Header^.Version <> WorldVersion) or
     (Header^.GuestCompany < 1) or (Header^.GuestCompany > 2) or (Header^.Outcome > 3) or
     (Header^.CompanyCount < Header^.GuestCompany) or (Header^.CompanyCount > 8) or (Header^.StormSurge > 1) or (Header^.Locale > 3) or
     (Header^.Month < 1) or (Header^.Month > 12) or (Header^.Day < 1) or (Header^.Day > 31) or
     (Integer(Header^.RegionCount) > High(SmallInt)) or
-    (Integer(Header^.FirstCount) + Header^.SecondCount + Header^.PlacementCount > MaxWorldNodes) then Exit;
+    (Integer(Header^.LodgingCount) + Header^.FacilityCount + Header^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
   if Header^.StatusCode = TileStatusCode then
   begin
@@ -981,10 +981,10 @@ begin
             if Grids^.Structure[X, Y] = ConstructionSiteTileKind then Coverage^[X, Y] := 1;
       end;
       WorldError := 'building';
-      for I := 0 to Integer(Header^.FirstCount) - 1 do
-        if not ValidBuildingData(FirstData^[I], False) then Exit;
-      for I := 0 to Integer(Header^.SecondCount) - 1 do
-        if not ValidBuildingData(SecondData^[I], True) then Exit;
+      for I := 0 to Integer(Header^.LodgingCount) - 1 do
+        if not ValidBuildingData(LodgingData^[I], False) then Exit;
+      for I := 0 to Integer(Header^.FacilityCount) - 1 do
+        if not ValidBuildingData(FacilityData^[I], True) then Exit;
       WorldError := 'building coverage';
       for X := 0 to LastMapTileIndex do
         for Y := 0 to LastMapTileIndex do
@@ -1031,8 +1031,8 @@ begin
   begin
     { Allocate replacement lists before changing the live world. }
     Placements := nil;
-    FirstList := nil;
-    SecondList := nil;
+    LodgingList := nil;
+    FacilityList := nil;
     Regions := nil;
     try
       PlacementLink := @Placements;
@@ -1048,23 +1048,23 @@ begin
         Placement^.Kind := PlacementData^[I].Kind;
         Placement^.CategoryIndex := PlacementData^[I].Category;
       end;
-      FirstLink := @FirstList;
-      for I := 0 to Integer(Header^.FirstCount) - 1 do
+      LodgingLink := @LodgingList;
+      for I := 0 to Integer(Header^.LodgingCount) - 1 do
       begin
-        New(First);
-        FillChar(First^, SizeOf(TLodgingNode), 0);
-        FirstLink^ := First;
-        FirstLink := @First^.Next;
-        FillFirst(First^, FirstData^[I]);
+        New(Lodging);
+        FillChar(Lodging^, SizeOf(TLodgingNode), 0);
+        LodgingLink^ := Lodging;
+        LodgingLink := @Lodging^.Next;
+        FillLodging(Lodging^, LodgingData^[I]);
       end;
-      SecondLink := @SecondList;
-      for I := 0 to Integer(Header^.SecondCount) - 1 do
+      FacilityLink := @FacilityList;
+      for I := 0 to Integer(Header^.FacilityCount) - 1 do
       begin
-        New(Second);
-        FillChar(Second^, SizeOf(TFacilityNode), 0);
-        SecondLink^ := Second;
-        SecondLink := @Second^.Next;
-        FillSecond(Second^, SecondData^[I]);
+        New(Facility);
+        FillChar(Facility^, SizeOf(TFacilityNode), 0);
+        FacilityLink^ := Facility;
+        FacilityLink := @Facility^.Next;
+        FillFacility(Facility^, FacilityData^[I]);
       end;
       RegionLink := @Regions;
       for I := 0 to Integer(Header^.RegionCount) - 1 do
@@ -1081,16 +1081,16 @@ begin
       FreeFacilityList;
       FreePlacementList;
       RegionHead := Regions;
-      FirstHead := FirstList;
-      SecondHead := SecondList;
+      LodgingHead := LodgingList;
+      FacilityHead := FacilityList;
       PlacementHead := Placements;
       Regions := nil;
-      FirstList := nil;
-      SecondList := nil;
+      LodgingList := nil;
+      FacilityList := nil;
       Placements := nil;
       HighestRegionId := Header^.RegionCount;
-      LodgingCount := Header^.FirstCount;
-      FacilityCount := Header^.SecondCount;
+      LodgingCount := Header^.LodgingCount;
+      FacilityCount := Header^.FacilityCount;
       PlacementNodeCount := Header^.PlacementCount;
     finally
       while Placements <> nil do
@@ -1099,17 +1099,17 @@ begin
         Placements := Placement^.Next;
         Dispose(Placement);
       end;
-      while FirstList <> nil do
+      while LodgingList <> nil do
       begin
-        First := FirstList;
-        FirstList := First^.Next;
-        Dispose(First);
+        Lodging := LodgingList;
+        LodgingList := Lodging^.Next;
+        Dispose(Lodging);
       end;
-      while SecondList <> nil do
+      while FacilityList <> nil do
       begin
-        Second := SecondList;
-        SecondList := Second^.Next;
-        Dispose(Second);
+        Facility := FacilityList;
+        FacilityList := Facility^.Next;
+        Dispose(Facility);
       end;
       while Regions <> nil do
       begin
@@ -1129,17 +1129,17 @@ begin
       Placement^.CategoryIndex := PlacementData^[I].Category;
       Placement := Placement^.Next;
     end;
-    First := FirstHead;
-    for I := 0 to Integer(Header^.FirstCount) - 1 do
+    Lodging := LodgingHead;
+    for I := 0 to Integer(Header^.LodgingCount) - 1 do
     begin
-      FillFirst(First^, FirstData^[I]);
-      First := First^.Next;
+      FillLodging(Lodging^, LodgingData^[I]);
+      Lodging := Lodging^.Next;
     end;
-    Second := SecondHead;
-    for I := 0 to Integer(Header^.SecondCount) - 1 do
+    Facility := FacilityHead;
+    for I := 0 to Integer(Header^.FacilityCount) - 1 do
     begin
-      FillSecond(Second^, SecondData^[I]);
-      Second := Second^.Next;
+      FillFacility(Facility^, FacilityData^[I]);
+      Facility := Facility^.Next;
     end;
     Region := RegionHead;
     for I := 0 to Integer(Header^.RegionCount) - 1 do

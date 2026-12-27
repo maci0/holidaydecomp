@@ -154,12 +154,6 @@ end;
 procedure TLanGame.UpdateStateButton;
 var
   ConnectedNow: Boolean;
-
-  function Local(const English, German: string): string;
-  begin
-    if MAP.LocaleMode = MAP.LocaleGerman then Result := German else Result := English;
-  end;
-
 begin
   if Saving then Exit;
   ConnectedNow := LANPLAY.Connected;
@@ -174,16 +168,16 @@ begin
   if LanGuest then
   begin
     if WorldError = '' then ConnectionLabel.Caption := LANPLAY.GuestStatus
-    else ConnectionLabel.Caption := Local('Game state rejected (', 'Spielstand abgelehnt (') + WorldError + ')';
+    else ConnectionLabel.Caption := PLUSVIEW.LocalText('Game state rejected (', 'Spielstand abgelehnt (') + WorldError + ')';
     if not ConnectedNow and WasConnected then LastWorldStatusSerial := 0;
     ConnectionPanel.Visible := not ConnectedNow;
   end;
   WasConnected := ConnectedNow;
   StateButton.Enabled := LanOutcome <> LanInProgress;
   StateButton.Visible := StateButton.Enabled or not ConnectedNow;
-  if StateButton.Enabled then StateButton.Caption := Local('Leave LAN game', 'LAN-Spiel verlassen')
-  else if LanGuest then StateButton.Caption := Local('LAN connection', 'LAN-Verbindung')
-  else StateButton.Caption := Local('Waiting for player 2', 'Warte auf Spieler 2');
+  if StateButton.Enabled then StateButton.Caption := PLUSVIEW.LocalText('Leave LAN game', 'LAN-Spiel verlassen')
+  else if LanGuest then StateButton.Caption := PLUSVIEW.LocalText('LAN connection', 'LAN-Verbindung')
+  else StateButton.Caption := PLUSVIEW.LocalText('Waiting for player 2', 'Warte auf Spieler 2');
 end;
 
 procedure TLanGame.Welcome;

@@ -708,7 +708,8 @@ begin
     R.GroundMaskPending := False;
     repeat
       Painted := 0;
-      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
+      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and
+        (R.WorldY <= MAP.LastMapTileIndex) then
       begin
         R.TerrainElevation := GetViewCornerHeight(R.WorldX, R.WorldY);
         R.SlopeKind := R.SlopeRotations^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
@@ -802,7 +803,8 @@ begin
                 BitBlt
                   (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                   MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
-                  Terrain.Road^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Terrain.Road^[SpriteIndex].ImageY, SRCPAINT);
+                  Terrain.Road^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Terrain.Road^[SpriteIndex].ImageY,
+                  SRCPAINT);
                 Painted := 1;
               end;
             end
@@ -817,7 +819,8 @@ begin
                   BitBlt
                     (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
-                    Terrain.River^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Terrain.River^[SpriteIndex].MaskY, SRCAND);
+                    Terrain.River^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Terrain.River^[SpriteIndex].MaskY,
+                    SRCAND);
                   R.GroundMaskPending := False;
                 end;
                 BitBlt
@@ -876,7 +879,8 @@ begin
                 Background.MaskY, SRCAND);
               BitBlt
                 (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
-                MinInt32(R.LimitY - R.DestinationY, ImageHeight), HouseAtlasDC, Integer(R.RowParity) * 32 + Background.SourceX,
+                MinInt32(R.LimitY - R.DestinationY, ImageHeight), HouseAtlasDC,
+                Integer(R.RowParity) * 32 + Background.SourceX,
                 Background.SourceY, SRCPAINT);
               R.GroundMaskPending := True;
               Painted := 1;
@@ -979,7 +983,8 @@ begin
 {$IFDEF WIN32}
       R.ExtraRowIndex := ExtraRowIndex;
 {$ENDIF}
-      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and (R.WorldY <= MAP.LastMapTileIndex) then
+      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and
+        (R.WorldY <= MAP.LastMapTileIndex) then
       begin
         R.TerrainElevation := TerrainHeightMap^[R.WorldX, R.WorldY];
         R.StructureKind := StructureTileKindMap^[R.WorldX, R.WorldY];
@@ -1101,7 +1106,7 @@ begin
         FirstColumn := TileX - ViewX + (TileY - ViewY) - 1;
         LastColumn := FirstColumn + TileWidth + TileHeight - 1;
         Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - TileHeight;
-        UpperRow := 19 - Projection;
+        UpperRow := LastViewportColumn - Projection;
         LowerRow := UpperRow - TileWidth - TileHeight + 1;
         LowerBoundHeight := GetMaxCellHeight(TileX + TileWidth - 1, TileY);
         UpperBoundHeight := GetMaxCellHeight(TileX, TileY + TileHeight - 1);

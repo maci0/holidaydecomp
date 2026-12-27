@@ -5,6 +5,8 @@ interface
 const
   LanSaveTag: array[1..6] of Char = ('H', 'I', 'L', 'A', 'N', '1');
   LanInProgress = 0;
+  LanHostWon = 1;
+  LanGuestWon = 2;
   LanDraw = 3;
   LanCoopWon = 1;
   LanCoopLost = 2;
@@ -39,16 +41,16 @@ var
   FirstBankrupt, SecondBankrupt: Boolean;
 begin
   if Year >= FirstVictoryYear then
-    if FirstWorth > SecondWorth then Result := 1
-    else if SecondWorth > FirstWorth then Result := 2
+    if FirstWorth > SecondWorth then Result := LanHostWon
+    else if SecondWorth > FirstWorth then Result := LanGuestWon
     else Result := LanDraw
   else
   begin
     FirstBankrupt := (FirstWorth < -LoanLimit) and (FirstPreviousTotal < 0);
     SecondBankrupt := (SecondWorth < -LoanLimit) and (SecondPreviousTotal < 0);
     if FirstBankrupt and SecondBankrupt then Result := LanDraw
-    else if FirstBankrupt then Result := 2
-    else if SecondBankrupt then Result := 1
+    else if FirstBankrupt then Result := LanGuestWon
+    else if SecondBankrupt then Result := LanHostWon
     else Result := LanInProgress;
   end;
 end;

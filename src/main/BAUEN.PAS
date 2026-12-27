@@ -55,6 +55,9 @@ const
   RouteTileBadSlope = 5;
   RouteTileOutOfBounds = 6;
 
+  UnusedBuildingRuleValue = 255;
+  NoChosenBuilding = 255;
+
   BuildStateChooseCategory = 0;
   BuildStateChooseBuilding = 1;
   BuildStateFindBuildSeed = 2;
@@ -264,22 +267,22 @@ end;
 function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;
 begin
   MatchesBuildingChoiceRule :=
-    ((BuildingChoiceRules^[RuleIndex].RequiredBaseScore = 255) or
+    ((BuildingChoiceRules^[RuleIndex].RequiredBaseScore = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].RequiredBaseScore =
         Word(BytePlacementRules^[BuildingKind].BaseScore.Value))) and
-    ((BuildingChoiceRules^[RuleIndex].AllowedClass1 = 255) or
+    ((BuildingChoiceRules^[RuleIndex].AllowedClass1 = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].AllowedClass1 =
         BytePlacementRules^[BuildingKind].ClassID) or
-      (BuildingChoiceRules^[RuleIndex].AllowedClass2 = 255) or
+      (BuildingChoiceRules^[RuleIndex].AllowedClass2 = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].AllowedClass2 =
         BytePlacementRules^[BuildingKind].ClassID)) and
-    ((BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = 255) or
+    ((BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = BuildingKind) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding2 = 255) or
+      (BuildingChoiceRules^[RuleIndex].AllowedBuilding2 = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].AllowedBuilding2 = BuildingKind) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding3 = 255) or
+      (BuildingChoiceRules^[RuleIndex].AllowedBuilding3 = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].AllowedBuilding3 = BuildingKind) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding4 = 255) or
+      (BuildingChoiceRules^[RuleIndex].AllowedBuilding4 = UnusedBuildingRuleValue) or
       (BuildingChoiceRules^[RuleIndex].AllowedBuilding4 = BuildingKind));
 end;
 {$F+}
@@ -1536,7 +1539,7 @@ begin
     PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := BuildStateFindStartingIsland;
     PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := TaskStatePlanNextStep;
     PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
-    PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := 255;
+    PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := NoChosenBuilding;
     for CategoryIndex := 0 to 12 do
       MAP.EconomyModelState.CategoryCapacities^[Actor, CategoryIndex] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
@@ -1570,7 +1573,7 @@ begin
     begin
       Read(RulesFile, RuleValue);
       if RuleValue < 0 then
-        PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := 255
+        PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := UnusedBuildingRuleValue
       else
         PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := Byte(RuleValue);
     end;
@@ -1614,7 +1617,7 @@ begin
   for RuleIndex := 0 to 10 do
   begin
     ChoiceCount := 0;
-    for BuildingKind := 0 to 126 do
+    for BuildingKind := 0 to GFX.BuildingKindCount - 1 do
       if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) and
         (BytePlacementRules^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin

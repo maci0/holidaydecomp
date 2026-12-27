@@ -21,6 +21,8 @@ procedure DrawScaledText(Target, Atlas: HDC; Scale, Band, Left, Top, Width: Inte
   TextAlignment: Word; SingleLine: Boolean; const Text: string;
   const Columns, Advances: TFontByteTable);
 const
+  { Matches GFX.TextAlignLeft/Center/Right without importing GFX. }
+  TextAlignLeft = 0;
   TextAlignCenter = 1;
   TextAlignRight = 2;
 function MeasureTextLogicalWidth(const Text: string; Scale: Integer;

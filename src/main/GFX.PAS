@@ -11,6 +11,11 @@ const
   TextAlignLeft = 0;
   TextAlignCenter = 1;
   TextAlignRight = 2;
+  FontTitle = 1;
+  FontPrompt = 7;
+  FontBody = 9;
+  FontHighlight = 10;
+  FontAlert = 11;
 
 type
   TByteBuffer = array[0..255] of Byte;
@@ -938,8 +943,8 @@ begin
     if (MAP.TerrainBaseKindMap^[TileX, TileY] >= MAP.FirstRoadTerrainKind) and
       (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True
-    else if (MAP.StructureTileKindMap^[TileX, TileY] <= 127) and
-      ((PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 9) or
+    else if (MAP.StructureTileKindMap^[TileX, TileY] <= BuildingKindCount) and
+      ((PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.AirportBuildingClassId) or
         (PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
@@ -1223,10 +1228,10 @@ begin
   RestoreInfoImageStrip(0, 152);
   if Text[1] = '-' then
     {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
-      11, 4, 1, 120, 1, TextAlignRight, Text)
+      FontAlert, 4, 1, 120, 1, TextAlignRight, Text)
   else
     {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
-      10, 4, 1, 120, 1, TextAlignRight, Text);
+      FontHighlight, 4, 1, 120, 1, TextAlignRight, Text);
 end;
 
 { ADDRESS: MAIN 0x0006228d }
@@ -1241,10 +1246,10 @@ begin
   Strip := MainScreenForm.InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
-  DrawSingleLineBitmapText(Strip, 10, StripWidth - 190, 1, 182, 1, TextAlignRight, Text);
+  DrawSingleLineBitmapText(Strip, FontHighlight, StripWidth - 190, 1, 182, 1, TextAlignRight, Text);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
-  DrawBitmapText(MainScreenForm.InfoImage, 10, 450, 1, 182, 1, TextAlignRight, Text);
+  DrawBitmapText(MainScreenForm.InfoImage, FontHighlight, 450, 1, 182, 1, TextAlignRight, Text);
 {$ENDIF}
 end;
 
@@ -1265,7 +1270,7 @@ begin
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
   {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.Statusimage,
-    11, 2, 0, 200, 1, TextAlignCenter, Text);
+    FontAlert, 2, 0, 200, 1, TextAlignCenter, Text);
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1296,7 +1301,8 @@ begin
       if not ActsForGuest then
 {$ENDIF}
       DATEN.StatusMessageTicks := 20;
-      DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' + PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
+      DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
+        PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
 {$IFDEF PLUS}
       if ActsForGuest then
       begin

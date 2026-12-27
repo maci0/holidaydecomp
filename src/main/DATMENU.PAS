@@ -236,7 +236,7 @@ end;
 { ADDRESS: MAIN 0x000803e5 }
 procedure TDateimenue.DrawPressedFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string);
 begin
-  DrawBitmapText(Dateimenuebild, 9, FileMenuBounds[RegionIndex].Left + 3,
+  DrawBitmapText(Dateimenuebild, GFX.FontBody, FileMenuBounds[RegionIndex].Left + 3,
     FileMenuBounds[RegionIndex].Top + 2,
     FileMenuBounds[RegionIndex].Right -
       FileMenuBounds[RegionIndex].Left{$IFDEF PLUS} - 3{$ENDIF}, 1, TextAlignCenter, Caption);
@@ -245,7 +245,7 @@ end;
 { ADDRESS: MAIN 0x00080460 }
 procedure TDateimenue.DrawFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string);
 begin
-  DrawBitmapText(Dateimenuebild, 9, FileMenuBounds[RegionIndex].Left + 2,
+  DrawBitmapText(Dateimenuebild, GFX.FontBody, FileMenuBounds[RegionIndex].Left + 2,
     FileMenuBounds[RegionIndex].Top + 1,
     FileMenuBounds[RegionIndex].Right -
       FileMenuBounds[RegionIndex].Left{$IFDEF PLUS} - 3{$ENDIF}, 1, TextAlignCenter, Caption);
@@ -334,7 +334,7 @@ begin
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
   Window.DrawFileMenuButtonCaption(GermanFileMenuRegionCancel,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-  DrawBitmapText(Window.Dateimenuebild, 1, FileMenuBounds[FileMenuRegionTitleBar].Left,
+  DrawBitmapText(Window.Dateimenuebild, GFX.FontTitle, FileMenuBounds[FileMenuRegionTitleBar].Left,
     FileMenuBounds[FileMenuRegionTitleBar].Top + 1,
     FileMenuBounds[FileMenuRegionTitleBar].Right - FileMenuBounds[FileMenuRegionTitleBar].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
@@ -787,7 +787,7 @@ begin
       ActivateFileMenuSave
     else if MAP.FileMenuState.NameEntryAction = FileMenuActionLoad then
       LoadSelectedFileMenuGame;
-    Key := 255;
+    Key := MAP.KeyConsumed;
   end;
 end;
 
@@ -1025,7 +1025,7 @@ begin
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
   DrawFileMenuButtonCaption(FileMenuRegionCancel,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-  DrawBitmapText(Dateimenuebild, 1, FileMenuBounds[FileMenuRegionTitleBar].Left,
+  DrawBitmapText(Dateimenuebild, GFX.FontTitle, FileMenuBounds[FileMenuRegionTitleBar].Left,
     FileMenuBounds[FileMenuRegionTitleBar].Top + 1,
     FileMenuBounds[FileMenuRegionTitleBar].Right - FileMenuBounds[FileMenuRegionTitleBar].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
@@ -1071,14 +1071,14 @@ begin
 {$ENDIF}
   DrawFileMenuCaptions;
   PNativeFileList(@FileList)^.Initialize(
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapList], 9, 10, 15, 97, 46, 96, 108);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapList], GFX.FontBody, GFX.FontHighlight, 15, 97, 46, 96, 108);
   PNativeFileListDownButton(@FileListDownButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed], '', 9, 130, 159, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed], '', GFX.FontBody, 130, 159, 28, 17);
   PNativeFileListUpButton(@FileListUpButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', 9, 130, 25, 28, 17);
-  PNativeFileNameInput(@FileNameInput)^.Initialize(8, '', 9, 11, 8, 90, 79, 19);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', GFX.FontBody, 130, 25, 28, 17);
+  PNativeFileNameInput(@FileNameInput)^.Initialize(8, '', GFX.FontBody, GFX.FontAlert, 8, 90, 79, 19);
   FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached := 0;
   PopulateFileMenuMapList;
@@ -1166,7 +1166,7 @@ begin
     end
   else if (Shift = [ssAlt]) and (Key = VK_F4) then
   begin
-    Key := 255;
+    Key := MAP.KeyConsumed;
     Hide;
     SCHIRM.ResumeMainAnimationTimer;
   end;
