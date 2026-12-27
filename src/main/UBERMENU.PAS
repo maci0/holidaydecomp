@@ -310,9 +310,9 @@ begin
             WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
 {$ENDIF}
               MenuForm.PercentGaugeBitmap.Canvas.Handle,
-              (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
+              (9 - (((LongInt(Condition) * 100 div FullBuildingCondition) - 1) div 10)) * 32, 0, SRCCOPY);
             DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
-              IntToStr(LongInt(Condition) * 100 div 127));
+              IntToStr(LongInt(Condition) * 100 div FullBuildingCondition));
             DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
               GFX.FormatScaledInteger(LongInt(OccupiedGuests) * UnitFee -
                   GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
@@ -337,9 +337,9 @@ begin
           WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 180, Count * 16 + 47, 32, 16,
 {$ENDIF}
             MenuForm.PercentGaugeBitmap.Canvas.Handle,
-            (9 - (((LongInt(Condition) * 100 div 127) - 1) div 10)) * 32, 0, SRCCOPY);
+            (9 - (((LongInt(Condition) * 100 div FullBuildingCondition) - 1) div 10)) * 32, 0, SRCCOPY);
           DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
-            IntToStr(LongInt(Condition) * 100 div 127));
+            IntToStr(LongInt(Condition) * 100 div FullBuildingCondition));
           DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent) * CategoryPrice div 100 -
                 GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));

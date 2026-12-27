@@ -991,7 +991,7 @@ begin
   begin
     TileX := CellX;
     TileY := CellY;
-    Condition := 127;
+    Condition := MAP.FullBuildingCondition;
     Kind := StructureKind;
     Fee := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 80;
@@ -1028,7 +1028,7 @@ begin
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
-    Condition := 127;
+    Condition := MAP.FullBuildingCondition;
     Next := Head;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     AllocatedQuantity := 0;

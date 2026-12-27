@@ -283,7 +283,7 @@ void BeginOilSpill(TPoint *OutputPosition)
     }
     *(int32_t *)OutputPosition = POINT_BITS(Tile);
     POINT_BITS(OilSpillCenterX) = *(int32_t *)OutputPosition;
-    EventCompensationEnabled = EndingFinanceColorState[2];
+    EventCompensationEnabled = EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG];
     EventCompensationAmount = ComputeActorPropertyValue(PLAYER) / 100;
     ScaleCoarseMapDiamondAndRedraw(OutputPosition->X, OutputPosition->Y, 50, 30, 0);
 }
@@ -317,8 +317,8 @@ void ClearActorOwnedMapObjects(uint8_t Actor)
     int TileY, TileX, ActorIndex;
     uint8_t SavedSoundEffectsEnabled;
     int Last;
-    SavedSoundEffectsEnabled = GameFeatureFlags[1];
-    GameFeatureFlags[1] = 0;
+    SavedSoundEffectsEnabled = GameFeatureFlags[FEATURE_SOUND_EFFECTS];
+    GameFeatureFlags[FEATURE_SOUND_EFFECTS] = 0;
     for (TileX = 0; TileX <= 250; TileX++) {
         for (TileY = 0; TileY <= 250; TileY++) {
             if ((!IN_SET(TerrainLikeStructureKinds, StructureTileKindMap[TileX][TileY]) ||
@@ -338,7 +338,7 @@ void ClearActorOwnedMapObjects(uint8_t Actor)
             }
         }
     }
-    GameFeatureFlags[1] = SavedSoundEffectsEnabled;
+    GameFeatureFlags[FEATURE_SOUND_EFFECTS] = SavedSoundEffectsEnabled;
 }
 #endif
 
@@ -347,7 +347,7 @@ void ClearActorOwnedMapObjects(uint8_t Actor)
 void ApplyStormSurge(void)
 {
     int TileY, TileX, ActorIndex, Last;
-    EventCompensationEnabled = EndingFinanceColorState[2];
+    EventCompensationEnabled = EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG];
     EventCompensationAmount = 0;
     for (TileX = 0; TileX <= 250; TileX++) {
         for (TileY = 0; TileY <= 250; TileY++) {
@@ -391,7 +391,7 @@ void CreditStormSurgeCompensation(void)
 void BeginEarthquake(void)
 {
     EventCompensationAmount = 0;
-    EventCompensationEnabled = EndingFinanceColorState[2];
+    EventCompensationEnabled = EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG];
 }
 #endif
 
@@ -1038,7 +1038,7 @@ void ApplyNewsVolume(uint16_t UnusedFirstWord, uint16_t UnusedSecondWord)
 /* ADDRESS: MAIN 0x00142518 */
 void DeactivateWaveMixer(void)
 {
-    if (GameFeatureFlags[2] != 0 && WaveMixerActive != 0) {
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0 && WaveMixerActive != 0) {
         WaveMixFlushChannel(WaveMixSession, 0, 1);
         WaveMixerActive = WaveMixActivate(WaveMixSession, 0) != 0;
     }
@@ -1049,7 +1049,7 @@ void DeactivateWaveMixer(void)
 /* ADDRESS: MAIN 0x0014254f */
 void ActivateWaveMixer(void)
 {
-    if (GameFeatureFlags[2] != 0 && WaveMixerActive == 0)
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0 && WaveMixerActive == 0)
         WaveMixerActive = WaveMixActivate(WaveMixSession, 1) == 0;
 }
 #endif
@@ -1071,7 +1071,7 @@ void SoundReadStateHook(void *StateFile)
 void ShutdownWaveMixer(void)
 {
     int WaveIndex;
-    if (GameFeatureFlags[2] != 0) {
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0) {
         SetWaveOutputVolume(SavedOutputVolume);
         if (WaveMixSession == 0)
             return;
@@ -1241,7 +1241,7 @@ void InitializeWaveMixer(void)
     char FileName[102];
     uint8_t Temp[256];
     (void)Unused;
-    if (GameFeatureFlags[2] != 0) {
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0) {
         WaveResult = waveOutGetVolume(0, &StereoVolume);
         (void)WaveResult;
         WaveEffectsVolume = LONG_LOW_WORD(StereoVolume) / VOLUME_STEP;
@@ -1279,7 +1279,7 @@ void InitializeWaveMixer(void)
 void PlaySoundEffect(uint16_t EffectIndex)
 {
     TWaveMixPlayParams Playback;
-    if (GameFeatureFlags[2] != 0 && GameFeatureFlags[1] != 0) {
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0 && GameFeatureFlags[FEATURE_SOUND_EFFECTS] != 0) {
         if (EffectIndex == SOUND_EFFECT_3_ALIAS)
             EffectIndex = SOUND_HORN;
         if (EffectIndex == SOUND_EFFECT_2_ALIAS)

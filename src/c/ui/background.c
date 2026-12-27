@@ -379,7 +379,7 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 ShowProgressMessage(0, PROGRESS_FORM);
                 UpdateProgressPercent(100, PROGRESS_FORM);
                 RestoreMainMapScrollbarBackgrounds();
-                switch (ScenarioStateFlags[0]) {
+                switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
                     case SCENARIO_MONEY:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Geld.his")));
                         break;
@@ -423,29 +423,29 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 RecordStore(ScenarioPlayerColorOrder, PlayerColorOrder, 8);
                 EconomyDifficulty = *(uint16_t *)&StartMenuEconomyLevel;
                 switch (EconomyDifficulty) {
-                    case 0:
+                    case ECONOMY_DIFFICULTY_EASY:
                         LoanLimit = LoanLimit * 2;
                         InitialFunds = LoanLimit / 2;
-                        GameFeatureFlags[5] = 0;
+                        GameFeatureFlags[FEATURE_DISASTERS] = 0;
                         PlayerRatingPenaltyFlag = 1;
                         break;
-                    case 1:
+                    case ECONOMY_DIFFICULTY_NORMAL:
                         LoanLimit = LoanLimit; /* in the original too */
                         InitialFunds = LoanLimit / 2;
-                        GameFeatureFlags[5] = 1;
+                        GameFeatureFlags[FEATURE_DISASTERS] = 1;
                         PlayerRatingPenaltyFlag = 0;
                         break;
-                    case 2:
+                    case ECONOMY_DIFFICULTY_HARD:
                         LoanLimit = LoanLimit / 2;
                         InitialFunds = LoanLimit / 2;
-                        GameFeatureFlags[5] = 1;
+                        GameFeatureFlags[FEATURE_DISASTERS] = 1;
                         PlayerRatingPenaltyFlag = 0;
                         break;
                 }
                 LoanChargeFactor = 6;
                 ActorBalances[PLAYER] = InitialFunds;
                 SetActorLoanBalance(InitialFunds, PLAYER);
-                switch (ScenarioStateFlags[0]) {
+                switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
                     case SCENARIO_MONEY:
                         ActorCountBytes[0] = 1; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign1.dat")));
@@ -515,10 +515,10 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                     ActorStatusPtr->BankruptcyEventIssued[ActorIndex - 1] = 1;
                 }
                 ClearFinanceAccountValues(FinanceMenuFormPtr);
-                NewsAudioAndPauseFlags[0] = 1;
+                NewsAudioAndPauseFlags[NEWS_AUDIO_ENABLED_FLAG] = 1;
                 MusicEnabled = 1;
 #ifdef ENGLISH
-                switch (ScenarioStateFlags[0]) {
+                switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
                     case SCENARIO_MONEY:
                     case SCENARIO_GUESTS:
                     case SCENARIO_KING:

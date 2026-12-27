@@ -191,8 +191,8 @@ void CloseNewsMonitor(void)
         PlaySoundEffect(SOUND_WINDOW_CLOSE);
         TForm__Show(MainScreenFormPtr);
     }
-    NewsAudioAndPauseFlags[1] = 0;
-    if (GameFeatureFlags[1] != 0) {
+    NewsAudioAndPauseFlags[GAME_PAUSED_FOR_NEWS_FLAG] = 0;
+    if (GameFeatureFlags[FEATURE_SOUND_EFFECTS] != 0) {
         ActivateWaveMixer();
         SetWaveOutputVolume(WaveEffectsVolume);
     }
@@ -240,7 +240,7 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
 #define SHOW_SELECTED_NEWS()                                                                                           \
     ShowNewsEntry(SelectedNewsIndex);                                                                                  \
     NewsAutoPlaybackActive = 1;                                                                                        \
-    if (NewsAudioAndPauseFlags[0] != 0 && PStrDiffer(NewsMediaNames[SELECTED_NEWS.Kind].Sound, NO_SPEECH)) {           \
+    if (NewsAudioAndPauseFlags[NEWS_AUDIO_ENABLED_FLAG] != 0 && PStrDiffer(NewsMediaNames[SELECTED_NEWS.Kind].Sound, NO_SPEECH)) {           \
         PStrStore((PStrLoad(Temp, SpeechDirectoryPaths[SELECTED_NEWS.TemplateCode % 3]),                               \
                    PStrCat(Temp, NewsMediaNames[SELECTED_NEWS.Kind].Sound), Temp),                                     \
                   MEDIA_FILE_NAME(MonitorFormPtr->MediaPlayer2), 255);                                                 \
@@ -335,7 +335,7 @@ void ShowNewsEntry(uint16_t NewsIndex)
     int StructureKind, OffsetX, OffsetY, LastOffsetX, LastOffsetY;
     if (NewsQueueEmptyFlag == 0) {
         TControl__Hide(MonitorFormPtr->Panel1);
-        NewsAudioAndPauseFlags[1] = 1;
+        NewsAudioAndPauseFlags[GAME_PAUSED_FOR_NEWS_FLAG] = 1;
         NewsAutoPlaybackActive = 0;
         ActivateModeButton(MODE_BUTTON_NEWS_MONITOR);
         NewsSpeechStartState = 0;

@@ -28,7 +28,7 @@ void TFinanceMenuButton__Activate(void *Self)
 void TFinanceValueToggle__Activate(TBitmapToggle *Self)
 {
     uint8_t Temp[256];
-    EndingFinanceColorState[2] = Self->Selected;
+    EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG] = Self->Selected;
     PStrStore((FormatScaledInteger(Temp, ComputeSelectedPropertyValueCharge()), PStrCat(Temp, CODE_TEXT("_")),
                PStrCat(Temp, CommonCaptionsPtr[5]), Temp),
               FinanceMenuFormPtr->ValueCaption.Text, 255);

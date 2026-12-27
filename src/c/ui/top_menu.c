@@ -111,7 +111,7 @@ void TMenuCloseButton__Activate(void *Self)
 /* one of ten 32-pixel gauges, the fullest first */
 #define GAUGE_X(Percent) ((9L - ((Percent) - 1L) / 10L) * 32L)
 #define OCCUPANCY_PERCENT (With->u.Building.OccupiedGuests * 100L / PlacementRules[With->BuildingKind].Capacity)
-#define CONDITION_PERCENT ((int32_t)With->Condition * 100L / 127L)
+#define CONDITION_PERCENT ((int32_t)With->Condition * 100L / FULL_BUILDING_CONDITION)
 void DrawMenuRows(uint16_t UnusedMode)
 {
     int UnusedFrameWord;

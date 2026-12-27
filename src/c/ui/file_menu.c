@@ -619,7 +619,7 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
     uint8_t Path[256];
     PauseMainAnimationTimer();
     CollapseControlHeight(ContextHintFormPointer);
-    SaveAndDisableOtherWindows(2);
+    SaveAndDisableOtherWindows(WINDOW_INDEX_FILE_MENU);
     TForm__SetClientWidth(FILE_MENU_WIDTH, FileMenuForm);
     TForm__SetClientHeight(FILE_MENU_HEIGHT, FileMenuForm);
     TControl__SetTop(0, Self->Dateimenuebild);

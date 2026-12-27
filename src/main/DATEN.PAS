@@ -990,7 +990,7 @@ begin
           FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
         ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
       end;
-      Condition := 127;
+      Condition := MAP.FullBuildingCondition;
     end
     else if Actor = ActiveCompany then
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);

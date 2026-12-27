@@ -256,7 +256,7 @@ void TOptionsWaveVolumeSlider__Activate(TBitmapSlider *Self)
 /* ADDRESS: MAIN 0x000c0522 */
 void TOptionsNewsAudioEnabledToggle__Activate(TBitmapToggle *Self)
 {
-    NewsAudioAndPauseFlags[0] = Self->Selected;
+    NewsAudioAndPauseFlags[NEWS_AUDIO_ENABLED_FLAG] = Self->Selected;
 }
 #endif
 
@@ -365,8 +365,8 @@ void TOptionsDisastersEnabledToggle__Activate(TBitmapToggle *Self)
 void TOptionsOwnershipOverlayToggle__Activate(void *Self)
 {
     TOptionenform *W;
-    MapOverlayFlags[0] = 1;
-    MapOverlayFlags[1] = 0;
+    MapOverlayFlags[MAP_OVERLAY_OWNERSHIP] = 1;
+    MapOverlayFlags[MAP_OVERLAY_RATING] = 0;
     W = OptionsFormPtr;
     TBitmapToggle__ClearSelection(W->Bild, &W->RatingOverlayToggle);
     TBitmapToggle__ClearSelection(W->Bild, &W->NoOverlayToggle);
@@ -380,8 +380,8 @@ void TOptionsOwnershipOverlayToggle__Activate(void *Self)
 void TOptionsRatingOverlayToggle__Activate(void *Self)
 {
     TOptionenform *W;
-    MapOverlayFlags[0] = 0;
-    MapOverlayFlags[1] = 1;
+    MapOverlayFlags[MAP_OVERLAY_OWNERSHIP] = 0;
+    MapOverlayFlags[MAP_OVERLAY_RATING] = 1;
     W = OptionsFormPtr;
     TBitmapToggle__ClearSelection(W->Bild, &W->OwnershipOverlayToggle);
     TBitmapToggle__ClearSelection(W->Bild, &W->NoOverlayToggle);
@@ -395,8 +395,8 @@ void TOptionsRatingOverlayToggle__Activate(void *Self)
 void TOptionsNoOverlayToggle__Activate(void *Self)
 {
     TOptionenform *W;
-    MapOverlayFlags[0] = 0;
-    MapOverlayFlags[1] = 0;
+    MapOverlayFlags[MAP_OVERLAY_OWNERSHIP] = 0;
+    MapOverlayFlags[MAP_OVERLAY_RATING] = 0;
     W = OptionsFormPtr;
     TBitmapToggle__ClearSelection(W->Bild, &W->OwnershipOverlayToggle);
     TBitmapToggle__ClearSelection(W->Bild, &W->RatingOverlayToggle);
@@ -417,7 +417,7 @@ void TOptionenform__FormShow(TObject Sender, void *Self)
 #define ENABLE(Field) VMT_METHOD(TDrawMethod, Self->Field.Control, VMT_ENABLE)(Self->Bild, &Self->Field)
 void TOptionenform__ShowOptionsWindow(TOptionenform *Self)
 {
-    SaveAndDisableOtherWindows(10);
+    SaveAndDisableOtherWindows(WINDOW_INDEX_OPTIONS);
     CollapseControlHeight(ContextHintFormPointer);
     PauseMainAnimationTimer();
     TOptionenform__InitializeOptionsWindow(Self);
@@ -439,14 +439,14 @@ void TOptionenform__ShowOptionsWindow(TOptionenform *Self)
     Self->MidiVolumeSlider.Minimum = 0;
     Self->MidiVolumeSlider.Maximum = 100;
     Self->MidiVolumeSlider.Value = MidiVolumePercent;
-    Self->SoundEffectsEnabledToggle.Selected = GameFeatureFlags[1];
+    Self->SoundEffectsEnabledToggle.Selected = GameFeatureFlags[FEATURE_SOUND_EFFECTS];
     Self->WaveVolumeSlider.Minimum = 0;
     Self->WaveVolumeSlider.Maximum = 100;
-    if (GameFeatureFlags[2] != 0)
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0)
         Self->WaveVolumeSlider.Value = WaveEffectsVolume;
     else
         Self->WaveVolumeSlider.Value = Self->WaveVolumeSlider.Minimum;
-    Self->NewsAudioEnabledToggle.Selected = NewsAudioAndPauseFlags[0];
+    Self->NewsAudioEnabledToggle.Selected = NewsAudioAndPauseFlags[NEWS_AUDIO_ENABLED_FLAG];
     Self->NewsVolumeSlider.Minimum = 0;
     Self->NewsVolumeSlider.Maximum = 100;
     Self->NewsVolumeSlider.Value = NewsVolume;
@@ -454,17 +454,17 @@ void TOptionenform__ShowOptionsWindow(TOptionenform *Self)
     Self->NewsCategory1EnabledToggle.Selected = NewsCategoryFlags01[1];
     Self->NewsCategory2EnabledToggle.Selected = NewsCategoryFlags23[0];
     Self->NewsCategory3EnabledToggle.Selected = NewsCategoryFlags23[1];
-    Self->AutoFinanceDisplayToggle.Selected = GameFeatureFlags[4];
-    Self->AuctionStartPromptToggle.Selected = GameFeatureFlags[3];
-    Self->ContextHintsEnabledToggle.Selected = GameFeatureFlags[0];
+    Self->AutoFinanceDisplayToggle.Selected = GameFeatureFlags[FEATURE_AUTO_FINANCE_DISPLAY];
+    Self->AuctionStartPromptToggle.Selected = GameFeatureFlags[FEATURE_AUCTION_START_PROMPT];
+    Self->ContextHintsEnabledToggle.Selected = GameFeatureFlags[FEATURE_CONTEXT_HINTS];
     Self->AnimationsEnabledToggle.Selected = ActorProcessingOptionBytes[1];
     Self->GameSpeedSlider.Value = 100L - GameSpeedPeriod;
     Self->GameSpeedSlider.Minimum = 80;
     Self->GameSpeedSlider.Maximum = 99;
-    Self->DisastersEnabledToggle.Selected = GameFeatureFlags[5];
-    Self->OwnershipOverlayToggle.Selected = MapOverlayFlags[0];
-    Self->RatingOverlayToggle.Selected = MapOverlayFlags[1];
-    Self->NoOverlayToggle.Selected = MapOverlayFlags[0] != 0 || MapOverlayFlags[1] != 0 ? 0 : 1;
+    Self->DisastersEnabledToggle.Selected = GameFeatureFlags[FEATURE_DISASTERS];
+    Self->OwnershipOverlayToggle.Selected = MapOverlayFlags[MAP_OVERLAY_OWNERSHIP];
+    Self->RatingOverlayToggle.Selected = MapOverlayFlags[MAP_OVERLAY_RATING];
+    Self->NoOverlayToggle.Selected = MapOverlayFlags[MAP_OVERLAY_OWNERSHIP] != 0 || MapOverlayFlags[MAP_OVERLAY_RATING] != 0 ? 0 : 1;
     TCanvas__Draw(0, 0, Self->BackgroundBitmap, TImage__GetCanvas(Self->Bild));
     ENABLE(CloseButton);
     ENABLE(DoneButton);

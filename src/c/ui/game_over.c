@@ -101,21 +101,21 @@ void LoadEndingText(TEndingWindowView *Window)
     ResetText(CaptionFile);
     READ_TEXT(SUMMARY_LABEL(1));
     READ_TEXT(SUMMARY_LABEL(2));
-    if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0) {
+    if (EndingFinanceColorState[SCENARIO_WON_FLAG] != 0 && ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] == 0) {
         READ_TEXT(SUMMARY_LABEL(3));
         ReadLnEnd(CaptionFile);
     } else {
         ReadLnEnd(CaptionFile);
         READ_TEXT(SUMMARY_LABEL(3));
     }
-    if (ScenarioStateFlags[1] != 0) {
+    if (ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] != 0) {
         READ_TEXT(SUMMARY_LABEL(4));
         SKIP_LINES(2 * ENDING_COUNT);
     } else {
         ReadLnEnd(CaptionFile);
-        if (EndingFinanceColorState[1] == 0)
+        if (EndingFinanceColorState[SCENARIO_WON_FLAG] == 0)
             SKIP_LINES(ENDING_COUNT);
-        switch (ScenarioStateFlags[0]) {
+        switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
 #ifdef ENGLISH
             case SCENARIO_RETIREMENT:
                 READ_TEXT(SUMMARY_LABEL(4));
@@ -226,7 +226,7 @@ void LoadEndingText(TEndingWindowView *Window)
                 break;
 #endif
         }
-        if (EndingFinanceColorState[1] != 0)
+        if (EndingFinanceColorState[SCENARIO_WON_FLAG] != 0)
             SKIP_LINES(ENDING_COUNT);
     }
     READ_LINE(CaptionFile, TextLine);
@@ -362,7 +362,7 @@ void ShowQuitMovie(void *EndingForm)
 {
     PauseMainAnimationTimer();
     CloseNewsMonitor();
-    SaveAndDisableOtherWindows(14);
+    SaveAndDisableOtherWindows(WINDOW_INDEX_ENDING);
     TApplication__ProcessMessages(Application);
     InitializeEndingWindow(EndingForm);
     TForm__Show(EndingForm);
@@ -385,15 +385,15 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
     StopMusicPlayback();
     CollapseControlHeight(ContextHintFormPointer);
     CloseNewsMonitor();
-    SaveAndDisableOtherWindows(14);
+    SaveAndDisableOtherWindows(WINDOW_INDEX_ENDING);
     InitializeEndingWindow(Window);
     TForm__Show(Window);
     TApplication__ProcessMessages(Application);
     TWinControl__SetFocus(DummyFormPtr);
     TControl__SetEnabled(1, DummyFormPtr);
-    if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0) {
+    if (EndingFinanceColorState[SCENARIO_WON_FLAG] != 0 && ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] == 0) {
         PLAY_FILE(MusikPlayer, MusicDirectory, CODE_TEXT("gewonn.mid"));
-        switch (ScenarioStateFlags[0]) {
+        switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
             case SCENARIO_RETIREMENT:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABrente.avi"));
                 break;
@@ -417,7 +417,7 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
                 break;
         }
 #ifdef ENGLISH
-        switch (ScenarioStateFlags[0]) {
+        switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
             case SCENARIO_EAST_FRISIA:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABFries.avi"));
                 break;
@@ -475,7 +475,7 @@ void ShowEndingSummary(TEndingWindowView *Window)
     PStrCat(Temp, CODE_TEXT("schluss.bmp"));
     TGraphic__LoadFromFile(Temp, Window->Bitmaps[0]);
     TCanvas__Draw(0, 0, Window->Bitmaps[0], TImage__GetCanvas(Window->Bild));
-    if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0)
+    if (EndingFinanceColorState[SCENARIO_WON_FLAG] != 0 && ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] == 0)
         ENABLE_SUMMARY_BUTTON(0);
     ENABLE_SUMMARY_BUTTON(1);
     ENABLE_SUMMARY_BUTTON(2);
@@ -659,7 +659,7 @@ void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
     With = Node;
     With->Node.X = TileX;
     With->Node.Y = TileY;
-    With->Node.Condition = 127;
+    With->Node.Condition = FULL_BUILDING_CONDITION;
     With->Node.StructureKind = StructureKind;
     With->Fee = BuildingPrices[With->Node.StructureKind].RevenueRate;
     With->ValueRatioScore = 80;
@@ -693,7 +693,7 @@ void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
     With->Node.DistanceLookupValue = (RoadConnectionConversions + 1)[FindEligibleRegionTileDistance(
         With->Node.X, With->Node.Y, Footprints[With->Node.StructureKind].Width + With->Node.X - 1,
         Footprints[With->Node.StructureKind].Height + With->Node.Y - 1)];
-    With->Node.Condition = 127;
+    With->Node.Condition = FULL_BUILDING_CONDITION;
     With->Node.Next = SecondRegionChildHead;
     With->Node.WeightedTargetPercent = PlacementRules[With->Node.StructureKind].BaseScore;
     With->AllocatedCount = 0;
@@ -719,7 +719,7 @@ void AddPlacementNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind, uint8
     With = Node;
     With->CellX = TileX;
     With->CellY = TileY;
-    if (EndingFinanceColorState[0] != 0)
+    if (EndingFinanceColorState[FREE_BUILD_MODE_FLAG] != 0)
         With->TicksRemaining = 1;
     else
         With->TicksRemaining = PlacementRules[StructureKind].InitialCountdown;

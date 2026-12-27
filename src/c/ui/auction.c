@@ -315,7 +315,7 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
         SHOW_WORK_BITMAP(TImage__GetCanvas(AuctionForm->AuktionsImage), 54, 42, 125, 125);
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 8, 128, 0, 1, AuctionTexts[8]);
         DrawBitmapText(AUCTION_KNOPF, 10, 46, 22, 128, 0, 1, PRICE_TEXT(AuctionAmount0));
-        if (GameFeatureFlags[3] != 0) {
+        if (GameFeatureFlags[FEATURE_AUCTION_START_PROMPT] != 0) {
             DrawBitmapText(AUCTION_KNOPF, 10, 200, 6, 100, 0, 1, AuctionTexts[0]);
             DrawBitmapText(AUCTION_KNOPF, 10, 200, 17, 100, 0, 1, AuctionTexts[11]);
             AuctionActive = 0;
@@ -352,7 +352,7 @@ void NEAR BeginAuction(int32_t Selector, int32_t Amount)
         AuctionBidder = 0;
         AuctionPhase = 255;
         PauseMainAnimationTimer();
-        SaveAndDisableOtherWindows(0);
+        SaveAndDisableOtherWindows(WINDOW_INDEX_AUCTION);
         AuctionPressedRegion = 0;
         TTimer__SetEnabled(1, AuctionForm->Timer3);
         AuctionLimit = 0;

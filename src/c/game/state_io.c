@@ -30,7 +30,7 @@ void WriteTerrainSnapshot(void *StateFile)
 /* The core state in file order, one FIELD(Address, Size) each. The SavedOnly values are only saved and loaded. */
 /* options and the terrain generator */
 #define CORE_OPTIONS(FIELD)                                                                                            \
-    FIELD(&NewsAudioAndPauseFlags[1], 1)                                                                               \
+    FIELD(&NewsAudioAndPauseFlags[GAME_PAUSED_FOR_NEWS_FLAG], 1)                                                                               \
     FIELD(&ScheduledEventPhase, 2)                                                                                     \
     FIELD(&MidiVolumePercent, 4)                                                                                       \
     FIELD(&WaveEffectsVolume, 4)                                                                                       \
@@ -38,20 +38,20 @@ void WriteTerrainSnapshot(void *StateFile)
     FIELD(&ActorProcessingOptionBytes[0], 1)                                                                           \
     FIELD(&ActorProcessingOptionBytes[1], 1)                                                                           \
     FIELD(&ActorUpdateFlags[1], 1)                                                                                     \
-    FIELD(&MapOverlayFlags[0], 1)                                                                                      \
-    FIELD(&MapOverlayFlags[1], 1)                                                                                      \
+    FIELD(&MapOverlayFlags[MAP_OVERLAY_OWNERSHIP], 1)                                                                                      \
+    FIELD(&MapOverlayFlags[MAP_OVERLAY_RATING], 1)                                                                                      \
     FIELD(&MusicSavedOnlyByte, 1)                                                                                      \
     FIELD(&MusicEnabled, 1)                                                                                            \
-    FIELD(&GameFeatureFlags[1], 1)                                                                                     \
-    FIELD(&GameFeatureFlags[0], 1)                                                                                     \
+    FIELD(&GameFeatureFlags[FEATURE_SOUND_EFFECTS], 1)                                                                                     \
+    FIELD(&GameFeatureFlags[FEATURE_CONTEXT_HINTS], 1)                                                                                     \
     FIELD(&NewsCategoryFlags01[0], 1)                                                                                  \
     FIELD(&NewsCategoryFlags01[1], 1)                                                                                  \
     FIELD(&NewsCategoryFlags23[0], 1)                                                                                  \
     FIELD(&NewsCategoryFlags23[1], 1)                                                                                  \
-    FIELD(&GameFeatureFlags[3], 1)                                                                                     \
-    FIELD(&GameFeatureFlags[4], 1)                                                                                     \
-    FIELD(&GameFeatureFlags[5], 1)                                                                                     \
-    FIELD(&NewsAudioAndPauseFlags[0], 1)                                                                               \
+    FIELD(&GameFeatureFlags[FEATURE_AUCTION_START_PROMPT], 1)                                                                                     \
+    FIELD(&GameFeatureFlags[FEATURE_AUTO_FINANCE_DISPLAY], 1)                                                                                     \
+    FIELD(&GameFeatureFlags[FEATURE_DISASTERS], 1)                                                                                     \
+    FIELD(&NewsAudioAndPauseFlags[NEWS_AUDIO_ENABLED_FLAG], 1)                                                                               \
     FIELD(PlayerColorOrder, 8)                                                                                         \
     FIELD(&MapFacing, 1)                                                                                               \
     FIELD(&StormSurgeActive, 1)                                                                                        \
@@ -146,9 +146,9 @@ void WriteTerrainSnapshot(void *StateFile)
     FIELD(&SavedOnlyWord6, 2)                                                                                          \
     FIELD(&SavedOnlyWord7, 2)                                                                                          \
     FIELD(&ScenarioIndex, 1)                                                                                           \
-    FIELD(&ScenarioStateFlags[1], 1)                                                                                   \
-    FIELD(&EndingFinanceColorState[1], 1)                                                                              \
-    FIELD(&EndingFinanceColorState[2], 1)
+    FIELD(&ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG], 1)                                                                                   \
+    FIELD(&EndingFinanceColorState[SCENARIO_WON_FLAG], 1)                                                                              \
+    FIELD(&EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG], 1)
 #define CORE_STATE(FIELD) CORE_OPTIONS(FIELD) CORE_MAPS(FIELD) CORE_POINTER(FIELD) CORE_DRAWING(FIELD) CORE_REST(FIELD)
 #define WRITE_FIELD(Address, Size) BlockWrite(StateFile, Address, Size, 0);
 #define READ_FIELD(Address, Size) BlockRead(StateFile, Address, Size, 0);
@@ -283,9 +283,9 @@ void LoadAndValidateInstallationPaths(void)
         SET_INSTALLED_PATH(MovieDirectory, CODE_TEXT("Filmhi\\"));
     }
     READ_LINE(SetupFile, SetupLine);
-    GameFeatureFlags[2] = PStrDiffer(SetupLine, CODE_TEXT("N")) != 0; /* no sound */
+    GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] = PStrDiffer(SetupLine, CODE_TEXT("N")) != 0; /* no sound */
     LowQualitySound = 0;
-    if (GameFeatureFlags[2] != 0)
+    if (GameFeatureFlags[FEATURE_WAVE_AUDIO_AVAILABLE] != 0)
         if (SETUP_LINE_IS(CODE_TEXT("L"))) {
             SET_PATH(SoundDirectory, CODE_TEXT("SoundLo\\"));
             LowQualitySound = 1;
@@ -358,27 +358,27 @@ void InitializeGameOptions(void)
     ActorProcessingOptionBytes[1] = 1;
     ActorFrameEnabled = 1;
     ActorUpdateFlags[1] = 1;
-    MapOverlayFlags[0] = 0;
-    MapOverlayFlags[1] = 1;
+    MapOverlayFlags[MAP_OVERLAY_OWNERSHIP] = 0;
+    MapOverlayFlags[MAP_OVERLAY_RATING] = 1;
     MusicSavedOnlyByte = 0;
     MusicEnabled = 1;
     NewsCategoryFlags01[0] = 1;
     NewsCategoryFlags01[1] = 1;
     NewsCategoryFlags23[0] = 1;
     NewsCategoryFlags23[1] = 1;
-    GameFeatureFlags[0] = 1;
-    GameFeatureFlags[1] = 1;
-    GameFeatureFlags[3] = 1;
-    GameFeatureFlags[4] = 1;
-    GameFeatureFlags[5] = 1;
-    NewsAudioAndPauseFlags[1] = 0;
+    GameFeatureFlags[FEATURE_CONTEXT_HINTS] = 1;
+    GameFeatureFlags[FEATURE_SOUND_EFFECTS] = 1;
+    GameFeatureFlags[FEATURE_AUCTION_START_PROMPT] = 1;
+    GameFeatureFlags[FEATURE_AUTO_FINANCE_DISPLAY] = 1;
+    GameFeatureFlags[FEATURE_DISASTERS] = 1;
+    NewsAudioAndPauseFlags[GAME_PAUSED_FOR_NEWS_FLAG] = 0;
     EndingRatingScore = 0;
     EndingHasRecordedHighScore = 0;
     ScenarioIndex = SCENARIO_RETIREMENT;
-    ScenarioStateFlags[1] = 0;
-    EndingFinanceColorState[0] = 0;
-    EndingFinanceColorState[1] = 0;
-    EndingFinanceColorState[2] = 0;
+    ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] = 0;
+    EndingFinanceColorState[FREE_BUILD_MODE_FLAG] = 0;
+    EndingFinanceColorState[SCENARIO_WON_FLAG] = 0;
+    EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG] = 0;
     PlayerColorOrder[0] = 1;
     PlayerColorOrder[1] = 2;
     PlayerColorOrder[2] = 3;

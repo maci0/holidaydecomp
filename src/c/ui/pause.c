@@ -46,7 +46,7 @@ void ShowPauseWindow(TPauseform *PauseWindow)
     uint8_t Temp[256];
     PauseMainAnimationTimer();
     CollapseControlHeight(ContextHintFormPointer);
-    SaveAndDisableOtherWindows(11);
+    SaveAndDisableOtherWindows(WINDOW_INDEX_PAUSE);
     TForm__SetClientHeight(PAUSE_HEIGHT, PauseWindow);
     TForm__SetClientWidth(PAUSE_WIDTH, PauseWindow);
     TControl__SetTop(DisplayHeight / 2 - PAUSE_HEIGHT / 2, PauseWindow);

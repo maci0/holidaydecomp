@@ -178,7 +178,7 @@ uint8_t NEAR AllRegionsMeetScenario13Threshold(void)
 uint8_t NEAR HasPlayerWonScenario(void)
 {
     uint8_t ScenarioWon;
-    switch (ScenarioStateFlags[0]) {
+    switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
         case SCENARIO_RETIREMENT:
             ScenarioWon = GetCalendarYear(GameCalendar) == 2056;
             break;
@@ -235,7 +235,7 @@ uint8_t NEAR HasPlayerWonScenario(void)
 uint8_t NEAR HasPlayerLostScenario(void)
 {
     uint8_t ScenarioLost;
-    switch (ScenarioStateFlags[0]) {
+    switch (ScenarioStateFlags[ACTIVE_SCENARIO_INDEX_FLAG]) {
         case SCENARIO_RETIREMENT:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
             if (ScenarioLost)
@@ -297,10 +297,10 @@ uint8_t NEAR HasPlayerLostScenario(void)
 /* ADDRESS: MAIN 0x00010512 */
 void NEAR CheckScenarioOutcome(void)
 {
-    if (EndingFinanceColorState[1] == 0) {
+    if (EndingFinanceColorState[SCENARIO_WON_FLAG] == 0) {
         if (HasPlayerWonScenario()) {
-            EndingFinanceColorState[1] = 1;
-            if (ScenarioStateFlags[1] == 0 && EndingFinanceColorState[0] == 0) {
+            EndingFinanceColorState[SCENARIO_WON_FLAG] = 1;
+            if (ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] == 0 && EndingFinanceColorState[FREE_BUILD_MODE_FLAG] == 0) {
                 uint8_t DateText[256], NetWorthText[256];
                 EndingRatingScore = ComputePlayerRatingScore(PLAYER);
                 RecordCurrentHighScore(FirstOwnerDisplayName, (DateToStr(DateText, Date()), DateText),
@@ -313,7 +313,7 @@ void NEAR CheckScenarioOutcome(void)
             }
             ShowGameOutcomeMovie(EndingFormPtr);
         } else if (HasPlayerLostScenario()) {
-            EndingFinanceColorState[1] = 0;
+            EndingFinanceColorState[SCENARIO_WON_FLAG] = 0;
             EndingRatingScore = 0;
             EndingHasRecordedHighScore = 0;
             ShowGameOutcomeMovie(EndingFormPtr);
@@ -335,7 +335,7 @@ int32_t ComputeActorCompanyCharge(uint8_t ActorIndex)
 /* ADDRESS: MAIN 0x0001062c */
 int32_t ComputeSelectedPropertyValueCharge(void)
 {
-    if (EndingFinanceColorState[2] != 0)
+    if (EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG] != 0)
         return ComputeActorPropertyValue(1) / 120;
     return 0;
 }
@@ -345,7 +345,7 @@ int32_t ComputeSelectedPropertyValueCharge(void)
 /* ADDRESS: MAIN 0x00010660 */
 int32_t ComputeBuildingRepairCost(uint8_t TileKind, uint8_t Condition)
 {
-    return BuildingPrices[TileKind].BasePrice * ((127 - Condition) * RepairCostFactor) / 1000;
+    return BuildingPrices[TileKind].BasePrice * ((FULL_BUILDING_CONDITION - Condition) * RepairCostFactor) / 1000;
 }
 #endif
 
@@ -1149,7 +1149,7 @@ static void ShowTileRating(const TAccountingLodgingNode *With)
     if (AccountingRatingBandChanged != 0) {
         RefreshOverviewTileRatingArea(With->TileX, With->TileY, LAST_TILE_X(With), LAST_TILE_Y(With),
                                       OverviewMapFormPtr);
-        if (MapOverlayFlags[1] != 0)
+        if (MapOverlayFlags[MAP_OVERLAY_RATING] != 0)
             RedrawMapBetweenPoints(With->TileX, With->TileY, LAST_TILE_X(With), LAST_TILE_Y(With));
     }
 }
@@ -1713,7 +1713,7 @@ static void ReportFortunes(void)
             ActorStatusPtr->BankruptcyEventIssued[AccountingLoopIndex - 1] = 1;
         }
     }
-    if (ScenarioStateFlags[1] == 0 && EndingFinanceColorState[0] == 0) {
+    if (ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] == 0 && EndingFinanceColorState[FREE_BUILD_MODE_FLAG] == 0) {
         AccountingTotal = ComputeActorNetWorth(PLAYER);
         if (AccountingTotal > 100000) {
             if (TimedEventTable[12].StartThreshold == 1)
@@ -1977,7 +1977,7 @@ void NEAR RunAnnualAccountingRollover(void)
     (void)Unused;
     With = (TRegionChildNode *)FinanceMenuFormPtr;
     RollFinanceAccountValues((TFinanceWindowState *)With);
-    if (GameFeatureFlags[4] != 0)
+    if (GameFeatureFlags[FEATURE_AUTO_FINANCE_DISPLAY] != 0)
         OpenFinanceView(1, (TFinanceWindowState *)With);
     for (FirstChildAccountingCursor = FirstRegionChildHead; FirstChildAccountingCursor != 0;
          FirstChildAccountingCursor = ((TRegionChildNode *)FirstChildAccountingCursor)->Next) {
@@ -1987,7 +1987,7 @@ void NEAR RunAnnualAccountingRollover(void)
                 AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
                 AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -REPAIR_COST, FinanceMenuFormPtr);
             }
-            With->Condition = 127;
+            With->Condition = FULL_BUILDING_CONDITION;
         }
     }
     for (SecondChildAccountingCursor = SecondRegionChildHead; SecondChildAccountingCursor != 0;
@@ -1998,17 +1998,17 @@ void NEAR RunAnnualAccountingRollover(void)
                 AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
                 AddFinanceAccountValue(LAST_PERIOD_ACCOUNT, -REPAIR_COST, FinanceMenuFormPtr);
             }
-            With->Condition = 127;
+            With->Condition = FULL_BUILDING_CONDITION;
         }
     }
     switch (EconomyDifficulty) {
-        case 0:
+        case ECONOMY_DIFFICULTY_EASY:
             LoanLimit = LoanLimit + 100000;
             break;
-        case 1:
+        case ECONOMY_DIFFICULTY_NORMAL:
             LoanLimit = LoanLimit + 50000;
             break;
-        case 2:
+        case ECONOMY_DIFFICULTY_HARD:
             LoanLimit = LoanLimit + 10000;
             break;
     }

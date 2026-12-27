@@ -619,10 +619,10 @@ void NEAR RenderMapColumns(int First, int Last, int Shift)
                         RenderedTilePainted = 1;
                     }
                     if (OBJECT_SPRITE.OverlayIndex >= 1) {
-                        if (MapOverlayFlags[0] != 0) {
+                        if (MapOverlayFlags[MAP_OVERLAY_OWNERSHIP] != 0) {
                             Color = OwnerPaletteIndices[TileOwnerIdMap[RenderWorldX][RenderWorldY]];
                             DRAW_MARK(OWNER_MARK);
-                        } else if (MapOverlayFlags[1] != 0) {
+                        } else if (MapOverlayFlags[MAP_OVERLAY_RATING] != 0) {
                             RatingBand = MinInt32(10, TileRatingMap[RenderWorldX][RenderWorldY] / 10);
                             DRAW_MARK(RATING_MARK);
                         }

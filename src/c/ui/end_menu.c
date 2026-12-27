@@ -206,7 +206,7 @@ void TEndeform__FormShow(TObject Sender, TEndeform *Self)
     HDC DestinationDC;
     uint8_t Temp[256];
     PauseMainAnimationTimer();
-    SaveAndDisableOtherWindows(3);
+    SaveAndDisableOtherWindows(WINDOW_INDEX_END_MENU);
     TControl__SetEnabled(1, Self);
     /* EndMenuBounds[0] is the whole window: [2] Right, [3] Bottom */
     TControl__SetTop((DisplayHeight - EndMenuBounds[0][3]) / 2, Self);

@@ -125,7 +125,7 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
                       Info->TextPairs[9][0], 255);
             break;
         case 10:
-            FORMAT(IntToStr, Info->Condition * 100 / 127);
+            FORMAT(IntToStr, Info->Condition * 100 / FULL_BUILDING_CONDITION);
             break;
         case 11:
             SET_VALUE((PStrLoad(T.Row.Text, CommonCaptionsPtr[19]), APPEND(CODE_TEXT(" ")),
@@ -610,7 +610,7 @@ void ShowInfoBoxByCursor(int AnchorX, int AnchorY, int32_t MapPoint, TInfoBoxSta
 {
     Info->UseStoredScreenPosition = 0;
     if (InfoBoxLatched != 0)
-        SaveAndDisableOtherWindows(7);
+        SaveAndDisableOtherWindows(WINDOW_INDEX_INFO_BOX);
     PositionAndShowInfoBox(AnchorX, AnchorY, MapPoint, Info);
 }
 #endif

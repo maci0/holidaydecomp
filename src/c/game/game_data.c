@@ -33,7 +33,7 @@
         RefreshBuildMenuForActiveTool(BuildMenuFormPtr);                                                               \
     if (CompassFormPtr->Form.Height > 0)                                                                               \
         RefreshCompassModeSelection(CompassFormPtr);                                                                   \
-    if (FinanceMenuFormPtr->ValueToggle.Selected != EndingFinanceColorState[2])                                        \
+    if (FinanceMenuFormPtr->ValueToggle.Selected != EndingFinanceColorState[FINANCE_AUTO_COMPENSATION_FLAG])                                        \
         ToggleBitmapSelection(FinanceMenuFormPtr->Image, &FinanceMenuFormPtr->ValueToggle);                            \
     RefreshFinanceSelection(FinanceMenuFormPtr);                                                                       \
     SetScrollCoordinatesFromViewportOrigin(MainScreenFormPtr);                                                         \
@@ -181,23 +181,23 @@ void InitializeEconomyAndWindowTable(void)
     *(void *NEAR *)&RenovationCaptionsPtr = GetMem(126);
     LoadEconomyModelData();
     LoadEconomyLabelsAndPlayerNames();
-    SessionControls[0] = AuctionForm;
-    SessionControls[1] = BuildMenuFormPtr;
-    SessionControls[2] = FileMenuForm;
-    SessionControls[3] = EndFormPtr;
-    SessionControls[4] = FinanceMenuFormPtr;
-    SessionControls[5] = ContextHintFormPointer;
-    SessionControls[6] = HighscoreFormPtr;
-    SessionControls[7] = InfoBoxFormPtr;
-    SessionControls[8] = CompassFormPtr;
-    SessionControls[9] = MonitorFormPtr;
-    SessionControls[10] = 0;
-    SessionControls[11] = 0;
-    SessionControls[12] = SabotageFormPtr;
-    SessionControls[13] = MainScreenFormPtr;
-    SessionControls[14] = EndingFormPtr;
-    SessionControls[15] = MenuWindowOffset;
-    SessionControls[16] = OverviewMapFormPtr;
+    SessionControls[WINDOW_INDEX_AUCTION] = AuctionForm;
+    SessionControls[WINDOW_INDEX_BUILD_MENU] = BuildMenuFormPtr;
+    SessionControls[WINDOW_INDEX_FILE_MENU] = FileMenuForm;
+    SessionControls[WINDOW_INDEX_END_MENU] = EndFormPtr;
+    SessionControls[WINDOW_INDEX_FINANCE_MENU] = FinanceMenuFormPtr;
+    SessionControls[WINDOW_INDEX_CONTEXT_HINT] = ContextHintFormPointer;
+    SessionControls[WINDOW_INDEX_HIGH_SCORE] = HighscoreFormPtr;
+    SessionControls[WINDOW_INDEX_INFO_BOX] = InfoBoxFormPtr;
+    SessionControls[WINDOW_INDEX_COMPASS] = CompassFormPtr;
+    SessionControls[WINDOW_INDEX_MONITOR] = MonitorFormPtr;
+    SessionControls[WINDOW_INDEX_OPTIONS] = 0;
+    SessionControls[WINDOW_INDEX_PAUSE] = 0;
+    SessionControls[WINDOW_INDEX_SABOTAGE] = SabotageFormPtr;
+    SessionControls[WINDOW_INDEX_MAIN_SCREEN] = MainScreenFormPtr;
+    SessionControls[WINDOW_INDEX_ENDING] = EndingFormPtr;
+    SessionControls[WINDOW_INDEX_MENU] = MenuWindowOffset;
+    SessionControls[WINDOW_INDEX_OVERVIEW_MAP] = OverviewMapFormPtr;
 }
 #endif
 
@@ -233,7 +233,7 @@ void NEAR WriteWindowStates(void *StateFile)
     int GeometryValue;
     uint8_t SavedFlag;
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-        if (WindowIndex != 2) {
+        if (WindowIndex != WINDOW_INDEX_FILE_MENU) {
             const TFormFields *With; /* with SessionControls[WindowIndex]^ */
             With = SessionControls[WindowIndex];
             GeometryValue = 0;
@@ -266,7 +266,7 @@ void NEAR RestoreWindowStates(void *StateFile)
     TFormFields *With; /* with SessionControls[WindowIndex]^ */
     (void)UnusedPointer;
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-        if (WindowIndex != 2) {
+        if (WindowIndex != WINDOW_INDEX_FILE_MENU) {
             With = (TFormFields *)SessionControls[WindowIndex];
             READ_GEOMETRY(TControl__SetTop, );
             READ_GEOMETRY(TControl__SetLeft, );
@@ -278,14 +278,14 @@ void NEAR RestoreWindowStates(void *StateFile)
             }
             BlockRead(StateFile, &SavedFlag, 1, 0);
             if (HAS_GEOMETRY(WindowIndex)) {
-                if (SavedFlag != 0 && WindowIndex != 2 && WindowIndex != 9 && WindowIndex != 15)
+                if (SavedFlag != 0 && WindowIndex != WINDOW_INDEX_FILE_MENU && WindowIndex != WINDOW_INDEX_MONITOR && WindowIndex != WINDOW_INDEX_MENU)
                     TForm__Show(With);
-                else if (WindowIndex == 15) {
+                else if (WindowIndex == WINDOW_INDEX_MENU) {
                     if (With->Visible != 0) {
                         HideMenu(MenuWindowOffset);
                         ReleaseMenuResources(MenuWindowOffset);
                     }
-                } else if (WindowIndex == 9) {
+                } else if (WindowIndex == WINDOW_INDEX_MONITOR) {
                     if (With->Visible != 0)
                         CloseNewsMonitor();
                 }
@@ -369,10 +369,10 @@ int32_t ComputePlayerRatingScore(uint16_t UnusedActor)
     if (PlayerRatingPenaltyFlag != 0)
         LOWER_SCORE(10);
     switch (EconomyDifficulty) {
-        case 0:
+        case ECONOMY_DIFFICULTY_EASY:
             LOWER_SCORE(20);
             break;
-        case 1:
+        case ECONOMY_DIFFICULTY_NORMAL:
             LOWER_SCORE(10);
             break;
     }
@@ -704,7 +704,7 @@ void RepairBuilding(TObject Item, uint8_t Actor)
                                    FinanceMenuFormPtr);
             SpawnFloatingValueIndicator(With->Position, ComputeBuildingRepairCost(With->Kind, With->Condition));
         }
-        With->Condition = 127;
+        With->Condition = FULL_BUILDING_CONDITION;
     } else if (Actor == 1)
         ShowStatusMessage(STATUS_PLAYER_CANNOT_AFFORD);
 }
@@ -1054,7 +1054,7 @@ void ReturnToStartMenu(void)
     uint8_t Path[256];
     SaveGameToFile((PStrLoad(Path, MapDirectory), PStrCat(Path, CODE_TEXT("Last.map")), Path));
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-        if (WindowIndex != 11 && WindowIndex != 10)
+        if (WindowIndex != WINDOW_INDEX_PAUSE && WindowIndex != WINDOW_INDEX_OPTIONS)
             TForm__Hide(SessionControls[WindowIndex]);
     }
     ReleaseGameSession();
@@ -1153,7 +1153,7 @@ void SaveAndDisableOtherWindows(uint16_t KeepEnabledIndex)
 {
     int8_t WindowIndex;
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-        if (WindowIndex != 11 && WindowIndex != 10) {
+        if (WindowIndex != WINDOW_INDEX_PAUSE && WindowIndex != WINDOW_INDEX_OPTIONS) {
             WindowEnabledStates[WindowIndex] = ((uint8_t *)SessionControls[WindowIndex])[0x2A];
             if (WindowIndex != (int8_t)KeepEnabledIndex)
                 TControl__SetEnabled(0, SessionControls[WindowIndex]);
@@ -1168,7 +1168,7 @@ void RestoreWindowEnabledStates(void)
 {
     int8_t WindowIndex;
     for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-        if (WindowIndex != 11 && WindowIndex != 10)
+        if (WindowIndex != WINDOW_INDEX_PAUSE && WindowIndex != WINDOW_INDEX_OPTIONS)
             TControl__SetEnabled(WindowEnabledStates[WindowIndex], SessionControls[WindowIndex]);
     }
 }
@@ -1181,7 +1181,7 @@ void EnableGameWindowsIfUnblocked(void)
     if (InfoBoxFormPtr->InfoBoxActive == 0 && EndingFormPtr->Form.Visible == 0) {
         int8_t WindowIndex;
         for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-            if (WindowIndex != 11 && WindowIndex != 10)
+            if (WindowIndex != WINDOW_INDEX_PAUSE && WindowIndex != WINDOW_INDEX_OPTIONS)
                 TControl__SetEnabled(1, SessionControls[WindowIndex]);
         }
     }
@@ -1197,10 +1197,10 @@ void RestoreAndFocusGameWindows(void)
         TApplication__Restore(Application);
         TApplication__ProcessMessages(Application);
         for (WindowIndex = 0; WindowIndex <= 16; WindowIndex++) {
-            if (WindowIndex != 11 && WindowIndex != 10)
+            if (WindowIndex != WINDOW_INDEX_PAUSE && WindowIndex != WINDOW_INDEX_OPTIONS)
                 TControl__BringToFront(SessionControls[WindowIndex]);
         }
-        TControl__BringToFront(SessionControls[13]);
+        TControl__BringToFront(SessionControls[WINDOW_INDEX_MAIN_SCREEN]);
     }
 }
 #endif
@@ -1545,7 +1545,7 @@ void AdvanceTimedEvents(void)
                             EVENT.ElapsedTicks = 1;
                             break;
                         case TIMED_EVENT_DISASTER:
-                            if (GameFeatureFlags[5] != 0) {
+                            if (GameFeatureFlags[FEATURE_DISASTERS] != 0) {
                                 EVENT.ElapsedTicks = 1;
                                 switch ((uint16_t)EVENT.StartMessage) {
                                     case NEWS_STORM_SURGE:

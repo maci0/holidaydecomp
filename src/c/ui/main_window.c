@@ -917,7 +917,7 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
         if (StatusMessageTicks == 0)
             DrawStatusText(CODE_TEXT(" "));
     }
-    if (GameFeatureFlags[0] != 0) {
+    if (GameFeatureFlags[FEATURE_CONTEXT_HINTS] != 0) {
         Found = 0;
         F.Tail.With = (TControlFields *)FinanceMenuFormPtr;
         if (HAS_FOCUS(F.Tail.With) && ((TFormFields *)F.Tail.With)->Enabled != 0 &&
@@ -970,7 +970,7 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
         if (Found == 0)
             CollapseControlHeight(ContextHintFormPointer);
     }
-    if (NewsAudioAndPauseFlags[1] == 0) {
+    if (NewsAudioAndPauseFlags[GAME_PAUSED_FOR_NEWS_FLAG] == 0) {
         Self->AccountingTicks++;
         Self->CalendarTicks++;
         switch (Self->CalendarTicks) {
@@ -1459,7 +1459,7 @@ void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THa
         switch (*Key) {
             case 'G':
                 AdjustActorBalance(1000000000, 1);
-                ScenarioStateFlags[1] = 1;
+                ScenarioStateFlags[SCENARIO_CHEAT_USED_FLAG] = 1;
                 break;
 #ifndef ENGLISH
             case 'N':

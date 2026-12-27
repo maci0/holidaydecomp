@@ -67,7 +67,7 @@ void SetActorGuestCount(int32_t Count, uint8_t Actor)
 /* ADDRESS: MAIN 0x000f0191 */
 int32_t GetActorBalance(uint8_t Actor)
 {
-    if (EndingFinanceColorState[0] == 0) {
+    if (EndingFinanceColorState[FREE_BUILD_MODE_FLAG] == 0) {
         if (Actor >= 1 && Actor <= ActorCountBytes[1]) /* [LastConfiguredActorIndex] */
             return ActorBalances[Actor];
         return 100000000L;
@@ -82,7 +82,7 @@ int32_t GetActorBalance(uint8_t Actor)
 void AdjustActorBalance(int32_t Amount, uint8_t Actor)
 {
     uint8_t Temp[256];
-    if (EndingFinanceColorState[0] == 0 && Actor >= 1 && Actor <= ActorCountBytes[1]) {
+    if (EndingFinanceColorState[FREE_BUILD_MODE_FLAG] == 0 && Actor >= 1 && Actor <= ActorCountBytes[1]) {
         if (Amount > 0 && BALANCE > 0) {
             if (0x7FFFFFFFL - BALANCE - Amount < 0)
                 BALANCE = 0x7FFFFFFFL;
@@ -100,10 +100,10 @@ void AdjustActorBalance(int32_t Amount, uint8_t Actor)
                                 PStrCat(Temp, CurrencyTextPtr), Temp));
         if (Actor > PLAYER && Amount < 0) {
             switch (EconomyDifficulty) {
-                case 1:
+                case ECONOMY_DIFFICULTY_NORMAL:
                     BALANCE = BALANCE - Amount / 6;
                     break;
-                case 2:
+                case ECONOMY_DIFFICULTY_HARD:
                     BALANCE = BALANCE - Amount / 3;
                     break;
             }
@@ -1180,22 +1180,22 @@ void InitializeFinanceAndRegionState(void)
         SetActorLoanBalance(InitialFunds, ActorIndex);
     }
     switch (EconomyDifficulty) {
-        case 0:
+        case ECONOMY_DIFFICULTY_EASY:
             LoanLimit = LoanLimit * 2;
             InitialFunds = LoanLimit / 2;
-            GameFeatureFlags[5] = 0;
+            GameFeatureFlags[FEATURE_DISASTERS] = 0;
             PlayerRatingPenaltyFlag = 1;
             break;
-        case 1:
+        case ECONOMY_DIFFICULTY_NORMAL:
             LoanLimit = LoanLimit; /* as in the original */
             InitialFunds = LoanLimit / 2;
-            GameFeatureFlags[5] = 1;
+            GameFeatureFlags[FEATURE_DISASTERS] = 1;
             PlayerRatingPenaltyFlag = 0;
             break;
-        case 2:
+        case ECONOMY_DIFFICULTY_HARD:
             LoanLimit = LoanLimit / 2;
             InitialFunds = LoanLimit / 2;
-            GameFeatureFlags[5] = 1;
+            GameFeatureFlags[FEATURE_DISASTERS] = 1;
             PlayerRatingPenaltyFlag = 0;
             break;
     }
