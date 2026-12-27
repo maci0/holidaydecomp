@@ -28,10 +28,12 @@ class BaumenuDetailsTest(unittest.TestCase):
         form_end = source.index("    function HitTestBuildMenuControl(", form_start)
         form = (source[form_start:form_end]
                 + "    procedure DrawSelectedBuildingDetails;\n    " + "\n    ".join(helpers) + "\n  end;\n")
+        build_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/baumenu-details-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes,SysUtils;\n" + types + form
+            "unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes,SysUtils;\n"
+            + build_consts + "\n" + types + form
             + "\nprocedure Inspect(var A,B,C,D,E,F);\nvar ProbeForm:TBaumenue;\nimplementation\nuses MAP,GFX;\n"
             "procedure Inspect(var A,B,C,D,E,F);begin end;\n"
             + "\n".join(h.replace("procedure ", "procedure TBaumenue.", 1) + "\nbegin end;" for h in helpers)
@@ -48,7 +50,7 @@ class BaumenuDetailsTest(unittest.TestCase):
         rule_and_price_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;", gfx)
         self.assertIsNotNone(rule_and_price_types)
         formatter = "function FormatScaledInteger(Value:LongInt):string;"
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + rule_and_price_types[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\ntype\n" + rule_and_price_types[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
                                       + formatter + "begin FormatScaledInteger:='';end;\n"
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"

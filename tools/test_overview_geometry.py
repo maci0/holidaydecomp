@@ -45,10 +45,12 @@ class OverviewGeometryTest(unittest.TestCase):
         grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                          for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"))
         outline = next(line for line in source.splitlines() if line.startswith("  OutlineGeometry: "))
+        overview_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/overview-geometry-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\ntype\n"
+            "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\n"
+            + overview_consts + "\ntype\n"
             "POverviewLayerAtlasBounds=Pointer;\n" + grid + "\n" + "\n".join(records)
             + "\n" + form
             + "\n".join(declarations) + "\n    " + helper + "\n    " + "\n    ".join(other_helpers)

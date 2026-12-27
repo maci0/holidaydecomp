@@ -168,6 +168,7 @@ def _fixture():
     names = sorted({source for source, _ in DATA_BINDINGS.values()})
     captures = "\n".join(f" Captured[{index}]:=Ofs({source});"
                          for index, source in enumerate(names))
+    (ROOT / ".scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
         work = Path(temporary)
         with locked(ROOT, quiet=True):

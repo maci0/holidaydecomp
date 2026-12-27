@@ -36,6 +36,7 @@ def _fixture():
                     "Ofs(HIGHSCOR.ScoreBackButtonVMT)", "Ofs(HIGHSCOR.ScoreClearButtonVMT)",
                     "Ofs(MAP.EndingFormPtr)", "Ofs(MAP.OptionsFormSlot.FormPtr)"]
     capture = "\n".join(f" Captured[{i}] := {expression};" for i, expression in enumerate(expressions))
+    (ROOT / ".scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
         work = Path(temporary)
         with locked(ROOT, quiet=True):

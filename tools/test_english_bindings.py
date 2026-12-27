@@ -25,6 +25,7 @@ def _english_datmenu_fixture():
     from rebrew.compiler.delphi16 import compile_ne
     from rebrew.config import load_config
 
+    (ROOT / ".scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
         work = Path(temporary)
         with locked(ROOT, quiet=True):
@@ -590,6 +591,7 @@ class EnglishBindingTest(unittest.TestCase):
         reference = REFERENCES[1].read_bytes()
         expected = dfm.parse_forms(reference)
         self.assertEqual(len(expected), 23)
+        (ROOT / ".scratch").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
             work = Path(temporary)
             with locked(ROOT, quiet=True):

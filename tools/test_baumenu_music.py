@@ -58,6 +58,9 @@ class BaumenuMusicTest(unittest.TestCase):
         (work / "SCHLUSS.PAS").write_text("unit SCHLUSS;interface\ntype\n" + playlist + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure StartMusicPlayback;procedure UpdateMidiPlayback;\n"
                                           "procedure Inspect(var A,B,C,D,E,F);\nimplementation\nuses DataVal,MAP,BACKGROU,SCHLUSS;\n"
+                                          "const InitialSavedMusicPosition = 12345;\n"
+                                          "var BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;\n"
+                                          "  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute DataVal.Data3000;\n"
                                           "procedure Inspect(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"

@@ -211,31 +211,40 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                 return "\n".join(out)
             return eval_for({"ENGLISH"}), eval_for(set())
 
-        def number(value: str) -> int:
+        datmenu_en, datmenu_de = variants(_unit("DATMENU"))
+
+        def consts(text: str) -> dict[str, int]:
+            return {k: int(v) for k, v in re.findall(r"(?m)^\s*(FileMenuRegion\w+)\s*=\s*(\d+);", text)}
+
+        en_consts, de_consts = consts(datmenu_en), consts(datmenu_de)
+
+        def number(value: str, table: dict[str, int]) -> int:
+            if value in table:
+                return table[value]
             return int(value[1:], 16) if value.startswith("$") else int(value)
 
-        def hits(text: str) -> list[int]:
-            return [number(v) for v in re.findall(r"IsFileMenuRegionHit\(X, Y, (\$[0-9A-F]+|\d+)\)", text)]
+        def hits(text: str, table: dict[str, int]) -> list[int]:
+            return [number(v, table) for v in re.findall(r"IsFileMenuRegionHit\(X, Y, (\$[0-9A-F]+|\d+|FileMenuRegion\w+)\)", text)]
 
-        def regions(text: str) -> list[int]:
-            return [number(v) for v in re.findall(r"MAP\.FileMenuState\.PressedRegion = (\$[0-9A-F]+|\d+)", text)]
+        def regions(text: str, table: dict[str, int]) -> list[int]:
+            return [number(v, table) for v in re.findall(r"MAP\.FileMenuState\.PressedRegion = (\$[0-9A-F]+|\d+|FileMenuRegion\w+)", text)]
 
-        def redraws(text: str) -> list[int]:
-            return [number(v) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+)\)", text)]
+        def redraws(text: str, table: dict[str, int]) -> list[int]:
+            return [number(v, table) for v in re.findall(r"RestoreFileMenuButton\((\$[0-9A-F]+|\d+|FileMenuRegion\w+)\)", text)]
 
         down, main_down = variants(_method("TDateimenue", "DateimenuebildMouseDown"))
-        self.assertEqual(hits(down), [1, 20, 22, 18, 9, 11, 14, 16, 2])
-        self.assertEqual(hits(main_down), [1, 18, 20, 16, 9, 11, 14, 2])
+        self.assertEqual(hits(down, en_consts), [1, 20, 22, 18, 9, 11, 14, 16, 2])
+        self.assertEqual(hits(main_down, de_consts), [1, 18, 20, 16, 9, 11, 14, 2])
         up, main_up = variants(_method("TDateimenue", "DateimenuebildMouseUp"))
-        self.assertEqual(regions(up), [1, 20, 22, 18, 9, 11, 14, 16, 2])
-        self.assertEqual(regions(main_up), [1, 18, 20, 16, 9, 11, 14, 2])
-        self.assertEqual(redraws(up), [1, 19, 21, 17, 8, 10, 13, 15])
-        self.assertEqual(redraws(main_up), [1, 17, 19, 15, 8, 10, 13])
-        self.assertIn("if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile;", up)
-        delete = up[up.index("else if MAP.FileMenuState.PressedRegion = 14"):up.index("else if MAP.FileMenuState.PressedRegion = 16")]
+        self.assertEqual(regions(up, en_consts), [1, 20, 22, 18, 9, 11, 14, 16, 2])
+        self.assertEqual(regions(main_up, de_consts), [1, 18, 20, 16, 9, 11, 14, 2])
+        self.assertEqual(redraws(up, en_consts), [1, 19, 21, 17, 8, 10, 13, 15])
+        self.assertEqual(redraws(main_up, de_consts), [1, 17, 19, 15, 8, 10, 13])
+        self.assertIn("if IsFileMenuRegionHit(X, Y, FileMenuRegionDeleteHit) then DeleteSelectedMapFile;", up)
+        delete = up[up.index("else if MAP.FileMenuState.PressedRegion = FileMenuRegionDeleteHit"):up.index("else if MAP.FileMenuState.PressedRegion = FileMenuRegionNewGameHit")]
         self.assertNotIn("MAP.FileMenuState.NameEntryAction", delete)
         self.assertNotIn("DeleteSelectedMapFile", main_up)
-        self.assertIn("if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;", up)
+        self.assertIn("if IsFileMenuRegionHit(X, Y, FileMenuRegionNewGameHit) then DATEN.ReturnToStartMenu;", up)
         key_body = _method("TDateimenue", "FormKeyDown")
         guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile;\n{$ENDIF}"
         self.assertEqual(key_body.count(guarded_delete), 1)
@@ -254,20 +263,15 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             (21, "CommonCaptionConfirm"),
             (19, "CommonCaptionCancel"),
         ]
-        def build(text: str, arm: int) -> str:
-            return re.sub(r"\{\$IFDEF ENGLISH\}\n(.*?)\n\{\$ELSE\}\n(.*?)\n\{\$ENDIF\}", lambda m: m[arm], text, flags=re.S)
-
         for symbol, call in (("TDateimenue.RestoreFileMenuButton", "DrawFileMenuButtonCaption"),
                              ("TDateimenue.DrawPressedFileMenuButton", "DrawPressedFileMenuButtonCaption")):
-            body = _defined("DATMENU", "procedure " + symbol)
-            english, main = build(body, 1), build(body, 2)
-            cases = re.findall(r"(?m)^\s*(\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[MAP\.(CommonCaption\w+)\]", english)
-            self.assertEqual([(int(a), b) for a, b in cases], expected)
+            english, main = variants(_defined("DATMENU", "procedure " + symbol))
+            cases = re.findall(r"(?m)^\s*(FileMenuRegion\w+|\d+):\s*" + call + r"\(RegionIndex,[^;]*?\^\[MAP\.(CommonCaption\w+)\]", english)
+            self.assertEqual([(number(a, en_consts), b) for a, b in cases], expected)
             self.assertNotIn("CommonCaptionDelete", main)
-        body = _defined("DATMENU", "procedure TDateimenue.DrawFileMenuCaptions")
-        english, main = build(body, 1), build(body, 2)
-        calls = re.findall(r"DrawFileMenuButtonCaption\((\d+),[^;]*?\^\[MAP\.(CommonCaption\w+)\]", english)
-        self.assertEqual([(int(a), b) for a, b in calls], expected)
+        english, main = variants(_defined("DATMENU", "procedure TDateimenue.DrawFileMenuCaptions"))
+        calls = re.findall(r"DrawFileMenuButtonCaption\((FileMenuRegion\w+|\d+),[^;]*?\^\[MAP\.(CommonCaption\w+)\]", english)
+        self.assertEqual([(number(a, en_consts), b) for a, b in calls], expected)
         self.assertNotIn("CommonCaptionDelete", main)
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
@@ -279,8 +283,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);", body)
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
+        self.assertIn("EndMenuRegionTitleBar = 2;", _unit("ENDE"))
         body = _method("TEndeform", "EndeImageMouseMove")
-        self.assertIn("if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then", body)
+        self.assertIn("if (MAP.EndMenuResources.PressedControlId = EndMenuRegionTitleBar) and (ssLeft in Shift) then", body)
         self.assertIn("Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),", body)
         self.assertIn("Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
@@ -294,13 +299,16 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PointInEndMenuRegion := GFX.PointWithinBounds(X, Y,", body)
 
     def test_button_restore_draws_only_the_two_native_text_rows(self) -> None:
+        unit_text = _unit("ENDE")
+        self.assertIn("EndMenuRegionConfirm = 6;", unit_text)
+        self.assertIn("EndMenuRegionCancel = 4;", unit_text)
         body = _free(4, "procedure TEndeform.RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);")
         self.assertIn("RestoreEndMenuButtonBackground(ButtonIndex);", body)
         self.assertIn("case ButtonIndex of", body)
         self.assertIn("^[MAP.CommonCaptionConfirm]);", body)
         self.assertIn("^[MAP.CommonCaptionCancel]);", body)
-        self.assertIn("  6:", body)
-        self.assertIn("  4:", body)
+        self.assertIn("  EndMenuRegionConfirm:", body)
+        self.assertIn("  EndMenuRegionCancel:", body)
         self.assertIn("procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);",
                       [header for header, _ in pascal_source.segment_routines(4)])
 
