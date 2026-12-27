@@ -208,14 +208,14 @@
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2110",
+      "src": "ABRECHNE.PAS:2114",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2110",
+      "src": "ABRECHNE.PAS:2114",
       "from": "economy"
     },
     {

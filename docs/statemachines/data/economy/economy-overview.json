@@ -111,7 +111,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2112"
+      "src": "ABRECHNE.PAS:2116"
     },
     {
       "from": "idle",
@@ -146,7 +146,7 @@
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:1971"
+      "src": "ABRECHNE.PAS:1975"
     },
     {
       "from": "finance-ledger",

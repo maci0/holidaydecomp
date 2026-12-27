@@ -107,7 +107,7 @@
     {
       "from": "entry-points",
       "to": "ai-planning",
-      "src": "ABRECHNE.PAS:1976",
+      "src": "ABRECHNE.PAS:1980",
       "doc": "The accounting phase can advance one computer opponent.",
       "event": "run-ai-task",
       "calls": [
@@ -141,7 +141,7 @@
     {
       "from": "ai-planning",
       "to": "entry-points",
-      "src": "ABRECHNE.PAS:1976",
+      "src": "ABRECHNE.PAS:1980",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },

@@ -49,18 +49,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Plan | tick | `!bankrupt && loanTrouble && randomRoll >= 1` | Wait | A company in loan trouble usually waits instead of building. |  | `BalanceActorLoans` | [`BAUEN.PAS:1354`](../../../../src/main/BAUEN.PAS#L1354) |
-| 1 | Plan | tick | `!bankrupt && randomRoll == 0` | Redevelop | A zero roll chooses redevelopment after the loan check. |  | `BalanceActorLoans` | [`BAUEN.PAS:1351`](../../../../src/main/BAUEN.PAS#L1351) |
-| 2 | Plan | tick | `!bankrupt && !loanTrouble && randomRoll >= 1` | Build | Without loan trouble the normal nonzero roll returns to building. |  | `BalanceActorLoans` | [`BAUEN.PAS:1357`](../../../../src/main/BAUEN.PAS#L1357) |
-| 3 | Wait | tick | `!bankrupt && waitTicks < 10` | Wait | Count one more wait step for this actor. | `waitTicks += 1` |  | [`BAUEN.PAS:1399`](../../../../src/main/BAUEN.PAS#L1399) |
-| 4 | Wait | tick | `!bankrupt && waitTicks >= 10` | Plan | The eleventh wait step sends the company back to planning. | `waitTicks = 0` |  | [`BAUEN.PAS:1400`](../../../../src/main/BAUEN.PAS#L1400) |
-| 5 | Redevelop | tick | `!bankrupt && redevelopmentTicks < 1` | Redevelop | Wait until the redevelopment scan is due. | `redevelopmentTicks += 1` |  | [`BAUEN.PAS:1365`](../../../../src/main/BAUEN.PAS#L1365) |
-| 6 | Redevelop | tick | `!bankrupt && redevelopmentTicks >= 1 && !eligible` | Wait | Wait if there is no eligible poorly performing property. | `redevelopmentTicks = 0` | `FindLowestEligibleBuildingPercent` | [`BAUEN.PAS:1393`](../../../../src/main/BAUEN.PAS#L1393) |
-| 7 | Redevelop | tick | `!bankrupt && redevelopmentTicks >= 1 && eligible` | Plan | Handle the target and return to planning. The action can be an auction attempt or demolition. | `redevelopmentTicks = 0` | `FindLowestEligibleBuildingPercent` `ArmTimedEvent or DemolishTileOrBuilding` | [`BAUEN.PAS:1390`](../../../../src/main/BAUEN.PAS#L1390) |
-| 8 | Build | tick | `!bankrupt && buildTask == 0` | Build | Keep the building task when its substate does not change the outer task. |  | `AdvanceActorBuildingState` | [`BAUEN.PAS:1343`](../../../../src/main/BAUEN.PAS#L1343) |
-| 9 | Build | tick | `!bankrupt && buildTask == 2` | Plan | Return to planning when the building step signals a planning handoff. |  | `AdvanceActorBuildingState` | [`BAUEN.PAS:1343`](../../../../src/main/BAUEN.PAS#L1343) |
-| 10 | Build | tick | `!bankrupt && buildTask == 4` | Wait | Wait when the building choice substate signals no available choice. |  | `AdvanceActorBuildingState` | [`BAUEN.PAS:1343`](../../../../src/main/BAUEN.PAS#L1343) |
-| 11 | any state | tick | `bankrupt` | same state | Leave the task and its counters unchanged for a bankrupt company. |  |  | [`BAUEN.PAS:1341`](../../../../src/main/BAUEN.PAS#L1341) |
+| 0 | Plan | tick | `!bankrupt && loanTrouble && randomRoll >= 1` | Wait | A company in loan trouble usually waits instead of building. |  | `BalanceActorLoans` | [`BAUEN.PAS:1363`](../../../../src/main/BAUEN.PAS#L1363) |
+| 1 | Plan | tick | `!bankrupt && randomRoll == 0` | Redevelop | A zero roll chooses redevelopment after the loan check. |  | `BalanceActorLoans` | [`BAUEN.PAS:1360`](../../../../src/main/BAUEN.PAS#L1360) |
+| 2 | Plan | tick | `!bankrupt && !loanTrouble && randomRoll >= 1` | Build | Without loan trouble the normal nonzero roll returns to building. |  | `BalanceActorLoans` | [`BAUEN.PAS:1366`](../../../../src/main/BAUEN.PAS#L1366) |
+| 3 | Wait | tick | `!bankrupt && waitTicks < 10` | Wait | Count one more wait step for this actor. | `waitTicks += 1` |  | [`BAUEN.PAS:1408`](../../../../src/main/BAUEN.PAS#L1408) |
+| 4 | Wait | tick | `!bankrupt && waitTicks >= 10` | Plan | The eleventh wait step sends the company back to planning. | `waitTicks = 0` |  | [`BAUEN.PAS:1409`](../../../../src/main/BAUEN.PAS#L1409) |
+| 5 | Redevelop | tick | `!bankrupt && redevelopmentTicks < 1` | Redevelop | Wait until the redevelopment scan is due. | `redevelopmentTicks += 1` |  | [`BAUEN.PAS:1374`](../../../../src/main/BAUEN.PAS#L1374) |
+| 6 | Redevelop | tick | `!bankrupt && redevelopmentTicks >= 1 && !eligible` | Wait | Wait if there is no eligible poorly performing property. | `redevelopmentTicks = 0` | `FindLowestEligibleBuildingPercent` | [`BAUEN.PAS:1402`](../../../../src/main/BAUEN.PAS#L1402) |
+| 7 | Redevelop | tick | `!bankrupt && redevelopmentTicks >= 1 && eligible` | Plan | Handle the target and return to planning. The action can be an auction attempt or demolition. | `redevelopmentTicks = 0` | `FindLowestEligibleBuildingPercent` `ArmTimedEvent or DemolishTileOrBuilding` | [`BAUEN.PAS:1399`](../../../../src/main/BAUEN.PAS#L1399) |
+| 8 | Build | tick | `!bankrupt && buildTask == 0` | Build | Keep the building task when its substate does not change the outer task. |  | `AdvanceActorBuildingState` | [`BAUEN.PAS:1352`](../../../../src/main/BAUEN.PAS#L1352) |
+| 9 | Build | tick | `!bankrupt && buildTask == 2` | Plan | Return to planning when the building step signals a planning handoff. |  | `AdvanceActorBuildingState` | [`BAUEN.PAS:1352`](../../../../src/main/BAUEN.PAS#L1352) |
+| 10 | Build | tick | `!bankrupt && buildTask == 4` | Wait | Wait when the building choice substate signals no available choice. |  | `AdvanceActorBuildingState` | [`BAUEN.PAS:1352`](../../../../src/main/BAUEN.PAS#L1352) |
+| 11 | any state | tick | `bankrupt` | same state | Leave the task and its counters unchanged for a bankrupt company. |  |  | [`BAUEN.PAS:1350`](../../../../src/main/BAUEN.PAS#L1350) |
 
 ## Events
 
