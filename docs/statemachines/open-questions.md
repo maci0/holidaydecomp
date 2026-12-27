@@ -27,9 +27,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md)
 
-- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:192, ENDE.PAS:247); the model folds both into down-cancel.
-- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:346); it runs on every Hide, including the quit path.
-- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:212, ENDE.PAS:275).
+- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:203, ENDE.PAS:258); the model folds both into down-cancel.
+- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:359); it runs on every Hide, including the quit path.
+- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:223, ENDE.PAS:286).
 
 ### [Holiday Island](machines/app/holiday-island.md)
 
