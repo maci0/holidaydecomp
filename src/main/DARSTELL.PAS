@@ -1161,7 +1161,7 @@ begin
         FirstColumn := TileX - ViewX + (TileY - ViewY) - 1;
         LastColumn := FirstColumn + 1;
         Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
-        UpperRow := 19 - Projection;
+        UpperRow := LastViewportColumn - Projection;
         LowerRow := UpperRow - 1;
         LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
         UpperBoundHeight := GetMaxCellHeight(TileX, TileY);

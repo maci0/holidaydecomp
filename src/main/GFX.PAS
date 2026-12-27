@@ -562,6 +562,10 @@ begin
   ValidateTilePlacement := ResultCode;
 end;
 
+const
+  ByteBufferMaxEntries = 254;
+  ByteBufferNotFound = 255;
+
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer(var Buffer: PByteBuffer);
 begin
@@ -572,14 +576,14 @@ end;
 { ADDRESS: MAIN 0x00060af2 }
 function AppendByteBufferEntry(var Buffer: PByteBuffer; Value: Byte): Byte;
 begin
-  if Buffer^[0] < 254 then
+  if Buffer^[0] < ByteBufferMaxEntries then
   begin
     Inc(Buffer^[0]);
     Buffer^[Buffer^[0]] := Value;
     AppendByteBufferEntry := Buffer^[0];
   end
   else
-    AppendByteBufferEntry := 255;
+    AppendByteBufferEntry := ByteBufferNotFound;
 end;
 
 { ADDRESS: MAIN 0x00060b3d }
@@ -588,7 +592,7 @@ begin
   if (GetByteBufferCount(Buffer) >= Index) and (Index > 0) then
     GetByteBufferEntry := Buffer^[Index]
   else
-    GetByteBufferEntry := 255;
+    GetByteBufferEntry := ByteBufferNotFound;
 end;
 
 { ADDRESS: MAIN 0x00060b76 }
@@ -604,7 +608,7 @@ begin
     Dec(Buffer^[0]);
   end
   else
-    RemoveByteBufferEntry := 255;
+    RemoveByteBufferEntry := ByteBufferNotFound;
 end;
 
 { ADDRESS: MAIN 0x00060c01 }
@@ -660,14 +664,14 @@ begin
   if {$IFDEF WIN32}IsValidMapPoint(TileX, TileY){$ELSE}IsValidPackedMapPoint(PackedTile){$ENDIF} then
   begin
     Index := AppendByteBufferEntry(Queue.Values, Value);
-    if (Index <> 255) and (AppendByteBufferEntry(Queue.XCoordinates, Byte(TileX)) = Index) and
+    if (Index <> ByteBufferNotFound) and (AppendByteBufferEntry(Queue.XCoordinates, Byte(TileX)) = Index) and
       (AppendByteBufferEntry(Queue.YCoordinates, Byte(TileY)) = Index) then
       AppendCoordinateQueueEntry := Index
     else
-      AppendCoordinateQueueEntry := 255;
+      AppendCoordinateQueueEntry := ByteBufferNotFound;
   end
   else
-    AppendCoordinateQueueEntry := 255;
+    AppendCoordinateQueueEntry := ByteBufferNotFound;
 end;
 
 { ADDRESS: MAIN 0x00060d20 }
@@ -684,12 +688,12 @@ var
   EntryValue: Byte;
 begin
   EntryValue := RemoveByteBufferEntry(Queue.Values, Index);
-  if (EntryValue <> 255) and
-    (RemoveByteBufferEntry(Queue.YCoordinates, Index) <> 255) and
-    (RemoveByteBufferEntry(Queue.XCoordinates, Index) <> 255) then
+  if (EntryValue <> ByteBufferNotFound) and
+    (RemoveByteBufferEntry(Queue.YCoordinates, Index) <> ByteBufferNotFound) and
+    (RemoveByteBufferEntry(Queue.XCoordinates, Index) <> ByteBufferNotFound) then
     RemoveCoordinateQueueEntry := EntryValue
   else
-    RemoveCoordinateQueueEntry := 255;
+    RemoveCoordinateQueueEntry := ByteBufferNotFound;
 end;
 
 { ADDRESS: MAIN 0x00060dcb }
@@ -701,7 +705,7 @@ begin
   if (GetByteBufferCount(Queue.XCoordinates) = Count) and (GetByteBufferCount(Queue.YCoordinates) = Count) then
     GetCoordinateQueueCount := Count
   else
-    GetCoordinateQueueCount := 255;
+    GetCoordinateQueueCount := ByteBufferNotFound;
 end;
 
 { ADDRESS: MAIN 0x00060e15 }
@@ -894,7 +898,8 @@ begin
   MAP.BitmapCanvases.GroundCanvas := MAP.GroundAtlasDC;
 {$ENDIF}
   MAP.BitmapCanvases.Building9Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Canvas.Handle;
-  MAP.BitmapCanvases.GroundAnimationCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
+  MAP.BitmapCanvases.GroundAnimationCanvas :=
+    Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
   MAP.BitmapCanvases.FlightCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Canvas.Handle;
 end;
 
@@ -1031,7 +1036,8 @@ begin
     for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(MAP.LastHalfTileIndex, CenterY + Radius) do
     begin
       Distance := Abs(CenterX - CoarseX) + Abs(CenterY - CoarseY);
-      CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) + PercentIdentity;
+      CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) +
+        PercentIdentity;
       if ReverseScale <> 0 then CellPercent := (CellPercent div 2 + PercentIdentity * PercentIdentity) div CellPercent;
       MAP.CoarseMapValues^[CoarseX, CoarseY] := Byte(MaxInt32(2,
         MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
@@ -1054,7 +1060,8 @@ begin
     for CoarseY := MaxInt32(0, CenterY - Radius) to MinInt32(MAP.LastHalfTileIndex, CenterY + Radius) do
     begin
       Distance := Abs(CenterX - CoarseX) + Abs(CenterY - CoarseY);
-      CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) + PercentIdentity;
+      CellPercent := (ScalePercent - PercentIdentity) * MaxInt32(0, Radius + 1 - Distance) div (Radius + 1) +
+        PercentIdentity;
       if ReverseScale <> 0 then CellPercent := (CellPercent div 2 + PercentIdentity * PercentIdentity) div CellPercent;
       MAP.CoarseMapValues^[CoarseX, CoarseY] := Byte(MaxInt32(2,
         MinInt32(255, (MAP.CoarseMapValues^[CoarseX, CoarseY] * CellPercent + 50) div PercentIdentity)));
@@ -1177,13 +1184,17 @@ end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
+{$IFDEF PLUS}
+const
+  StatusStripHeight = 16;
+{$ENDIF}
 var
   DestinationDC, SourceDC: HDC;
 begin
   SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(MainScreenForm.Statusimage).Handle;
-  WinProcs.BitBlt(DestinationDC, Left, 0, Width, 16, SourceDC, Left, 0, SRCCOPY);
+  WinProcs.BitBlt(DestinationDC, Left, 0, Width, StatusStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
   DestinationDC := MainScreenForm.Statusimage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.Statusimage.Height,

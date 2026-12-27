@@ -2458,8 +2458,11 @@ begin
 end;
 
 procedure TEditor.KeyPress(var Key: Char);
+const
+  CtrlAChar = #1;
+  EscapeChar = #27;
 begin
-  if Key in [#1, #27] then
+  if Key in [CtrlAChar, EscapeChar] then
   begin
     Key := #0;
     Exit;

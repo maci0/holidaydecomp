@@ -53,51 +53,72 @@ implementation
 
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
 
+const
+  CompassSouthButton = 0;
+  CompassEastButton = 1;
+  CompassNorthButton = 2;
+  CompassWestButton = 3;
+
+  FacingSouth = 0;
+  FacingWest = 1;
+  FacingNorth = 2;
+  FacingEast = 3;
+
+  CompassBackgroundBitmap = 0;
+  CompassSouthBitmap = 1;
+  CompassSouthPressedBitmap = 2;
+  CompassEastBitmap = 3;
+  CompassEastPressedBitmap = 4;
+  CompassNorthBitmap = 5;
+  CompassNorthPressedBitmap = 6;
+  CompassWestBitmap = 7;
+  CompassWestPressedBitmap = 8;
+
 { ADDRESS: MAIN 0x000729e3 }
 procedure TCompassSouthToggle.Activate;
 begin
-  SetMapOrientation(0);
+  SetMapOrientation(FacingSouth);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[1].ClearSelection(Bild);
-    ModeButtons[2].ClearSelection(Bild);
-    ModeButtons[3].ClearSelection(Bild);
+    ModeButtons[CompassEastButton].ClearSelection(Bild);
+    ModeButtons[CompassNorthButton].ClearSelection(Bild);
+    ModeButtons[CompassWestButton].ClearSelection(Bild);
   end;
 end;
 
 { ADDRESS: MAIN 0x00072a41 }
 procedure TCompassEastToggle.Activate;
 begin
-  SetMapOrientation(3);
+  SetMapOrientation(FacingEast);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[0].ClearSelection(Bild);
-    ModeButtons[2].ClearSelection(Bild);
-    ModeButtons[3].ClearSelection(Bild);
+    ModeButtons[CompassSouthButton].ClearSelection(Bild);
+    ModeButtons[CompassNorthButton].ClearSelection(Bild);
+    ModeButtons[CompassWestButton].ClearSelection(Bild);
   end;
 end;
 
 { ADDRESS: MAIN 0x00072a9f }
 procedure TCompassNorthToggle.Activate;
 begin
-  SetMapOrientation(2);
+  SetMapOrientation(FacingNorth);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[0].ClearSelection(Bild);
-    ModeButtons[1].ClearSelection(Bild);
-    ModeButtons[3].ClearSelection(Bild);
+    ModeButtons[CompassSouthButton].ClearSelection(Bild);
+    ModeButtons[CompassEastButton].ClearSelection(Bild);
+    ModeButtons[CompassWestButton].ClearSelection(Bild);
   end;
 end;
 
 { ADDRESS: MAIN 0x00072afd }
 procedure TCompassWestToggle.Activate;
 begin
-  SetMapOrientation(1);
+  SetMapOrientation(FacingWest);
   with TKompassform(CompassFormPtr) do
   begin
-    ModeButtons[0].ClearSelection(Bild);
-    ModeButtons[1].ClearSelection(Bild);
-    ModeButtons[2].ClearSelection(Bild);
+    ModeButtons[CompassSouthButton].ClearSelection(Bild);
+    ModeButtons[CompassEastButton].ClearSelection(Bild);
+    ModeButtons[CompassNorthButton].ClearSelection(Bild);
   end;
 end;
 
@@ -115,40 +136,40 @@ procedure TKompassform.InitializeCompass;
 const
   CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = 278 + ControlExtraBytes);
 begin
-  Bitmaps[0] := Graphics.TBitmap.Create;
-  Bitmaps[1] := Graphics.TBitmap.Create;
-  Bitmaps[2] := Graphics.TBitmap.Create;
-  Bitmaps[3] := Graphics.TBitmap.Create;
-  Bitmaps[4] := Graphics.TBitmap.Create;
-  Bitmaps[5] := Graphics.TBitmap.Create;
-  Bitmaps[6] := Graphics.TBitmap.Create;
-  Bitmaps[7] := Graphics.TBitmap.Create;
-  Bitmaps[8] := Graphics.TBitmap.Create;
-  Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'komp.bmp');
-  Bitmaps[1].LoadFromFile(MAP.BitmapDirectory + 'kompsu.bmp');
-  Bitmaps[2].LoadFromFile(MAP.BitmapDirectory + 'kompsupr.bmp');
-  Bitmaps[3].LoadFromFile(MAP.BitmapDirectory + 'kompos.bmp');
-  Bitmaps[4].LoadFromFile(MAP.BitmapDirectory + 'kompospr.bmp');
-  Bitmaps[5].LoadFromFile(MAP.BitmapDirectory + 'kompno.bmp');
-  Bitmaps[6].LoadFromFile(MAP.BitmapDirectory + 'kompnopr.bmp');
-  Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'kompwe.bmp');
-  Bitmaps[8].LoadFromFile(MAP.BitmapDirectory + 'kompwepr.bmp');
+  Bitmaps[CompassBackgroundBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassSouthBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassSouthPressedBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassEastBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassEastPressedBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassNorthBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassNorthPressedBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassWestBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassWestPressedBitmap] := Graphics.TBitmap.Create;
+  Bitmaps[CompassBackgroundBitmap].LoadFromFile(MAP.BitmapDirectory + 'komp.bmp');
+  Bitmaps[CompassSouthBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompsu.bmp');
+  Bitmaps[CompassSouthPressedBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompsupr.bmp');
+  Bitmaps[CompassEastBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompos.bmp');
+  Bitmaps[CompassEastPressedBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompospr.bmp');
+  Bitmaps[CompassNorthBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompno.bmp');
+  Bitmaps[CompassNorthPressedBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompnopr.bmp');
+  Bitmaps[CompassWestBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompwe.bmp');
+  Bitmaps[CompassWestPressedBitmap].LoadFromFile(MAP.BitmapDirectory + 'kompwepr.bmp');
   PNativeCompassCollapseButton(@CollapseButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
-  PNativeCompassSouthToggle(@ModeButtons[0])^.Initialize(
-    @Bitmaps[1], @Bitmaps[2], '', 0, GFX.FontBody, 20, 53, 20, 20);
-  PNativeCompassEastToggle(@ModeButtons[1])^.Initialize(
-    @Bitmaps[3], @Bitmaps[4], '', 0, GFX.FontBody, 37, 36, 20, 20);
-  PNativeCompassNorthToggle(@ModeButtons[2])^.Initialize(
-    @Bitmaps[5], @Bitmaps[6], '', 0, GFX.FontBody, 20, 19, 20, 20);
-  PNativeCompassWestToggle(@ModeButtons[3])^.Initialize(
-    @Bitmaps[7], @Bitmaps[8], '', 0, GFX.FontBody, 3, 36, 20, 20);
-  Bild.Canvas.Draw(0, 0, Bitmaps[0]);
-  ModeButtons[0].Enable(Bild);
-  ModeButtons[1].Enable(Bild);
-  ModeButtons[2].Enable(Bild);
-  ModeButtons[3].Enable(Bild);
+  PNativeCompassSouthToggle(@ModeButtons[CompassSouthButton])^.Initialize(
+    @Bitmaps[CompassSouthBitmap], @Bitmaps[CompassSouthPressedBitmap], '', 0, GFX.FontBody, 20, 53, 20, 20);
+  PNativeCompassEastToggle(@ModeButtons[CompassEastButton])^.Initialize(
+    @Bitmaps[CompassEastBitmap], @Bitmaps[CompassEastPressedBitmap], '', 0, GFX.FontBody, 37, 36, 20, 20);
+  PNativeCompassNorthToggle(@ModeButtons[CompassNorthButton])^.Initialize(
+    @Bitmaps[CompassNorthBitmap], @Bitmaps[CompassNorthPressedBitmap], '', 0, GFX.FontBody, 20, 19, 20, 20);
+  PNativeCompassWestToggle(@ModeButtons[CompassWestButton])^.Initialize(
+    @Bitmaps[CompassWestBitmap], @Bitmaps[CompassWestPressedBitmap], '', 0, GFX.FontBody, 3, 36, 20, 20);
+  Bild.Canvas.Draw(0, 0, Bitmaps[CompassBackgroundBitmap]);
+  ModeButtons[CompassSouthButton].Enable(Bild);
+  ModeButtons[CompassEastButton].Enable(Bild);
+  ModeButtons[CompassNorthButton].Enable(Bild);
+  ModeButtons[CompassWestButton].Enable(Bild);
   Height := 76;
   Width := 60;
   Bild.Height := Height;
@@ -168,35 +189,35 @@ end;
 procedure TKompassform.ReleaseCompassWindowResources;
 begin
   Hide;
-  Bitmaps[0].Free;
-  Bitmaps[1].Free;
-  Bitmaps[2].Free;
-  Bitmaps[3].Free;
-  Bitmaps[4].Free;
-  Bitmaps[5].Free;
-  Bitmaps[6].Free;
-  Bitmaps[7].Free;
-  Bitmaps[8].Free;
+  Bitmaps[CompassBackgroundBitmap].Free;
+  Bitmaps[CompassSouthBitmap].Free;
+  Bitmaps[CompassSouthPressedBitmap].Free;
+  Bitmaps[CompassEastBitmap].Free;
+  Bitmaps[CompassEastPressedBitmap].Free;
+  Bitmaps[CompassNorthBitmap].Free;
+  Bitmaps[CompassNorthPressedBitmap].Free;
+  Bitmaps[CompassWestBitmap].Free;
+  Bitmaps[CompassWestPressedBitmap].Free;
 end;
 
 { ADDRESS: MAIN 0x0007314f }
 procedure TKompassform.ExpandCompass;
 begin
   CollapseButton.Enable(Bild);
-  ModeButtons[0].Selected := 0;
-  ModeButtons[1].Selected := 0;
-  ModeButtons[2].Selected := 0;
-  ModeButtons[3].Selected := 0;
+  ModeButtons[CompassSouthButton].Selected := 0;
+  ModeButtons[CompassEastButton].Selected := 0;
+  ModeButtons[CompassNorthButton].Selected := 0;
+  ModeButtons[CompassWestButton].Selected := 0;
   case DATEN.MapFacing of
-    0: ModeButtons[0].Selected := 1;
-    3: ModeButtons[1].Selected := 1;
-    2: ModeButtons[2].Selected := 1;
-    1: ModeButtons[3].Selected := 1;
+    FacingSouth: ModeButtons[CompassSouthButton].Selected := 1;
+    FacingEast: ModeButtons[CompassEastButton].Selected := 1;
+    FacingNorth: ModeButtons[CompassNorthButton].Selected := 1;
+    FacingWest: ModeButtons[CompassWestButton].Selected := 1;
   end;
-  ModeButtons[0].Draw(Bild);
-  ModeButtons[1].Draw(Bild);
-  ModeButtons[2].Draw(Bild);
-  ModeButtons[3].Draw(Bild);
+  ModeButtons[CompassSouthButton].Draw(Bild);
+  ModeButtons[CompassEastButton].Draw(Bild);
+  ModeButtons[CompassNorthButton].Draw(Bild);
+  ModeButtons[CompassWestButton].Draw(Bild);
   Height := Bild.Height;
 {$IFDEF PLUS}
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
@@ -212,20 +233,20 @@ end;
 { ADDRESS: MAIN 0x00073256 }
 procedure TKompassform.RefreshCompassModeSelection;
 begin
-  ModeButtons[0].Selected := 0;
-  ModeButtons[1].Selected := 0;
-  ModeButtons[2].Selected := 0;
-  ModeButtons[3].Selected := 0;
+  ModeButtons[CompassSouthButton].Selected := 0;
+  ModeButtons[CompassEastButton].Selected := 0;
+  ModeButtons[CompassNorthButton].Selected := 0;
+  ModeButtons[CompassWestButton].Selected := 0;
   case DATEN.MapFacing of
-    0: ModeButtons[0].Selected := 1;
-    3: ModeButtons[1].Selected := 1;
-    2: ModeButtons[2].Selected := 1;
-    1: ModeButtons[3].Selected := 1;
+    FacingSouth: ModeButtons[CompassSouthButton].Selected := 1;
+    FacingEast: ModeButtons[CompassEastButton].Selected := 1;
+    FacingNorth: ModeButtons[CompassNorthButton].Selected := 1;
+    FacingWest: ModeButtons[CompassWestButton].Selected := 1;
   end;
-  ModeButtons[0].Draw(Bild);
-  ModeButtons[1].Draw(Bild);
-  ModeButtons[2].Draw(Bild);
-  ModeButtons[3].Draw(Bild);
+  ModeButtons[CompassSouthButton].Draw(Bild);
+  ModeButtons[CompassEastButton].Draw(Bild);
+  ModeButtons[CompassNorthButton].Draw(Bild);
+  ModeButtons[CompassWestButton].Draw(Bild);
   Bild.Refresh;
 end;
 
@@ -233,10 +254,10 @@ end;
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   Drag.Active := 0;
-  if ModeButtons[0].SelectAtPoint(X, Y, Bild) or
-    ModeButtons[1].SelectAtPoint(X, Y, Bild) or
-    ModeButtons[2].SelectAtPoint(X, Y, Bild) or
-    ModeButtons[3].SelectAtPoint(X, Y, Bild) or
+  if ModeButtons[CompassSouthButton].SelectAtPoint(X, Y, Bild) or
+    ModeButtons[CompassEastButton].SelectAtPoint(X, Y, Bild) or
+    ModeButtons[CompassNorthButton].SelectAtPoint(X, Y, Bild) or
+    ModeButtons[CompassWestButton].SelectAtPoint(X, Y, Bild) or
     CollapseButton.HandleMouseDown(X, Y, Bild) then
     Bild.Refresh
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then

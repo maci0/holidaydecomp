@@ -23,7 +23,7 @@ const
 
 type
   TLanGrid = (lgHeight, lgGround, lgStructure, lgSlope, lgVariant, lgOwner, lgRating);
-  TLanList = (llPlacements, llFirst, llSecond, llRegions);
+  TLanList = (llPlacements, llLodgings, llFacilities, llRegions);
   TLanCounts = array[TLanList] of Word;
   TLanGrids = array[TLanGrid] of PChar;
   { Where the parts of a world lie: in the game's own tables or in a coder. }

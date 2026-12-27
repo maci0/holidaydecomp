@@ -1115,10 +1115,12 @@ end;
 
 { ADDRESS: MAIN 0x000326b9 }
 procedure TBaumenue.RemoveBuildMenuChoice(BuildingKind: Byte);
+const
+  NotFound = 255;
 var
   Mode, FoundIndex, ChoiceIndex: Integer;
 begin
-  FoundIndex := 255;
+  FoundIndex := NotFound;
   Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   for ChoiceIndex := 0 to Integer(ChoiceCounts^[Mode]) - 1 do
     if (BuildingKind = ChoiceVariants^[Mode, ChoiceIndex, 0]) or
@@ -1133,7 +1135,7 @@ begin
       ChoiceIndex := Integer(ChoiceCounts^[Mode]) - 1;
 {$ENDIF}
     end;
-  if FoundIndex <> 255 then
+  if FoundIndex <> NotFound then
   begin
     for ChoiceIndex := FoundIndex to Integer(ChoiceCounts^[Mode]) - 2 do
     begin

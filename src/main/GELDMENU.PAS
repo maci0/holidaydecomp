@@ -27,6 +27,11 @@ const
   FinanceMenuButtonBitmap = 13;
   FinancePressedMenuButtonBitmap = 14;
   FinanceViewAccounts = 0;
+  FinanceViewBalance = 1;
+  FinanceViewCashBalance = 2;
+  FinanceViewNetWorth = 3;
+  FinanceViewGuests = 4;
+  FinanceViewRatings = 5;
   FinanceItemNextRenovation = 18;
   FinanceItemPrevRenovation = 19;
   FinanceItemLessAdvertising = 20;
@@ -103,8 +108,8 @@ const
 
 {$IFDEF PLUS}
 procedure SelectLanFinanceCompany;
-procedure CopyLanFinanceAccounts(var First, Second: TFinanceAccountValues);
-procedure ApplyLanFinanceAccounts(const First, Second: TFinanceAccountValues);
+procedure CopyLanFinanceAccounts(var Company1, Company2: TFinanceAccountValues);
+procedure ApplyLanFinanceAccounts(const Company1, Company2: TFinanceAccountValues);
 procedure ApplyLanFinanceAction(Button: Byte);
 function LanPreviousFinanceTotal(Company: Byte): LongInt;
 procedure ReadLanFinanceAccounts(var StateFile: file);
@@ -203,6 +208,41 @@ uses WinProcs, ABRECHNE, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, LADEN, OPTIONEN, 
 
 const
   FinanceItemBoundsCount = 118;
+  FinanceItemWindow = 0;
+  FinanceItemHeadingFrame = 1;
+  FinanceItemBodyFrame = 2;
+  FinanceItemMenuFrame = 3;
+  FinanceItemHeadingBackground = 4;
+  FinanceItemTitleClose = 5;
+  FinanceItemTitleDrag = 6;
+  FinanceItemHeadingText = 7;
+  FinanceItemMenuBackground = 8;
+  FinanceItemFirstModeButton = 9;
+  FinanceItemLastModeButton = 14;
+  FinanceItemMenuClose = 15;
+  FinanceItemMenuCloseText = 16;
+  FinanceItemBodyBackground = 17;
+  FinanceItemAdvertisingLevel = 25;
+  FinanceItemAdvertisingCost = 26;
+  FinanceItemRenovationPeriod = 27;
+  FinanceItemGraphArea = 111;
+  FinanceItemGraphTitle = 112;
+  FinanceItemGraphMaxLabel = 113;
+  FinanceItemGraphMidLabel = 114;
+  FinanceItemGraphMinLabel = 115;
+  FinanceItemGraphStartDate = 116;
+  FinanceItemGraphEndDate = 117;
+
+  FinanceStyleRight = 0;
+  FinanceStyleCenter = 1;
+  FinanceStyleLeft = 2;
+  FinanceStyleTitleCenter = 3;
+  FinanceStyleRightRedraw = 4;
+  FinanceStyleCenterRedraw = 5;
+  FinanceStyleLeftRedraw = 6;
+  FinanceStyleAlertRightRedraw = 7;
+  FinanceStyleCenterPressed = 8;
+  FinanceStyleCenterReleased = 9;
 type
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
   TFinanceCaptionBanks = packed record
@@ -395,7 +435,8 @@ begin
           if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
-            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
+            DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
+              CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
@@ -407,7 +448,8 @@ begin
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] :=
               RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
-            DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
+            DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
+              CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
@@ -419,8 +461,10 @@ begin
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
               Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) - 1));
-            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
-            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
+            DrawFinanceText(FinanceItemAdvertisingLevel, FinanceStyleCenterRedraw,
+              CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
+            DrawFinanceText(FinanceItemAdvertisingCost, FinanceStyleRightRedraw,
+              GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
           end;
           BildImage.Refresh;
@@ -434,8 +478,10 @@ begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
               Byte(GFX.MinInt32(FinanceMaxAdvertisingLevel,
                 Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) + 1));
-            DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
-            DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
+            DrawFinanceText(FinanceItemAdvertisingLevel, FinanceStyleCenterRedraw,
+              CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
+            DrawFinanceText(FinanceItemAdvertisingCost, FinanceStyleRightRedraw,
+              GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
           end;
           BildImage.Refresh;
@@ -454,16 +500,16 @@ const
 { ADDRESS: MAIN 0x000e0820 }
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Button = mbLeft) and (HitTestFinanceItem(Word(X), Word(Y), 5) <> 0) then
+  if (Button = mbLeft) and (HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) <> 0) then
   begin
-    FinancePressedButton := 5;
-    DrawFinancePressedItem(5);
+    FinancePressedButton := FinanceItemTitleClose;
+    DrawFinancePressedItem(FinanceItemTitleClose);
     UeberschriftImage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
-  if HitTestFinanceItem(Word(X), Word(Y), 6) <> 0 then
+  if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleDrag) <> 0 then
   begin
-    FinancePressedButton := 6;
+    FinancePressedButton := FinanceItemTitleDrag;
     WinProcs.GetCursorPos(FinanceDragOffset);
     FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
     FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
@@ -475,7 +521,7 @@ end;
 { ADDRESS: MAIN 0x000e08e0 }
 procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (FinancePressedButton = 6) and (ssLeft in Shift) then
+  if (FinancePressedButton = FinanceItemTitleDrag) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(FinanceDragPosition);
     Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
@@ -486,19 +532,19 @@ end;
 { ADDRESS: MAIN 0x000e096d }
 procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if (Button = mbLeft) and (FinancePressedButton = 5) then
+  if (Button = mbLeft) and (FinancePressedButton = FinanceItemTitleClose) then
   begin
-    RestoreFinanceReleasedItem(5);
+    RestoreFinanceReleasedItem(FinanceItemTitleClose);
     UeberschriftImage.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if HitTestFinanceItem(Word(X), Word(Y), 5) <> 0 then
+    if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) <> 0 then
       FinanceMenuForm.CloseFinanceWindow;
   end;
-  if (FinancePressedButton = 6) and (FinanceTitleDoubleClick = 0) then
+  if (FinancePressedButton = FinanceItemTitleDrag) and (FinanceTitleDoubleClick = 0) then
 {$IFDEF PLUS}
-    TControl(MAP.FinanceMenuFormPtr).Height := (FinanceItemBounds^[0].Bottom + 1) * UIScale;
+    TControl(MAP.FinanceMenuFormPtr).Height := (FinanceItemBounds^[FinanceItemWindow].Bottom + 1) * UIScale;
 {$ELSE}
-    TControl(MAP.FinanceMenuFormPtr).Height := FinanceItemBounds^[0].Bottom + 1;
+    TControl(MAP.FinanceMenuFormPtr).Height := FinanceItemBounds^[FinanceItemWindow].Bottom + 1;
 {$ENDIF}
   FinancePressedButton := 0;
 end;
@@ -511,15 +557,15 @@ begin
   if Button = mbLeft then
     if FinanceMenuButton.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if HitTestFinanceItem(Word(X), Word(Y), 15) <> 0 then
+    else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMenuClose) <> 0 then
     begin
-      FinancePressedButton := 15;
-      DrawFinancePressedItem(15);
+      FinancePressedButton := FinanceItemMenuClose;
+      DrawFinancePressedItem(FinanceItemMenuClose);
       MenuImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
     else
-      for ItemIndex := 9 to 14 do
+      for ItemIndex := FinanceItemFirstModeButton to FinanceItemLastModeButton do
         if HitTestFinanceItem(Word(X), Word(Y), ItemIndex) <> 0 then
           if FinanceModeTables.ModeByItem[ItemIndex] <> FinanceViewMode then
           begin
@@ -542,12 +588,12 @@ begin
   begin
     if FinanceMenuButton.HandleMouseUp(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if FinancePressedButton = 15 then
+    else if FinancePressedButton = FinanceItemMenuClose then
     begin
-      RestoreFinanceReleasedItem(15);
+      RestoreFinanceReleasedItem(FinanceItemMenuClose);
       MenuImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestFinanceItem(Word(X), Word(Y), 15) <> 0 then
+      if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMenuClose) <> 0 then
         FinanceMenuForm.CloseFinanceWindow;
     end;
     FinancePressedButton := 0;
@@ -568,19 +614,19 @@ end;
 { ADDRESS: MAIN 0x000e0be5 }
 function TGeldmenuform.SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
 begin
-  if (ItemIndex >= 17) and (ItemIndex <= FinanceItemBoundsCount - 1) then
+  if (ItemIndex >= FinanceItemBodyBackground) and (ItemIndex <= FinanceItemBoundsCount - 1) then
   begin
     case FinanceViewMode of
-      0: SelectBitmap := FinanceBitmaps[FinanceMode0Bitmap];
-      1: SelectBitmap := FinanceBitmaps[FinanceMode1Bitmap];
+      FinanceViewAccounts: SelectBitmap := FinanceBitmaps[FinanceMode0Bitmap];
+      FinanceViewBalance: SelectBitmap := FinanceBitmaps[FinanceMode1Bitmap];
     else
       SelectBitmap := FinanceBitmaps[FinanceOtherModeBitmap];
     end;
     Exit;
   end;
-  if (ItemIndex >= 8) and (ItemIndex <= 16) then
+  if (ItemIndex >= FinanceItemMenuBackground) and (ItemIndex <= FinanceItemMenuCloseText) then
     SelectBitmap := FinanceBitmaps[FinanceMenuBitmap]
-  else if (ItemIndex >= 4) and (ItemIndex <= 7) then
+  else if (ItemIndex >= FinanceItemHeadingBackground) and (ItemIndex <= FinanceItemHeadingText) then
     SelectBitmap := FinanceBitmaps[FinanceHeadingBitmap];
 end;
 
@@ -620,26 +666,27 @@ var
 begin
   case Style of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    4, 7, 5, 6: RestoreFinanceItemBackground(ItemIndex);
+    FinanceStyleRightRedraw, FinanceStyleAlertRightRedraw,
+      FinanceStyleCenterRedraw, FinanceStyleLeftRedraw: RestoreFinanceItemBackground(ItemIndex);
   end;
   Image := SelectFinanceItemImage(ItemIndex);
   case Style of
-    2, 6:
+    FinanceStyleLeft, FinanceStyleLeftRedraw:
       GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignLeft, Text);
-    1, 5, 9:
+    FinanceStyleCenter, FinanceStyleCenterRedraw, FinanceStyleCenterReleased:
       GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
-    3:
+    FinanceStyleTitleCenter:
       GFX.DrawBitmapText(Image, GFX.FontTitle, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
-    0, 4:
+    FinanceStyleRight, FinanceStyleRightRedraw:
       GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
-    7:
+    FinanceStyleAlertRightRedraw:
       GFX.DrawBitmapText(Image, GFX.FontAlert, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
-    8:
+    FinanceStyleCenterPressed:
       GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left + 1, FinanceItemBounds^[ItemIndex].Top + 1,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
   end;
@@ -650,9 +697,15 @@ procedure TGeldmenuform.RestoreFinanceReleasedItem(ItemIndex: Byte);
 begin
   RestoreFinanceItemBackground(ItemIndex);
   case ItemIndex of
-    23: DrawFinanceText(FinanceTakeLoanLabelIndex, 9, FinanceWindowLabels^[FinanceTakeLoanLabelIndex]);
-    24: DrawFinanceText(FinanceRepayLoanLabelIndex, 9, FinanceWindowLabels^[FinanceRepayLoanLabelIndex]);
-    15: DrawFinanceText(16, 9, FinanceCloseLabelBank^.CloseLabel);
+    FinanceItemTakeLoan:
+      DrawFinanceText(FinanceTakeLoanLabelIndex, FinanceStyleCenterReleased,
+        FinanceWindowLabels^[FinanceTakeLoanLabelIndex]);
+    FinanceItemRepayLoan:
+      DrawFinanceText(FinanceRepayLoanLabelIndex, FinanceStyleCenterReleased,
+        FinanceWindowLabels^[FinanceRepayLoanLabelIndex]);
+    FinanceItemMenuClose:
+      DrawFinanceText(FinanceItemMenuCloseText, FinanceStyleCenterReleased,
+        FinanceCloseLabelBank^.CloseLabel);
   end;
 end;
 
@@ -663,20 +716,28 @@ var
 begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex));
   case ItemIndex of
-    5: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
-    23, 24: SourceDC := FinanceBitmaps[FinancePressedLoanBitmap].Canvas.Handle;
+    FinanceItemTitleClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+    FinanceItemTakeLoan, FinanceItemRepayLoan: SourceDC := FinanceBitmaps[FinancePressedLoanBitmap].Canvas.Handle;
     { kept: these label orders are the native compare order; sorting the labels changes the generated code. }
-    20, 18: SourceDC := FinanceBitmaps[FinancePressedAdvertisingBitmap].Canvas.Handle;
-    21, 19: SourceDC := FinanceBitmaps[FinancePressedRenovationBitmap].Canvas.Handle;
-    15: SourceDC := FinanceBitmaps[FinancePressedCloseBitmap].Canvas.Handle;
+    FinanceItemLessAdvertising, FinanceItemNextRenovation:
+      SourceDC := FinanceBitmaps[FinancePressedAdvertisingBitmap].Canvas.Handle;
+    FinanceItemMoreAdvertising, FinanceItemPrevRenovation:
+      SourceDC := FinanceBitmaps[FinancePressedRenovationBitmap].Canvas.Handle;
+    FinanceItemMenuClose: SourceDC := FinanceBitmaps[FinancePressedCloseBitmap].Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
     FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1,
     FinanceItemBounds^[ItemIndex].Bottom - FinanceItemBounds^[ItemIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ItemIndex of
-    23: DrawFinanceText(FinanceTakeLoanLabelIndex, 8, FinanceWindowLabels^[FinanceTakeLoanLabelIndex]);
-    24: DrawFinanceText(FinanceRepayLoanLabelIndex, 8, FinanceWindowLabels^[FinanceRepayLoanLabelIndex]);
-    15: DrawFinanceText(16, 8, FinanceCloseLabelBank^.CloseLabel);
+    FinanceItemTakeLoan:
+      DrawFinanceText(FinanceTakeLoanLabelIndex, FinanceStyleCenterPressed,
+        FinanceWindowLabels^[FinanceTakeLoanLabelIndex]);
+    FinanceItemRepayLoan:
+      DrawFinanceText(FinanceRepayLoanLabelIndex, FinanceStyleCenterPressed,
+        FinanceWindowLabels^[FinanceRepayLoanLabelIndex]);
+    FinanceItemMenuClose:
+      DrawFinanceText(FinanceItemMenuCloseText, FinanceStyleCenterPressed,
+        FinanceCloseLabelBank^.CloseLabel);
   end;
 end;
 
@@ -732,16 +793,16 @@ begin
   end;
 end;
 
-procedure CopyLanFinanceAccounts(var First, Second: TFinanceAccountValues);
+procedure CopyLanFinanceAccounts(var Company1, Company2: TFinanceAccountValues);
 begin
-  First := LanFinanceAccounts[1];
-  Second := LanFinanceAccounts[2];
+  Company1 := LanFinanceAccounts[1];
+  Company2 := LanFinanceAccounts[2];
 end;
 
-procedure ApplyLanFinanceAccounts(const First, Second: TFinanceAccountValues);
+procedure ApplyLanFinanceAccounts(const Company1, Company2: TFinanceAccountValues);
 begin
-  LanFinanceAccounts[1] := First;
-  LanFinanceAccounts[2] := Second;
+  LanFinanceAccounts[1] := Company1;
+  LanFinanceAccounts[2] := Company2;
   SelectLanFinanceCompany;
 end;
 {$ENDIF}
@@ -844,44 +905,48 @@ var
   Colors: TFinanceGraphColors absolute DATEN.EndingFinanceColorState;
 begin
   case FinanceViewMode of
-    2..5:
+    FinanceViewCashBalance..FinanceViewRatings:
       with FinanceHistoryGraphs^[ShortInt(FinanceViewMode)] do
       begin
         Span := MaxValue div 2 - MinValue div 2;
         if Span <> 0 then
         begin
-          Bottom := Integer(FinanceItemBounds^[111].Bottom) - 1;
-          Top := Integer(FinanceItemBounds^[111].Top);
+          Bottom := Integer(FinanceItemBounds^[FinanceItemGraphArea].Bottom) - 1;
+          Top := Integer(FinanceItemBounds^[FinanceItemGraphArea].Top);
           Scale := (Top - Bottom) / Span / 2;
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
-          Width := Integer(FinanceItemBounds^[111].Right) - 1 - Integer(FinanceItemBounds^[111].Left);
+          Width := Integer(FinanceItemBounds^[FinanceItemGraphArea].Right) - 1 -
+            Integer(FinanceItemBounds^[FinanceItemGraphArea].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(Colors[Series],
-                Integer(FinanceItemBounds^[111].Left) + (Sample - 1) * Width div (Count - 1),
+                Integer(FinanceItemBounds^[FinanceItemGraphArea].Left) + (Sample - 1) * Width div (Count - 1),
                 Round(Rows[(First + Sample - 1) mod HistorySampleCapacity, Series] * Scale + Origin),
-                Integer(FinanceItemBounds^[111].Left) + Sample * Width div (Count - 1),
+                Integer(FinanceItemBounds^[FinanceItemGraphArea].Left) + Sample * Width div (Count - 1),
                 Round(Rows[(First + Sample) mod HistorySampleCapacity, Series] * Scale + Origin));
         end;
-        DrawFinanceText(116, 2, GFX.PCalendarState(MAP.GameCalendar)^.GetEarlierMonthName(120) + ' ' +
+        DrawFinanceText(FinanceItemGraphStartDate, FinanceStyleLeft,
+          GFX.PCalendarState(MAP.GameCalendar)^.GetEarlierMonthName(120) + ' ' +
             GFX.PCalendarState(MAP.GameCalendar)^.FormatEarlierYear(10));
-        DrawFinanceText(117, 0, GFX.PCalendarState(MAP.GameCalendar)^.GetMonthName + ' ' +
+        DrawFinanceText(FinanceItemGraphEndDate, FinanceStyleRight,
+          GFX.PCalendarState(MAP.GameCalendar)^.GetMonthName + ' ' +
             GFX.PCalendarState(MAP.GameCalendar)^.FormatYear);
         case FinanceViewMode of
-          2, 3:
+          FinanceViewCashBalance, FinanceViewNetWorth:
             begin
-              DrawFinanceText(113, 2, GFX.FormatScaledInteger(MaxValue) + '_' +
+              DrawFinanceText(FinanceItemGraphMaxLabel, FinanceStyleLeft, GFX.FormatScaledInteger(MaxValue) + '_' +
                   MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
-              DrawFinanceText(114, 2, GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
+              DrawFinanceText(FinanceItemGraphMidLabel, FinanceStyleLeft,
+                GFX.FormatScaledInteger((MaxValue + MinValue) div 2) + '_' +
                   MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
-              DrawFinanceText(115, 2, GFX.FormatScaledInteger(MinValue) + '_' +
+              DrawFinanceText(FinanceItemGraphMinLabel, FinanceStyleLeft, GFX.FormatScaledInteger(MinValue) + '_' +
                   MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
             end;
-          4, 5:
+          FinanceViewGuests, FinanceViewRatings:
             begin
-              DrawFinanceText(113, 0, IntToStr(MaxValue));
-              DrawFinanceText(114, 0, IntToStr((MaxValue + MinValue) div 2));
-              DrawFinanceText(115, 0, IntToStr(MinValue));
+              DrawFinanceText(FinanceItemGraphMaxLabel, FinanceStyleRight, IntToStr(MaxValue));
+              DrawFinanceText(FinanceItemGraphMidLabel, FinanceStyleRight, IntToStr((MaxValue + MinValue) div 2));
+              DrawFinanceText(FinanceItemGraphMinLabel, FinanceStyleRight, IntToStr(MinValue));
             end;
         end;
       end;
@@ -892,8 +957,8 @@ end;
 procedure TGeldmenuform.HideFinanceValueControls;
 begin
   case FinanceViewMode of
-    0: ;
-    1:
+    FinanceViewAccounts: ;
+    FinanceViewBalance:
       begin
         if FinanceValueToggle.Enabled <> 0 then
           FinanceValueToggle.Disable(BildImage, FinanceBitmaps[FinanceMode1Bitmap]);
@@ -924,7 +989,7 @@ const
 begin
   { kept: a one-label case; an if test changes the generated code. }
   case FinanceViewMode of
-    0:
+    FinanceViewAccounts:
       begin
         if FinanceValueToggle.Enabled = 0 then
           FinanceValueToggle.Enable(BildImage);
@@ -952,7 +1017,7 @@ end;
 procedure TGeldmenuform.RedrawFinanceWindow;
 begin
   HideFinanceValueControls;
-  RestoreFinanceItemBackground(17);
+  RestoreFinanceItemBackground(FinanceItemBodyBackground);
   DrawFinanceViewLabels;
   DrawFinanceAccountValues;
   DrawFinanceHistoryGraphs;
@@ -963,8 +1028,9 @@ end;
 { ADDRESS: MAIN 0x000e1f3f }
 procedure TGeldmenuform.DrawFinanceHeading;
 begin
-  RestoreFinanceItemBackground(4);
-  DrawFinanceText(7, 3, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFinanceHeading]);
+  RestoreFinanceItemBackground(FinanceItemHeadingBackground);
+  DrawFinanceText(FinanceItemHeadingText, FinanceStyleTitleCenter,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFinanceHeading]);
   BildImage.Refresh;
 end;
 
@@ -974,7 +1040,7 @@ var
   SourceDC, DestinationDC: HDC;
   SelectedItemIndex: ShortInt;
 begin
-  RestoreFinanceItemBackground(8);
+  RestoreFinanceItemBackground(FinanceItemMenuBackground);
   SourceDC := FinanceBitmaps[FinancePressedMenuBitmap].Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(MenuImage).Handle;
@@ -985,9 +1051,9 @@ begin
   WinProcs.BitBlt(DestinationDC, FinanceItemBounds^[SelectedItemIndex].Left, FinanceItemBounds^[SelectedItemIndex].Top,
     FinanceItemBounds^[SelectedItemIndex].Right - FinanceItemBounds^[SelectedItemIndex].Left + 1,
     FinanceItemBounds^[SelectedItemIndex].Bottom - FinanceItemBounds^[SelectedItemIndex].Top + 1,
-    SourceDC, FinanceItemBounds^[SelectedItemIndex].Left - FinanceItemBounds^[9].Left,
-    FinanceItemBounds^[SelectedItemIndex].Top - FinanceItemBounds^[9].Top, SRCCOPY);
-  RestoreFinanceReleasedItem(15);
+    SourceDC, FinanceItemBounds^[SelectedItemIndex].Left - FinanceItemBounds^[FinanceItemFirstModeButton].Left,
+    FinanceItemBounds^[SelectedItemIndex].Top - FinanceItemBounds^[FinanceItemFirstModeButton].Top, SRCCOPY);
+  RestoreFinanceReleasedItem(FinanceItemMenuClose);
   FinanceMenuButton.Draw(MenuImage);
   MenuImage.Repaint;
 end;
@@ -1153,24 +1219,31 @@ var
   ItemIndex: ShortInt;
 begin
   case FinanceViewMode of
-    0:
+    FinanceViewAccounts:
       begin
-        DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
-        DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
+        DrawFinanceText(FinanceItemAdvertisingLevel, FinanceStyleCenterRedraw,
+          CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
+        DrawFinanceText(FinanceItemAdvertisingCost, FinanceStyleRightRedraw,
+          GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
             MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
-        DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
+        DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
+          CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
         for ItemIndex := FinanceAccountBalance to FinanceAccountNet do
           if FinanceAccountValues[ItemIndex] >= 0 then
-            DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]))
+            DrawFinanceText(ItemIndex, FinanceStyleRightRedraw,
+              GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]))
           else
-            DrawFinanceText(ItemIndex, 7, GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]));
+            DrawFinanceText(ItemIndex, FinanceStyleAlertRightRedraw,
+              GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]));
       end;
-    1:
+    FinanceViewBalance:
       for ItemIndex := FinanceAccountArrayLow to FinanceAccountNet do
         if FinanceAccountValues[ItemIndex] >= 0 then
-          DrawFinanceText(ItemIndex, 4, GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]))
+          DrawFinanceText(ItemIndex, FinanceStyleRightRedraw,
+            GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]))
         else
-          DrawFinanceText(ItemIndex, 7, GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]));
+          DrawFinanceText(ItemIndex, FinanceStyleAlertRightRedraw,
+            GFX.FormatScaledInteger(FinanceAccountValues[ItemIndex]));
   end;
 end;
 
@@ -1199,37 +1272,40 @@ var
   ItemIndex: ShortInt;
 begin
   case ShortInt(FinanceViewMode) of
-    0:
+    FinanceViewAccounts:
       begin
         { The one-pass loops are kept: plain statements change the generated code. }
         for ItemIndex := 28 to 28 do
-          DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft, FinanceWindowLabels^[ItemIndex]);
         for ItemIndex := 30 to 30 do
-          DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft, FinanceWindowLabels^[ItemIndex]);
         for ItemIndex := 29 to 29 do
-          DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft, FinanceWindowLabels^[ItemIndex]);
         for ItemIndex := 51 to FinanceLastLabelIndex do
-          DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft, FinanceWindowLabels^[ItemIndex]);
 {$IFDEF PLUS}
         DrawFinanceNetLabel;
 {$ENDIF}
         for ItemIndex := 79 to 81 do
-          DrawFinanceText(ItemIndex, 2, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft,
+            MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
         for ItemIndex := FinanceTakeLoanLabelIndex to FinanceRepayLoanLabelIndex do
-          DrawFinanceText(ItemIndex, 1, FinanceWindowLabels^[ItemIndex]);
+          DrawFinanceText(ItemIndex, FinanceStyleCenter, FinanceWindowLabels^[ItemIndex]);
       end;
-    1:
+    FinanceViewBalance:
       begin
         for ItemIndex := 34 to FinanceLastLabelIndex do
-          DrawFinanceText(ItemIndex, 2, FinanceWindowLabels^[ItemIndex]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft, FinanceWindowLabels^[ItemIndex]);
 {$IFDEF PLUS}
         DrawFinanceNetLabel;
 {$ENDIF}
         for ItemIndex := 53 to 81 do
-          DrawFinanceText(ItemIndex, 2, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
+          DrawFinanceText(ItemIndex, FinanceStyleLeft,
+            MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);
       end;
-    2, 3, 4, 5:
-      DrawFinanceText(112, 1, DATEN.PContextHintRows(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(FinanceViewMode)]]);
+    FinanceViewCashBalance, FinanceViewNetWorth, FinanceViewGuests, FinanceViewRatings:
+      DrawFinanceText(FinanceItemGraphTitle, FinanceStyleCenter,
+        DATEN.PContextHintRows(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(FinanceViewMode)]]);
   end;
 end;
 
@@ -1484,23 +1560,23 @@ begin
       VK_LEFT: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)]);
       VK_RIGHT: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)]);
       Ord('1'):
-        if FinanceViewMode <> 0 then
-          SetFinanceViewMode(0);
+        if FinanceViewMode <> FinanceViewAccounts then
+          SetFinanceViewMode(FinanceViewAccounts);
       Ord('2'):
-        if FinanceViewMode <> 1 then
-          SetFinanceViewMode(1);
+        if FinanceViewMode <> FinanceViewBalance then
+          SetFinanceViewMode(FinanceViewBalance);
       Ord('3'):
-        if FinanceViewMode <> 2 then
-          SetFinanceViewMode(2);
+        if FinanceViewMode <> FinanceViewCashBalance then
+          SetFinanceViewMode(FinanceViewCashBalance);
       Ord('4'):
-        if FinanceViewMode <> 3 then
-          SetFinanceViewMode(3);
+        if FinanceViewMode <> FinanceViewNetWorth then
+          SetFinanceViewMode(FinanceViewNetWorth);
       Ord('5'):
-        if FinanceViewMode <> 4 then
-          SetFinanceViewMode(4);
+        if FinanceViewMode <> FinanceViewGuests then
+          SetFinanceViewMode(FinanceViewGuests);
       Ord('6'):
-        if FinanceViewMode <> 5 then
-          SetFinanceViewMode(5);
+        if FinanceViewMode <> FinanceViewRatings then
+          SetFinanceViewMode(FinanceViewRatings);
     else
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
     end

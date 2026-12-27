@@ -24,8 +24,8 @@ begin
     2: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y - 1, Actor, Cost);
     3: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X, CursorCell.Y - 1, Actor, Cost);
   end;
-  MAP.Slots^[0].Kind := 0;
-  if EditResult = 0 then
+  MAP.Slots^[0].Kind := MAP.EmptyActorKind;
+  if EditResult = MAP.StatusSuccess then
   begin
     WORLDOBJ.AdjustActorBalance(-Cost, Actor);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
@@ -52,8 +52,8 @@ begin
     2: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y - 1, Actor, Cost);
     3: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X, CursorCell.Y - 1, Actor, Cost);
   end;
-  MAP.Slots^[0].Kind := 0;
-  if EditResult = 0 then
+  MAP.Slots^[0].Kind := MAP.EmptyActorKind;
+  if EditResult = MAP.StatusSuccess then
   begin
     WORLDOBJ.AdjustActorBalance(-Cost, Actor);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
@@ -83,10 +83,11 @@ var
 begin
   BAUMENU.ReadCursorMapCell(CursorCell);
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
-  if PlacementResult = 0 then
+  if PlacementResult = MAP.StatusSuccess then
   begin
     PlaySoundEffect(SoundKlong);
-    WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor, 11, Cost);
+    WORLDOBJ.PlaceConstruction(LongInt(CursorCell), MAP.SelectedConstructionKindByte, Actor,
+      WORLDOBJ.DirectConstructionCategory, Cost);
   end
   else if PlacementResult = MAP.StatusBuildingInWay then
     GFX.ShowTileStatusMessage(MAP.BlockedTileY, MAP.BlockedTileX)

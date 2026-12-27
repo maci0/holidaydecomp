@@ -1700,14 +1700,12 @@ begin
       Ord('3'), Ord('O'): ToggleModeButtonFromKeyboard(MAP.ModeButtonOptions);
       Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(MAP.ModeButtonNewsMonitor);
       Ord('5'), Ord('G'): ToggleModeButtonFromKeyboard(MAP.ModeButtonFinances);
-      { 186 is the German-layout U-umlaut key. }
       Ord('6'), Ord('U'), UIBASE.VkGermanUUmlaut: ToggleModeButtonFromKeyboard(MAP.ModeButtonOverviewMap);
       Ord('7'), Ord('H'): ToggleModeButtonFromKeyboard(MAP.MapToolRaiseTerrain);
       Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(MAP.MapToolLowerTerrain);
       Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(MAP.MapToolDemolish);
       Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(MAP.MapToolSabotage);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-      { 219 is the German-layout sharp-s key. }
       UIBASE.VkGermanSharpS, Ord('I'): ToggleModeButtonFromKeyboard(MAP.MapToolPointer);
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:

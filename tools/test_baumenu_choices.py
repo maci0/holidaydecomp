@@ -104,8 +104,10 @@ class BaumenuChoicesTest(unittest.TestCase):
         callers = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = callers.index("procedure RemoveScenarioBuildingChoices;")
         callers = callers[start:callers.index("\nend;", start) + 5]
+        map_consts = dict(re.findall(r"^\s+(\w+)\s*=\s*(\d+);", (ROOT / "src/main/MAP.PAS").read_text(), re.M))
         self.assertEqual(
-            re.findall(r"BuildMenuForm\.RemoveBuildMenuChoice\((\d+)\);", callers),
+            [map_consts.get(arg.removeprefix("MAP."), arg)
+             for arg in re.findall(r"BuildMenuForm\.RemoveBuildMenuChoice\(([^)]+)\);", callers)],
             ["111", "113", "121", "126", "37", "60", "30", "29", "125", "35", "108", "110"],
         )
         self.assertNotIn("RemoveBuildMenuChoice(", (ROOT / "src/main/DUMMY.PAS").read_text())

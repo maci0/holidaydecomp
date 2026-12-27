@@ -1323,8 +1323,8 @@ begin
       else if SmallInt(PlacementRules^[TileKind].ClassID) = 11 then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
-          32: GetTileStatisticsCategory := 7;
-          33: GetTileStatisticsCategory := 8;
+          MAP.PowerPlantTileKind: GetTileStatisticsCategory := 7;
+          MAP.SewagePlantTileKind: GetTileStatisticsCategory := 8;
         else
           GetTileStatisticsCategory := 10;
         end

@@ -369,7 +369,9 @@ const
   FirstBridgeSpanTerrainKind = 95;
   LastBridgeSpanTerrainKind = 100;
   FlatTerrainSlopeKind = 16;
-  { Status message indices: line numbers of TEXTE/FEHLER.TXT, loaded by MONITOR.LoadErrorMessages. }
+  { Status message indices: 0 is success; positive values are line numbers of TEXTE/FEHLER.TXT,
+    loaded by MONITOR.LoadErrorMessages. }
+  StatusSuccess = 0;
   StatusBuildingInWay = 1;
   StatusRoadInWay = 2;
   StatusAlreadyDeep = 3;

@@ -7,6 +7,10 @@ interface
 
 uses Classes;
 
+const
+  { Direct player-cursor construction category, outside AI build categories 0..10. }
+  DirectConstructionCategory = 11;
+
 type
   TConstructionPoint = packed record X, Y: SmallInt; end;
 
@@ -71,8 +75,8 @@ var
   LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  FirstHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
-  SecondHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
+  LodgingHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
+  FacilityHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
@@ -83,7 +87,7 @@ var
   LodgingNode: SCHLUSS.PLodgingNode;
   FacilityNode: SCHLUSS.PFacilityNode;
 begin
-  LodgingNode := FirstHead;
+  LodgingNode := LodgingHead;
   while LodgingNode <> nil do
   begin
     with LodgingNode^ do
@@ -93,7 +97,7 @@ begin
           EREIGN.SpawnActorsForTileKind(PackedPosition);
     LodgingNode := LodgingNode^.Next;
   end;
-  FacilityNode := SecondHead;
+  FacilityNode := FacilityHead;
   while FacilityNode <> nil do
   begin
     with FacilityNode^ do
@@ -667,7 +671,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        LodgingNode := FirstHead;
+        LodgingNode := LodgingHead;
         while (LodgingNode <> nil) and not Found do
         begin
           if (LodgingNode^.UnsignedX = Point.X) and (LodgingNode^.UnsignedY = Point.Y) then
@@ -685,7 +689,7 @@ begin
       end;
     1, 2:
       begin
-        FacilityNode := SecondHead;
+        FacilityNode := FacilityHead;
         while (FacilityNode <> nil) and not Found do
         begin
           if (FacilityNode^.UnsignedX = Point.X) and (FacilityNode^.UnsignedY = Point.Y) then
@@ -754,7 +758,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        LodgingNode := FirstHead;
+        LodgingNode := LodgingHead;
         while (LodgingNode <> nil) and not Found do
         begin
           if (LodgingNode^.UnsignedX = Point.X) and (LodgingNode^.UnsignedY = Point.Y) then
@@ -767,7 +771,7 @@ begin
       end;
     1, 2:
       begin
-        FacilityNode := SecondHead;
+        FacilityNode := FacilityHead;
         while (FacilityNode <> nil) and not Found do
         begin
           if (FacilityNode^.UnsignedX = Point.X) and (FacilityNode^.UnsignedY = Point.Y) then
@@ -834,7 +838,7 @@ begin
     (Actor = ActiveCompany){$IFDEF PLUS} and not GFX.ActsForGuest{$ENDIF} then
   begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
-    MAP.MainMenuItemIndex := 22;
+    MAP.MainMenuItemIndex := MAP.MapToolPointer;
     ToggleSelectedModeButton;
   end;
 end;

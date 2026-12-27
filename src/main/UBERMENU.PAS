@@ -134,7 +134,7 @@ begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
         if LANPLAY.IsGuest then
         begin
-          LANCMD.QueueBuildingAction(0, GFX.PackTile(TileX, TileY));
+          LANCMD.QueueBuildingAction(LANCMD.BuildingActionRepair, GFX.PackTile(TileX, TileY));
           DrawMenuRows(MenuMode);
           Exit;
         end;
@@ -165,7 +165,7 @@ begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
         if LANPLAY.IsGuest then
         begin
-          LANCMD.QueueBuildingAction(1, GFX.PackTile(TileX, TileY));
+          LANCMD.QueueBuildingAction(LANCMD.BuildingActionDecreasePrice, GFX.PackTile(TileX, TileY));
           DrawMenuRows(MenuMode);
           Exit;
         end;
@@ -195,7 +195,7 @@ begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
         if LANPLAY.IsGuest then
         begin
-          LANCMD.QueueBuildingAction(2, GFX.PackTile(TileX, TileY));
+          LANCMD.QueueBuildingAction(LANCMD.BuildingActionIncreasePrice, GFX.PackTile(TileX, TileY));
           DrawMenuRows(MenuMode);
           Exit;
         end;

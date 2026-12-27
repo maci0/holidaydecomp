@@ -133,9 +133,9 @@ end;
 { ADDRESS: ENGLISH 0x000201d5 }
 procedure RemoveEventVenueBuildingChoices;
 begin
-  BuildMenuForm.RemoveBuildMenuChoice(111);
-  BuildMenuForm.RemoveBuildMenuChoice(113);
-  BuildMenuForm.RemoveBuildMenuChoice(121);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.TennisArenaIdleTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.FirstSurfVenueIdleTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.FirstMissHolidayIdleTileKind);
 end;
 {$ENDIF}
 
@@ -143,18 +143,18 @@ end;
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
 begin
-  BuildMenuForm.RemoveBuildMenuChoice(111);
-  BuildMenuForm.RemoveBuildMenuChoice(113);
-  BuildMenuForm.RemoveBuildMenuChoice(121);
-  BuildMenuForm.RemoveBuildMenuChoice(126);
-  BuildMenuForm.RemoveBuildMenuChoice(37);
-  BuildMenuForm.RemoveBuildMenuChoice(60);
-  BuildMenuForm.RemoveBuildMenuChoice(30);
-  BuildMenuForm.RemoveBuildMenuChoice(29);
-  BuildMenuForm.RemoveBuildMenuChoice(125);
-  BuildMenuForm.RemoveBuildMenuChoice(35);
-  BuildMenuForm.RemoveBuildMenuChoice(108);
-  BuildMenuForm.RemoveBuildMenuChoice(110);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.TennisArenaIdleTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.FirstSurfVenueIdleTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.FirstMissHolidayIdleTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.BrandenburgGateTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.LeaningTowerTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.EiffelTowerTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.StonehengeTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.EasterStatuesTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.PyramidTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.StatueOfLibertyTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.SphinxTileKind);
+  BuildMenuForm.RemoveBuildMenuChoice(MAP.BigBenTileKind);
 end;
 {$F+}
 

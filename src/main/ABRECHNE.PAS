@@ -752,7 +752,7 @@ begin
   with Node^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
-    if ActiveActorCount = 255 then
+    if ActiveActorCount = MAP.EmptyActorTileState then
       ActiveActorCount := 0;
     if (Integer(AllocatedPercent) - 1) div 20 >= ActiveActorCount then
     begin
@@ -775,7 +775,7 @@ begin
   with Node^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
-    if ActiveActorCount = 255 then
+    if ActiveActorCount = MAP.EmptyActorTileState then
       ActiveActorCount := 0;
     if (Integer(AllocatedPercent) - 1) div 20 >= ActiveActorCount then
     begin

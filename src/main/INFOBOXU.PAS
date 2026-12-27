@@ -163,6 +163,14 @@ const
   InfoBoxTextPairBytes = SizeOf(TInfoBoxRowTextPairs);
   InfoBoxTextAlignmentBytes = SizeOf(TInfoBoxTextAlignments);
   InfoBoxTerrainLabelBytes = SizeOf(TInfoBoxTerrainLabels);
+  InfoBoxButtonBitmapIndex = 0;
+  InfoBoxButtonPressedBitmapIndex = 1;
+  InfoBoxDecreaseBitmapIndex = 2;
+  InfoBoxDecreasePressedBitmapIndex = 3;
+  InfoBoxIncreaseBitmapIndex = 4;
+  InfoBoxIncreasePressedBitmapIndex = 5;
+  InfoBoxSecondaryButtonBitmapIndex = 6;
+  InfoBoxSecondaryButtonPressedBitmapIndex = 7;
   InfoBoxBackgroundBitmapIndex = 8;
   InfoBoxCursorGap = 10;
   InfoBoxCursorClearance = 20;
@@ -170,6 +178,21 @@ const
   LastInfoBoxGroupIndex = 7;
   LastInfoBoxModeIndex = 14;
   LastInfoBoxRowIndex = 16;
+  InfoBoxRowTitle = 0;
+  InfoBoxRowTerrainOrSite = 1;
+  InfoBoxRowOwner = 3;
+  InfoBoxRowValue = 4;
+  InfoBoxRowMaintenance = 5;
+  InfoBoxRowOccupancy = 6;
+  InfoBoxRowCapacityPercent = 7;
+  InfoBoxRowFee = 8;
+  InfoBoxRowCategoryPrice = 9;
+  InfoBoxRowCondition = 10;
+  InfoBoxRowConstructionTime = 11;
+  InfoBoxRowElevation = 12;
+  InfoBoxRowRegionScore = 14;
+  InfoBoxRowRegionGuests = 15;
+  InfoBoxRowRegionLandTiles = 16;
   InfoBoxModeRoadOrBridge = 11;
   InfoBoxModeTerrain = 12;
   InfoBoxModeRegion = 14;
@@ -226,7 +249,7 @@ var
 begin
   ValueText := '';
   case RowIndex of
-    0:
+    InfoBoxRowTitle:
 {$IFDEF PLUS}
       if Building = nil then
         ValueText := BuildingLongNamesPtr^[Kind]
@@ -237,7 +260,7 @@ begin
       else
         ValueText := BuildingLongNamesPtr^[Kind];
       end;
-    1:
+    InfoBoxRowTerrainOrSite:
       if Kind = ConstructionSiteTileKind then
         ValueText := BuildingLongNamesPtr^[Placement^.Kind]
       else
@@ -258,36 +281,36 @@ begin
           LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: ValueText := Labels^[9];
         end;
     2: ;
-    3:
+    InfoBoxRowOwner:
       ValueText := DATEN.TileOwnerDisplayNames[TileOwnerIdMap^[SelectedPoint.TileX,
           SelectedPoint.TileY]];
-    4: ValueText := GFX.FormatScaledInteger(Money);
-    5: ValueText := GFX.FormatScaledInteger(ByteBuildingPrices^[Kind].MaintenanceCost);
-    6:
+    InfoBoxRowValue: ValueText := GFX.FormatScaledInteger(Money);
+    InfoBoxRowMaintenance: ValueText := GFX.FormatScaledInteger(ByteBuildingPrices^[Kind].MaintenanceCost);
+    InfoBoxRowOccupancy:
       ValueText := IntToStr(CountOrPercent) + '/' +
         IntToStr(BytePlacementRules^[Kind].Capacity);
-    7:
+    InfoBoxRowCapacityPercent:
       ValueText :=
         IntToStr(LongInt(CountOrPercent) * BytePlacementRules^[Kind].Capacity div 100) +
         '/' + IntToStr(BytePlacementRules^[Kind].Capacity);
-    8: ValueText := GFX.FormatScaledInteger(Building^.Fee div 4);
-    9:
+    InfoBoxRowFee: ValueText := GFX.FormatScaledInteger(Building^.Fee div 4);
+    InfoBoxRowCategoryPrice:
       with Building^ do
       begin
         ValueText := GFX.FormatScaledHundredths((Price * 100 div 30) div
           BytePlacementRules^[Kind].Capacity);
-        TextPairs^[9, 0] :=
+        TextPairs^[InfoBoxRowCategoryPrice, 0] :=
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
-    10: ValueText := IntToStr(Condition * 100 div MAP.FullBuildingCondition);
-    11:
+    InfoBoxRowCondition: ValueText := IntToStr(Condition * 100 div MAP.FullBuildingCondition);
+    InfoBoxRowConstructionTime:
       ValueText := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingPrefix] + ' ' +
         IntToStr(Placement^.TicksRemaining) + ' ' +
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingSuffix];
-    12: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
-    14: ValueText := IntToStr(Region^.CompositePercent);
-    15: ValueText := IntToStr(Region^.RegionGuestTotal);
-    16: ValueText := IntToStr(Region^.LandTileCount);
+    InfoBoxRowElevation: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
+    InfoBoxRowRegionScore: ValueText := IntToStr(Region^.CompositePercent);
+    InfoBoxRowRegionGuests: ValueText := IntToStr(Region^.RegionGuestTotal);
+    InfoBoxRowRegionLandTiles: ValueText := IntToStr(Region^.LandTileCount);
   end;
   if TextRows^[RowIndex].LeadingTextRight <> 0 then
     DrawBitmapText(Infoimage, GFX.FontBody,
@@ -673,50 +696,50 @@ end;
 { ADDRESS: MAIN 0x000717f3 }
 procedure TInfobox2.InitializeInfoBoxEntryBitmaps;
 begin
-  with InfoTables.Buttons^[0] do
+  with InfoTables.Buttons^[InfoBoxActionRepair] do
   begin
-    ReleasedBitmapIndex := 0;
-    PressedBitmapIndex := 1;
+    ReleasedBitmapIndex := InfoBoxButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxButtonPressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[1] do
+  with InfoTables.Buttons^[InfoBoxActionDecreasePrice] do
   begin
-    ReleasedBitmapIndex := 2;
-    PressedBitmapIndex := 3;
+    ReleasedBitmapIndex := InfoBoxDecreaseBitmapIndex;
+    PressedBitmapIndex := InfoBoxDecreasePressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[2] do
+  with InfoTables.Buttons^[InfoBoxActionIncreasePrice] do
   begin
-    ReleasedBitmapIndex := 4;
-    PressedBitmapIndex := 5;
+    ReleasedBitmapIndex := InfoBoxIncreaseBitmapIndex;
+    PressedBitmapIndex := InfoBoxIncreasePressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[3] do
+  with InfoTables.Buttons^[InfoBoxActionSpeedupConstruction] do
   begin
-    ReleasedBitmapIndex := 0;
-    PressedBitmapIndex := 1;
+    ReleasedBitmapIndex := InfoBoxButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxButtonPressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[4] do
+  with InfoTables.Buttons^[InfoBoxActionAuctionBuilding] do
   begin
-    ReleasedBitmapIndex := 0;
-    PressedBitmapIndex := 1;
+    ReleasedBitmapIndex := InfoBoxButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxButtonPressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[5] do
+  with InfoTables.Buttons^[InfoBoxActionClose1] do
   begin
-    ReleasedBitmapIndex := 6;
-    PressedBitmapIndex := 7;
+    ReleasedBitmapIndex := InfoBoxSecondaryButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxSecondaryButtonPressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[6] do
+  with InfoTables.Buttons^[InfoBoxActionClose2] do
   begin
-    ReleasedBitmapIndex := 6;
-    PressedBitmapIndex := 7;
+    ReleasedBitmapIndex := InfoBoxSecondaryButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxSecondaryButtonPressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[7] do
+  with InfoTables.Buttons^[InfoBoxActionShowRegion] do
   begin
-    ReleasedBitmapIndex := 6;
-    PressedBitmapIndex := 7;
+    ReleasedBitmapIndex := InfoBoxSecondaryButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxSecondaryButtonPressedBitmapIndex;
   end;
-  with InfoTables.Buttons^[8] do
+  with InfoTables.Buttons^[InfoBoxActionOpenMenu] do
   begin
-    ReleasedBitmapIndex := 6;
-    PressedBitmapIndex := 7;
+    ReleasedBitmapIndex := InfoBoxSecondaryButtonBitmapIndex;
+    PressedBitmapIndex := InfoBoxSecondaryButtonPressedBitmapIndex;
   end;
 end;
 
@@ -969,23 +992,23 @@ end;
 procedure TInfobox2.InitializeInfoBox;
 begin
   Bitmaps[InfoBoxBackgroundBitmapIndex] := Graphics.TBitmap.Create;
-  Bitmaps[0] := Graphics.TBitmap.Create;
-  Bitmaps[1] := Graphics.TBitmap.Create;
-  Bitmaps[2] := Graphics.TBitmap.Create;
-  Bitmaps[3] := Graphics.TBitmap.Create;
-  Bitmaps[4] := Graphics.TBitmap.Create;
-  Bitmaps[5] := Graphics.TBitmap.Create;
-  Bitmaps[6] := Graphics.TBitmap.Create;
-  Bitmaps[7] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxButtonBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxButtonPressedBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxDecreaseBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxDecreasePressedBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxIncreaseBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxIncreasePressedBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxSecondaryButtonBitmapIndex] := Graphics.TBitmap.Create;
+  Bitmaps[InfoBoxSecondaryButtonPressedBitmapIndex] := Graphics.TBitmap.Create;
   Bitmaps[InfoBoxBackgroundBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'Infobox.bmp');
-  Bitmaps[0].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
-  Bitmaps[1].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
-  Bitmaps[2].LoadFromFile(MAP.BitmapDirectory + 'IBBlnk.bmp');
-  Bitmaps[3].LoadFromFile(MAP.BitmapDirectory + 'IBBlnkpr.bmp');
-  Bitmaps[4].LoadFromFile(MAP.BitmapDirectory + 'IBBrts.bmp');
-  Bitmaps[5].LoadFromFile(MAP.BitmapDirectory + 'IBBrtspr.bmp');
-  Bitmaps[6].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
-  Bitmaps[7].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
+  Bitmaps[InfoBoxButtonBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
+  Bitmaps[InfoBoxButtonPressedBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
+  Bitmaps[InfoBoxDecreaseBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBBlnk.bmp');
+  Bitmaps[InfoBoxDecreasePressedBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBBlnkpr.bmp');
+  Bitmaps[InfoBoxIncreaseBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBBrts.bmp');
+  Bitmaps[InfoBoxIncreasePressedBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBBrtspr.bmp');
+  Bitmaps[InfoBoxSecondaryButtonBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBButton.bmp');
+  Bitmaps[InfoBoxSecondaryButtonPressedBitmapIndex].LoadFromFile(MAP.BitmapDirectory + 'IBButpre.bmp');
   GetMem(MAP.InfoBoxTables.GroupLayouts, InfoBoxGroupLayoutBytes);
   GetMem(MAP.InfoBoxTables.Buttons, InfoBoxButtonBytes);
   GetMem(MAP.InfoBoxTables.GroupButtonMasks, InfoBoxGroupButtonMaskBytes);
@@ -1022,14 +1045,14 @@ begin
   FreeMem(MAP.InfoBoxTables.ModeGroupMasks, InfoBoxModeGroupMaskBytes);
   FreeMem(MAP.InfoBoxTables.CategoryNames, InfoBoxCategoryNameBytes);
   Bitmaps[InfoBoxBackgroundBitmapIndex].Free;
-  Bitmaps[0].Free;
-  Bitmaps[1].Free;
-  Bitmaps[2].Free;
-  Bitmaps[3].Free;
-  Bitmaps[4].Free;
-  Bitmaps[5].Free;
-  Bitmaps[6].Free;
-  Bitmaps[7].Free;
+  Bitmaps[InfoBoxButtonBitmapIndex].Free;
+  Bitmaps[InfoBoxButtonPressedBitmapIndex].Free;
+  Bitmaps[InfoBoxDecreaseBitmapIndex].Free;
+  Bitmaps[InfoBoxDecreasePressedBitmapIndex].Free;
+  Bitmaps[InfoBoxIncreaseBitmapIndex].Free;
+  Bitmaps[InfoBoxIncreasePressedBitmapIndex].Free;
+  Bitmaps[InfoBoxSecondaryButtonBitmapIndex].Free;
+  Bitmaps[InfoBoxSecondaryButtonPressedBitmapIndex].Free;
 end;
 
 {$F-}

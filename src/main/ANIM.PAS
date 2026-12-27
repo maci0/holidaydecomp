@@ -271,8 +271,8 @@ begin
         if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
           case Kind of
             MAP.FirstRoadTrafficActorKind, MAP.FirstRoadTrafficActorKind + 1,
-        MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
-        MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
+              MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
+              MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
               if not HasActorSpawnConflict(Point.Y, Point.X, Kind, ActorIndex) then
               begin
                 Slots^[ActorIndex].Kind := Byte(Kind);
@@ -1102,8 +1102,8 @@ begin
         Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].Kind := MAP.EmptyActorKind;
       end;
     MAP.FirstRoadTrafficActorKind, MAP.FirstRoadTrafficActorKind + 1,
-        MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
-        MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
+      MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
+      MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
       begin
         if PrimaryActorTileStateMap^[Slots^[ActorIndex].OriginTileX,
           Slots^[ActorIndex].OriginTileY] > 0 then
@@ -2101,7 +2101,7 @@ begin
               MAP.FirstRoadTerrainKind].NextPathPositiveY;
     end
   else if SecondaryActorTileStateMap^[SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,
-    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = 255 then
+    SignedSlots^[ActorIndex].TileY + ControlData.Deltas[Direction].Y] = MAP.EmptyActorTileState then
     case Direction of
       0:
         if DUMMY.ReadBoundedTerrainBaseKind(SignedSlots^[ActorIndex].TileX + ControlData.Deltas[Direction].X,

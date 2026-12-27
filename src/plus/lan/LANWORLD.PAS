@@ -96,7 +96,7 @@ type
     Ledger: TActorLedgerAndWaveView;
     AdvertisingLevels, Ratings: array[1..8] of Byte;
     Renovation: array[0..1] of Byte;
-    Accounts1, Accounts2: TFinanceAccountValues;
+    Company1Accounts, Company2Accounts: TFinanceAccountValues;
     History: TFinanceHistoryTable;
     Rules: TWorldRules;
     LanNames: array[1..2] of string[16];
@@ -346,7 +346,7 @@ begin
     Header.Ratings[I] := ActorStatusPtr^.Ratings[I];
   end;
   for I := 0 to 1 do Header.Renovation[I] := RenovationPeriods[I];
-  CopyLanFinanceAccounts(Header.Accounts1, Header.Accounts2);
+  CopyLanFinanceAccounts(Header.Company1Accounts, Header.Company2Accounts);
   Finance := TGeldmenuform(FinanceMenuFormPtr);
   Header.History := Finance.FinanceHistoryGraphs^;
   CaptureRules(Header.Rules);
@@ -380,7 +380,7 @@ begin
     end;
   Lodging := LodgingHead;
   for I := 0 to Integer(Header.LodgingCount) - 1 do
-    with TBuildings(Pointer(World.Lists[llFirst])^)[I] do
+    with TBuildings(Pointer(World.Lists[llLodgings])^)[I] do
     begin
       X := Lodging^.UnsignedX;
       Y := Lodging^.UnsignedY;
@@ -395,7 +395,7 @@ begin
     end;
   Facility := FacilityHead;
   for I := 0 to Integer(Header.FacilityCount) - 1 do
-    with TBuildings(Pointer(World.Lists[llSecond])^)[I] do
+    with TBuildings(Pointer(World.Lists[llFacilities])^)[I] do
     begin
       X := Facility^.UnsignedX;
       Y := Facility^.UnsignedY;
@@ -733,7 +733,7 @@ begin
   for I := 0 to Integer(Counts[llPlacements]) - 1 do
     if TPlacements(Pointer(Old.Lists[llPlacements])^)[I].Kind <> TPlacements(Pointer(New.Lists[llPlacements])^)[I].Kind then
       Exit;
-  Result := SameKeys(llPlacements, 4) and SameKeys(llFirst, 5) and SameKeys(llSecond, 5) and SameKeys(llRegions, 2);
+  Result := SameKeys(llPlacements, 4) and SameKeys(llLodgings, 5) and SameKeys(llFacilities, 5) and SameKeys(llRegions, 2);
 end;
 
 { Before the new map is there: dust where a building goes. }
@@ -857,7 +857,7 @@ var
     Result := True;
   end;
 
-  function ValidBuildingData(const Building: TBuilding; Second: Boolean): Boolean;
+  function ValidBuildingData(const Building: TBuilding; IsFacility: Boolean): Boolean;
   begin
     Result := False;
     with Building do
@@ -867,7 +867,7 @@ var
       ClassId := PlacementRules^[Kind].ClassID;
       if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
       ClassId := ClassCategories[ClassId];
-      if Second then Result := (ClassId in [1, 2]) and (Count >= 0) and (Count <= 255)
+      if IsFacility then Result := (ClassId in [1, 2]) and (Count >= 0) and (Count <= 255)
       else Result := ClassId = 0;
       Coverage^[X, Y] := 2;
     end;
@@ -879,8 +879,8 @@ begin
   Header := Pointer(World.Header);
   Grids := Pointer(World.Grids[lgHeight]); { the coder keeps the grids as TWorldMap has them }
   PlacementData := Pointer(World.Lists[llPlacements]);
-  LodgingData := Pointer(World.Lists[llFirst]);
-  FacilityData := Pointer(World.Lists[llSecond]);
+  LodgingData := Pointer(World.Lists[llLodgings]);
+  FacilityData := Pointer(World.Lists[llFacilities]);
   RegionData := Pointer(World.Lists[llRegions]);
   if (Header^.Version <> WorldVersion) or
     (Header^.GuestCompany < 1) or (Header^.GuestCompany > 2) or (Header^.Outcome > 3) or
@@ -1202,7 +1202,7 @@ begin
   Finance.FinanceHistoryGraphs^ := Header^.History;
   for I := 0 to 1 do RenovationPeriods[I] := Header^.Renovation[I];
   if WorldRulesChanged then ApplyRules(Header^.Rules);
-  ApplyLanFinanceAccounts(Header^.Accounts1, Header^.Accounts2);
+  ApplyLanFinanceAccounts(Header^.Company1Accounts, Header^.Company2Accounts);
   WorldError := '';
   Result := True;
 end;

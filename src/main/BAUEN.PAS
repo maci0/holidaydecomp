@@ -761,8 +761,8 @@ begin
       AIConstructionPtrs.CandidatePoints^[Actor].Y,
       ChosenBuildings^[Actor], Actor, ConstructionCost);
   if PlacementResult = MAP.StatusPlayerCannotAfford then
-    PlacementResult := 0;
-  if PlacementResult = 0 then
+    PlacementResult := MAP.StatusSuccess;
+  if PlacementResult = MAP.StatusSuccess then
   begin
     WORLDOBJ.PlaceConstruction(LongInt(AIConstructionPtrs.CandidatePoints^[Actor]),
       ChosenBuildings^[Actor], Actor,
@@ -1200,7 +1200,7 @@ begin
         AIBuildStateText := BuildText;
         Inc(BuildStepCounters^[Actor].ConstructionAttempts);
         ConstructionResult := TryActorConstruction(Actor);
-        if ConstructionResult = 0 then
+        if ConstructionResult = MAP.StatusSuccess then
         begin
           if BuildBeforeCoverageFlags^[Actor] <> 0 then
           begin

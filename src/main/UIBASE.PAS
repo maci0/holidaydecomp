@@ -421,7 +421,8 @@ end;
 constructor TBitmapToggle.Initialize(NormalBitmapRef, SelectedBitmapRef: POwnedBitmapReference; Caption: string;
   InitialTextAlignment, InitialFontIndex: Word; InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(Caption, InitialTextAlignment, InitialFontIndex, InitialLeft, InitialTop, InitialWidth, InitialHeight);
+  inherited Initialize(Caption, InitialTextAlignment, InitialFontIndex, InitialLeft, InitialTop,
+    InitialWidth, InitialHeight);
   NormalBitmap := NormalBitmapRef;
   SelectedBitmap := SelectedBitmapRef;
   Selected := 0;

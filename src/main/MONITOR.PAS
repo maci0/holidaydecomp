@@ -795,7 +795,7 @@ begin
   Handles.Dest := TV.tvleiimage.Canvas.Handle;
 {$ENDIF}
   WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
-  GFX.DrawBitmapText(TV.tvleiimage, 10, 0, 0,
+  GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
     Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,
     0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;

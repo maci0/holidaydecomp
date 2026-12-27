@@ -27,7 +27,7 @@ var
 
 begin
   for I := 0 to 3 do Counts[TLanList(I)] := Random(60);
-  Result := StringOfChar(#0, ListsAt + Counts[llPlacements] * 8 + (Counts[llFirst] + Counts[llSecond]) * 15 +
+  Result := StringOfChar(#0, ListsAt + Counts[llPlacements] * 8 + (Counts[llLodgings] + Counts[llFacilities]) * 15 +
     Counts[llRegions] * 9);
   for I := 1 to 600 do Result[1 + Random(CountsAt)] := Char(Random(256));
   Move(Counts, Result[1 + CountsAt], SizeOf(Counts));

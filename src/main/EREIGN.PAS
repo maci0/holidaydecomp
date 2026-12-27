@@ -428,7 +428,7 @@ begin
                 MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := MAP.RedTileOverlaySpriteBase +
-              ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+                  ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
                 Preview.TileX := MAP.Slots^[SlotIndex].TileX;
                 Preview.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
@@ -1744,7 +1744,7 @@ begin
                   begin
                     Actors^[ActorIndex].Motion := 9;
                     Actors^[ActorIndex].SpriteIndex :=
-                      ((Integer(Actors^[ActorIndex].Kind) - 7) shl 3) + 107 +
+                      ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                       Sprites.SpriteOffsets[DATEN.MapFacing,
                         CoordinateFrameBanks^[
                           Actors^[ActorIndex].Motion,
@@ -1754,7 +1754,7 @@ begin
                   begin
                     Actors^[ActorIndex].Motion := 12;
                     Actors^[ActorIndex].SpriteIndex :=
-                      ((Integer(Actors^[ActorIndex].Kind) - 7) shl 3) + 107 +
+                      ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                       Sprites.SpriteOffsets[DATEN.MapFacing,
                         CoordinateFrameBanks^[
                           Actors^[ActorIndex].Motion,
@@ -1820,7 +1820,7 @@ begin
                   Actors^[ActorIndex].TargetPosition.Value :=
                     OBJEKT.GetNearestMapCorner(Actors^[ActorIndex].Position.Value);
                   Actors^[ActorIndex].SpriteIndex :=
-                    ((Integer(Actors^[ActorIndex].Kind) - 7) shl 3) + 107 +
+                    ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                     Sprites.SpriteOffsets[DATEN.MapFacing,
                       CoordinateFrameBanks^[
                         Actors^[ActorIndex].Motion,
@@ -1835,7 +1835,7 @@ begin
                   Actors^[ActorIndex].TargetPosition.Value :=
                     OBJEKT.GetNearestMapCorner(Actors^[ActorIndex].Position.Value);
                   Actors^[ActorIndex].SpriteIndex :=
-                    ((Integer(Actors^[ActorIndex].Kind) - 7) shl 3) + 107 +
+                    ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                     Sprites.SpriteOffsets[DATEN.MapFacing,
                       CoordinateFrameBanks^[
                         Actors^[ActorIndex].Motion,

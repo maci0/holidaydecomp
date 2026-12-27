@@ -4,6 +4,12 @@ unit LANCMD;
 interface
 uses LANPLAY;
 
+const
+  BuildingActionRepair = 0;
+  BuildingActionDecreasePrice = 1;
+  BuildingActionIncreasePrice = 2;
+  BuildingActionSpeedup = 3;
+
 procedure QueueMapTool;
 procedure QueueConstructionLine;
 procedure QueueFinanceAction(Button: Byte);
@@ -29,10 +35,6 @@ type
 const
   SabotageOperation = 'S'; { the guest's game does not know what comes of it }
   DustMargin = 5; { ticks }
-  BuildingActionRepair = 0;
-  BuildingActionDecreasePrice = 1;
-  BuildingActionIncreasePrice = 2;
-  BuildingActionSpeedup = 3;
   CommandSizeCheck = 1 div Ord(SizeOf(TCommand) = 6);
 
 { Buildings that the menu offers. A company builds some kinds once: they leave its own player's menu then, and the host cannot
@@ -203,10 +205,11 @@ begin
         begin
           if LanCoop and not (LanGuest and LanActsForGuest) and not CanSelectBuilding(Argument) then Status := MAP.StatusNotPossible
           else Status := GFX.ValidateTilePlacement(X, Y, Argument, ActiveCompany, Cost);
-          if Status = 0 then
+          if Status = MAP.StatusSuccess then
           begin
             PlaySoundEffect(SoundKlong);
-            WORLDOBJ.PlaceConstruction(Position, Argument, ActiveCompany, 11, Cost);
+            WORLDOBJ.PlaceConstruction(Position, Argument, ActiveCompany,
+              WORLDOBJ.DirectConstructionCategory, Cost);
           end
           else
             ShowTileCommandStatus(Status);
@@ -223,7 +226,7 @@ begin
         begin
           if Operation = 'R' then Status := MAP.RaiseTerrainVertexWithCost(X, Y, ActiveCompany, Cost)
           else Status := MAP.LowerTerrainVertexWithCost(X, Y, ActiveCompany, Cost);
-          if Status = 0 then
+          if Status = MAP.StatusSuccess then
           begin
             WORLDOBJ.AdjustActorBalance(-Cost, ActiveCompany);
             GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(
