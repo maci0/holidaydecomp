@@ -101,6 +101,49 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, HELP, SOUND, MAP;
 {$ENDIF}
 
+const
+  FileMenuRegionWindow = 0;
+  FileMenuRegionClose = 1;
+  FileMenuRegionTitleBar = 2;
+  FileMenuRegionLoad = 8;
+  FileMenuRegionLoadHit = 9;
+  FileMenuRegionSave = 10;
+  FileMenuRegionSaveHit = 11;
+{$IFDEF ENGLISH}
+  FileMenuRegionDelete = 13;
+  FileMenuRegionDeleteHit = 14;
+  FileMenuRegionNewGame = 15;
+  FileMenuRegionNewGameHit = 16;
+  FileMenuRegionQuit = 17;
+  FileMenuRegionQuitHit = 18;
+  FileMenuRegionCancel = 19;
+  FileMenuRegionCancelHit = 20;
+  FileMenuRegionConfirm = 21;
+  FileMenuRegionConfirmHit = 22;
+{$ELSE}
+  FileMenuRegionNewGame = 13;
+  FileMenuRegionNewGameHit = 14;
+  FileMenuRegionQuit = 15;
+  FileMenuRegionQuitHit = 16;
+  FileMenuRegionCancel = 17;
+  FileMenuRegionCancelHit = 18;
+  FileMenuRegionConfirm = 19;
+  FileMenuRegionConfirmHit = 20;
+{$ENDIF}
+{$IFDEF PLUS}
+  GermanFileMenuRegionNewGame = 13;
+  GermanFileMenuRegionNewGameHit = 14;
+  GermanFileMenuRegionQuit = 15;
+  GermanFileMenuRegionQuitHit = 16;
+  GermanFileMenuRegionCancel = 19;
+  GermanFileMenuRegionCancelHit = 20;
+  GermanFileMenuRegionConfirm = 21;
+  GermanFileMenuRegionConfirmHit = 22;
+{$ENDIF}
+  FileMenuActionLoad = 0;
+  FileMenuActionSave = 1;
+  FileMenuActionNone = 2;
+
 var
   FileMenuForm: TDateimenue absolute MAP.FileMenuStorage;
   FileMenuBounds: TFileMenuBoundsRows absolute FileEndMenuBoundsBytes;
@@ -215,22 +258,22 @@ procedure RestoreGermanRetailFileMenuButton(RegionIndex: ShortInt; Window: TDate
 begin
   Window.RestoreFileMenuRegionBackground(RegionIndex);
   case RegionIndex of
-    8:
+    FileMenuRegionLoad:
       Window.DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
-    10:
+    FileMenuRegionSave:
       Window.DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
-    13:
+    GermanFileMenuRegionNewGame:
       Window.DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-    15:
+    GermanFileMenuRegionQuit:
       Window.DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-    21:
+    GermanFileMenuRegionConfirm:
       Window.DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    19:
+    GermanFileMenuRegionCancel:
       Window.DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
@@ -242,8 +285,10 @@ var
 begin
   DestinationDC := LogicalCanvas(Window.Dateimenuebild).Handle;
   case RegionIndex of
-    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
-    8, 10, 13, 15, 21, 19: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    FileMenuRegionLoad, FileMenuRegionSave, GermanFileMenuRegionNewGame,
+    GermanFileMenuRegionQuit, GermanFileMenuRegionConfirm, GermanFileMenuRegionCancel:
+      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   else
     Exit;
   end;
@@ -254,22 +299,22 @@ begin
     FileMenuBounds[RegionIndex].Bottom -
       FileMenuBounds[RegionIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case RegionIndex of
-    8:
+    FileMenuRegionLoad:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
-    10:
+    FileMenuRegionSave:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
-    13:
+    GermanFileMenuRegionNewGame:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-    15:
+    GermanFileMenuRegionQuit:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-    21:
+    GermanFileMenuRegionConfirm:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    19:
+    GermanFileMenuRegionCancel:
       Window.DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
@@ -277,72 +322,78 @@ end;
 
 procedure DrawGermanRetailFileMenuCaptions(Window: TDateimenue);
 begin
-  Window.DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
-  Window.DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
-  Window.DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-  Window.DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-  Window.DrawFileMenuButtonCaption(21, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-  Window.DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-  DrawBitmapText(Window.Dateimenuebild, 1, FileMenuBounds[2].Left,
-    FileMenuBounds[2].Top + 1,
-    FileMenuBounds[2].Right - FileMenuBounds[2].Left,
+  Window.DrawFileMenuButtonCaption(FileMenuRegionLoad,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
+  Window.DrawFileMenuButtonCaption(FileMenuRegionSave,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
+  Window.DrawFileMenuButtonCaption(GermanFileMenuRegionNewGame,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+  Window.DrawFileMenuButtonCaption(GermanFileMenuRegionQuit,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+  Window.DrawFileMenuButtonCaption(GermanFileMenuRegionConfirm,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  Window.DrawFileMenuButtonCaption(GermanFileMenuRegionCancel,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
+  DrawBitmapText(Window.Dateimenuebild, 1, FileMenuBounds[FileMenuRegionTitleBar].Left,
+    FileMenuBounds[FileMenuRegionTitleBar].Top + 1,
+    FileMenuBounds[FileMenuRegionTitleBar].Right - FileMenuBounds[FileMenuRegionTitleBar].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
 end;
 
 procedure HandleGermanRetailFileMenuMouseDown(Window: TDateimenue; X, Y: Integer);
 begin
-  if IsFileMenuRegionHit(X, Y, 1) then
+  if IsFileMenuRegionHit(X, Y, FileMenuRegionClose) then
   begin
-    MAP.FileMenuState.PressedRegion := 1;
-    Window.DrawPressedFileMenuButton(1);
+    MAP.FileMenuState.PressedRegion := FileMenuRegionClose;
+    Window.DrawPressedFileMenuButton(FileMenuRegionClose);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 20) then
+  else if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionCancelHit) then
   begin
-    MAP.FileMenuState.PressedRegion := 20;
-    Window.DrawPressedFileMenuButton(19);
+    MAP.FileMenuState.PressedRegion := GermanFileMenuRegionCancelHit;
+    Window.DrawPressedFileMenuButton(GermanFileMenuRegionCancel);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 22) then
+  else if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionConfirmHit) then
   begin
-    MAP.FileMenuState.PressedRegion := 22;
-    Window.DrawPressedFileMenuButton(21);
+    MAP.FileMenuState.PressedRegion := GermanFileMenuRegionConfirmHit;
+    Window.DrawPressedFileMenuButton(GermanFileMenuRegionConfirm);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 16) then
+  else if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionQuitHit) then
   begin
-    MAP.FileMenuState.PressedRegion := 16;
-    Window.DrawPressedFileMenuButton(15);
+    MAP.FileMenuState.PressedRegion := GermanFileMenuRegionQuitHit;
+    Window.DrawPressedFileMenuButton(GermanFileMenuRegionQuit);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 9) then
+  else if IsFileMenuRegionHit(X, Y, FileMenuRegionLoadHit) then
   begin
-    MAP.FileMenuState.PressedRegion := 9;
-    Window.DrawPressedFileMenuButton(8);
+    MAP.FileMenuState.PressedRegion := FileMenuRegionLoadHit;
+    Window.DrawPressedFileMenuButton(FileMenuRegionLoad);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 11) then
+  else if IsFileMenuRegionHit(X, Y, FileMenuRegionSaveHit) then
   begin
-    MAP.FileMenuState.PressedRegion := 11;
-    Window.DrawPressedFileMenuButton(10);
+    MAP.FileMenuState.PressedRegion := FileMenuRegionSaveHit;
+    Window.DrawPressedFileMenuButton(FileMenuRegionSave);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 14) then
+  else if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionNewGameHit) then
   begin
-    MAP.FileMenuState.PressedRegion := 14;
-    Window.DrawPressedFileMenuButton(13);
+    MAP.FileMenuState.PressedRegion := GermanFileMenuRegionNewGameHit;
+    Window.DrawPressedFileMenuButton(GermanFileMenuRegionNewGame);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
-  else if IsFileMenuRegionHit(X, Y, 2) then
+  else if IsFileMenuRegionHit(X, Y, FileMenuRegionTitleBar) then
   begin
-    MAP.FileMenuState.PressedRegion := 2;
+    MAP.FileMenuState.PressedRegion := FileMenuRegionTitleBar;
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - FileMenuForm.Left;
     DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
@@ -352,76 +403,76 @@ end;
 
 procedure HandleGermanRetailFileMenuMouseUp(Window: TDateimenue; X, Y: Integer);
 begin
-  if MAP.FileMenuState.PressedRegion = 1 then
+  if MAP.FileMenuState.PressedRegion = FileMenuRegionClose then
   begin
-    Window.RestoreFileMenuButton(1);
+    Window.RestoreFileMenuButton(FileMenuRegionClose);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 1) then
+    if IsFileMenuRegionHit(X, Y, FileMenuRegionClose) then
     begin
       FileMenuForm.Hide;
       SCHIRM.ResumeMainAnimationTimer;
     end;
   end
-  else if MAP.FileMenuState.PressedRegion = 20 then
+  else if MAP.FileMenuState.PressedRegion = GermanFileMenuRegionCancelHit then
   begin
-    Window.RestoreFileMenuButton(19);
+    Window.RestoreFileMenuButton(GermanFileMenuRegionCancel);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 20) then
+    if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionCancelHit) then
     begin
       FileMenuForm.Hide;
       SCHIRM.ResumeMainAnimationTimer;
     end;
   end
-  else if MAP.FileMenuState.PressedRegion = 22 then
+  else if MAP.FileMenuState.PressedRegion = GermanFileMenuRegionConfirmHit then
   begin
-    Window.RestoreFileMenuButton(21);
+    Window.RestoreFileMenuButton(GermanFileMenuRegionConfirm);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 22) then
+    if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionConfirmHit) then
     begin
       FileMenuForm.Hide;
       SCHIRM.ResumeMainAnimationTimer;
     end;
   end
-  else if MAP.FileMenuState.PressedRegion = 16 then
+  else if MAP.FileMenuState.PressedRegion = GermanFileMenuRegionQuitHit then
   begin
-    Window.RestoreFileMenuButton(15);
+    Window.RestoreFileMenuButton(GermanFileMenuRegionQuit);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 16) then
+    if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionQuitHit) then
     begin
       FileMenuForm.Hide;
       TForm(MAP.EndFormPtr).Show;
     end;
   end
-  else if MAP.FileMenuState.PressedRegion = 9 then
+  else if MAP.FileMenuState.PressedRegion = FileMenuRegionLoadHit then
   begin
-    Window.RestoreFileMenuButton(8);
+    Window.RestoreFileMenuButton(FileMenuRegionLoad);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 9) then Window.LoadSelectedFileMenuGame;
-    MAP.FileMenuState.NameEntryAction := 0;
+    if IsFileMenuRegionHit(X, Y, FileMenuRegionLoadHit) then Window.LoadSelectedFileMenuGame;
+    MAP.FileMenuState.NameEntryAction := FileMenuActionLoad;
   end
-  else if MAP.FileMenuState.PressedRegion = 11 then
+  else if MAP.FileMenuState.PressedRegion = FileMenuRegionSaveHit then
   begin
-    Window.RestoreFileMenuButton(10);
+    Window.RestoreFileMenuButton(FileMenuRegionSave);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 11) then Window.ActivateFileMenuSave;
-    MAP.FileMenuState.NameEntryAction := 1;
+    if IsFileMenuRegionHit(X, Y, FileMenuRegionSaveHit) then Window.ActivateFileMenuSave;
+    MAP.FileMenuState.NameEntryAction := FileMenuActionSave;
   end
-  else if MAP.FileMenuState.PressedRegion = 14 then
+  else if MAP.FileMenuState.PressedRegion = GermanFileMenuRegionNewGameHit then
   begin
-    Window.RestoreFileMenuButton(13);
+    Window.RestoreFileMenuButton(GermanFileMenuRegionNewGame);
     Window.Dateimenuebild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
+    if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionNewGameHit) then DATEN.ReturnToStartMenu;
   end
-  else if MAP.FileMenuState.PressedRegion = 2 then
+  else if MAP.FileMenuState.PressedRegion = FileMenuRegionTitleBar then
     FileMenuForm.ClientHeight :=
-      (FileMenuBounds[0].Bottom + 1) * UIScale;
+      (FileMenuBounds[FileMenuRegionWindow].Bottom + 1) * UIScale;
   MAP.FileMenuState.PressedRegion := 0;
 end;
 {$ENDIF}
@@ -439,42 +490,29 @@ begin
 {$ENDIF}
   RestoreFileMenuRegionBackground(RegionIndex);
   case RegionIndex of
-    8:
+    FileMenuRegionLoad:
       DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
-    10:
+    FileMenuRegionSave:
       DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
-    13:
+    FileMenuRegionDelete:
       DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
-    15:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-    17:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-    21:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    19:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-{$ELSE}
-    13:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-    15:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-    19:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    17:
-      DrawFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ENDIF}
+    FileMenuRegionNewGame:
+      DrawFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+    FileMenuRegionQuit:
+      DrawFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+    FileMenuRegionConfirm:
+      DrawFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+    FileMenuRegionCancel:
+      DrawFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
 end;
 
@@ -495,13 +533,11 @@ begin
   DestinationDC := Dateimenuebild.Canvas.Handle;
 {$ENDIF}
   case RegionIndex of
-    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-{$IFDEF ENGLISH}
-    8, 10, 15, 17, 21, 19, 13: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
-{$ELSE}
-    8, 10, 13, 15, 19, 17: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
-{$ENDIF}
+    FileMenuRegionLoad, FileMenuRegionSave, FileMenuRegionNewGame, FileMenuRegionQuit,
+    FileMenuRegionConfirm, FileMenuRegionCancel{$IFDEF ENGLISH}, FileMenuRegionDelete{$ENDIF}:
+      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, FileMenuBounds[RegionIndex].Left,
     FileMenuBounds[RegionIndex].Top,
@@ -510,42 +546,29 @@ begin
     FileMenuBounds[RegionIndex].Bottom -
       FileMenuBounds[RegionIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case RegionIndex of
-    8:
+    FileMenuRegionLoad:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
-    10:
+    FileMenuRegionSave:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
-    13:
+    FileMenuRegionDelete:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
-    15:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-    17:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-    21:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    19:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-{$ELSE}
-    13:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-    15:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-    19:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    17:
-      DrawPressedFileMenuButtonCaption(RegionIndex,
-        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
 {$ENDIF}
+    FileMenuRegionNewGame:
+      DrawPressedFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+    FileMenuRegionQuit:
+      DrawPressedFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+    FileMenuRegionConfirm:
+      DrawPressedFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+    FileMenuRegionCancel:
+      DrawPressedFileMenuButtonCaption(RegionIndex,
+        MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
 end;
 
@@ -566,91 +589,67 @@ begin
   end;
 {$ENDIF}
   if Button = mbLeft then
-    if IsFileMenuRegionHit(X, Y, 1) then
+    if IsFileMenuRegionHit(X, Y, FileMenuRegionClose) then
     begin
-      MAP.FileMenuState.PressedRegion := 1;
-      DrawPressedFileMenuButton(1);
+      MAP.FileMenuState.PressedRegion := FileMenuRegionClose;
+      DrawPressedFileMenuButton(FileMenuRegionClose);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonHigh);
+    end
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionCancelHit) then
+    begin
+      MAP.FileMenuState.PressedRegion := FileMenuRegionCancelHit;
+      DrawPressedFileMenuButton(FileMenuRegionCancel);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonHigh);
+    end
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionConfirmHit) then
+    begin
+      MAP.FileMenuState.PressedRegion := FileMenuRegionConfirmHit;
+      DrawPressedFileMenuButton(FileMenuRegionConfirm);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonHigh);
+    end
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionQuitHit) then
+    begin
+      MAP.FileMenuState.PressedRegion := FileMenuRegionQuitHit;
+      DrawPressedFileMenuButton(FileMenuRegionQuit);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonHigh);
+    end
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionLoadHit) then
+    begin
+      MAP.FileMenuState.PressedRegion := FileMenuRegionLoadHit;
+      DrawPressedFileMenuButton(FileMenuRegionLoad);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonHigh);
+    end
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionSaveHit) then
+    begin
+      MAP.FileMenuState.PressedRegion := FileMenuRegionSaveHit;
+      DrawPressedFileMenuButton(FileMenuRegionSave);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
 {$IFDEF ENGLISH}
-    else if IsFileMenuRegionHit(X, Y, 20) then
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionDeleteHit) then
     begin
-      MAP.FileMenuState.PressedRegion := 20;
-      DrawPressedFileMenuButton(19);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 22) then
-    begin
-      MAP.FileMenuState.PressedRegion := 22;
-      DrawPressedFileMenuButton(21);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 18) then
-    begin
-      MAP.FileMenuState.PressedRegion := 18;
-      DrawPressedFileMenuButton(17);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-{$ELSE}
-    else if IsFileMenuRegionHit(X, Y, 18) then
-    begin
-      MAP.FileMenuState.PressedRegion := 18;
-      DrawPressedFileMenuButton(17);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 20) then
-    begin
-      MAP.FileMenuState.PressedRegion := 20;
-      DrawPressedFileMenuButton(19);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 16) then
-    begin
-      MAP.FileMenuState.PressedRegion := 16;
-      DrawPressedFileMenuButton(15);
+      MAP.FileMenuState.PressedRegion := FileMenuRegionDeleteHit;
+      DrawPressedFileMenuButton(FileMenuRegionDelete);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
 {$ENDIF}
-    else if IsFileMenuRegionHit(X, Y, 9) then
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionNewGameHit) then
     begin
-      MAP.FileMenuState.PressedRegion := 9;
-      DrawPressedFileMenuButton(8);
+      MAP.FileMenuState.PressedRegion := FileMenuRegionNewGameHit;
+      DrawPressedFileMenuButton(FileMenuRegionNewGame);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if IsFileMenuRegionHit(X, Y, 11) then
+    else if IsFileMenuRegionHit(X, Y, FileMenuRegionTitleBar) then
     begin
-      MAP.FileMenuState.PressedRegion := 11;
-      DrawPressedFileMenuButton(10);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-    else if IsFileMenuRegionHit(X, Y, 14) then
-    begin
-      MAP.FileMenuState.PressedRegion := 14;
-      DrawPressedFileMenuButton(13);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-{$IFDEF ENGLISH}
-    else if IsFileMenuRegionHit(X, Y, 16) then
-    begin
-      MAP.FileMenuState.PressedRegion := 16;
-      DrawPressedFileMenuButton(15);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonHigh);
-    end
-{$ENDIF}
-    else if IsFileMenuRegionHit(X, Y, 2) then
-    begin
-      MAP.FileMenuState.PressedRegion := 2;
+      MAP.FileMenuState.PressedRegion := FileMenuRegionTitleBar;
       WinProcs.GetCursorPos(DragOffset);
       DragOffset.X := DragOffset.X - FileMenuForm.Left;
       DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
@@ -668,7 +667,7 @@ procedure TDateimenue.DateimenuebildMouseMove(Sender: TObject; Shift: TShiftStat
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
 begin
-  if MAP.FileMenuState.PressedRegion = 2 then
+  if MAP.FileMenuState.PressedRegion = FileMenuRegionTitleBar then
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(CursorPos);
@@ -694,125 +693,85 @@ begin
 {$ENDIF}
   if Button = mbLeft then
   begin
-    if MAP.FileMenuState.PressedRegion = 1 then
+    if MAP.FileMenuState.PressedRegion = FileMenuRegionClose then
     begin
-      RestoreFileMenuButton(1);
+      RestoreFileMenuButton(FileMenuRegionClose);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 1) then
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionClose) then
       begin
         FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-{$IFDEF ENGLISH}
-    else if MAP.FileMenuState.PressedRegion = 20 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionCancelHit then
     begin
-      RestoreFileMenuButton(19);
+      RestoreFileMenuButton(FileMenuRegionCancel);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 20) then
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionCancelHit) then
       begin
         FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = 22 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionConfirmHit then
     begin
-      RestoreFileMenuButton(21);
+      RestoreFileMenuButton(FileMenuRegionConfirm);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 22) then
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionConfirmHit) then
       begin
         FileMenuForm.Hide;
         SCHIRM.ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.FileMenuState.PressedRegion = 18 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionQuitHit then
     begin
-      RestoreFileMenuButton(17);
+      RestoreFileMenuButton(FileMenuRegionQuit);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 18) then
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionQuitHit) then
       begin
         FileMenuForm.Hide;
         TForm(MAP.EndFormPtr).Show;
       end;
     end
-{$ELSE}
-    else if MAP.FileMenuState.PressedRegion = 18 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionLoadHit then
     begin
-      RestoreFileMenuButton(17);
+      RestoreFileMenuButton(FileMenuRegionLoad);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 18) then
-      begin
-        FileMenuForm.Hide;
-        SCHIRM.ResumeMainAnimationTimer;
-      end;
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionLoadHit) then LoadSelectedFileMenuGame;
+      MAP.FileMenuState.NameEntryAction := FileMenuActionLoad;
     end
-    else if MAP.FileMenuState.PressedRegion = 20 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionSaveHit then
     begin
-      RestoreFileMenuButton(19);
+      RestoreFileMenuButton(FileMenuRegionSave);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 20) then
-      begin
-        FileMenuForm.Hide;
-        SCHIRM.ResumeMainAnimationTimer;
-      end;
-    end
-    else if MAP.FileMenuState.PressedRegion = 16 then
-    begin
-      RestoreFileMenuButton(15);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 16) then
-      begin
-        FileMenuForm.Hide;
-        TForm(MAP.EndFormPtr).Show;
-      end;
-    end
-{$ENDIF}
-    else if MAP.FileMenuState.PressedRegion = 9 then
-    begin
-      RestoreFileMenuButton(8);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 9) then LoadSelectedFileMenuGame;
-      MAP.FileMenuState.NameEntryAction := 0;
-    end
-    else if MAP.FileMenuState.PressedRegion = 11 then
-    begin
-      RestoreFileMenuButton(10);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 11) then ActivateFileMenuSave;
-      MAP.FileMenuState.NameEntryAction := 1;
-    end
-    else if MAP.FileMenuState.PressedRegion = 14 then
-    begin
-      RestoreFileMenuButton(13);
-      Dateimenuebild.Refresh;
-      PlaySoundEffect(SoundButtonLow);
-{$IFDEF ENGLISH}
-      if IsFileMenuRegionHit(X, Y, 14) then DeleteSelectedMapFile;
-{$ELSE}
-      if IsFileMenuRegionHit(X, Y, 14) then DATEN.ReturnToStartMenu;
-{$ENDIF}
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionSaveHit) then ActivateFileMenuSave;
+      MAP.FileMenuState.NameEntryAction := FileMenuActionSave;
     end
 {$IFDEF ENGLISH}
-    else if MAP.FileMenuState.PressedRegion = 16 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionDeleteHit then
     begin
-      RestoreFileMenuButton(15);
+      RestoreFileMenuButton(FileMenuRegionDelete);
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if IsFileMenuRegionHit(X, Y, 16) then DATEN.ReturnToStartMenu;
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionDeleteHit) then DeleteSelectedMapFile;
     end
 {$ENDIF}
-    else if MAP.FileMenuState.PressedRegion = 2 then
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionNewGameHit then
+    begin
+      RestoreFileMenuButton(FileMenuRegionNewGame);
+      Dateimenuebild.Refresh;
+      PlaySoundEffect(SoundButtonLow);
+      if IsFileMenuRegionHit(X, Y, FileMenuRegionNewGameHit) then DATEN.ReturnToStartMenu;
+    end
+    else if MAP.FileMenuState.PressedRegion = FileMenuRegionTitleBar then
       FileMenuForm.ClientHeight :=
-        (FileMenuBounds[0].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
+        (FileMenuBounds[FileMenuRegionWindow].Bottom + 1){$IFDEF PLUS} * UIScale{$ENDIF};
     MAP.FileMenuState.PressedRegion := 0;
   end;
   if FileListDownButton.HandleMouseUp(X, Y, Dateimenuebild) or FileListUpButton.HandleMouseUp(X, Y, Dateimenuebild) then
@@ -824,9 +783,9 @@ procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shif
 begin
   if Key = VK_RETURN then
   begin
-    if MAP.FileMenuState.NameEntryAction = 1 then
+    if MAP.FileMenuState.NameEntryAction = FileMenuActionSave then
       ActivateFileMenuSave
-    else if MAP.FileMenuState.NameEntryAction = 0 then
+    else if MAP.FileMenuState.NameEntryAction = FileMenuActionLoad then
       LoadSelectedFileMenuGame;
     Key := 255;
   end;
@@ -1050,23 +1009,25 @@ begin
     Exit;
   end;
 {$ENDIF}
-  DrawFileMenuButtonCaption(8, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
-  DrawFileMenuButtonCaption(10, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
+  DrawFileMenuButtonCaption(FileMenuRegionLoad,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
+  DrawFileMenuButtonCaption(FileMenuRegionSave,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
 {$IFDEF ENGLISH}
-  DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
-  DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-  DrawFileMenuButtonCaption(17, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-  DrawFileMenuButtonCaption(21, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-  DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
-{$ELSE}
-  DrawFileMenuButtonCaption(13, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
-  DrawFileMenuButtonCaption(15, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
-  DrawFileMenuButtonCaption(19, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-  DrawFileMenuButtonCaption(17, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
+  DrawFileMenuButtonCaption(FileMenuRegionDelete,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
 {$ENDIF}
-  DrawBitmapText(Dateimenuebild, 1, FileMenuBounds[2].Left,
-    FileMenuBounds[2].Top + 1,
-    FileMenuBounds[2].Right - FileMenuBounds[2].Left,
+  DrawFileMenuButtonCaption(FileMenuRegionNewGame,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionNewGame]);
+  DrawFileMenuButtonCaption(FileMenuRegionQuit,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionQuit]);
+  DrawFileMenuButtonCaption(FileMenuRegionConfirm,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  DrawFileMenuButtonCaption(FileMenuRegionCancel,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
+  DrawBitmapText(Dateimenuebild, 1, FileMenuBounds[FileMenuRegionTitleBar].Left,
+    FileMenuBounds[FileMenuRegionTitleBar].Top + 1,
+    FileMenuBounds[FileMenuRegionTitleBar].Right - FileMenuBounds[FileMenuRegionTitleBar].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
 end;
 
@@ -1078,12 +1039,12 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexFileMenu);
-  FileMenuForm.ClientWidth := FileMenuBounds[0].Right + 1;
-  FileMenuForm.ClientHeight := FileMenuBounds[0].Bottom + 1;
+  FileMenuForm.ClientWidth := FileMenuBounds[FileMenuRegionWindow].Right + 1;
+  FileMenuForm.ClientHeight := FileMenuBounds[FileMenuRegionWindow].Bottom + 1;
   Dateimenuebild.Top := 0;
   Dateimenuebild.Left := 0;
-  Dateimenuebild.Width := FileMenuBounds[0].Right + 1;
-  Dateimenuebild.Height := FileMenuBounds[0].Bottom + 1;
+  Dateimenuebild.Width := FileMenuBounds[FileMenuRegionWindow].Right + 1;
+  Dateimenuebild.Height := FileMenuBounds[FileMenuRegionWindow].Bottom + 1;
   MAP.FileMenuState.BackgroundBitmapPtr := Graphics.TBitmap.Create;
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
@@ -1138,7 +1099,7 @@ end;
 procedure ResetFileMenuState;
 begin
   MAP.FileMenuState.PressedRegion := 0;
-  MAP.FileMenuState.NameEntryAction := 2;
+  MAP.FileMenuState.NameEntryAction := FileMenuActionNone;
   MAP.FileMenuState.MapListCached := 0;
   ClearFileMenuListHead;
 end;

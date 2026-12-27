@@ -58,10 +58,12 @@ class OverviewInterpolationTest(unittest.TestCase):
 
         helper_decls = [method_declaration(name)
                         for name in ("EraseOverviewHorizontalThumb", "DrawOverviewHorizontalThumb", "StopOverviewVerticalScroll", "DrawOverviewExposedPixels", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb", "RedrawWholeOverview", "StopOverviewHorizontalScroll", "StartOverviewVerticalScroll")]
+        overview_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/overview-interpolation-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Graphics,ExtCtrls,Controls,Forms,Classes;\ntype\n"
+            "unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Graphics,ExtCtrls,Controls,Forms,Classes;\n"
+            + overview_consts + "\ntype\n"
             + "\n".join(grid) + "\n" + form
             + "    " + declarations + "\n    " + "\n    ".join(helper_decls) + "\n  end;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
