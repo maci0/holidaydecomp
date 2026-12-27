@@ -47,8 +47,8 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Ready | construct |  | Check | Read the cursor and ask placement validation for status and cost. |  | `ReadCursorMapCell` `ValidateTilePlacement` | [`MAPTOOLS.PAS:85`](../../../../src/main/MAPTOOLS.PAS#L85) |
 | 1 | Check | automatic | `placementResult == 0` | Placed | Confirm the allowed placement with sound and create construction. |  | `PlaySoundEffect(31)` `PlaceConstruction (mode 11)` | [`MAPTOOLS.PAS:86`](../../../../src/main/MAPTOOLS.PAS#L86) |
-| 2 | Check | automatic | `placementResult == 1` | Blocked | Show a tile-specific status using the blocking coordinates. |  | `ShowTileStatusMessage` | [`MAPTOOLS.PAS:91`](../../../../src/main/MAPTOOLS.PAS#L91) |
-| 3 | Check | automatic | `placementResult != 0 && placementResult != 1` | Rejected | Report the placement status unchanged for other validation failures. |  | `ShowStatusMessage` | [`MAPTOOLS.PAS:94`](../../../../src/main/MAPTOOLS.PAS#L94) |
+| 2 | Check | automatic | `placementResult == 1` | Blocked | Show a tile-specific status using the blocking coordinates. |  | `ShowTileStatusMessage` | [`MAPTOOLS.PAS:92`](../../../../src/main/MAPTOOLS.PAS#L92) |
+| 3 | Check | automatic | `placementResult != 0 && placementResult != 1` | Rejected | Report the placement status unchanged for other validation failures. |  | `ShowStatusMessage` | [`MAPTOOLS.PAS:95`](../../../../src/main/MAPTOOLS.PAS#L95) |
 
 ## Events
 

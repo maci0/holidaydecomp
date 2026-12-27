@@ -38,11 +38,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | any state | mouse-down | `hit` | Pressed | Set Pressed and redraw after a pointer hit. | returns `True` | `TBitmapButton.Draw` | [`UIBASE.PAS:566`](../../../../src/main/UIBASE.PAS#L566) |
-| 1 | any state | mouse-down | `!hit` | same state | An outside or disabled press returns false. | returns `False` |  | [`UIBASE.PAS:571`](../../../../src/main/UIBASE.PAS#L571) |
-| 2 | Pressed | mouse-up | `hit` | Released | Clear Pressed, draw the normal bitmap and invoke Activate for an inside release. | returns `True` | `TBitmapButton.Draw` `Button.Activate` | [`UIBASE.PAS:582`](../../../../src/main/UIBASE.PAS#L582) |
-| 3 | Pressed | mouse-up | `!hit` | Released | Clear Pressed and redraw without activation for an outside release. | returns `True` | `TBitmapButton.Draw` | [`UIBASE.PAS:580`](../../../../src/main/UIBASE.PAS#L580) |
-| 4 | Released | mouse-up |  | Released | Report that the button did not handle this release. | returns `False` |  | [`UIBASE.PAS:586`](../../../../src/main/UIBASE.PAS#L586) |
+| 0 | any state | mouse-down | `hit` | Pressed | Set Pressed and redraw after a pointer hit. | returns `True` | `TBitmapButton.Draw` | [`UIBASE.PAS:567`](../../../../src/main/UIBASE.PAS#L567) |
+| 1 | any state | mouse-down | `!hit` | same state | An outside or disabled press returns false. | returns `False` |  | [`UIBASE.PAS:572`](../../../../src/main/UIBASE.PAS#L572) |
+| 2 | Pressed | mouse-up | `hit` | Released | Clear Pressed, draw the normal bitmap and invoke Activate for an inside release. | returns `True` | `TBitmapButton.Draw` `Button.Activate` | [`UIBASE.PAS:583`](../../../../src/main/UIBASE.PAS#L583) |
+| 3 | Pressed | mouse-up | `!hit` | Released | Clear Pressed and redraw without activation for an outside release. | returns `True` | `TBitmapButton.Draw` | [`UIBASE.PAS:581`](../../../../src/main/UIBASE.PAS#L581) |
+| 4 | Released | mouse-up |  | Released | Report that the button did not handle this release. | returns `False` |  | [`UIBASE.PAS:587`](../../../../src/main/UIBASE.PAS#L587) |
 
 ## Events
 

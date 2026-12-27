@@ -116,7 +116,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
 - The captions for each period come from CaptionBanks.RenovationCaptions and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2017.
-- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:316).
+- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:356).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.
 
@@ -131,7 +131,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Opened from DATEN.PAS:1742 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1686 and SESSION.PAS:485 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1505).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1581).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -275,17 +275,17 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
-- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:143); the simulator does not model the saturation.
-- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:160) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:52-54) keeps part of the cash while the loan drops by the full step.
-- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:138), and GetActorBalance reports 100000000 so repayment always passes the cash check.
+- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:147); the simulator does not model the saturation.
+- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:164) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:52-54) keeps part of the cash while the loan drops by the full step.
+- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:142), and GetActorBalance reports 100000000 so repayment always passes the cash check.
 - Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor).
 
 ### [Construction site to finished building](machines/objects/construction-placement.md)
 
-- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:896); not modelled.
+- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:900); not modelled.
 - How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.
-- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:907).
-- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1045) is not modelled here.
+- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:911).
+- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1049) is not modelled here.
 
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 

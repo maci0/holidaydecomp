@@ -57,14 +57,14 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Island unchanged | to-timed-event-row |  | Timed island event (ereignis.dat row) | Enter Timed island event (ereignis.dat row). |  |  | [`TIMEEVNT.PAS:35`](../../../../src/main/TIMEEVNT.PAS#L35) |
 | 1 | Timed island event (ereignis.dat row) | done |  | Island unchanged | Timed island event (ereignis.dat row) finished its step. |  |  | [`TIMEEVNT.PAS:35`](../../../../src/main/TIMEEVNT.PAS#L35) |
-| 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:205`](../../../../src/main/WORLDOBJ.PAS#L205) |
-| 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:205`](../../../../src/main/WORLDOBJ.PAS#L205) |
-| 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:818`](../../../../src/main/WORLDOBJ.PAS#L818) |
-| 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:818`](../../../../src/main/WORLDOBJ.PAS#L818) |
+| 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:209`](../../../../src/main/WORLDOBJ.PAS#L209) |
+| 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:209`](../../../../src/main/WORLDOBJ.PAS#L209) |
+| 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:822`](../../../../src/main/WORLDOBJ.PAS#L822) |
+| 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:822`](../../../../src/main/WORLDOBJ.PAS#L822) |
 | 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:348`](../../../../src/main/SABOTAGE.PAS#L348) |
 | 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:348`](../../../../src/main/SABOTAGE.PAS#L348) |
-| 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:668`](../../../../src/main/SABOTAGE.PAS#L668) |
-| 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch (German build) finished its step. |  |  | [`SABOTAGE.PAS:668`](../../../../src/main/SABOTAGE.PAS#L668) |
+| 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:669`](../../../../src/main/SABOTAGE.PAS#L669) |
+| 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch (German build) finished its step. |  |  | [`SABOTAGE.PAS:669`](../../../../src/main/SABOTAGE.PAS#L669) |
 | 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:224`](../../../../src/main/ANIM.PAS#L224) |
 | 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:224`](../../../../src/main/ANIM.PAS#L224) |
 

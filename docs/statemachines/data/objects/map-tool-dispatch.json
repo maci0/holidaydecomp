@@ -130,7 +130,7 @@
         "MAP.RaiseTerrainVertexWithCost"
       ],
       "doc": "The raise tool lifts the vertex under the cursor.",
-      "src": "SABOTAGE.PAS:668"
+      "src": "SABOTAGE.PAS:669"
     },
     {
       "from": "idle",
@@ -142,7 +142,7 @@
         "MAP.LowerTerrainVertexWithCost"
       ],
       "doc": "The lower tool sinks the vertex under the cursor.",
-      "src": "SABOTAGE.PAS:669"
+      "src": "SABOTAGE.PAS:670"
     },
     {
       "from": "idle",
@@ -154,7 +154,7 @@
         "WORLDOBJ.DemolishTileOrBuilding"
       ],
       "doc": "Demolish whatever is at the cursor cell for company 1.",
-      "src": "SABOTAGE.PAS:670"
+      "src": "SABOTAGE.PAS:671"
     },
     {
       "from": "idle",
@@ -166,7 +166,7 @@
         "GFX.ValidateTilePlacement"
       ],
       "doc": "Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind.",
-      "src": "SABOTAGE.PAS:671"
+      "src": "SABOTAGE.PAS:672"
     },
     {
       "from": "idle",
@@ -178,14 +178,14 @@
         "SOUND.RequestSabotageAtTile"
       ],
       "doc": "Sabotage tool: ask the sabotage logic to act on the hovered tile.",
-      "src": "SABOTAGE.PAS:683"
+      "src": "SABOTAGE.PAS:684"
     },
     {
       "from": "idle",
       "to": "idle",
       "event": "click",
       "doc": "Mode 16 has an empty case arm; other modes have none.",
-      "src": "SABOTAGE.PAS:678"
+      "src": "SABOTAGE.PAS:679"
     },
     {
       "from": "terrain",
@@ -211,7 +211,7 @@
         "GFX.ShowTileStatusMessage"
       ],
       "doc": "A building is in the way: its tile is reported.",
-      "src": "SABOTAGE.PAS:585"
+      "src": "SABOTAGE.PAS:586"
     },
     {
       "from": "build",
@@ -220,7 +220,7 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Other rejection: a status text is shown.",
-      "src": "SABOTAGE.PAS:587"
+      "src": "SABOTAGE.PAS:588"
     },
     {
       "from": "outcome",

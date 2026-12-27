@@ -87,7 +87,7 @@
     {
       "from": "entry-points",
       "to": "terrain-generation",
-      "src": "GFX.PAS:1835",
+      "src": "GFX.PAS:1846",
       "doc": "Terrain setup runs during map initialization.",
       "event": "initialize-terrain",
       "calls": [
@@ -127,7 +127,7 @@
     {
       "from": "terrain-generation",
       "to": "entry-points",
-      "src": "GFX.PAS:1835",
+      "src": "GFX.PAS:1846",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -172,7 +172,7 @@
     {
       "from": "entry-points",
       "to": "sabotage-target-selection",
-      "src": "MAPTOOLS.PAS:157",
+      "src": "MAPTOOLS.PAS:158",
       "doc": "A sabotage tool request submits the selection and hovered tile.",
       "event": "request-sabotage",
       "calls": [
@@ -182,7 +182,7 @@
     {
       "from": "sabotage-target-selection",
       "to": "entry-points",
-      "src": "MAPTOOLS.PAS:157",
+      "src": "MAPTOOLS.PAS:158",
       "doc": "Return to the atlas operation selection after inspecting the operation.",
       "event": "return"
     }

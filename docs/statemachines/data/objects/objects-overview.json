@@ -130,28 +130,28 @@
       "to": "company-loan",
       "event": "to-company-loan",
       "doc": "Enter Company bank loan.",
-      "src": "WORLDOBJ.PAS:205"
+      "src": "WORLDOBJ.PAS:209"
     },
     {
       "from": "company-loan",
       "to": "idle",
       "event": "done",
       "doc": "Company bank loan finished its step.",
-      "src": "WORLDOBJ.PAS:205"
+      "src": "WORLDOBJ.PAS:209"
     },
     {
       "from": "idle",
       "to": "construction-placement",
       "event": "to-construction-placement",
       "doc": "Enter Construction site to finished building.",
-      "src": "WORLDOBJ.PAS:818"
+      "src": "WORLDOBJ.PAS:822"
     },
     {
       "from": "construction-placement",
       "to": "idle",
       "event": "done",
       "doc": "Construction site to finished building finished its step.",
-      "src": "WORLDOBJ.PAS:818"
+      "src": "WORLDOBJ.PAS:822"
     },
     {
       "from": "idle",
@@ -172,14 +172,14 @@
       "to": "map-tool-dispatch",
       "event": "to-map-tool-dispatch",
       "doc": "Enter Map click tool dispatch (German build).",
-      "src": "SABOTAGE.PAS:668"
+      "src": "SABOTAGE.PAS:669"
     },
     {
       "from": "map-tool-dispatch",
       "to": "idle",
       "event": "done",
       "doc": "Map click tool dispatch (German build) finished its step.",
-      "src": "SABOTAGE.PAS:668"
+      "src": "SABOTAGE.PAS:669"
     },
     {
       "from": "idle",
