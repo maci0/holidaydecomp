@@ -77,7 +77,6 @@ function TryMapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; Sourc
   RasterOp: LongInt): Boolean;
 procedure FlushPendingMask;
 
-procedure CopyDibRect(var Dest, Src: TDibSurface; L, T, R, B: Integer);
 procedure RestoreBackingRect(LogicalX, LogicalY, LogicalW, LogicalH: Integer);
 procedure EnsureFrameSynced;
 function HasBackingDirty: Boolean;
@@ -478,9 +477,18 @@ function FindAtlasByDC(SourceDC: HDC): Integer;
 var
   Kind: TMapAtlasKind;
 begin
+  if SourceDC = 0 then begin Result := -1; Exit; end;
   { Fast check for the two hottest atlases during map rendering (Ground and House1). }
-  if SourceDC = AtlasNativeDCs[GroundMapAtlas] then begin Result := Ord(GroundMapAtlas); Exit; end;
-  if SourceDC = AtlasNativeDCs[House1MapAtlas] then begin Result := Ord(House1MapAtlas); Exit; end;
+  if (SourceDC = AtlasNativeDCs[GroundMapAtlas]) and (AtlasDibs[GroundMapAtlas].Bits <> nil) then
+  begin
+    Result := Ord(GroundMapAtlas);
+    Exit;
+  end;
+  if (SourceDC = AtlasNativeDCs[House1MapAtlas]) and (AtlasDibs[House1MapAtlas].Bits <> nil) then
+  begin
+    Result := Ord(House1MapAtlas);
+    Exit;
+  end;
   for Kind := Low(Kind) to High(Kind) do
     if (AtlasNativeDCs[Kind] = SourceDC) and (AtlasDibs[Kind].Bits <> nil) then
     begin
@@ -590,7 +598,8 @@ begin
     Exit;
   end;
 
-  EnsureCompileCap(PhysH * (PhysW * 2 + 8), PhysH + 2);
+  { Worst-case row alternates 1px partial-mask (3 LW) and 1px opaque (2 LW) = 2.5 LW/px. }
+  EnsureCompileCap(PhysH * (PhysW * 3 + 8), PhysH + 2);
   OpCount := 0;
   FirstRow := -1;
   LastRow := -1;
@@ -661,6 +670,7 @@ begin
   Result := OutSprite;
 end;
 
+{$IFOPT Q+}{$DEFINE MAPRENDER_RESTORE_Q}{$Q-}{$ENDIF}
 function HashRleKey(AtlasIdx: Integer; Op: Byte; SrcX, SrcY, MaskX, MaskY, W, H: Integer): LongWord;
 var
   K: LongWord;
@@ -672,6 +682,9 @@ begin
   K := (K xor LongWord((W and $FFFF) or (H shl 16))) * FnvPrime;
   Result := K xor (K shr 16);
 end;
+{$IFDEF MAPRENDER_RESTORE_Q}{$UNDEF MAPRENDER_RESTORE_Q}{$Q+}{$ENDIF}
+
+procedure CopyDibRect(var Dest, Src: TDibSurface; L, T, R, B: Integer); forward;
 
 function GetOrBuildRle(AtlasIdx: Integer; Op: Byte; SrcX, SrcY, MaskX, MaskY, W, H: Integer): PRleSprite;
 var
@@ -1371,6 +1384,21 @@ begin
   Result := BackingDirty;
 end;
 
+procedure BlitDibRect(var Dest, Src: TDibSurface; DstX, DstY, SrcX, SrcY, W, H: Integer);
+begin
+  if DstX < 0 then begin Dec(SrcX, DstX); Inc(W, DstX); DstX := 0; end;
+  if DstY < 0 then begin Dec(SrcY, DstY); Inc(H, DstY); DstY := 0; end;
+  if SrcX < 0 then begin Dec(DstX, SrcX); Inc(W, SrcX); SrcX := 0; end;
+  if SrcY < 0 then begin Dec(DstY, SrcY); Inc(H, SrcY); SrcY := 0; end;
+  if DstX + W > Dest.Width then W := Dest.Width - DstX;
+  if DstY + H > Dest.Height then H := Dest.Height - DstY;
+  if SrcX + W > Src.Width then W := Src.Width - SrcX;
+  if SrcY + H > Src.Height then H := Src.Height - SrcY;
+  if (W <= 0) or (H <= 0) then Exit;
+  CopyRect32(@Dest.Bits^[DstY * Dest.Width + DstX], @Src.Bits^[SrcY * Src.Width + SrcX],
+    W, H, Dest.Width shl 2, Src.Width shl 2);
+end;
+
 procedure CopyDibRect(var Dest, Src: TDibSurface; L, T, R, B: Integer);
 begin
   if L < 0 then L := 0;
@@ -1469,8 +1497,10 @@ begin
        (PendX = X) and (PendY = Y) and (PendW = W) and (PendH = H) then
     begin
       PendingMask := False;
-      Sprite := GetOrBuildRle(AtlasIdx, Ord(RasterOp = SRCPAINT),
-        SourceX, SourceY, PendMaskX, PendMaskY, W, H);
+      if RasterOp = SRCPAINT then
+        Sprite := GetOrBuildRle(AtlasIdx, RleOpOr, SourceX, SourceY, PendMaskX, PendMaskY, W, H)
+      else
+        Sprite := GetOrBuildRle(AtlasIdx, RleOpXor, SourceX, SourceY, PendMaskX, PendMaskY, W, H);
       BlitRle(Dest^, X * Scale, Y * Scale, Sprite);
       Exit;
     end;
@@ -1516,7 +1546,9 @@ begin
     end
     else if Src <> nil then
     begin
-      CopyDibRect(Dest^, Src^, X * Scale, Y * Scale, (X + W) * Scale, (Y + H) * Scale);
+      BlitDibRect(Dest^, Src^, X * Scale, Y * Scale, SourceX * Scale, SourceY * Scale, W * Scale, H * Scale);
+      if Dest = @BackingDib then
+        MarkBackingDirtyRect(X * Scale, Y * Scale, (X + W) * Scale, (Y + H) * Scale);
       Result := True;
       Exit;
     end;

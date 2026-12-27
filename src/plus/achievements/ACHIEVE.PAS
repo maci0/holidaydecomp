@@ -87,6 +87,7 @@ type
     procedure OnPoll(Sender: TObject);
   public
     constructor CreateWatcher(AOwner: TComponent);
+    destructor Destroy; override;
   end;
 
   TAchievementToast = class(TCustomControl)
@@ -482,6 +483,12 @@ begin
   Timer.Interval := PollIntervalMs;
   Timer.OnTimer := OnPoll;
   Timer.Enabled := True;
+end;
+
+destructor TAchievementWatcher.Destroy;
+begin
+  if Watcher = Self then Watcher := nil;
+  inherited Destroy;
 end;
 
 procedure TAchievementWatcher.ResetBaseline;

@@ -46,7 +46,7 @@ var
 
 implementation
 
-uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, MAP, OBJEKT, SCHLUSS;
+uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, LANSTATE, MAP, OBJEKT, SCHLUSS;
 
 const
   WorldVersion = 7;
@@ -176,7 +176,8 @@ var
   picture of some kinds, so those are left out. }
 procedure CaptureFigures(var Figures: TLanFigures);
 const
-  PlacedKinds = [17..22, 32..36, HelicopterActorKind];
+  PlacedKinds = [FirstRoadTrafficActorKind..LastRoadTrafficActorKind,
+    Surfer1ActorKind..HarborShip3ActorKind, HelicopterActorKind];
 
   procedure Capture(First, Last: Integer);
   var
@@ -634,11 +635,14 @@ begin
       (Word(Parts[fpSprite]) <= LastActorSprite);
     if Result then
       case Kind of
-        7..9: Result := (Slot <= LastActorSlotIndex - ShadowSlots) and (Word(Parts[fpState]) < 16) and (Value >= 0) and
+        Airplane1ActorKind..Airplane3ActorKind:
+          Result := (Slot <= LastActorSlotIndex - ShadowSlots) and (Word(Parts[fpState]) < 16) and (Value >= 0) and
           (Value <= LastPlaneFrame - Parts[fpState] * PlaneBankFrames);
-        17..22: Result := (Word(Parts[fpState]) <= High(TByteAnimationFrameTable)) and (Value >= 0) and
+        FirstRoadTrafficActorKind..LastRoadTrafficActorKind:
+          Result := (Word(Parts[fpState]) <= High(TByteAnimationFrameTable)) and (Value >= 0) and
           (Value <= High(TByteAnimationFrameRow));
-        32..36, HelicopterActorKind: Result := (Word(Parts[fpSelector]) < 8) and (Value >= 0) and (Value < 16) and
+        Surfer1ActorKind..HarborShip3ActorKind, HelicopterActorKind:
+          Result := (Word(Parts[fpSelector]) < 8) and (Value >= 0) and (Value < 16) and
           ((Kind <> HelicopterActorKind) or (Slot <= LastActorSlotIndex - ShadowSlots));
         53..58: Result := Word(Parts[fpState]) <= 40;
       end;
@@ -656,7 +660,8 @@ var
       ShownFigures.Items[Count] := Figure;
       Inc(Count);
     end
-    else Slots^[Figure.Slot].Kind := 0;
+    else if (Figure.Slot >= FirstWorldActor) and (Figure.Slot <= LastActorSlotIndex) then
+      Slots^[Figure.Slot].Kind := 0;
   end;
 
 begin
@@ -885,9 +890,9 @@ begin
   FacilityData := Pointer(World.Lists[llFacilities]);
   RegionData := Pointer(World.Lists[llRegions]);
   if (IncomingHeader^.Version <> WorldVersion) or
-    (IncomingHeader^.GuestCompany < 1) or (IncomingHeader^.GuestCompany > 2) or (IncomingHeader^.Outcome > 3) or
+    (IncomingHeader^.GuestCompany < 1) or (IncomingHeader^.GuestCompany > 2) or (IncomingHeader^.Outcome > LanDraw) or
     (IncomingHeader^.CompanyCount < IncomingHeader^.GuestCompany) or (IncomingHeader^.CompanyCount > MaxCompanyCount) or
-    (IncomingHeader^.StormSurge > 1) or (IncomingHeader^.Locale > 3) or
+    (IncomingHeader^.StormSurge > 1) or (IncomingHeader^.Locale > MAP.LocaleFrench) or
     (IncomingHeader^.Month < 1) or (IncomingHeader^.Month > 12) or
     (IncomingHeader^.Day < 1) or (IncomingHeader^.Day > 31) or
     (Integer(IncomingHeader^.RegionCount) > High(SmallInt)) or
@@ -905,7 +910,8 @@ begin
       WorldError := 'company color ' + IntToStr(I) + '=' + IntToStr(IncomingHeader^.OwnerColors[I]);
       Exit;
     end;
-    if (Ord(IncomingHeader^.PlayerNames[I][0]) > 32) or (IncomingHeader^.AdvertisingLevels[I] > MaxAdvertisingLevel) then
+    if (Ord(IncomingHeader^.PlayerNames[I][0]) >= SizeOf(IncomingHeader^.PlayerNames[I])) or
+      (IncomingHeader^.AdvertisingLevels[I] > MaxAdvertisingLevel) then
     begin
       WorldError := 'company details ' + IntToStr(I);
       Exit;

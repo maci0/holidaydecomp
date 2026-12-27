@@ -60,8 +60,6 @@ begin
   Require(IsHarborKind(88) and IsHarborKind(107) and not IsHarborKind(87), 'harbors');
   Require(IsLuxuryHotelKind(39) and IsLuxuryHotelKind(55) and IsLuxuryHotelKind(56) and not IsLuxuryHotelKind(54), 'luxury hotels');
   Require(IsBridgeKind(11) and IsBridgeKind(52) and not IsBridgeKind(12), 'bridges');
-  Require(AuctionWonderSelector(13) and AuctionWonderSelector(54) and not AuctionWonderSelector(21), 'auction wonders');
-  Require((AuctionEventBit(7) or AuctionEventBit(8) or AuctionEventBit(85)) = AllSpecialEventsMask, 'all event bits');
   Require((CountBits(0) = 0) and (CountBits($1F) = 5) and (CountBits($1FF) = 9), 'bit count');
 
   { 4. Unlocking, duplicate suppression, and INI persistence round-trip. }
@@ -77,7 +75,7 @@ begin
   Progress.EventsHostedMask := 5;
   Progress.SabotageKindsMask := $15;
 
-  GetTempPath(SizeOf(TempBuf), TempBuf);
+  Require(GetTempPath(SizeOf(TempBuf), TempBuf) > 0, 'temp path');
   TempPath := IncludeTrailingPathDelimiter(AnsiString(TempBuf)) +
     'achievecheck_' + IntToStr(GetCurrentProcessId) + '.ini';
   try

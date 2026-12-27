@@ -22,7 +22,7 @@ type
     procedure FreeHandle; override;
   end;
   TBitmapReadProbe = class;
-  { Non-owning view of metadata-backed TCanvas.FHandle at offset4. }
+  { Non-owning view of metadata-backed TCanvas.FHandle at offset 4. }
   PCanvasHandleView = ^TCanvasHandleView;
   TCanvasHandleView = packed record
     ClassPointer: Pointer;

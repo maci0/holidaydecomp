@@ -14,8 +14,8 @@ function FindOtherCursor(var DeltaX, DeltaY: Integer): Boolean;
 procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
 
 implementation
-uses Forms, Math, SysUtils,
-  BAUMENU, DARSTELL, DATEN, GFX, MAPCURS, MAPRENDER, PLUSVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
+uses Forms, Math,
+  DARSTELL, DATEN, GFX, MAPCURS, MAPRENDER, PLUSVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
 
 const
   AcrossUnits = 64; { of TLanCursor in one tile }
@@ -23,6 +23,8 @@ const
   TileHalfHeight = 16;
   TileFullWidth = TileHalfWidth * 2;
   TileFullHeight = TileHalfHeight * 2;
+  FacingColSpan = 20;
+  FacingRowSpan = 26;
   HeightStepPixels = 9;
   NameLeft = 11;
   NameTop = 15;
@@ -34,7 +36,6 @@ var
   Picture, Mask: TBitmap;
   PictureName: string;
   PictureColor: TColor;
-  DrawnLeft, DrawnTop: Integer;
 
 { Where a place at sea level lies in the view, in map pixels. The middle of a tile has whole numbers. }
 procedure ProjectFlat(TileX, TileY: Extended; var X, Y: Extended);
@@ -52,15 +53,15 @@ begin
     1:
       begin
         X := TileHalfWidth * Sum;
-        Y := TileHalfHeight * (20 - Difference - ViewportParityBias);
+        Y := TileHalfHeight * (FacingColSpan - Difference - ViewportParityBias);
       end;
     2:
       begin
-        X := TileHalfWidth * (20 - Difference - ViewportParityBias);
-        Y := TileHalfHeight * (26 - Sum);
+        X := TileHalfWidth * (FacingColSpan - Difference - ViewportParityBias);
+        Y := TileHalfHeight * (FacingRowSpan - Sum);
       end;
   else
-    X := TileHalfWidth * (26 - Sum);
+    X := TileHalfWidth * (FacingRowSpan - Sum);
     Y := TileHalfHeight * (Difference + ViewportParityBias);
   end;
   X := X + HDColumnInset * TileHalfWidth;
@@ -96,15 +97,15 @@ begin
     1:
       begin
         Sum := Across;
-        Difference := 20 - ViewportParityBias - Down;
+        Difference := FacingColSpan - ViewportParityBias - Down;
       end;
     2:
       begin
-        Difference := 20 - ViewportParityBias - Across;
-        Sum := 26 - Down;
+        Difference := FacingColSpan - ViewportParityBias - Across;
+        Sum := FacingRowSpan - Down;
       end;
   else
-    Sum := 26 - Across;
+    Sum := FacingRowSpan - Across;
     Difference := Down - ViewportParityBias;
   end;
   X := ViewportOriginXSigned + (Sum + Difference) div 2;
@@ -229,7 +230,6 @@ begin
   Picture.Canvas.Font.Name := 'Arial';
   Picture.Canvas.Font.Style := [fsBold];
   Picture.Canvas.Font.Height := -11 * UIScale;
-  { Smoothed letters would leave a fringe around the mask. }
   Mask.Canvas.Font := Picture.Canvas.Font;
   NameWidth := Picture.Canvas.TextWidth(Name);
   for I := Low(Arrow) to High(Arrow) do
@@ -282,6 +282,7 @@ var
   Name: string;
   Color: TColor;
   Map: HDC;
+  DrawnLeft, DrawnTop: Integer;
 begin
   Area := Rect(0, 0, 0, 0);
   if not LanMatch or not LANPLAY.OtherCursor(Cursor) then Exit;

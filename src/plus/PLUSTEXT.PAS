@@ -246,23 +246,23 @@ end;
 
 function MeasureOutlineRunPx(var Render: TTextRender; const Text: string; RunStart, RunEnd: Integer): Integer;
 var
-  I, RunLen: Integer;
+  I, PosIdx, ChunkLen, Total: Integer;
   Ext: TSize;
   WideBuf: array[0..255] of WideChar;
 begin
-  RunLen := RunEnd - RunStart + 1;
-  if RunLen <= 0 then
+  Total := 0;
+  PosIdx := RunStart;
+  while PosIdx <= RunEnd do
   begin
-    MeasureOutlineRunPx := 0;
-    Exit;
+    ChunkLen := RunEnd - PosIdx + 1;
+    if ChunkLen > Length(WideBuf) then ChunkLen := Length(WideBuf);
+    for I := 0 to ChunkLen - 1 do
+      WideBuf[I] := WideChars[Ord(Text[PosIdx + I])];
+    if GetTextExtentPoint32W(Render.Target, @WideBuf[0], ChunkLen, Ext) then
+      Inc(Total, Ext.cx);
+    Inc(PosIdx, ChunkLen);
   end;
-  if RunLen > Length(WideBuf) then RunLen := Length(WideBuf);
-  for I := 0 to RunLen - 1 do
-    WideBuf[I] := WideChars[Ord(Text[RunStart + I])];
-  if GetTextExtentPoint32W(Render.Target, @WideBuf[0], RunLen, Ext) then
-    MeasureOutlineRunPx := Ext.cx
-  else
-    MeasureOutlineRunPx := 0;
+  MeasureOutlineRunPx := Total;
 end;
 
 function MeasureSpanPx(var Render: TTextRender; const Text: string; StartIdx, EndIdx, FontWidth: Integer;
@@ -324,16 +324,20 @@ begin
       RunStart := I;
       while (I <= EndIdx) and IsOutlineRunChar(Render, Text[I], Columns[Ord(Text[I])]) do
         Inc(I);
-      RunLen := I - RunStart;
-      if RunLen > Length(WideBuf) then RunLen := Length(WideBuf);
-      for K := 0 to RunLen - 1 do
-        WideBuf[K] := WideChars[Ord(Text[RunStart + K])];
-      if UseClip then
-        ExtTextOutW(Render.Target, X, Y + Baseline * Render.Scale, ETO_CLIPPED, @Clip, @WideBuf[0], RunLen, nil)
-      else
-        ExtTextOutW(Render.Target, X, Y + Baseline * Render.Scale, 0, nil, @WideBuf[0], RunLen, nil);
-      if GetTextExtentPoint32W(Render.Target, @WideBuf[0], RunLen, Ext) then
-        Inc(X, Ext.cx);
+      while RunStart < I do
+      begin
+        RunLen := I - RunStart;
+        if RunLen > Length(WideBuf) then RunLen := Length(WideBuf);
+        for K := 0 to RunLen - 1 do
+          WideBuf[K] := WideChars[Ord(Text[RunStart + K])];
+        if UseClip then
+          ExtTextOutW(Render.Target, X, Y + Baseline * Render.Scale, ETO_CLIPPED, @Clip, @WideBuf[0], RunLen, nil)
+        else
+          ExtTextOutW(Render.Target, X, Y + Baseline * Render.Scale, 0, nil, @WideBuf[0], RunLen, nil);
+        if GetTextExtentPoint32W(Render.Target, @WideBuf[0], RunLen, Ext) then
+          Inc(X, Ext.cx);
+        Inc(RunStart, RunLen);
+      end;
     end
     else
     begin

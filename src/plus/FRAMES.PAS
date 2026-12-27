@@ -186,6 +186,7 @@ var
 
   PrevRects: array[0..MaxDirtyRects - 1] of TRect;
   PrevRectCount: Integer;
+  PrevActorRectCount: Integer;
   PresentRects: array[0..MaxDirtyRects - 1] of TRect;
   PresentRectCount: Integer;
   HasLastOtherCursor: Boolean;
@@ -454,7 +455,9 @@ begin
   else ModeFlags := OcclModeNormal;
 
   Key := (ModeFlags shl TileKeyModeShift) or (LongWord(A.TileY) shl TileKeyYShift) or LongWord(A.TileX);
+{$IFOPT Q+}{$DEFINE FRAMES_RESTORE_Q}{$Q-}{$ENDIF}
   TableSlot := ((Key * KnuthHashMultiplier) shr TileOcclHashShift) and TileOcclTableMask;
+{$IFDEF FRAMES_RESTORE_Q}{$UNDEF FRAMES_RESTORE_Q}{$Q+}{$ENDIF}
   StartSlot := TableSlot;
   repeat
     if TileOcclTable[TableSlot].Gen <> TileOcclGen then Break;
@@ -864,9 +867,10 @@ begin
       { Erase previous dynamic rects from BackingDib -> FrameDib using coalesced non-redundant copies. }
       MAPRENDER.EraseBackingRects(FrameSurf^, BackingSurf^, PrevRects, PrevRectCount);
       for I := 0 to PrevRectCount - 1 do
-        if (not ActorsPreserved) or (RenderActorCount = 0) or (I >= RenderActorCount) then
+        if (not ActorsPreserved) or (PrevActorRectCount = 0) or (I >= PrevActorRectCount) then
           AddPresentTRect(PrevRects[I], FullSync);
       PrevRectCount := 0;
+      PrevActorRectCount := 0;
     end;
 
     { Composite all visible actors and their per-tile cached occlusions in flat 32-bit RAM. }
@@ -967,6 +971,7 @@ begin
         LastTop := CurTop;
         HasDrawn := True;
       end;
+    PrevActorRectCount := PrevRectCount;
 
     { Composite tool preview sprites in flat 32-bit RAM. }
     for I := 0 to ToolSpriteCount - 1 do

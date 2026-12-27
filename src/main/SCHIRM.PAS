@@ -1784,7 +1784,7 @@ begin
     TogglePerformanceView(Hauptbild);
     Exit;
   end;
-  Result := HandleHDKey(Key, Shift, DeltaX, DeltaY);
+  Result := HandlePlusKey(Key, Shift, DeltaX, DeltaY);
   if (DeltaX <> 0) or (DeltaY <> 0) then ScrollMap(DeltaX, DeltaY);
 end;
 

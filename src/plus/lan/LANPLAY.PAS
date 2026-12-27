@@ -73,7 +73,6 @@ var
   Invited, which may be empty. Window is the one that the host's questions stay in front of. }
 procedure StartHost(const Address, Invited: string; Window: HWND; Side: TLanSide; German: Boolean = False);
 procedure StartGuest(IP: string; Side: TLanSide; German: Boolean = False);
-procedure StopHost;
 procedure StopGuest;
 procedure Stop;
 function Connected: Boolean;
@@ -1386,11 +1385,6 @@ begin
   Leaving := Peer;
   Peer := nil;
   if Leaving <> nil then Leaving.Stop;
-end;
-
-procedure StopHost;
-begin
-  if (Peer <> nil) and Peer.FHosting then Stop;
 end;
 
 procedure StopGuest;

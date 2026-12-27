@@ -63,6 +63,8 @@ end;
 function ReadLaunchOptions: Byte;
 const
   GameTitle = 'Holiday Island Plus';
+  MinWindowWidth = 640;
+  MinWindowHeight = 480;
   MaxWindowDimension = 8192;
   MaxWindowHeight4K = 4320;
   MaxFrameLimit = 1000;
@@ -79,7 +81,8 @@ var
   MapScaleSet: Boolean;
   FitScale: Extended;
   Option: string;
-  Settings: array[0..255] of Char;
+  SettingsPath: AnsiString;
+  Settings: PChar;
 
   procedure Usage;
   var
@@ -108,7 +111,8 @@ var
   end;
 
 begin
-  StrPCopy(Settings, ExpandFileName('HOLHD.INI'));
+  SettingsPath := ExpandFileName('HOLHD.INI');
+  Settings := PChar(SettingsPath);
   Language := GetPrivateProfileInt('Game', 'Language', DefaultLanguage, Settings);
   MapScale := 2;
   MapScaleSet := False;
@@ -133,9 +137,9 @@ begin
   for I := 1 to ParamCount do
   begin
     Option := UpperCase(ParamStr(I));
-    if Option = '/DE' then Language := 0
-    else if Option = '/EN' then Language := 1
-    else if Option = '/LANG' then Language := 2
+    if Option = '/DE' then Language := MAP.LocaleGerman
+    else if Option = '/EN' then Language := MAP.LocaleAmerican
+    else if Option = '/LANG' then Language := DefaultLanguage
     else if Option = '/SKIPINTRO' then SkipIntro := True
     else if Option = '/HOST' then LanMatch := True
     else if Copy(Option, 1, 6) = '/HOST=' then
@@ -174,8 +178,8 @@ begin
     begin
       Split := Pos('X', Option);
       if Split < 8 then Usage;
-      WindowWidth := Dimension(Copy(Option, 7, Split - 7), 640, MaxWindowDimension);
-      WindowHeight := Dimension(Copy(Option, Split + 1, 255), 480, MaxWindowDimension);
+      WindowWidth := Dimension(Copy(Option, 7, Split - 7), MinWindowWidth, MaxWindowDimension);
+      WindowHeight := Dimension(Copy(Option, Split + 1, 255), MinWindowHeight, MaxWindowDimension);
       if LongInt(WindowWidth) * WindowHeight > MaxWindowPixels then Usage;
     end
     else Usage;
@@ -195,20 +199,20 @@ begin
     WindowWidth := Trunc(WindowWidth * FitScale);
     WindowHeight := Trunc(WindowHeight * FitScale);
   end;
-  if (WindowWidth < 640) or (WindowHeight < 480) then Usage;
+  if (WindowWidth < MinWindowWidth) or (WindowHeight < MinWindowHeight) then Usage;
   if (WindowWidth < MinScale2Width) or (WindowHeight < MinUIScale2Height) then UIScale := 1;
   if not MapScaleSet and ((WindowWidth < MinScale2Width) or (WindowHeight < MinMapScale2Height)) then MapScale := 1;
   WindowWidth := WindowWidth div UIScale * UIScale;
   WindowHeight := WindowHeight div UIScale * UIScale;
-  if (Language <> 0) and (Language <> 1) then
+  if (Language <> MAP.LocaleGerman) and (Language <> MAP.LocaleAmerican) then
     case MessageBox(0, 'Play in English?'#13#10'W'#228'hlen Sie Nein f'#252'r Deutsch.',
       GameTitle, MB_YESNOCANCEL or MB_ICONQUESTION) of
-      IDNO: Language := 0;
-      IDYES: Language := 1;
+      IDNO: Language := MAP.LocaleGerman;
+      IDYES: Language := MAP.LocaleAmerican;
     else
       Halt(0);
     end;
-  if Language = 0 then WritePrivateProfileString('Game', 'Language', '0', Settings)
+  if Language = MAP.LocaleGerman then WritePrivateProfileString('Game', 'Language', '0', Settings)
   else WritePrivateProfileString('Game', 'Language', '1', Settings);
   ReadLaunchOptions := Language;
 end;
@@ -553,28 +557,31 @@ begin
   if (W <= 0) or (H <= 0) then Exit;
 
   GdiFlush;
+  Tmp := nil;
+  TmpStride := 0;
+  Src24 := nil;
   OwnsSrc24 := (Source.PixelFormat <> pf24bit) or (Source.HandleType <> bmDIB);
-  if OwnsSrc24 then
-  begin
-    Src24 := Graphics.TBitmap.Create;
-    Src24.PixelFormat := pf24bit;
-    Src24.Width := W;
-    Src24.Height := H;
-    BitBlt(Src24.Canvas.Handle, 0, 0, W, H, Source.Canvas.Handle, SrcX, SrcY, SRCCOPY);
-    GdiFlush;
-    BaseX := 0;
-    BaseY := 0;
-  end
-  else
-  begin
-    Src24 := Source;
-    BaseX := SrcX;
-    BaseY := SrcY;
-  end;
-
-  TmpStride := W * 2 * 3;
-  GetMem(Tmp, H * TmpStride);
   try
+    if OwnsSrc24 then
+    begin
+      Src24 := Graphics.TBitmap.Create;
+      Src24.PixelFormat := pf24bit;
+      Src24.Width := W;
+      Src24.Height := H;
+      BitBlt(Src24.Canvas.Handle, 0, 0, W, H, Source.Canvas.Handle, SrcX, SrcY, SRCCOPY);
+      GdiFlush;
+      BaseX := 0;
+      BaseY := 0;
+    end
+    else
+    begin
+      Src24 := Source;
+      BaseX := SrcX;
+      BaseY := SrcY;
+    end;
+
+    TmpStride := W * 2 * 3;
+    GetMem(Tmp, H * TmpStride);
     { Horizontal pass: W -> 2*W }
     for Y := 0 to H - 1 do
     begin
@@ -625,7 +632,7 @@ begin
       end;
     end;
   finally
-    FreeMem(Tmp, H * TmpStride);
+    if Tmp <> nil then FreeMem(Tmp, H * TmpStride);
     if OwnsSrc24 then Src24.Free;
   end;
 end;

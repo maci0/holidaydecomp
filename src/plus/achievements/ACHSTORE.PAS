@@ -354,8 +354,6 @@ function IsJumboAirportKind(Kind: Byte): Boolean;
 function IsHarborKind(Kind: Byte): Boolean;
 function IsLuxuryHotelKind(Kind: Byte): Boolean;
 function IsBridgeKind(Kind: Byte): Boolean;
-function AuctionWonderSelector(Selector: Integer): Boolean;
-function AuctionEventBit(Selector: Integer): Word;
 
 implementation
 
@@ -537,13 +535,13 @@ const
   { Structure building kind IDs from HAUSDATA.DAT }
   KindEasterStatues = 29;
   KindStonehenge = 30;
-  KindEiffelTower = 35;
-  KindStatueOfLiberty = 37;
-  KindLeaningTower = 60;
+  KindStatueOfLiberty = 35;
+  KindLeaningTower = 37;
+  KindEiffelTower = 60;
   KindSphinx = 108;
-  KindPyramid = 110;
-  KindBrandenburgGate = 125;
-  KindBigBen = 126;
+  KindBigBen = 110;
+  KindPyramid = 125;
+  KindBrandenburgGate = 126;
 
   KindFirstAirportA = 40;
   KindLastAirportA = 51;
@@ -558,11 +556,6 @@ const
   KindLuxuryHotelC = 56;
   KindRiverBridge = 11;
   KindOceanBridge = 52;
-
-  { Auction selector IDs }
-  SelectorSurfChampionship = 7;
-  SelectorIslandOpen = 8;
-  SelectorMissHoliday = 85;
 
 function ScenarioAchievement(Scenario: ShortInt; out Id: TAchievementId): Boolean;
 begin
@@ -616,26 +609,6 @@ end;
 function IsBridgeKind(Kind: Byte): Boolean;
 begin
   Result := Kind in [KindRiverBridge, KindOceanBridge];
-end;
-
-function AuctionWonderSelector(Selector: Integer): Boolean;
-begin
-  case Selector of
-    1, 10, 13, 16, 19, 51, 54, 57, 60: Result := True;
-  else
-    Result := False;
-  end;
-end;
-
-function AuctionEventBit(Selector: Integer): Word;
-begin
-  case Selector of
-    SelectorSurfChampionship: Result := EventBitSurfChampionship;
-    SelectorIslandOpen: Result := EventBitIslandOpen;
-    SelectorMissHoliday: Result := EventBitMissHoliday;
-  else
-    Result := 0;
-  end;
 end;
 
 end.

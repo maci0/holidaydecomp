@@ -1,10 +1,10 @@
 unit PLUSKEYS;
-{ The keys that the 32-bit HD game adds to those of the original. }
+{ The keys that Holiday Island Plus adds to those of the original. }
 interface
 uses Classes;
 
 { False if the key is none of them. The caller scrolls the map by DeltaX and DeltaY. }
-function HandleHDKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;
+function HandlePlusKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;
 
 implementation
 uses Windows, Forms, SysUtils, ACHIEVE, DATEN, GFX, PLUSVIEW, LANCHAT, LANCURS, LANGAME;
@@ -78,7 +78,7 @@ begin
   Application.MessageBox(PChar(Text), PChar(PLUSVIEW.LocalText('Keys', 'Tasten')), MB_OK);
 end;
 
-function HandleHDKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;
+function HandlePlusKey(Key: Word; Shift: TShiftState; var DeltaX, DeltaY: Integer): Boolean;
 begin
   DeltaX := 0;
   DeltaY := 0;
@@ -89,9 +89,10 @@ begin
       VK_SUBTRACT, Minus: ChangeSpeed(-1);
       Ord('E'): if PLUSVIEW.AchievementsEnabled then ACHIEVE.ToggleAchievementWindow else Result := False;
       Ord('K'): ShowKeys;
-      VK_RETURN, Ord('T'): if LanMatch then LANCHAT.OpenChat;
+      VK_RETURN, Ord('T'): if LanMatch then LANCHAT.OpenChat else Result := False;
       Ord('J'):
-        if LanMatch and not LANCURS.FindOtherCursor(DeltaX, DeltaY) then
+        if not LanMatch then Result := False
+        else if not LANCURS.FindOtherCursor(DeltaX, DeltaY) then
           ShowNotice('The other player does not point at the island.', 'Der andere Spieler zeigt gerade nicht auf die Insel.');
     else Result := False;
     end;
