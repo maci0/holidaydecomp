@@ -188,7 +188,7 @@ begin
     FilmPanel.Hide;
     backgroundimage.Hide;
     Timer1.Interval := 1;
-    Timer1.Tag := {$IFDEF ENGLISH}110{$ELSE}100{$ENDIF};
+    Timer1.Tag := {$IFDEF ENGLISH}DATEN.StartupStageConfigureDisplay{$ELSE}DATEN.StartupStageInitResources{$ENDIF};
     Timer1.Enabled := True;
     DATEN.DeferBackgroundShowToTimer := 0;
   end;
@@ -204,34 +204,38 @@ var
   ActorIndex: Integer;
 begin
   case Word(Timer1.Tag) of
-    100:
+    DATEN.StartupStageInitResources:
       begin
         InitializeGameResources;
-        MAP.SharedButtonBitmaps[0] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[1] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[2] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[3] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[4] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[5] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[6] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[7] := TBitmap.Create;
-        MAP.SharedButtonBitmaps[8] := TBitmap.Create;
-        TBitmap(MAP.SharedButtonBitmaps[0]).LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[1]).LoadFromFile(MAP.BitmapDirectory + 'closepre.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[2]).LoadFromFile(MAP.BitmapDirectory + 'datB1.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[3]).LoadFromFile(MAP.BitmapDirectory + 'datB1pr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[4]).LoadFromFile(MAP.BitmapDirectory + 'datListe.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[5]).LoadFromFile(MAP.BitmapDirectory + 'datDow.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[6]).LoadFromFile(MAP.BitmapDirectory + 'datDowPr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[7]).LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[8]).LoadFromFile(MAP.BitmapDirectory + 'datUpPr.bmp');
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapClose] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapButton] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapList] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp] := TBitmap.Create;
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed] := TBitmap.Create;
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClose]).LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).LoadFromFile(
+          MAP.BitmapDirectory + 'closepre.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButton]).LoadFromFile(MAP.BitmapDirectory + 'datB1.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).LoadFromFile(
+          MAP.BitmapDirectory + 'datB1pr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapList]).LoadFromFile(MAP.BitmapDirectory + 'datListe.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown]).LoadFromFile(MAP.BitmapDirectory + 'datDow.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed]).LoadFromFile(
+          MAP.BitmapDirectory + 'datDowPr.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp]).LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
+        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed]).LoadFromFile(
+          MAP.BitmapDirectory + 'datUpPr.bmp');
 {$IFNDEF ENGLISH}
         DeactivateWaveMixer;
 {$ENDIF}
-        Timer1.Tag := {$IFDEF ENGLISH}422{$ELSE}110{$ENDIF};
+        Timer1.Tag := {$IFDEF ENGLISH}DATEN.StartupStageOpenTitleMidi{$ELSE}DATEN.StartupStageConfigureDisplay{$ENDIF};
         Timer1.Interval := 1;
       end;
-    110:
+    DATEN.StartupStageConfigureDisplay:
       begin
 {$IFDEF ENGLISH}
         DeactivateWaveMixer;
@@ -266,9 +270,9 @@ begin
           FilmPanel.Hide;
           Enabled := False;
           backgroundimage.Enabled := False;
-          Timer1.Tag := 100;
+          Timer1.Tag := DATEN.StartupStageInitResources;
         end
-        else Timer1.Tag := 300;
+        else Timer1.Tag := DATEN.StartupStageBeforeIntro;
 {$ELSE}
         if (Height >= 580) and (Width >= 780) and (Height <= 620) and (Width <= 820) then
         begin
@@ -304,18 +308,18 @@ begin
         backgroundimage.Height := MAP.DisplayHeight;
         backgroundimage.Top := 0;
         backgroundimage.Left := 0;
-        Timer1.Tag := 300;
+        Timer1.Tag := DATEN.StartupStageBeforeIntro;
 {$ENDIF}
         Timer1.Interval := 1;
       end;
-    300:
+    DATEN.StartupStageBeforeIntro:
       begin
-        Timer1.Tag := 400;
+        Timer1.Tag := DATEN.StartupStageStartIntroMovie;
         Timer1.Interval := 1;
       end;
-    400:
+    DATEN.StartupStageStartIntroMovie:
       begin
-        Timer1.Tag := 410;
+        Timer1.Tag := DATEN.StartupStagePollIntroMovie;
         Timer1.Interval := 200;
         Enabled := True;
         backgroundimage.Enabled := True;
@@ -327,19 +331,19 @@ begin
         if FilmMediaPlayer.Error = 0 then
           FilmMediaPlayer.Play
         else
-          Timer1.Tag := 420;
+          Timer1.Tag := DATEN.StartupStageStopIntroMovie;
       end;
-    410:
+    DATEN.StartupStagePollIntroMovie:
 {$IFDEF WIN32}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
 {$ENDIF}
       begin
-        Timer1.Tag := 420;
+        Timer1.Tag := DATEN.StartupStageStopIntroMovie;
         Timer1.Interval := 1;
       end;
-    420:
+    DATEN.StartupStageStopIntroMovie:
       begin
         if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Stop;
         FilmMediaPlayer.Close;
@@ -351,9 +355,9 @@ begin
         GFX.InitializeFontResources;
 {$ENDIF}
         Timer1.Interval := 10;
-        Timer1.Tag := {$IFDEF ENGLISH}100{$ELSE}422{$ENDIF};
+        Timer1.Tag := {$IFDEF ENGLISH}DATEN.StartupStageInitResources{$ELSE}DATEN.StartupStageOpenTitleMidi{$ENDIF};
       end;
-    422:
+    DATEN.StartupStageOpenTitleMidi:
       begin
         MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
 {$IFDEF WIN32}
@@ -362,9 +366,9 @@ begin
         MusikMediaPlayer.Open;
 {$ENDIF}
         Timer1.Interval := 1;
-        Timer1.Tag := 424;
+        Timer1.Tag := DATEN.StartupStagePlayTitleMidi;
       end;
-    424:
+    DATEN.StartupStagePlayTitleMidi:
       begin
 {$IFDEF WIN32}
         PlayOpenMidiPlayer;
@@ -372,17 +376,17 @@ begin
         if MusikMediaPlayer.Error = 0 then MusikMediaPlayer.Play;
 {$ENDIF}
         Timer1.Interval := 1000;
-        Timer1.Tag := 430;
+        Timer1.Tag := DATEN.StartupStageShowTitleSplash;
 {$IFDEF PLUS}
         if SkipIntro then
         begin
-          Timer1.Tag := 450;
+          Timer1.Tag := DATEN.StartupStageLoadMenuBackdrop;
           Timer1.Interval := 1;
           backgroundimage.Show;
         end;
 {$ENDIF}
       end;
-    430:
+    DATEN.StartupStageShowTitleSplash:
       begin
 {$IFDEF PLUS}
         backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
@@ -399,15 +403,15 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'tit12x10.BMP');
 {$ENDIF}
         Timer1.Interval := 1;
-        Timer1.Tag := 440;
+        Timer1.Tag := DATEN.StartupStageWaitTitleSplash;
       end;
-    440:
+    DATEN.StartupStageWaitTitleSplash:
       begin
         backgroundimage.Show;
         Timer1.Interval := 3000;
-        Timer1.Tag := 450;
+        Timer1.Tag := DATEN.StartupStageLoadMenuBackdrop;
       end;
-    450:
+    DATEN.StartupStageLoadMenuBackdrop:
       begin
 {$IFDEF PLUS}
         backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
@@ -424,9 +428,9 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
 {$ENDIF}
         Timer1.Interval := 1;
-        Timer1.Tag := 500;
+        Timer1.Tag := DATEN.StartupStageOpenStartMenu;
       end;
-    500:
+    DATEN.StartupStageOpenStartMenu:
       begin
         Timer1.Enabled := False;
         Enabled := False;
@@ -437,7 +441,7 @@ begin
           ActivateWaveMixer;
           LoadMapFlag := 0;
           ScenarioModeFlag := False;
-          Timer1.Tag := 1200;
+          Timer1.Tag := DATEN.StartupStageShowProgress;
           Timer1.Interval := 1;
           Timer1.Enabled := True;
           Exit;
@@ -448,7 +452,7 @@ begin
         ActivateWaveMixer;
         START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
-    700:
+    DATEN.StartupStageGenerateCustomMap:
       begin
         Timer1.Enabled := False;
         Enabled := False;
@@ -456,7 +460,7 @@ begin
         SaveTerrainMapToFile(MAP.PendingGeneratedMapFileName);
         START.TStartform(MAP.StartFormPtr).ShowStartWindow;
       end;
-    1000:
+    DATEN.StartupStageFinishStartMenu:
       begin
         START.TStartform(MAP.StartFormPtr).ReleaseStartWindowBitmaps;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -468,15 +472,15 @@ begin
             UIBASE.TOptionWords(START.TStartform(MAP.StartFormPtr).EconomyLevelSlider.Value);
         end;
         TObject(MAP.StartFormPtr).Free;
-        Timer1.Tag := 1111;
+        Timer1.Tag := DATEN.StartupStageStartTitleMovie;
 {$IFDEF PLUS}
-        if SkipIntro then Timer1.Tag := 1200;
+        if SkipIntro then Timer1.Tag := DATEN.StartupStageShowProgress;
 {$ENDIF}
         Timer1.Interval := 1;
       end;
-    1111:
+    DATEN.StartupStageStartTitleMovie:
       begin
-        Timer1.Tag := 1113;
+        Timer1.Tag := DATEN.StartupStagePollTitleMovie;
         Timer1.Interval := 200;
         Enabled := True;
         DeactivateWaveMixer;
@@ -488,22 +492,22 @@ begin
         if FilmMediaPlayer.Error = 0 then
           FilmMediaPlayer.Play
         else
-          Timer1.Tag := 1120;
+          Timer1.Tag := DATEN.StartupStageStopTitleMovie;
         Application.ProcessMessages;
         FilmPanel.Show;
         FilmPanel.BringToFront;
       end;
-    1113:
+    DATEN.StartupStagePollTitleMovie:
 {$IFDEF WIN32}
       if AVIPlaybackFinished(FilmMediaPlayer) then
 {$ELSE}
       if FilmMediaPlayer.Position = FilmMediaPlayer.Length then
 {$ENDIF}
       begin
-        Timer1.Tag := 1120;
+        Timer1.Tag := DATEN.StartupStageStopTitleMovie;
         Timer1.Interval := 1;
       end;
-    1120:
+    DATEN.StartupStageStopTitleMovie:
       begin
         if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Stop;
         FilmMediaPlayer.Close;
@@ -514,9 +518,9 @@ begin
         GFX.ReleaseFontResources;
         GFX.InitializeFontResources;
         Timer1.Interval := 10;
-        Timer1.Tag := 1200;
+        Timer1.Tag := DATEN.StartupStageShowProgress;
       end;
-    1130:
+    DATEN.StartupStageReloadMenuBackdrop:
       begin
 {$IFDEF PLUS}
         backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
@@ -533,43 +537,43 @@ begin
           backgroundimage.Picture.LoadFromFile(MAP.BitmapDirectory + 'bck12x10.BMP');
 {$ENDIF}
         Timer1.Interval := 10;
-        Timer1.Tag := 1140;
+        Timer1.Tag := DATEN.StartupStageShowMenuBackdrop;
       end;
-    1140:
+    DATEN.StartupStageShowMenuBackdrop:
       begin
         backgroundimage.Show;
         Timer1.Interval := 10;
-        Timer1.Tag := 1200;
+        Timer1.Tag := DATEN.StartupStageShowProgress;
       end;
-    1200:
+    DATEN.StartupStageShowProgress:
       begin
         MAP.MapWorkspacePointers[MAP.TerrainProgressSlot] := Pointer(WASNUN.TWasNunForm.Create(Self));
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressWindow;
         Enabled := False;
-        Timer1.Tag := 1210;
+        Timer1.Tag := DATEN.StartupStageGenerateTerrain;
         Timer1.Interval := 10;
       end;
-    1210:
+    DATEN.StartupStageGenerateTerrain:
       begin
         Timer1.Enabled := False;
-        Timer1.Tag := 1220;
+        Timer1.Tag := DATEN.StartupStageLoadGameResources;
         Timer1.Interval := 10;
         GenerateMapWithBusyCursor;
         Timer1.Enabled := True;
       end;
-    1220:
+    DATEN.StartupStageLoadGameResources:
       begin
         Timer1.Enabled := False;
-        Timer1.Tag := 1225;
+        Timer1.Tag := DATEN.StartupStageIdleBeforeSession;
         Timer1.Interval := 200;
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(2);
         LoadGameResources;
-        Timer1.Tag := 1500;
+        Timer1.Tag := DATEN.StartupStageEnterGame;
         Timer1.Interval := 2;
         Timer1.Enabled := True;
       end;
-    1225: ;
-    1500:
+    DATEN.StartupStageIdleBeforeSession: ;
+    DATEN.StartupStageEnterGame:
       begin
         SCHIRM.THauptschirm(MAP.MainScreenFormPtr).InitializeMainWindowControls;
         Timer1.Enabled := False;
@@ -758,26 +762,27 @@ end;
 procedure THintergrund.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   Timer1.Interval := 1;
-  if Timer1.Tag = 1113 then Timer1.Tag := 1120;
-  if Timer1.Tag = 410 then
+  if Timer1.Tag = DATEN.StartupStagePollTitleMovie then
+    Timer1.Tag := DATEN.StartupStageStopTitleMovie;
+  if Timer1.Tag = DATEN.StartupStagePollIntroMovie then
   begin
     Timer1.Interval := 1;
-    Timer1.Tag := 420;
+    Timer1.Tag := DATEN.StartupStageStopIntroMovie;
   end;
 end;
 
 { ADDRESS: MAIN 0x000039b7 }
 procedure THintergrund.FilmPanelClick(Sender: TObject);
 begin
-  if Timer1.Tag = 1113 then
+  if Timer1.Tag = DATEN.StartupStagePollTitleMovie then
   begin
     Timer1.Interval := 1;
-    Timer1.Tag := 1120;
+    Timer1.Tag := DATEN.StartupStageStopTitleMovie;
   end;
-  if Timer1.Tag = 410 then
+  if Timer1.Tag = DATEN.StartupStagePollIntroMovie then
   begin
     Timer1.Interval := 1;
-    Timer1.Tag := 420;
+    Timer1.Tag := DATEN.StartupStageStopIntroMovie;
   end;
 end;
 
@@ -802,15 +807,15 @@ end;
 { ADDRESS: MAIN 0x00003a8e }
 procedure THintergrund.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
-  SharedButtonBitmaps[0].Free;
-  SharedButtonBitmaps[1].Free;
-  SharedButtonBitmaps[2].Free;
-  SharedButtonBitmaps[3].Free;
-  SharedButtonBitmaps[4].Free;
-  SharedButtonBitmaps[5].Free;
-  SharedButtonBitmaps[6].Free;
-  SharedButtonBitmaps[7].Free;
-  SharedButtonBitmaps[8].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapClose].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapButton].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapButtonPressed].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapList].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapScrollDown].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapScrollUp].Free;
+  SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed].Free;
   Action := caFree;
 end;
 

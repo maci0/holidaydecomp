@@ -597,7 +597,8 @@ begin
   PNativeEndingStartMenuButton(@SummaryButtons[4])^.Initialize(
     @Bitmaps[SummaryButtonBitmapSlot], @Bitmaps[PressedSummaryButtonBitmapSlot], '', 9, 327, 294, 90, 22);
   PNativeEndingCloseButton(@SummaryButtons[5])^.Initialize(
-    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   DATEN.PNativeTextLabel(@SummaryLabels[1])^.Initialize('', 1, 1, 16, 0, 416, 16);
   DATEN.PNativeTextLabel(@SummaryLabels[2])^.Initialize('', 1, 9, 16, 32, 400, 32);
   DATEN.PNativeTextLabel(@SummaryLabels[3])^.Initialize('', 1, 9, 16, 74, 400, 32);

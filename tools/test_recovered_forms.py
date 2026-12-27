@@ -67,8 +67,20 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertEqual(owner.count("SharedButtonBitmaps: array[0..8] of TObject;"), 1)
         self.assertIn("SharedButtonBitmapCount = 9;", source)
         body = _method("THintergrund", "FormClose")
-        for index in range(9):
-            self.assertIn(f"  SharedButtonBitmaps[{index}].Free;", body)
+        bitmap_names = (
+            "SharedBitmapClose",
+            "SharedBitmapClosePressed",
+            "SharedBitmapButton",
+            "SharedBitmapButtonPressed",
+            "SharedBitmapList",
+            "SharedBitmapScrollDown",
+            "SharedBitmapScrollDownPressed",
+            "SharedBitmapScrollUp",
+            "SharedBitmapScrollUpPressed",
+        )
+        for index, name in enumerate(bitmap_names):
+            self.assertIn(f"  {name} = {index};", owner)
+            self.assertIn(f"  SharedButtonBitmaps[MAP.{name}].Free;", body)
         self.assertIn("  Action := caFree;", body)
 
     def test_four_minimal_close_handlers_set_free_action(self) -> None:

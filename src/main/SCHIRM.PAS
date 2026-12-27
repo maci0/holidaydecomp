@@ -1478,7 +1478,8 @@ begin
   PressedMinimizeBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
   Graphics.TBitmap(PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
-  MainCloseButton.Initialize(@MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+  MainCloseButton.Initialize(@MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   MainCloseButton.Enable(CloseBild);
   MainMinimizeButton.Initialize(@MinimizeBitmap, @PressedMinimizeBitmap, '', 9, 0, 0, 16, 16);
   MainMinimizeButton.Enable(Kleinbild);

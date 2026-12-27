@@ -118,7 +118,7 @@ begin
   DestinationDC := Saboimage.Canvas.Handle;
 {$ENDIF}
   case ControlIndex of
-    SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, Tables.SabotageControlBounds[ControlIndex].Left,

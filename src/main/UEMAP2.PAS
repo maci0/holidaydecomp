@@ -1829,7 +1829,7 @@ begin
     if ssLeft in Shift then
     begin
       PressedControl := OverviewCtrlHeadingClose;
-      SourceDC := TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+      SourceDC := TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
 {$IFDEF PLUS}
       DestinationDC := LogicalCanvas(Ueberschriftbild).Handle;
 {$ELSE}

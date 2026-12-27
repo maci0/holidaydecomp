@@ -563,7 +563,7 @@ begin
   PNativeMenuIncreaseButton(@IncreaseButton)^.Initialize(
     @IncreaseBitmap, @IncreasePressedBitmap, '', 9, 267, 265, 16, 16);
   PNativeMenuCloseButton(@CloseButton)^.Initialize(
-    @SharedButtonBitmaps[0], @SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+    @SharedButtonBitmaps[MAP.SharedBitmapClose], @SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   MenuControlNoOp;
   Height := 320;
   Width := 320;

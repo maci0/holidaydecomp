@@ -98,6 +98,16 @@ const
   MapToolConstructionLine = 16;
   MapToolSabotage = 21;
   MapToolPointer = 22;
+  { Indices into SharedButtonBitmaps (DS:0x54B8), loaded by BACKGROU at startup. }
+  SharedBitmapClose = 0;
+  SharedBitmapClosePressed = 1;
+  SharedBitmapButton = 2;
+  SharedBitmapButtonPressed = 3;
+  SharedBitmapList = 4;
+  SharedBitmapScrollDown = 5;
+  SharedBitmapScrollDownPressed = 6;
+  SharedBitmapScrollUp = 7;
+  SharedBitmapScrollUpPressed = 8;
 
 type
 {$IFDEF WIN32}

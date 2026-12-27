@@ -872,7 +872,8 @@ begin
     @ActionButtonBitmap, @PressedActionButtonBitmap,
     ScoreCaptions^[1], 9, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@BackButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@ClearButton)^.Initialize(
     @ActionButtonBitmap, @PressedActionButtonBitmap,
     ScoreCaptions^[2], 9, 421, 265, 100, 20);

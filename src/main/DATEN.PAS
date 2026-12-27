@@ -92,6 +92,37 @@ const
   WindowIndexOverviewMap = 16;
   ArmedStartThreshold = $3FFFC;
   EventTextFieldWidth = 10;
+  TimedEventImmediateAuction = 0;
+  TimedEventDelayedAuction = 1;
+  TimedEventDisaster = 2;
+  TimedEventRepeatingAuction = 3;
+  TimedEventNewsOnly = 4;
+  TimedEventRepeatingUrgentAuction = 5;
+  TimedEventUnlockBuilding = 6;
+  StartupStageInitResources = 100;
+  StartupStageConfigureDisplay = 110;
+  StartupStageBeforeIntro = 300;
+  StartupStageStartIntroMovie = 400;
+  StartupStagePollIntroMovie = 410;
+  StartupStageStopIntroMovie = 420;
+  StartupStageOpenTitleMidi = 422;
+  StartupStagePlayTitleMidi = 424;
+  StartupStageShowTitleSplash = 430;
+  StartupStageWaitTitleSplash = 440;
+  StartupStageLoadMenuBackdrop = 450;
+  StartupStageOpenStartMenu = 500;
+  StartupStageGenerateCustomMap = 700;
+  StartupStageFinishStartMenu = 1000;
+  StartupStageStartTitleMovie = 1111;
+  StartupStagePollTitleMovie = 1113;
+  StartupStageStopTitleMovie = 1120;
+  StartupStageReloadMenuBackdrop = 1130;
+  StartupStageShowMenuBackdrop = 1140;
+  StartupStageShowProgress = 1200;
+  StartupStageGenerateTerrain = 1210;
+  StartupStageLoadGameResources = 1220;
+  StartupStageIdleBeforeSession = 1225;
+  StartupStageEnterGame = 1500;
 type
   TStateWindows = array[0..16] of TForm;
   PStateWindows = ^TStateWindows;
@@ -1648,15 +1679,15 @@ begin
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
-        0: TForm(MAP.FileMenuState.FormPtr).Hide;
-        1: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
-        2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
-        3: MONITOR.CloseNewsMonitor;
-        4: FinanceMenuForm.CloseFinanceWindow;
-        5: OverviewMapForm.CloseOverviewWindow;
-        6: RestoreBuildOrDefaultMode;
-        7: RestoreBuildOrDefaultMode;
-        8: RestoreBuildOrDefaultMode;
+        ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Hide;
+        ModeButtonPause: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
+        ModeButtonOptions: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
+        ModeButtonNewsMonitor: MONITOR.CloseNewsMonitor;
+        ModeButtonFinances: FinanceMenuForm.CloseFinanceWindow;
+        ModeButtonOverviewMap: OverviewMapForm.CloseOverviewWindow;
+        MapToolRaiseTerrain: RestoreBuildOrDefaultMode;
+        MapToolLowerTerrain: RestoreBuildOrDefaultMode;
+        MapToolDemolish: RestoreBuildOrDefaultMode;
         9: RestoreBuildOrDefaultMode;
         10: RestoreBuildOrDefaultMode;
         11: RestoreBuildOrDefaultMode;
@@ -1664,7 +1695,7 @@ begin
         13: RestoreBuildOrDefaultMode;
         14: RestoreBuildOrDefaultMode;
         15: RestoreBuildOrDefaultMode;
-        16: RestoreBuildOrDefaultMode;
+        MapToolConstructionLine: RestoreBuildOrDefaultMode;
         17:
           begin
             RestoreBuildOrDefaultMode;
@@ -1673,12 +1704,12 @@ begin
         18: RestoreBuildOrDefaultMode;
         19: RestoreBuildOrDefaultMode;
         20: RestoreBuildOrDefaultMode;
-        21:
+        MapToolSabotage:
           begin
             TForm(MAP.SabotageFormPtr).Hide;
             RestoreBuildOrDefaultMode;
           end;
-        22:
+        MapToolPointer:
           begin
             ActivateModeButton(MapToolPointer);
             MAP.ActiveMapToolMode := MapToolPointer;
@@ -1839,7 +1870,7 @@ begin
           MAP.TimedEventTablePtr^[EventIndex].StartThreshold := 0;
           Position.Value := MAP.PackedViewportOrigin;
           case MAP.TimedEventTablePtr^[EventIndex].Kind of
-            0:
+            TimedEventImmediateAuction:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
                   MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
@@ -1847,14 +1878,14 @@ begin
                 AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value,
                   MAP.TimedEventTablePtr^[EventIndex].Amount);
               end;
-            1:
+            TimedEventDelayedAuction:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
                   MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
-            2:
+            TimedEventDisaster:
               if GameFeatureFlags[FeatureDisasters] <> 0 then
               begin
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
@@ -1882,7 +1913,7 @@ begin
                   MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
                   0, Position.Value, False);
               end;
-            3:
+            TimedEventRepeatingAuction:
               begin
                 Position := MAP.TimedEventTablePtr^[EventIndex].Position;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
@@ -1890,11 +1921,11 @@ begin
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
-            4:
+            TimedEventNewsOnly:
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
                 MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
                 0, Position.Value, False);
-            5:
+            TimedEventRepeatingUrgentAuction:
               begin
                 Position := MAP.TimedEventTablePtr^[EventIndex].Position;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
@@ -1902,7 +1933,7 @@ begin
                   0, Position.Value, True);
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
-            6:
+            TimedEventUnlockBuilding:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo, 0, 0, 0,
                   0, Position.Value, False);
@@ -1916,14 +1947,14 @@ begin
       Inc(MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks);
       if MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks = MAP.TimedEventTablePtr^[EventIndex].CompletionTick then
         case MAP.TimedEventTablePtr^[EventIndex].Kind of
-          1:
+          TimedEventDelayedAuction:
             begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].EndMessage.Lo, 0, 0, 0,
                 0, MAP.PackedViewportOrigin, False);
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value,
                 MAP.TimedEventTablePtr^[EventIndex].Amount);
             end;
-          2:
+          TimedEventDisaster:
             if (TerrainEventFlags.StormSurgeActive <> 0) or
               (TerrainEventFlags.EarthquakeActive <> 0) or
               (TerrainEventFlags.OilSpillActive <> 0) then
@@ -1953,13 +1984,13 @@ begin
                   end;
               end;
             end;
-          3:
+          TimedEventRepeatingAuction:
             begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value,
                 MAP.TimedEventTablePtr^[EventIndex].Amount);
               MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 0;
             end;
-          5:
+          TimedEventRepeatingUrgentAuction:
             begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value,
                 MAP.TimedEventTablePtr^[EventIndex].Amount);

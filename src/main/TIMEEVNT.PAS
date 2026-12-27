@@ -43,7 +43,7 @@ begin
           MAP.TimedEventTablePtr^[EventIndex].StartThreshold := 0;
           Position.Value := MAP.PackedViewportOrigin;
           case MAP.TimedEventTablePtr^[EventIndex].Kind of
-            0:
+            TimedEventImmediateAuction:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
                   MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
@@ -51,14 +51,14 @@ begin
                 AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value,
                   MAP.TimedEventTablePtr^[EventIndex].Amount);
               end;
-            1:
+            TimedEventDelayedAuction:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
                   MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
-            2:
+            TimedEventDisaster:
               if GameFeatureFlags[FeatureDisasters] <> 0 then
               begin
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
@@ -86,7 +86,7 @@ begin
                   MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
                   0, Position.Value, False);
               end;
-            3:
+            TimedEventRepeatingAuction:
               begin
                 Position := MAP.TimedEventTablePtr^[EventIndex].Position;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
@@ -94,11 +94,11 @@ begin
                   0, Position.Value, False);
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
-            4:
+            TimedEventNewsOnly:
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
                 MAP.TimedEventTablePtr^[EventIndex].FirstNameIndex, 0, MAP.TimedEventTablePtr^[EventIndex].Amount,
                 0, Position.Value, False);
-            5:
+            TimedEventRepeatingUrgentAuction:
               begin
                 Position := MAP.TimedEventTablePtr^[EventIndex].Position;
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo,
@@ -106,7 +106,7 @@ begin
                   0, Position.Value, True);
                 MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 1;
               end;
-            6:
+            TimedEventUnlockBuilding:
               begin
                 MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Lo, 0, 0, 0,
                   0, Position.Value, False);
@@ -120,14 +120,14 @@ begin
       Inc(MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks);
       if MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks = MAP.TimedEventTablePtr^[EventIndex].CompletionTick then
         case MAP.TimedEventTablePtr^[EventIndex].Kind of
-          1:
+          TimedEventDelayedAuction:
             begin
               MONITOR.QueueNewsMessage(MAP.TimedEventTablePtr^[EventIndex].EndMessage.Lo, 0, 0, 0,
                 0, MAP.PackedViewportOrigin, False);
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].EndMessage.Value,
                 MAP.TimedEventTablePtr^[EventIndex].Amount);
             end;
-          2:
+          TimedEventDisaster:
             if (TerrainEventFlags.StormSurgeActive <> 0) or
               (TerrainEventFlags.EarthquakeActive <> 0) or
               (TerrainEventFlags.OilSpillActive <> 0) then
@@ -157,13 +157,13 @@ begin
                   end;
               end;
             end;
-          3:
+          TimedEventRepeatingAuction:
             begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value,
                 MAP.TimedEventTablePtr^[EventIndex].Amount);
               MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks := 0;
             end;
-          5:
+          TimedEventRepeatingUrgentAuction:
             begin
               AUKTION.ScheduleAuction(MAP.TimedEventTablePtr^[EventIndex].StartMessage.Value,
                 MAP.TimedEventTablePtr^[EventIndex].Amount);

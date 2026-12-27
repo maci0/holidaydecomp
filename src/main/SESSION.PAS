@@ -478,15 +478,15 @@ begin
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
-        0: TForm(MAP.FileMenuState.FormPtr).Hide;
-        1: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
-        2: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
-        3: MONITOR.CloseNewsMonitor;
-        4: FinanceMenuForm.CloseFinanceWindow;
-        5: OverviewMapForm.CloseOverviewWindow;
-        6: RestoreBuildOrDefaultMode;
-        7: RestoreBuildOrDefaultMode;
-        8: RestoreBuildOrDefaultMode;
+        ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Hide;
+        ModeButtonPause: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
+        ModeButtonOptions: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
+        ModeButtonNewsMonitor: MONITOR.CloseNewsMonitor;
+        ModeButtonFinances: FinanceMenuForm.CloseFinanceWindow;
+        ModeButtonOverviewMap: OverviewMapForm.CloseOverviewWindow;
+        MapToolRaiseTerrain: RestoreBuildOrDefaultMode;
+        MapToolLowerTerrain: RestoreBuildOrDefaultMode;
+        MapToolDemolish: RestoreBuildOrDefaultMode;
         9: RestoreBuildOrDefaultMode;
         10: RestoreBuildOrDefaultMode;
         11: RestoreBuildOrDefaultMode;
@@ -494,7 +494,7 @@ begin
         13: RestoreBuildOrDefaultMode;
         14: RestoreBuildOrDefaultMode;
         15: RestoreBuildOrDefaultMode;
-        16: RestoreBuildOrDefaultMode;
+        MapToolConstructionLine: RestoreBuildOrDefaultMode;
         17:
           begin
             RestoreBuildOrDefaultMode;
@@ -503,12 +503,12 @@ begin
         18: RestoreBuildOrDefaultMode;
         19: RestoreBuildOrDefaultMode;
         20: RestoreBuildOrDefaultMode;
-        21:
+        MapToolSabotage:
           begin
             TForm(MAP.SabotageFormPtr).Hide;
             RestoreBuildOrDefaultMode;
           end;
-        22:
+        MapToolPointer:
           begin
             ActivateModeButton(MapToolPointer);
             MAP.ActiveMapToolMode := MapToolPointer;

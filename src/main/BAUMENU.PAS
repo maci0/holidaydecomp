@@ -883,9 +883,9 @@ begin
       ControlBounds^[LayoutIndex, BuildCtrlClose].Left + 1,
     ControlBounds^[LayoutIndex, BuildCtrlClose].Bottom -
       ControlBounds^[LayoutIndex, BuildCtrlClose].Top + 1,
-    Graphics.TBitmap(MAP.SharedButtonBitmaps[1]), 0, 0);
+    Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]), 0, 0);
 {$ELSE}
-  SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+  SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, BuildCtrlClose].Left,

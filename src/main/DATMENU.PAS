@@ -285,10 +285,10 @@ var
 begin
   DestinationDC := LogicalCanvas(Window.Dateimenuebild).Handle;
   case RegionIndex of
-    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     FileMenuRegionLoad, FileMenuRegionSave, GermanFileMenuRegionNewGame,
     GermanFileMenuRegionQuit, GermanFileMenuRegionConfirm, GermanFileMenuRegionCancel:
-      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).Canvas.Handle;
   else
     Exit;
   end;
@@ -533,11 +533,11 @@ begin
   DestinationDC := Dateimenuebild.Canvas.Handle;
 {$ENDIF}
   case RegionIndex of
-    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     FileMenuRegionLoad, FileMenuRegionSave, FileMenuRegionNewGame, FileMenuRegionQuit,
     FileMenuRegionConfirm, FileMenuRegionCancel{$IFDEF ENGLISH}, FileMenuRegionDelete{$ENDIF}:
-      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[3]).Canvas.Handle;
+      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, FileMenuBounds[RegionIndex].Left,
     FileMenuBounds[RegionIndex].Top,
@@ -1071,11 +1071,13 @@ begin
 {$ENDIF}
   DrawFileMenuCaptions;
   PNativeFileList(@FileList)^.Initialize(
-    @MAP.SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapList], 9, 10, 15, 97, 46, 96, 108);
   PNativeFileListDownButton(@FileListDownButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 130, 159, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed], '', 9, 130, 159, 28, 17);
   PNativeFileListUpButton(@FileListUpButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 130, 25, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', 9, 130, 25, 28, 17);
   PNativeFileNameInput(@FileNameInput)^.Initialize(8, '', 9, 11, 8, 90, 79, 19);
   FileNameInput.Enable(Dateimenuebild);
   MAP.FileMenuState.MapListCached := 0;

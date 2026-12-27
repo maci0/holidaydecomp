@@ -249,7 +249,7 @@ begin
   DATEN.SelectedMapFileName :=
     PMapFileNameRows(MapList.Items)^[MapList.SelectedIndex] + '.map';
   TForm(MAP.StartFormPtr).Hide;
-  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := 1000;
+  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := DATEN.StartupStageFinishStartMenu;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
   MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag := 0;
   PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Interval := 1;
@@ -268,16 +268,19 @@ begin
   BackgroundBitmap := Graphics.TBitmap.Create;
   BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'datwin2a.bmp');
   PNativeLoaderCancelButton(@CancelButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   PNativeLoaderLoadButton(@LoadButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[2], @MAP.SharedButtonBitmaps[3],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapButton], @MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed],
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad], 9, 34, 186, 78, 17);
   PNativeLoaderMapList(@MapList)^.Initialize(
-    @MAP.SharedButtonBitmaps[4], 9, 10, 15, 24, 46, 96, 108);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapList], 9, 10, 15, 24, 46, 96, 108);
   PNativeLoaderDownButton(@DownButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[5], @MAP.SharedButtonBitmaps[6], '', 9, 57, 159, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed], '', 9, 57, 159, 28, 17);
   PNativeLoaderUpButton(@UpButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[7], @MAP.SharedButtonBitmaps[8], '', 9, 57, 25, 28, 17);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', 9, 57, 25, 28, 17);
   MapFileCache.Loaded := False;
   PopulateMapLoaderList;
   Height := 210;

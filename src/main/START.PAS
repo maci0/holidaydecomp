@@ -343,7 +343,7 @@ begin
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
   TForm(MAP.StartFormPtr).Hide;
-  TTimer(BackgroundWindow^.StartupTimer).Tag := 1000;
+  TTimer(BackgroundWindow^.StartupTimer).Tag := DATEN.StartupStageFinishStartMenu;
   BackgroundWindow^.LoadMapFlag := 0;
   BackgroundWindow^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
   TTimer(BackgroundWindow^.StartupTimer).Interval := 1;
@@ -1005,7 +1005,7 @@ end;
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
   Hide;
-  TTimer(BackgroundWindow^.StartupTimer).Tag := 700;
+  TTimer(BackgroundWindow^.StartupTimer).Tag := DATEN.StartupStageGenerateCustomMap;
   TTimer(BackgroundWindow^.StartupTimer).Interval := 1;
   TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
 end;
@@ -1298,7 +1298,8 @@ begin
   PNativeStartLoadButton(@LoadGameButton)^.Initialize(
     @ButtonBitmap, @ButtonPressedBitmap, '', 9, 178, 306, 144, 22);
   PNativeStartExitButton(@ExitButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   DATEN.PNativeTextLabel(@FullWidthLabel)^.Initialize('', 1, 1, 0, 60, 500, 16);
   DATEN.PNativeTextLabel(@CreditHeaderLabel)^.Initialize('', 0, 10, 18, 85, 140, 16);
   DATEN.PNativeTextLabel(@FirstCreditNameLabel)^.Initialize('Moritz Baer', 0, 9, 172, 28, 140, 24);

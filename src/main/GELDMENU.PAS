@@ -661,7 +661,7 @@ var
 begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex));
   case ItemIndex of
-    5: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    5: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     23, 24: SourceDC := FinanceBitmaps[FinancePressedLoanBitmap].Canvas.Handle;
     { kept: these label orders are the native compare order; sorting the labels changes the generated code. }
     20, 18: SourceDC := FinanceBitmaps[8].Canvas.Handle;

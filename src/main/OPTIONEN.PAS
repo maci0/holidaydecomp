@@ -841,7 +841,8 @@ begin
   SliderThumbBitmap.LoadFromFile(MAP.BitmapDirectory + 'optscrol.bmp');
   SliderTrackBitmap.LoadFromFile(MAP.BitmapDirectory + 'optpanel.bmp');
   PNativeOptionsCloseButton(@CloseButton)^.Initialize(
-    @MAP.SharedButtonBitmaps[0], @MAP.SharedButtonBitmaps[1], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
   PNativeOptionsDoneButton(@DoneButton)^.Initialize(
     @ButtonBitmap, @ButtonPressedBitmap, '', 9, 179, 344, 150, 22);
   PNativeOptionsScoresButton(@ScoresButton)^.Initialize(
