@@ -302,7 +302,7 @@ uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2;
 {$ELSE}
-uses BACKGROU, DUMMY, ABRECHNE, TIMEEVNT, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, GAMELOAD,
+uses BACKGROU, DUMMY, ABRECHNE, TIMEEVNT, BAUMENU, MIDIPLAY, MAPCURS, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, GAMELOAD,
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU,
   WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, WAVEFX, MAP, UEMAP2;
 {$ENDIF}
@@ -1659,14 +1659,14 @@ end;
 { ADDRESS: MAIN 0x00022c20 }
 procedure HandleModeButtonClick;
 begin
-  BAUMENU.UpdateHoveredMainMenuItem;
+  MAPCURS.UpdateHoveredMainMenuItem;
   ToggleSelectedModeButton;
 end;
 
 { ADDRESS: MAIN 0x00022c8b }
 procedure ToggleSelectedModeButton;
 begin
-  if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
+  if MAP.MainMenuItemIndex <> MAPCURS.NoMainMenuItem then
   begin
     PlaySoundEffect(SoundButtonMid);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
@@ -1818,7 +1818,7 @@ procedure ResetModeButtonStates;
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to BAUMENU.NoMainMenuItem do MAP.ModeButtonStates[ButtonIndex] := 0;
+  for ButtonIndex := 0 to MAPCURS.NoMainMenuItem do MAP.ModeButtonStates[ButtonIndex] := 0;
   MAP.ModeButtonStates[MapToolPointer] := 1;
 end;
 

@@ -1,5 +1,5 @@
 unit MIDIPLAY;
-{ Reconstruction unit for the English MIDI playback family. }
+{ Shared MIDI music playback and playlist controller. }
 {$F+}
 interface
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
@@ -15,7 +15,8 @@ procedure WriteMidiStateHook(var StateFile: file);
 procedure ReadMidiStateHook(var StateFile: file);
 
 implementation
-uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN, COMMONTX, SCHLUSS, MAP;
+uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN,
+  {$IFDEF ENGLISH}COMMONTX{$ELSE}MAPCURS{$ENDIF}, SCHLUSS, MAP;
 
 const
   InitialSavedMusicPosition = 12345;
@@ -25,6 +26,7 @@ var
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 
 { ADDRESS: ENGLISH 0x00023b21 }
+{ ADDRESS: MAIN 0x000335f0 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 var
   MidiResultCode: Word;
@@ -82,6 +84,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00023baf }
+{ ADDRESS: MAIN 0x0003367e }
 procedure UpdateMidiPlayback;
 var
   PreviousTrackIndex: Integer;
@@ -130,6 +133,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023d0f }
+{ ADDRESS: MAIN 0x000337de }
 procedure ResetMidiPlaylist;
 var
   TrackIndex: Integer;
@@ -142,6 +146,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
+{ ADDRESS: MAIN 0x00033814 }
 procedure CloseMidiPlayer;
 begin
 {$IFDEF WIN32}
@@ -157,6 +162,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023d81 }
+{ ADDRESS: MAIN 0x00033850 }
 procedure StartMusicPlayback;
 begin
   if DATEN.MusicOptionsView.Enabled = 0 then
@@ -177,6 +183,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023df6 }
+{ ADDRESS: MAIN 0x000338c5 }
 procedure StopMusicPlayback;
 begin
 {$IFDEF WIN32}
@@ -193,12 +200,14 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023e27 }
+{ ADDRESS: MAIN 0x000338f6 }
 procedure WriteMidiStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }
 end;
 
 { ADDRESS: ENGLISH 0x00023e2e }
+{ ADDRESS: MAIN 0x000338fd }
 procedure ReadMidiStateHook(var StateFile: file);
 begin
   { Native body is empty; retain the four-byte far argument cleanup. }

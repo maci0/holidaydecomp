@@ -146,12 +146,12 @@ implementation
 uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, MAPRENDER, PLUSVIEW, FRAMES,
   PLUSKEYS, LANCHAT, PERFVIEW, {$ENDIF}
   WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
-  SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
+  SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPCURS, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
-  ABRECHNE, TIMEEVNT, BAUMENU, ENDE, AUKTION, SABOTAGE, MAPTOOLS, GFX, INFOBOXU, DATMENU,
+  ABRECHNE, TIMEEVNT, BAUMENU, MIDIPLAY, MAPCURS, ENDE, AUKTION, SABOTAGE, MAPTOOLS, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ENDIF}
@@ -201,7 +201,7 @@ var
   PackedTile: LongInt absolute CellAndAnchor;
 begin
   WinProcs.GetCursorPos(CursorPos);
-  BAUMENU.ReadCursorMapCell(CellAndAnchor);
+  MAPCURS.ReadCursorMapCell(CellAndAnchor);
   CellAndAnchor[3] := CursorPos.X - MainScreenForm.Left;
   CellAndAnchor[2] := CursorPos.Y - MainScreenForm.Top;
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);
@@ -863,7 +863,7 @@ begin
   end;
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
-  BAUMENU.ClearMouseHistoryHold;
+  MAPCURS.ClearMouseHistoryHold;
 end;
 
 { ADDRESS: MAIN 0x00041984 }
@@ -952,7 +952,7 @@ begin
   MAP.PointerInput.MouseX := X;
   MAP.PointerInput.MouseY := Y;
 {$ENDIF}
-  BAUMENU.ClearMouseHistoryHold;
+  MAPCURS.ClearMouseHistoryHold;
 {$IFDEF PLUS}
   if LanMatch then LANCURS.ShareCursor(Hauptbild);
 {$ENDIF}
@@ -969,7 +969,7 @@ begin
 {$IFDEF PLUS}
   if (MapScale > 1) and (MAP.ActiveMapToolMode = MapToolConstructionLine) and (Button = mbLeft) and
     (MAP.DragPreviewActiveFlag <> 0) then
-    BAUMENU.ReadCursorMapCell(MAP.DragPreviewEnd);
+    MAPCURS.ReadCursorMapCell(MAP.DragPreviewEnd);
 {$ENDIF}
   case MAP.ActiveMapToolMode of
     MapToolConstructionLine: if Button = mbLeft then
@@ -1266,8 +1266,8 @@ begin
         (CursorPos.X >= Left) and (Left + Width >= CursorPos.X) then
 {$ENDIF}
       begin
-        MainMenuItem := BAUMENU.GetMainMenuItemUnderCursor;
-        if MainMenuItem <> BAUMENU.NoMainMenuItem then
+        MainMenuItem := MAPCURS.GetMainMenuItemUnderCursor;
+        if MainMenuItem <> MAPCURS.NoMainMenuItem then
         begin
           HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
 {$IFDEF PLUS}

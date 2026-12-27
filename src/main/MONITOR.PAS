@@ -113,11 +113,11 @@ implementation
 {$IFDEF ENGLISH}
 uses {$IFDEF PLUS}ACHIEVE, PLUSVIEW, LANGAME, LANSTATE, {$ENDIF}
   WINPROCS, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
-  BAUMENU, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
+  BAUMENU, MAPCURS, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
   OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
-uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, TIMEEVNT, BAUMENU, SCHIRM, ENDE,
+uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, DATEN, TIMEEVNT, BAUMENU, MIDIPLAY, MAPCURS, SCHIRM, ENDE,
   COMMONTX, AUKTION, SABOTAGE, MAPTOOLS, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, OBJEKT, SOUND,
   WAVEFX, BAUEN, MAP, UEMAP2, UIBASE;
@@ -1379,7 +1379,7 @@ begin
   ReadTimedEventsState(StateFile);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReadFinanceWindowState(StateFile);
   GFX.ReadGameCalendar(StateFile);
-  BAUMENU.ReadCursorState(StateFile);
+  MAPCURS.ReadCursorState(StateFile);
   ReadMidiStateHook(StateFile);
   ReadNewsMonitorState(StateFile);
   ReadSessionStateHook(StateFile);
@@ -1484,7 +1484,7 @@ begin
   WriteTimedEventsState(StateFile);
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).WriteFinanceWindowState(StateFile);
   GFX.WriteGameCalendar(StateFile);
-  BAUMENU.WriteCursorState(StateFile);
+  MAPCURS.WriteCursorState(StateFile);
   WriteMidiStateHook(StateFile);
   WriteNewsMonitorState(StateFile);
   WriteSessionStateHook(StateFile);

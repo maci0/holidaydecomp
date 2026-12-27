@@ -7,7 +7,7 @@ procedure ReadMapToolsStateHook(var StateFile: file);
 
 implementation
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs,
-  {$IFDEF ENGLISH}SESSION, {$ENDIF}DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU,
+  {$IFDEF ENGLISH}SESSION, {$ENDIF}DATEN, BAUMENU, MAPCURS, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU,
   KOMPASS, MONITOR, LADEN, {$IFDEF ENGLISH}WAVEFX, {$ENDIF}GELDMENU, WORLDOBJ, ANIM, SOUND,
   {$IFNDEF ENGLISH}WAVEFX, {$ENDIF}BAUEN, MAP;
 
@@ -19,7 +19,7 @@ var
   EditResult: Word;
   CursorCell: GFX.TSignedMapPoint;
 begin
-  BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
+  MAPCURS.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
     0: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X, CursorCell.Y, Actor, Cost);
     1: EditResult := MAP.LowerTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y, Actor, Cost);
@@ -48,7 +48,7 @@ var
   EditResult: Word;
   CursorCell: GFX.TSignedMapPoint;
 begin
-  BAUMENU.ReadCursorMapCellAbovePointer(CursorCell);
+  MAPCURS.ReadCursorMapCellAbovePointer(CursorCell);
   case Byte(DATEN.MapFacing) of
     0: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X, CursorCell.Y, Actor, Cost);
     1: EditResult := MAP.RaiseTerrainVertexWithCost(CursorCell.X - 1, CursorCell.Y, Actor, Cost);
@@ -75,7 +75,7 @@ procedure DemolishAtCursor(Actor: Byte);
 var
   CursorCell: TPackedMapPointArgument;
 begin
-  BAUMENU.ReadCursorMapCell(CursorCell);
+  MAPCURS.ReadCursorMapCell(CursorCell);
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
 
@@ -86,7 +86,7 @@ var
   PlacementResult: Word;
   Cost: LongInt;
 begin
-  BAUMENU.ReadCursorMapCell(CursorCell);
+  MAPCURS.ReadCursorMapCell(CursorCell);
   PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = MAP.StatusSuccess then
   begin
@@ -169,7 +169,7 @@ end;
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
 begin
-  BAUMENU.UpdateHoveredMapTile;
+  MAPCURS.UpdateHoveredMapTile;
   SOUND.RequestSabotageAtTile(ActiveCompany, MAP.AuctionDecisions.SelectedSabotageItem,
     MAP.HoveredTileY, MAP.HoveredTileX);
 end;

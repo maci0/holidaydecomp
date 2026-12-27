@@ -22,8 +22,8 @@ procedure RepeatLanCommands(const Actions: array of TLanAction);
 
 implementation
 
-uses Windows, SysUtils, ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANCODE, LANWORLD, MAP, SOUND, WAVEFX,
-  WORLDOBJ;
+uses Windows, SysUtils, ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANCODE, LANWORLD, MAP, MAPCURS,
+  SOUND, WAVEFX, WORLDOBJ;
 
 type
   TCommand = packed record
@@ -137,27 +137,27 @@ begin
     MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
         if MAP.ActiveMapToolMode = MapToolRaiseTerrain then Operation := OpRaiseTerrain else Operation := OpLowerTerrain;
-        BAUMENU.ReadCursorMapCellAbovePointer(Point);
+        MAPCURS.ReadCursorMapCellAbovePointer(Point);
         if DATEN.MapFacing in [1, 2] then Dec(Point.X);
         if DATEN.MapFacing in [2, 3] then Dec(Point.Y);
       end;
     MAP.MapToolDemolish:
       begin
         Operation := OpDemolish;
-        BAUMENU.ReadCursorMapCell(Point);
+        MAPCURS.ReadCursorMapCell(Point);
       end;
     MAP.MapToolFirstBuild..MAP.MapToolConstructionLine - 1,
     MAP.MapToolConstructionLine + 1..MAP.MapToolLastBuild:
       begin
         Operation := OpBuild;
         Argument := MAP.SelectedConstructionKindByte;
-        BAUMENU.ReadCursorMapCell(Point);
+        MAPCURS.ReadCursorMapCell(Point);
       end;
     MapToolSabotage:
       begin
         Operation := OpSabotage;
         Argument := Selection.SelectedSabotageItem;
-        BAUMENU.ReadCursorMapCell(Point);
+        MAPCURS.ReadCursorMapCell(Point);
       end;
     else Exit;
   end;
@@ -167,7 +167,7 @@ end;
 procedure QueueConstructionLine;
 begin
   if MAP.DragPreviewActiveFlag = 0 then Exit;
-  BAUMENU.UpdateHoveredMapTile;
+  MAPCURS.UpdateHoveredMapTile;
   QueueCommand(OpConstructionLine, 0, MAP.DragPreviewStartX, MAP.DragPreviewStartY,
     MAP.HoveredTileX, MAP.HoveredTileY);
   MAP.DragPreviewActiveFlag := 0;

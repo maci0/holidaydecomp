@@ -23,7 +23,7 @@ procedure ReadSessionStateHook(var StateFile: file);
 
 implementation
 uses {$IFDEF PLUS}PLUSVIEW, LANGAME, {$ENDIF}
-  MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
+  MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, MAPCURS, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND,
   MAP, UEMAP2, UIBASE;
@@ -452,7 +452,7 @@ end;
 
 procedure HandleModeButtonClick;
 begin
-  BAUMENU.UpdateHoveredMainMenuItem;
+  MAPCURS.UpdateHoveredMainMenuItem;
   ToggleSelectedModeButton;
 end;
 
@@ -472,7 +472,7 @@ begin
     Exit;
   end;
 {$ENDIF}
-  if MAP.MainMenuItemIndex <> BAUMENU.NoMainMenuItem then
+  if MAP.MainMenuItemIndex <> MAPCURS.NoMainMenuItem then
   begin
     PlaySoundEffect(SoundButtonMid);
     if MAP.ModeButtonStates[ShortInt(MAP.MainMenuItemIndex)] = 1 then
@@ -623,7 +623,7 @@ procedure ResetModeButtonStates;
 var
   ButtonIndex: ShortInt;
 begin
-  for ButtonIndex := 0 to BAUMENU.NoMainMenuItem do MAP.ModeButtonStates[ButtonIndex] := 0;
+  for ButtonIndex := 0 to MAPCURS.NoMainMenuItem do MAP.ModeButtonStates[ButtonIndex] := 0;
   MAP.ModeButtonStates[MapToolPointer] := 1;
 end;
 
