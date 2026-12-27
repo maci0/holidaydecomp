@@ -18,11 +18,6 @@
       "basis": "source"
     },
     {
-      "file": "src/main/SOUND.PAS",
-      "function": "PlaySoundEffect",
-      "basis": "source"
-    },
-    {
       "file": "src/main/EREIGN.PAS",
       "function": "AdvanceEventActors",
       "basis": "source"
@@ -114,7 +109,7 @@
     {
       "to": "cooldown",
       "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
-      "src": "WAVEFX.PAS:221",
+      "src": "WAVEFX.PAS:235",
       "from": "ready",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay > 0",
@@ -128,7 +123,7 @@
     {
       "to": "ready",
       "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
-      "src": "WAVEFX.PAS:221",
+      "src": "WAVEFX.PAS:235",
       "from": "ready",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay == 0",
@@ -142,7 +137,7 @@
     {
       "to": "cooldown",
       "doc": "Suppress repeated playback while the effect countdown is nonzero.",
-      "src": "WAVEFX.PAS:211",
+      "src": "WAVEFX.PAS:225",
       "from": "cooldown",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2))"
@@ -172,7 +167,7 @@
     {
       "to": "ready",
       "doc": "Reset the replay counter while opening each sample during mixer initialization.",
-      "src": "WAVEFX.PAS:186",
+      "src": "WAVEFX.PAS:199",
       "from": "*",
       "event": "initialize",
       "guard": "wave_feature",
@@ -182,6 +177,6 @@
     }
   ],
   "notes": [
-    "The model follows one countdown slot. Requests for other effects can change their own slots. The replay delay is a simulation input from the native table. Effect 3 defaults to 50 ticks from src/data/CREDIT.INC. WaveMixPlay has no success check before setting the countdown. The English playback provider is WAVEFX. SOUND provides German playback and EREIGN advances the shared countdown table."
+    "The model follows one countdown slot. Requests for other effects can change their own slots. The replay delay is a simulation input from the native table. Effect 3 defaults to 50 ticks from src/data/CREDIT.INC. WaveMixPlay has no success check before setting the countdown. WAVEFX provides playback for both editions and EREIGN advances the shared countdown table."
   ]
 }

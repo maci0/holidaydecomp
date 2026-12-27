@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 946" width="520" height="946" role="img" aria-labelledby="t d" data-machine="media-overview" data-body="0 78 520 868">
-<title id="t">Graphics, sound and presentation</title><desc id="d">The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.</desc>
+<title id="t">Graphics, sound and presentation</title><desc id="d">The shared resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}

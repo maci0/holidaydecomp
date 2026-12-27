@@ -73,8 +73,8 @@ stateDiagram-v2
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:809`](../../../../src/main/WORLDOBJ.PAS#L809) |
 | 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2118`](../../../../src/main/ABRECHNE.PAS#L2118) |
 | 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2118`](../../../../src/main/ABRECHNE.PAS#L2118) |
-| 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:220`](../../../../src/main/WAVEFX.PAS#L220) |
-| 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:220`](../../../../src/main/WAVEFX.PAS#L220) |
+| 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:234`](../../../../src/main/WAVEFX.PAS#L234) |
+| 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:234`](../../../../src/main/WAVEFX.PAS#L234) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:47`](../../../../src/main/STATEIO.PAS#L47) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:47`](../../../../src/main/STATEIO.PAS#L47) |
 | 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:576`](../../../../src/plus/lan/LANGAME.PAS#L576) |
@@ -109,7 +109,7 @@ stateDiagram-v2
 ## Sub-machines
 
 - [Files, state and resources](../storage/storage-overview.md) · Storage entry points cover startup selection, the in-game File dialog, binary state streams, and resource allocation.
-- [Graphics, sound and presentation](../media/media-overview.md) · The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.
+- [Graphics, sound and presentation](../media/media-overview.md) · The shared resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.
 - [Holiday Island application flow](app-overview.md) · Top-level path of a Holiday Island session: the program block creates the forms, the background form's startup timer plays the intro and opens the start window, the island is generated or loaded, and the main screen runs until the player quits through the exit menu or the game reaches an outcome. Each state links to the machine that details it.
 - [Holiday Island economy overview](../economy/economy-overview.md) · Money on the island: the accounting clock that books resort income and costs each month (ABRECHNE), auctions for landmarks and rival resorts (AUKTION), and the finance window with loans, advertising, renovation and history graphs (GELDMENU).
 - [Interface interaction surfaces](../ui/ui-overview.md) · Map controls, Options and startup expose independent interface panels. Each link opens the corresponding local protocol or lifecycle.

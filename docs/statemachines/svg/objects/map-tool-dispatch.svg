@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1113 383" width="1113" height="383" role="img" aria-labelledby="t d" data-machine="map-tool-dispatch" data-body="0 78 1113 305">
-<title id="t">Map click tool dispatch (German build)</title><desc id="d">ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.</desc>
+<title id="t">Map click tool dispatch</title><desc id="d">ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
@@ -28,7 +28,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
 <rect class="fa-bg" width="1113" height="383"/>
-<g class="fa-header"><text class="fa-title" x="24" y="37">Map click tool dispatch (German build)</text>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Map click tool dispatch</text>
 <text class="fa-sub" x="24" y="57">Dispatcher, level 2, objects: 4 states, 13 transitions</text>
 <line class="fa-rule" x1="24" y1="70" x2="1089" y2="70"/></g>
 <g class="fa-body" transform="translate(0.0,78)">

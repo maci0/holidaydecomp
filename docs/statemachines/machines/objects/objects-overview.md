@@ -48,23 +48,23 @@ stateDiagram-v2
 | Company bank loan |  | normal | A holiday company's bank loan. | [Company bank loan](company-loan.md) |
 | Construction site to finished building |  | normal | A building placed on the island. | [Construction site to finished building](construction-placement.md) |
 | Sabotage window (TSabowin) |  | normal | The German build's sabotage dialog. | [Sabotage window (TSabowin)](sabotage-window.md) |
-| Map click tool dispatch (German build) |  | normal | ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. | [Map click tool dispatch (German build)](map-tool-dispatch.md) |
+| Map click tool dispatch (German build) |  | normal | ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. | [Map click tool dispatch](map-tool-dispatch.md) |
 | Animated actor slot |  | normal | One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. | [Animated actor slot](actor-slot-lifecycle.md) |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Island unchanged | to-timed-event-row |  | Timed island event (ereignis.dat row) | Enter Timed island event (ereignis.dat row). |  |  | [`TIMEEVNT.PAS:35`](../../../../src/main/TIMEEVNT.PAS#L35) |
-| 1 | Timed island event (ereignis.dat row) | done |  | Island unchanged | Timed island event (ereignis.dat row) finished its step. |  |  | [`TIMEEVNT.PAS:35`](../../../../src/main/TIMEEVNT.PAS#L35) |
+| 0 | Island unchanged | to-timed-event-row |  | Timed island event (ereignis.dat row) | Enter Timed island event (ereignis.dat row). |  |  | [`TIMEEVNT.PAS:44`](../../../../src/main/TIMEEVNT.PAS#L44) |
+| 1 | Timed island event (ereignis.dat row) | done |  | Island unchanged | Timed island event (ereignis.dat row) finished its step. |  |  | [`TIMEEVNT.PAS:44`](../../../../src/main/TIMEEVNT.PAS#L44) |
 | 2 | Island unchanged | to-company-loan |  | Company bank loan | Enter Company bank loan. |  |  | [`WORLDOBJ.PAS:194`](../../../../src/main/WORLDOBJ.PAS#L194) |
 | 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:194`](../../../../src/main/WORLDOBJ.PAS#L194) |
 | 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:807`](../../../../src/main/WORLDOBJ.PAS#L807) |
 | 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:807`](../../../../src/main/WORLDOBJ.PAS#L807) |
-| 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:347`](../../../../src/main/SABOTAGE.PAS#L347) |
-| 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:347`](../../../../src/main/SABOTAGE.PAS#L347) |
-| 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch (German build). |  |  | [`SABOTAGE.PAS:669`](../../../../src/main/SABOTAGE.PAS#L669) |
-| 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch (German build) finished its step. |  |  | [`SABOTAGE.PAS:669`](../../../../src/main/SABOTAGE.PAS#L669) |
+| 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:342`](../../../../src/main/SABOTAGE.PAS#L342) |
+| 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:342`](../../../../src/main/SABOTAGE.PAS#L342) |
+| 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch. |  |  | [`MAPTOOLS.PAS:181`](../../../../src/main/MAPTOOLS.PAS#L181) |
+| 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch finished its step. |  |  | [`MAPTOOLS.PAS:181`](../../../../src/main/MAPTOOLS.PAS#L181) |
 | 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:224`](../../../../src/main/ANIM.PAS#L224) |
 | 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:224`](../../../../src/main/ANIM.PAS#L224) |
 
@@ -87,18 +87,18 @@ stateDiagram-v2
 | `AdvanceEventActors` | Object Pascal source |  | [`EREIGN.PAS`](../../../../src/main/EREIGN.PAS) |
 | `AdvanceTimedEvents` | Object Pascal source |  | [`TIMEEVNT.PAS`](../../../../src/main/TIMEEVNT.PAS) |
 | `PlaceConstruction` | Object Pascal source |  | [`WORLDOBJ.PAS`](../../../../src/main/WORLDOBJ.PAS) |
-| `ApplySelectedMapTool` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
+| `ApplySelectedMapTool` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
 
 ## Sub-machines
 
 - [Animated actor slot](actor-slot-lifecycle.md) · One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. Kind 0 means free. Spawning writes a kind, AdvanceEventActors steps every slot each frame through AdvanceActorSlotState and AdvanceActorEventState, and RemoveActorSlot frees it and clears its tile reservations.
 - [Company bank loan](company-loan.md) · A holiday company's bank loan. The player (finance window) or the AI takes or repays one AILoanStep at a time; the loan is capped by FinanceTerms.LoanLimit and the per-period interest charge is recomputed from the balance after every change.
 - [Construction site to finished building](construction-placement.md) · A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2096) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
-- [Map click tool dispatch (German build)](map-tool-dispatch.md) · ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.
+- [Map click tool dispatch](map-tool-dispatch.md) · ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.
 - [Sabotage window (TSabowin)](sabotage-window.md) · The German build's sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.
 - [Timed island event (ereignis.dat row)](timed-event-row.md) · One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters. Each game tick AdvanceTimedEvents either rolls to start a waiting row inside its tick window or counts a running row towards its completion tick.
 
 ## Notes
 
 - This is a map of the parts below it. Parts can be active at the same time in the game; the map follows one at a time.
-- Retail editions: German and English. TIMEEVNT is English-only and the SABOTAGE map tools are German-only; WIN32 and PLUS branches belong to the experimental builds.
+- Retail editions: German and English share TIMEEVNT and MAPTOOLS; WIN32 and PLUS branches belong to the experimental builds.

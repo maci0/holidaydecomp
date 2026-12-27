@@ -55,18 +55,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GFX.PAS:1849`](../../../../src/main/GFX.PAS#L1849) |
+| 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GAMELOAD.PAS:285`](../../../../src/main/GAMELOAD.PAS#L285) |
 | 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:895`](../../../../src/main/SCHIRM.PAS#L895) |
 | 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
 | 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`SESSION.PAS:542`](../../../../src/main/SESSION.PAS#L542) |
-| 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GFX.PAS:1849`](../../../../src/main/GFX.PAS#L1849) |
+| 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GAMELOAD.PAS:285`](../../../../src/main/GAMELOAD.PAS#L285) |
 | 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:895`](../../../../src/main/SCHIRM.PAS#L895) |
 | 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
 | 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SESSION.PAS:542`](../../../../src/main/SESSION.PAS#L542) |
-| 8 | Entry points | begin-oil-spill |  | Oil spill picking | A terrain event triggers coastal oil placement and later cleanup. |  | `BeginOilSpill` | [`TIMEEVNT.PAS:82`](../../../../src/main/TIMEEVNT.PAS#L82) |
-| 9 | Oil spill picking | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`TIMEEVNT.PAS:82`](../../../../src/main/TIMEEVNT.PAS#L82) |
-| 10 | Entry points | request-sabotage |  | Sabotage target selection | A sabotage tool request submits the selection and hovered tile. |  | `RequestSabotageAtTile` | [`MAPTOOLS.PAS:156`](../../../../src/main/MAPTOOLS.PAS#L156) |
-| 11 | Sabotage target selection | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`MAPTOOLS.PAS:156`](../../../../src/main/MAPTOOLS.PAS#L156) |
+| 8 | Entry points | begin-oil-spill |  | Oil spill picking | A terrain event triggers coastal oil placement and later cleanup. |  | `BeginOilSpill` | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
+| 9 | Oil spill picking | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
+| 10 | Entry points | request-sabotage |  | Sabotage target selection | A sabotage tool request submits the selection and hovered tile. |  | `RequestSabotageAtTile` | [`MAPTOOLS.PAS:173`](../../../../src/main/MAPTOOLS.PAS#L173) |
+| 11 | Sabotage target selection | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`MAPTOOLS.PAS:173`](../../../../src/main/MAPTOOLS.PAS#L173) |
 
 ## Events
 
@@ -84,7 +84,7 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `GenerateMapWithBusyCursor` | Object Pascal source |  | [`GFX.PAS`](../../../../src/main/GFX.PAS) |
+| `GenerateMapWithBusyCursor` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
 | `THauptschirm.HauptbildMouseDown` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `RunAccountingPhase` | Object Pascal source |  | [`ABRECHNE.PAS`](../../../../src/main/ABRECHNE.PAS) |
 | `ToggleSelectedModeButton` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
@@ -103,4 +103,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1743 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1736; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

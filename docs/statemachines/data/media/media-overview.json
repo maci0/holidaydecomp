@@ -5,25 +5,25 @@
   "parent": "holiday-island",
   "subsystem": "media",
   "kind": "lifecycle",
-  "summary": "The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.",
+  "summary": "The shared resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.",
   "sources": [
     {
-      "file": "src/main/GFX.PAS",
+      "file": "src/main/GAMELOAD.PAS",
       "function": "InitializeGameResources",
       "basis": "source"
     },
     {
-      "file": "src/main/GFX.PAS",
+      "file": "src/main/GAMELOAD.PAS",
       "function": "LoadGameResources",
       "basis": "source"
     },
     {
-      "file": "src/main/GFX.PAS",
+      "file": "src/main/GAMELOAD.PAS",
       "function": "InitializeGameSubsystems",
       "basis": "source"
     },
     {
-      "file": "src/main/GFX.PAS",
+      "file": "src/main/GAMELOAD.PAS",
       "function": "ReleaseGameSession",
       "basis": "source"
     }
@@ -87,7 +87,7 @@
     {
       "to": "base-resources",
       "doc": "Initialize grids, the coordinate mapping, fonts and the wave mixer.",
-      "src": "GFX.PAS:1822",
+      "src": "GAMELOAD.PAS:253",
       "from": "unallocated",
       "event": "initialize",
       "calls": [
@@ -97,13 +97,13 @@
         "InitializeIsometricCoordinateGrid",
         "InitializeFontResources",
         "InitializeWaveMixer",
-        "ENDE.InitializeCommonTextResources"
+        "COMMONTX.InitializeCommonTextResources"
       ]
     },
     {
       "to": "session-bitmaps",
       "doc": "Load game data tables and bitmap assets, then report 50 percent.",
-      "src": "GFX.PAS:1859",
+      "src": "GAMELOAD.PAS:290",
       "from": "base-resources",
       "event": "load",
       "calls": [
@@ -114,7 +114,7 @@
     {
       "to": "session-renderer",
       "doc": "Allocate render tables after the subsystem initialization reaches the rendering stage.",
-      "src": "GFX.PAS:1801",
+      "src": "GAMELOAD.PAS:237",
       "from": "session-bitmaps",
       "calls": [
         "DARSTELL.AllocateAndLoadRenderTables"
@@ -123,7 +123,7 @@
     {
       "to": "session-ready",
       "doc": "Finish subsystem startup and report 100 percent.",
-      "src": "GFX.PAS:1862",
+      "src": "GAMELOAD.PAS:239",
       "from": "session-renderer",
       "calls": [
         "SOUND.AllocateSabotageAndBuildingEventBuffers",
@@ -134,7 +134,7 @@
     {
       "to": "released",
       "doc": "Close MIDI, free render tables and bitmaps, and shut down the application resources.",
-      "src": "GFX.PAS:1882",
+      "src": "GAMELOAD.PAS:304",
       "from": "session-ready",
       "event": "release",
       "calls": [
@@ -146,6 +146,6 @@
     }
   ],
   "notes": [
-    "The transition sequence follows the German GFX definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events."
+    "The transition sequence follows the shared GAMELOAD definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events."
   ]
 }

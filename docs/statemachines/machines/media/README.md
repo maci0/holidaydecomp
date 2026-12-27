@@ -24,7 +24,7 @@ Generated. Do not edit.
 | --- | --- | ---: | ---: | ---: | --- | --- |
 | [English MIDI playlist](english-midi-playlist.md) | fsm | 2 | 4 | 16 | source | The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist. |
 | [Game calendar rollover](game-calendar-rollover.md) | fsm | 2 | 2 | 4 | source | Advance the date by a day using the native month-length table, wrapping the month and year when needed. |
-| [Graphics, sound and presentation](media-overview.md) | lifecycle | 1 | 6 | 5 | source | The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together. |
+| [Graphics, sound and presentation](media-overview.md) | lifecycle | 1 | 6 | 5 | source | The shared resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together. |
 | [HD map sprite blit](map-atlas-blit.md) (Plus only) | dispatcher | 2 | 2 | 4 | source | Experimental HD map blits choose a native copy at scale 1, or try a bound 2× atlas before stretching the native bitmap. |
 | [HD outline text and bitmap fallback](hd-outline-text.md) (Plus only) | lifecycle | 2 | 4 | 10 | source | Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered. |
 | [Projected map rectangle redraw](map-rect-redraw.md) | dispatcher | 2 | 3 | 7 | source | Project a changed tile rectangle in the current facing and redraw its column span if the projected bounds intersect the viewport. |

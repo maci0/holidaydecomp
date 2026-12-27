@@ -10,7 +10,7 @@ Bugs, unused content and unusual behavior, with evidence for each entry.
 
 Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.
 
-[Sabotage target selection](machines/world/sabotage-target-selection.md) · `src/main/SOUND.PAS:889-917` · recovered Object Pascal source
+[Sabotage target selection](machines/world/sabotage-target-selection.md) · `src/main/SOUND.PAS:860-888` · recovered Object Pascal source
 
 ## Dead code and content (1)
 
@@ -32,7 +32,7 @@ Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matche
 
 Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.
 
-[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:295-329`, `src/main/AUKTION.PAS:339-349`, `src/main/SOUND.PAS:285-310` · recovered Object Pascal source
+[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:295-329`, `src/main/AUKTION.PAS:339-349`, `src/main/SOUND.PAS:256-281` · recovered Object Pascal source
 
 ### Bankruptcy is tested differently for the player
 
@@ -50,13 +50,13 @@ When a node has exactly its target number of tourist tiles, the next adjustment 
 
 The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.
 
-[Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/SOUND.PAS:839-874` · recovered Object Pascal source
+[Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/SOUND.PAS:810-845` · recovered Object Pascal source
 
 ### A landing plane can hurry its own crash bulletin
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1667-1714`, `src/main/EREIGN.PAS:1876-1897`, `src/main/SOUND.PAS:503-525`, `src/main/SOUND.PAS:679-683` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1667-1714`, `src/main/EREIGN.PAS:1876-1897`, `src/main/SOUND.PAS:474-496`, `src/main/SOUND.PAS:650-654` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 
@@ -68,4 +68,4 @@ Every 28 animation steps, a whale takes a map step selected by the current view 
 
 The spill searches for flat water two tiles from sand. If all 1,001 attempts miss, the code still applies the area effect at the last sampled coordinate, which may be on land.
 
-[Oil spill location and cleanup](machines/world/oil-spill-picking.md), [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md) · `src/main/SOUND.PAS:323-360` · recovered Object Pascal source
+[Oil spill location and cleanup](machines/world/oil-spill-picking.md), [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md) · `src/main/SOUND.PAS:294-331` · recovered Object Pascal source

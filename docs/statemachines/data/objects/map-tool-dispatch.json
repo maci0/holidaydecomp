@@ -1,6 +1,6 @@
 {
   "id": "map-tool-dispatch",
-  "title": "Map click tool dispatch (German build)",
+  "title": "Map click tool dispatch",
   "level": 2,
   "parent": "objects-overview",
   "subsystem": "objects",
@@ -9,32 +9,32 @@
   "stateVar": "MAP.ActiveMapToolMode",
   "sources": [
     {
-      "file": "src/main/SABOTAGE.PAS",
+      "file": "src/main/MAPTOOLS.PAS",
       "function": "ApplySelectedMapTool",
       "basis": "source"
     },
     {
-      "file": "src/main/SABOTAGE.PAS",
+      "file": "src/main/MAPTOOLS.PAS",
       "function": "TryRaiseTerrainAtCursor",
       "basis": "source"
     },
     {
-      "file": "src/main/SABOTAGE.PAS",
+      "file": "src/main/MAPTOOLS.PAS",
       "function": "TryLowerTerrainAtCursor",
       "basis": "source"
     },
     {
-      "file": "src/main/SABOTAGE.PAS",
+      "file": "src/main/MAPTOOLS.PAS",
       "function": "DemolishAtCursor",
       "basis": "source"
     },
     {
-      "file": "src/main/SABOTAGE.PAS",
+      "file": "src/main/MAPTOOLS.PAS",
       "function": "TryConstructionAtCursor",
       "basis": "source"
     },
     {
-      "file": "src/main/SABOTAGE.PAS",
+      "file": "src/main/MAPTOOLS.PAS",
       "function": "RequestSelectedSabotageAtCursor",
       "basis": "source"
     }
@@ -130,7 +130,7 @@
         "MAP.RaiseTerrainVertexWithCost"
       ],
       "doc": "The raise tool lifts the vertex under the cursor.",
-      "src": "SABOTAGE.PAS:669"
+      "src": "MAPTOOLS.PAS:184"
     },
     {
       "from": "idle",
@@ -142,7 +142,7 @@
         "MAP.LowerTerrainVertexWithCost"
       ],
       "doc": "The lower tool sinks the vertex under the cursor.",
-      "src": "SABOTAGE.PAS:670"
+      "src": "MAPTOOLS.PAS:185"
     },
     {
       "from": "idle",
@@ -154,7 +154,7 @@
         "WORLDOBJ.DemolishTileOrBuilding"
       ],
       "doc": "Demolish whatever is at the cursor cell for company 1.",
-      "src": "SABOTAGE.PAS:671"
+      "src": "MAPTOOLS.PAS:186"
     },
     {
       "from": "idle",
@@ -166,7 +166,7 @@
         "GFX.ValidateTilePlacement"
       ],
       "doc": "Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind.",
-      "src": "SABOTAGE.PAS:672"
+      "src": "MAPTOOLS.PAS:187"
     },
     {
       "from": "idle",
@@ -178,20 +178,20 @@
         "SOUND.RequestSabotageAtTile"
       ],
       "doc": "Sabotage tool: ask the sabotage logic to act on the hovered tile.",
-      "src": "SABOTAGE.PAS:684"
+      "src": "MAPTOOLS.PAS:199"
     },
     {
       "from": "idle",
       "to": "idle",
       "event": "click",
       "doc": "Mode 16 has an empty case arm; other modes have none.",
-      "src": "SABOTAGE.PAS:679"
+      "src": "MAPTOOLS.PAS:194"
     },
     {
       "from": "terrain",
       "to": "outcome",
       "doc": "The edit result is evaluated.",
-      "src": "SABOTAGE.PAS:517"
+      "src": "MAPTOOLS.PAS:30"
     },
     {
       "from": "build",
@@ -201,7 +201,7 @@
         "WORLDOBJ.PlaceConstruction"
       ],
       "doc": "Placement accepted: sound 31 and the construction is placed in category 11.",
-      "src": "SABOTAGE.PAS:581"
+      "src": "MAPTOOLS.PAS:91"
     },
     {
       "from": "build",
@@ -211,7 +211,7 @@
         "GFX.ShowTileStatusMessage"
       ],
       "doc": "A building is in the way: its tile is reported.",
-      "src": "SABOTAGE.PAS:585"
+      "src": "MAPTOOLS.PAS:97"
     },
     {
       "from": "build",
@@ -220,7 +220,7 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Other rejection: a status text is shown.",
-      "src": "SABOTAGE.PAS:587"
+      "src": "MAPTOOLS.PAS:99"
     },
     {
       "from": "outcome",
@@ -235,7 +235,7 @@
         "ANIM.SpawnFloatingValueIndicator"
       ],
       "doc": "Terrain changed: cost charged, booked and shown, sound 31.",
-      "src": "SABOTAGE.PAS:519"
+      "src": "MAPTOOLS.PAS:32"
     },
     {
       "from": "outcome",
@@ -245,7 +245,7 @@
         "GFX.ShowTileStatusMessage"
       ],
       "doc": "A building blocks the vertex.",
-      "src": "SABOTAGE.PAS:526"
+      "src": "MAPTOOLS.PAS:39"
     },
     {
       "from": "outcome",
@@ -254,11 +254,11 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Other failure, shown as a status message.",
-      "src": "SABOTAGE.PAS:528"
+      "src": "MAPTOOLS.PAS:41"
     }
   ],
   "notes": [
-    "German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:500). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895), outside this slice.",
+    "Both retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895).",
     "The actor is always 1, the human company, in every handler.",
     "The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.",
     "result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used."

@@ -54,22 +54,22 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Uninitialized | initialize | `feature && activation_ok` | Active | Load samples and activate a successfully enabled mixer. | `saved_level = device_level`<br>`effects_level = device_level`<br>`output_level = device_level` | `waveOutGetVolume` `WaveMixGetInfo` `WaveMixConfigureInit` `WaveMixOpenWave` `WaveMixOpenChannel` `ActivateWaveMixer` | [`SOUND.PAS:1193`](../../../../src/main/SOUND.PAS#L1193) |
-| 1 | Uninitialized | initialize | `feature && !activation_ok` | Inactive | Load samples, then keep the mixer inactive when activation fails. | `saved_level = device_level`<br>`effects_level = device_level`<br>`output_level = device_level` | `waveOutGetVolume` `WaveMixGetInfo` `WaveMixConfigureInit` `WaveMixOpenWave` `WaveMixOpenChannel` `ActivateWaveMixer` | [`SOUND.PAS:1192`](../../../../src/main/SOUND.PAS#L1192) |
-| 2 | Uninitialized | initialize | `!feature` | Uninitialized | Skip initialization with wave device support disabled. |  |  | [`SOUND.PAS:1162`](../../../../src/main/SOUND.PAS#L1162) |
-| 3 | Inactive | activate | `feature && activation_ok` | Active | Set the Active flag when WaveMixActivate returns zero. |  | `WaveMixActivate` | [`SOUND.PAS:1074`](../../../../src/main/SOUND.PAS#L1074) |
-| 4 | Inactive | activate | `feature && !activation_ok` | Inactive | Keep the Active flag clear after a failed activation. |  | `WaveMixActivate` | [`SOUND.PAS:1074`](../../../../src/main/SOUND.PAS#L1074) |
-| 5 | Active | deactivate | `feature && activation_ok` | Inactive | Flush channels and clear Active after successful deactivation. |  | `WaveMixFlushChannel` `WaveMixActivate` | [`SOUND.PAS:1064`](../../../../src/main/SOUND.PAS#L1064) |
-| 6 | Active | deactivate | `feature && !activation_ok` | Active | A failed deactivation leaves Active set after the flush. |  | `WaveMixFlushChannel` `WaveMixActivate` | [`SOUND.PAS:1065`](../../../../src/main/SOUND.PAS#L1065) |
-| 7 | any state | effects-volume | `feature` | same state | Remember the effects setting and write the packed stereo volume. | `effects_level = effects_request`<br>`output_level = effects_request` | `waveOutSetVolume` | [`SOUND.PAS:1034`](../../../../src/main/SOUND.PAS#L1034) |
-| 8 | any state | news-volume | `feature` | same state | Write the news setting to the same device volume. | `output_level = news_level` | `waveOutSetVolume` | [`SOUND.PAS:1050`](../../../../src/main/SOUND.PAS#L1050) |
-| 9 | Active | shutdown | `feature && session_nonzero` | Shutdown | Restore the saved volume, close channels and free loaded waves and session. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` `WaveMixCloseChannel` `WaveMixFreeWave` `WaveMixCloseSession` | [`SOUND.PAS:1092`](../../../../src/main/SOUND.PAS#L1092) |
-| 10 | Active | shutdown | `feature && !session_nonzero` | Shutdown | Restore the saved volume and skip closing a zero session handle. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` | [`SOUND.PAS:1086`](../../../../src/main/SOUND.PAS#L1086) |
-| 11 | Active | shutdown | `!feature` | Shutdown | Skip mixer work after the wave device feature is disabled. |  |  | [`SOUND.PAS:1083`](../../../../src/main/SOUND.PAS#L1083) |
-| 12 | Inactive | shutdown | `feature && session_nonzero` | Shutdown | Restore the saved volume, close channels and free loaded waves and session. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` `WaveMixCloseChannel` `WaveMixFreeWave` `WaveMixCloseSession` | [`SOUND.PAS:1092`](../../../../src/main/SOUND.PAS#L1092) |
-| 13 | Inactive | shutdown | `feature && !session_nonzero` | Shutdown | Restore the saved volume and skip closing a zero session handle. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` | [`SOUND.PAS:1086`](../../../../src/main/SOUND.PAS#L1086) |
-| 14 | Inactive | shutdown | `!feature` | Shutdown | Skip mixer work after the wave device feature is disabled. |  |  | [`SOUND.PAS:1083`](../../../../src/main/SOUND.PAS#L1083) |
-| 15 | Uninitialized | shutdown | `!feature` | Shutdown | Finish with no output operation while the wave feature is disabled. |  |  | [`SOUND.PAS:1083`](../../../../src/main/SOUND.PAS#L1083) |
+| 0 | Uninitialized | initialize | `feature && activation_ok` | Active | Load samples and activate a successfully enabled mixer. | `saved_level = device_level`<br>`effects_level = device_level`<br>`output_level = device_level` | `waveOutGetVolume` `WaveMixGetInfo` `WaveMixConfigureInit` `WaveMixOpenWave` `WaveMixOpenChannel` `ActivateWaveMixer` | [`WAVEFX.PAS:166`](../../../../src/main/WAVEFX.PAS#L166) |
+| 1 | Uninitialized | initialize | `feature && !activation_ok` | Inactive | Load samples, then keep the mixer inactive when activation fails. | `saved_level = device_level`<br>`effects_level = device_level`<br>`output_level = device_level` | `waveOutGetVolume` `WaveMixGetInfo` `WaveMixConfigureInit` `WaveMixOpenWave` `WaveMixOpenChannel` `ActivateWaveMixer` | [`WAVEFX.PAS:166`](../../../../src/main/WAVEFX.PAS#L166) |
+| 2 | Uninitialized | initialize | `!feature` | Uninitialized | Skip initialization with wave device support disabled. |  |  | [`WAVEFX.PAS:177`](../../../../src/main/WAVEFX.PAS#L177) |
+| 3 | Inactive | activate | `feature && activation_ok` | Active | Set the Active flag when WaveMixActivate returns zero. |  | `WaveMixActivate` | [`WAVEFX.PAS:89`](../../../../src/main/WAVEFX.PAS#L89) |
+| 4 | Inactive | activate | `feature && !activation_ok` | Inactive | Keep the Active flag clear after a failed activation. |  | `WaveMixActivate` | [`WAVEFX.PAS:89`](../../../../src/main/WAVEFX.PAS#L89) |
+| 5 | Active | deactivate | `feature && activation_ok` | Inactive | Flush channels and clear Active after successful deactivation. |  | `WaveMixFlushChannel` `WaveMixActivate` | [`WAVEFX.PAS:78`](../../../../src/main/WAVEFX.PAS#L78) |
+| 6 | Active | deactivate | `feature && !activation_ok` | Active | A failed deactivation leaves Active set after the flush. |  | `WaveMixFlushChannel` `WaveMixActivate` | [`WAVEFX.PAS:79`](../../../../src/main/WAVEFX.PAS#L79) |
+| 7 | any state | effects-volume | `feature` | same state | Remember the effects setting and write the packed stereo volume. | `effects_level = effects_request`<br>`output_level = effects_request` | `waveOutSetVolume` | [`WAVEFX.PAS:47`](../../../../src/main/WAVEFX.PAS#L47) |
+| 8 | any state | news-volume | `feature` | same state | Write the news setting to the same device volume. | `output_level = news_level` | `waveOutSetVolume` | [`WAVEFX.PAS:63`](../../../../src/main/WAVEFX.PAS#L63) |
+| 9 | Active | shutdown | `feature && session_nonzero` | Shutdown | Restore the saved volume, close channels and free loaded waves and session. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` `WaveMixCloseChannel` `WaveMixFreeWave` `WaveMixCloseSession` | [`WAVEFX.PAS:102`](../../../../src/main/WAVEFX.PAS#L102) |
+| 10 | Active | shutdown | `feature && !session_nonzero` | Shutdown | Restore the saved volume and skip closing a zero session handle. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` | [`WAVEFX.PAS:101`](../../../../src/main/WAVEFX.PAS#L101) |
+| 11 | Active | shutdown | `!feature` | Shutdown | Skip mixer work after the wave device feature is disabled. |  |  | [`WAVEFX.PAS:98`](../../../../src/main/WAVEFX.PAS#L98) |
+| 12 | Inactive | shutdown | `feature && session_nonzero` | Shutdown | Restore the saved volume, close channels and free loaded waves and session. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` `WaveMixCloseChannel` `WaveMixFreeWave` `WaveMixCloseSession` | [`WAVEFX.PAS:102`](../../../../src/main/WAVEFX.PAS#L102) |
+| 13 | Inactive | shutdown | `feature && !session_nonzero` | Shutdown | Restore the saved volume and skip closing a zero session handle. | `effects_level = saved_level`<br>`output_level = saved_level` | `SetWaveOutputVolume` | [`WAVEFX.PAS:101`](../../../../src/main/WAVEFX.PAS#L101) |
+| 14 | Inactive | shutdown | `!feature` | Shutdown | Skip mixer work after the wave device feature is disabled. |  |  | [`WAVEFX.PAS:98`](../../../../src/main/WAVEFX.PAS#L98) |
+| 15 | Uninitialized | shutdown | `!feature` | Shutdown | Finish with no output operation while the wave feature is disabled. |  |  | [`WAVEFX.PAS:98`](../../../../src/main/WAVEFX.PAS#L98) |
 
 ## Events
 
@@ -100,12 +100,6 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `InitializeWaveMixer` | Object Pascal source |  | [`SOUND.PAS`](../../../../src/main/SOUND.PAS) |
-| `ActivateWaveMixer` | Object Pascal source |  | [`SOUND.PAS`](../../../../src/main/SOUND.PAS) |
-| `DeactivateWaveMixer` | Object Pascal source |  | [`SOUND.PAS`](../../../../src/main/SOUND.PAS) |
-| `ShutdownWaveMixer` | Object Pascal source |  | [`SOUND.PAS`](../../../../src/main/SOUND.PAS) |
-| `SetWaveOutputVolume` | Object Pascal source |  | [`SOUND.PAS`](../../../../src/main/SOUND.PAS) |
-| `ApplyNewsVolume` | Object Pascal source |  | [`SOUND.PAS`](../../../../src/main/SOUND.PAS) |
 | `InitializeWaveMixer` | Object Pascal source |  | [`WAVEFX.PAS`](../../../../src/main/WAVEFX.PAS) |
 | `ActivateWaveMixer` | Object Pascal source |  | [`WAVEFX.PAS`](../../../../src/main/WAVEFX.PAS) |
 | `DeactivateWaveMixer` | Object Pascal source |  | [`WAVEFX.PAS`](../../../../src/main/WAVEFX.PAS) |
@@ -115,4 +109,4 @@ stateDiagram-v2
 
 ## Notes
 
-- This models the shared Win16 behavior. SOUND provides German implementations and WAVEFX provides English implementations. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime.
+- This models the shared Win16 behavior in WAVEFX across both editions. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime.

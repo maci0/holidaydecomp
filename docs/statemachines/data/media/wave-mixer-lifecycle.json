@@ -8,36 +8,6 @@
   "summary": "The mixer is gated by a game feature flag. Initialization builds sample handles and requests activation, while later calls can deactivate, reactivate or free the mixer.",
   "sources": [
     {
-      "file": "src/main/SOUND.PAS",
-      "function": "InitializeWaveMixer",
-      "basis": "source"
-    },
-    {
-      "file": "src/main/SOUND.PAS",
-      "function": "ActivateWaveMixer",
-      "basis": "source"
-    },
-    {
-      "file": "src/main/SOUND.PAS",
-      "function": "DeactivateWaveMixer",
-      "basis": "source"
-    },
-    {
-      "file": "src/main/SOUND.PAS",
-      "function": "ShutdownWaveMixer",
-      "basis": "source"
-    },
-    {
-      "file": "src/main/SOUND.PAS",
-      "function": "SetWaveOutputVolume",
-      "basis": "source"
-    },
-    {
-      "file": "src/main/SOUND.PAS",
-      "function": "ApplyNewsVolume",
-      "basis": "source"
-    },
-    {
       "file": "src/main/WAVEFX.PAS",
       "function": "InitializeWaveMixer",
       "basis": "source"
@@ -193,7 +163,7 @@
     {
       "to": "active",
       "doc": "Load samples and activate a successfully enabled mixer.",
-      "src": "SOUND.PAS:1193",
+      "src": "WAVEFX.PAS:166",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "feature && activation_ok",
@@ -214,7 +184,7 @@
     {
       "to": "inactive",
       "doc": "Load samples, then keep the mixer inactive when activation fails.",
-      "src": "SOUND.PAS:1192",
+      "src": "WAVEFX.PAS:166",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "feature && !activation_ok",
@@ -235,7 +205,7 @@
     {
       "to": "uninitialized",
       "doc": "Skip initialization with wave device support disabled.",
-      "src": "SOUND.PAS:1162",
+      "src": "WAVEFX.PAS:177",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "!feature"
@@ -243,7 +213,7 @@
     {
       "to": "active",
       "doc": "Set the Active flag when WaveMixActivate returns zero.",
-      "src": "SOUND.PAS:1074",
+      "src": "WAVEFX.PAS:89",
       "from": "inactive",
       "event": "activate",
       "guard": "feature && activation_ok",
@@ -254,7 +224,7 @@
     {
       "to": "inactive",
       "doc": "Keep the Active flag clear after a failed activation.",
-      "src": "SOUND.PAS:1074",
+      "src": "WAVEFX.PAS:89",
       "from": "inactive",
       "event": "activate",
       "guard": "feature && !activation_ok",
@@ -265,7 +235,7 @@
     {
       "to": "inactive",
       "doc": "Flush channels and clear Active after successful deactivation.",
-      "src": "SOUND.PAS:1064",
+      "src": "WAVEFX.PAS:78",
       "from": "active",
       "event": "deactivate",
       "guard": "feature && activation_ok",
@@ -277,7 +247,7 @@
     {
       "to": "active",
       "doc": "A failed deactivation leaves Active set after the flush.",
-      "src": "SOUND.PAS:1065",
+      "src": "WAVEFX.PAS:79",
       "from": "active",
       "event": "deactivate",
       "guard": "feature && !activation_ok",
@@ -289,7 +259,7 @@
     {
       "to": "*",
       "doc": "Remember the effects setting and write the packed stereo volume.",
-      "src": "SOUND.PAS:1034",
+      "src": "WAVEFX.PAS:47",
       "from": "*",
       "event": "effects-volume",
       "guard": "feature",
@@ -304,7 +274,7 @@
     {
       "to": "*",
       "doc": "Write the news setting to the same device volume.",
-      "src": "SOUND.PAS:1050",
+      "src": "WAVEFX.PAS:63",
       "from": "*",
       "event": "news-volume",
       "guard": "feature",
@@ -318,7 +288,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume, close channels and free loaded waves and session.",
-      "src": "SOUND.PAS:1092",
+      "src": "WAVEFX.PAS:102",
       "from": "active",
       "event": "shutdown",
       "guard": "feature && session_nonzero",
@@ -336,7 +306,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume and skip closing a zero session handle.",
-      "src": "SOUND.PAS:1086",
+      "src": "WAVEFX.PAS:101",
       "from": "active",
       "event": "shutdown",
       "guard": "feature && !session_nonzero",
@@ -351,7 +321,7 @@
     {
       "to": "shutdown",
       "doc": "Skip mixer work after the wave device feature is disabled.",
-      "src": "SOUND.PAS:1083",
+      "src": "WAVEFX.PAS:98",
       "from": "active",
       "event": "shutdown",
       "guard": "!feature"
@@ -359,7 +329,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume, close channels and free loaded waves and session.",
-      "src": "SOUND.PAS:1092",
+      "src": "WAVEFX.PAS:102",
       "from": "inactive",
       "event": "shutdown",
       "guard": "feature && session_nonzero",
@@ -377,7 +347,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume and skip closing a zero session handle.",
-      "src": "SOUND.PAS:1086",
+      "src": "WAVEFX.PAS:101",
       "from": "inactive",
       "event": "shutdown",
       "guard": "feature && !session_nonzero",
@@ -392,7 +362,7 @@
     {
       "to": "shutdown",
       "doc": "Skip mixer work after the wave device feature is disabled.",
-      "src": "SOUND.PAS:1083",
+      "src": "WAVEFX.PAS:98",
       "from": "inactive",
       "event": "shutdown",
       "guard": "!feature"
@@ -400,13 +370,13 @@
     {
       "to": "shutdown",
       "doc": "Finish with no output operation while the wave feature is disabled.",
-      "src": "SOUND.PAS:1083",
+      "src": "WAVEFX.PAS:98",
       "from": "uninitialized",
       "event": "shutdown",
       "guard": "!feature"
     }
   ],
   "notes": [
-    "This models the shared Win16 behavior. SOUND provides German implementations and WAVEFX provides English implementations. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime."
+    "This models the shared Win16 behavior in WAVEFX across both editions. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime."
   ]
 }

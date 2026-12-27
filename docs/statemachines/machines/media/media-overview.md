@@ -4,7 +4,7 @@ Generated from [`data/media/media-overview.json`](../../data/media/media-overvie
 
 [Atlas](../../README.md) / [media](README.md) / [Holiday Island](../app/holiday-island.md)
 
-The German resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.
+The shared resource path allocates application assets, loads session art and initializes the renderer and game subsystems, then tears them down together.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/media-overview) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/media-overview)
 
@@ -46,11 +46,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `ENDE.InitializeCommonTextResources` | [`GFX.PAS:1822`](../../../../src/main/GFX.PAS#L1822) |
-| 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GFX.PAS:1859`](../../../../src/main/GFX.PAS#L1859) |
-| 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GFX.PAS:1801`](../../../../src/main/GFX.PAS#L1801) |
-| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `BAUMENU.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GFX.PAS:1862`](../../../../src/main/GFX.PAS#L1862) |
-| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `BAUMENU.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GFX.PAS:1882`](../../../../src/main/GFX.PAS#L1882) |
+| 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `COMMONTX.InitializeCommonTextResources` | [`GAMELOAD.PAS:253`](../../../../src/main/GAMELOAD.PAS#L253) |
+| 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GAMELOAD.PAS:290`](../../../../src/main/GAMELOAD.PAS#L290) |
+| 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GAMELOAD.PAS:237`](../../../../src/main/GAMELOAD.PAS#L237) |
+| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `BAUMENU.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:239`](../../../../src/main/GAMELOAD.PAS#L239) |
+| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `BAUMENU.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GAMELOAD.PAS:304`](../../../../src/main/GAMELOAD.PAS#L304) |
 
 ## Events
 
@@ -64,10 +64,10 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `InitializeGameResources` | Object Pascal source |  | [`GFX.PAS`](../../../../src/main/GFX.PAS) |
-| `LoadGameResources` | Object Pascal source |  | [`GFX.PAS`](../../../../src/main/GFX.PAS) |
-| `InitializeGameSubsystems` | Object Pascal source |  | [`GFX.PAS`](../../../../src/main/GFX.PAS) |
-| `ReleaseGameSession` | Object Pascal source |  | [`GFX.PAS`](../../../../src/main/GFX.PAS) |
+| `InitializeGameResources` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
+| `LoadGameResources` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
+| `InitializeGameSubsystems` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
+| `ReleaseGameSession` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
 
 ## Sub-machines
 
@@ -82,4 +82,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The transition sequence follows the German GFX definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events.
+- The transition sequence follows the shared GAMELOAD definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events.

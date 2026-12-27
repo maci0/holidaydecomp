@@ -1,4 +1,4 @@
-# Map click tool dispatch (German build)
+# Map click tool dispatch
 
 Generated from [`data/objects/map-tool-dispatch.json`](../../data/objects/map-tool-dispatch.json). Do not edit.
 
@@ -12,7 +12,7 @@ ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: 
 | --- | --- | ---: | ---: | --- |
 | dispatcher | 2 (Feature) | 4 | 13 | `MAP.ActiveMapToolMode` |
 
-![Map click tool dispatch (German build)](../../svg/objects/map-tool-dispatch.svg)
+![Map click tool dispatch](../../svg/objects/map-tool-dispatch.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -50,19 +50,19 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Waiting for a click | click | `mode == 6` | Terrain edit | The raise tool lifts the vertex under the cursor. |  | `TryRaiseTerrainAtCursor` `MAP.RaiseTerrainVertexWithCost` | [`SABOTAGE.PAS:669`](../../../../src/main/SABOTAGE.PAS#L669) |
-| 1 | Waiting for a click | click | `mode == 7` | Terrain edit | The lower tool sinks the vertex under the cursor. |  | `TryLowerTerrainAtCursor` `MAP.LowerTerrainVertexWithCost` | [`SABOTAGE.PAS:670`](../../../../src/main/SABOTAGE.PAS#L670) |
-| 2 | Waiting for a click | click | `mode == 8` | Waiting for a click | Demolish whatever is at the cursor cell for company 1. |  | `DemolishAtCursor` `WORLDOBJ.DemolishTileOrBuilding` | [`SABOTAGE.PAS:671`](../../../../src/main/SABOTAGE.PAS#L671) |
-| 3 | Waiting for a click | click | `(mode >= 9 && mode <= 15) \|\| (mode >= 17 && mode <= 20)` | Build check | Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind. |  | `TryConstructionAtCursor` `GFX.ValidateTilePlacement` | [`SABOTAGE.PAS:672`](../../../../src/main/SABOTAGE.PAS#L672) |
-| 4 | Waiting for a click | click | `mode == 21` | Waiting for a click | Sabotage tool: ask the sabotage logic to act on the hovered tile. |  | `RequestSelectedSabotageAtCursor` `SOUND.RequestSabotageAtTile` | [`SABOTAGE.PAS:684`](../../../../src/main/SABOTAGE.PAS#L684) |
-| 5 | Waiting for a click | click |  | Waiting for a click | Mode 16 has an empty case arm; other modes have none. |  |  | [`SABOTAGE.PAS:679`](../../../../src/main/SABOTAGE.PAS#L679) |
-| 6 | Terrain edit | automatic |  | Edit outcome | The edit result is evaluated. |  |  | [`SABOTAGE.PAS:517`](../../../../src/main/SABOTAGE.PAS#L517) |
-| 7 | Build check | automatic | `result == 0` | Waiting for a click | Placement accepted: sound 31 and the construction is placed in category 11. |  | `WORLDOBJ.PlaceConstruction` | [`SABOTAGE.PAS:581`](../../../../src/main/SABOTAGE.PAS#L581) |
-| 8 | Build check | automatic | `result == 1` | Waiting for a click | A building is in the way: its tile is reported. |  | `GFX.ShowTileStatusMessage` | [`SABOTAGE.PAS:585`](../../../../src/main/SABOTAGE.PAS#L585) |
-| 9 | Build check | automatic |  | Waiting for a click | Other rejection: a status text is shown. |  | `GFX.ShowStatusMessage` | [`SABOTAGE.PAS:587`](../../../../src/main/SABOTAGE.PAS#L587) |
-| 10 | Edit outcome | automatic | `result == 0` | Waiting for a click | Terrain changed: cost charged, booked and shown, sound 31. | `balance = balance - cost` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `ANIM.SpawnFloatingValueIndicator` | [`SABOTAGE.PAS:519`](../../../../src/main/SABOTAGE.PAS#L519) |
-| 11 | Edit outcome | automatic | `result == 1` | Waiting for a click | A building blocks the vertex. |  | `GFX.ShowTileStatusMessage` | [`SABOTAGE.PAS:526`](../../../../src/main/SABOTAGE.PAS#L526) |
-| 12 | Edit outcome | automatic |  | Waiting for a click | Other failure, shown as a status message. |  | `GFX.ShowStatusMessage` | [`SABOTAGE.PAS:528`](../../../../src/main/SABOTAGE.PAS#L528) |
+| 0 | Waiting for a click | click | `mode == 6` | Terrain edit | The raise tool lifts the vertex under the cursor. |  | `TryRaiseTerrainAtCursor` `MAP.RaiseTerrainVertexWithCost` | [`MAPTOOLS.PAS:184`](../../../../src/main/MAPTOOLS.PAS#L184) |
+| 1 | Waiting for a click | click | `mode == 7` | Terrain edit | The lower tool sinks the vertex under the cursor. |  | `TryLowerTerrainAtCursor` `MAP.LowerTerrainVertexWithCost` | [`MAPTOOLS.PAS:185`](../../../../src/main/MAPTOOLS.PAS#L185) |
+| 2 | Waiting for a click | click | `mode == 8` | Waiting for a click | Demolish whatever is at the cursor cell for company 1. |  | `DemolishAtCursor` `WORLDOBJ.DemolishTileOrBuilding` | [`MAPTOOLS.PAS:186`](../../../../src/main/MAPTOOLS.PAS#L186) |
+| 3 | Waiting for a click | click | `(mode >= 9 && mode <= 15) \|\| (mode >= 17 && mode <= 20)` | Build check | Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind. |  | `TryConstructionAtCursor` `GFX.ValidateTilePlacement` | [`MAPTOOLS.PAS:187`](../../../../src/main/MAPTOOLS.PAS#L187) |
+| 4 | Waiting for a click | click | `mode == 21` | Waiting for a click | Sabotage tool: ask the sabotage logic to act on the hovered tile. |  | `RequestSelectedSabotageAtCursor` `SOUND.RequestSabotageAtTile` | [`MAPTOOLS.PAS:199`](../../../../src/main/MAPTOOLS.PAS#L199) |
+| 5 | Waiting for a click | click |  | Waiting for a click | Mode 16 has an empty case arm; other modes have none. |  |  | [`MAPTOOLS.PAS:194`](../../../../src/main/MAPTOOLS.PAS#L194) |
+| 6 | Terrain edit | automatic |  | Edit outcome | The edit result is evaluated. |  |  | [`MAPTOOLS.PAS:30`](../../../../src/main/MAPTOOLS.PAS#L30) |
+| 7 | Build check | automatic | `result == 0` | Waiting for a click | Placement accepted: sound 31 and the construction is placed in category 11. |  | `WORLDOBJ.PlaceConstruction` | [`MAPTOOLS.PAS:91`](../../../../src/main/MAPTOOLS.PAS#L91) |
+| 8 | Build check | automatic | `result == 1` | Waiting for a click | A building is in the way: its tile is reported. |  | `GFX.ShowTileStatusMessage` | [`MAPTOOLS.PAS:97`](../../../../src/main/MAPTOOLS.PAS#L97) |
+| 9 | Build check | automatic |  | Waiting for a click | Other rejection: a status text is shown. |  | `GFX.ShowStatusMessage` | [`MAPTOOLS.PAS:99`](../../../../src/main/MAPTOOLS.PAS#L99) |
+| 10 | Edit outcome | automatic | `result == 0` | Waiting for a click | Terrain changed: cost charged, booked and shown, sound 31. | `balance = balance - cost` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `ANIM.SpawnFloatingValueIndicator` | [`MAPTOOLS.PAS:32`](../../../../src/main/MAPTOOLS.PAS#L32) |
+| 11 | Edit outcome | automatic | `result == 1` | Waiting for a click | A building blocks the vertex. |  | `GFX.ShowTileStatusMessage` | [`MAPTOOLS.PAS:39`](../../../../src/main/MAPTOOLS.PAS#L39) |
+| 12 | Edit outcome | automatic |  | Waiting for a click | Other failure, shown as a status message. |  | `GFX.ShowStatusMessage` | [`MAPTOOLS.PAS:41`](../../../../src/main/MAPTOOLS.PAS#L41) |
 
 ## Events
 
@@ -83,16 +83,16 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `ApplySelectedMapTool` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
-| `TryRaiseTerrainAtCursor` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
-| `TryLowerTerrainAtCursor` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
-| `DemolishAtCursor` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
-| `TryConstructionAtCursor` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
-| `RequestSelectedSabotageAtCursor` | Object Pascal source |  | [`SABOTAGE.PAS`](../../../../src/main/SABOTAGE.PAS) |
+| `ApplySelectedMapTool` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
+| `TryRaiseTerrainAtCursor` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
+| `TryLowerTerrainAtCursor` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
+| `DemolishAtCursor` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
+| `TryConstructionAtCursor` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
+| `RequestSelectedSabotageAtCursor` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
 
 ## Notes
 
-- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:500). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895), outside this slice.
+- Both retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895).
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.

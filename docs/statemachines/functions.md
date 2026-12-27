@@ -8,7 +8,6 @@ Game functions cited as the source of a machine.
 | --- | --- | --- |
 | `ActivateModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `ActivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `ActivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `AdjustActorBalance` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `AdjustActorLoanBalance` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `AdvanceActorBuildingState` | [Computer company building](machines/world/ai-building.md) | source |
@@ -33,10 +32,9 @@ Game functions cited as the source of a machine.
 | `ApplyLanCommand` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `ApplyLanFinanceAction` | [Finance actions tab](machines/economy/finance-actions.md) | source |
 | `ApplyNewsVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `ApplyNewsVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ApplySelectedMapTool` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `ApplySelectedMapTool` | [Island objects and events](machines/objects/objects-overview.md) | source |
-| `ApplySelectedMapTool` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
+| `ApplySelectedMapTool` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
 | `ApplySuccessfulSabotageEffects` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
 | `ApplyWorld` | [Guest world validation and install](machines/network/lan-world.md) (Plus only) | source |
 | `ApplyWorld` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
@@ -71,12 +69,11 @@ Game functions cited as the source of a machine.
 | `DeactivateModeAndSelectDefault` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `DeactivateWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `DecideCoopOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `DecideLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `DecideLanOutcome` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `DemolishAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
-| `DemolishAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
+| `DemolishAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
 | `DispatchAccountingTick` | [Accounting tick](machines/economy/accounting-tick.md) | source |
 | `DispatchAccountingTick` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `DispatchAccountingTick` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
@@ -110,7 +107,6 @@ Game functions cited as the source of a machine.
 | `InitializeGameSubsystems` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
 | `InitializeMapTerrain` | [Terrain generation](machines/world/terrain-generation.md) | source |
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
-| `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `InvalidateGuestTurn` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `IsActorNewlyBankrupt` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
@@ -150,7 +146,6 @@ Game functions cited as the source of a machine.
 | `PlaysHere` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `PlaySoundEffect` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
-| `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `Publish` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `PublishSoon` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `QueueBuildingSpecialEvent` | [Venue event countdown](machines/media/building-special-event.md) | source |
@@ -177,7 +172,7 @@ Game functions cited as the source of a machine.
 | `ReplaceBuildingFootprintKind` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `RequestSabotageAtTile` | [Sabotage target selection](machines/world/sabotage-target-selection.md) | source |
 | `RequestSelectedSabotageAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
-| `RequestSelectedSabotageAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
+| `RequestSelectedSabotageAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
 | `RequestSelectedSabotageAtCursor` | [World and map](machines/world/world-overview.md) | source |
 | `ReserveNextActorTileState` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `ResetActorBuildStates` | [Computer company AI task planner](machines/world/ai-planning.md) | source |
@@ -209,13 +204,11 @@ Game functions cited as the source of a machine.
 | `SettleWinningAuctionBid` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `SettleWinningAuctionBid` | [Auction settlement](machines/economy/auction-settlement.md) | source |
 | `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `SetWaveOutputVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ShareCursor` | [Sharing the pointer](machines/network/lan-pointer-share.md) (Plus only) | source |
 | `ShowLanOutcome` | [Company control](machines/network/lan-control.md) (Plus only) | source |
 | `ShowLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `ShowNewsEntry` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `ShowTileCommandStatus` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
-| `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `ShutdownWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
 | `SpawnActorAtPosition` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `SpawnFloatingValueIndicator` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
@@ -458,12 +451,12 @@ Game functions cited as the source of a machine.
 | `TPauseform.ShowPauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TryConstructionAtCursor` | [Cursor construction](machines/world/cursor-construction.md) | source |
 | `TryConstructionAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
-| `TryConstructionAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
+| `TryConstructionAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
 | `TryLowerTerrainAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
-| `TryLowerTerrainAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
+| `TryLowerTerrainAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
 | `TryLowerTerrainAtCursor` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
 | `TryRaiseTerrainAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
-| `TryRaiseTerrainAtCursor` | [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md) | source |
+| `TryRaiseTerrainAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
 | `TryRaiseTerrainAtCursor` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
 | `TryRepayActorLoan` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `TryTakeActorLoan` | [Company bank loan](machines/objects/company-loan.md) | source |

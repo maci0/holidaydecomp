@@ -238,7 +238,7 @@
     }
   ],
   "notes": [
-    "Opened from DATEN.PAS:1742 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1686 and SESSION.PAS:485 when another mode is chosen.",
+    "Opened from DATEN.PAS:1735 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1679 and SESSION.PAS:485 when another mode is chosen.",
     "Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.",
     "Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1573).",
     "What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger."

@@ -325,7 +325,7 @@
       "from": "main-map",
       "to": "common-text",
       "doc": "Load the shared caption and hint resources.",
-      "src": "COMMONTX.PAS:55",
+      "src": "COMMONTX.PAS:64",
       "event": "visit-common-text"
     },
     {

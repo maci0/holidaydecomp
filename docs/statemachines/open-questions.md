@@ -27,9 +27,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md)
 
-- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:203, ENDE.PAS:258); the model folds both into down-cancel.
-- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:359); it runs on every Hide, including the quit path.
-- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:223, ENDE.PAS:286).
+- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:196, ENDE.PAS:251); the model folds both into down-cancel.
+- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:352); it runs on every Hide, including the quit path.
+- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:216, ENDE.PAS:279).
 
 ### [Holiday Island](machines/app/holiday-island.md)
 
@@ -72,7 +72,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Retail: German builds call DATEN.DeactivateModeButton, English builds SESSION.DeactivateModeButton (PAUSE.PAS:73); both clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:63).
-- SaveAndDisableOtherWindows(11) (DATEN.PAS:1499) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
+- SaveAndDisableOtherWindows(11) (DATEN.PAS:1492) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
@@ -85,7 +85,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Tick counts calls, not days: SCHIRM.PAS:1303-1313 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1369.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1370.
 
 ### [Annual accounting rollover](machines/economy/accounting-annual-rollover.md)
 
@@ -124,12 +124,12 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1379.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1380.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.
 
 ### [Finance window](machines/economy/finance-window.md)
 
-- Opened from DATEN.PAS:1742 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1686 and SESSION.PAS:485 when another mode is chosen.
+- Opened from DATEN.PAS:1735 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1679 and SESSION.PAS:485 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
 - Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1573).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
@@ -168,7 +168,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Graphics, sound and presentation](machines/media/media-overview.md)
 
-- The transition sequence follows the German GFX definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events.
+- The transition sequence follows the shared GAMELOAD definitions. The linked atlas blit is an experimental HD detail. Sibling studies cover calendar, MIDI, wave mixer, sound replay, HD glyphs and building events.
 
 ### [HD map sprite blit](machines/media/map-atlas-blit.md) (Plus only)
 
@@ -188,11 +188,11 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Wave effect replay gate](machines/media/wave-effect-cooldown.md)
 
-- The model follows one countdown slot. Requests for other effects can change their own slots. The replay delay is a simulation input from the native table. Effect 3 defaults to 50 ticks from src/data/CREDIT.INC. WaveMixPlay has no success check before setting the countdown. The English playback provider is WAVEFX. SOUND provides German playback and EREIGN advances the shared countdown table.
+- The model follows one countdown slot. Requests for other effects can change their own slots. The replay delay is a simulation input from the native table. Effect 3 defaults to 50 ticks from src/data/CREDIT.INC. WaveMixPlay has no success check before setting the countdown. WAVEFX provides playback for both editions and EREIGN advances the shared countdown table.
 
 ### [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md)
 
-- This models the shared Win16 behavior. SOUND provides German implementations and WAVEFX provides English implementations. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime.
+- This models the shared Win16 behavior in WAVEFX across both editions. Sample handles and the nonfatal info/channel beeps are summarized. Shutdown does not clear the saved session handle or Active field. Start and stop events follow the intended resource lifetime.
 
 ### [Company control](machines/network/lan-control.md) (Plus only)
 
@@ -289,17 +289,17 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
-- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:131). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1858) and DATEN.ArmTimedEvent (DATEN.PAS:1848) instead (SCHIRM.PAS:1298). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
+- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:140). Two disasters overlapping is not excluded by this code; the map follows one at a time.
+- Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1298); PLUS adds only the LanMatch early exit.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
 - This is a map of the parts below it. Parts can be active at the same time in the game; the map follows one at a time.
-- Retail editions: German and English. TIMEEVNT is English-only and the SABOTAGE map tools are German-only; WIN32 and PLUS branches belong to the experimental builds.
+- Retail editions: German and English share TIMEEVNT and MAPTOOLS; WIN32 and PLUS branches belong to the experimental builds.
 
-### [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md)
+### [Map click tool dispatch](machines/objects/map-tool-dispatch.md)
 
-- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:500). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895), outside this slice.
+- Both retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895).
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.
@@ -322,17 +322,17 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
 
-- TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:9, 92); only the 4 map-click tool handlers at SABOTAGE.PAS:500 sit under {$IFNDEF ENGLISH}, while English retail routes map clicks through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895).
-- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:202).
+- TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:9, 92); both editions route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895).
+- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:197).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1858) and DATEN.ArmTimedEvent (DATEN.PAS:1848) instead (SCHIRM.PAS:1298). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
+- Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1298); PLUS adds only the LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
-- LoadTimedEventsFromFile (TIMEEVNT.PAS:176) reads the same row format from another path; the caller is outside this slice.
-- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:284).
+- LoadTimedEventsFromFile (TIMEEVNT.PAS:186) reads the same row format from another path; the caller is outside this slice.
+- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:298).
 
 ### [Whale actor](machines/objects/whale-actor.md)
 
@@ -515,4 +515,4 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [World and map](machines/world/world-overview.md)
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1743 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1736; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

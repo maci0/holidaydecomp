@@ -60,27 +60,27 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | apply |  | Route | Read the active map tool before choosing a handler. |  |  | [`MAPTOOLS.PAS:163`](../../../../src/main/MAPTOOLS.PAS#L163) |
-| 1 | Route | automatic | `mode == 6` | Terrain | Raise the selected terrain vertex. |  | `TryRaiseTerrainAtCursor` | [`MAPTOOLS.PAS:164`](../../../../src/main/MAPTOOLS.PAS#L164) |
-| 2 | Route | automatic | `mode == 7` | Terrain | Lower the selected terrain vertex. |  | `TryLowerTerrainAtCursor` | [`MAPTOOLS.PAS:165`](../../../../src/main/MAPTOOLS.PAS#L165) |
-| 3 | Route | automatic | `mode == 8` | Returned | Use the cursor map cell to demolish a tile or building. |  | `DemolishAtCursor` | [`MAPTOOLS.PAS:166`](../../../../src/main/MAPTOOLS.PAS#L166) |
-| 4 | Route | automatic | `mode == 21` | Returned | Refresh the hovered tile and request the selected sabotage item. |  | `RequestSelectedSabotageAtCursor` | [`MAPTOOLS.PAS:179`](../../../../src/main/MAPTOOLS.PAS#L179) |
-| 5 | Route | automatic | `mode == 9` | Build | Construction tool 9 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool9` | [`MAPTOOLS.PAS:167`](../../../../src/main/MAPTOOLS.PAS#L167) |
-| 6 | Route | automatic | `mode == 10` | Build | Construction tool 10 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool10` | [`MAPTOOLS.PAS:168`](../../../../src/main/MAPTOOLS.PAS#L168) |
-| 7 | Route | automatic | `mode == 11` | Build | Construction tool 11 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool11` | [`MAPTOOLS.PAS:169`](../../../../src/main/MAPTOOLS.PAS#L169) |
-| 8 | Route | automatic | `mode == 12` | Build | Construction tool 12 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool12` | [`MAPTOOLS.PAS:170`](../../../../src/main/MAPTOOLS.PAS#L170) |
-| 9 | Route | automatic | `mode == 13` | Build | Construction tool 13 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool13` | [`MAPTOOLS.PAS:171`](../../../../src/main/MAPTOOLS.PAS#L171) |
-| 10 | Route | automatic | `mode == 14` | Build | Construction tool 14 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool14` | [`MAPTOOLS.PAS:172`](../../../../src/main/MAPTOOLS.PAS#L172) |
-| 11 | Route | automatic | `mode == 15` | Build | Construction tool 15 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool15` | [`MAPTOOLS.PAS:173`](../../../../src/main/MAPTOOLS.PAS#L173) |
-| 12 | Route | automatic | `mode == 17` | Build | Construction tool 17 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool17` | [`MAPTOOLS.PAS:175`](../../../../src/main/MAPTOOLS.PAS#L175) |
-| 13 | Route | automatic | `mode == 18` | Build | Construction tool 18 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool18` | [`MAPTOOLS.PAS:176`](../../../../src/main/MAPTOOLS.PAS#L176) |
-| 14 | Route | automatic | `mode == 19` | Build | Construction tool 19 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool19` | [`MAPTOOLS.PAS:177`](../../../../src/main/MAPTOOLS.PAS#L177) |
-| 15 | Route | automatic | `mode == 20` | Build | Construction tool 20 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool20` | [`MAPTOOLS.PAS:178`](../../../../src/main/MAPTOOLS.PAS#L178) |
-| 16 | Route | automatic | `mode == 16` | Returned | Tool 16 has an explicit empty handler. |  |  | [`MAPTOOLS.PAS:174`](../../../../src/main/MAPTOOLS.PAS#L174) |
-| 17 | Route | automatic | `mode < 6 \|\| mode > 21` | Returned | Return without calling a tool for selectors outside this dispatch range. |  |  | [`MAPTOOLS.PAS:180`](../../../../src/main/MAPTOOLS.PAS#L180) |
-| 18 | Build | next |  | Ready | Allow another map action after the construction routine returns. |  |  | [`MAPTOOLS.PAS:100`](../../../../src/main/MAPTOOLS.PAS#L100) |
-| 19 | Terrain | next |  | Ready | Allow another map action after the terrain routine returns. |  |  | [`MAPTOOLS.PAS:68`](../../../../src/main/MAPTOOLS.PAS#L68) |
-| 20 | Returned | next |  | Ready | Allow another independent dispatch after the current action returns. |  |  | [`MAPTOOLS.PAS:181`](../../../../src/main/MAPTOOLS.PAS#L181) |
+| 0 | Ready | apply |  | Route | Read the active map tool before choosing a handler. |  |  | [`MAPTOOLS.PAS:181`](../../../../src/main/MAPTOOLS.PAS#L181) |
+| 1 | Route | automatic | `mode == 6` | Terrain | Raise the selected terrain vertex. |  | `TryRaiseTerrainAtCursor` | [`MAPTOOLS.PAS:182`](../../../../src/main/MAPTOOLS.PAS#L182) |
+| 2 | Route | automatic | `mode == 7` | Terrain | Lower the selected terrain vertex. |  | `TryLowerTerrainAtCursor` | [`MAPTOOLS.PAS:183`](../../../../src/main/MAPTOOLS.PAS#L183) |
+| 3 | Route | automatic | `mode == 8` | Returned | Use the cursor map cell to demolish a tile or building. |  | `DemolishAtCursor` | [`MAPTOOLS.PAS:184`](../../../../src/main/MAPTOOLS.PAS#L184) |
+| 4 | Route | automatic | `mode == 21` | Returned | Refresh the hovered tile and request the selected sabotage item. |  | `RequestSelectedSabotageAtCursor` | [`MAPTOOLS.PAS:197`](../../../../src/main/MAPTOOLS.PAS#L197) |
+| 5 | Route | automatic | `mode == 9` | Build | Construction tool 9 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool9` | [`MAPTOOLS.PAS:185`](../../../../src/main/MAPTOOLS.PAS#L185) |
+| 6 | Route | automatic | `mode == 10` | Build | Construction tool 10 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool10` | [`MAPTOOLS.PAS:186`](../../../../src/main/MAPTOOLS.PAS#L186) |
+| 7 | Route | automatic | `mode == 11` | Build | Construction tool 11 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool11` | [`MAPTOOLS.PAS:187`](../../../../src/main/MAPTOOLS.PAS#L187) |
+| 8 | Route | automatic | `mode == 12` | Build | Construction tool 12 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool12` | [`MAPTOOLS.PAS:188`](../../../../src/main/MAPTOOLS.PAS#L188) |
+| 9 | Route | automatic | `mode == 13` | Build | Construction tool 13 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool13` | [`MAPTOOLS.PAS:189`](../../../../src/main/MAPTOOLS.PAS#L189) |
+| 10 | Route | automatic | `mode == 14` | Build | Construction tool 14 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool14` | [`MAPTOOLS.PAS:190`](../../../../src/main/MAPTOOLS.PAS#L190) |
+| 11 | Route | automatic | `mode == 15` | Build | Construction tool 15 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool15` | [`MAPTOOLS.PAS:191`](../../../../src/main/MAPTOOLS.PAS#L191) |
+| 12 | Route | automatic | `mode == 17` | Build | Construction tool 17 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool17` | [`MAPTOOLS.PAS:193`](../../../../src/main/MAPTOOLS.PAS#L193) |
+| 13 | Route | automatic | `mode == 18` | Build | Construction tool 18 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool18` | [`MAPTOOLS.PAS:194`](../../../../src/main/MAPTOOLS.PAS#L194) |
+| 14 | Route | automatic | `mode == 19` | Build | Construction tool 19 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool19` | [`MAPTOOLS.PAS:195`](../../../../src/main/MAPTOOLS.PAS#L195) |
+| 15 | Route | automatic | `mode == 20` | Build | Construction tool 20 delegates to the common placement routine for the active company. |  | `TryConstructionForMapTool20` | [`MAPTOOLS.PAS:196`](../../../../src/main/MAPTOOLS.PAS#L196) |
+| 16 | Route | automatic | `mode == 16` | Returned | Tool 16 has an explicit empty handler. |  |  | [`MAPTOOLS.PAS:192`](../../../../src/main/MAPTOOLS.PAS#L192) |
+| 17 | Route | automatic | `mode < 6 \|\| mode > 21` | Returned | Return without calling a tool for selectors outside this dispatch range. |  |  | [`MAPTOOLS.PAS:198`](../../../../src/main/MAPTOOLS.PAS#L198) |
+| 18 | Build | next |  | Ready | Allow another map action after the construction routine returns. |  |  | [`MAPTOOLS.PAS:106`](../../../../src/main/MAPTOOLS.PAS#L106) |
+| 19 | Terrain | next |  | Ready | Allow another map action after the terrain routine returns. |  |  | [`MAPTOOLS.PAS:71`](../../../../src/main/MAPTOOLS.PAS#L71) |
+| 20 | Returned | next |  | Ready | Allow another independent dispatch after the current action returns. |  |  | [`MAPTOOLS.PAS:199`](../../../../src/main/MAPTOOLS.PAS#L199) |
 
 ## Events
 
