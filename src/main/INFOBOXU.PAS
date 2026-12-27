@@ -461,7 +461,7 @@ begin
   AssignFile(DataFile, MAP.GameDataDirectory + 'Infobox.dat');
   Reset(DataFile);
   ReadLn(DataFile);
-  for ModeIndex := 0 to 14 do
+  for ModeIndex := 0 to LastInfoBoxModeIndex do
   begin
     for RowIndex := 0 to 16 do
     begin
@@ -591,7 +591,7 @@ begin
   end;
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for ModeIndex := 0 to 14 do
+  for ModeIndex := 0 to LastInfoBoxModeIndex do
   begin
     for LayoutIndex := 0 to 7 do
     begin

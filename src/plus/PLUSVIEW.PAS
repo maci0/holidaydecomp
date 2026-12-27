@@ -217,7 +217,7 @@ var
   Fitted: Graphics.TBitmap;
   SourceDC, DestDC: HDC;
 begin
-  if W = Strip.Width then Exit;
+  if (W = Strip.Width) or (W < L + R) then Exit;
   Fitted := Graphics.TBitmap.Create;
   try
     if Strip.PixelFormat = pf24bit then Fitted.PixelFormat := pf24bit;
@@ -318,9 +318,9 @@ begin
       Inc(Green, GetGValue(Color));
       Inc(Blue, GetBValue(Color));
     end;
-  Red := Red div (High(WoodRows) * (WoodRight - WoodLeft + 1));
-  Green := Green div (High(WoodRows) * (WoodRight - WoodLeft + 1));
-  Blue := Blue div (High(WoodRows) * (WoodRight - WoodLeft + 1));
+  Red := Red div (Length(WoodRows) * (WoodRight - WoodLeft + 1));
+  Green := Green div (Length(WoodRows) * (WoodRight - WoodLeft + 1));
+  Blue := Blue div (Length(WoodRows) * (WoodRight - WoodLeft + 1));
   Window.Color := RGB(Red, Green, Blue);
   Resource := FindResource(HInstance, Names[UIScale], RT_BITMAP);
   if Resource = 0 then Exit;
@@ -977,12 +977,14 @@ begin
 end;
 
 procedure RaiseGamePanel(Panel: TForm; Main: TControl);
+const
+  MainIconBarHeight = 59;
 begin
   if Panel.Left + Panel.Width > Main.Left + WindowWidth then
     Panel.Left := Main.Left + WindowWidth - Panel.Width;
   if Panel.Left < Main.Left then Panel.Left := Main.Left;
   { Below the row of icons if there is room, so that they stay usable. }
-  if Panel.Top < Main.Top + 59 * UIScale then Panel.Top := Main.Top + 59 * UIScale;
+  if Panel.Top < Main.Top + MainIconBarHeight * UIScale then Panel.Top := Main.Top + MainIconBarHeight * UIScale;
   if Panel.Top + Panel.Height > Main.Top + WindowHeight then
     Panel.Top := Main.Top + WindowHeight - Panel.Height;
   if Panel.Top < Main.Top then Panel.Top := Main.Top;

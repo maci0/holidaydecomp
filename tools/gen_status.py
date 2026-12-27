@@ -19,8 +19,7 @@ DOC = ROOT / "STATUS.md"
 def source_paths() -> list[Path]:
     names = {f"{unit}.PAS" for _, unit, _, _ in unit_names.SOURCE_UNITS}
     names.update(("STATEIO.PAS", "HOLIDAY.DPR", "REACH.PAS",
-                  "MIDIPLAY.PAS", "SESSION.PAS", "TIMEEVNT.PAS", "COMMONTX.PAS",
-                  "GAMELOAD.PAS", "MAPTOOLS.PAS", "WAVEFX.PAS"))
+                  "MIDIPLAY.PAS", "SESSION.PAS"))
     return [ROOT / "src/main" / name for name in sorted(names)]
 
 

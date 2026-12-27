@@ -32,7 +32,7 @@ JOBS: dict[int, tuple[str, str]] = {
     17: ("ANIM.PAS", "the animation tables: animdat1-4.dat and neintrag.dat"),
     18: ("EREIGN.PAS", "events and construction"),
     19: ("OBJEKT.PAS", "the object step: the object table and its dispatch"),
-    20: ("SOUND.PAS", "the 42 sound commands"),
+    20: ("SOUND.PAS", "sabotage, building and disaster events; WaveMix bank in WAVEFX.PAS"),
     21: ("BAUEN.PAS", "the building unit: placement, roads and the eleven kinds"),
     22: ("MAP.PAS", "the map unit: six maps, the board and the search"),
     23: ("UEMAP2.PAS", "the overview map"),
@@ -40,7 +40,7 @@ JOBS: dict[int, tuple[str, str]] = {
 }
 
 
-#: (segment, unit, form classes, evidence) for every form-bearing source unit, in native
+#: (segment, unit, form classes, evidence) for every mapped source unit, in native
 #: segment order. STATEIO also sits in segment 0 but declares no form.
 SOURCE_UNITS: tuple[tuple[int, str, tuple[str, ...], str], ...] = (
     (0, 'BACKGROU', ('THintergrund',), 'form THintergrund'),
@@ -85,7 +85,7 @@ SOURCE_UNITS: tuple[tuple[int, str, tuple[str, ...], str], ...] = (
     (24, 'UIBASE', (), 'shared bitmap controls and input dispatch'),
 )
 
-#: The original's resource name table order (`docs/segment-map.md`): the form
+#: The original's resource name table order (`docs/units.md`): the form
 #: classes as the linker recorded them, i.e. the order their units were linked.
 FORM_ORDER = (
     "THintergrund", "TBaumenue", "THauptschirm", "TAuktionsform", "TSabowin", "TInfobox2",

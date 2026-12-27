@@ -49,12 +49,8 @@ import decompile as D  # noqa: E402
 SRC = REPO / "src" / "main"
 OUT = SRC / "POOLS.PAS"
 
-#: ASCII only, deliberately.  The game's German text is Windows-1252 (measured:
-#: `Dateiname ungültig` at segment 8 `0x0DEB` has `0xFC` for ü), and DCC does
-#: round-trip high bytes unchanged, but allowing them recovers only ~30 extra
-#: bytes of chains while admitting code bytes and RTTI class names that parse as
-#: length-prefixed strings.  The message literals that are worth having are
-#: single long strings, not chains, and are not worth a looser filter here.
+#: Include Latin-1 high bytes (0xA0..0xFF) because the game's German text is
+#: Windows-1252 (e.g. `Dateiname ungültig` at segment 8 `0x0DEB` has `0xFC`).
 PRINTABLE = set(range(32, 127)) | set(range(0xA0, 0x100))  # Latin-1, the game is German
 
 #: A literal longer than this is far more likely to be a run of code that
@@ -157,10 +153,7 @@ def pool_source(image: D.Image, minimum: int = 2) -> tuple[str, int]:
         covered.add(text)
         name = f"PoolS{segment}_{offset:04X}"
         declarations.append(f"procedure {name};")
-        literals = [text]
-        assignments = "\n".join(
-            "  s := '" + literal.replace("'", "''") + "';" for literal in literals
-        )
+        assignments = "  s := '" + text.replace("'", "''") + "';"
         bodies.append(
             f"{{ segment {segment} offset {offset:#06x}: a literal the code passes }}\n"
             f"procedure {name};\nvar\n  s: string;\nbegin\n{assignments}\nend;\n"

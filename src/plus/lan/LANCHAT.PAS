@@ -260,7 +260,7 @@ end;
 procedure ShowNotice(const English, German: AnsiString);
 begin
   if Box = nil then Exit;
-  if MAP.LocaleMode = MAP.LocaleGerman then Box.Add(German, clNone) else Box.Add(English, clNone);
+  Box.Add(PLUSVIEW.LocalText(English, German), clNone);
   CallPlayer;
 end;
 

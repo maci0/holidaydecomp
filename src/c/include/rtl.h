@@ -157,7 +157,6 @@ extern void Randomize(void);
 extern char *StrPCopy(char *Dest, uint8_t *Source);                    /* SysUtils */
 extern double Date(void);                                              /* SysUtils: TDateTime */
 /* STRING RESULT */ extern void DateToStr(uint8_t *Temp, double Date); /* SysUtils */
-extern int CDECL __abs__(int);                                         /* Borland intrinsic, inline cwd/xor/sub */
 extern void TObject__Free(void *Self);
 extern void RecordStore(void *Source, void *Dest, uint16_t Size);   /* System record assignment */
 extern void RecordParam(void NEAR *Copy, void *Arg, uint16_t Size); /* Delphi value-record copy, expanded by asmopt */

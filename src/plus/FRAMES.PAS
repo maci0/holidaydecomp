@@ -34,6 +34,7 @@ type
   private
     Window: HWND;
     Drawn: THandle;
+    FDwmModule: HMODULE;
     Flush: function: HRESULT; stdcall;
     ClockRate, RefreshPeriod, Period: Int64;
     procedure WaitForFrame(var Due: Int64);
@@ -289,7 +290,6 @@ constructor TFrameThread.Create;
 var
   Screen: HDC;
   Rate: Integer;
-  Module: HMODULE;
 begin
   inherited Create(True);
   Window := Classes.AllocateHWnd(HandleMessage);
@@ -304,8 +304,8 @@ begin
   if VSync then
   begin
     if Period < RefreshPeriod then Period := RefreshPeriod;
-    Module := LoadLibrary('dwmapi.dll'); { absent before Windows Vista }
-    if Module <> 0 then @Flush := GetProcAddress(Module, 'DwmFlush');
+    FDwmModule := LoadLibrary('dwmapi.dll'); { absent before Windows Vista }
+    if FDwmModule <> 0 then @Flush := GetProcAddress(FDwmModule, 'DwmFlush');
   end;
   timeBeginPeriod(1);
   Resume;
@@ -315,10 +315,17 @@ destructor TFrameThread.Destroy;
 begin
   Terminate;
   SetEvent(Drawn);
+  while WaitForSingleObject(Handle, 10) = WAIT_TIMEOUT do
+    SetEvent(Drawn);
   inherited Destroy;
   timeEndPeriod(1);
   CloseHandle(Drawn);
   Classes.DeallocateHWnd(Window);
+  if FDwmModule <> 0 then
+  begin
+    FreeLibrary(FDwmModule);
+    FDwmModule := 0;
+  end;
 end;
 
 { DwmFlush returns at the next screen refresh. Without it, or if it does not wait, the clock paces frames. }
@@ -352,6 +359,7 @@ begin
   while not Terminated do
   begin
     WaitForFrame(Due);
+    if Terminated then Break;
     if PostMessage(Window, FrameMessage, 0, 0) then WaitForSingleObject(Drawn, INFINITE);
     Sleep(1); { Windows delivers timers only while no message waits }
   end;

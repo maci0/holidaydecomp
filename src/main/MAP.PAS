@@ -97,7 +97,9 @@ const
   MapToolRaiseTerrain = 6;
   MapToolLowerTerrain = 7;
   MapToolDemolish = 8;
+  MapToolFirstBuild = 9;
   MapToolConstructionLine = 16;
+  MapToolLastBuild = 20;
   MapToolSabotage = 21;
   MapToolPointer = 22;
   { Indices into SharedButtonBitmaps (DS:0x54B8), loaded by BACKGROU at startup. }
@@ -192,9 +194,9 @@ type
       True: (Value: LongInt);
   end;
   TTimedEventRow = packed record
-    case Boolean of
-      False: (Values: array[0..12] of LongInt);
-      True: (StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
+    case Byte of
+      0: (Values: array[0..12] of LongInt);
+      1: (StartThreshold, FirstStartTick, LastStartTick, ElapsedTicks, CompletionTick: LongInt;
         Amount: LongInt;
         StartMessage, EndMessage, UnusedMessage: TTimedEventWordPair;
         BuildingKind: Byte;
@@ -203,6 +205,7 @@ type
         case Boolean of
           False: (FirstNameIndex, FirstNameIndexHighWord: Word; Position: TTimedEventWordPair);
           True: (FirstNamePair, PackedPosition: LongInt));
+      2: (ReservedValues: array[0..8] of LongInt; BuildingKindValue, KindValue: LongInt);
   end;
 const
   { Structure tile kinds: rows of DATA/HAUSDATA.DAT, named as in TEXTE/HAUSNAME.TXT. }
@@ -684,6 +687,8 @@ const
   CommonCaptionRemainingPrefix = 19;
   CommonCaptionRemainingSuffix = 20;
   CommonCaptionFinanceMenu = 21;
+  CommonCaptionFinancePrimary = 22;
+  CommonCaptionFinanceSecondary = 23;
   CommonCaptionDelete = 24;
 type
   PShortString = ^string;

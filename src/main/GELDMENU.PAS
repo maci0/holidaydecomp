@@ -977,7 +977,6 @@ end;
 { ADDRESS: MAIN 0x000e1d1f }
 procedure TGeldmenuform.RefreshFinanceValueCaptions;
 const
-  CaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271 + ControlExtraBytes);
   ToggleSizeCheck = 1 div Ord(SizeOf(TFinanceValueToggle) = 280 + ControlExtraBytes);
 begin
   { kept: a one-label case; an if test changes the generated code. }
@@ -1476,9 +1475,11 @@ begin
     @FinanceBitmaps[FinanceValueToggleBitmap], @FinanceBitmaps[FinancePressedValueToggleBitmap],
     FinanceWindowLabels^[31], GFX.TextAlignLeft, GFX.FontBody, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@FinancePrimaryCaption)^.Initialize(
-    MAP.SharedTextPointers.CommonCaptionsPtr^[22], GFX.TextAlignLeft, GFX.FontBody, 10, 124, 200, 18);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFinancePrimary],
+    GFX.TextAlignLeft, GFX.FontBody, 10, 124, 200, 18);
   DATEN.PNativeTextLabel(@FinanceSecondaryCaption)^.Initialize(
-    MAP.SharedTextPointers.CommonCaptionsPtr^[23], GFX.TextAlignLeft, GFX.FontBody, 20, 145, 190, 18);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFinanceSecondary],
+    GFX.TextAlignLeft, GFX.FontBody, 20, 145, 190, 18);
   DATEN.PNativeTextLabel(@FinanceValueCaption)^.Initialize('', GFX.TextAlignRight, GFX.FontBody, 266, 145, 104, 18);
   Width := FinanceItemBounds^[FinanceItemWindow].Right + 1;
   Top := 0;

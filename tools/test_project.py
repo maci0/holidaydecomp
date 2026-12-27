@@ -92,7 +92,7 @@ class TestProject(unittest.TestCase):
         read_bytes = Path.read_bytes
         for name in ("src/main/UIBASE.PAS", "src/main/HOLIDAY.DPR", "src/data/DATEN.INC"):
             template = ROOT / name
-            def modified(path):
+            def modified(path, template=template):
                 content = read_bytes(path)
                 return content + b"changed" if path == template else content
             with self.subTest(template=name), mock.patch.object(Path, "read_bytes", modified):

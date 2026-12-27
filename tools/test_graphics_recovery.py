@@ -127,7 +127,7 @@ class GraphicsRecoveryTest(unittest.TestCase):
             )
 
         def called(name):
-            owner, start, ins = function_instructions(name)
+            owner, _start, ins = function_instructions(name)
             return [
                 actual_calls[owner, i.address] for i in ins if i.mnemonic == "lcall"
             ]
@@ -164,7 +164,7 @@ class GraphicsRecoveryTest(unittest.TestCase):
                 strict=True,
             )
         )
-        except_owner, except_entry, except_ins = function_instructions("ProbeExcept")
+        except_owner, _except_entry, except_ins = function_instructions("ProbeExcept")
         except_calls = called("ProbeExcept")
         assert len(except_calls) == 3
         assert except_calls[0] == sdk[32, 0x2213] and except_calls[1] == sdk[34, 0x20C4]
@@ -422,7 +422,7 @@ class GraphicsRecoveryTest(unittest.TestCase):
 
         nimports = imports(native)
         aimports = imports(actual)
-        po, pe, pi = function_instructions("ProbeCanvas")
+        po, _pe, pi = function_instructions("ProbeCanvas")
         probe_direct = [i for i in pi if i.mnemonic == "lcall"]
         assert len(probe_direct) == 7
         for target, ins in zip(

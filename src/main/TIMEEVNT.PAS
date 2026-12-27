@@ -11,7 +11,7 @@ procedure WriteTimedEventsState(var StateFile: file);
 
 implementation
 {$IFDEF ENGLISH}
-uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
+uses MPlayer, Controls, Forms, SysUtils, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, MAP,
   UEMAP2, UIBASE;
@@ -216,9 +216,9 @@ begin
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].UnusedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].BuildingKindValue := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].KindValue := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
@@ -263,9 +263,9 @@ begin
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].UnusedMessage.Value := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[9] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].BuildingKindValue := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
-    MAP.TimedEventTablePtr^[EventIndex].Values[10] := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
+    MAP.TimedEventTablePtr^[EventIndex].KindValue := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);
     MAP.TimedEventTablePtr^[EventIndex].FirstNamePair := StrToInt(Copy(RowText, 1, EventTextFieldWidth));
     Delete(RowText, 1, EventTextFieldWidth);

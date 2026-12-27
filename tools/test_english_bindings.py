@@ -450,7 +450,7 @@ class EnglishBindingTest(unittest.TestCase):
         from capstone.x86 import X86_OP_IMM, X86_OP_MEM
         from test_native_recovery import _far_ordinal_import_sites
 
-        image, symbols, scopes = _english_datmenu_fixture()
+        image, symbols, _scopes = _english_datmenu_fixture()
         reference = decompile.Image(REFERENCES[1])
         native_calls, actual_calls = internal_far_calls(reference.native), internal_far_calls(image.native)
 

@@ -8,14 +8,16 @@ from pathlib import Path
 from rebrew.formats import dfm
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tools"))
+
+from unit_names import form_unit  # noqa: E402
+
 ORIGINAL = REPO / "original" / "holiday.exe"
 OUT_DIR = REPO / "build" / "forms-reference"
 
+
 def unit_for(cls: str) -> str | None:
     """The reconstructed form unit for *cls* (segment and unit name)."""
-    sys.path.insert(0, str(REPO / "tools"))
-    from unit_names import form_unit
-
     try:
         index, unit = form_unit(cls)
     except StopIteration:
@@ -89,7 +91,7 @@ def main() -> int:
         print("stale: " + ", ".join(sorted(stale)), file=sys.stderr)
         return 1
 
-    if not args.check:  # --check is a one-liner for progress.sh
+    if not args.check:  # --check is used by make check
         for offset, root, _end in forms:
             comps = sum(1 for _ in root.walk())
             events = sum(len(c.events()) for c in root.walk())

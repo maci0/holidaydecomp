@@ -97,4 +97,4 @@ clean:
 	rm -rf build bin output dist .scratch .rebrew .ruff_cache .pytest_cache
 	find tools -type d -name __pycache__ -prune -exec rm -rf {} +
 	rm -rf src/main/HOLIDAY.RES src/main/HOLIDAYE.RES
-	rm -f src/main/DATAVAL.PAS src/main/POOLS.PAS src/main/TABLES.PAS src/main/GRAPHICS.PAS
+	rm -f src/main/DATAVAL.PAS src/main/POOLS.PAS src/main/TABLES.PAS src/main/GRAPHICS.PAS src/main/*.INC

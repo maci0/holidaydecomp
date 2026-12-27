@@ -21,6 +21,7 @@ const
   RateSeconds = 6; { a LAN host may have nothing to tell for three seconds }
   MinPaintInterval = 10; { ms: locks to 60-100 Hz frames, caps uncapped redraws }
   TextUpdateInterval = 100; { ms: steady numeric readout while graphs scroll at frame rate }
+  DefaultFrameMs = 16.67;
   SmoothTau = 200.0;
   ScaleDecayTau = 250.0;
   GraphWidth = SampleCount;
@@ -443,7 +444,7 @@ var
   end;
 
 begin
-  if (LastPaint = 0) or (Now <= LastPaint) then Dt := 16.67
+  if (LastPaint = 0) or (Now <= LastPaint) then Dt := DefaultFrameMs
   else
   begin
     Dt := Now - LastPaint;
@@ -542,7 +543,7 @@ end;
 
 procedure CountFrame(DrawingTime: Extended);
 var
-  Now, FrameTime, FrameJitter, MinInterval: Extended;
+  Now, FrameTime, FrameJitter: Extended;
 begin
   if (View = nil) or not View.Visible then Exit;
   Now := Milliseconds;
@@ -570,11 +571,10 @@ begin
     end;
   end
   else
-    SmoothInto(View.SmoothDrawing, DrawingTime, 16.67);
+    SmoothInto(View.SmoothDrawing, DrawingTime, DefaultFrameMs);
   View.LastFrame := Now;
   View.FDirty := True;
-  MinInterval := MinPaintInterval;
-  if View.HandleAllocated and ((View.LastPaint = 0) or (Now - View.LastPaint >= MinInterval)) then
+  if View.HandleAllocated and ((View.LastPaint = 0) or (Now - View.LastPaint >= MinPaintInterval)) then
   begin
     InvalidateRect(View.Handle, nil, False);
     UpdateWindow(View.Handle);

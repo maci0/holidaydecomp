@@ -221,16 +221,21 @@ begin
   until FontWidth < Render.Scale;
 end;
 
+procedure BlitGlyph(var Render: TTextRender; X, Y: Integer; Glyph: Byte);
+begin
+  StretchBlt(Render.Target, X, Y, CellWidth * Render.Scale, CellHeight * Render.Scale,
+    Render.Atlas, Glyph * CellWidth, 0, CellWidth, CellHeight, SRCAND);
+  StretchBlt(Render.Target, X, Y, CellWidth * Render.Scale, CellHeight * Render.Scale,
+    Render.Atlas, Glyph * CellWidth, Render.Band * CellHeight, CellWidth, CellHeight, SRCINVERT);
+end;
+
 procedure RenderGlyph(var Render: TTextRender; X, Y: Integer; Advance, Glyph: Byte; Character: Char);
 begin
   X := X * Render.Scale;
   Y := Y * Render.Scale;
   if Render.HasOutline and (Glyph <> 0) and
     DrawOutlineGlyph(Render, X, Y, Advance * Render.Scale, Character) then Exit;
-  StretchBlt(Render.Target, X, Y, CellWidth * Render.Scale, CellHeight * Render.Scale,
-    Render.Atlas, Glyph * CellWidth, 0, CellWidth, CellHeight, SRCAND);
-  StretchBlt(Render.Target, X, Y, CellWidth * Render.Scale, CellHeight * Render.Scale,
-    Render.Atlas, Glyph * CellWidth, Render.Band * CellHeight, CellWidth, CellHeight, SRCINVERT);
+  BlitGlyph(Render, X, Y, Glyph);
 end;
 
 procedure EndTextRender(var Render: TTextRender);
@@ -250,6 +255,7 @@ begin
     MeasureOutlineRunPx := 0;
     Exit;
   end;
+  if RunLen > Length(WideBuf) then RunLen := Length(WideBuf);
   for I := 0 to RunLen - 1 do
     WideBuf[I] := WideChars[Ord(Text[RunStart + I])];
   if GetTextExtentPoint32W(Render.Target, @WideBuf[0], RunLen, Ext) then
@@ -318,6 +324,7 @@ begin
       while (I <= EndIdx) and IsOutlineRunChar(Render, Text[I], Columns[Ord(Text[I])]) do
         Inc(I);
       RunLen := I - RunStart;
+      if RunLen > Length(WideBuf) then RunLen := Length(WideBuf);
       for K := 0 to RunLen - 1 do
         WideBuf[K] := WideChars[Ord(Text[RunStart + K])];
       if UseClip then
@@ -331,12 +338,7 @@ begin
     begin
       Glyph := Columns[Ord(Text[I])];
       if Glyph <> 0 then
-      begin
-        StretchBlt(Render.Target, X, Y, CellWidth * Render.Scale, CellHeight * Render.Scale,
-          Render.Atlas, Glyph * CellWidth, 0, CellWidth, CellHeight, SRCAND);
-        StretchBlt(Render.Target, X, Y, CellWidth * Render.Scale, CellHeight * Render.Scale,
-          Render.Atlas, Glyph * CellWidth, Render.Band * CellHeight, CellWidth, CellHeight, SRCINVERT);
-      end;
+        BlitGlyph(Render, X, Y, Glyph);
       Inc(X, Advances[Ord(Text[I])] * Render.Scale);
       Inc(I);
     end;

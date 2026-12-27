@@ -385,7 +385,7 @@ class PathOwnerTest(unittest.TestCase):
             with self.subTest(target=target):
                 image, symbols = _fixture(target)
 
-                def function(name):
+                def function(name, image=image, symbols=symbols):
                     self.assertEqual(len(symbols.get(name, ())), 1, name)
                     segment, entry = next(iter(symbols[name]))
                     procedure = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
@@ -598,13 +598,13 @@ class PathOwnerTest(unittest.TestCase):
             with self.subTest(target=target):
                 image, symbols = _fixture(target)
 
-                def procedure(name):
+                def procedure(name, image=image, symbols=symbols):
                     self.assertEqual(len(symbols.get(name, ())), 1, name)
                     segment, entry = next(iter(symbols[name]))
                     function = next(f for f in decompile.discover(image.segments[segment - 1]) if f.offset == entry)
                     return segment, entry, function
 
-                def captured(name):
+                def captured(name, image=image, procedure=procedure):
                     segment, _, function = procedure(name)
                     return [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], function)
                             if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]

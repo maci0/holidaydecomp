@@ -409,7 +409,8 @@ end;
 
 procedure RestoreBuildOrDefaultMode;
 begin
-  if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
+  if Byte(MAP.ActiveMapToolMode) in [MAP.MapToolFirstBuild..MAP.MapToolConstructionLine - 1,
+    MAP.MapToolConstructionLine + 1..MAP.MapToolLastBuild] then
   begin
     if BuildMenuForm.ActiveToolLayoutShown <> 0 then
     begin

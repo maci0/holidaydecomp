@@ -11,7 +11,6 @@ from __future__ import annotations
 from collections import Counter
 
 import argparse
-import collections
 import contextlib
 import hashlib
 import re
@@ -36,12 +35,7 @@ PROLOGUE = b"\x55\x89\xe5"  # push bp; mov bp,sp
 #: alone found 649 procedures of 1421 enter-framed ones and missed segments
 #: 1, 2, 15 and 18-22 (the building-placement logic).
 ENTER_OPCODE = 0xC8
-NEAR_RELOCATION = 5
-NEAR_TARGET_INDEX = 1
 X86_MAX_INSTRUCTION_BYTES = 15
-#: A relocation's stored target is one-based. Internal references use the
-#: caller's segment; external library references have no local image segment.
-INTERNAL_TARGET_SEGMENT = 1
 NE_SEGMENT_CAPACITY = 0x10000
 
 
@@ -156,7 +150,7 @@ class Image:
                 # `length + 1` in 23), but the data segment's 30 598 is below
                 # addresses the code reaches with a bare `[0x...]` (up to 0xA335 = 41 781). Take the larger
                 # size: accesses are evidence, the field a convention (rounds 277/278,
-                # `docs/data-segment.md`).
+                # `docs/data-ownership.md`).
                 alloc=length + minimum if flags & 1 else max(length, minimum or NE_SEGMENT_CAPACITY),
             )
             segment.image = self
@@ -164,7 +158,7 @@ class Image:
 
     def program_segments(self) -> list[Segment]:
         """Segments 0-24 hold the game; 25+ are the VCL/System and the data
-        segment (see docs/segment-map.md)."""
+        segment (see docs/units.md)."""
         return self.segments[:25]
 
     def data_segment(self) -> Segment:
@@ -512,7 +506,7 @@ def _discover_uncached(
     # 3. Call/jump target fixpoint includes nested-only procedures.
     for _round in range(4):
         found = []
-        for offset, func in functions.items():
+        for offset, _func in functions.items():
             for ins in md.disasm(data[offset : offset + 0x4000], offset):
                 if ins.id in NEAR_JUMP and ins.operands and ins.operands[0].type == 2:
                     found.append(ins.operands[0].imm)
@@ -577,7 +571,7 @@ PATTERN_NOTES = {
 def patterns(functions: list[Function], segment: Segment) -> dict[str, int]:
     """Count the codegen patterns across *functions* (the catalogue input)."""
     md = engine()
-    counts: collections.Counter = collections.Counter()
+    counts: Counter = Counter()
     for func in functions:
         counts["total_functions"] += 1
         for ins in md.disasm(segment.data[func.offset : func.end], func.offset):
@@ -974,7 +968,7 @@ def _instruction_census_uncached(image, strides: int = 6) -> dict:
     """
     import collections
 
-    counts: collections.Counter = collections.Counter()
+    counts: Counter = Counter()
     stride_counts: collections.Counter = collections.Counter()
     x87 = {
         "fld", "fstp", "fild", "fistp", "fadd", "fsub", "fmul", "fdiv",
@@ -1119,7 +1113,7 @@ def relocation_records(image: Image) -> list[tuple[int, int, int, int, int, int]
 
 
 def relocation_form(image: Image | None = None) -> dict:
-    """Count resolved (`9A off16 seg16` + atype-2) vs unresolved (`FFFF 0000` + atype-3, emitted by our toolchain from the 221696-byte rebuild to 15-line probes; see `docs/link-form.md`) direct far calls."""
+    """Count resolved (`9A off16 seg16` + atype-2) vs unresolved (`FFFF 0000` + atype-3, emitted by our toolchain from the 221696-byte rebuild to 15-line probes; see `docs/forms.md`) direct far calls."""
     image = image or Image(ORIGINAL)
     records = relocation_records(image)
     kinds = Counter((atype, rtype) for _seg, atype, rtype, _o, _t, _a in records)
@@ -1280,7 +1274,7 @@ def main() -> int:
     ap.add_argument(
         "--reloc",
         action="store_true",
-        help="which far-pointer form this image carries (see docs/link-form.md)",
+        help="which far-pointer form this image carries (see docs/forms.md)",
     )
     ap.add_argument("--limit", type=int, default=40)
     args = ap.parse_args()

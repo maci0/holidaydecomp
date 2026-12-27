@@ -23,7 +23,6 @@ import decompile  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 UNIT = ROOT / "src" / "main" / "TABLES.PAS"
-MIN_ENTRIES = 2
 
 
 def tables(image) -> list[tuple[int, int, list[int]]]:
@@ -36,12 +35,6 @@ def tables(image) -> list[tuple[int, int, list[int]]]:
     caller stay; the constants return with the source cases.
     """
     return []
-    found = [
-        (row["segment"], row["table"], list(row["entries"]))
-        for row in decompile.jump_tables(image)
-        if len(row["entries"]) >= MIN_ENTRIES
-    ]
-    return sorted(found, key=lambda row: (-len(row[2]), row[0], row[1]))
 
 
 def unit_source(image) -> tuple[str, int]:

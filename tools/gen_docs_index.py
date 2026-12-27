@@ -22,7 +22,7 @@ def render() -> str:
              "| Segment | Tracked unit | Form classes | Working role |", "| ---: | --- | --- | --- |"]
     lines.append('| 0 | [STATEIO.PAS](../src/main/STATEIO.PAS) | logic-only | native 0243..1FCD, before form class metadata; reconstruction name |')
     first_unit: dict[int, str] = {}
-    for segment, name, classes, evidence in unit_names.SOURCE_UNITS:
+    for segment, name, classes, _evidence in unit_names.SOURCE_UNITS:
         if segment in first_unit:
             role = f"shares segment {segment}'s role with {first_unit[segment]}.PAS"
         else:

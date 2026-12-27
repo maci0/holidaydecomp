@@ -17,7 +17,7 @@ class CaseTableTest(unittest.TestCase):
                 destinations = [entry + 16, entry + 16]
                 data = bytes(table) + struct.pack('<2H', *destinations) + code
                 segment = decompile.Segment(0, data, alloc=len(data))
-                image = SimpleNamespace(program_segments=lambda: [segment])
+                image = SimpleNamespace(program_segments=lambda seg=segment: [seg])
                 with mock.patch.object(decompile, 'form_classes_by_segment', return_value={}):
                     rows = decompile.jump_tables(image)
                 self.assertEqual(len(rows), 1)

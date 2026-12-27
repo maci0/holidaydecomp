@@ -41,7 +41,7 @@ Segment membership and form RTTI are evidence. Filenames and subsystem labels ar
 | 17 | [ANIM.PAS](../src/main/ANIM.PAS) | logic-only | the animation tables: animdat1-4.dat and neintrag.dat |
 | 18 | [EREIGN.PAS](../src/main/EREIGN.PAS) | logic-only | events and construction |
 | 19 | [OBJEKT.PAS](../src/main/OBJEKT.PAS) | logic-only | the object step: the object table and its dispatch |
-| 20 | [SOUND.PAS](../src/main/SOUND.PAS) | logic-only | the 42 sound commands |
+| 20 | [SOUND.PAS](../src/main/SOUND.PAS) | logic-only | sabotage, building and disaster events; WaveMix bank in WAVEFX.PAS |
 | 20 | [WAVEFX.PAS](../src/main/WAVEFX.PAS) | logic-only | shares segment 20's role with SOUND.PAS |
 | 21 | [BAUEN.PAS](../src/main/BAUEN.PAS) | logic-only | the building unit: placement, roads and the eleven kinds |
 | 22 | [MAP.PAS](../src/main/MAP.PAS) | logic-only | the map unit: six maps, the board and the search |

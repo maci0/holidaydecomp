@@ -101,7 +101,7 @@ class EnglishMidiTest(unittest.TestCase):
             self.assertEqual(ai[-1].mnemonic, "retf")
             self.assertEqual(ai[-1].bytes, ni[-1].bytes)
             excluded = set()
-            for old_ins, new_ins in zip(ni, ai, strict=True):
+            for old_ins, _new_ins in zip(ni, ai, strict=True):
                 at = old_ins.address
                 if old_ins.mnemonic != "lcall":
                     continue

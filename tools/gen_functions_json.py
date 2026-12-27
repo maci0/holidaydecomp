@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_functions_json.py: translate `tools/decompile.py`'s 1306-procedure inventory (`docs/worklist.csv`) into `src/<target>/function_structure.json` for `rebrew recommend`/`rebrew intake`.
+"""gen_functions_json.py: translate `tools/decompile.py`'s 1304-procedure inventory into `src/<target>/function_structure.json` for `rebrew recommend`/`rebrew intake`.
 
 * VA: `segment * 0x10000 + offset` (e.g. seg 7, `0x3AC` -> `MAIN.0x000703ac` in `src/rebrew-functions.toml`).
 * Names: `func_<va:08x>` (e.g. `func_000703ac`; no invented names).

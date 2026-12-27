@@ -660,34 +660,34 @@ begin
             DATEN.ScenarioMoney:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
-                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
                 RemoveScenarioBuildingChoices;
               end;
             DATEN.ScenarioGuests:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
               end;
             DATEN.ScenarioKing:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
-                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
               end;
             DATEN.ScenarioLuxury:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
-                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
                 RemoveScenarioBuildingChoices;
               end;
             DATEN.ScenarioSurfer:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
-                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
               end;
             DATEN.ScenarioEco:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
-                LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
+                TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
               end;
 {$IFDEF ENGLISH}

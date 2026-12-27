@@ -9,6 +9,7 @@ uses SysUtils, SCHIRM, GFX, KOMPASS, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
 
 procedure CopyChunk(const Chunk; ChunkSize: Integer; var Table; TableSize, Offset: Integer);
 begin
+  if (Offset < 0) or (ChunkSize <= 0) then raise Exception.Create('Invalid span chunk bounds');
   if Offset + ChunkSize > TableSize then ChunkSize := TableSize - Offset;
   if ChunkSize <= 0 then raise Exception.Create('Data chunk lies outside its table');
   Move(Chunk, PChar(@Table)[Offset], ChunkSize);

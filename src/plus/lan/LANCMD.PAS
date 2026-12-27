@@ -47,7 +47,7 @@ begin
   Result := False;
   if Kind >= GFX.BuildingKindCount then Exit;
   Menu := TBaumenue(MAP.BuildMenuFormPtr);
-  for Mode := 9 to 20 do
+  for Mode := MAP.MapToolFirstBuild to MAP.MapToolLastBuild do
     if Mode <> MAP.MapToolConstructionLine then
       for Choice := 0 to Menu.ChoiceCounts^[Mode] - 1 do
         for Variant := 0 to 3 do

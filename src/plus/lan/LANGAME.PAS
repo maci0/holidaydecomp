@@ -31,6 +31,8 @@ const
   WelcomeDelay = 4; { polls, in which the guest's name arrives }
   GuestPollInterval = 15; { milliseconds; the guest's timer only looks whether a tick is due }
   KeyRepeatFlag = $40000000; { WM_KEYDOWN lParam bit 30: key was already down }
+  ShortStatusMessageTicks = 30;
+  LongStatusMessageTicks = 50;
 
 type
   TLanGame = class(TComponent)
@@ -95,21 +97,20 @@ begin
     if Game <> nil then Game.SaveButtonClick(nil);
     Exit;
   end;
-  if MAP.LocaleMode = MAP.LocaleGerman then GFX.DrawStatusText('Nur der Gastgeber kann speichern')
-  else GFX.DrawStatusText('Only the host can save');
-  DATEN.StatusMessageTicks := 30;
+  GFX.DrawStatusText(PLUSVIEW.LocalText('Only the host can save', 'Nur der Gastgeber kann speichern'));
+  DATEN.StatusMessageTicks := ShortStatusMessageTicks;
 end;
 
 procedure TellBothPlayers(const English, German: string);
 var
   Text: string;
 begin
-  if MAP.LocaleMode = MAP.LocaleGerman then Text := German else Text := English;
+  Text := PLUSVIEW.LocalText(English, German);
   LanActsForGuest := True;
   GFX.DrawStatusText(Text);
   LanActsForGuest := False;
   GFX.DrawStatusText(Text);
-  DATEN.StatusMessageTicks := 50;
+  DATEN.StatusMessageTicks := LongStatusMessageTicks;
 end;
 
 procedure PassNewsOn(Kind, FirstName, SecondName: Word; FirstAmount, SecondAmount, Point: LongInt);
@@ -258,15 +259,14 @@ begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
   if LanCoop then
     if LanOutcome = LanCoopWon then
-      if MAP.LocaleMode = MAP.LocaleGerman then Text := 'Gemeinsam gewonnen' else Text := 'You win together'
-    else if MAP.LocaleMode = MAP.LocaleGerman then Text := 'Ihre Firma hat das LAN-Spiel verloren'
-    else Text := 'Your company has lost the LAN match'
-  else if MAP.LocaleMode = MAP.LocaleGerman then
-    if LanOutcome = LanDraw then Text := 'LAN-Spiel beendet - unentschieden'
-    else Text := TileOwnerDisplayNames[LanOutcome] + ' gewinnt das LAN-Spiel'
+      Text := PLUSVIEW.LocalText('You win together', 'Gemeinsam gewonnen')
+    else
+      Text := PLUSVIEW.LocalText('Your company has lost the LAN match', 'Ihre Firma hat das LAN-Spiel verloren')
+  else if LanOutcome = LanDraw then
+    Text := PLUSVIEW.LocalText('LAN match ended in a draw', 'LAN-Spiel beendet - unentschieden')
   else
-    if LanOutcome = LanDraw then Text := 'LAN match ended in a draw'
-    else Text := TileOwnerDisplayNames[LanOutcome] + ' wins the LAN match';
+    Text := TileOwnerDisplayNames[LanOutcome] +
+      PLUSVIEW.LocalText(' wins the LAN match', ' gewinnt das LAN-Spiel');
   Banner := Game.OutcomeBanner;
   Banner.Width := GFX.MinInt32(448 * UIScale, Main.ClientWidth - 16 * UIScale);
   Banner.Height := 40 * UIScale;
@@ -614,24 +614,15 @@ begin
     LeaveButton.SetBounds(CenterX + 8 * UIScale, CenterY + 12 * UIScale, 132 * UIScale, 26 * UIScale);
     LeaveButton.OnClick := Game.LeaveGuest;
     LeaveButton.Cancel := True;
-    if MAP.LocaleMode = MAP.LocaleGerman then
-    begin
-      RetryButton.Caption := 'Erneut verbinden';
-      LeaveButton.Caption := 'Verlassen';
-    end
-    else
-    begin
-      RetryButton.Caption := 'Reconnect';
-      LeaveButton.Caption := 'Leave';
-    end;
+    RetryButton.Caption := PLUSVIEW.LocalText('Reconnect', 'Erneut verbinden');
+    LeaveButton.Caption := PLUSVIEW.LocalText('Leave', 'Verlassen');
   end
   else
   begin
     Game.SaveButton := TButton.Create(Game);
     Game.SaveButton.Parent := Main;
     Game.SaveButton.SetBounds(Main.ClientWidth - 174 * UIScale, 0, 150 * UIScale, 16 * UIScale);
-    if MAP.LocaleMode = MAP.LocaleGerman then Game.SaveButton.Caption := 'LAN-Spiel speichern'
-    else Game.SaveButton.Caption := 'Save LAN game';
+    Game.SaveButton.Caption := PLUSVIEW.LocalText('Save LAN game', 'LAN-Spiel speichern');
     Game.SaveButton.OnClick := Game.SaveButtonClick;
     Game.SaveButton.TabStop := False;
   end;

@@ -4,9 +4,8 @@
 The 16-bit compiler hands a literal to a routine by loading its address and
 pushing the code segment with it (`mov di, 0x15F0 ; push cs ; push di`), so a
 sweep over the discovered procedures finds every literal the program uses,
-without guessing where an embedded string starts. `docs/strings.md` is that
-sweep, regenerated here so it cannot drift; `--check` compares instead of
-writing.
+without guessing where an embedded string starts. This script can write
+`docs/strings.md` on demand and compare it with `--check`.
 """
 
 from __future__ import annotations
@@ -126,9 +125,9 @@ def render(found: dict[str, list[tuple[int, int]]]) -> str:
         "Every literal the 16-bit compiler hands to a routine as a `push cs:offset`",
         "pair, extracted by `tools/gen_strings.py`. The offsets are gone by the time",
         "the string is here, because what matters is which unit uses which name.",
-        "The text is German, so the bytes are read as Latin-1 (`zunächst` and",
-        "`Gebäude` are in here) and the `\\n` that a `string` cannot hold stays",
-        "regenerate with `python3 tools/gen_strings.py` and check with `--check`.",
+        "The text is German, so the bytes are decoded as cp1252 (`zunächst` and",
+        "`Gebäude` are in here) and any embedded newline stays escaped as `\\n`.",
+        "Regenerate with `python3 tools/gen_strings.py` and check with `--check`.",
         "",
         f"**{len(found)} distinct literals** over {sum(len(v) for v in found.values())} sites.",
         "",
