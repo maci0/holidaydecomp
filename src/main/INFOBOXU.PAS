@@ -58,7 +58,7 @@ type
     Condition: Byte;
     Next: Pointer;
     RequestedQuantity: LongInt;
-    ClassZeroCount: SmallInt;
+    OccupiedGuests: SmallInt;
     Fee, Price: LongInt;
   end;
   PInfoBoxBuildingView = ^TInfoBoxBuildingView;
@@ -76,9 +76,9 @@ type
     WeightedMeanPercent: Byte;
     BandScoreInputs: array[0..9] of Byte;
     RequestedTotal, AllowedTotal: LongInt;
-    Board0Bytes: array[0..203] of Byte;
-    Board1Total: LongInt;
-    Board1TailAndBoards2To3: array[0..607] of Byte;
+    CapacityBoardBytes: array[0..203] of Byte;
+    RegionGuestTotal: LongInt;
+    GuestBoardTailAndDemandBoards: array[0..607] of Byte;
     LandTileCount: Word;
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
@@ -286,7 +286,7 @@ begin
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingSuffix];
     12: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
     14: ValueText := IntToStr(Region^.CompositePercent);
-    15: ValueText := IntToStr(Region^.Board1Total);
+    15: ValueText := IntToStr(Region^.RegionGuestTotal);
     16: ValueText := IntToStr(Region^.LandTileCount);
   end;
   if TextRows^[RowIndex].LeadingTextRight <> 0 then

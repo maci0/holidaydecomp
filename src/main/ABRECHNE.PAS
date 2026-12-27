@@ -12,7 +12,7 @@ function ComputeSelectedPropertyValueCharge: LongInt;
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
-procedure UpdateClassZeroNodeTouristTiles;
+procedure UpdateLodgingNodeTouristTiles;
 procedure DispatchAccountingTick;
 procedure ReadAccountingStateFromFile(var StateFile: file);
 procedure WriteAccountingStateToFile(var StateFile: file);
@@ -93,40 +93,40 @@ end;
 
 {$IFDEF ENGLISH}
 { ADDRESS: ENGLISH 0x00010134 }
-function SumActorCampingSiteClassZeroCount(ActorIndex: Byte): LongInt;
+function SumActorCampingSiteGuests(ActorIndex: Byte): LongInt;
 var
-  ClassZeroHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
+  LodgingHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  LodgingCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
-  ClassZeroCursor := ClassZeroHead;
-  while ClassZeroCursor <> nil do
+  LodgingCursor := LodgingHead;
+  while LodgingCursor <> nil do
   begin
-    with ClassZeroCursor^ do
+    with LodgingCursor^ do
       if (Kind = CampingSiteTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
-        AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
-    ClassZeroCursor := ClassZeroCursor^.Next;
+        AccountingTotal := LongInt(OccupiedGuests) + AccountingTotal;
+    LodgingCursor := LodgingCursor^.Next;
   end;
-  SumActorCampingSiteClassZeroCount := AccountingTotal;
+  SumActorCampingSiteGuests := AccountingTotal;
 end;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00010134 }
-function SumActorClassZeroCountsAboveFee320(ActorIndex: Byte): LongInt;
+function SumActorGuestsAboveFee320(ActorIndex: Byte): LongInt;
 var
-  ClassZeroHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
+  LodgingHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  LodgingCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
 begin
   AccountingTotal := 0;
-  ClassZeroCursor := ClassZeroHead;
-  while ClassZeroCursor <> nil do
+  LodgingCursor := LodgingHead;
+  while LodgingCursor <> nil do
   begin
-    with ClassZeroCursor^ do
+    with LodgingCursor^ do
       if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
-        AccountingTotal := LongInt(ClassZeroCount) + AccountingTotal;
-    ClassZeroCursor := ClassZeroCursor^.Next;
+        AccountingTotal := LongInt(OccupiedGuests) + AccountingTotal;
+    LodgingCursor := LodgingCursor^.Next;
   end;
-  SumActorClassZeroCountsAboveFee320 := AccountingTotal;
+  SumActorGuestsAboveFee320 := AccountingTotal;
 end;
 
 { ADDRESS: MAIN 0x000101d2 }
@@ -193,33 +193,33 @@ end;
 { ADDRESS: ENGLISH 0x000103fc }
 function AllRegionsMeetScenario13Threshold: Boolean;
 var
-  RegionClassZeroTotals: array[0..3000] of LongInt;
+  RegionGuestTotals: array[0..3000] of LongInt;
   CellRegionId: Word;
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
-  ClassZeroHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
-  ClassZeroCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
+  LodgingHead: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
+  LodgingCursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
-  for RegionIndex := 0 to 3000 do RegionClassZeroTotals[RegionIndex] := 0;
-  ClassZeroCursor := ClassZeroHead;
-  while ClassZeroCursor <> nil do
+  for RegionIndex := 0 to 3000 do RegionGuestTotals[RegionIndex] := 0;
+  LodgingCursor := LodgingHead;
+  while LodgingCursor <> nil do
   begin
-    with ClassZeroCursor^ do
+    with LodgingCursor^ do
       if TileOwnerIdMap^[TileX, TileY] = 1 then
       begin
         CellRegionId := GFX.GetRegionIdAtCell(TileX, TileY);
-        RegionClassZeroTotals[CellRegionId] := LongInt(ClassZeroCount) + RegionClassZeroTotals[CellRegionId];
+        RegionGuestTotals[CellRegionId] := LongInt(OccupiedGuests) + RegionGuestTotals[CellRegionId];
       end;
-    ClassZeroCursor := ClassZeroCursor^.Next;
+    LodgingCursor := LodgingCursor^.Next;
   end;
   AllRegionsMeetThreshold := True;
   RegionCursor := RegionHead;
   while (RegionCursor <> nil) and AllRegionsMeetThreshold do
   begin
     with RegionCursor^ do
-      AllRegionsMeetThreshold := RegionClassZeroTotals[Word(RegionId)] > Board1.Total div 2;
+      AllRegionsMeetThreshold := RegionGuestTotals[Word(RegionId)] > GuestBoard.Total div 2;
     RegionCursor := RegionCursor^.Next;
   end;
   AllRegionsMeetScenario13Threshold := AllRegionsMeetThreshold;
@@ -247,7 +247,7 @@ begin
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[6] <> 0) and
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[7] <> 0) and
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[8] <> 0);
-    DATEN.ScenarioLuxury: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
+    DATEN.ScenarioLuxury: ScenarioWon := SumActorGuestsAboveFee320(1) >= 4000;
     DATEN.ScenarioSurfer: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
     DATEN.ScenarioEco:
       ScenarioWon :=
@@ -255,7 +255,7 @@ begin
         (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
     DATEN.ScenarioEastFrisia: ScenarioWon := HasSingleRegionAtThreshold42;
-    DATEN.ScenarioCamper: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
+    DATEN.ScenarioCamper: ScenarioWon := SumActorCampingSiteGuests(1) >= 5000;
     DATEN.ScenarioBedAndBreakfast: ScenarioWon := Calendar^.GetYear = 2021;
     DATEN.ScenarioPrMiracle: ScenarioWon := HasNineScenario11Objects(1);
     DATEN.ScenarioHurry: ScenarioWon := Calendar^.GetYear = 2001;
@@ -697,7 +697,7 @@ begin
         else
           WeightedMeanPercent := 50;
       { Category values 3, 4, 5, 7, 8, 9 correspond to score weights 27, 26, 28, 29, 30, 31. }
-      if Board0.Total > 0 then
+      if CapacityBoard.Total > 0 then
         CompositePercent := ApplyWeightedScoreFactor(
           ApplyWeightedScoreFactor(
             ApplyWeightedScoreFactor(
@@ -706,31 +706,35 @@ begin
                   ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, TileCountBalancePercent, 24),
                       NormalizeScorePercent(WeightedMeanPercent, 25), 25),
-                    NormalizeScorePercent((Board0.CategoryValues[4] * 50) div Board0.Total, 26), 26),
-                  NormalizeScorePercent((Board0.CategoryValues[3] * 50) div Board0.Total, 27), 27),
-                NormalizeScorePercent((Board0.CategoryValues[5] * 50) div Board0.Total, 28), 28),
-              NormalizeScorePercent((Board0.CategoryValues[7] * 50) div Board0.Total, 29), 29),
-            NormalizeScorePercent((Board0.CategoryValues[8] * 50) div Board0.Total, 30), 30),
-          NormalizeScorePercent((Board0.CategoryValues[9] * 50) div Board0.Total, 31), 31)
+                    NormalizeScorePercent((CapacityBoard.CategoryValues[4] * 50) div CapacityBoard.Total, 26), 26),
+                  NormalizeScorePercent((CapacityBoard.CategoryValues[3] * 50) div CapacityBoard.Total, 27), 27),
+                NormalizeScorePercent((CapacityBoard.CategoryValues[5] * 50) div CapacityBoard.Total, 28), 28),
+              NormalizeScorePercent((CapacityBoard.CategoryValues[7] * 50) div CapacityBoard.Total, 29), 29),
+            NormalizeScorePercent((CapacityBoard.CategoryValues[8] * 50) div CapacityBoard.Total, 30), 30),
+          NormalizeScorePercent((CapacityBoard.CategoryValues[9] * 50) div CapacityBoard.Total, 31), 31)
       else
         CompositePercent := TileCountBalancePercent;
-      if Board0.Total > 0 then
+      if CapacityBoard.Total > 0 then
       begin
-        { kept: the transformed rows are never read; the band scores below use the untransformed Board0.CategoryRows. }
+        { kept: the transformed rows are never read; the band scores below use the untransformed
+          CapacityBoard.CategoryRows. }
         for CategoryIndex := 0 to 2 do
         begin
-          TransformedCategoryRows[CategoryIndex] := Board0.CategoryRows[CategoryIndex];
+          TransformedCategoryRows[CategoryIndex] := CapacityBoard.CategoryRows[CategoryIndex];
           WORLDOBJ.TransformStatisticsVector(@TransformedCategoryRows[CategoryIndex]);
         end;
         for BandIndex := 0 to 9 do
-          if Board0.Bands[BandIndex] > 0 then
+          if CapacityBoard.Bands[BandIndex] > 0 then
             BandCompositePercents[BandIndex] := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(50, NormalizeScorePercent(BandScoreInputs[BandIndex], 32), 32),
-                  NormalizeScorePercent((Board0.CategoryRows[0].Bands[BandIndex] * 50) div Board0.Bands[BandIndex], 33), 33),
-                NormalizeScorePercent((Board0.CategoryRows[1].Bands[BandIndex] * 50) div Board0.Bands[BandIndex], 34), 34),
-              NormalizeScorePercent((Board0.CategoryRows[2].Bands[BandIndex] * 50) div Board0.Bands[BandIndex], 35), 35)
+                  NormalizeScorePercent(
+                    (CapacityBoard.CategoryRows[0].Bands[BandIndex] * 50) div CapacityBoard.Bands[BandIndex], 33), 33),
+                NormalizeScorePercent(
+                  (CapacityBoard.CategoryRows[1].Bands[BandIndex] * 50) div CapacityBoard.Bands[BandIndex], 34), 34),
+              NormalizeScorePercent(
+                (CapacityBoard.CategoryRows[2].Bands[BandIndex] * 50) div CapacityBoard.Bands[BandIndex], 35), 35)
           else
             BandCompositePercents[BandIndex] := 50;
       end
@@ -947,7 +951,7 @@ end;
 {$F+}
 
 { ADDRESS: MAIN 0x00011b4b }
-procedure UpdateClassZeroNodeTouristTiles;
+procedure UpdateLodgingNodeTouristTiles;
 var
   Head: SCHLUSS.PFirstRegionChildNode absolute FirstRegionChildHeadOffset;
   Cursor: SCHLUSS.PFirstRegionChildNode absolute FirstChildAccountingCursor;
@@ -957,7 +961,7 @@ begin
   begin
     with Cursor^ do
       if Random(30) = 0 then
-        case ClassZeroCount of
+        case OccupiedGuests of
           0..2: AdjustStoredTouristTileCount(0);
           3..10: AdjustStoredTouristTileCount(1);
           11..30: AdjustStoredTouristTileCount(2);
@@ -1219,19 +1223,19 @@ begin
                   begin
                     MAP.AccountingTotal := RequestedQuantity * RegionCursor^.AllowedTotal;
                     MAP.AccountingRemainder := MAP.AccountingRemainder + MAP.AccountingTotal mod RegionCursor^.RequestedTotal;
-                    ClassZeroCount := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
+                    OccupiedGuests := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
                     if MAP.AccountingRemainder >= RegionCursor^.RequestedTotal then
                     begin
-                      Inc(ClassZeroCount);
+                      Inc(OccupiedGuests);
                       MAP.AccountingRemainder := MAP.AccountingRemainder - RegionCursor^.RequestedTotal;
                     end;
-                    ClassZeroCount := MinInt32(ClassZeroCount, BuildingRules^[Kind].Capacity);
+                    OccupiedGuests := MinInt32(OccupiedGuests, BuildingRules^[Kind].Capacity);
                   end
                   else
-                    ClassZeroCount := 0;
+                    OccupiedGuests := 0;
                 end
                 else
-                  ClassZeroCount := RequestedQuantity;
+                  OccupiedGuests := RequestedQuantity;
               FirstChildReference := FirstChildReference^.Next;
             end;
           end;
@@ -1256,10 +1260,10 @@ begin
           with FirstChildCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
               Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(ClassZeroCount) * Fee
+                Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee
             else
               Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(ClassZeroCount) * Fee;
+                Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee;
           FirstChildCursor := FirstChildCursor^.Next;
         end;
       end;
@@ -1286,7 +1290,7 @@ begin
         begin
           with FirstChildCursor^ do
           begin
-            MAP.AccountingTileRating := (ClassZeroCount * 100) div BuildingRules^[Kind].Capacity;
+            MAP.AccountingTileRating := (OccupiedGuests * 100) div BuildingRules^[Kind].Capacity;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
               MAP.AccountingRatingBandChanged := True
             else
@@ -1354,7 +1358,7 @@ begin
               begin
                 MAP.AccountingValueBandIndex := QuantizeBaseValueBand(Fee);
                 RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] :=
-                  RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] + ClassZeroCount;
+                  RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] + OccupiedGuests;
               end;
               FirstChildReference := FirstChildReference^.Next;
             end;
@@ -1398,12 +1402,12 @@ begin
       end;
     40:
       begin
-        for LoopIndex := 1 to 8 do WORLDOBJ.SetActorClassZeroCount(0, Byte(LoopIndex));
+        for LoopIndex := 1 to 8 do WORLDOBJ.SetActorGuestCount(0, Byte(LoopIndex));
         FirstChildCursor := FirstChildHead;
         while FirstChildCursor <> nil do
         begin
           with FirstChildCursor^ do
-            WORLDOBJ.SetActorClassZeroCount(ClassZeroCount + WORLDOBJ.GetActorClassZeroCount(TileOwnerIdMap^[TileX, TileY]),
+            WORLDOBJ.SetActorGuestCount(OccupiedGuests + WORLDOBJ.GetActorGuestCount(TileOwnerIdMap^[TileX, TileY]),
               TileOwnerIdMap^[TileX, TileY]);
           FirstChildCursor := FirstChildCursor^.Next;
         end;
@@ -1945,7 +1949,7 @@ begin
         begin
           with FirstChildCursor^ do
             if TileOwnerIdMap^[TileX, TileY] <> 1 then
-              if BuildingRules^[Kind].Capacity = ClassZeroCount then
+              if BuildingRules^[Kind].Capacity = OccupiedGuests then
                 Fee := DATEN.StepFeeUp(Fee)
               else if ValueRatioScore < MaximumPercent then
                 Fee := DATEN.StepFeeDown(Fee);

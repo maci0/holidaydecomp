@@ -2751,7 +2751,7 @@ class NativeRecoveryTest(unittest.TestCase):
         queries = {(1, 0x062C): 'ABRECHNE.ComputeSelectedPropertyValueCharge',
                    (15, 0x057A): 'WORLDOBJ.GetActorLoanBalance',
                    (1, 0x0C6E): 'ABRECHNE.ComputeActorNetWorth',
-                   (15, 0x014C): 'WORLDOBJ.GetActorClassZeroCount',
+                   (15, 0x014C): 'WORLDOBJ.GetActorGuestCount',
                    (1, 0x05D9): 'ABRECHNE.ComputeActorCompanyCharge'}
         linked = {symbols[name]: identity for identity, name in queries.items()}
         discoveries = {}
@@ -2863,7 +2863,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(rebuilt.segments[owner].at(entry - 16, 16), native.segments[6].at(0x138, 16))
                 if segment == 4:
                     phases = struct.unpack('<5H', rebuilt.segments[owner].at(entry - 28, 10))
-                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdatePalmTreeGrowth', 'UpdateClassZeroNodeTouristTiles', 'UpdatePalmTreeGrowth')
+                    expected = ('AdvanceTimedEvents', 'AdvanceSabotageAndBuildingEvents', 'UpdatePalmTreeGrowth', 'UpdateLodgingNodeTouristTiles', 'UpdatePalmTreeGrowth')
                     self.assertEqual([targets[owner, word] for word in phases], [symbols[value] for value in expected])
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))

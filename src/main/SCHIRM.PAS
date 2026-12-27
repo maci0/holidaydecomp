@@ -1324,7 +1324,7 @@ begin
       1: AdvanceTimedEvents;
       2: SOUND.AdvanceSabotageAndBuildingEvents;
       3, 5: {$IFDEF PLUS}if LanMatch then LANWORLD.GrowPalms else {$ENDIF}DATEN.UpdatePalmTreeGrowth;
-      4: ABRECHNE.UpdateClassZeroNodeTouristTiles;
+      4: ABRECHNE.UpdateLodgingNodeTouristTiles;
     end;
     if LongInt(CalendarTicks) >= DATEN.GameSpeedPeriod * 6 then
     begin

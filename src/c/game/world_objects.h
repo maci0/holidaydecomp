@@ -15,7 +15,7 @@ typedef struct TGlobalStatisticsView {
 extern int32_t GetActorBalance(uint8_t Actor);
 extern int32_t GetActorLoanInterestCharge(uint8_t Actor);
 extern int32_t GetActorLoanBalance(uint8_t Actor);
-extern int32_t GetActorClassZeroCount(uint8_t Actor);
+extern int32_t GetActorGuestCount(uint8_t Actor);
 extern void AdjustActorBalance(int32_t Amount, uint8_t Actor);
 extern void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t TileKind);
 extern void PlaceConstruction(int32_t Position, uint8_t Kind, uint8_t Actor, uint8_t CategoryIndex, int32_t Amount);
@@ -23,7 +23,7 @@ extern uint8_t TryPlaceConstructionLine(int StartY, int StartX, int EndY, int En
 extern void NEAR RefreshNodeDistancesAroundLine(int StartX, int StartY, int EndX,
                                                 int EndY); /* RefreshRegionNodeDistanceLookupsAroundLine */
 extern void DemolishTileOrBuilding(int32_t Position, uint8_t Actor);
-extern void SetActorClassZeroCount(int32_t Count, uint8_t Actor);
+extern void SetActorGuestCount(int32_t Count, uint8_t Actor);
 extern void SetActorLoanBalance(int32_t Amount, uint8_t Actor);
 extern uint8_t ComputeCompositeSineWave(int32_t WaveInput);
 extern void NEAR RandomizeSineWaveDivisors(void);

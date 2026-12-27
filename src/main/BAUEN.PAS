@@ -467,17 +467,26 @@ begin
     Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
     with Region^ do
     begin
-      if TrySelectActorBuildCategory(Board0.CategoryValues[6], Board0.Total, 0) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryValues[7] + Random(50), Board0.Total * 3 div 5, 1) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryValues[8] + Random(50), Board0.Total * 3 div 5, 2) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryValues[9] + Random(50), Board0.Total * 3 div 5, 3) then Exit;
+      if TrySelectActorBuildCategory(CapacityBoard.CategoryValues[6], CapacityBoard.Total, 0) then Exit;
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryValues[7] + Random(50), CapacityBoard.Total * 3 div 5, 1) then Exit;
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryValues[8] + Random(50), CapacityBoard.Total * 3 div 5, 2) then Exit;
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryValues[9] + Random(50), CapacityBoard.Total * 3 div 5, 3) then Exit;
       if TrySelectActorBuildCategory(TileCountBalancePercent + Random(20), 51, 4) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryValues[5] + Random(40), Board0.Total * 3 div 5, 4) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryValues[4] + Random(40), Board0.Total * 3 div 5, 5) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryRows[1].Total + Random(40), Board0.Total * 3 div 5, 6) then Exit;
-      if TrySelectActorBuildCategory(Board0.CategoryValues[3] + Random(40), Board0.Total * 3 div 5, 7) then Exit;
-      if not TrySelectActorBuildCategory(Board0.CategoryRows[2].Total + Random(40), Board0.Total * 3 div 5, 9) then
-        if not TrySelectActorBuildCategory(Board0.CategoryRows[0].Total + Random(40), Board0.Total * 3 div 5, 8) then
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryValues[5] + Random(40), CapacityBoard.Total * 3 div 5, 4) then Exit;
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryValues[4] + Random(40), CapacityBoard.Total * 3 div 5, 5) then Exit;
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryRows[1].Total + Random(40), CapacityBoard.Total * 3 div 5, 6) then Exit;
+      if TrySelectActorBuildCategory(
+        CapacityBoard.CategoryValues[3] + Random(40), CapacityBoard.Total * 3 div 5, 7) then Exit;
+      if not TrySelectActorBuildCategory(
+        CapacityBoard.CategoryRows[2].Total + Random(40), CapacityBoard.Total * 3 div 5, 9) then
+        if not TrySelectActorBuildCategory(
+          CapacityBoard.CategoryRows[0].Total + Random(40), CapacityBoard.Total * 3 div 5, 8) then
           ChosenCategories^[Actor] := 10;
     end;
   end;
@@ -1290,11 +1299,11 @@ begin
   begin
     with FirstChild^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
-        if ByteBuildingPrices^[Kind].MaintenanceCost > ClassZeroCount * Fee then
-          if ClassZeroCount * 100 div BytePlacementRules^[Kind].Capacity < BestPercent then
+        if ByteBuildingPrices^[Kind].MaintenanceCost > OccupiedGuests * Fee then
+          if OccupiedGuests * 100 div BytePlacementRules^[Kind].Capacity < BestPercent then
           begin
             LongInt(SelectedCoord) := PackedPosition;
-            BestPercent := ClassZeroCount * 100 div BytePlacementRules^[Kind].Capacity;
+            BestPercent := OccupiedGuests * 100 div BytePlacementRules^[Kind].Capacity;
           end;
     FirstChild := FirstChild^.Next;
   end;

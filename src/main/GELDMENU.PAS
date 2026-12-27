@@ -1038,7 +1038,7 @@ begin
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
-      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := WORLDOBJ.GetActorClassZeroCount(ActorIndex);
+      Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := WORLDOBJ.GetActorGuestCount(ActorIndex);
       MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue) + 1) div 2) * 2;
     end;
     if Count < HistorySampleCapacity then

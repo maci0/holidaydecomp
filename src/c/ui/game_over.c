@@ -665,7 +665,7 @@ void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
     With->ValueRatioScore = 80;
     With->TouristTileCount = 0;
     With->Node.WeightedTargetPercent = PlacementRules[With->Node.StructureKind].BaseScore;
-    With->ClassZeroCount = 0;
+    With->OccupiedGuests = 0;
     With->RequestedCount = 0;
     With->Node.DistanceLookupValue = (RoadConnectionConversions + 1)[FindEligibleRegionTileDistance(
         With->Node.X, With->Node.Y, Footprints[With->Node.StructureKind].Width + With->Node.X - 1,

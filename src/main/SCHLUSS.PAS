@@ -50,7 +50,7 @@ type
     case Byte of
       0: (TileX, TileY: SmallInt; Condition: Byte; Next: PFirstRegionChildNode;
           RequestedQuantity: LongInt;
-          ClassZeroCount: SmallInt;
+          OccupiedGuests: SmallInt;
           Fee: LongInt;
           ValueRatioScore: Byte;
           TilePositions: array[1..5] of LongInt;
@@ -59,7 +59,7 @@ type
           ConditionUnsigned: Byte;
           NextUnsigned: PFirstRegionChildNode;
           RequestedQuantityUnsigned: LongInt;
-          UnsignedClassZeroCount: Word;
+          UnsignedOccupiedGuests: Word;
           FeeUnsigned: LongInt;
           ValueRatioScoreUnsigned: Byte;
           TileCoordinates: array[1..5] of TRegionTilePoint);
@@ -110,10 +110,10 @@ type
     RequestedTotal, AllowedTotal: LongInt;
     case Boolean of
       False:
-        (Board0: DATEN.TRegionStatistics;
-          Board1: DATEN.TRegionStatistics;
-          Board2: DATEN.TRegionStatistics;
-          Board3: DATEN.TRegionStatistics;
+        (CapacityBoard: DATEN.TRegionStatistics;
+          GuestBoard: DATEN.TRegionStatistics;
+          DemandBoard: DATEN.TRegionStatistics;
+          AllocatedDemandBoard: DATEN.TRegionStatistics;
           LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
           FirstChildReferences: PRegionChildReference;
           SecondChildReferences: PRegionChildReference;
@@ -996,7 +996,7 @@ begin
     ValueRatioScore := 80;
     TileCount := 0;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
-    UnsignedClassZeroCount := 0;
+    UnsignedOccupiedGuests := 0;
     RequestedQuantity := 0;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[SmallInt
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
@@ -1447,10 +1447,10 @@ begin
     ClassNineOrTenTileCount := 0;
     RequestedTotal := 0;
     AllowedTotal := 0;
-    DATEN.ClearRegionStatistics(@Board1);
-    DATEN.ClearRegionStatistics(@Board0);
-    DATEN.ClearRegionStatistics(@Board2);
-    DATEN.ClearRegionStatistics(@Board3);
+    DATEN.ClearRegionStatistics(@GuestBoard);
+    DATEN.ClearRegionStatistics(@CapacityBoard);
+    DATEN.ClearRegionStatistics(@DemandBoard);
+    DATEN.ClearRegionStatistics(@AllocatedDemandBoard);
     SecondaryRegionCount := 0;
     PalmAndFootprintCount := 0;
     LandTileCount := 1;
@@ -1488,10 +1488,10 @@ begin
       ClassNineOrTenTileCount := ClassNineOrTenTileCount + SourceRegion^.ClassNineOrTenTileCount;
       RequestedTotal := RequestedTotal + SourceRegion^.RequestedTotal;
       AllowedTotal := AllowedTotal + SourceRegion^.AllowedTotal;
-      Board1 := DATEN.AddRegionStatistics(Board1, SourceRegion^.Board1);
-      Board0 := DATEN.AddRegionStatistics(Board0, SourceRegion^.Board0);
-      Board2 := DATEN.AddRegionStatistics(Board2, SourceRegion^.Board2);
-      Board3 := DATEN.AddRegionStatistics(Board3, SourceRegion^.Board3);
+      GuestBoard := DATEN.AddRegionStatistics(GuestBoard, SourceRegion^.GuestBoard);
+      CapacityBoard := DATEN.AddRegionStatistics(CapacityBoard, SourceRegion^.CapacityBoard);
+      DemandBoard := DATEN.AddRegionStatistics(DemandBoard, SourceRegion^.DemandBoard);
+      AllocatedDemandBoard := DATEN.AddRegionStatistics(AllocatedDemandBoard, SourceRegion^.AllocatedDemandBoard);
       SecondaryRegionCount := SecondaryRegionCount + SourceRegion^.SecondaryRegionCount;
       PalmAndFootprintCount := PalmAndFootprintCount + SourceRegion^.PalmAndFootprintCount;
       LandTileCount := LandTileCount + SourceRegion^.LandTileCount;
@@ -1574,10 +1574,10 @@ begin
       ClassNineOrTenTileCount := 0;
       RequestedTotal := 0;
       AllowedTotal := 0;
-      DATEN.ClearRegionStatistics(@Board1);
-      DATEN.ClearRegionStatistics(@Board0);
-      DATEN.ClearRegionStatistics(@Board2);
-      DATEN.ClearRegionStatistics(@Board3);
+      DATEN.ClearRegionStatistics(@GuestBoard);
+      DATEN.ClearRegionStatistics(@CapacityBoard);
+      DATEN.ClearRegionStatistics(@DemandBoard);
+      DATEN.ClearRegionStatistics(@AllocatedDemandBoard);
       SecondaryRegionCount := 0;
       PalmAndFootprintCount := 0;
       LandTileCount := 0;

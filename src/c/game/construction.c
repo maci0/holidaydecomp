@@ -1107,7 +1107,7 @@ void NEAR BalanceActorLoans(uint8_t ActorIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00152ade */
-#define CAPACITY_PERCENT(Child) ((Child)->ClassZeroCount * 100 / PlacementRules[(Child)->Node.StructureKind].Capacity)
+#define CAPACITY_PERCENT(Child) ((Child)->OccupiedGuests * 100 / PlacementRules[(Child)->Node.StructureKind].Capacity)
 uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Actor)
 {
     int BestPercent;
@@ -1119,7 +1119,7 @@ uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Ac
         const TFirstRegionChild *With; /* with FirstChild^ */
         With = FirstChild;
         if (TileOwnerIdMap[With->Node.X][With->Node.Y] == Actor)
-            if (BuildingPrices[With->Node.StructureKind].MaintenanceCost > With->Fee * With->ClassZeroCount)
+            if (BuildingPrices[With->Node.StructureKind].MaintenanceCost > With->Fee * With->OccupiedGuests)
                 if (CAPACITY_PERCENT(With) < BestPercent) {
                     *SelectedCoord = *(const TPoint *)&With->Node.X;
                     BestPercent = CAPACITY_PERCENT(With);

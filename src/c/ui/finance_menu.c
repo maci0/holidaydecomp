@@ -767,7 +767,7 @@ void RecordFinanceHistorySample(TFinanceWindowState *Window)
     With = &Window->HistoryGraphs[2];
     LastActor = ActorCountBytes[1];
     for (ActorIndex = 1; ActorIndex <= LastActor; ActorIndex++) {
-        SAMPLE = GetActorClassZeroCount(ActorIndex);
+        SAMPLE = GetActorGuestCount(ActorIndex);
         With->MaxValue = (MaxInt32(SAMPLE, With->MaxValue) + 1) / 2 * 2;
     }
     ADVANCE_SAMPLE;

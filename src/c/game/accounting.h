@@ -4,17 +4,17 @@
 
 #include "types.h"
 
-/* ABRECHNE.TAccountingClassZeroNode: a first-list region child. */
-typedef struct TAccountingClassZeroNode {
+/* ABRECHNE.TAccountingLodgingNode: a first-list region child. */
+typedef struct TAccountingLodgingNode {
     uint8_t Kind, WeightedTargetPercent, DistanceLookupValue;
     int TileX, TileY;
     uint8_t Condition;
-    struct TAccountingClassZeroNode *Next;
+    struct TAccountingLodgingNode *Next;
     int32_t RequestedQuantity;
-    int ClassZeroCount;
+    int OccupiedGuests;
     int32_t Fee;
     uint8_t ValueRatioScore;
-} TAccountingClassZeroNode;
+} TAccountingLodgingNode;
 
 /* ABRECHNE.TAccountingCategoryNode: a second-list region child. */
 typedef struct TAccountingCategoryNode {
@@ -28,8 +28,8 @@ typedef struct TAccountingCategoryNode {
     uint8_t ValueRatioScore;
 } TAccountingCategoryNode;
 
-extern TAccountingClassZeroNode *NEAR ClassZeroCursor; /* MAP.FirstChildAccountingCursor */
-extern TAccountingClassZeroNode *NEAR ClassZeroHead;   /* MAP.FirstRegionChildHeadOffset */
+extern TAccountingLodgingNode *NEAR LodgingCursor; /* MAP.FirstChildAccountingCursor */
+extern TAccountingLodgingNode *NEAR LodgingHead;   /* MAP.FirstRegionChildHeadOffset */
 extern TAccountingCategoryNode *NEAR CategoryCursor;   /* MAP.SecondChildAccountingCursor */
 extern TAccountingCategoryNode *NEAR CategoryHead;     /* MAP.SecondRegionChildHeadOffset */
 
@@ -72,7 +72,7 @@ extern int32_t ComputeBuildingRepairCost(uint8_t TileKind, uint8_t Condition);
 extern int32_t ComputeActorNetWorth(uint8_t ActorIndex);
 extern void ReadAccountingStateFromFile(void *StateFile);
 extern void WriteAccountingStateToFile(void *StateFile);
-extern void UpdateClassZeroNodeTouristTiles(void);
+extern void UpdateLodgingNodeTouristTiles(void);
 extern void DispatchAccountingTick(void);
 
 #endif

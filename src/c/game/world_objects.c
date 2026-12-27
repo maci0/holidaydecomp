@@ -31,7 +31,7 @@ void TriggerPhaseScheduledNodeEvents(int FramePhase)
         const TFirstRegionChild *With; /* with FirstChild^ */
         With = FirstChild;
         if (FramePhase == ((int)With->Node.X + (int32_t)(int)With->Node.Y) % 30)
-            if (Random(100) < (int32_t)With->ClassZeroCount * 100 / PlacementRules[With->Node.StructureKind].Capacity)
+            if (Random(100) < (int32_t)With->OccupiedGuests * 100 / PlacementRules[With->Node.StructureKind].Capacity)
                 SpawnActorsForTileKind(POINT_BITS(With->Node.X));
         FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
     }
@@ -49,17 +49,17 @@ void TriggerPhaseScheduledNodeEvents(int FramePhase)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f014c */
-int32_t GetActorClassZeroCount(uint8_t Actor)
+int32_t GetActorGuestCount(uint8_t Actor)
 {
-    return ClassZeroCounts[Actor];
+    return GuestCounts[Actor];
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000f0172 */
-void SetActorClassZeroCount(int32_t Count, uint8_t Actor)
+void SetActorGuestCount(int32_t Count, uint8_t Actor)
 {
-    ClassZeroCounts[Actor] = Count;
+    GuestCounts[Actor] = Count;
 }
 #endif
 
@@ -623,9 +623,9 @@ void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *ConditionValue, in
             while (FirstChild != 0 && Found == 0) {
                 if (FirstChild->Node.X == Point.X && FirstChild->Node.Y == Point.Y) {
                     *ConditionValue = FirstChild->Node.Condition;
-                    *TotalValue = FirstChild->Fee * FirstChild->ClassZeroCount;
+                    *TotalValue = FirstChild->Fee * FirstChild->OccupiedGuests;
                     *UnitValue = FirstChild->Fee;
-                    *CountOrPercent = FirstChild->ClassZeroCount;
+                    *CountOrPercent = FirstChild->OccupiedGuests;
                     *DistanceValue = FirstChild->Node.DistanceLookupValue;
                     *ValueScore = FirstChild->ValueRatioScore;
                     Found = 1;
@@ -1202,7 +1202,7 @@ void InitializeFinanceAndRegionState(void)
     ActorBalances[1] = InitialFunds;
     SetActorLoanBalance(InitialFunds, 1);
     for (ActorIndex = 1; ActorIndex <= 8; ActorIndex++) {
-        SetActorClassZeroCount(0, ActorIndex);
+        SetActorGuestCount(0, ActorIndex);
         ActorLoanRequestFlags[ActorIndex - 1] = 0;
     }
     RandomizeSineWaveDivisors();
@@ -1238,7 +1238,7 @@ void WriteFinanceAndStatisticsState(void *StateFile)
     BlockWrite(StateFile, &ActorBalances[1], 32, 0);
     BlockWrite(StateFile, &LoanBalances[1], 32, 0);
     BlockWrite(StateFile, &LoanCharges[1], 32, 0);
-    BlockWrite(StateFile, &ClassZeroCounts[1], 32, 0);
+    BlockWrite(StateFile, &GuestCounts[1], 32, 0);
     BlockWrite(StateFile, &PrimaryWaveDivisor, 2, 0);
     BlockWrite(StateFile, &SecondaryWaveDivisor, 2, 0);
 }
@@ -1254,7 +1254,7 @@ void ReadFinanceAndStatisticsState(void *StateFile)
     BlockRead(StateFile, &ActorBalances[1], 32, 0);
     BlockRead(StateFile, &LoanBalances[1], 32, 0);
     BlockRead(StateFile, &LoanCharges[1], 32, 0);
-    BlockRead(StateFile, &ClassZeroCounts[1], 32, 0);
+    BlockRead(StateFile, &GuestCounts[1], 32, 0);
     BlockRead(StateFile, &PrimaryWaveDivisor, 2, 0);
     BlockRead(StateFile, &SecondaryWaveDivisor, 2, 0);
 }

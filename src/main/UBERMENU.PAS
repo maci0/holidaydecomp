@@ -16,7 +16,7 @@ type
     Condition: Byte;
     Next: PMenuEntryView;
     case Byte of
-      0: (RequestedQuantity: LongInt; ClassZeroCount: SmallInt; UnitFee: LongInt);
+      0: (RequestedQuantity: LongInt; OccupiedGuests: SmallInt; UnitFee: LongInt);
       1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
@@ -298,11 +298,11 @@ begin
             WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 108, Count * 16 + 47, 32, 16,
 {$ENDIF}
               MenuForm.PercentGaugeBitmap.Canvas.Handle,
-              (9 - (((LongInt(ClassZeroCount) * 100 div
+              (9 - (((LongInt(OccupiedGuests) * 100 div
                       GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
               SRCCOPY);
             DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
-              IntToStr(LongInt(ClassZeroCount) * 100 div
+              IntToStr(LongInt(OccupiedGuests) * 100 div
                   GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
 {$IFDEF PLUS}
             WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 180, Count * 16 + 47, 32, 16,
@@ -314,7 +314,7 @@ begin
             DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
               IntToStr(LongInt(Condition) * 100 div 127));
             DrawBitmapText(MenuForm.bild, Colors.Values[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
-              GFX.FormatScaledInteger(LongInt(ClassZeroCount) * UnitFee -
+              GFX.FormatScaledInteger(LongInt(OccupiedGuests) * UnitFee -
                   GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
           end;
       else

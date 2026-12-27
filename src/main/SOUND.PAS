@@ -184,7 +184,7 @@ begin
     begin
       Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(UnsignedX, UnsignedY)));
       AllocatedQuantity := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity,
-        Region^.Board1.Total);
+        Region^.GuestBoard.Total);
       AllocatedPercent := AllocatedQuantity * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
     end
   else if Kind in DATEN.ResetAmountBuildingKinds then

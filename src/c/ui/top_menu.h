@@ -15,7 +15,7 @@ typedef struct TMenuEntryView {
     union {
         struct {
             int32_t RequestedQuantity;
-            int ClassZeroCount;
+            int OccupiedGuests;
             int32_t UnitFee;
         } Building; /* case 0 */
         struct {

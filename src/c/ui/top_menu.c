@@ -110,7 +110,7 @@ void TMenuCloseButton__Activate(void *Self)
            TCanvas__GetHandle(TBitmap__GetCanvas(MenuState->PercentGaugeBitmap)), SourceX, 0, SRCCOPY)
 /* one of ten 32-pixel gauges, the fullest first */
 #define GAUGE_X(Percent) ((9L - ((Percent) - 1L) / 10L) * 32L)
-#define OCCUPANCY_PERCENT (With->u.Building.ClassZeroCount * 100L / PlacementRules[With->BuildingKind].Capacity)
+#define OCCUPANCY_PERCENT (With->u.Building.OccupiedGuests * 100L / PlacementRules[With->BuildingKind].Capacity)
 #define CONDITION_PERCENT ((int32_t)With->Condition * 100L / 127L)
 void DrawMenuRows(uint16_t UnusedMode)
 {
@@ -170,7 +170,7 @@ void DrawMenuRows(uint16_t UnusedMode)
                                    (IntToStr(Temp, CONDITION_PERCENT), Temp));
                     DrawBitmapText(
                         MenuState->bild, ROW_FONT, 190, Count * 16 + 48, 100, 0, 2,
-                        (FormatScaledInteger(Temp, With->u.Building.ClassZeroCount * With->u.Building.UnitFee -
+                        (FormatScaledInteger(Temp, With->u.Building.OccupiedGuests * With->u.Building.UnitFee -
                                                        BuildingPrices[With->BuildingKind].MaintenanceCost),
                          Temp));
                     break;

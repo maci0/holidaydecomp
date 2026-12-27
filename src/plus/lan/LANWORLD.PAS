@@ -341,7 +341,7 @@ begin
     Header.Ledger.Balances[I] := ActorLedgerAndWave.Balances[I];
     Header.Ledger.LoanBalances[I] := ActorLedgerAndWave.LoanBalances[I];
     Header.Ledger.LoanCharges[I] := ActorLedgerAndWave.LoanCharges[I];
-    Header.Ledger.ClassZeroCounts[I] := ActorLedgerAndWave.ClassZeroCounts[I];
+    Header.Ledger.GuestCounts[I] := ActorLedgerAndWave.GuestCounts[I];
     Header.AdvertisingLevels[I] := MinInt32(7, ActorStatusPtr^.AdvertisingLevels[I]);
     Header.Ratings[I] := ActorStatusPtr^.Ratings[I];
   end;
@@ -388,7 +388,7 @@ begin
       Age := First^.WeightedTargetPercent;
       Distance := First^.DistanceLookupValue;
       Condition := First^.Condition;
-      Count := First^.ClassZeroCount;
+      Count := First^.OccupiedGuests;
       UnitValue := First^.Fee;
       ValueScore := First^.ValueRatioScore;
       First := First^.Next;
@@ -415,7 +415,7 @@ begin
       Id := Region^.RegionId;
       LandTileCount := Region^.LandTileCount;
       CompositePercent := Region^.CompositePercent;
-      BoardTotal := Region^.Board1.Total;
+      BoardTotal := Region^.GuestBoard.Total;
       Region := Region^.Next;
     end;
 end;
@@ -791,7 +791,7 @@ var
     Node.WeightedTargetPercent := BuildingData.Age;
     Node.DistanceLookupValue := BuildingData.Distance;
     Node.Condition := BuildingData.Condition;
-    Node.ClassZeroCount := BuildingData.Count;
+    Node.OccupiedGuests := BuildingData.Count;
     Node.Fee := BuildingData.UnitValue;
     Node.ValueRatioScore := BuildingData.ValueScore;
   end;
@@ -814,7 +814,7 @@ var
     Node.RegionId := RegionData.Id;
     Node.LandTileCount := RegionData.LandTileCount;
     Node.CompositePercent := RegionData.CompositePercent;
-    Node.Board1.Total := RegionData.BoardTotal;
+    Node.GuestBoard.Total := RegionData.BoardTotal;
   end;
 
   function ValidBuilding(Kind: Integer): Boolean;
@@ -1192,7 +1192,7 @@ begin
   ActorLedgerAndWave.Balances := Header^.Ledger.Balances;
   ActorLedgerAndWave.LoanBalances := Header^.Ledger.LoanBalances;
   ActorLedgerAndWave.LoanCharges := Header^.Ledger.LoanCharges;
-  ActorLedgerAndWave.ClassZeroCounts := Header^.Ledger.ClassZeroCounts;
+  ActorLedgerAndWave.GuestCounts := Header^.Ledger.GuestCounts;
   for I := 1 to Header^.CompanyCount do
   begin
     ActorStatusPtr^.AdvertisingLevels[I] := Header^.AdvertisingLevels[I];

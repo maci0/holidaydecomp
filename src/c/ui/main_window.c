@@ -985,7 +985,7 @@ void THauptschirm__AnimationsTimerTimer(TObject Sender, THauptschirm *Self)
                 UpdatePalmTreeGrowth();
                 break;
             case 4:
-                UpdateClassZeroNodeTouristTiles();
+                UpdateLodgingNodeTouristTiles();
                 break;
         }
         if (Self->CalendarTicks >= GameSpeedPeriod * 6) {

@@ -51,16 +51,16 @@ int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
 
 #if defined(SPLICE) && defined(ENGLISH)
 /* ADDRESS: ENGLISH 0x00010134 */
-int32_t NEAR SumActorCampingSiteClassZeroCount(uint8_t ActorIndex)
+int32_t NEAR SumActorCampingSiteGuests(uint8_t ActorIndex)
 {
     AccountingTotal = 0;
     FirstChildAccountingCursor = FirstRegionChildHead;
     while (FirstChildAccountingCursor != 0) {
-        const TAccountingClassZeroNode *With;
+        const TAccountingLodgingNode *With;
         With = FirstChildAccountingCursor;
         if (With->Kind == CAMPING_SITE_TILE_KIND && TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
-            AccountingTotal = With->ClassZeroCount + AccountingTotal;
-        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+            AccountingTotal = With->OccupiedGuests + AccountingTotal;
+        FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next;
     }
     return AccountingTotal;
 }
@@ -68,16 +68,16 @@ int32_t NEAR SumActorCampingSiteClassZeroCount(uint8_t ActorIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00010134 */
-int32_t NEAR SumActorClassZeroCountsAboveFee320(uint8_t ActorIndex)
+int32_t NEAR SumActorGuestsAboveFee320(uint8_t ActorIndex)
 {
     AccountingTotal = 0;
     FirstChildAccountingCursor = FirstRegionChildHead;
     while (FirstChildAccountingCursor != 0) {
-        const TAccountingClassZeroNode *With; /* with FirstChildAccountingCursor^ */
+        const TAccountingLodgingNode *With; /* with FirstChildAccountingCursor^ */
         With = FirstChildAccountingCursor;
         if (TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex && With->Fee > 320)
-            AccountingTotal = With->ClassZeroCount + AccountingTotal;
-        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+            AccountingTotal = With->OccupiedGuests + AccountingTotal;
+        FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next;
     }
     return AccountingTotal;
 }
@@ -141,31 +141,31 @@ uint8_t NEAR HasNineScenario11Objects(uint8_t ActorIndex)
 /* whether the player's camping sites and hotels hold more than half of every region's visitors */
 uint8_t NEAR AllRegionsMeetScenario13Threshold(void)
 {
-    int32_t RegionClassZeroTotals[3001];
+    int32_t RegionGuestTotals[3001];
     uint16_t CellRegionId;
     int RegionIndex;
     uint8_t AllRegionsMeetThreshold;
     union {
-        const TAccountingClassZeroNode *Cell;
+        const TAccountingLodgingNode *Cell;
         const TRegionState *Region;
     } With;
     for (RegionIndex = 0; RegionIndex <= 3000; RegionIndex++) {
-        RegionClassZeroTotals[RegionIndex] = 0;
+        RegionGuestTotals[RegionIndex] = 0;
     }
     FirstChildAccountingCursor = FirstRegionChildHead;
     while (FirstChildAccountingCursor != 0) {
         With.Cell = FirstChildAccountingCursor;
         if (TileOwnerIdMap[With.Cell->TileX][With.Cell->TileY] == PLAYER) {
             CellRegionId = GetRegionIdAtCell(With.Cell->TileX, With.Cell->TileY);
-            RegionClassZeroTotals[CellRegionId] = With.Cell->ClassZeroCount + RegionClassZeroTotals[CellRegionId];
+            RegionGuestTotals[CellRegionId] = With.Cell->OccupiedGuests + RegionGuestTotals[CellRegionId];
         }
-        FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next;
+        FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next;
     }
     AllRegionsMeetThreshold = 1;
     RegionAccountingCursor = RegionHead;
     while (RegionAccountingCursor != 0 && AllRegionsMeetThreshold) {
         With.Region = RegionAccountingCursor;
-        AllRegionsMeetThreshold = With.Region->Boards[1].Total / 2 < RegionClassZeroTotals[With.Region->RegionId];
+        AllRegionsMeetThreshold = With.Region->Boards[1].Total / 2 < RegionGuestTotals[With.Region->RegionId];
         RegionAccountingCursor = RegionAccountingCursor->Next;
     }
     return AllRegionsMeetThreshold;
@@ -193,7 +193,7 @@ uint8_t NEAR HasPlayerWonScenario(void)
                           BANKRUPT(6) && BANKRUPT(7) && BANKRUPT(8);
             break;
         case 4:
-            ScenarioWon = SumActorClassZeroCountsAboveFee320(PLAYER) >= 4000;
+            ScenarioWon = SumActorGuestsAboveFee320(PLAYER) >= 4000;
             break;
         case 5:
             ScenarioWon = SumActorSurfRentalQuantity(PLAYER) >= 4000;
@@ -207,7 +207,7 @@ uint8_t NEAR HasPlayerWonScenario(void)
             ScenarioWon = HasSingleRegionAtThreshold42();
             break;
         case 9:
-            ScenarioWon = SumActorCampingSiteClassZeroCount(PLAYER) >= 5000;
+            ScenarioWon = SumActorCampingSiteGuests(PLAYER) >= 5000;
             break;
         case 10:
             ScenarioWon = GetCalendarYear(GameCalendar) == 2021;
@@ -839,13 +839,13 @@ void NEAR AdjustStoredTouristTileCount(uint8_t TargetCount)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00011b4b */
-void UpdateClassZeroNodeTouristTiles(void)
+void UpdateLodgingNodeTouristTiles(void)
 {
     for (FirstChildAccountingCursor = FirstRegionChildHeadOffset; FirstChildAccountingCursor != 0;
-         FirstChildAccountingCursor = ((TAccountingClassZeroNode *)FirstChildAccountingCursor)->Next) {
-        const TAccountingClassZeroNode *With = FirstChildAccountingCursor;
+         FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next) {
+        const TAccountingLodgingNode *With = FirstChildAccountingCursor;
         if (Random(30) == 0) {
-            switch (With->ClassZeroCount) {
+            switch (With->OccupiedGuests) {
                 case 0 ... 2:
                     AdjustStoredTouristTileCount(0);
                     break;
@@ -946,10 +946,10 @@ static void ChargeCompanies(void)
 }
 
 /* phase 6: the capacity of class 0, by fee band */
-static void SumClassZeroCapacity(void)
+static void SumLodgingCapacity(void)
 {
     TRegionState *With;                       /* with RegionAccountingCursor^ */
-    const TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    const TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
@@ -959,7 +959,7 @@ static void SumClassZeroCapacity(void)
         }
         for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
             With->Boards[0].Bands[QuantizeBaseValueBand(WithNode->Fee)] =
                 CAPACITY(WithNode) + With->Boards[0].Bands[QuantizeBaseValueBand(WithNode->Fee)];
         }
@@ -992,10 +992,10 @@ static void ClearRegionTotals(void)
 }
 
 /* phase 12 */
-static void WeighClassZeroTargets(void)
+static void WeighLodgingTargets(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        TAccountingLodgingNode *With = LodgingCursor;
         With->WeightedTargetPercent =
             APPLY_SCORE(APPLY_SCORE(APPLY_SCORE(PlacementRules[With->Kind].BaseScore, (uint32_t)With->Condition, 0),
                                     (uint32_t)With->DistanceLookupValue, 1),
@@ -1004,25 +1004,25 @@ static void WeighClassZeroTargets(void)
 }
 
 /* phase 14 */
-static void RateClassZeroValues(void)
+static void RateLodgingValues(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        TAccountingLodgingNode *With = LodgingCursor;
         With->ValueRatioScore = ComputeBaseValueRatioScore(With->Fee, With->WeightedTargetPercent);
     }
 }
 
 /* phase 16 */
-static void RequestClassZero(void)
+static void RequestLodging(void)
 {
     TRegionState *With;                 /* with RegionAccountingCursor^ */
-    TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
         for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
             FirstWeightedScore =
                 OWNER_SCORES(ApplyWeightedScoreFactor(
                                  ApplyWeightedScoreFactor(NEUTRAL_PERCENT, (uint32_t)With->CompositePercent, 3),
@@ -1041,13 +1041,13 @@ static void RequestClassZero(void)
 static void SumRequests(void)
 {
     TRegionState *Unused;
-    const TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    const TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     (void)Unused;
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         for (FirstChildReferenceCursor = RegionAccountingCursor->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
             RegionAccountingCursor->RequestedTotal =
                 RegionAccountingCursor->RequestedTotal + WithNode->RequestedQuantity;
         }
@@ -1065,63 +1065,63 @@ static void LimitRequests(void)
 }
 
 /* phase 22: shares the allowed total out in proportion, carrying the remainder */
-static void AllocateClassZero(void)
+static void AllocateLodging(void)
 {
     TRegionState *With;                 /* with RegionAccountingCursor^ */
-    TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
         FirstChildReferenceCursor = With->FirstChildReferences;
         AccountingRemainder = 0;
         for (; FirstChildReferenceCursor != 0; FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
             if (With->AllowedTotal < With->RequestedTotal) {
                 if (With->RequestedTotal > 0) {
                     AccountingTotal = WithNode->RequestedQuantity * RegionAccountingCursor->AllowedTotal;
                     AccountingRemainder =
                         AccountingTotal % RegionAccountingCursor->RequestedTotal + AccountingRemainder;
-                    WithNode->ClassZeroCount = AccountingTotal / RegionAccountingCursor->RequestedTotal;
+                    WithNode->OccupiedGuests = AccountingTotal / RegionAccountingCursor->RequestedTotal;
                     if (AccountingRemainder >= RegionAccountingCursor->RequestedTotal) {
-                        WithNode->ClassZeroCount++;
+                        WithNode->OccupiedGuests++;
                         AccountingRemainder = AccountingRemainder - RegionAccountingCursor->RequestedTotal;
                     }
-                    WithNode->ClassZeroCount = MinInt32(WithNode->ClassZeroCount, CAPACITY(WithNode));
+                    WithNode->OccupiedGuests = MinInt32(WithNode->OccupiedGuests, CAPACITY(WithNode));
                 } else
-                    WithNode->ClassZeroCount = 0;
+                    WithNode->OccupiedGuests = 0;
             } else
-                WithNode->ClassZeroCount = WithNode->RequestedQuantity;
+                WithNode->OccupiedGuests = WithNode->RequestedQuantity;
         }
     }
 }
 
 /* phase 24: does nothing */
-static void VisitClassZero(void)
+static void VisitLodging(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        const TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        const TAccountingLodgingNode *With = LodgingCursor;
         if (OWNER(With) == PLAYER) {
         }
     }
 }
 
 /* phase 26 */
-static void EarnClassZeroFees(void)
+static void EarnLodgingFees(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        const TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        const TAccountingLodgingNode *With = LodgingCursor;
         if (PlacementRules[With->Kind].ClassID == 0)
-            OWNER_LEDGER(CLASS_0_INCOME) = OWNER_LEDGER(CLASS_0_INCOME) + With->ClassZeroCount * With->Fee;
+            OWNER_LEDGER(CLASS_0_INCOME) = OWNER_LEDGER(CLASS_0_INCOME) + With->OccupiedGuests * With->Fee;
         else
-            OWNER_LEDGER(CLASS_1_INCOME) = OWNER_LEDGER(CLASS_1_INCOME) + With->ClassZeroCount * With->Fee;
+            OWNER_LEDGER(CLASS_1_INCOME) = OWNER_LEDGER(CLASS_1_INCOME) + With->OccupiedGuests * With->Fee;
     }
 }
 
 /* phase 28 */
-static void PayClassZeroUpkeep(void)
+static void PayLodgingUpkeep(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        const TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        const TAccountingLodgingNode *With = LodgingCursor;
         if (PlacementRules[With->Kind].ClassID == 0)
             OWNER_LEDGER(CLASS_0_UPKEEP) = OWNER_LEDGER(CLASS_0_UPKEEP) + BuildingPrices[With->Kind].MaintenanceCost;
         else
@@ -1130,7 +1130,7 @@ static void PayClassZeroUpkeep(void)
 }
 
 /* Sets the rating of a building's tiles to AccountingTileRating; redraws them when it reaches another ten. */
-static void ShowTileRating(const TAccountingClassZeroNode *With)
+static void ShowTileRating(const TAccountingLodgingNode *With)
 {
     const void *Caller; /* the caller's `with` pointer */
     int LastX, LastY;
@@ -1155,18 +1155,18 @@ static void ShowTileRating(const TAccountingClassZeroNode *With)
 }
 
 /* phase 30 */
-static void RateClassZeroTiles(void)
+static void RateLodgingTiles(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        const TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        const TAccountingLodgingNode *With = LodgingCursor;
         AccountingTileRating =
-            INT_QUOTIENT(PlacementRules[With->Kind].Capacity, With->ClassZeroCount * MAXIMUM_PERCENT);
+            INT_QUOTIENT(PlacementRules[With->Kind].Capacity, With->OccupiedGuests * MAXIMUM_PERCENT);
         ShowTileRating(With);
     }
 }
 
 /* phase 32 */
-static void SettleClassZero(void)
+static void SettleLodging(void)
 {
     int Last;
     Last = LAST_ACTOR;
@@ -1187,7 +1187,7 @@ static void SettleClassZero(void)
 static void CountGuestsByBand(void)
 {
     TRegionState *With;                       /* with RegionAccountingCursor^ */
-    const TAccountingClassZeroNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    const TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
@@ -1196,10 +1196,10 @@ static void CountGuestsByBand(void)
         }
         for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
              FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingClassZeroNode *)FirstChildReferenceCursor->Child;
+            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
             AccountingValueBandIndex = QuantizeBaseValueBand(WithNode->Fee);
             RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] =
-                RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] + WithNode->ClassZeroCount;
+                RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] + WithNode->OccupiedGuests;
         }
     }
 }
@@ -1246,11 +1246,11 @@ static void SumGlobalGuests(void)
 static void CountActorGuests(void)
 {
     for (AccountingLoopIndex = 1; AccountingLoopIndex <= 8; AccountingLoopIndex++) {
-        SetActorClassZeroCount(0, AccountingLoopIndex);
+        SetActorGuestCount(0, AccountingLoopIndex);
     }
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        const TAccountingClassZeroNode *With = ClassZeroCursor;
-        SetActorClassZeroCount(With->ClassZeroCount + GetActorClassZeroCount(OWNER(With)), OWNER(With));
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        const TAccountingLodgingNode *With = LodgingCursor;
+        SetActorGuestCount(With->OccupiedGuests + GetActorGuestCount(OWNER(With)), OWNER(With));
     }
 }
 
@@ -1548,7 +1548,7 @@ static void RateCategoryTiles(void)
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         With = CategoryCursor;
         AccountingTileRating = With->CapacityPercent;
-        ShowTileRating((TAccountingClassZeroNode *)With);
+        ShowTileRating((TAccountingLodgingNode *)With);
     }
 }
 
@@ -1599,10 +1599,10 @@ static void SettleCategories(void)
 }
 
 /* phase 80 */
-static void WearClassZero(void)
+static void WearLodging(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        TAccountingLodgingNode *With = LodgingCursor;
         if (With->Condition > 0 && (DecayProbabilities[0] > Random(100)))
             With->Condition--;
     }
@@ -1635,8 +1635,8 @@ static void SumActorCapacity(void)
         With->ClassZeroValueTotals[AccountingLoopIndex - 1] = 0;
         With->ClassOneOrTwoValueTotals[AccountingLoopIndex - 1] = 0;
     }
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        Shared.WithNode = (TAccountingCategoryNode *)ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        Shared.WithNode = (TAccountingCategoryNode *)LodgingCursor;
         With->ClassZeroValueTotals[OWNER(Shared.WithNode) - 1] =
             With->ClassZeroValueTotals[OWNER(Shared.WithNode) - 1] + CAPACITY(Shared.WithNode);
     }
@@ -1781,10 +1781,10 @@ static void SpawnVisitors(void)
 /* phase 130: computer players raise the fees of full buildings and cut those of dear ones */
 static void AdjustFees(void)
 {
-    for (ClassZeroCursor = ClassZeroHead; ClassZeroCursor != 0; ClassZeroCursor = ClassZeroCursor->Next) {
-        TAccountingClassZeroNode *With = ClassZeroCursor;
+    for (LodgingCursor = LodgingHead; LodgingCursor != 0; LodgingCursor = LodgingCursor->Next) {
+        TAccountingLodgingNode *With = LodgingCursor;
         if (OWNER(With) != PLAYER) {
-            if (PlacementRules[With->Kind].Capacity == With->ClassZeroCount)
+            if (PlacementRules[With->Kind].Capacity == With->OccupiedGuests)
                 With->Fee = StepFeeUp(With->Fee);
             else if (With->ValueRatioScore < MAXIMUM_PERCENT)
                 With->Fee = StepFeeDown(With->Fee);
@@ -1818,7 +1818,7 @@ void NEAR RunAccountingPhase(uint16_t Phase)
             ChargeCompanies();
             break;
         case 6:
-            SumClassZeroCapacity();
+            SumLodgingCapacity();
             break;
         case 8:
             UpdateRegionScores();
@@ -1827,13 +1827,13 @@ void NEAR RunAccountingPhase(uint16_t Phase)
             ClearRegionTotals();
             break;
         case 12:
-            WeighClassZeroTargets();
+            WeighLodgingTargets();
             break;
         case 14:
-            RateClassZeroValues();
+            RateLodgingValues();
             break;
         case 16:
-            RequestClassZero();
+            RequestLodging();
             break;
         case 18:
             SumRequests();
@@ -1842,25 +1842,25 @@ void NEAR RunAccountingPhase(uint16_t Phase)
             LimitRequests();
             break;
         case 22:
-            AllocateClassZero();
+            AllocateLodging();
             break;
         case 24:
-            VisitClassZero();
+            VisitLodging();
             break;
         case 26:
-            EarnClassZeroFees();
+            EarnLodgingFees();
             break;
         case 28:
-            PayClassZeroUpkeep();
+            PayLodgingUpkeep();
             break;
         case 29:
             RefreshMenu();
             break;
         case 30:
-            RateClassZeroTiles();
+            RateLodgingTiles();
             break;
         case 32:
-            SettleClassZero();
+            SettleLodging();
             break;
         case 34:
             CountGuestsByBand();
@@ -1926,7 +1926,7 @@ void NEAR RunAccountingPhase(uint16_t Phase)
             SettleCategories();
             break;
         case 80:
-            WearClassZero();
+            WearLodging();
             break;
         case 82:
             WearCategories();

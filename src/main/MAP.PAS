@@ -167,6 +167,7 @@ type
     AdvertisingLevels: array[1..8] of Byte;
     WeightedValueRatioAverages: array[1..8] of LongInt;
     ClassCapacityRatioScores, Ratings, UnusedActorValues: array[1..8] of Byte;
+    { Lodging and facility capacity totals; field names kept for pas2bcc 1-based array folding. }
     ClassZeroValueTotals, ClassOneOrTwoValueTotals: array[1..8] of LongInt;
     case Boolean of
       False: (BankruptcyEventIssued: array[1..8] of Boolean);
@@ -642,7 +643,7 @@ type
     RiverPositionsPtr: PRiverPositionTable;
   end;
   TActorLedgerAndWaveView = packed record
-    Balances, LoanBalances, LoanCharges, ClassZeroCounts: array[1..8] of LongInt;
+    Balances, LoanBalances, LoanCharges, GuestCounts: array[1..8] of LongInt;
     PrimaryWaveDivisor, SecondaryWaveDivisor: SmallInt;
   end;
   TIsometricGridPoint = packed record

@@ -33,7 +33,7 @@ typedef struct TRegionChildNode {
 typedef struct {
     TRegionChildNode Node;
     int32_t RequestedCount;
-    int ClassZeroCount;
+    int OccupiedGuests;
     int32_t Fee;
     uint8_t ValueRatioScore;
     TPoint TouristTilePositions[5];

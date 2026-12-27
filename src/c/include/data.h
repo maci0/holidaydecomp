@@ -646,6 +646,7 @@ typedef struct {
     uint8_t AdvertisingLevels[8];
     int32_t WeightedValueRatioAverages[8];
     uint8_t ClassCapacityRatioScores[8], Ratings[8], UnusedActorValues[8];
+    /* lodging and facility capacity totals; field names kept for pas2bcc 1-based array folding */
     int32_t ClassZeroValueTotals[8], ClassOneOrTwoValueTotals[8];
     uint8_t BankruptcyEventIssued[8];
 } TActorStatusTable;
@@ -660,7 +661,7 @@ extern int32_t NEAR LoanChargeFactor;
 extern int32_t NEAR ActorBalances[]; /* MAP.ActorLedgerAndWave.Balances, [1..8] */
 extern int32_t NEAR LoanBalances[];
 extern int32_t NEAR LoanCharges[];
-extern int32_t NEAR ClassZeroCounts[];
+extern int32_t NEAR GuestCounts[];
 extern uint8_t NEAR ActorLoanRequestFlags[8];
 extern int NEAR PrimaryWaveDivisor;
 extern int NEAR SecondaryWaveDivisor;

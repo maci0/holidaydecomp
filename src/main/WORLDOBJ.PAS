@@ -11,8 +11,8 @@ type
   TConstructionPoint = packed record X, Y: SmallInt; end;
 
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
-function GetActorClassZeroCount(Actor: Byte): LongInt;
-procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
+function GetActorGuestCount(Actor: Byte): LongInt;
+procedure SetActorGuestCount(Count: LongInt; Actor: Byte);
 function GetActorBalance(Actor: Byte): LongInt;
 procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
@@ -66,7 +66,7 @@ type
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   Balances: TBalances absolute MAP.ActorLedgerAndWaveStorage;
-  ClassZeroCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
+  GuestCounts: TActorClassZeroCountView absolute MAP.ActorLedgerAndWaveStorage;
   LoanCharges: TActorLoanChargeView absolute MAP.ActorLedgerAndWaveStorage;
   LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
@@ -80,18 +80,18 @@ const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
 var
-  ClassZeroNode: SCHLUSS.PFirstRegionChildNode;
+  LodgingNode: SCHLUSS.PFirstRegionChildNode;
   ClassOneOrTwoNode: SCHLUSS.PSecondRegionChildNode;
 begin
-  ClassZeroNode := FirstHead;
-  while ClassZeroNode <> nil do
+  LodgingNode := FirstHead;
+  while LodgingNode <> nil do
   begin
-    with ClassZeroNode^ do
+    with LodgingNode^ do
       if LongInt(FramePhase) = (LongInt(TileX) + LongInt(TileY)) mod SpawnPhaseCount then
-        if Random(ChancePercentRange) < (LongInt(ClassZeroCount) * ChancePercentRange) div
+        if Random(ChancePercentRange) < (LongInt(OccupiedGuests) * ChancePercentRange) div
           LongInt(Rules^[Kind].Capacity) then
           EREIGN.SpawnActorsForTileKind(PackedPosition);
-    ClassZeroNode := ClassZeroNode^.Next;
+    LodgingNode := LodgingNode^.Next;
   end;
   ClassOneOrTwoNode := SecondHead;
   while ClassOneOrTwoNode <> nil do
@@ -104,15 +104,15 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000f014c }
-function GetActorClassZeroCount(Actor: Byte): LongInt;
+function GetActorGuestCount(Actor: Byte): LongInt;
 begin
-  GetActorClassZeroCount := ClassZeroCounts.Counts[Actor];
+  GetActorGuestCount := GuestCounts.Counts[Actor];
 end;
 
 { ADDRESS: MAIN 0x000f0172 }
-procedure SetActorClassZeroCount(Count: LongInt; Actor: Byte);
+procedure SetActorGuestCount(Count: LongInt; Actor: Byte);
 begin
-  ClassZeroCounts.Counts[Actor] := Count;
+  GuestCounts.Counts[Actor] := Count;
 end;
 
 { ADDRESS: MAIN 0x000f0191 }
@@ -453,8 +453,8 @@ begin
         begin
           SCHLUSS.AddFirstRegionChild(TileX, TileY, Kind);
           with Region^ do
-            Board0.Groups[-1].Total :=
-              Board0.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
+            CapacityBoard.Groups[-1].Total :=
+              CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
             FirstBoard.Groups[-1].Total :=
               FirstBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
@@ -463,8 +463,8 @@ begin
         begin
           SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
           with Region^ do
-            Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
+            CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
             FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
@@ -475,8 +475,8 @@ begin
         begin
           SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
           with Region^ do
-            Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
+            CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
             FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
@@ -529,8 +529,8 @@ begin
         begin
           SCHLUSS.RemoveFirstRegionChildAtTile(TileX, TileY);
           with Region^ do
-            Board0.Groups[-1].Total :=
-              Board0.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
+            CapacityBoard.Groups[-1].Total :=
+              CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
             FirstBoard.Groups[-1].Total :=
               FirstBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
@@ -539,8 +539,8 @@ begin
         begin
           SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
           with Region^ do
-            Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              Board0.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
+            CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
             FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
@@ -551,8 +551,8 @@ begin
         begin
           SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
           with Region^ do
-            Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              Board0.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
+            CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
             FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
@@ -604,7 +604,7 @@ end;
 { ADDRESS: MAIN 0x000f169a }
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 var
-  ClassZeroHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
+  LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
   ClassOneOrTwoHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
@@ -623,7 +623,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        Current := ClassZeroHead;
+        Current := LodgingHead;
         while (Current <> nil) and not Found do
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
@@ -673,9 +673,9 @@ begin
           if (FirstChild^.UnsignedX = Point.X) and (FirstChild^.UnsignedY = Point.Y) then
           begin
             ConditionValue := FirstChild^.Condition;
-            TotalValue := FirstChild^.Fee * LongInt(FirstChild^.ClassZeroCount);
+            TotalValue := FirstChild^.Fee * LongInt(FirstChild^.OccupiedGuests);
             UnitValue := FirstChild^.Fee;
-            CountOrPercent := FirstChild^.ClassZeroCount;
+            CountOrPercent := FirstChild^.OccupiedGuests;
             DistanceValue := FirstChild^.DistanceLookupValue;
             ValueScore := FirstChild^.ValueRatioScore;
             Found := True;
@@ -1346,7 +1346,7 @@ begin
 {$ENDIF}
   for ActorIndex := 1 to 8 do
   begin
-    SetActorClassZeroCount(0, Byte(ActorIndex));
+    SetActorGuestCount(0, Byte(ActorIndex));
     LoanRequestFlags[ActorIndex] := 0;
   end;
   RandomizeSineWaveDivisors;
@@ -1379,7 +1379,7 @@ begin
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, 32);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanBalances, 32);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanCharges, 32);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.ClassZeroCounts, 32);
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.GuestCounts, 32);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, 2);
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, 2);
   {$I+}
@@ -1395,7 +1395,7 @@ begin
   BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, 32);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanBalances, 32);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanCharges, 32);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.ClassZeroCounts, 32);
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.GuestCounts, 32);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, 2);
   BlockRead(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, 2);
   {$I+}
