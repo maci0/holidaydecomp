@@ -10,11 +10,19 @@ procedure ReadTimedEventsState(var StateFile: file);
 procedure WriteTimedEventsState(var StateFile: file);
 
 implementation
+{$IFDEF ENGLISH}
 uses MPLAYER, CONTROLS, FORMS, SYSUTILS, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, MAP,
   UEMAP2, UIBASE;
+{$ELSE}
+uses MPlayer, Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE,
+  AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, OPTIONEN,
+  HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND, MAP, UEMAP2,
+  UIBASE;
+{$ENDIF}
 
+{ ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
@@ -24,6 +32,7 @@ begin
     {$IFDEF WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
+{ ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
 var
   EventIndex: ShortInt;
@@ -173,6 +182,7 @@ begin
     end;
 end;
 
+{ ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile(FilePath: string);
 var
   EventFile: Text;
@@ -217,6 +227,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
 var
   EventFile: Text;
@@ -263,11 +274,13 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
 begin
   FreeMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
 end;
 
+{ ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
 begin
   {$I-}
@@ -278,6 +291,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
 begin
   {$I-}

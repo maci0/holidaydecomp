@@ -137,7 +137,7 @@ Eliminated duplicate initialized bytes/adapters: `MENU` row colors DS:337C + 2 d
 
 DataVal-held cells are declared as `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`): GFX `NameMap6` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), EREIGN `SpawnOffsets18` (`0x34B0`), `EventSites18` (`0x36A0`), OBJEKT `G3CF4` (`0x3CF4`), SOUND `W3DCE` (`0x3DCE`), `Pad3E24` (`0x3E24`, `Loaded` flags).
 
-BSS follows in unit order from `0x4A82`: `MAP.ProgramAndAccountingStorage` `[0x4A82, 0x4AEE)` (108 B; `ABRECHNE`/`ModuleState` pad from `0x4A82`) through `BuildingAttributesPtr`, `UnusedTextBuffer` (`DS:7376`, 1224 B heap) and `ContextHints` (`DS:737A`, 1085 B heap = 35 strings; freed/allocated by ENDE German / COMMONTX English; read by `MAP.ContextHints` in GELDMENU). Stock BSS starts at `0x737E`; game reads library `Application` (`DS:74CA`) directly.
+BSS follows in unit order from `0x4A82`: `MAP.ProgramAndAccountingStorage` `[0x4A82, 0x4AEE)` (108 B; `ABRECHNE`/`ModuleState` pad from `0x4A82`) through `BuildingAttributesPtr`, `UnusedTextBuffer` (`DS:7376`, 1224 B heap) and `ContextHints` (`DS:737A`, 1085 B heap = 35 strings; freed/allocated by shared `COMMONTX`; read by `MAP.ContextHints` in GELDMENU). Stock BSS starts at `0x737E`; game reads library `Application` (`DS:74CA`) directly.
 
 `LoadData` is unused. Because DCC omits publics for code-free units, operand checks compile a `DATAREG` calibration probe (no runtime root in game) and transfer only views inside the verified shared pool.
 

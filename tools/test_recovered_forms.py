@@ -166,23 +166,23 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("PContextHintRows = ^TContextHintRows;", types)
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
-        german = "  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');\n"
-        english = "  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');\n"
-        # MAIN copy in ENDE (segment 4); the ENGLISH copy moved to COMMONTX.
-        for unit, assign in (("ENDE", german), ("COMMONTX", english)):
-            with self.subTest(unit=unit):
-                source = _unit(unit)
-                body = _find(pascal_source.routines(source), "procedure LoadCommonTextResources;")
-                self.assertIsNotNone(body)
-                self.assertIn("begin\n  {$I-}\n" + assign + "  Reset(CaptionFile);", body)
-                self.assertIn("ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
-                self.assertIn("ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);", body)
-                self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
-                self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)
-                self.assertEqual(body.count("ReadLn(CaptionFile);"), 3)
-                self.assertIn("UnusedFrameByte: Byte;", body)
-                self.assertIn("{$I-}", body)
-                self.assertIn("  {$I+}\nend;", body)
+        source = _unit("COMMONTX")
+        body = _find(pascal_source.routines(source), "procedure LoadCommonTextResources;")
+        self.assertIsNotNone(body)
+        self.assertIn(
+            "begin\n  {$I-}\n  Assign(CaptionFile, "
+            "{$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF}"
+            " + 'Sonstige.txt');\n  Reset(CaptionFile);",
+            body,
+        )
+        self.assertIn("ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
+        self.assertIn("ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);", body)
+        self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
+        self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)
+        self.assertEqual(body.count("ReadLn(CaptionFile);"), 3)
+        self.assertIn("UnusedFrameByte: Byte;", body)
+        self.assertIn("{$I-}", body)
+        self.assertIn("  {$I+}\nend;", body)
 
     def test_common_menu_caption_views_share_target_counts_without_storage(self) -> None:
         types = _unit("DATEN")

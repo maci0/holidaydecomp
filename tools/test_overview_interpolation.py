@@ -70,7 +70,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             + overview_consts + "\ntype\n"
             + "\n".join(grid) + "\n" + form
             + "    " + declarations + "\n    " + "\n    ".join(helper_decls) + "\n  end;\n"
-            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,SOUND;\n"
+            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,WAVEFX;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);begin end;\n"
             + "\n".join(header.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "\nbegin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
@@ -106,7 +106,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             " procedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\n"
             "implementation\nprocedure THauptschirm.FormKeyDown(Sender:TObject;var Key:Word;"
             "Shift:TShiftState);begin end;\nend.\n")
-        for unit, name in (("DATEN", "DeactivateModeButton"), ("SOUND", "PlaySoundEffect")):
+        for unit, name in (("DATEN", "DeactivateModeButton"), ("WAVEFX", "PlaySoundEffect")):
             dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
             declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
             captions = dependency[dependency.index("const\n{$IFDEF ENGLISH}"):dependency.index("  TContextHintRows =")] if unit == "DATEN" else ""

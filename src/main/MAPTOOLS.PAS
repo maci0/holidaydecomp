@@ -6,11 +6,13 @@ procedure WriteMapToolsStateHook(var StateFile: file);
 procedure ReadMapToolsStateHook(var StateFile: file);
 
 implementation
-uses WINTYPES, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, SESSION, DATEN,
-  BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN, WAVEFX,
-  GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
+uses WINTYPES, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS,
+  {$IFDEF ENGLISH}SESSION, {$ENDIF}DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU,
+  KOMPASS, MONITOR, LADEN, {$IFDEF ENGLISH}WAVEFX, {$ENDIF}GELDMENU, WORLDOBJ, ANIM, SOUND,
+  {$IFNDEF ENGLISH}WAVEFX, {$ENDIF}BAUEN, MAP;
 
 {$F-}
+{ ADDRESS: MAIN 0x00053a68 }
 procedure TryLowerTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
@@ -39,6 +41,7 @@ begin
     GFX.ShowStatusMessage(EditResult);
 end;
 
+{ ADDRESS: MAIN 0x00053b7c }
 procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
   Cost: LongInt;
@@ -67,6 +70,7 @@ begin
     GFX.ShowStatusMessage(EditResult);
 end;
 
+{ ADDRESS: MAIN 0x00053c90 }
 procedure DemolishAtCursor(Actor: Byte);
 var
   CursorCell: TPackedMapPointArgument;
@@ -75,6 +79,7 @@ begin
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
 
+{ ADDRESS: MAIN 0x00053cb1 }
 procedure TryConstructionAtCursor(Actor: Byte);
 var
   CursorCell: GFX.TSignedMapPoint;
@@ -95,61 +100,73 @@ begin
     GFX.ShowStatusMessage(PlacementResult);
 end;
 
+{ ADDRESS: MAIN 0x00053d25 }
 procedure TryConstructionForMapTool9;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d2f }
 procedure TryConstructionForMapTool10;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d39 }
 procedure TryConstructionForMapTool11;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d43 }
 procedure TryConstructionForMapTool12;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d4d }
 procedure TryConstructionForMapTool13;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d57 }
 procedure TryConstructionForMapTool14;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d61 }
 procedure TryConstructionForMapTool15;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d6b }
 procedure TryConstructionForMapTool17;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d75 }
 procedure TryConstructionForMapTool18;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d7f }
 procedure TryConstructionForMapTool19;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d89 }
 procedure TryConstructionForMapTool20;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
 begin
   BAUMENU.UpdateHoveredMapTile;
@@ -158,6 +175,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: MAIN 0x00053dd0 }
 procedure ApplySelectedMapTool;
 begin
   case MAP.ActiveMapToolMode of
@@ -180,10 +198,12 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x00053e3a }
 procedure WriteMapToolsStateHook(var StateFile: file);
 begin
 end;
 
+{ ADDRESS: MAIN 0x00053e41 }
 procedure ReadMapToolsStateHook(var StateFile: file);
 begin
 end;

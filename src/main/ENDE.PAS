@@ -8,13 +8,6 @@ interface
 
 uses ExtCtrls, Graphics, Controls, Forms, Classes, DATEN, UIBASE, SCHIRM;
 
-{$IFNDEF ENGLISH}
-procedure InitializeCommonTextResources;
-procedure ReleaseCommonTextResources;
-procedure WriteCommonTextStateHook(var StateFile: file);
-procedure ReadCommonTextStateHook(var StateFile: file);
-{$ENDIF}
-
 type
   TEndeform = class(TForm)
     EndeImage: TImage;
@@ -43,9 +36,9 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU,
   WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
-uses WinProcs, WinTypes, ABRECHNE, BAUMENU, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS,
-  MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
-  ANIM, EREIGN, SOUND, MAP, UEMAP2;
+uses WinProcs, WinTypes, ABRECHNE, BAUMENU, COMMONTX, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU,
+  KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
+  PAUSE, HELP, ANIM, EREIGN, SOUND, WAVEFX, MAP, UEMAP2;
 {$ENDIF}
 
 type
@@ -385,63 +378,4 @@ begin
       end;
   end;
 end;
-
-{$IFNDEF ENGLISH}
-{$F-}
-{ ADDRESS: MAIN 0x00043dc4 }
-procedure LoadCommonTextResources;
-var
-  CaptionFile: Text;
-  CaptionIndex: ShortInt;
-  UnusedFrameByte: Byte;
-  HintIndex: ShortInt;
-begin
-  {$I-}
-  Assign(CaptionFile, MAP.TextDirectory + 'Sonstige.txt');
-  Reset(CaptionFile);
-  ReadLn(CaptionFile);
-  ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
-  for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do
-  begin
-    ReadLn(CaptionFile);
-    ReadLn(CaptionFile, MAP.SharedTextPointers.CommonCaptionsPtr^[CaptionIndex]);
-  end;
-  ReadLn(CaptionFile);
-  for HintIndex := 0 to DATEN.ContextHintCount - 1 do
-    ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
-  Close(CaptionFile);
-  {$I+}
-end;
-{$F+}
-
-{ ADDRESS: MAIN 0x00043ea6 }
-procedure InitializeCommonTextResources;
-begin
-  GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));
-  GetMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
-  GetMem(UnusedTextBuffer, SizeOf(MAP.TUnusedTextBuffer));
-  GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
-  LoadCommonTextResources;
-  MAP.SharedTextPointers.CurrencyTextPtr^ := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
-end;
-
-{ ADDRESS: MAIN 0x00043f02 }
-procedure ReleaseCommonTextResources;
-begin
-  FreeMem(UnusedTextBuffer, SizeOf(MAP.TUnusedTextBuffer));
-  FreeMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));
-  FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));
-  FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
-end;
-
-{ ADDRESS: MAIN 0x00043f47 }
-procedure WriteCommonTextStateHook(var StateFile: file);
-begin
-end;
-
-{ ADDRESS: MAIN 0x00043f4e }
-procedure ReadCommonTextStateHook(var StateFile: file);
-begin
-end;
-{$ENDIF}
 end.

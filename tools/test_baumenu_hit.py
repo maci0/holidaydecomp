@@ -108,7 +108,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
             + "var ProbeForm:TBaumenue;\n"
-            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,DATEN;\n"
+            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,WAVEFX,DATEN;\n"
             + "const ChoiceRowHeight=15; InitialSavedMusicPosition=12345;\n"
             + "var DragOffset: TPoint absolute MAP.WindowDragOffset;\n"
             + "  BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;\n"
@@ -181,10 +181,11 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n" + "\n".join(body.splitlines()[0] for body in math)
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")
-        sound = (ROOT / "src/main/SOUND.PAS").read_text()
-        sound_decl = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
-        (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\nconst StereoVolumeHighWordScale=$10000; VolumePercentToWordScale=655;\n" + sound_decl
-                                       + "\nimplementation\n" + sound_decl + "begin end;end.\n")
+        wavefx = (ROOT / "src/main/WAVEFX.PAS").read_text()
+        sound_decl = next(line for line in wavefx.splitlines() if line.startswith("procedure PlaySoundEffect("))
+        (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\nconst StereoVolumeHighWordScale=$10000; VolumePercentToWordScale=655;\nimplementation\nend.\n")
+        (work / "WAVEFX.PAS").write_text("unit WAVEFX;{$F+}interface\n" + sound_decl
+                                        + "\nimplementation\n" + sound_decl + "begin end;end.\n")
         dates = (ROOT / "src/main/DATEN.PAS").read_text()
         mode_decl = next(line for line in dates.splitlines() if line.startswith("procedure DeactivateModeAndSelectDefault("))
         (work / "DATEN.PAS").write_text("unit DATEN;{$F+}interface\n" + mode_decl

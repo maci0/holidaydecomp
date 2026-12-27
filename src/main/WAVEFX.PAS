@@ -12,10 +12,16 @@ procedure WriteWaveFxStateHook(var StateFile: file);
 procedure ReadWaveFxStateHook(var StateFile: file);
 
 implementation
+{$IFDEF ENGLISH}
 uses {$IFDEF PLUS}LANSOUND, {$ENDIF}
   SYSUTILS, MMSYSTEM, WINPROCS, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX,
   MONITOR, DARSTELL, OPTIONEN, SCHLUSS, GELDMENU, WORLDOBJ, CREDIT, ANIM, SOUND, BAUEN, MAP,
   UEMAP2;
+{$ELSE}
+uses SysUtils, MMSystem, WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX,
+  MONITOR, DARSTELL, OPTIONEN, SCHLUSS, GELDMENU, WORLDOBJ, CREDIT, ANIM, SOUND, BAUEN, MAP,
+  UEMAP2;
+{$ENDIF}
 
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
@@ -33,6 +39,7 @@ function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; 
 var
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
 
+{ ADDRESS: MAIN 0x00142453 }
 procedure SetWaveOutputVolume(Volume: LongInt);
 var
   WaveResult: Word;
@@ -47,6 +54,7 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x001424bc }
 procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
 var
   WaveResult: Word;
@@ -61,6 +69,7 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x00142518 }
 procedure DeactivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
@@ -72,6 +81,7 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x0014254f }
 procedure ActivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
@@ -80,6 +90,7 @@ begin
       WaveMixActivate(WaveMixer.MixSession, 1) = 0;
 end;
 
+{ ADDRESS: MAIN 0x00142577 }
 procedure ShutdownWaveMixer;
 var
   WaveIndex: Integer;
@@ -98,6 +109,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: MAIN 0x00142824 }
 function GetSoundEffectFilePath(WaveIndex: Byte): string;
 var
   FilePath: string;
@@ -150,6 +162,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: MAIN 0x00142f5e }
 procedure InitializeWaveMixer;
 var
   Info: TWaveMixInfoBuffer;
@@ -196,6 +209,7 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x001430b6 }
 procedure PlaySoundEffect(EffectIndex: Word);
 var
   Playback: TWaveMixPlayParams;
@@ -224,11 +238,13 @@ begin
   end;
 end;
 
+{ ADDRESS: MAIN 0x00143145 }
 procedure WriteWaveFxStateHook(var StateFile: file);
 begin
   { The native callback has no operations. }
 end;
 
+{ ADDRESS: MAIN 0x0014314c }
 procedure ReadWaveFxStateHook(var StateFile: file);
 begin
   { The native callback has no operations. }

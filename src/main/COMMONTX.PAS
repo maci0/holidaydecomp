@@ -7,13 +7,21 @@ procedure WriteCommonTextStateHook(var StateFile: file);
 procedure ReadCommonTextStateHook(var StateFile: file);
 
 implementation
+{$IFDEF ENGLISH}
 uses EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, WINPROCS, WINTYPES, HELP, ABRECHNE, DATEN,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN,
   SOUND, MAP, UEMAP2, UIBASE;
+{$ELSE}
+uses ExtCtrls, Graphics, Controls, Forms, Classes, WinProcs, WinTypes, ABRECHNE, DATEN, BAUMENU,
+  SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
+  HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, EREIGN, SOUND, MAP,
+  UEMAP2, UIBASE;
+{$ENDIF}
 
 {$F-}
 { ADDRESS: ENGLISH 0x00023e42 }
+{ ADDRESS: MAIN 0x00043dc4 }
 procedure LoadCommonTextResources;
 var
   CaptionFile: Text;
@@ -22,7 +30,7 @@ var
   HintIndex: ShortInt;
 begin
   {$I-}
-  Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'Sonstige.txt');
+  Assign(CaptionFile, {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF} + 'Sonstige.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile);
   ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
@@ -46,6 +54,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00023f24 }
+{ ADDRESS: MAIN 0x00043ea6 }
 procedure InitializeCommonTextResources;
 begin
   GetMem(MAP.SharedTextPointers.CommonCaptionsPtr, SizeOf(MAP.TCommonMenuCaptions));
@@ -57,6 +66,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023f80 }
+{ ADDRESS: MAIN 0x00043f02 }
 procedure ReleaseCommonTextResources;
 begin
   FreeMem(UnusedTextBuffer, SizeOf(MAP.TUnusedTextBuffer));
@@ -65,10 +75,12 @@ begin
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;
 
+{ ADDRESS: MAIN 0x00043f47 }
 procedure WriteCommonTextStateHook(var StateFile: file);
 begin
 end;
 
+{ ADDRESS: MAIN 0x00043f4e }
 procedure ReadCommonTextStateHook(var StateFile: file);
 begin
 end;

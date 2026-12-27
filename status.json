@@ -1,6 +1,6 @@
 {
   "target": "main",
-  "source_sha256": "ec64fec83e5ef864533026f3e5f256b8d6cdbafc2dc6a27371c1670bbc8fb405",
+  "source_sha256": "cbeac2b975623ba6d2d113de2ba819263602d22ee2c985aa8d2d42f313db5af2",
   "source_files": 45,
   "procedures": {
     "candidate": 1237,
@@ -27,7 +27,12 @@
     },
     {
       "file": "src/main/DATEN.PAS",
-      "candidate": 73,
+      "candidate": 66,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/TIMEEVNT.PAS",
+      "candidate": 7,
       "empty_stub": 0
     },
     {
@@ -42,7 +47,12 @@
     },
     {
       "file": "src/main/ENDE.PAS",
-      "candidate": 16,
+      "candidate": 13,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/COMMONTX.PAS",
+      "candidate": 3,
       "empty_stub": 2
     },
     {
@@ -52,12 +62,22 @@
     },
     {
       "file": "src/main/SABOTAGE.PAS",
-      "candidate": 32,
+      "candidate": 15,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/MAPTOOLS.PAS",
+      "candidate": 17,
       "empty_stub": 2
     },
     {
       "file": "src/main/GFX.PAS",
-      "candidate": 85,
+      "candidate": 71,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/GAMELOAD.PAS",
+      "candidate": 14,
       "empty_stub": 0
     },
     {
@@ -162,7 +182,12 @@
     },
     {
       "file": "src/main/SOUND.PAS",
-      "candidate": 35,
+      "candidate": 27,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "candidate": 8,
       "empty_stub": 2
     },
     {

@@ -43,7 +43,7 @@ class ObjektDispatchTest(unittest.TestCase):
                       for header in far_headers]
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\n" + body.splitlines()[0] + "\nprocedure KeepBindings;\nimplementation\n"
-            "uses MAP,DataVal,SOUND,ANIM;\n"
+            "uses MAP,DataVal,WAVEFX,ANIM;\n"
             "const NoRouteDirection = 255;\n"
             "var Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
@@ -55,7 +55,7 @@ class ObjektDispatchTest(unittest.TestCase):
             'ResolveAdjacentHarborHeading(0);\n'
             'IsActorDirectionBlocked(0,0);IsActorDirectionTerrainBlocked(0,0);CanActorStepToClearTile(0,0)\n'
             '  ;ChooseActorDetourOrRemove(0);AdjustOctantDirectionOnce(0);\n'
-            'SOUND.PlaySoundEffect(0);R:=Random(5);end;\n'
+            'WAVEFX.PlaySoundEffect(0);R:=Random(5);end;\n'
             'end.\n')
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         start = maps.index("  TActorRuntimeStateView = packed record")
@@ -85,10 +85,10 @@ class ObjektDispatchTest(unittest.TestCase):
                                           + "\nimplementation\nend.\n")
         views = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationMovementData = packed record.*?^  end;", animation)[0]
         (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + views + "\nimplementation\nend.\n")
-        sound = (ROOT / "src/main/SOUND.PAS").read_text()
-        declaration = next(line for line in sound.splitlines() if line.startswith("procedure PlaySoundEffect("))
-        (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\n" + declaration
-                                       + "\nimplementation\n" + declaration + "begin end;\nend.\n")
+        wavefx = (ROOT / "src/main/WAVEFX.PAS").read_text()
+        declaration = next(line for line in wavefx.splitlines() if line.startswith("procedure PlaySoundEffect("))
+        (work / "WAVEFX.PAS").write_text("unit WAVEFX;{$F+}interface\n" + declaration
+                                        + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]
         arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "MapFacingStorage", "Data3200", "Data3600", "Data3A00", "Data3C00")]
         program = work / "PROBE.DPR"

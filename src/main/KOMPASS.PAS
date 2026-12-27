@@ -34,7 +34,7 @@ type
     CollapseButton: TCompassCollapseButton;
     Drag: UIBASE.TWindowDragState;
   public
-    { InitializeGameSubsystems calls this (GFX; GAMELOAD in the English build). }
+    { GAMELOAD.InitializeGameSubsystems calls this. }
     procedure InitializeCompass;
     procedure ReleaseCompassWindowResources;
     procedure ExpandCompass;

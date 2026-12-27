@@ -477,7 +477,7 @@ def _linked_symbols():
                         'TUebersichtsmap2.ActivateOverviewWindow', 'TUebersichtsmap2.LoadOverviewCaptionsAndBounds',
                         'TUebersichtsmap2.InitializeOverviewWindow', 'TUebersichtsmap2.ReleaseOverviewWindowAssets',
                         'TUebersichtsmap2.WriteOverviewWindowState', 'TUebersichtsmap2.ReadOverviewWindowState')),
-            ('SABOTAGE', ('TryConstructionAtCursor',)),
+            ('MAPTOOLS', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
             ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate', 'TStartform.ShowStartWindow', 'TStartform.LoadStartWindowText', 'TStartform.InitializeStartWindow', 'TStartform.ReleaseStartWindowBitmaps')),
@@ -503,13 +503,14 @@ def _linked_symbols():
                         'THauptschirm.RestoreMainWindowImageStrips', 'THauptschirm.DrawMainWindowHeading',
                         'THauptschirm.InitializeMainWindowControls', 'THauptschirm.ActivateMainWindowAfterStartup',
                         'THauptschirm.WriteMainWindowState', 'THauptschirm.ReadMainWindowState')),
-            ('GFX', ('InitializeGameSubsystems', 'TCalendarState.Initialize',
+            ('GFX', ('TCalendarState.Initialize',
                      'TCalendarState.AdvanceDay', 'TCalendarState.FormatDate',
                      'TCalendarState.GetEarlierMonthName', 'TCalendarState.FormatEarlierYear',
                      'TCalendarState.GetMonthName', 'TCalendarState.FormatYear',
                      'TCalendarState.GetDay', 'TCalendarState.GetMonth',
                      'TCalendarState.GetYear', 'TCalendarState.WriteDate',
                      'TCalendarState.ReadDate')),
+            ('GAMELOAD', ('InitializeGameSubsystems',)),
             ('CREDIT', ('TCreditCloseButton.Activate', 'TCreditform.ShowCredits', 'TCreditform.CloseCredits')),
             ('PAUSE', ('TPauseform.ShowPauseWindow', 'TPauseform.ClosePauseWindow')),
             ('DUMMY', ('TDummyForm.InitializeDummyCloseImage', 'TDummyForm.ReleaseDummyCloseImage')),
@@ -1809,7 +1810,7 @@ class NativeRecoveryTest(unittest.TestCase):
         caller = [(unit, site) for (unit, site), target in calls.items() if target == (owner, entry)]
         self.assertEqual(len(caller), 1)
         unit, site = caller[0]
-        self.assertEqual(unit, symbols['GFX.InitializeGameSubsystems'][0])
+        self.assertEqual(unit, symbols['GAMELOAD.InitializeGameSubsystems'][0])
         expected = native.segments[6].at(0x37E7 - 6, 11)
         packet = rebuilt.segments[unit].at(site - 6, 11)
         code = list(decompile.engine().disasm(expected, 0))
@@ -4542,7 +4543,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (21, 0x1DED, 343, 'BAUEN.SelectQueuedRouteStart'),
                  (6, 0x0CAF, 113, 'AppendCoordinateQueueEntry'),
                  (15, 0x1D21, 200, 'PlaceConstruction'),
-                 (5, 0x3CB1, 116, 'SABOTAGE.TryConstructionAtCursor'),
+                 (5, 0x3CB1, 116, 'MAPTOOLS.TryConstructionAtCursor'),
                  (6, 0x0D20, 81, 'GetCoordinateQueueEntry'),
                  (6, 0x0D71, 90, 'RemoveCoordinateQueueEntry'),
                  (6, 0x0DCB, 74, 'GetCoordinateQueueCount'),
@@ -6665,13 +6666,14 @@ class NativeRecoveryTest(unittest.TestCase):
         native = _image()
         functions = {f.offset: f for f in decompile.discover(native.segments[6], [])}
         metadata = load_metadata(ROOT)
-        source = (ROOT / 'src/main/GFX.PAS').read_text()
-        interface, implementation = source.split('\nimplementation\n', 1)
         for offset in (0x108B, 0x1AE9, 0x2972, 0x2BDC, 0x2C5F, 0x2CEB, 0x2D80, 0x2E48, 0x2E89, 0x307A, 0x36E5):
             with self.subTest(offset=hex(offset)):
                 tail = decompile.procedure_body(native.segments[6], functions[offset])[-1]
                 self.assertEqual((tail.mnemonic, tail.op_str), ('ret', {0x108B: '4', 0x1AE9: '0xe'}.get(offset, '')))
-                symbol = metadata[('MAIN', 0x60000 + offset)]['symbol']
+                row = metadata[('MAIN', 0x60000 + offset)]
+                source = (ROOT / row['file']).read_text()
+                interface, implementation = source.split('\nimplementation\n', 1)
+                symbol = row['symbol']
                 declaration = r'(?mi)^(?:procedure|function) ' + re.escape(symbol) + r'\b'
                 self.assertNotRegex(interface, declaration)
                 definition = re.search(declaration, implementation)
@@ -7053,7 +7055,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (7, 0x0C00, 314, 106, 'INFOBOXU.TInfobox2.DrawInfoGroupFooter', [' ', ' ']),
                  (7, 0x0D3A, 181, 67, 'INFOBOXU.TInfobox2.DrawInfoGroup', []),
                  (2, 0x2493, 186, 65, 'DATEN.GetTileStatisticsCategory', []),
-                 (2, 0x3084, 1652, 557, 'DATEN.AdvanceTimedEvents', []),
+                 (2, 0x3084, 1652, 557, 'TIMEEVNT.AdvanceTimedEvents', []),
                  (4, 0x04B0, 12, 5, 'SCHIRM.THauptschirm.RedrawMainMap', []),
                  (10, 0x2700, 14, 8, 'DARSTELL.RenderFullMapView', []),
                  (2, 0x2225, 433, 148, 'DATEN.AddRegionStatistics', []),
@@ -7264,7 +7266,7 @@ class NativeRecoveryTest(unittest.TestCase):
                  (13, 0x0201, 23, 9, 'SCHLUSS.TEndingStartMenuButton.Activate', []),
                  (13, 0x0218, 34, 13, 'SCHLUSS.TEndingCloseButton.Activate', []),
                  (13, 0x17AD, 197, 66, 'SCHLUSS.TSchlussform.FinishEndingMovie', []),
-                 (6, 0x36E5, 446, 159, 'GFX.InitializeGameSubsystems', []),
+                 (6, 0x36E5, 446, 159, 'GAMELOAD.InitializeGameSubsystems', []),
                  (7, 0x2C04, 1203, 464, 'KOMPASS.TKompassform.InitializeCompass',
                   ['komp.bmp', 'kompsu.bmp', 'kompsupr.bmp', 'kompos.bmp', 'kompospr.bmp',
                    'kompno.bmp', 'kompnopr.bmp', 'kompwe.bmp', 'kompwepr.bmp'] + [''] * 5),
@@ -7361,7 +7363,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         self.assertEqual(selectors[1][entry + selector_at], expected_owner)
                         fields.update((offset_at, offset_at + 1, selector_at, selector_at + 1))
                         totals['class'] += 1
-                    if (name == 'GFX.InitializeGameSubsystems' and ins.mnemonic == 'mov'
+                    if (name == 'GAMELOAD.InitializeGameSubsystems' and ins.mnemonic == 'mov'
                             and ins.op_str == 'ax, 0x1744'):
                         position = ins.address + ins.imm_offset
                         vmt = int.from_bytes(actual[position:position + 2], 'little')
@@ -7378,7 +7380,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                 'GELDMENU.TGeldmenuform.DrawFinanceText': (10, -20),
                                 'EREIGN.UpdateConstructionPreview': (9, -18),
                                 'SCHLUSS.TSchlussform.LoadEndingText': (8, -18),
-                                'DATEN.AdvanceTimedEvents': (7, -14),
+                                'TIMEEVNT.AdvanceTimedEvents': (7, -14),
                             }[name]
                         source = next(row for row in switch_tables[0]
                                       if row['segment'] == segment and row['site'] == offset + ins.address)
@@ -7403,7 +7405,7 @@ class NativeRecoveryTest(unittest.TestCase):
                             (name == 'ANIM.MatchesActorStepTerrain' and ins.disp in (0x3C2E, 0x3C30)) or
                             (name == 'WORLDOBJ.TryPlaceConstructionLine' and ins.disp == 0x13F8) or
                             (name == 'DARSTELL.RotateTileKindAndFrame' and ins.disp in (0x7C, 0x1A8E, 0x1A9E)) or
-                            (name == 'DATEN.AdvanceTimedEvents' and ins.disp in (0x65, 0x86, 0x87, 0x88)) or
+                            (name == 'TIMEEVNT.AdvanceTimedEvents' and ins.disp in (0x65, 0x86, 0x87, 0x88)) or
                             (name == 'DATEN.GetTileStatisticsCategory' and ins.disp in (0x1341, 0x134C))):
                         address, position = ins.disp, ins.address + ins.disp_offset
                     elif (ins.mnemonic == 'mov' and ins.reg_name(ins.operands[0].reg) == 'di'
@@ -7439,13 +7441,13 @@ class NativeRecoveryTest(unittest.TestCase):
                 totals['literal'] += len(literals)
                 self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
                                  bytes(v for i, v in enumerate(reference) if i not in fields))
-                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'WORLDOBJ.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'WORLDOBJ.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership', 'DATEN.AdvanceTimedEvents', 'INFOBOXU.TInfobox2.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
+                if (name in checked_heads or name.startswith(('HIGHSCOR.THighScoreCategory', 'OBJEKT.UpdateActorNegative', 'WORLDOBJ.AdjustActorBalance', 'DATEN.AreMapTileLayersClear', 'ANIM.MatchesActorStepTerrain', 'SCHLUSS.TEnding', 'MAP.TryLevelTerrainEdge', 'WORLDOBJ.TryPlaceConstructionLine', 'DARSTELL.RotateTileKindAndFrame', 'SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership', 'TIMEEVNT.AdvanceTimedEvents', 'INFOBOXU.TInfobox2.DrawInfoGroup', 'DATEN.GetTileStatisticsCategory'))
                         or (name.startswith('START.TStart') and any(ins.disp == 0x66CA for ins in instructions))
                         or name == 'OPTIONEN.TOptionenform.InitializeOptionsWindow'):
                     address = (checked_heads[name] if name in checked_heads else
                                0x65E8 if name.startswith('INFOBOXU.TInfobox2.DrawInfoGroup') else
                                0x7372 if name == 'DATEN.GetTileStatisticsCategory' else
-                               0x6536 if name == 'DATEN.AdvanceTimedEvents' else
+                               0x6536 if name == 'TIMEEVNT.AdvanceTimedEvents' else
                                0x5528 if name in ('SCHLUSS.MergeRegions', 'WORLDOBJ.UpdateCellRegionMembership') else
                                0x54F2 if name == 'DARSTELL.RotateTileKindAndFrame' else
                                0x5508 if name == 'WORLDOBJ.TryPlaceConstructionLine' else
@@ -7472,7 +7474,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          'HandleListPointerEventBase'):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
-                ('GFX.ReleaseGameSession', 'KOMPASS.TKompassform.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
+                ('GAMELOAD.ReleaseGameSession', 'KOMPASS.TKompassform.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
                 ('DATEN.ToggleSelectedModeButton', 'UEMAP2.TUebersichtsmap2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]

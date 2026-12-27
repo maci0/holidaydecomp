@@ -11,12 +11,16 @@ Segment membership and form RTTI are evidence. Filenames and subsystem labels ar
 | 0 | [DUMMY.PAS](../src/main/DUMMY.PAS) | `TDummyForm` | shares segment 0's role with BACKGROU.PAS |
 | 1 | [ABRECHNE.PAS](../src/main/ABRECHNE.PAS) | logic-only | the accounting pass over a game's ledger |
 | 2 | [DATEN.PAS](../src/main/DATEN.PAS) | logic-only | loads and saves the game data files and the map |
+| 2 | [TIMEEVNT.PAS](../src/main/TIMEEVNT.PAS) | logic-only | shares segment 2's role with DATEN.PAS |
 | 3 | [BAUMENU.PAS](../src/main/BAUMENU.PAS) | `TBaumenue` | the building window |
 | 4 | [SCHIRM.PAS](../src/main/SCHIRM.PAS) | `THauptschirm` | main window and exit dialog |
 | 4 | [ENDE.PAS](../src/main/ENDE.PAS) | `TEndeform` | shares segment 4's role with SCHIRM.PAS |
+| 4 | [COMMONTX.PAS](../src/main/COMMONTX.PAS) | logic-only | shares segment 4's role with SCHIRM.PAS |
 | 5 | [AUKTION.PAS](../src/main/AUKTION.PAS) | `TAuktionsform` | the auction of buildings and land |
 | 5 | [SABOTAGE.PAS](../src/main/SABOTAGE.PAS) | `TSabowin` | shares segment 5's role with AUKTION.PAS |
+| 5 | [MAPTOOLS.PAS](../src/main/MAPTOOLS.PAS) | logic-only | shares segment 5's role with AUKTION.PAS |
 | 6 | [GFX.PAS](../src/main/GFX.PAS) | logic-only | the display's shared helpers, bitmaps and the map allocators |
+| 6 | [GAMELOAD.PAS](../src/main/GAMELOAD.PAS) | logic-only | shares segment 6's role with GFX.PAS |
 | 6 | [CREDIT.PAS](../src/main/CREDIT.PAS) | `TCreditform` | credits window; native Credit unit identifier from RTTI |
 | 7 | [INFOBOXU.PAS](../src/main/INFOBOXU.PAS) | `TInfobox2` | information, compass and map-loader windows |
 | 7 | [KOMPASS.PAS](../src/main/KOMPASS.PAS) | `TKompassform` | shares segment 7's role with INFOBOXU.PAS |
@@ -38,6 +42,7 @@ Segment membership and form RTTI are evidence. Filenames and subsystem labels ar
 | 18 | [EREIGN.PAS](../src/main/EREIGN.PAS) | logic-only | events and construction |
 | 19 | [OBJEKT.PAS](../src/main/OBJEKT.PAS) | logic-only | the object step: the object table and its dispatch |
 | 20 | [SOUND.PAS](../src/main/SOUND.PAS) | logic-only | the 42 sound commands |
+| 20 | [WAVEFX.PAS](../src/main/WAVEFX.PAS) | logic-only | shares segment 20's role with SOUND.PAS |
 | 21 | [BAUEN.PAS](../src/main/BAUEN.PAS) | logic-only | the building unit: placement, roads and the eleven kinds |
 | 22 | [MAP.PAS](../src/main/MAP.PAS) | logic-only | the map unit: six maps, the board and the search |
 | 23 | [UEMAP2.PAS](../src/main/UEMAP2.PAS) | `TUebersichtsmap2` | the overview map |

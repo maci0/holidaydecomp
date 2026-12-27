@@ -50,7 +50,7 @@ These behave as in the shipped EXEs and stay in the source; each site carries a 
 
 | Where | Bug |
 | --- | --- |
-| `GFX.ReleaseGameSession`, `GAMELOAD.ReleaseGameSession` | `StatusStripBackgroundBitmap` and `GroundAnimation2Bitmap` are created in `LoadGameBitmaps` and never freed. |
+| `GAMELOAD.ReleaseGameSession` | `StatusStripBackgroundBitmap` and `GroundAnimation2Bitmap` are created in `LoadGameBitmaps` and never freed. |
 | `MAP.ChooseRiverSourceCandidate` | The `AttemptCount > SourceSearchLimit` test never passes, so a failed search still returns True with the last random cell. |
 | `MAP.LevelVertexToHeightWithCost` | Returns `EditResult` unset for border and out-of-map vertices; all callers discard it. |
 | `SOUND` sabotage dispatch | The `AllowedKindIndex = 5` test never passes, so the sabotage-not-possible message never shows. |

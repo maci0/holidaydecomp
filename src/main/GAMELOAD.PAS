@@ -8,13 +8,21 @@ procedure LoadGameResources;
 procedure ReleaseGameSession;
 
 implementation
+{$IFDEF ENGLISH}
 uses {$IFDEF PLUS}ACHIEVE, LANGAME, {$ENDIF}
   EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS, WINTYPES, STATEIO, SESSION,
   DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
+{$ELSE}
+uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs, WinTypes, STATEIO,
+  BACKGROU, DUMMY, ABRECHNE, DATEN, TIMEEVNT, BAUMENU, SCHIRM, ENDE, COMMONTX, AUKTION, SABOTAGE,
+  GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, OPTIONEN, HIGHSCOR, GELDMENU,
+  WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, SOUND, WAVEFX, BAUEN, MAP, UEMAP2, UIBASE;
+{$ENDIF}
 
 {$F-}
+{ ADDRESS: MAIN 0x00062bdc }
 procedure InitializeIsometricCoordinateGrid;
 var
   { Preserve the native 24-byte frame and counters at bp-12 and bp-14. }
@@ -34,6 +42,7 @@ begin
     end;
 end;
 
+{ ADDRESS: MAIN 0x00062c5f }
 procedure AllocateMapLayers;
 begin
   GetMem(MAP.TerrainHeightMap, TerrainGridBytes);
@@ -47,6 +56,7 @@ begin
   GetMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
 
+{ ADDRESS: MAIN 0x00062ceb }
 procedure ReleaseMapLayers;
 begin
   FreeMem(MAP.TerrainHeightMap, TerrainGridBytes);
@@ -60,6 +70,7 @@ begin
   FreeMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
 
+{ ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
 begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
@@ -77,6 +88,7 @@ begin
   GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(MAP.TBuildingCategoryNameRows));
 end;
 
+{ ADDRESS: MAIN 0x00062e48 }
 procedure LoadGameDataTables;
 begin
   MONITOR.LoadBuildingPositions;
@@ -93,12 +105,14 @@ begin
   MONITOR.LoadBuildingCategoryNames;
 end;
 
+{ ADDRESS: MAIN 0x00062e89 }
 procedure InitializeGameDataTables;
 begin
   AllocateGameDataTables;
   LoadGameDataTables;
 end;
 
+{ ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
@@ -116,6 +130,7 @@ begin
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;
 
+{ ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
 begin
   MAP.SharedBitmapSlots.SceneBackgroundBitmap := Pointer(Graphics.TBitmap.Create);
@@ -185,11 +200,12 @@ begin
   Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
 
+{ ADDRESS: MAIN 0x000636e5 }
 procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := crNoDrop;
   MAP.ActiveMapToolMode := MapToolPointer;
-  SESSION.ResetModeButtonStates;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(55);
   ABRECHNE.InitializeAccountingTables;
@@ -222,7 +238,7 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(92);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(94);
-  MIDIPLAY.ResetMidiPlaylist;
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ResetMidiPlaylist;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(96);
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).InitializeContextHintWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(98);
@@ -233,11 +249,12 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: MAIN 0x000638a3 }
 procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.TDummyForm(DummyFormPtr).InitializeDummyCloseImage;
-  SESSION.InitializeEconomyAndWindowTable;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
@@ -247,12 +264,13 @@ begin
   COMMONTX.InitializeCommonTextResources;
 end;
 
+{ ADDRESS: MAIN 0x000638da }
 procedure ReleaseGameResources;
 begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-  SESSION.FreeEconomyModelBuffers;
+  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
   ShutdownWaveMixer;
@@ -260,6 +278,7 @@ begin
   DUMMY.TDummyForm(DummyFormPtr).ReleaseDummyCloseImage;
 end;
 
+{ ADDRESS: MAIN 0x0006390e }
 procedure GenerateMapWithBusyCursor;
 begin
   Screen.Cursor := crNoDrop;
@@ -267,6 +286,7 @@ begin
   Screen.Cursor := crDefault;
 end;
 
+{ ADDRESS: MAIN 0x00063932 }
 procedure LoadGameResources;
 begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(1);
@@ -280,6 +300,7 @@ end;
 
 { The original frees neither StatusStripBackgroundBitmap nor GroundAnimation2Bitmap here, although
   LoadGameBitmaps creates both; they stay allocated until the program exits. }
+{ ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
 begin
 {$IFDEF PLUS}
@@ -298,7 +319,7 @@ begin
   AUKTION.FreeAuctionTextResources;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReleaseOverviewWindowAssets;
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).FreeInfoBoxResources;
-  MIDIPLAY.CloseMidiPlayer;
+  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.CloseMidiPlayer;
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReleaseFinanceWindowResources;
   ABRECHNE.FreeAccountingTables;
   TIMEEVNT.FreeTimedEventsTable;

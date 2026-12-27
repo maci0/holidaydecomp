@@ -40,11 +40,7 @@ procedure ReleaseBuildState;
 
 implementation
 
-{$IFDEF ENGLISH}
 uses DATEN, TIMEEVNT, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
-{$ELSE}
-uses DATEN, SCHLUSS, WORLDOBJ, ANIM, MAP, UIBASE;
-{$ENDIF}
 
 const
   RouteTileClear = 0;
