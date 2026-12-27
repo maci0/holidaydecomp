@@ -211,7 +211,7 @@ void DrawPressedFileMenuButton(int8_t RegionIndex, TDateimenue *Window)
         FileMenuPressedRegion = (Region);                                                                              \
         DrawPressedFileMenuButton((Button), Self);                                                                     \
         TControl__Refresh(Self->Dateimenuebild);                                                                       \
-        PlaySoundEffect(8);                                                                                            \
+        PlaySoundEffect(SOUND_BUTTON_HIGH);                                                                                            \
     }
 #define BUTTON_DOWN(Button)                                                                                            \
     VMT_METHOD(TPointerMethod, Self->Button.Control, VMT_MOUSE_DOWN)(X, Y, Self->Dateimenuebild, &Self->Button)
@@ -274,7 +274,7 @@ void TDateimenue__BildMouseMove(TObject Sender, uint8_t Shift, int X, int Y, TDa
     {                                                                                                                  \
         RestoreFileMenuButton((Button), Self);                                                                         \
         TControl__Refresh(Self->Dateimenuebild);                                                                       \
-        PlaySoundEffect(10);                                                                                           \
+        PlaySoundEffect(SOUND_BUTTON_LOW);                                                                                           \
     }
 
 #ifdef SPLICE
@@ -639,11 +639,11 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
     BitBlt(DestinationDC, 0, 0, TControl__GetClientWidth(FileMenuForm), TControl__GetClientHeight(FileMenuForm),
            SourceDC, 0, 0, SRCCOPY);
     DrawFileMenuCaptions(Self);
-    TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 97, 46, 96, 108, VMT_OFFSET(TNativeFileList_VMT),
+    TBitmapList__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_LIST], 9, 10, 15, 97, 46, 96, 108, VMT_OFFSET(TNativeFileList_VMT),
                             &Self->FileListState);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[5], &SharedButtonBitmaps[6], NO_CAPTION, 9, 130, 159, 28, 17,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN], &SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN_PRESSED], NO_CAPTION, 9, 130, 159, 28, 17,
                               VMT_OFFSET(TNativeFileListDownButton_VMT), &Self->FileListDownButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[7], &SharedButtonBitmaps[8], NO_CAPTION, 9, 130, 25, 28, 17,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP], &SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP_PRESSED], NO_CAPTION, 9, 130, 25, 28, 17,
                               VMT_OFFSET(TNativeFileListUpButton_VMT), &Self->FileListUpButton);
     TTextInput__Initialize(8, NO_CAPTION, 9, 11, 8, 90, 79, 19, VMT_OFFSET(TNativeFileNameInput_VMT),
                            &Self->FileNameInput);
@@ -653,7 +653,7 @@ void TDateimenue__FormShow(TObject Sender, TDateimenue *Self)
     ENABLE(FileListState);
     ENABLE(FileListUpButton);
     ENABLE(FileListDownButton);
-    DeactivateModeButton(0);
+    DeactivateModeButton(MODE_BUTTON_FILE_MENU);
     TControl__Refresh(Self->Dateimenuebild);
 }
 #endif

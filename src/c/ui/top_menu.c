@@ -398,7 +398,7 @@ void InitializeMenu(Tumenuform *Menu)
                               VMT_OFFSET(TNativeMenuDecreaseButton_VMT), &Menu->DecreaseButton);
     TBitmapButton__Initialize(&Menu->IncreaseBitmap, &Menu->IncreasePressedBitmap, NO_CAPTION, 9, 267, 265, 16, 16,
                               VMT_OFFSET(TNativeMenuIncreaseButton_VMT), &Menu->IncreaseButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TNativeMenuCloseButton_VMT), &Menu->CloseButton);
     MenuControlNoOp(Menu);
     TControl__SetHeight(320, Menu);
@@ -1124,7 +1124,7 @@ uint8_t TryPlaceOwnedTileLine(uint8_t Owner, uint8_t StartX, uint8_t StartY, uin
             }
     }
     if (Owner == 1 && Changed)
-        PlaySoundEffect(17);
+        PlaySoundEffect(SOUND_ROAD_BUILD);
     DragPreviewActiveFlag = 0;
     ActorFrameEnabled = 1;
     return Changed;

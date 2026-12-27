@@ -1088,7 +1088,7 @@ void ShowStatusMessage(uint16_t MessageIndex)
 {
     StatusMessageTicks = 20;
     DrawStatusText(StatusMessagesPtr[MessageIndex - 1]);
-    PlaySoundEffect(12);
+    PlaySoundEffect(SOUND_DUCK);
 }
 #endif
 
@@ -1106,7 +1106,7 @@ void ShowTileStatusMessage(uint16_t TileY, uint16_t TileX)
             PStrCat(Temp, CODE_TEXT(" "));
             PStrCat(Temp, StatusMessagesPtr[30 - 1]);
             DrawStatusText(Temp);
-            PlaySoundEffect(12);
+            PlaySoundEffect(SOUND_DUCK);
         }
     } else
         ShowStatusMessage(STATUS_BUILDING_IN_WAY);

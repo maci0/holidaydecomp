@@ -528,7 +528,7 @@ void TOptionenform__CloseOptionsWindow(void *Self)
 {
     TForm__Hide(Self);
     RestoreWindowEnabledStates();
-    DeactivateModeButton(2);
+    DeactivateModeButton(MODE_BUTTON_OPTIONS);
     ReleaseOptionsBitmaps(Self);
     ResumeMainAnimationTimer();
     TWinControl__SetFocus(MainScreenFormPtr);
@@ -613,7 +613,7 @@ void TOptionenform__InitializeOptionsWindow(TOptionenform *Self)
     LOAD_BITMAP(Temp, CODE_TEXT("optrepr.bmp"), Self->SliderIncreasePressedBitmap);
     LOAD_BITMAP(Temp, CODE_TEXT("optscrol.bmp"), Self->SliderThumbBitmap);
     LOAD_BITMAP(Temp, CODE_TEXT("optpanel.bmp"), Self->SliderTrackBitmap);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TOptionsCloseButton_VMT), &Self->CloseButton);
     TBitmapButton__Initialize(&Self->ButtonBitmap, &Self->ButtonPressedBitmap, NO_CAPTION, 9, 179, 344, 150, 22,
                               VMT_OFFSET(TOptionsDoneButton_VMT), &Self->DoneButton);

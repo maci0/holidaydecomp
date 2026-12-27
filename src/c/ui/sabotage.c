@@ -91,7 +91,7 @@ void TSabowin__Malbuttonpressed(int8_t ControlIndex, TSabowin *Self)
         SabotagePressedControlIndex = (Region);                                                                        \
         TSabowin__Malbuttonpressed((Region), Self);                                                                    \
         TControl__Refresh(Self->Saboimage);                                                                            \
-        PlaySoundEffect(8);                                                                                            \
+        PlaySoundEffect(SOUND_BUTTON_HIGH);                                                                                            \
     } /* Saboimage */
 
 #ifdef SPLICE
@@ -121,7 +121,7 @@ void TSabowin__SaboimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift,
             TSabowin__Textefestlegen(Self);
             TControl__Refresh(Self->Saboimage);
         }
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
     }
 }
 #endif
@@ -130,7 +130,7 @@ void TSabowin__SaboimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift,
     {                                                                                                                  \
         TSabowin__Malbuttonunpressed((Region), Self);                                                                  \
         TControl__Refresh(Self->Saboimage);                                                                            \
-        PlaySoundEffect(10);                                                                                           \
+        PlaySoundEffect(SOUND_BUTTON_LOW);                                                                                           \
     } /* Saboimage */
 
 #ifdef SPLICE
@@ -157,16 +157,16 @@ void TSabowin__SaboimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, i
         SABO_RELEASE(2)
         if (PointInSabotageControl(X, Y, 2)) {
             TForm__Hide(SaboForm);
-            DeactivateModeButton(21);
-            ActivateModeButton(22);
+            DeactivateModeButton(MAP_TOOL_SABOTAGE);
+            ActivateModeButton(MAP_TOOL_POINTER);
             ActiveMapToolMode = 22;
         }
     } else if (SabotagePressedControlIndex == 4) {
         SABO_RELEASE(4)
         if (PointInSabotageControl(X, Y, 4)) {
             TForm__Hide(SaboForm);
-            DeactivateModeButton(21);
-            ActivateModeButton(22);
+            DeactivateModeButton(MAP_TOOL_SABOTAGE);
+            ActivateModeButton(MAP_TOOL_POINTER);
             ActiveMapToolMode = 22;
         }
     } else if (SabotagePressedControlIndex == 6) {
@@ -267,7 +267,7 @@ void TSabowin__FormShow(TObject Sender, TSabowin *Self)
            SabotageControlBounds[0][3] - SabotageControlBounds[0][1], SourceDC, 0, 0, SRCCOPY);
     TSabowin__Textefestlegen(Self);
     TControl__Refresh(Self->Saboimage);
-    PlaySoundEffect(13);
+    PlaySoundEffect(SOUND_WINDOW_OPEN);
 }
 #endif
 
@@ -275,7 +275,7 @@ void TSabowin__FormShow(TObject Sender, TSabowin *Self)
 /* ADDRESS: MAIN 0x000535ee */
 void TSabowin__FormHide(TObject Sender, TSabowin *Self)
 {
-    PlaySoundEffect(14);
+    PlaySoundEffect(SOUND_WINDOW_CLOSE);
     TObject__Free(SaboBackgroundBitmap);
     TObject__Free(SaboPressedButtonBitmap);
 }
@@ -351,8 +351,8 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
             case 27:
             case 32:
                 TForm__Hide(SabotageWindowStorage);
-                DeactivateModeButton(21);
-                ActivateModeButton(22);
+                DeactivateModeButton(MAP_TOOL_SABOTAGE);
+                ActivateModeButton(MAP_TOOL_POINTER);
                 ActiveMapToolMode = 22;
                 break;
             case 38:
@@ -372,7 +372,7 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
             case 13:
                 TSabowin__Malbuttonunpressed(6, Self);
                 TControl__Refresh(Self->Saboimage);
-                PlaySoundEffect(10);
+                PlaySoundEffect(SOUND_BUTTON_LOW);
                 ActiveMapToolMode = 21;
                 SabotageTargetSelectionFlag = 1;
                 TForm__Hide(SabotageWindowStorage);
@@ -381,8 +381,8 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
     } else if (Shift == 2 && *Key == 0x73) {
         *Key = 255;
         TForm__Hide(SabotageWindowStorage);
-        DeactivateModeButton(21);
-        ActivateModeButton(22);
+        DeactivateModeButton(MAP_TOOL_SABOTAGE);
+        ActivateModeButton(MAP_TOOL_POINTER);
         ActiveMapToolMode = 22;
     }
 }
@@ -416,7 +416,7 @@ void TSabowin__FormKeyDown(void *Sender, uint16_t *Key, uint8_t Shift, TSabowin 
             AddFinanceAccountValue(0x6A, -Cost, FinanceMenuFormPtr);                                                   \
             RefreshFinanceTotalsIfVisible(FinanceMenuFormPtr);                                                         \
             SpawnFloatingValueIndicator(MAKE_LONG(CursorCell.X, CursorCell.Y), Cost);                                  \
-            PlaySoundEffect(31);                                                                                       \
+            PlaySoundEffect(SOUND_KLONG);                                                                                       \
         } else if (EditResult == 1)                                                                                    \
             ShowTileStatusMessage(BlockedTileY, BlockedTileX);                                                         \
         else                                                                                                           \
@@ -447,7 +447,7 @@ void NEAR TryConstructionAtCursor(uint8_t Actor)
     PlacementResult =
         ValidateTilePlacement(CursorCell.X, CursorCell.Y, SelectedConstructionKindStorage[0], Actor, &Cost);
     if (PlacementResult == 0) {
-        PlaySoundEffect(31);
+        PlaySoundEffect(SOUND_KLONG);
         PlaceConstruction(MAKE_LONG(CursorCell.X, CursorCell.Y), SelectedConstructionKindStorage[0], Actor, 11, Cost);
     } else if (PlacementResult == 1)
         ShowTileStatusMessage(BlockedTileY, BlockedTileX);

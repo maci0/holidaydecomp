@@ -53,7 +53,7 @@ uint8_t HitTestBuildMenuControl(int X, int Y, int8_t ControlIndex, TBuildMenuSta
         Self->PressedControl = Control;                                                                                \
         DrawPressed(Self);                                                                                             \
         TControl__Refresh(Self->MenuImage);                                                                            \
-        PlaySoundEffect(8);                                                                                            \
+        PlaySoundEffect(SOUND_BUTTON_HIGH);                                                                                            \
     }
 /* Delphi TBaumenue.BaumenuebildMouseDown; shortened (Borland keeps 31 characters) */
 void TBaumenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TBuildMenuState *Self)
@@ -70,7 +70,7 @@ void TBaumenue__BildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int
         else if (HitTestBuildMenuControl(X, Y, 8, Self)) { /* the choice list */
             SelectBuildChoiceAtListY(Y - MENU_BOUND(Self, 8).Top, Self);
             TControl__Refresh(Self->MenuImage);
-            PlaySoundEffect(8);
+            PlaySoundEffect(SOUND_BUTTON_HIGH);
             if (Shift & 0x40) /* ssDouble */
                 TBaumenue__CollapseBuildMenu(BuildMenuFormPtr);
         } else if (HitTestBuildMenuControl(X, Y, 31, Self))
@@ -109,7 +109,7 @@ void TBaumenue__BaumenuebildMouseMove(TObject Sender, uint8_t Shift, int X, int 
 #define RELEASE_CONTROL(Release)                                                                                       \
     Release(Self);                                                                                                     \
     TControl__Refresh(Self->MenuImage);                                                                                \
-    PlaySoundEffect(10)
+    PlaySoundEffect(SOUND_BUTTON_LOW)
 #define FIRST_VISIBLE_CHOICE Self->FirstVisibleChoice[Self->BuildMode - 9]
 /* Delphi TBaumenue.BaumenuebildMouseUp; shortened (Borland keeps 31 characters) */
 void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y, TBuildMenuState *Self)
@@ -133,7 +133,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
                 TBaumenue__CollapseBuildMenu(BuildMenuFormPtr);
         } else if (Self->PressedControl == 10) {
             ReleaseBuildRotationButton(Self);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
             if (HitTestBuildMenuControl(X, Y, 10, Self)) {
                 Self->ChoiceRotation[Self->BuildMode - 9] = (Self->ChoiceRotation[Self->BuildMode - 9] + 1) % 4;
                 DrawSelectedBuildingDetails(Self);
@@ -141,7 +141,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             TControl__Refresh(Self->MenuImage);
         } else if (Self->PressedControl == 5) {
             RestoreBuildScrollUpButton(Self);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
             if (HitTestBuildMenuControl(X, Y, 5, Self)) {
                 FIRST_VISIBLE_CHOICE = MaxInt32(0, FIRST_VISIBLE_CHOICE - 1);
                 DrawBuildMenuChoiceList(Self);
@@ -149,7 +149,7 @@ void TBaumenue__BildMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, int X
             TControl__Refresh(Self->MenuImage);
         } else if (Self->PressedControl == 7) {
             RestoreBuildScrollDownButton(Self);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
             if (HitTestBuildMenuControl(X, Y, 7, Self)) {
                 FIRST_VISIBLE_CHOICE = MinInt32(
                     MaxInt32(0, Self->ChoiceCounts[Self->BuildMode - 9] - BuildMenuVisibleRows[Self->LayoutIndex - 1]),
@@ -823,7 +823,7 @@ void ShowBuildMenuForActiveTool(TBuildMenuState *Obj)
     Obj->ActiveToolLayoutShown = 1;
     TControl__SetLeft(MinInt32(Obj->Form.Left, DisplayWidth - Obj->Form.Width - 1), Obj);
     TControl__SetHeight(MENU_BOUND(Obj, 0).Bottom + 1, Obj);
-    PlaySoundEffect(13);
+    PlaySoundEffect(SOUND_WINDOW_OPEN);
 }
 #endif
 
@@ -831,7 +831,7 @@ void ShowBuildMenuForActiveTool(TBuildMenuState *Obj)
 /* ADDRESS: MAIN 0x00032c71 */
 void TBaumenue__CollapseBuildMenu(TBuildMenuState *Self)
 {
-    PlaySoundEffect(14);
+    PlaySoundEffect(SOUND_WINDOW_CLOSE);
     TControl__SetHeight(0, Self);
     Self->ActiveToolLayoutShown = 0;
     TControl__BringToFront(MainScreenFormPtr);
@@ -943,7 +943,7 @@ void TBaumenue__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TBuild
         case VK_RIGHT:
             MainMenuItemIndex = BuildMenuNextMode[Self->BuildMode];
 #ifdef ENGLISH
-            if (ScenarioIndex == 10 && MainMenuItemIndex == 10) /* a scenario without this menu */
+            if (ScenarioIndex == SCENARIO_BED_AND_BREAKFAST && MainMenuItemIndex == 10) /* a scenario without this menu */
                 MainMenuItemIndex = BuildMenuNextMode[10];
 #endif
             ToggleSelectedModeButton();
@@ -951,7 +951,7 @@ void TBaumenue__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, TBuild
         case VK_LEFT:
             MainMenuItemIndex = BuildMenuPreviousMode[Self->BuildMode];
 #ifdef ENGLISH
-            if (ScenarioIndex == 10 && MainMenuItemIndex == 10) /* a scenario without this menu */
+            if (ScenarioIndex == SCENARIO_BED_AND_BREAKFAST && MainMenuItemIndex == 10) /* a scenario without this menu */
                 MainMenuItemIndex = BuildMenuPreviousMode[10];
 #endif
             ToggleSelectedModeButton();
@@ -1164,7 +1164,7 @@ int8_t GetMainMenuItemUnderCursor(void)
             ItemIndex = 22;
         }
     }
-    if (ScenarioIndex == 10 && MenuItem == 10)
+    if (ScenarioIndex == SCENARIO_BED_AND_BREAKFAST && MenuItem == 10)
         MenuItem = 23;
     Result = MenuItem;
     return Result;

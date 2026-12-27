@@ -55,13 +55,13 @@ void THintergrund__AppOnActivate(TObject Sender, void *Self)
 
 /* the timer's steps at the start: German loads the game's pictures before the logo film, English after it */
 #ifdef ENGLISH
-#define FIRST_STEP 110
-#define STEP_AFTER_LOGO 100
-#define STEP_AFTER_RESOURCES 422
+#define FIRST_STEP STARTUP_STAGE_CONFIGURE_DISPLAY
+#define STEP_AFTER_LOGO STARTUP_STAGE_INIT_RESOURCES
+#define STEP_AFTER_RESOURCES STARTUP_STAGE_OPEN_TITLE_MIDI
 #else
-#define FIRST_STEP 100
-#define STEP_AFTER_LOGO 422
-#define STEP_AFTER_RESOURCES 110
+#define FIRST_STEP STARTUP_STAGE_INIT_RESOURCES
+#define STEP_AFTER_LOGO STARTUP_STAGE_OPEN_TITLE_MIDI
+#define STEP_AFTER_RESOURCES STARTUP_STAGE_CONFIGURE_DISPLAY
 #endif
 
 #ifdef SPLICE
@@ -100,33 +100,33 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
         } Loop;
     } Shared;
     switch ((uint16_t)COMPONENT_TAG(Self->Timer1)) {
-        case 100:
+        case STARTUP_STAGE_INIT_RESOURCES:
             InitializeGameResources();
-            CREATE_BITMAP(SharedButtonBitmaps[0]);
-            CREATE_BITMAP(SharedButtonBitmaps[1]);
-            CREATE_BITMAP(SharedButtonBitmaps[2]);
-            CREATE_BITMAP(SharedButtonBitmaps[3]);
-            CREATE_BITMAP(SharedButtonBitmaps[4]);
-            CREATE_BITMAP(SharedButtonBitmaps[5]);
-            CREATE_BITMAP(SharedButtonBitmaps[6]);
-            CREATE_BITMAP(SharedButtonBitmaps[7]);
-            CREATE_BITMAP(SharedButtonBitmaps[8]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("close.bmp"), SharedButtonBitmaps[0]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("closepre.bmp"), SharedButtonBitmaps[1]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datB1.bmp"), SharedButtonBitmaps[2]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datB1pr.bmp"), SharedButtonBitmaps[3]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datListe.bmp"), SharedButtonBitmaps[4]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datDow.bmp"), SharedButtonBitmaps[5]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datDowPr.bmp"), SharedButtonBitmaps[6]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datUp.bmp"), SharedButtonBitmaps[7]);
-            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datUpPr.bmp"), SharedButtonBitmaps[8]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_CLOSE]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_BUTTON]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_BUTTON_PRESSED]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_LIST]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN_PRESSED]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP]);
+            CREATE_BITMAP(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP_PRESSED]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("close.bmp"), SharedButtonBitmaps[SHARED_BITMAP_CLOSE]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("closepre.bmp"), SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datB1.bmp"), SharedButtonBitmaps[SHARED_BITMAP_BUTTON]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datB1pr.bmp"), SharedButtonBitmaps[SHARED_BITMAP_BUTTON_PRESSED]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datListe.bmp"), SharedButtonBitmaps[SHARED_BITMAP_LIST]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datDow.bmp"), SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datDowPr.bmp"), SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN_PRESSED]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datUp.bmp"), SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP]);
+            LOAD_BITMAP(Shared.Temp, CODE_TEXT("datUpPr.bmp"), SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP_PRESSED]);
 #ifndef ENGLISH
             DeactivateWaveMixer();
 #endif
             NEXT_STEP(STEP_AFTER_RESOURCES);
             NEXT_TICK(1);
             break;
-        case 110:
+        case STARTUP_STAGE_CONFIGURE_DISPLAY:
 #ifdef ENGLISH
             DeactivateWaveMixer();
 #endif
@@ -162,15 +162,15 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             TControl__SetHeight(DisplayHeight, Self->backgroundimage);
             TControl__SetTop(0, Self->backgroundimage);
             TControl__SetLeft(0, Self->backgroundimage);
-            NEXT_STEP(300);
+            NEXT_STEP(STARTUP_STAGE_BEFORE_INTRO);
             NEXT_TICK(1);
             break;
-        case 300:
-            NEXT_STEP(400);
+        case STARTUP_STAGE_BEFORE_INTRO:
+            NEXT_STEP(STARTUP_STAGE_START_INTRO_MOVIE);
             NEXT_TICK(1);
             break;
-        case 400:
-            NEXT_STEP(410);
+        case STARTUP_STAGE_START_INTRO_MOVIE:
+            NEXT_STEP(STARTUP_STAGE_POLL_INTRO_MOVIE);
             NEXT_TICK(200);
             TControl__SetEnabled(1, Self);
             TControl__SetEnabled(1, Self->backgroundimage);
@@ -184,15 +184,15 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
                 TMediaPlayer__Play(Self->FilmMediaPlayer);
             else
-                NEXT_STEP(420);
+                NEXT_STEP(STARTUP_STAGE_STOP_INTRO_MOVIE);
             break;
-        case 410:
+        case STARTUP_STAGE_POLL_INTRO_MOVIE:
             if (FILM_ENDED) {
-                NEXT_STEP(420);
+                NEXT_STEP(STARTUP_STAGE_STOP_INTRO_MOVIE);
                 NEXT_TICK(1);
             }
             break;
-        case 420:
+        case STARTUP_STAGE_STOP_INTRO_MOVIE:
             if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
                 TMediaPlayer__Stop(Self->FilmMediaPlayer);
             TMediaPlayer__Close(Self->FilmMediaPlayer);
@@ -206,20 +206,20 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             NEXT_TICK(10);
             NEXT_STEP(STEP_AFTER_LOGO);
             break;
-        case 422:
+        case STARTUP_STAGE_OPEN_TITLE_MIDI:
             PStrStore(PATH_IN(MusicDirectory, CODE_TEXT("holiday.mid")), MEDIA_FILE_NAME(Self->MusikMediaPlayer),
                       255); /* holiday.mid */
             TMediaPlayer__Open(Self->MusikMediaPlayer);
             NEXT_TICK(1);
-            NEXT_STEP(424);
+            NEXT_STEP(STARTUP_STAGE_PLAY_TITLE_MIDI);
             break;
-        case 424:
+        case STARTUP_STAGE_PLAY_TITLE_MIDI:
             if (MEDIA_ERROR(Self->MusikMediaPlayer) == 0)
                 TMediaPlayer__Play(Self->MusikMediaPlayer);
             NEXT_TICK(1000);
-            NEXT_STEP(430);
+            NEXT_STEP(STARTUP_STAGE_SHOW_TITLE_SPLASH);
             break;
-        case 430:
+        case STARTUP_STAGE_SHOW_TITLE_SPLASH:
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_TEXT("tit80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
@@ -232,14 +232,14 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 SHOW_BACKGROUND(CODE_TEXT("tit12x10.BMP"));
             }
             NEXT_TICK(1);
-            NEXT_STEP(440);
+            NEXT_STEP(STARTUP_STAGE_WAIT_TITLE_SPLASH);
             break;
-        case 440:
+        case STARTUP_STAGE_WAIT_TITLE_SPLASH:
             TControl__Show(Self->backgroundimage);
             NEXT_TICK(3000);
-            NEXT_STEP(450);
+            NEXT_STEP(STARTUP_STAGE_LOAD_MENU_BACKDROP);
             break;
-        case 450:
+        case STARTUP_STAGE_LOAD_MENU_BACKDROP:
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_TEXT("bck80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
@@ -252,9 +252,9 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
             }
             NEXT_TICK(1);
-            NEXT_STEP(500);
+            NEXT_STEP(STARTUP_STAGE_OPEN_START_MENU);
             break;
-        case 500:
+        case STARTUP_STAGE_OPEN_START_MENU:
             TTimer__SetEnabled(0, Self->Timer1);
             TControl__SetEnabled(0, Self);
             StartFormPtr = TForm__Create(ApplicationObject, NEW_INSTANCE, TStartform_VMT);
@@ -262,14 +262,14 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             ActivateWaveMixer();
             ShowStartWindow(StartFormPtr);
             break;
-        case 700:
+        case STARTUP_STAGE_GENERATE_CUSTOM_MAP:
             TTimer__SetEnabled(0, Self->Timer1);
             TControl__SetEnabled(0, Self);
             GenerateMapWithBusyCursor();
             SaveTerrainMapToFile(PendingGeneratedMapFileName);
             ShowStartWindow(StartFormPtr);
             break;
-        case 1000:
+        case STARTUP_STAGE_FINISH_START_MENU:
             ReleaseStartWindowBitmaps(StartFormPtr);
             if (Self->ScenarioModeFlag != 0) {
                 PStrStore(StartFormPtr->PlayerNameInput.Text, ScenarioPlayerName, 255);
@@ -277,11 +277,11 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 StartMenuEconomyLevel = StartFormPtr->EconomyLevelSlider.Value;
             }
             TObject__Free(StartFormPtr);
-            NEXT_STEP(1111);
+            NEXT_STEP(STARTUP_STAGE_START_TITLE_MOVIE);
             NEXT_TICK(1);
             break;
-        case 1111:
-            NEXT_STEP(1113);
+        case STARTUP_STAGE_START_TITLE_MOVIE:
+            NEXT_STEP(STARTUP_STAGE_POLL_TITLE_MOVIE);
             NEXT_TICK(200);
             TControl__SetEnabled(1, Self);
             DeactivateWaveMixer();
@@ -294,18 +294,18 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
                 TMediaPlayer__Play(Self->FilmMediaPlayer);
             else
-                NEXT_STEP(1120);
+                NEXT_STEP(STARTUP_STAGE_STOP_TITLE_MOVIE);
             TApplication__ProcessMessages(Application);
             TControl__Show(Self->FilmPanel);
             TControl__BringToFront(Self->FilmPanel);
             break;
-        case 1113:
+        case STARTUP_STAGE_POLL_TITLE_MOVIE:
             if (FILM_ENDED) {
-                NEXT_STEP(1120);
+                NEXT_STEP(STARTUP_STAGE_STOP_TITLE_MOVIE);
                 NEXT_TICK(1);
             }
             break;
-        case 1120:
+        case STARTUP_STAGE_STOP_TITLE_MOVIE:
             if (MEDIA_ERROR(Self->FilmMediaPlayer) == 0)
                 TMediaPlayer__Stop(Self->FilmMediaPlayer);
             TMediaPlayer__Close(Self->FilmMediaPlayer);
@@ -316,9 +316,9 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
             ReleaseFontResources();
             InitializeFontResources();
             NEXT_TICK(10);
-            NEXT_STEP(1200);
+            NEXT_STEP(STARTUP_STAGE_SHOW_PROGRESS);
             break;
-        case 1130:
+        case STARTUP_STAGE_RELOAD_MENU_BACKDROP:
             if (DISPLAY_IS(800, 600)) {
                 SHOW_BACKGROUND(CODE_TEXT("bck80x60.BMP"));
             } else if (DISPLAY_IS(640, 480)) {
@@ -331,40 +331,40 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 SHOW_BACKGROUND(CODE_TEXT("bck12x10.BMP"));
             }
             NEXT_TICK(10);
-            NEXT_STEP(1140);
+            NEXT_STEP(STARTUP_STAGE_SHOW_MENU_BACKDROP);
             break;
-        case 1140:
+        case STARTUP_STAGE_SHOW_MENU_BACKDROP:
             TControl__Show(Self->backgroundimage);
             NEXT_TICK(10);
-            NEXT_STEP(1200);
+            NEXT_STEP(STARTUP_STAGE_SHOW_PROGRESS);
             break;
-        case 1200:
+        case STARTUP_STAGE_SHOW_PROGRESS:
             PROGRESS_FORM = TForm__Create(Self, NEW_INSTANCE, TWasNunForm_VMT);
             ShowProgressWindow(PROGRESS_FORM);
             TControl__SetEnabled(0, Self);
-            NEXT_STEP(1210);
+            NEXT_STEP(STARTUP_STAGE_GENERATE_TERRAIN);
             NEXT_TICK(10);
             break;
-        case 1210:
+        case STARTUP_STAGE_GENERATE_TERRAIN:
             TTimer__SetEnabled(0, Self->Timer1);
-            NEXT_STEP(1220);
+            NEXT_STEP(STARTUP_STAGE_LOAD_GAME_RESOURCES);
             NEXT_TICK(10);
             GenerateMapWithBusyCursor();
             TTimer__SetEnabled(1, Self->Timer1);
             break;
-        case 1220:
+        case STARTUP_STAGE_LOAD_GAME_RESOURCES:
             TTimer__SetEnabled(0, Self->Timer1);
-            NEXT_STEP(1225);
+            NEXT_STEP(STARTUP_STAGE_IDLE_BEFORE_SESSION);
             NEXT_TICK(200);
             ShowProgressMessage(2, PROGRESS_FORM);
             LoadGameResources();
-            NEXT_STEP(1500);
+            NEXT_STEP(STARTUP_STAGE_ENTER_GAME);
             NEXT_TICK(2);
             TTimer__SetEnabled(1, Self->Timer1);
             break;
-        case 1225:
+        case STARTUP_STAGE_IDLE_BEFORE_SESSION:
             break;
-        case 1500:
+        case STARTUP_STAGE_ENTER_GAME:
             InitializeMainWindowControls(MainScreenFormPtr);
             TTimer__SetEnabled(0, Self->Timer1);
             if (Self->LoadMapFlag != 0) {
@@ -380,41 +380,41 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 UpdateProgressPercent(100, PROGRESS_FORM);
                 RestoreMainMapScrollbarBackgrounds();
                 switch (ScenarioStateFlags[0]) {
-                    case 1:
+                    case SCENARIO_MONEY:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Geld.his")));
                         break;
-                    case 2:
+                    case SCENARIO_GUESTS:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Urlauber.his")));
                         break;
-                    case 3:
+                    case SCENARIO_KING:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Koenig.his")));
                         break;
-                    case 4:
+                    case SCENARIO_LUXURY:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Luxus.his")));
                         break;
-                    case 5:
+                    case SCENARIO_SURFER:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Surfer.his")));
                         break;
-                    case 6:
+                    case SCENARIO_ECO:
                         LoadSavedGame(PATH_IN(ScenarioDirectory, CODE_TEXT("Oeko.his")));
                         break;
 #ifdef ENGLISH
-                    case 8:
+                    case SCENARIO_EAST_FRISIA:
                         LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Weltwund.his")));
                         break;
-                    case 9:
+                    case SCENARIO_CAMPER:
                         LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Camper.his")));
                         break;
-                    case 10:
+                    case SCENARIO_BED_AND_BREAKFAST:
                         LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("BBonly.his")));
                         break;
-                    case 11:
+                    case SCENARIO_PR_MIRACLE:
                         LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("PRWunder.his")));
                         break;
-                    case 12:
+                    case SCENARIO_HURRY:
                         LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Hurryup.his")));
                         break;
-                    case 13:
+                    case SCENARIO_CHALLENGE:
                         LoadSavedGame(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("Challeng.his")));
                         break;
 #endif
@@ -446,60 +446,60 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 ActorBalances[PLAYER] = InitialFunds;
                 SetActorLoanBalance(InitialFunds, PLAYER);
                 switch (ScenarioStateFlags[0]) {
-                    case 1:
+                    case SCENARIO_MONEY:
                         ActorCountBytes[0] = 1; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign1.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
-                    case 2:
+                    case SCENARIO_GUESTS:
                         ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign2.dat")));
                         break;
-                    case 3:
+                    case SCENARIO_KING:
                         ActorCountBytes[0] = 7; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign3.dat")));
                         break;
-                    case 4:
+                    case SCENARIO_LUXURY:
                         ActorCountBytes[0] = 2; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign4.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
-                    case 5:
+                    case SCENARIO_SURFER:
                         ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign5.dat")));
                         break;
-                    case 6:
+                    case SCENARIO_ECO:
                         ActorCountBytes[0] = 0; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(GameDataDirectory, CODE_TEXT("ereign6.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
 #ifdef ENGLISH
-                    case 8:
+                    case SCENARIO_EAST_FRISIA:
                         ActorCountBytes[0] = 4; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign7.dat")));
                         RemoveScenarioBuildingChoices();
                         break;
-                    case 9:
+                    case SCENARIO_CAMPER:
                         ActorCountBytes[0] = 3; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign8.dat")));
                         break;
-                    case 10:
+                    case SCENARIO_BED_AND_BREAKFAST:
                         ActorCountBytes[0] = 7; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign9.dat")));
                         SetScenario10BuildingChoiceCount();
                         break;
-                    case 11:
+                    case SCENARIO_PR_MIRACLE:
                         ActorCountBytes[0] = 4; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign10.dat")));
                         RemoveEventVenueBuildingChoices();
                         break;
-                    case 12:
+                    case SCENARIO_HURRY:
                         ActorCountBytes[0] = 0; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign11.dat")));
                         RemoveScenarioBuildingChoices();
                         ResetBuildMode14Scroll(BuildMenuFormPtr);
                         break;
-                    case 13:
+                    case SCENARIO_CHALLENGE:
                         ActorCountBytes[0] = 5; /* ComputerOpponentCountIndex */
                         LoadTimedEventsFromFile(PATH_IN(UpgradeDirectoryPath, CODE_TEXT("ereign12.dat")));
                         RemoveScenarioBuildingChoices();
@@ -519,16 +519,16 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
                 MusicEnabled = 1;
 #ifdef ENGLISH
                 switch (ScenarioStateFlags[0]) {
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 11:
-                    case 13:
+                    case SCENARIO_MONEY:
+                    case SCENARIO_GUESTS:
+                    case SCENARIO_KING:
+                    case SCENARIO_LUXURY:
+                    case SCENARIO_SURFER:
+                    case SCENARIO_ECO:
+                    case SCENARIO_TUTORIAL:
+                    case SCENARIO_EAST_FRISIA:
+                    case SCENARIO_PR_MIRACLE:
+                    case SCENARIO_CHALLENGE:
                         InitializeActorBuildSeeds();
                         break;
                 }
@@ -551,11 +551,11 @@ void THintergrund__Timer1Timer(TObject Sender, THintergrund *Self)
 void THintergrund__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THintergrund *Self)
 {
     TTimer__SetInterval(1, Self->Timer1);
-    if (COMPONENT_TAG(Self->Timer1) == 1113)
-        COMPONENT_TAG(Self->Timer1) = 1120;
-    if (COMPONENT_TAG(Self->Timer1) == 410) {
+    if (COMPONENT_TAG(Self->Timer1) == STARTUP_STAGE_POLL_TITLE_MOVIE)
+        COMPONENT_TAG(Self->Timer1) = STARTUP_STAGE_STOP_TITLE_MOVIE;
+    if (COMPONENT_TAG(Self->Timer1) == STARTUP_STAGE_POLL_INTRO_MOVIE) {
         TTimer__SetInterval(1, Self->Timer1);
-        COMPONENT_TAG(Self->Timer1) = 420;
+        COMPONENT_TAG(Self->Timer1) = STARTUP_STAGE_STOP_INTRO_MOVIE;
     }
 }
 #endif
@@ -564,13 +564,13 @@ void THintergrund__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THi
 /* ADDRESS: MAIN 0x000039b7 */
 void THintergrund__FilmPanelClick(TObject Sender, THintergrund *Self)
 {
-    if (COMPONENT_TAG(Self->Timer1) == 1113) {
+    if (COMPONENT_TAG(Self->Timer1) == STARTUP_STAGE_POLL_TITLE_MOVIE) {
         TTimer__SetInterval(1, Self->Timer1);
-        COMPONENT_TAG(Self->Timer1) = 1120;
+        COMPONENT_TAG(Self->Timer1) = STARTUP_STAGE_STOP_TITLE_MOVIE;
     }
-    if (COMPONENT_TAG(Self->Timer1) == 410) {
+    if (COMPONENT_TAG(Self->Timer1) == STARTUP_STAGE_POLL_INTRO_MOVIE) {
         TTimer__SetInterval(1, Self->Timer1);
-        COMPONENT_TAG(Self->Timer1) = 420;
+        COMPONENT_TAG(Self->Timer1) = STARTUP_STAGE_STOP_INTRO_MOVIE;
     }
 }
 #endif
@@ -603,15 +603,15 @@ void THintergrund__FormActivate(TObject Sender, void *Self)
 /* ADDRESS: MAIN 0x00003a8e */
 void THintergrund__FormClose(TObject Sender, uint8_t *Action, void *Self)
 {
-    TObject__Free(SharedButtonBitmaps[0]);
-    TObject__Free(SharedButtonBitmaps[1]);
-    TObject__Free(SharedButtonBitmaps[2]);
-    TObject__Free(SharedButtonBitmaps[3]);
-    TObject__Free(SharedButtonBitmaps[4]);
-    TObject__Free(SharedButtonBitmaps[5]);
-    TObject__Free(SharedButtonBitmaps[6]);
-    TObject__Free(SharedButtonBitmaps[7]);
-    TObject__Free(SharedButtonBitmaps[8]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_CLOSE]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_BUTTON]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_BUTTON_PRESSED]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_LIST]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN_PRESSED]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP]);
+    TObject__Free(SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP_PRESSED]);
     *Action = 2;
 } /* caFree */
 #endif

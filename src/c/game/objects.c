@@ -572,7 +572,7 @@ static void AdvanceShip(uint16_t ActorIndex)
                         SLOT.KindSpecificState = 100;
                         MOTION = ResolveAdjacentHarborHeading(ActorIndex);
                         if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                            PlaySoundEffect(35);
+                            PlaySoundEffect(SOUND_FOGHORN);
                     }
                     if (IS_AT(SLOT.OriginTileX, SLOT.OriginTileY))
                         RemoveActorSlot(ActorIndex);
@@ -629,7 +629,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                                 ReadBoundedTerrainSlopeKind(Probe.X, Probe.Y) == FLAT_SLOPE &&
                                 ReadBoundedActorTileState(0, Probe.Y, Probe.X) == TILE_EMPTY) {
                                 if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                                    PlaySoundEffect(1);
+                                    PlaySoundEffect(SOUND_WHALE);
                                 ACTOR_TILE = TILE_EMPTY;
                                 SLOT.TileY = Probe.Y;
                                 SLOT.TileX = Probe.X;
@@ -687,7 +687,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 break;
             case 29:
                 if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) && SLOT.KindSpecificState == 0)
-                    PlaySoundEffect(7);
+                    PlaySoundEffect(SOUND_LION);
                 NEXT_FRAME;
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
@@ -768,7 +768,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                         break;
                     case 0: /* rising; KindSpecificTailWord is the altitude */
                         if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                            PlaySoundEffect(29);
+                            PlaySoundEffect(SOUND_HELICOPTER);
                         if (SLOT.KindSpecificTailWord < 220)
                             SLOT.KindSpecificTailWord = SLOT.KindSpecificTailWord + 3;
                         else {
@@ -1022,7 +1022,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 NEXT_FRAME;
                 if (SLOT.KindSpecificState == 9)
                     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                        PlaySoundEffect(41);
+                        PlaySoundEffect(SOUND_GOLF_HOLE_IN_ONE);
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
@@ -1033,7 +1033,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 NEXT_FRAME;
                 if (SLOT.KindSpecificState == 9)
                     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                        PlaySoundEffect(41);
+                        PlaySoundEffect(SOUND_GOLF_HOLE_IN_ONE);
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
@@ -1044,7 +1044,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 NEXT_FRAME;
                 if (SLOT.KindSpecificState == 9)
                     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                        PlaySoundEffect(41);
+                        PlaySoundEffect(SOUND_GOLF_HOLE_IN_ONE);
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
@@ -1055,7 +1055,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 NEXT_FRAME;
                 if (SLOT.KindSpecificState == 9)
                     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                        PlaySoundEffect(41);
+                        PlaySoundEffect(SOUND_GOLF_HOLE_IN_ONE);
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
@@ -1066,7 +1066,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 NEXT_FRAME;
                 if (SLOT.KindSpecificState == 9)
                     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                        PlaySoundEffect(41);
+                        PlaySoundEffect(SOUND_GOLF_HOLE_IN_ONE);
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {
@@ -1077,7 +1077,7 @@ void AdvanceActorSlotState(uint16_t ActorIndex)
                 NEXT_FRAME;
                 if (SLOT.KindSpecificState == 9)
                     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)))
-                        PlaySoundEffect(41);
+                        PlaySoundEffect(SOUND_GOLF_HOLE_IN_ONE);
                 if (ENDED)
                     RemoveActorSlot(ActorIndex);
                 else {

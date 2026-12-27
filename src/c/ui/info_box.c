@@ -789,7 +789,7 @@ void TInfobox2__InfoimageMouseDown(TObject Sender, uint8_t Button, uint8_t Shift
         if (InfoBoxButtonTable[ButtonIndex].Visible != 0 && PointInInfoBoxButton(X, Y, ButtonIndex)) {
             DrawInfoBoxPressedButton(ButtonIndex, Self);
             TControl__Refresh(Self->Image); /* Infoimage */
-            PlaySoundEffect(8);
+            PlaySoundEffect(SOUND_BUTTON_HIGH);
             InfoBoxButtonTable[ButtonIndex].Pressed = 1;
         }
     }
@@ -805,7 +805,7 @@ void TInfobox2__InfoimageMouseUp(TObject Sender, uint8_t Button, uint8_t Shift, 
         if (InfoBoxButtonTable[ButtonIndex].Visible != 0 && InfoBoxButtonTable[ButtonIndex].Pressed != 0) {
             DrawInfoBoxReleasedButton(ButtonIndex, Self);
             TControl__Refresh(Self->Image);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
             if (PointInInfoBoxButton(X, Y, ButtonIndex))
                 DispatchInfoBoxAction(ButtonIndex, Self);
             InfoBoxButtonTable[ButtonIndex].Pressed = 0;

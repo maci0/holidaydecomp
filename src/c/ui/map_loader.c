@@ -192,7 +192,7 @@ void QueueSelectedMapLoad(TLadenForm *State)
                Temp),
               SelectedMapFileName, 12);
     TForm__Hide(StartFormPtr);
-    COMPONENT_TAG(BackgroundFormPtr->Timer1) = 1000;
+    COMPONENT_TAG(BackgroundFormPtr->Timer1) = STARTUP_STAGE_FINISH_START_MENU;
     BackgroundFormPtr->LoadMapFlag = 1;
     BackgroundFormPtr->ScenarioModeFlag = 0;
     TTimer__SetInterval(1, BackgroundFormPtr->Timer1);
@@ -211,15 +211,15 @@ void TLadenForm__InitializeMapLoader(TLadenForm *Self)
     Self->BackgroundBitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT);
     TGraphic__LoadFromFile((PStrLoad(Temp, BitmapDirectory), PStrCat(Temp, CODE_TEXT("datwin2a.bmp")), Temp),
                            Self->BackgroundBitmap);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TNativeLoaderCancelButton_VMT), &Self->CancelButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[2], &SharedButtonBitmaps[3], CommonCaptionsPtr[7], 9, 34, 186, 78,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_BUTTON], &SharedButtonBitmaps[SHARED_BITMAP_BUTTON_PRESSED], CommonCaptionsPtr[7], 9, 34, 186, 78,
                               17, VMT_OFFSET(TNativeLoaderLoadButton_VMT), &Self->LoadButton);
-    TBitmapList__Initialize(&SharedButtonBitmaps[4], 9, 10, 15, 24, 46, 96, 108, VMT_OFFSET(TNativeLoaderMapList_VMT),
+    TBitmapList__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_LIST], 9, 10, 15, 24, 46, 96, 108, VMT_OFFSET(TNativeLoaderMapList_VMT),
                             &Self->MapList);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[5], &SharedButtonBitmaps[6], NO_CAPTION, 9, 57, 159, 28, 17,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN], &SharedButtonBitmaps[SHARED_BITMAP_SCROLL_DOWN_PRESSED], NO_CAPTION, 9, 57, 159, 28, 17,
                               VMT_OFFSET(TNativeLoaderDownButton_VMT), &Self->DownButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[7], &SharedButtonBitmaps[8], NO_CAPTION, 9, 57, 25, 28, 17,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP], &SharedButtonBitmaps[SHARED_BITMAP_SCROLL_UP_PRESSED], NO_CAPTION, 9, 57, 25, 28, 17,
                               VMT_OFFSET(TNativeLoaderUpButton_VMT), &Self->UpButton);
     MapFileListCached = 0;
     PopulateMapLoaderList(Self);

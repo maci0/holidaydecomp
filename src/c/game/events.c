@@ -685,10 +685,10 @@ void SpawnWorldAndViewportActors(void)
                         if (Random(500) == 1 && IsMapTileVisible(Tile.X, Tile.Y)) {
                             switch (Random(2)) {
                                 case 0:
-                                    PlaySoundEffect(34);
+                                    PlaySoundEffect(SOUND_SEAGULL);
                                     break;
                                 case 1:
-                                    PlaySoundEffect(16);
+                                    PlaySoundEffect(SOUND_SURF);
                                     break;
                             }
                         }
@@ -755,8 +755,8 @@ uint8_t NEAR MatchesActorEventSite(uint16_t ActorIndex)
 #define SKIDDING_X 61 /* on a soaped runway */
 #define SKIDDING_Y 62
 #define CRUISING_ALTITUDE 220
-#define TOUCHDOWN_SOUND 18
-#define TAKE_OFF_SOUND 24
+#define TOUCHDOWN_SOUND SOUND_BRAKES
+#define TAKE_OFF_SOUND SOUND_PLANE_TAKEOFF
 #define SLOT Slots[ActorIndex]
 #define SHADOW Slots[ActorIndex + 100]
 #define PLANE_FRAME(Row) CoordinateFrames[Row][(uint16_t)SLOT.KindSpecificValue]
@@ -1115,7 +1115,6 @@ void AdvanceActorEventState(uint16_t ActorIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x00125293 */
-#define SOUND_EFFECTS 42
 #define FIRST_UPDATED_SLOT 36
 #define LAST_SLOT 1600
 #define SLOT Slots[ActorIndex]
@@ -1165,7 +1164,7 @@ void AdvanceEventActors(void)
 {
     uint16_t ActorIndex;
     int RoadPiece;
-    for (ActorIndex = 1; ActorIndex <= SOUND_EFFECTS; ActorIndex++) {
+    for (ActorIndex = 1; ActorIndex <= SOUND_EFFECT_COUNT; ActorIndex++) {
         if (SoundReplayCountdowns[ActorIndex - 1] > 0)
             SoundReplayCountdowns[ActorIndex - 1]--;
     }

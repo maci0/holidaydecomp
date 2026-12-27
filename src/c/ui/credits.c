@@ -31,7 +31,7 @@ void ShowCredits(TCreditform *Window)
     LOAD_BITMAP(Temp, CODE_TEXT("stknpr.bmp"), Window->CreditPressedButtonBitmap);
     TBitmapButton__Initialize(&Window->CreditButtonBitmap, &Window->CreditPressedButtonBitmap, CommonCaptionsPtr[13], 9,
                               248, 452, 144, 22, VMT_OFFSET(TNativeCreditCloseButton_VMT), &Window->CreditCloseButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], CODE_TEXT(""), 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], CODE_TEXT(""), 9, 0, 0, 16, 16,
                               VMT_OFFSET(TNativeCreditCloseButton_VMT), &Window->CreditCornerCloseButton);
     TControl__SetHeight(480, Window->Bild);
     TControl__SetWidth(640, Window->Bild);

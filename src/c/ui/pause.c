@@ -12,7 +12,7 @@
 void ClosePauseWindow(TPauseform *PauseWindow)
 {
     TForm__Hide(PauseWindow);
-    DeactivateModeButton(1);
+    DeactivateModeButton(MODE_BUTTON_PAUSE);
     RestoreWindowEnabledStates();
     TObject__Free(PauseWindow->PauseBitmap);
     TWinControl__SetFocus(MainScreenFormPtr);

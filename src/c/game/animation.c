@@ -133,7 +133,7 @@ static void StartWhale(uint16_t Kind, uint16_t ActorIndex)
     SLOT.KindSpecificValue = SLOT.KindSpecificState + 700;
     SHOW_CYCLED_SPRITE(28, 22);
     if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)
-        PlaySoundEffect(1);
+        PlaySoundEffect(SOUND_WHALE);
     CLAIM_ACTOR_TILE;
 }
 /* the effect's own offset, duration and first sprite */
@@ -452,19 +452,19 @@ void SpawnActorAtPosition(int32_t Position, uint16_t Kind)
                             if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0)
                                 switch (Random(5)) {
                                     case 0:
-                                        PlaySoundEffect(19);
+                                        PlaySoundEffect(SOUND_HAMMER);
                                         break;
                                     case 1:
-                                        PlaySoundEffect(33);
+                                        PlaySoundEffect(SOUND_CIRCULAR_SAW);
                                         break;
                                     case 2:
-                                        PlaySoundEffect(38);
+                                        PlaySoundEffect(SOUND_JACKHAMMER);
                                         break;
                                     case 3:
-                                        PlaySoundEffect(39);
+                                        PlaySoundEffect(SOUND_SAW);
                                         break;
                                     case 4:
-                                        PlaySoundEffect(32);
+                                        PlaySoundEffect(SOUND_CRANE);
                                         break;
                                 }
                             break;
@@ -594,10 +594,10 @@ void SpawnActorAtPosition(int32_t Position, uint16_t Kind)
                         if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0) {
                             switch (Random(2)) {
                                 case 0:
-                                    PlaySoundEffect(22);
+                                    PlaySoundEffect(SOUND_EXPLOSION1);
                                     break;
                                 case 1:
-                                    PlaySoundEffect(23);
+                                    PlaySoundEffect(SOUND_EXPLOSION2);
                                     break;
                             }
                         }
@@ -607,10 +607,10 @@ void SpawnActorAtPosition(int32_t Position, uint16_t Kind)
                         if (IsPackedPositionVisible(POINT_BITS(SLOT.TileX)) != 0) {
                             switch (Random(2)) {
                                 case 0:
-                                    PlaySoundEffect(21);
+                                    PlaySoundEffect(SOUND_CRASH);
                                     break;
                                 case 1:
-                                    PlaySoundEffect(5);
+                                    PlaySoundEffect(SOUND_DEMOLITION);
                                     break;
                             }
                         }
@@ -1681,25 +1681,25 @@ void PlayActorSoundWithRemovalChance(uint16_t ActorIndex)
         case 22:
             switch (Random(3)) {
                 case 0:
-                    PlaySoundEffect(2);
+                    PlaySoundEffect(SOUND_CHIKLI);
                     break;
                 case 1:
-                    PlaySoundEffect(15);
+                    PlaySoundEffect(SOUND_BICYCLE);
                     break;
                 case 2:
-                    PlaySoundEffect(44);
+                    PlaySoundEffect(SOUND_EFFECT_2_ALIAS);
                     break;
             }
             break;
         case 17:
-            PlaySoundEffect(4);
+            PlaySoundEffect(SOUND_HORN3);
             break;
         case 18:
-            PlaySoundEffect(43);
+            PlaySoundEffect(SOUND_EFFECT_3_ALIAS);
             break;
         case 19:
         case 20:
-            PlaySoundEffect(3);
+            PlaySoundEffect(SOUND_HORN);
             break;
     }
 }

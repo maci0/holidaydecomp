@@ -50,7 +50,7 @@ void NEAR DrawAuctionAnimationFrame(void)
                     AuctionStageSpritePositions[AuctionStageSpriteFrame].Y);
         AuctionStageSpriteFrame++;
         if (AuctionStageSpriteFrame == 5)
-            PlaySoundEffect(20);
+            PlaySoundEffect(SOUND_AUCTION_GAVEL);
         if (AuctionStageSpriteFrame == 7) {
             AuctionStageSpriteFrame = 0;
             AuctionStageSpriteAnimating = 0;
@@ -446,13 +446,13 @@ void TAuktionsform__Timer3Timer(TObject Sender, void *Self)
                 AuctionTickStamp = GetTickCount();
                 switch (AuctionPhase) {
                     case 1:
-                        PlaySoundEffect(26);
+                        PlaySoundEffect(SOUND_AUCTION_GOING_ONCE);
                         break;
                     case 2:
-                        PlaySoundEffect(27);
+                        PlaySoundEffect(SOUND_AUCTION_GOING_TWICE);
                         break;
                     case 3:
-                        PlaySoundEffect(28);
+                        PlaySoundEffect(SOUND_AUCTION_SOLD);
                         break;
                 }
                 AuctionStageSpriteAnimating = 1;

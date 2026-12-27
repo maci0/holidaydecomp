@@ -117,110 +117,110 @@ void LoadEndingText(TEndingWindowView *Window)
             SKIP_LINES(ENDING_COUNT);
         switch (ScenarioStateFlags[0]) {
 #ifdef ENGLISH
-            case 0:
+            case SCENARIO_RETIREMENT:
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(13);
                 break;
-            case 7:
+            case SCENARIO_TUTORIAL:
                 ReadLnEnd(CaptionFile);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(12);
                 break;
-            case 1:
+            case SCENARIO_MONEY:
                 SKIP_LINES(2);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(11);
                 break;
-            case 2:
+            case SCENARIO_GUESTS:
                 SKIP_LINES(3);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(10);
                 break;
-            case 3:
+            case SCENARIO_KING:
                 SKIP_LINES(4);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(9);
                 break;
-            case 4:
+            case SCENARIO_LUXURY:
                 SKIP_LINES(5);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(8);
                 break;
-            case 5:
+            case SCENARIO_SURFER:
                 SKIP_LINES(6);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(7);
                 break;
-            case 6:
+            case SCENARIO_ECO:
                 SKIP_LINES(7);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(6);
                 break;
-            case 8:
+            case SCENARIO_EAST_FRISIA:
                 SKIP_LINES(8);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(5);
                 break;
-            case 9:
+            case SCENARIO_CAMPER:
                 SKIP_LINES(9);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(4);
                 break;
-            case 10:
+            case SCENARIO_BED_AND_BREAKFAST:
                 SKIP_LINES(10);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(3);
                 break;
-            case 11:
+            case SCENARIO_PR_MIRACLE:
                 SKIP_LINES(11);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(2);
                 break;
-            case 12:
+            case SCENARIO_HURRY:
                 SKIP_LINES(12);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(1);
                 break;
-            case 13:
+            case SCENARIO_CHALLENGE:
                 SKIP_LINES(13);
                 READ_TEXT(SUMMARY_LABEL(4));
                 break;
 #else
-            case 0:
+            case SCENARIO_RETIREMENT:
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(7);
                 break;
-            case 7:
+            case SCENARIO_TUTORIAL:
                 ReadLnEnd(CaptionFile);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(6);
                 break;
-            case 1:
+            case SCENARIO_MONEY:
                 SKIP_LINES(2);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(5);
                 break;
-            case 2:
+            case SCENARIO_GUESTS:
                 SKIP_LINES(3);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(4);
                 break;
-            case 3:
+            case SCENARIO_KING:
                 SKIP_LINES(4);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(3);
                 break;
-            case 4:
+            case SCENARIO_LUXURY:
                 SKIP_LINES(5);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(2);
                 break;
-            case 5:
+            case SCENARIO_SURFER:
                 SKIP_LINES(6);
                 READ_TEXT(SUMMARY_LABEL(4));
                 SKIP_LINES(1);
                 break;
-            case 6:
+            case SCENARIO_ECO:
                 SKIP_LINES(7);
                 READ_TEXT(SUMMARY_LABEL(4));
                 break;
@@ -284,7 +284,7 @@ void InitializeEndingWindow(TEndingWindowView *Window)
     INITIALIZE_BUTTON(1, 119, TNativeEndingScoresButton);
     INITIALIZE_BUTTON(2, 223, TNativeEndingQuitButton);
     INITIALIZE_BUTTON(3, 327, TEndingStartMenuButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TNativeEndingCloseButton_VMT), &Window->SummaryButtons[4]);
     INITIALIZE_LABEL(0, 1, 0, 416, 16);
     INITIALIZE_LABEL(1, 9, 32, 400, 32);
@@ -394,46 +394,46 @@ void ShowGameOutcomeMovie(TEndingWindowView *Window)
     if (EndingFinanceColorState[1] != 0 && ScenarioStateFlags[1] == 0) {
         PLAY_FILE(MusikPlayer, MusicDirectory, CODE_TEXT("gewonn.mid"));
         switch (ScenarioStateFlags[0]) {
-            case 0:
+            case SCENARIO_RETIREMENT:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABrente.avi"));
                 break;
-            case 1:
+            case SCENARIO_MONEY:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABgeld.avi"));
                 break;
-            case 3:
+            case SCENARIO_KING:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABking.avi"));
                 break;
-            case 2:
+            case SCENARIO_GUESTS:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABleute.avi"));
                 break;
-            case 6:
+            case SCENARIO_ECO:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABoeko.avi"));
                 break;
-            case 5:
+            case SCENARIO_SURFER:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABsurfer.avi"));
                 break;
-            case 4:
+            case SCENARIO_LUXURY:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABluxus.avi"));
                 break;
         }
 #ifdef ENGLISH
         switch (ScenarioStateFlags[0]) {
-            case 8:
+            case SCENARIO_EAST_FRISIA:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABFries.avi"));
                 break;
-            case 9:
+            case SCENARIO_CAMPER:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABCamper.avi"));
                 break;
-            case 10:
+            case SCENARIO_BED_AND_BREAKFAST:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABBBonly.avi"));
                 break;
-            case 11:
+            case SCENARIO_PR_MIRACLE:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABPRWund.avi"));
                 break;
-            case 12:
+            case SCENARIO_HURRY:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABHurry.avi"));
                 break;
-            case 13:
+            case SCENARIO_CHALLENGE:
                 PLAY_FILE(Filmplayer, MovieDirectory, CODE_TEXT("ABChalle.avi"));
                 break;
         }

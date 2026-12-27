@@ -65,7 +65,7 @@ void TStartGameButton__Activate(TBitmapButton *Self)
     PStrStore(StartFormPtr->PlayerNameInput.Text, PlayerNames[0], 255);
     PStrStore(StartFormPtr->PlayerNameInput.Text, FirstOwnerDisplayName, 255);
     TForm__Hide(StartFormPtr);
-    COMPONENT_TAG(BackgroundFormPtr->Timer1) = 1000;
+    COMPONENT_TAG(BackgroundFormPtr->Timer1) = STARTUP_STAGE_FINISH_START_MENU;
     BackgroundFormPtr->LoadMapFlag = 0;
     BackgroundFormPtr->ScenarioModeFlag = StartScenarioModeActive == 1;
     TTimer__SetInterval(1, BackgroundFormPtr->Timer1);
@@ -95,7 +95,7 @@ void TStartScenarioModeButton__Activate(void *Self)
     With = StartFormPtr;
     if (StartScenarioModeActive == 0) {
         StartScenarioModeActive = 1;
-        ScenarioIndex = 1;
+        ScenarioIndex = SCENARIO_MONEY;
         DISABLE(OpponentCountRowMiddleLabel);
         DISABLE(OpponentCountLabel);
         DISABLE(TerrainPresetRowLeftLabel);
@@ -142,7 +142,7 @@ void TStartScenarioModeButton__Activate(void *Self)
 #endif
     } else {
         StartScenarioModeActive = 0;
-        ScenarioIndex = 0;
+        ScenarioIndex = SCENARIO_RETIREMENT;
         DISABLE(ScenarioDescriptionLabel);
         DISABLE(ScenarioToggles[0].Toggle.Label);
         DISABLE(ScenarioToggles[1].Toggle.Label);
@@ -406,7 +406,7 @@ void TStartGreenToggle__Activate(void *Self)
 void TStartScenario1Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 1;
+    ScenarioIndex = SCENARIO_MONEY;
     Form = StartFormPtr;
     CLEAR_SCENARIO(1);
     CLEAR_SCENARIO(2);
@@ -430,7 +430,7 @@ void TStartScenario1Toggle__Activate(void *Self)
 void TStartScenario2Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 2;
+    ScenarioIndex = SCENARIO_GUESTS;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(2);
@@ -454,7 +454,7 @@ void TStartScenario2Toggle__Activate(void *Self)
 void TStartScenario3Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 3;
+    ScenarioIndex = SCENARIO_KING;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -478,7 +478,7 @@ void TStartScenario3Toggle__Activate(void *Self)
 void TStartScenario4Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 4;
+    ScenarioIndex = SCENARIO_LUXURY;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -502,7 +502,7 @@ void TStartScenario4Toggle__Activate(void *Self)
 void TStartScenario5Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 5;
+    ScenarioIndex = SCENARIO_SURFER;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -526,7 +526,7 @@ void TStartScenario5Toggle__Activate(void *Self)
 void TStartScenario6Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 6;
+    ScenarioIndex = SCENARIO_ECO;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -550,7 +550,7 @@ void TStartScenario6Toggle__Activate(void *Self)
 void TStartScenario8Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 8;
+    ScenarioIndex = SCENARIO_EAST_FRISIA;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -570,7 +570,7 @@ void TStartScenario8Toggle__Activate(void *Self)
 void TStartScenario9Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 9;
+    ScenarioIndex = SCENARIO_CAMPER;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -590,7 +590,7 @@ void TStartScenario9Toggle__Activate(void *Self)
 void TStartScenario10Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 10;
+    ScenarioIndex = SCENARIO_BED_AND_BREAKFAST;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -610,7 +610,7 @@ void TStartScenario10Toggle__Activate(void *Self)
 void TStartScenario11Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 11;
+    ScenarioIndex = SCENARIO_PR_MIRACLE;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -630,7 +630,7 @@ void TStartScenario11Toggle__Activate(void *Self)
 void TStartScenario12Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 12;
+    ScenarioIndex = SCENARIO_HURRY;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -650,7 +650,7 @@ void TStartScenario12Toggle__Activate(void *Self)
 void TStartScenario13Toggle__Activate(void *Self)
 {
     TStartform *Form;
-    ScenarioIndex = 13;
+    ScenarioIndex = SCENARIO_CHALLENGE;
     Form = StartFormPtr;
     CLEAR_SCENARIO(0);
     CLEAR_SCENARIO(1);
@@ -672,7 +672,7 @@ void TStartScenario13Toggle__Activate(void *Self)
 void TStartform__MaperstButtonClick(TObject Sender, void *Self)
 {
     TForm__Hide(Self);
-    COMPONENT_TAG(BackgroundFormPtr->Timer1) = 700;
+    COMPONENT_TAG(BackgroundFormPtr->Timer1) = STARTUP_STAGE_GENERATE_CUSTOM_MAP;
     TTimer__SetInterval(1, BackgroundFormPtr->Timer1);
     TTimer__SetEnabled(1, BackgroundFormPtr->Timer1);
 }
@@ -920,7 +920,7 @@ void InitializeStartWindow(TStartform *Window)
                               VMT_OFFSET(TStartScenarioModeButton_VMT), &Window->ScenarioModeButton);
     TBitmapButton__Initialize(&Window->ButtonBitmap, &Window->ButtonPressedBitmap, NO_CAPTION, 9, 178, 306, 144, 22,
                               VMT_OFFSET(TStartLoadButton_VMT), &Window->LoadGameButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TStartExitButton_VMT), &Window->ExitButton);
     TTextLabel__Initialize(NO_CAPTION, 1, 1, 0, 60, 500, 16, VMT_OFFSET(TNativeTextLabel_VMT), &Window->FullWidthLabel);
     TTextLabel__Initialize(NO_CAPTION, 0, 10, 18, 85, 140, 16, VMT_OFFSET(TNativeTextLabel_VMT),

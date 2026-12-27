@@ -560,7 +560,7 @@ void InitializeHighScoreWindow(Thighscoreform *Window)
     LOAD_BITMAP(Temp, CODE_TEXT("straknpr.bmp"), Window->SelectedCategoryToggleBitmap);
 #endif
     INITIALIZE_ACTION_BUTTON(CloseButton, 1, 528, TNativeHighScoreCloseButton);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TNativeHighScoreBackButton_VMT), &Window->BackButton);
     INITIALIZE_ACTION_BUTTON(ClearButton, 2, 421, TNativeHighScoreClearButton);
 #ifdef ENGLISH
@@ -595,44 +595,44 @@ void InitializeHighScoreWindow(Thighscoreform *Window)
     TControl__SetTop((DisplayHeight - Window->Form.Height) / 2, Window);
     TControl__SetLeft((DisplayWidth - Window->Form.Width) / 2, Window);
     switch ((int8_t)ScenarioIndex) {
-        case 0:
+        case SCENARIO_RETIREMENT:
             SELECT_CATEGORY(6);
             break;
-        case 1:
+        case SCENARIO_MONEY:
             SELECT_CATEGORY(0);
             break;
-        case 2:
+        case SCENARIO_GUESTS:
             SELECT_CATEGORY(1);
             break;
-        case 3:
+        case SCENARIO_KING:
             SELECT_CATEGORY(2);
             break;
-        case 4:
+        case SCENARIO_LUXURY:
             SELECT_CATEGORY(3);
             break;
-        case 5:
+        case SCENARIO_SURFER:
             SELECT_CATEGORY(4);
             break;
-        case 6:
+        case SCENARIO_ECO:
             SELECT_CATEGORY(5);
             break;
 #ifdef ENGLISH
-        case 8:
+        case SCENARIO_EAST_FRISIA:
             SELECT_CATEGORY(7);
             break;
-        case 9:
+        case SCENARIO_CAMPER:
             SELECT_CATEGORY(8);
             break;
-        case 10:
+        case SCENARIO_BED_AND_BREAKFAST:
             SELECT_CATEGORY(9);
             break;
-        case 11:
+        case SCENARIO_PR_MIRACLE:
             SELECT_CATEGORY(10);
             break;
-        case 12:
+        case SCENARIO_HURRY:
             SELECT_CATEGORY(11);
             break;
-        case 13:
+        case SCENARIO_CHALLENGE:
             SELECT_CATEGORY(12);
             break;
 #endif

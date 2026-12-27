@@ -179,50 +179,50 @@ uint8_t NEAR HasPlayerWonScenario(void)
 {
     uint8_t ScenarioWon;
     switch (ScenarioStateFlags[0]) {
-        case 0:
+        case SCENARIO_RETIREMENT:
             ScenarioWon = GetCalendarYear(GameCalendar) == 2056;
             break;
-        case 1:
+        case SCENARIO_MONEY:
             ScenarioWon = ComputeActorNetWorth(PLAYER) >= 50000000;
             break;
-        case 2:
+        case SCENARIO_GUESTS:
             ScenarioWon = SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) >= 120000;
             break;
-        case 3:
+        case SCENARIO_KING:
             ScenarioWon = !BANKRUPT(PLAYER) && BANKRUPT(2) && BANKRUPT(3) && BANKRUPT(4) && BANKRUPT(5) &&
                           BANKRUPT(6) && BANKRUPT(7) && BANKRUPT(8);
             break;
-        case 4:
+        case SCENARIO_LUXURY:
             ScenarioWon = SumActorGuestsAboveFee320(PLAYER) >= 4000;
             break;
-        case 5:
+        case SCENARIO_SURFER:
             ScenarioWon = SumActorSurfRentalQuantity(PLAYER) >= 4000;
             break;
-        case 6:
+        case SCENARIO_ECO:
             ScenarioWon =
                 SumRecentFinanceHistory(PLAYER, FinanceMenuFormPtr) >= 12000 && ComputeWeightedRegionScore() > 70;
             break;
 #ifdef ENGLISH
-        case 8:
+        case SCENARIO_EAST_FRISIA:
             ScenarioWon = HasSingleRegionAtThreshold42();
             break;
-        case 9:
+        case SCENARIO_CAMPER:
             ScenarioWon = SumActorCampingSiteGuests(PLAYER) >= 5000;
             break;
-        case 10:
+        case SCENARIO_BED_AND_BREAKFAST:
             ScenarioWon = GetCalendarYear(GameCalendar) == 2021;
             break;
-        case 11:
+        case SCENARIO_PR_MIRACLE:
             ScenarioWon = HasNineScenario11Objects(PLAYER);
             break;
-        case 12:
+        case SCENARIO_HURRY:
             ScenarioWon = GetCalendarYear(GameCalendar) == 2001;
             break;
-        case 13:
+        case SCENARIO_CHALLENGE:
             ScenarioWon = AllRegionsMeetScenario13Threshold();
             break;
 #endif
-        case 7:
+        case SCENARIO_TUTORIAL:
             ScenarioWon = (int)GetCalendarYear(GameCalendar) >= 2001 || ComputeActorNetWorth(PLAYER) >= 1000000;
             break;
     }
@@ -236,54 +236,54 @@ uint8_t NEAR HasPlayerLostScenario(void)
 {
     uint8_t ScenarioLost;
     switch (ScenarioStateFlags[0]) {
-        case 0:
+        case SCENARIO_RETIREMENT:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
             if (ScenarioLost)
                 ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
             break;
-        case 1:
+        case SCENARIO_MONEY:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
             break;
-        case 2:
+        case SCENARIO_GUESTS:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
             break;
-        case 3:
+        case SCENARIO_KING:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
             break;
-        case 4:
+        case SCENARIO_LUXURY:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2027;
             break;
-        case 5:
+        case SCENARIO_SURFER:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2007;
             break;
-        case 6:
+        case SCENARIO_ECO:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2017;
             break;
 #ifdef ENGLISH
-        case 8:
+        case SCENARIO_EAST_FRISIA:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2016;
             break;
-        case 9:
+        case SCENARIO_CAMPER:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2011;
             break;
-        case 10:
+        case SCENARIO_BED_AND_BREAKFAST:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
             if (ScenarioLost)
                 ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
             break;
-        case 11:
+        case SCENARIO_PR_MIRACLE:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2026;
             break;
-        case 12:
+        case SCENARIO_HURRY:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
             if (ScenarioLost)
                 ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;
             break;
-        case 13:
+        case SCENARIO_CHALLENGE:
             ScenarioLost = GetCalendarYear(GameCalendar) == 2026;
             break;
 #endif
-        case 7:
+        case SCENARIO_TUTORIAL:
             ScenarioLost = IsActorNewlyBankrupt(PLAYER);
             if (ScenarioLost)
                 ActorStatusPtr->BankruptcyEventIssued[PLAYER - 1] = 1;

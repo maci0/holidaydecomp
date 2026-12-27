@@ -54,7 +54,7 @@ uint8_t HitTestFinanceItem(uint16_t X, uint16_t Y, int8_t ItemIndex, TFinanceWin
         Self->PressedButton = (Item);                                                                                  \
         DrawFinancePressedItem((Item), Self);                                                                          \
         TControl__Refresh(Self->Image);                                                                                \
-        PlaySoundEffect(8);                                                                                            \
+        PlaySoundEffect(SOUND_BUTTON_HIGH);                                                                                            \
     }
 
 #ifdef SPLICE
@@ -94,7 +94,7 @@ void TGeldmenuform__BildimageMouseDown(TObject Sender, uint8_t Button, uint8_t S
             Action;                                                                                                    \
         }                                                                                                              \
         TControl__Refresh(Self->Image);                                                                                \
-        PlaySoundEffect(10);                                                                                           \
+        PlaySoundEffect(SOUND_BUTTON_LOW);                                                                                           \
     }
 #define SHOW_LOAN_CHANGE()                                                                                             \
     RefreshFinanceAccountSummary(Self);                                                                                \
@@ -144,7 +144,7 @@ void TGeldmenuform__UeberschriftDown(TObject Sender, uint8_t Button, uint8_t Shi
         Self->PressedButton = 5;
         DrawFinancePressedItem(5, Self);
         TControl__Refresh(Self->Heading);
-        PlaySoundEffect(8);
+        PlaySoundEffect(SOUND_BUTTON_HIGH);
     }
     if (HitTestFinanceItem(X, Y, 6, Self) != 0) {
         Self->PressedButton = 6;
@@ -181,7 +181,7 @@ void TGeldmenuform__UeberschriftUp(TObject Sender, uint8_t Button, uint8_t Shift
     if (Button == 0 && Self->PressedButton == 5) {
         RestoreFinanceReleasedItem(5, Self);
         TControl__Refresh(Self->Heading);
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
         if (HitTestFinanceItem(X, Y, 5, Self) != 0)
             CloseFinanceWindow(FinanceMenuFormPtr);
     }
@@ -204,13 +204,13 @@ void TGeldmenuform__MenuImageMouseDown(TObject Sender, uint8_t Button, uint8_t S
             Self->PressedButton = 15;
             DrawFinancePressedItem(15, Self);
             TControl__Refresh(Self->Menu);
-            PlaySoundEffect(8);
+            PlaySoundEffect(SOUND_BUTTON_HIGH);
         } else {
             int8_t ItemIndex;
             for (ItemIndex = 9; ItemIndex <= 14; ItemIndex++) {
                 if (HitTestFinanceItem(X, Y, ItemIndex, Self) != 0 && FinanceModeByItem[ItemIndex] != Self->ViewMode) {
                     SetFinanceViewMode(FinanceModeByItem[ItemIndex], Self);
-                    PlaySoundEffect(9);
+                    PlaySoundEffect(SOUND_BUTTON_MID);
                 }
             }
         }
@@ -238,7 +238,7 @@ void TGeldmenuform__MenuImageMouseUp(TObject Sender, uint8_t Button, uint8_t Shi
         else if (Self->PressedButton == 15) {
             RestoreFinanceReleasedItem(15, Self);
             TControl__Refresh(Self->Menu);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
             if (HitTestFinanceItem(X, Y, 15, Self) != 0)
                 CloseFinanceWindow(FinanceMenuFormPtr);
         }
@@ -936,11 +936,11 @@ void ShowFinanceWindow(TFinanceWindowState *Window)
     RefreshFinanceAccountTotals(Window);
     TControl__BringToFront(Window);
     TControl__SetHeight(Window->ItemBounds[0].Bottom - 1, Window);
-    PlaySoundEffect(13);
+    PlaySoundEffect(SOUND_WINDOW_OPEN);
     if (Window->ViewMode == 1)
-        PlaySoundEffect(37);
+        PlaySoundEffect(SOUND_PAYMENT);
     else
-        PlaySoundEffect(13);
+        PlaySoundEffect(SOUND_WINDOW_OPEN);
 }
 #endif
 
@@ -948,8 +948,8 @@ void ShowFinanceWindow(TFinanceWindowState *Window)
 /* ADDRESS: MAIN 0x000e2bb4 */
 void CloseFinanceWindow(void *Window)
 {
-    PlaySoundEffect(14);
-    DeactivateModeButton(4);
+    PlaySoundEffect(SOUND_WINDOW_CLOSE);
+    DeactivateModeButton(MODE_BUTTON_FINANCES);
     TControl__SetHeight(0, Window);
     TControl__BringToFront(MainScreenFormPtr);
 }

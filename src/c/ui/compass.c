@@ -104,7 +104,7 @@ void TKompassform__InitializeCompass(TKompassform *Self)
     LOAD_BITMAP(Temp, CODE_TEXT("kompnopr.bmp"), Self->Bitmaps[6]);
     LOAD_BITMAP(Temp, CODE_TEXT("kompwe.bmp"), Self->Bitmaps[7]);
     LOAD_BITMAP(Temp, CODE_TEXT("kompwepr.bmp"), Self->Bitmaps[8]);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TCompassCollapseButton_VMT), &Self->CollapseButton);
     INITIALIZE_FACING(0, 20, 53, South);
     INITIALIZE_FACING(1, 37, 36, East);

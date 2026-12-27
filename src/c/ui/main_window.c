@@ -1129,7 +1129,7 @@ void InitializeMainWindowControls(THauptschirm *Window)
     CREATE_BITMAP(Window->PressedMinimizeBitmap);
     LOAD_BITMAP(Temp, CODE_TEXT("minimize.bmp"), Window->MinimizeBitmap);
     LOAD_BITMAP(Temp, CODE_TEXT("minimizp.bmp"), Window->PressedMinimizeBitmap);
-    TBitmapButton__Initialize(&SharedButtonBitmaps[0], &SharedButtonBitmaps[1], NO_CAPTION, 9, 0, 0, 16, 16,
+    TBitmapButton__Initialize(&SharedButtonBitmaps[SHARED_BITMAP_CLOSE], &SharedButtonBitmaps[SHARED_BITMAP_CLOSE_PRESSED], NO_CAPTION, 9, 0, 0, 16, 16,
                               VMT_OFFSET(TMainCloseButton_VMT), &Window->MainCloseButton);
     VMT_METHOD(TDrawMethod, Window->MainCloseButton.Control, VMT_ENABLE)(Window->CloseBild, &Window->MainCloseButton);
     TBitmapButton__Initialize(&Window->MinimizeBitmap, &Window->PressedMinimizeBitmap, NO_CAPTION, 9, 0, 0, 16, 16,
@@ -1290,56 +1290,56 @@ void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THa
                 break;
             case '1':
             case 'D':
-                TOGGLE(0);
+                TOGGLE(MODE_BUTTON_FILE_MENU);
                 break;
             case '2':
             case VK_PAUSE:
             case 'P':
-                TOGGLE(1);
+                TOGGLE(MODE_BUTTON_PAUSE);
                 break;
             case '3':
             case 'O':
-                TOGGLE(2);
+                TOGGLE(MODE_BUTTON_OPTIONS);
                 break;
             case '4':
             case 'N':
-                TOGGLE(3);
+                TOGGLE(MODE_BUTTON_NEWS_MONITOR);
                 break;
             case '5':
             case 'G':
-                TOGGLE(4);
+                TOGGLE(MODE_BUTTON_FINANCES);
                 break;
             case '6':
             case 'U':
             case VK_U_UMLAUT:
-                TOGGLE(5);
+                TOGGLE(MODE_BUTTON_OVERVIEW_MAP);
                 break;
             case '7':
             case 'H':
-                TOGGLE(6);
+                TOGGLE(MAP_TOOL_RAISE_TERRAIN);
                 break;
             case '8':
             case 'S':
-                TOGGLE(7);
+                TOGGLE(MAP_TOOL_LOWER_TERRAIN);
                 break;
             case '9':
             case 'A':
-                TOGGLE(8);
+                TOGGLE(MAP_TOOL_DEMOLISH);
                 break;
             case '0':
             case 'Y':
-                TOGGLE(21);
+                TOGGLE(MAP_TOOL_SABOTAGE);
                 break;
             case VK_SHARP_S:
             case 'I':
-                TOGGLE(22);
+                TOGGLE(MAP_TOOL_POINTER);
                 break;
             case VK_F1:
                 TOGGLE(9);
                 break;
             case VK_F2:
 #ifdef ENGLISH
-                if (ScenarioIndex != 10)
+                if (ScenarioIndex != SCENARIO_BED_AND_BREAKFAST)
 #endif
                     TOGGLE(10);
                 break;
@@ -1359,7 +1359,7 @@ void THauptschirm__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, THa
                 TOGGLE(15);
                 break;
             case VK_F8:
-                TOGGLE(16);
+                TOGGLE(MAP_TOOL_CONSTRUCTION_LINE);
                 break;
             case VK_F9:
                 TOGGLE(17);

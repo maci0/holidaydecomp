@@ -178,7 +178,7 @@ void CloseNewsMonitor(void)
         TControl__SetWidth(0, MonitorFormPtr->tvleiimage);
         TControl__SetHeight(0, MonitorFormPtr->tvimage);
         TControl__SetWidth(0, MonitorFormPtr->tvimage);
-        DeactivateModeButton(3);
+        DeactivateModeButton(MODE_BUTTON_NEWS_MONITOR);
         if (NewsVideoPlaying != 0)
             StopMonitorVideo();
         if (NewsSpeechOpen == 1) {
@@ -188,7 +188,7 @@ void CloseNewsMonitor(void)
             NewsSpeechOpen = 0;
         }
         TForm__Hide(MonitorFormPtr);
-        PlaySoundEffect(14);
+        PlaySoundEffect(SOUND_WINDOW_CLOSE);
         TForm__Show(MainScreenFormPtr);
     }
     NewsAudioAndPauseFlags[1] = 0;
@@ -249,7 +249,7 @@ void NEAR DrawNewsEntry(uint16_t NewsIndex)
     } else                                                                                                             \
         NewsSpeechOpen = 0
 #define START_NEWS_PLAYBACK()                                                                                          \
-    PlaySoundEffect(36);                                                                                               \
+    PlaySoundEffect(SOUND_NEWS);                                                                                               \
     NewsPlaybackStartTick = GetTickCount()
 void QueueNewsMessage(uint16_t MessageKind, uint16_t FirstNameIndex, uint16_t SecondNameIndex, int32_t FirstAmount,
                       int32_t SecondAmount, int32_t EventPoint, uint8_t CenterOnEvent)
@@ -337,7 +337,7 @@ void ShowNewsEntry(uint16_t NewsIndex)
         TControl__Hide(MonitorFormPtr->Panel1);
         NewsAudioAndPauseFlags[1] = 1;
         NewsAutoPlaybackActive = 0;
-        ActivateModeButton(3);
+        ActivateModeButton(MODE_BUTTON_NEWS_MONITOR);
         NewsSpeechStartState = 0;
         *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 0; /* Playback.Phase */
         TControl__SetTop(NewsWindowTop, MonitorFormPtr);
@@ -376,10 +376,10 @@ void ShowNewsEntry(uint16_t NewsIndex)
         HideInfoBox(InfoBoxFormPtr);
         TControl__SetEnabled(1, MonitorFormPtr);
         TForm__Show(MonitorFormPtr);
-        PlaySoundEffect(13);
+        PlaySoundEffect(SOUND_WINDOW_OPEN);
         NewsPlaybackStartTick = GetTickCount();
     } else
-        DeactivateModeButton(3);
+        DeactivateModeButton(MODE_BUTTON_NEWS_MONITOR);
 }
 #endif
 
@@ -398,7 +398,7 @@ uint8_t NEAR IsMonitorControlHit(int X, int Y, int8_t RegionIndex)
         BitBlt(NewsTitleDestDC, MonitorControlBounds[Region][0], MonitorControlBounds[Region][1], 32, 32,              \
                NewsButtonStripCanvasHandle, (SourceX), 0, SRCCOPY);                                                    \
         TControl__Refresh(MonitorFormPtr->tvimage);                                                                    \
-        PlaySoundEffect(8);                                                                                            \
+        PlaySoundEffect(SOUND_BUTTON_HIGH);                                                                                            \
     }
 
 #ifdef SPLICE
@@ -423,7 +423,7 @@ void HandleMonitorImageMouseDown(int X, int Y)
     if (IsMonitorControlHit(X, Y, 1) && NewsMonitorInputReady == 1) {
         NewsPressedRegion = 1;
         TControl__Refresh(MonitorFormPtr->tvimage);
-        PlaySoundEffect(8);
+        PlaySoundEffect(SOUND_BUTTON_HIGH);
     }
     if (IsMonitorControlHit(X, Y, 4) && NewsMonitorInputReady == 1)
         PRESS_STRIP(4, 108)
@@ -442,7 +442,7 @@ void HandleMonitorImageMouseUp(int X, int Y)
             SelectedNewsIndex = 0;
         *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 3; /* Playback.Phase */
         DrawNewsEntry(SelectedNewsIndex);
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
     }
     if (IsMonitorControlHit(X, Y, 3) && NewsMonitorInputReady == 0 && NewsPressedRegion == 3) {
         if (SelectedNewsIndex < LatestNewsSlotIndex)
@@ -451,7 +451,7 @@ void HandleMonitorImageMouseUp(int X, int Y)
             SelectedNewsIndex = LatestNewsSlotIndex;
         *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 3;
         DrawNewsEntry(SelectedNewsIndex);
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
     }
     if (IsMonitorControlHit(X, Y, 1) && NewsMonitorInputReady == 0 && NewsPressedRegion == 1) {
         if (NewsCenterOnEvent == 1) {
@@ -459,18 +459,18 @@ void HandleMonitorImageMouseUp(int X, int Y)
             RecenterMainMapViewport(NewsQueuePtr[SelectedNewsIndex].PreviousViewportX,
                                     NewsQueuePtr[SelectedNewsIndex].PreviousViewportY, MainScreenFormPtr);
             TControl__Refresh(MainScreenFormPtr->Hauptbild);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
         } else {
             NewsCenterOnEvent = 1;
             RecenterMainMapViewport(NewsQueuePtr[SelectedNewsIndex].EventX, NewsQueuePtr[SelectedNewsIndex].EventY,
                                     MainScreenFormPtr);
             TControl__Refresh(MainScreenFormPtr->Hauptbild);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
         }
     }
     if (IsMonitorControlHit(X, Y, 4) && NewsMonitorInputReady == 0 && NewsPressedRegion == 4) {
         NewsMonitorCloseRequested = 1;
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
     }
     NewsMonitorInputReady = 1;
     if (NewsMonitorCloseRequested == 1)
@@ -761,12 +761,12 @@ void NEAR StopNewsPlayback(uint16_t Enclosing)
 #define SHOW_SELECTED_ENTRY()                                                                                          \
     *(int32_t NEAR *)(NewsPlaybackStateBytes + 2) = 3; /* Playback.Phase */                                            \
     DrawNewsEntry(SelectedNewsIndex);                                                                                  \
-    PlaySoundEffect(9)
+    PlaySoundEffect(SOUND_BUTTON_MID)
 #define CENTER_MAP(X, Y)                                                                                               \
     DrawNewsEntry(SelectedNewsIndex);                                                                                  \
     RecenterMainMapViewport(NewsQueuePtr[SelectedNewsIndex].X, NewsQueuePtr[SelectedNewsIndex].Y, MainScreenFormPtr);  \
     TControl__Refresh(MainScreenFormPtr->Hauptbild);                                                                   \
-    PlaySoundEffect(9)
+    PlaySoundEffect(SOUND_BUTTON_MID)
 void TFernseher__FormKeyDown(TObject Sender, uint16_t *Key, uint8_t Shift, void *Self)
 {
     if (Shift == 0 || Shift == SHIFT_KEY) {

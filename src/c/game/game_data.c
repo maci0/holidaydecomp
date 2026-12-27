@@ -41,7 +41,7 @@
     RedrawMainMap(MainScreenFormPtr);                                                                                  \
     AdjustActorBalance(0, 1);                                                                                          \
     DrawRightInfoText((FormatCalendarDate(Temp, GameCalendar), Temp));                                                 \
-    DeactivateModeButton(3);                                                                                           \
+    DeactivateModeButton(MODE_BUTTON_NEWS_MONITOR);                                                                                           \
     RefreshModeButtonBar()
 
 #define SPEEDUP_PRICE 5000L
@@ -478,7 +478,7 @@ void TButtonCallbacks__Draw(TObject C, TBitmapButton *Self)
 uint8_t TButtonCallbacks__HandleMouseDown(uint16_t PointerX, uint16_t PointerY, TObject C, TBitmapButton *Self)
 {
     if (TBitmapControl__HandleMouseDown(PointerX, PointerY, C, Self)) {
-        PlaySoundEffect(8);
+        PlaySoundEffect(SOUND_BUTTON_HIGH);
         return 1;
     }
     return 0;
@@ -490,7 +490,7 @@ uint8_t TButtonCallbacks__HandleMouseDown(uint16_t PointerX, uint16_t PointerY, 
 uint8_t TButtonCallbacks__HandleMouseUp(uint16_t PointerX, uint16_t PointerY, TObject C, TBitmapButton *Self)
 {
     if (TBitmapControl__HandleMouseUp(PointerX, PointerY, C, Self)) {
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
         return 1;
     }
     return 0;
@@ -524,7 +524,7 @@ void TToggleCallbacks__Draw(TObject C, TBitmapToggle *Self)
 void TToggleCallbacks__OnStateChange(TBitmapToggle *Self)
 {
     TBitmapToggle__OnStateChange(Self);
-    PlaySoundEffect(9);
+    PlaySoundEffect(SOUND_BUTTON_MID);
 }
 #endif
 
@@ -551,7 +551,7 @@ void TExtendedToggleCallbacks__Draw(TObject C, TExtendedBitmapToggle *Self)
 void TExtendedToggleCallbacks__OnStateChange(TExtendedBitmapToggle *Self)
 {
     TBitmapToggle__OnStateChange(&Self->Toggle); /* inherited: TExtendedBitmapToggle does not override it */
-    PlaySoundEffect(9);
+    PlaySoundEffect(SOUND_BUTTON_MID);
 }
 #endif
 
@@ -572,7 +572,7 @@ void TScenarioToggleCallbacks__Draw(TObject C, TExtendedBitmapToggle *Self)
 void TScenarioToggleCallbacks__OnStateChange(TExtendedBitmapToggle *Self)
 {
     TBitmapToggle__OnStateChange(&Self->Toggle);
-    PlaySoundEffect(9);
+    PlaySoundEffect(SOUND_BUTTON_MID);
 }
 #endif
 
@@ -593,7 +593,7 @@ void TAlternateToggleCallbacks__Draw(TObject C, TBitmapToggle *Self)
 void TAlternateToggleCallbacks__OnStateChange(TBitmapToggle *Self)
 {
     TBitmapToggle__OnStateChange(Self);
-    PlaySoundEffect(9);
+    PlaySoundEffect(SOUND_BUTTON_MID);
 }
 #endif
 
@@ -619,7 +619,7 @@ void TTextInputCallbacks__Draw(TObject C, TTextInput *Self)
 void TSliderCallbacks__OnArrowPress(TBitmapSlider *Self)
 {
     TBitmapSlider__OnArrowPress(Self);
-    PlaySoundEffect(8);
+    PlaySoundEffect(SOUND_BUTTON_HIGH);
 }
 #endif
 
@@ -628,7 +628,7 @@ void TSliderCallbacks__OnArrowPress(TBitmapSlider *Self)
 void TSliderCallbacks__OnRelease(TBitmapSlider *Self)
 {
     TBitmapSlider__OnRelease(Self);
-    PlaySoundEffect(10);
+    PlaySoundEffect(SOUND_BUTTON_LOW);
 }
 #endif
 
@@ -637,7 +637,7 @@ void TSliderCallbacks__OnRelease(TBitmapSlider *Self)
 void TSliderCallbacks__OnPageStep(TBitmapSlider *Self)
 {
     TBitmapSlider__OnPageStep(Self);
-    PlaySoundEffect(9);
+    PlaySoundEffect(SOUND_BUTTON_MID);
 }
 #endif
 
@@ -669,7 +669,7 @@ void TListCallbacks__Draw(TObject C, TBitmapList *Self)
 void TListCallbacks__OnSelectionChange(TBitmapList *Self)
 {
     TBitmapList__OnSelectionChange(Self);
-    PlaySoundEffect(9);
+    PlaySoundEffect(SOUND_BUTTON_MID);
 }
 #endif
 
@@ -1259,16 +1259,16 @@ void RestoreBuildOrDefaultMode(void)
     _AL = ActiveMapToolMode;
     if (_AL >= 9 && (_AL <= 15 || (_AL >= 17 && _AL <= 20))) {
         if (BuildMenuFormPtr->ActiveToolLayoutShown != 0) {
-            ActiveMapToolMode = 22;
-            ActivateModeButton(22);
+            ActiveMapToolMode = MAP_TOOL_POINTER;
+            ActivateModeButton(MAP_TOOL_POINTER);
             TBaumenue__CollapseBuildMenu(BuildMenuFormPtr);
         } else {
             ShowBuildMenuForActiveTool(BuildMenuFormPtr);
             ActivateMappedModeButton(ActiveMapToolMode);
         }
     } else {
-        ActiveMapToolMode = 22;
-        ActivateModeButton(22);
+        ActiveMapToolMode = MAP_TOOL_POINTER;
+        ActivateModeButton(MAP_TOOL_POINTER);
     }
     DragPreviewActiveFlag = 0;
 }
@@ -1278,9 +1278,9 @@ void RestoreBuildOrDefaultMode(void)
 /* ADDRESS: MAIN 0x00022bc4 */
 void DeactivateModeAndSelectDefault(uint8_t PreviousButtonIndex)
 {
-    ActiveMapToolMode = 22;
+    ActiveMapToolMode = MAP_TOOL_POINTER;
     DeactivateModeButton(PreviousButtonIndex);
-    ActivateModeButton(22);
+    ActivateModeButton(MAP_TOOL_POINTER);
 }
 #endif
 
@@ -1289,7 +1289,7 @@ void DeactivateModeAndSelectDefault(uint8_t PreviousButtonIndex)
 void NEAR DeactivateMappedModeButton(uint16_t ModeIndex)
 {
     DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
-    if (ModeDeactivationButtonIndices[ModeIndex] == 21)
+    if (ModeDeactivationButtonIndices[ModeIndex] == MAP_TOOL_SABOTAGE)
         TForm__Hide(SabotageFormPtr);
     if (BuildMenuFormPtr->Form.Visible != 0)
         TBaumenue__CollapseBuildMenu(BuildMenuFormPtr);
@@ -1312,35 +1312,35 @@ void HandleModeButtonClick(void)
 void ToggleSelectedModeButton(void)
 {
     if (MainMenuItemIndex != 23) { /* NoMainMenuItem */
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         if (ModeButtonStates[MainMenuItemIndex] == 1) {
             DeactivateModeButton(MainMenuItemIndex);
             switch (MainMenuItemIndex) {
-                case 0:
+                case MODE_BUTTON_FILE_MENU:
                     TForm__Hide(FileMenuForm);
                     break;
-                case 1:
+                case MODE_BUTTON_PAUSE:
                     ClosePauseWindow(PauseFormPtr);
                     break;
-                case 2:
+                case MODE_BUTTON_OPTIONS:
                     TOptionenform__CloseOptionsWindow(OptionsFormPtr);
                     break;
-                case 3:
+                case MODE_BUTTON_NEWS_MONITOR:
                     CloseNewsMonitor();
                     break;
-                case 4:
+                case MODE_BUTTON_FINANCES:
                     CloseFinanceWindow(FinanceMenuFormPtr);
                     break;
-                case 5:
+                case MODE_BUTTON_OVERVIEW_MAP:
                     CloseOverviewWindow(OverviewMapFormPtr);
                     break;
-                case 6:
+                case MAP_TOOL_RAISE_TERRAIN:
                     RestoreBuildOrDefaultMode();
                     break;
-                case 7:
+                case MAP_TOOL_LOWER_TERRAIN:
                     RestoreBuildOrDefaultMode();
                     break;
-                case 8:
+                case MAP_TOOL_DEMOLISH:
                     RestoreBuildOrDefaultMode();
                     break;
                 case 9:
@@ -1364,7 +1364,7 @@ void ToggleSelectedModeButton(void)
                 case 15:
                     RestoreBuildOrDefaultMode();
                     break;
-                case 16:
+                case MAP_TOOL_CONSTRUCTION_LINE:
                     RestoreBuildOrDefaultMode();
                     break;
                 case 17:
@@ -1380,49 +1380,49 @@ void ToggleSelectedModeButton(void)
                 case 20:
                     RestoreBuildOrDefaultMode();
                     break;
-                case 21:
+                case MAP_TOOL_SABOTAGE:
                     TForm__Hide(SabotageFormPtr);
                     RestoreBuildOrDefaultMode();
                     break;
-                case 22:
-                    ActivateModeButton(22);
-                    ActiveMapToolMode = 22;
+                case MAP_TOOL_POINTER:
+                    ActivateModeButton(MAP_TOOL_POINTER);
+                    ActiveMapToolMode = MAP_TOOL_POINTER;
                     break;
             }
         } else {
             ActivateModeButton(MainMenuItemIndex);
-            if (MainMenuItemIndex >= 6 && MainMenuItemIndex <= 22)
+            if (MainMenuItemIndex >= MAP_TOOL_RAISE_TERRAIN && MainMenuItemIndex <= MAP_TOOL_POINTER)
                 DeactivateMappedModeButton(ActiveMapToolMode);
             switch (MainMenuItemIndex) {
-                case 0:
+                case MODE_BUTTON_FILE_MENU:
                     TForm__Show(FileMenuForm);
                     break;
-                case 1:
+                case MODE_BUTTON_PAUSE:
                     PauseFormPtr = TForm__Create(ApplicationObject, NEW_INSTANCE, TPauseform_VMT);
                     ShowPauseWindow(PauseFormPtr);
                     break;
-                case 2:
+                case MODE_BUTTON_OPTIONS:
                     OptionsFormPtr = TForm__Create(ApplicationObject, NEW_INSTANCE, TOptionenform_VMT);
                     TOptionenform__ShowOptionsWindow(OptionsFormPtr);
                     break;
-                case 3:
+                case MODE_BUTTON_NEWS_MONITOR:
                     NewsCenterOnEvent = 0;
                     ShowNewsEntry(SelectedNewsIndex);
                     break;
-                case 4:
+                case MODE_BUTTON_FINANCES:
                     OpenFinanceView(0, FinanceMenuFormPtr);
                     break;
-                case 5:
+                case MODE_BUTTON_OVERVIEW_MAP:
                     ActivateOverviewWindow(OverviewMapFormPtr);
                     break;
-                case 6:
-                    ActiveMapToolMode = 6;
+                case MAP_TOOL_RAISE_TERRAIN:
+                    ActiveMapToolMode = MAP_TOOL_RAISE_TERRAIN;
                     break;
-                case 7:
-                    ActiveMapToolMode = 7;
+                case MAP_TOOL_LOWER_TERRAIN:
+                    ActiveMapToolMode = MAP_TOOL_LOWER_TERRAIN;
                     break;
-                case 8:
-                    ActiveMapToolMode = 8;
+                case MAP_TOOL_DEMOLISH:
+                    ActiveMapToolMode = MAP_TOOL_DEMOLISH;
                     break;
                 case 9:
                     SHOW_BUILD_MENU(9);
@@ -1445,8 +1445,8 @@ void ToggleSelectedModeButton(void)
                 case 15:
                     SHOW_BUILD_MENU(15);
                     break;
-                case 16:
-                    ActiveMapToolMode = 16;
+                case MAP_TOOL_CONSTRUCTION_LINE:
+                    ActiveMapToolMode = MAP_TOOL_CONSTRUCTION_LINE;
                     DragPreviewStartX = HoveredTileX;
                     DragPreviewStartY = HoveredTileY;
                     DragPreviewEndX = HoveredTileX;
@@ -1465,8 +1465,8 @@ void ToggleSelectedModeButton(void)
                 case 20:
                     SHOW_BUILD_MENU(20);
                     break;
-                case 21:
-                    ActiveMapToolMode = 21;
+                case MAP_TOOL_SABOTAGE:
+                    ActiveMapToolMode = MAP_TOOL_SABOTAGE;
                     TForm__Show(SabotageFormPtr);
                     break;
                 case 22:
@@ -1536,15 +1536,15 @@ void AdvanceTimedEvents(void)
                     EVENT.StartThreshold = 0;
                     Position = PackedViewportOrigin;
                     switch (EVENT.Kind) {
-                        case 0:
+                        case TIMED_EVENT_IMMEDIATE_AUCTION:
                             QUEUE_START_NEWS(0);
                             ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
                             break;
-                        case 1:
+                        case TIMED_EVENT_DELAYED_AUCTION:
                             QUEUE_START_NEWS(0);
                             EVENT.ElapsedTicks = 1;
                             break;
-                        case 2:
+                        case TIMED_EVENT_DISASTER:
                             if (GameFeatureFlags[5] != 0) {
                                 EVENT.ElapsedTicks = 1;
                                 switch ((uint16_t)EVENT.StartMessage) {
@@ -1567,20 +1567,20 @@ void AdvanceTimedEvents(void)
                                 QUEUE_START_NEWS(0);
                             }
                             break;
-                        case 3:
+                        case TIMED_EVENT_REPEATING_AUCTION:
                             Position = EVENT.PackedPosition;
                             QUEUE_START_NEWS(0);
                             EVENT.ElapsedTicks = 1;
                             break;
-                        case 4:
+                        case TIMED_EVENT_NEWS_ONLY:
                             QUEUE_START_NEWS(0);
                             break;
-                        case 5:
+                        case TIMED_EVENT_REPEATING_URGENT_AUCTION:
                             Position = EVENT.PackedPosition;
                             QUEUE_START_NEWS(1);
                             EVENT.ElapsedTicks = 1;
                             break;
-                        case 6:
+                        case TIMED_EVENT_UNLOCK_BUILDING:
                             QueueNewsMessage(EVENT.StartMessage, 0, 0, 0, 0, Position, 0);
                             DispatchBuildingChoiceForActor(EVENT.BuildingKind, 0);
                             break;
@@ -1590,11 +1590,11 @@ void AdvanceTimedEvents(void)
             EVENT.ElapsedTicks++;
             if (EVENT.ElapsedTicks == EVENT.CompletionTick) {
                 switch (EVENT.Kind) {
-                    case 1:
+                    case TIMED_EVENT_DELAYED_AUCTION:
                         QUEUE_END_NEWS();
                         ScheduleAuction(EVENT.EndMessage, EVENT.Amount);
                         break;
-                    case 2:
+                    case TIMED_EVENT_DISASTER:
                         if (StormSurgeActive != 0 || EarthquakeActive != 0 || OilSpillActive != 0) {
                             QUEUE_END_NEWS();
                             switch ((uint16_t)EVENT.StartMessage) {
@@ -1618,11 +1618,11 @@ void AdvanceTimedEvents(void)
                             }
                         }
                         break;
-                    case 3:
+                    case TIMED_EVENT_REPEATING_AUCTION:
                         ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
                         EVENT.ElapsedTicks = 0;
                         break;
-                    case 5:
+                    case TIMED_EVENT_REPEATING_URGENT_AUCTION:
                         ScheduleAuction(EVENT.StartMessage, EVENT.Amount);
                         EVENT.ElapsedTicks = 0;
                         break;

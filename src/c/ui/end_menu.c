@@ -101,7 +101,7 @@ void DrawPressedEndMenuButton(int8_t ButtonIndex, TEndeform *Window)
         EndMenuPressedControlId = (Id);                                                                                \
         DrawPressedEndMenuButton((Button), Self);                                                                      \
         TControl__Refresh(Self->EndeImage);                                                                            \
-        PlaySoundEffect(8);                                                                                            \
+        PlaySoundEffect(SOUND_BUTTON_HIGH);                                                                                            \
     } /* EndeImage */
 
 #ifdef SPLICE
@@ -145,7 +145,7 @@ void TEndeform__EndeImageMouseMove(TObject Sender, uint8_t Shift, int X, int Y, 
     {                                                                                                                  \
         RestoreReleasedEndMenuButton((Button), Self);                                                                  \
         TControl__Refresh(Self->EndeImage);                                                                            \
-        PlaySoundEffect(10);                                                                                           \
+        PlaySoundEffect(SOUND_BUTTON_LOW);                                                                                           \
     } /* EndeImage */
 
 #ifdef SPLICE

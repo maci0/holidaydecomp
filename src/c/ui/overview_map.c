@@ -758,7 +758,7 @@ void TUebersichtsmap2__UmschaltDown(TObject Sender, uint8_t Button, uint8_t Shif
         Self->PressedControl = 4;
         BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(Self->ReliefToggleImage);
-        PlaySoundEffect(8);
+        PlaySoundEffect(SOUND_BUTTON_HIGH);
     }
 }
 #endif
@@ -786,7 +786,7 @@ void TUebersichtsmap2__UmschaltUp(TObject Sender, uint8_t Button, uint8_t Shift,
         DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->ReliefToggleImage));
         BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
         TControl__Refresh(Self->ReliefToggleImage);
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
         Self->PressedControl = 0;
     }
 }
@@ -958,27 +958,27 @@ void TUebersichtsmap2__NSScrollDown(TObject Sender, uint8_t Button, uint8_t Shif
         DRAW_PRESSED_ARROW(UpPressedBitmap, 0);
         Self->ScrollUpPressed = 1;
         TControl__Refresh(Self->VerticalScrollImage);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         StepOverviewVerticalScroll(-5, Self);
         StartOverviewVerticalScroll(1, Self);
     } else if (SCROLL_HEIGHT(SCROLLBAR) - 16 <= Y) {
         DRAW_PRESSED_ARROW(DownPressedBitmap, SCROLL_HEIGHT(SCROLLBAR) - 16);
         Self->ScrollDownPressed = 1;
         TControl__Refresh(Self->VerticalScrollImage);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         StepOverviewVerticalScroll(5, Self);
         StartOverviewVerticalScroll(4, Self);
     } else if (Y < GetOverviewVerticalThumbY(Self)) {
         StepOverviewVerticalScroll(-30, Self);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         StartOverviewVerticalScroll(2, Self);
     } else if (Y > GetOverviewVerticalThumbY(Self) + 15) {
         StepOverviewVerticalScroll(30, Self);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         StartOverviewVerticalScroll(3, Self);
     } else {
         Self->VerticalThumbGrabY = Y - GetOverviewVerticalThumbY(Self);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         Self->DraggingVerticalThumb = 1;
     }
 }
@@ -1183,7 +1183,7 @@ void StopOverviewHorizontalScroll(void *UnusedWindow)
 #define CONTROL_HIT(Control) (HitTestOverviewControl(X, Y, Control, Self) != 0)
 #define PRESS_CONTROL(Control)                                                                                         \
     Self->PressedControl = Control;                                                                                    \
-    PlaySoundEffect(9)
+    PlaySoundEffect(SOUND_BUTTON_MID)
 void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t Shift, int X, int Y,
                                          TOverviewWindowView *Self)
 {
@@ -1194,28 +1194,28 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
         DRAW_PRESSED_MENU_ARROW(LeftScrollPressedBitmap, 0);
         Self->PressedControl = 12;
         TControl__Refresh(Self->MenuImage);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         StepOverviewHorizontalScroll(-5, Self);
         StartOverviewHorizontalScroll(1, Self);
     } else if (CONTROL_HIT(14)) {
         DRAW_PRESSED_MENU_ARROW(RightScrollPressedBitmap, OVERVIEW_BOUND(Self, 14).Left);
         Self->PressedControl = 14;
         TControl__Refresh(Self->MenuImage);
-        PlaySoundEffect(9);
+        PlaySoundEffect(SOUND_BUTTON_MID);
         StepOverviewHorizontalScroll(5, Self);
         StartOverviewHorizontalScroll(4, Self);
     } else if (CONTROL_HIT(13)) {
         if (X < GetOverviewHorizontalThumbX(Self)) {
             StepOverviewHorizontalScroll(-30, Self);
-            PlaySoundEffect(9);
+            PlaySoundEffect(SOUND_BUTTON_MID);
             StartOverviewHorizontalScroll(2, Self);
         } else if (X > GetOverviewHorizontalThumbX(Self) + 15) {
             StepOverviewHorizontalScroll(30, Self);
-            PlaySoundEffect(9);
+            PlaySoundEffect(SOUND_BUTTON_MID);
             StartOverviewHorizontalScroll(3, Self);
         } else {
             Self->HorizontalThumbGrabX = X - GetOverviewHorizontalThumbX(Self);
-            PlaySoundEffect(9);
+            PlaySoundEffect(SOUND_BUTTON_MID);
             Self->PressedControl = 13;
         }
     } else if (CONTROL_HIT(16)) {
@@ -1238,7 +1238,7 @@ void TUebersichtsmap2__MenubildMouseDown(TObject Sender, uint8_t Button, uint8_t
         DrawOverviewCloseCaption(Self);
         Self->PressedControl = 21;
         TControl__Refresh(Self->MenuImage);
-        PlaySoundEffect(8);
+        PlaySoundEffect(SOUND_BUTTON_HIGH);
     }
 }
 #endif
@@ -1293,7 +1293,7 @@ void TUebersichtsmap2__MenubildUp(TObject Sender, uint8_t Button, uint8_t Shift,
             RESTORE_MENU_CONTROL(21);
             DrawOverviewCloseCaption(Self);
             TControl__Refresh(Self->MenuImage);
-            PlaySoundEffect(10);
+            PlaySoundEffect(SOUND_BUTTON_LOW);
             if (HitTestOverviewControl(X, Y, Self->PressedControl, Self) != 0)
                 CloseOverviewWindow(Self);
             break;
@@ -1518,7 +1518,7 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
             DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
             BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
             TControl__Refresh(Self->HeadingImage);
-            PlaySoundEffect(8);
+            PlaySoundEffect(SOUND_BUTTON_HIGH);
         }
     } else if (OVERVIEW_BOUND(Self, 3).Left <= X) {
         if ((Shift & 8) != 0) {
@@ -1530,7 +1530,7 @@ void TUebersichtsmap2__HeadingDown(TObject Sender, uint8_t Button, uint8_t Shift
             DestinationDC = TCanvas__GetHandle(TImage__GetCanvas(Self->HeadingImage));
             BitBlt(DestinationDC, OVERVIEW_BOUND(Self, 3).Left, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
             TControl__Refresh(Self->HeadingImage);
-            PlaySoundEffect(8);
+            PlaySoundEffect(SOUND_BUTTON_HIGH);
         }
     } else {
         Self->PressedControl = 1;
@@ -1568,7 +1568,7 @@ void TUebersichtsmap2__HeadingUp(TObject Sender, uint8_t Button, uint8_t Shift, 
     if (Self->PressedControl == 2) {
         RestoreOverviewControlBitmap(&Self->HeadingImage, 2, &Self->SmallHeadingBitmap, Self);
         TControl__Refresh(Self->HeadingImage);
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
         if (HitTestOverviewControl(X, Y, 2, Self) != 0)
             CloseOverviewWindow(Self);
     } else if (Self->PressedControl == 3) {
@@ -1577,7 +1577,7 @@ void TUebersichtsmap2__HeadingUp(TObject Sender, uint8_t Button, uint8_t Shift, 
         else
             RestoreOverviewControlBitmap(&Self->HeadingImage, 3, &Self->SmallHeadingBitmap, Self);
         TControl__Refresh(Self->HeadingImage);
-        PlaySoundEffect(10);
+        PlaySoundEffect(SOUND_BUTTON_LOW);
         if (HitTestOverviewControl(X, Y, 3, Self) != 0) {
             if (Self->LayoutIndex == 0)
                 Self->LayoutIndex = 1;
@@ -1620,9 +1620,9 @@ void DrawOverviewCloseCaption(TOverviewWindowView *Window)
 /* ADDRESS: MAIN 0x00173f7f */
 void CloseOverviewWindow(TOverviewWindowView *Window)
 {
-    PlaySoundEffect(14);
+    PlaySoundEffect(SOUND_WINDOW_CLOSE);
     TControl__SetHeight(0, Window);
-    DeactivateModeButton(5);
+    DeactivateModeButton(MODE_BUTTON_OVERVIEW_MAP);
     TControl__BringToFront(MainScreenFormPtr);
 }
 #endif
@@ -1665,7 +1665,7 @@ void ActivateOverviewWindow(TOverviewWindowView *Window)
     SyncOverviewScrollThumbs(Window);
     DrawOverviewCloseCaption(Window);
     TControl__SetHeight(OVERVIEW_BOUND(Window, 0).Bottom + 1, Window);
-    PlaySoundEffect(13);
+    PlaySoundEffect(SOUND_WINDOW_OPEN);
 }
 #endif
 

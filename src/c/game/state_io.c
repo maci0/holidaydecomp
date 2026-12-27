@@ -374,7 +374,7 @@ void InitializeGameOptions(void)
     NewsAudioAndPauseFlags[1] = 0;
     EndingRatingScore = 0;
     EndingHasRecordedHighScore = 0;
-    ScenarioIndex = 0;
+    ScenarioIndex = SCENARIO_RETIREMENT;
     ScenarioStateFlags[1] = 0;
     EndingFinanceColorState[0] = 0;
     EndingFinanceColorState[1] = 0;
