@@ -112,7 +112,8 @@ typedef struct {
 #define VBE_INFO_REAL_SEG_BYTES 512
 #define DRIVER_ALIGN_PAD_BYTES  16
 #define KB_PER_64K_BLOCK        64
-#define WINEXEC_SUCCESS_MIN     32
+#define WINEXEC_ERROR_LIMIT     32
+#define VBE_INSTALL_OK          1
 #define UNIVBE_SKIP_BANNER_KEY  0x4321
 
 enum {
@@ -193,6 +194,7 @@ static UV_info * UVisInstalled(void)
     regs.x.ax = VBE_FUNC_GET_INFO;
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
+    /* original binary quirk: SciTech returns NULL from int VBEdetectInt (copied from UVisInstalled) */
     if (regs.x.ax != VBE_STATUS_OK)
         return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)
@@ -221,6 +223,7 @@ static int VBEdetectInt(void)
     regs.x.ax = VBE_FUNC_GET_INFO;
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
+    /* original binary quirk: SciTech returns NULL from int VBEdetectInt (copied from UVisInstalled) */
     if (regs.x.ax != VBE_STATUS_OK)
         return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)
@@ -237,6 +240,7 @@ static void disableLowResModes(UV_driverPUB *driver)
 {
     ushort  *p = driver->validModes,*q;
 
+    /* Strip UniVBE low-res (<640px) packed/hi-color/true-color mode IDs (320x200..512x384). */
     while (*p != VBE_MODE_LIST_END) {
         switch (*p) {
             case 0x10D: case 0x10E: case 0x10F:
@@ -285,12 +289,12 @@ static int generateDRVFile(char *driverDir,ibool analyseModes)
     strcpy(filename,driverDir);
     strcat(filename,"WCONFIG.EXE ");
     strcat(filename,buf);
-    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)WINEXEC_SUCCESS_MIN) {
+    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)WINEXEC_ERROR_LIMIT) {
         while (GetModuleUsage(hInst) > 0)
             ClearMessageQueue();
         return 1;
         }
-    /* original binary quirk: SciTech reused DOS spawnl return switch on WinExec error codes */
+    /* original binary quirk: SciTech reused DOS spawnl exit-code switch (0=ok, 1/6=no SVGA) on WinExec error codes */
     switch (retVal = (int)hInst) {
         case -1:
             break;
@@ -306,7 +310,7 @@ static int generateDRVFile(char *driverDir,ibool analyseModes)
     /* Then try in the current directory */
     strcpy(filename,"WCONFIG.EXE ");
     strcat(filename,buf);
-    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)WINEXEC_SUCCESS_MIN) {
+    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)WINEXEC_ERROR_LIMIT) {
         while (GetModuleUsage(hInst) > 0)
             ClearMessageQueue();
         return 1;
@@ -367,6 +371,7 @@ BeginInstall:
             case -1:
                 return UV_errGenerate;
             case 0:
+                /* original binary quirk: DontInstall frees uninitialized driverStart on first pass */
                 errCode = UV_noDetect;
                 goto DontInstall;
             }
@@ -385,6 +390,7 @@ BeginInstall:
         errCode = UV_errNotValid;
         goto DontInstall;
         }
+    /* original binary quirk: dead version string formatting retained from SciTech source */
     sprintf(filename,"%s.%s",UV_getMajorVersion(),UV_getMinorVersion());
     if ((driver->uvInfo.releaseMajor < UV_getMajorVersion()[0]) ||
         ((driver->uvInfo.releaseMajor == UV_getMajorVersion()[0])
@@ -423,7 +429,7 @@ BeginInstall:
     PM_memcpyfn(driverSel,driverOff,driver,size);
 
     PM_callRealMode(driverRSeg,driver->checkInstall,&regs,&sregs);
-    if (regs.x.ax != 1) {
+    if (regs.x.ax != VBE_INSTALL_OK) {
         PM_freeRealSeg(driverSel,driverOff);
         if (secondTime) {
             errCode = UV_errCheckInstall;

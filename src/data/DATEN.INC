@@ -516,7 +516,6 @@ var
   ModeBarGeometry: UIBASE.TModeBarGeometry absolute MapImageHeightAndMenuBytes;
   PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;
 {$ENDIF}
-  NewsAudioFlag: ShortInt absolute NewsAudioAndPauseFlags;
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   OwnerColorState: TOwnerColorState absolute EndingFinanceColorState;
   MapFacing: ShortInt absolute MapFacingStorage;
@@ -527,7 +526,6 @@ var
   GeneratedRiverCount: Word absolute GeneratedRiverCountBytes;
   StatusMessageTicks: Word absolute StatusMessageTicksBytes;
   ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
-  LevelingMinHeightSeedByte: ShortInt absolute LevelingMinHeightSeedBytes;
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
   BytesLabelVMT2: array[0..27] of Byte absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;

@@ -44608,7 +44608,7 @@ measured_at = "2026-12-09T01:28:33+00:00"
 [source.definitions]
 
 [source.files."src/main/HOLIDAY.DPR".MAIN]
-purpose = "Whole-program Delphi entry point and form creation order; no per-function native address."
+purpose = "Main VCL program entry point (MAIN.0x00000043)."
 
 [source.files."src/main/POOLS.PAS".MAIN]
 purpose = "Local generated constant-pool calibration unit; not linked by the game."

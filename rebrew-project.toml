@@ -29,7 +29,6 @@ inventory_file = "src/english/function_structure.json"
 
 [targets.english.compiler]
 cflags = "-$S- -DENGLISH"
-# Reference-only targets. Discovery inventories contain unreviewed native heads.
 [targets.holiuvbe]
 binary = "original/game/holiuvbe.exe"
 format = "ne"
@@ -49,9 +48,8 @@ base_cflags = ""
 [compiler]
 # Rebrew toolchain `delphi-1.0` targets Delphi 1.0 / 16-bit NE. The former
 # `delphi16` value resolved no compiler in any `rebrew` command.
-# Match the toolchain's 300s container budget. Startup alone can consume the
-# default `compile_timeout` of 60s on loaded hosts. Rounds 532-533 timed out
-# eight times in a row (`timed out after 60 seconds`), despite DCC taking 1.4s.
+# Match the toolchain's 300s container budget; container startup alone can exceed
+# a 60s compile timeout on loaded hosts.
 timeout = 300
 profile = "delphi-1.0"
 cflags = "-$S-"
