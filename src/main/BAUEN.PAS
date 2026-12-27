@@ -162,7 +162,7 @@ begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
     InitialRouteFlags^[Actor] := 0;
-    BuildStates^[Actor] := 0;
+    BuildStates^[Actor] := BuildStateChooseCategory;
     BuildBeforeCoverageFlags^[Actor] := 0;
 {$IFDEF WIN32}
     FindFirstOwnedTile(Actor, AIConstructionPtrs.CandidatePoints^[Actor]);

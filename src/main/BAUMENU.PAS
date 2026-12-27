@@ -366,7 +366,7 @@ begin
     ReadLn(DataFile, Line)
   else
     Halt(0);
-  for EntryIndex := 9 to 20 do
+  for EntryIndex := MAP.MapToolFirstBuild to MAP.MapToolLastBuild do
   begin
     if not Eof(DataFile) then
       ReadLn(DataFile, Line)
@@ -389,7 +389,7 @@ begin
   System.Close(DataFile);
   System.Assign(DataFile, MAP.GameDataDirectory + 'Baumenu.dat');
   Reset(DataFile);
-  for Mode := 9 to 20 do
+  for Mode := MAP.MapToolFirstBuild to MAP.MapToolLastBuild do
   begin
     if not Eof(DataFile) then
       ReadLn(DataFile, Line)
@@ -1084,7 +1084,7 @@ begin
     ChoiceVariants^[Mode, ChoiceCounts^[Mode], 0] := BuildingKind;
     case BuildingKind of
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-      113, 117, 88, 92, 96, 100, 104:
+      MAP.FirstSurfVenueIdleTileKind, MAP.FirstSurfVenueActiveTileKind, MAP.FirstHarborTileKind, 92, 96, 100, 104:
         begin
           ChoiceVariants^[Mode, ChoiceCounts^[Mode], 1] := BuildingKind + 1;
           ChoiceVariants^[Mode, ChoiceCounts^[Mode], 2] := BuildingKind + 2;
@@ -1286,7 +1286,7 @@ begin
   GetMem(ControlBounds, SizeOf(TBuildMenuHitTable));
   LoadBuildMenuCaptionsAndBounds;
   GetMem(FirstVisibleChoice, SizeOf(TBuildMenuModeWords));
-  for Mode := 9 to 20 do
+  for Mode := MAP.MapToolFirstBuild to MAP.MapToolLastBuild do
   begin
     SelectedChoice[Mode] := 0;
     ChoiceRotation[Mode] := 0;

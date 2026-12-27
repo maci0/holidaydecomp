@@ -1,6 +1,6 @@
 unit DATEN;
 { Pascal reconstruction of German code segment 2 (16195 bytes).
-  Role: MoDatyp/Namen/ereignis/holiday.mid.
+  Role: data tables, font loaders, window enable state and map queries.
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
@@ -700,7 +700,8 @@ begin
   else
     SteppedPrice := GFX.MinInt32(1000000, Price + 40960);
   case SmallInt(PlacementRules^[Kind].ClassID) of
-    9, 10, 11: SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
+    MAP.AirportBuildingClassId, MAP.HarborBuildingClassId, MAP.UtilityBuildingClassId:
+      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
   else
     if Kind in RevenueRateCappedBuildingKinds then
       SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
@@ -975,10 +976,10 @@ begin
   case ClassCategories[SmallInt(PlacementRules^[TileKind].ClassID)] of
     1..2:
       if (SmallInt(PlacementRules^[TileKind].ClassID) >= 2) and
-        (SmallInt(PlacementRules^[TileKind].ClassID) <= 10) then
+        (SmallInt(PlacementRules^[TileKind].ClassID) <= MAP.HarborBuildingClassId) then
         GetTileStatisticsCategory :=
           GFX.ClassSlotIndices[SmallInt(PlacementRules^[TileKind].ClassID)]
-      else if SmallInt(PlacementRules^[TileKind].ClassID) = 11 then
+      else if SmallInt(PlacementRules^[TileKind].ClassID) = MAP.UtilityBuildingClassId then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
           MAP.PowerPlantTileKind: GetTileStatisticsCategory := 7;

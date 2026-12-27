@@ -463,7 +463,7 @@ begin
   ReadLn(DataFile);
   for ModeIndex := 0 to LastInfoBoxModeIndex do
   begin
-    for RowIndex := 0 to 16 do
+    for RowIndex := 0 to LastInfoBoxRowIndex do
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
@@ -480,7 +480,7 @@ begin
   end
   else
     Halt;
-  for RowIndex := 0 to 16 do
+  for RowIndex := 0 to LastInfoBoxRowIndex do
   begin
     if not Eof(DataFile) then
       ReadLn(DataFile, Line)
@@ -523,7 +523,7 @@ begin
   end
   else
     Halt;
-  for RowIndex := 0 to 16 do
+  for RowIndex := 0 to LastInfoBoxRowIndex do
   begin
     if not Eof(DataFile) then
       ReadLn(DataFile, Line)
@@ -543,7 +543,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for LayoutIndex := 0 to 7 do
+  for LayoutIndex := 0 to LastInfoBoxGroupIndex do
     with InfoTables.GroupLayouts^[LayoutIndex] do
     begin
       Read(DataFile, MinimumWindowWidth);
@@ -567,7 +567,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for ButtonIndex := 0 to 8 do
+  for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     with InfoTables.Buttons^[ButtonIndex] do
     begin
       Read(DataFile, Left);
@@ -577,9 +577,9 @@ begin
     end;
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for LayoutIndex := 0 to 7 do
+  for LayoutIndex := 0 to LastInfoBoxGroupIndex do
   begin
-    for ButtonIndex := 0 to 8 do
+    for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
@@ -593,7 +593,7 @@ begin
   ReadLn(DataFile);
   for ModeIndex := 0 to LastInfoBoxModeIndex do
   begin
-    for LayoutIndex := 0 to 7 do
+    for LayoutIndex := 0 to LastInfoBoxGroupIndex do
     begin
       Read(DataFile, FlagValue);
       if FlagValue = 0 then
@@ -610,7 +610,7 @@ begin
     ReadLn(DataFile, Line)
   else
     Halt;
-  for RowIndex := 0 to 16 do
+  for RowIndex := 0 to LastInfoBoxRowIndex do
     for Pair := 0 to 1 do
     begin
       if not Eof(DataFile) then
@@ -634,7 +634,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for LayoutIndex := 0 to 7 do
+  for LayoutIndex := 0 to LastInfoBoxGroupIndex do
     with InfoTables.GroupLayouts^[LayoutIndex] do
     begin
       Read(DataFile, Text);
@@ -643,7 +643,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile);
   ReadLn(DataFile);
-  for ButtonIndex := 0 to 8 do
+  for ButtonIndex := 0 to LastInfoBoxButtonIndex do
     with InfoTables.Buttons^[ButtonIndex] do
     begin
       Read(DataFile, Text);
@@ -656,10 +656,10 @@ begin
   CloseFile(DataFile);
   {$I+}
 {$IFDEF PLUS}
-  { Widen the trailing unit column uniformly when retail unit strings (e.g. DM/M, müNN)
+  { Widen the trailing unit column uniformly when retail unit strings (e.g. DM/M, m u.NN)
     exceed free-data INFOBOX.DAT's 27px trailing slot, keeping value columns aligned. }
   MaxOverflow := 0;
-  for RowIndex := 0 to 16 do
+  for RowIndex := 0 to LastInfoBoxRowIndex do
     if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
       (TextPairs^[RowIndex, TrailingTextPairIndex] <> '') then
     begin
@@ -676,7 +676,7 @@ begin
     end;
   if MaxOverflow > 0 then
   begin
-    for RowIndex := 0 to 16 do
+    for RowIndex := 0 to LastInfoBoxRowIndex do
       if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
         (TextRows^[RowIndex].ValueTextRight > TextRows^[RowIndex].ValueTextLeft) then
       begin
@@ -684,7 +684,7 @@ begin
           MaxOverflow := TextRows^[RowIndex].ValueTextRight - TextRows^[RowIndex].ValueTextLeft - 36;
       end;
     if MaxOverflow > 0 then
-      for RowIndex := 0 to 16 do
+      for RowIndex := 0 to LastInfoBoxRowIndex do
         if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
           (TextRows^[RowIndex].ValueTextRight > TextRows^[RowIndex].ValueTextLeft) then
         begin
@@ -819,7 +819,7 @@ begin
 {$IFDEF PLUS}
   if DisplayMode = UntrackedBuildingInfoMode then
   begin
-    DrawInfoBoxTextRow(0);
+    DrawInfoBoxTextRow(InfoBoxRowTitle);
     if MAP.WindowUiState.InfoBoxLatched <> 0 then
       DrawInfoGroup(InfoBoxGroupClose);
     Exit;

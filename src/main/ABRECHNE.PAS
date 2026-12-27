@@ -1949,7 +1949,8 @@ begin
         while LodgingCursor <> nil do
         begin
           with LodgingCursor^ do
-            if TileOwnerIdMap^[TileX, TileY] <> 1 then
+            if {$IFDEF PLUS}not IsHumanCompany(TileOwnerIdMap^[TileX, TileY]){$ELSE}
+              TileOwnerIdMap^[TileX, TileY] <> 1{$ENDIF} then
               if BuildingRules^[Kind].Capacity = OccupiedGuests then
                 Fee := DATEN.StepFeeUp(Fee)
               else if ValueRatioScore < MaximumPercent then
@@ -1963,7 +1964,8 @@ begin
         while FacilityCursor <> nil do
         begin
           with FacilityCursor^ do
-            if TileOwnerIdMap^[TileX, TileY] <> 1 then
+            if {$IFDEF PLUS}not IsHumanCompany(TileOwnerIdMap^[TileX, TileY]){$ELSE}
+              TileOwnerIdMap^[TileX, TileY] <> 1{$ENDIF} then
               if AllocatedPercent = MaximumPercent then
                 Price := DATEN.StepPriceUp(Price, Kind)
               else if ValueRatioScore < MaximumPercent then

@@ -83,10 +83,6 @@ procedure LoadBuildingNames;
 procedure LoadBuildingCategoryNames;
 procedure LoadSabotageText;
 procedure LoadErrorMessages;
-var
-  UnusedMonitorSpanFirstWord: Word;
-  UnusedMonitorSpanMiddleBytes: array[0..5] of Byte;
-  UnusedMonitorSpanLastWord: Word;
 type
   TFernseher = class(TForm)
     tvimage: TImage;
@@ -735,8 +731,6 @@ end;
 
 { ADDRESS: MAIN 0x00091939 }
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
-var
-  ButtonBitmaps: array[0..8] of Graphics.TBitmap absolute MAP.SharedButtonBitmaps;
 begin
   if MAP.NewsVideoPlaying = 1 then
     StopMonitorVideo;
@@ -750,7 +744,7 @@ begin
   if IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := MonitorRegionTitleClose;
-    Handles.Source := ButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
+    Handles.Source := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
 {$IFDEF PLUS}
     Handles.Dest := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}

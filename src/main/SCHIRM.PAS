@@ -1236,7 +1236,7 @@ begin
         Enabled and (OverviewMapForm.HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
-        for OverviewItem := 16 to 20 do
+        for OverviewItem := UEMAP2.OverviewCtrlLayerOwnership to UEMAP2.OverviewCtrlLayerTileRatings do
           if HitTestOverviewControl(
             {$IFDEF PLUS}({$ENDIF}CursorPos.X - (Menubild.Left + Left){$IFDEF PLUS}) div UIScale{$ENDIF},
             {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + Menubild.Top){$IFDEF PLUS}) div UIScale{$ENDIF},

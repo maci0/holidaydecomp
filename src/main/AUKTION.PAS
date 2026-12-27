@@ -104,10 +104,6 @@ procedure LoadAuctionTextResources;
 procedure FreeAuctionTextResources;
 procedure ReadAuctionState(var StateFile: file);
 procedure WriteAuctionState(var StateFile: file);
-var
-  UnusedAuctionBytesBeforeWord: array[0..17] of Byte;
-  UnusedAuctionWord: Word;
-  UnusedAuctionBytesAfterWord: array[0..27] of Byte;
 
 implementation
 

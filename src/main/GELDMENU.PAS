@@ -92,7 +92,7 @@ type
     MaxValue, MinValue: LongInt;
     Count, First: Byte;
   end;
-  TFinanceHistoryTable = array[2..5] of TFinanceHistory;
+  TFinanceHistoryTable = array[FinanceViewCashBalance..FinanceViewRatings] of TFinanceHistory;
   PFinanceHistoryTable = ^TFinanceHistoryTable;
   TFinanceModeCycle = array[0..5] of Byte;
   TFinanceModeByItem = array[9..14] of Byte;
@@ -743,7 +743,7 @@ var
   UnusedFrameByte: Byte;
   Total: LongInt;
 begin
-  with FinanceHistoryGraphs^[4] do
+  with FinanceHistoryGraphs^[FinanceViewGuests] do
   begin
     Total := 0;
     for SampleIndex := 1 to Byte(GFX.MinInt32(LongInt(Count), RecentSampleLimit)) do
@@ -1063,7 +1063,7 @@ procedure TGeldmenuform.RecordFinanceHistorySample;
 var
   ActorIndex: Byte;
 begin
-  with FinanceHistoryGraphs^[2] do
+  with FinanceHistoryGraphs^[FinanceViewCashBalance] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
@@ -1079,7 +1079,7 @@ begin
     else
       First := (First + 1) mod HistorySampleCapacity;
   end;
-  with FinanceHistoryGraphs^[3] do
+  with FinanceHistoryGraphs^[FinanceViewNetWorth] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
@@ -1094,7 +1094,7 @@ begin
     else
       First := (First + 1) mod HistorySampleCapacity;
   end;
-  with FinanceHistoryGraphs^[4] do
+  with FinanceHistoryGraphs^[FinanceViewGuests] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
     begin
@@ -1106,7 +1106,7 @@ begin
     else
       First := (First + 1) mod HistorySampleCapacity;
   end;
-  with FinanceHistoryGraphs^[5] do
+  with FinanceHistoryGraphs^[FinanceViewRatings] do
   begin
     for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.ActorStatusPtr^.Ratings[ActorIndex];
@@ -1323,7 +1323,7 @@ begin
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
   Enabled := True;
   FinanceSavedMainMenuItemIndex := MAP.MainMenuItemIndex;
-  FinancePressedButton := 17;
+  FinancePressedButton := FinanceItemBodyBackground;
   RefreshFinanceAccountTotals;
   BringToFront;
 {$IFDEF PLUS}
@@ -1333,7 +1333,7 @@ begin
   Height := FinanceItemBounds^[FinanceItemWindow].Bottom - 1;
 {$ENDIF}
   PlaySoundEffect(SoundWindowOpen);
-  if FinanceViewMode = 1 then
+  if FinanceViewMode = FinanceViewBalance then
     PlaySoundEffect(SoundPayment)
   else
     PlaySoundEffect(SoundWindowOpen);
@@ -1394,14 +1394,14 @@ var
   AccountIndex, GraphIndex: ShortInt;
   SampleIndex, SeriesIndex: Integer;
 begin
-  FinanceViewMode := 0;
+  FinanceViewMode := FinanceViewAccounts;
   GetMem(FinanceItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   GetMem(FinanceWindowLabels, SizeOf(TFinanceWindowLabels));
   GetMem(FinanceCloseLabelBank, SizeOf(TFinanceCloseLabelView));
   GetMem(FinanceHistoryGraphs, SizeOf(TFinanceHistoryTable));
-  for GraphIndex := 2 to 5 do
+  for GraphIndex := FinanceViewCashBalance to FinanceViewRatings do
     case GraphIndex of
-      2, 3:
+      FinanceViewCashBalance, FinanceViewNetWorth:
         begin
           FinanceHistoryGraphs^[GraphIndex].MinValue := -1;
           FinanceHistoryGraphs^[GraphIndex].MaxValue := 1;
@@ -1411,7 +1411,7 @@ begin
             for SampleIndex := 0 to HistorySampleCapacity - 1 do
               FinanceHistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
         end;
-      4:
+      FinanceViewGuests:
         begin
           FinanceHistoryGraphs^[GraphIndex].MinValue := 0;
           FinanceHistoryGraphs^[GraphIndex].MaxValue := 2;
@@ -1421,7 +1421,7 @@ begin
             for SampleIndex := 0 to HistorySampleCapacity - 1 do
               FinanceHistoryGraphs^[GraphIndex].Rows[SampleIndex, SeriesIndex] := 0;
         end;
-      5:
+      FinanceViewRatings:
         begin
           FinanceHistoryGraphs^[GraphIndex].MinValue := 1;
           FinanceHistoryGraphs^[GraphIndex].MaxValue := 100;

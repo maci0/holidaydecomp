@@ -236,7 +236,7 @@ var
   LodgingHead: PMenuEntryView absolute LodgingHeadOffset;
   FacilityHead: PMenuEntryView absolute FacilityHeadOffset;
 begin
-  UnusedFrameWord := 0;
+  UnusedFrameWord := 0; { kept: native dead store; dropping it changes the generated code. }
   WinProcs.BitBlt({$IFDEF PLUS}LogicalCanvas(MenuForm.bild){$ELSE}MenuForm.bild.Canvas{$ENDIF}.Handle,
     0, 47, 290, 201, MenuForm.BackgroundBitmap.Canvas.Handle, 0, 47, SRCCOPY);
   WinProcs.BitBlt({$IFDEF PLUS}LogicalCanvas(MenuForm.bild){$ELSE}MenuForm.bild.Canvas{$ENDIF}.Handle,
@@ -886,7 +886,7 @@ var
   UnusedFrameWord: Word;
   TerrainKind: Word;
 begin
-  UnusedFrameWord := 0;
+  UnusedFrameWord := 0; { kept: native dead store; dropping it changes the generated code. }
   TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
     FlatTerrainSlopeKind:

@@ -2,8 +2,8 @@
 program HOLIDAY;
 { Source: original/holiday.exe, main 0:0043. Module guard, title, eighteen
   CreateForm calls, background setup and Run. Form streams use the tracked
-  asset-free model and local resources. DATAVAL backs initialized game data.
-  No retention loaders run. Keep the uses list within Delphi 1's line limit. }
+  asset-free model and local resources. Owner data includes back initialized
+  game data. Keep the uses list within Delphi 1's line limit. }
 {$IFDEF ENGLISH}
 uses Forms, WinProcs, STATEIO, SESSION, MODEBAR, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPCURS, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,

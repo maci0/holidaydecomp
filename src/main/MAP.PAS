@@ -818,7 +818,6 @@ var
 {$ELSE}
   GameDataPathHead: array[0..145] of Char;
 {$ENDIF}
-  GameDataPathSpan: array[0..145] of Byte absolute GameDataPathHead;
   GameDataDirectory: string[144] absolute GameDataPathHead;
 {$IFNDEF WIN32}
   TextFilesDirectory: array[0..22] of Char;
@@ -835,7 +834,6 @@ var
 {$ELSE}
   BitmapPathHead: array[0..247] of Char;
 {$ENDIF}
-  BitmapPathSpan: array[0..247] of Byte absolute BitmapPathHead;
   BitmapDirectory: string[144] absolute BitmapPathHead;
   MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
   MapScenarioSoundPathStorage: array[0..481] of Byte;
@@ -1285,7 +1283,7 @@ function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
       RaiseHeightRecursive(X, Y - 1);
   end;
 begin
-  if (TerrainHeightMap^[VertexX, VertexY] < 20) and
+  if (TerrainHeightMap^[VertexX, VertexY] < MaxTerrainHeight) and
     (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexX - 2) and
     (TerrainHeightMap^[VertexX, VertexY] <= VertexY - 2) and (TerrainHeightMap^[VertexX, VertexY] <= VertexX - 2) and
     (TerrainHeightMap^[VertexX, VertexY] <= LastMapTileIndex - VertexY - 2) then
@@ -2526,7 +2524,6 @@ end;
 procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
 const
   PolygonRadiusLimit = 50;
-  PolygonRaiseHeightLimit = 20;
 var
   CornerMinusXMinusY: GFX.TSignedMapPoint;
   CornerPlusXMinusY: GFX.TSignedMapPoint;
@@ -2620,7 +2617,7 @@ begin
         until (Integer(Workspace.TerrainPolygonMask^[OffsetX, OffsetY] +
               Workspace.TerrainPolygonBackup^[OffsetX, OffsetY]) <=
             TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY]) or
-          (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= PolygonRaiseHeightLimit) or
+          (TerrainHeightMap^[OffsetX + CenterX, OffsetY + CenterY] >= MaxTerrainHeight) or
           (RaiseHeightWithinBounds(OffsetX + CenterX, OffsetY + CenterY) <> 0);
   end;
 end;
@@ -3300,7 +3297,7 @@ begin
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     case TerrainGeneratorMode of
       TerrainGeneratorClosedPath: GenerateClosedPathTerrain;
-      TerrainGeneratorScattered: GenerateScatteredTerrain(MaxTerrainHeight);
+      TerrainGeneratorScattered: GenerateScatteredTerrain(20);
       TerrainGeneratorCentral: GenerateCentralTerrain;
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));

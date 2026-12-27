@@ -1254,8 +1254,12 @@ begin
   MAP.SpriteBackgroundScratch.ClipSourceY :=
     SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
   case MAP.Slots^[ActorIndex].Kind of
-    26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 46, 47, 48, 49, 50, 51, 52, 59, 60, 61, 62, 63, 64, 65, 66, 67,
-      68, 69, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80:
+    MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
+      MAP.ConstructionSiteActorKind, 39, 40, 41, MAP.HelicopterActorKind, MAP.HelicopterShadowActorKind, 48, 49, 50,
+      51, 52, MAP.DiscoActorKind, 60, 61, 62, 63, 64, MAP.MissHolidayActorKind, 66, 67, 68, 69,
+      MAP.FirstGolfActorKind, MAP.FirstGolfActorKind + 1, MAP.FirstGolfActorKind + 2, MAP.FirstGolfActorKind + 3,
+      MAP.FirstGolfActorKind + 4, MAP.LastGolfActorKind, MAP.FirstTennisEventActorKind,
+      MAP.FirstTennisEventActorKind + 1, MAP.FirstTennisEventActorKind + 2, MAP.LastTennisEventActorKind:
       begin
         MAP.ProjectedSlopeKind := GetRotatedSlopeKind(TileX, TileY);
         MAP.ElevationPixelOffset := Integer(GFX.GetMaxCellHeight(TileX, TileY)) * 9;

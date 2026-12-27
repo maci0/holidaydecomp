@@ -564,7 +564,7 @@ end;
 { ADDRESS: MAIN 0x000b0cdd }
 procedure TStartMode0Toggle.Activate;
 begin
-  DATEN.TerrainGeneratorMode := 0;
+  DATEN.TerrainGeneratorMode := MAP.TerrainGeneratorClosedPath;
   StartForm.Mode1Toggle.ClearSelection(StartForm.Bild);
   StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
 end;
@@ -572,7 +572,7 @@ end;
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
-  DATEN.TerrainGeneratorMode := 1;
+  DATEN.TerrainGeneratorMode := MAP.TerrainGeneratorScattered;
   StartForm.Mode0Toggle.ClearSelection(StartForm.Bild);
   StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
 end;
@@ -580,7 +580,7 @@ end;
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
-  DATEN.TerrainGeneratorMode := 2;
+  DATEN.TerrainGeneratorMode := MAP.TerrainGeneratorCentral;
   StartForm.Mode1Toggle.ClearSelection(StartForm.Bild);
   StartForm.Mode0Toggle.ClearSelection(StartForm.Bild);
 end;
@@ -1521,9 +1521,9 @@ begin
     Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
   end;
   case DATEN.TerrainGeneratorMode of
-    0: Mode0Toggle.Selected := 1;
-    1: Mode1Toggle.Selected := 1;
-    2: Mode2Toggle.Selected := 1;
+    MAP.TerrainGeneratorClosedPath: Mode0Toggle.Selected := 1;
+    MAP.TerrainGeneratorScattered: Mode1Toggle.Selected := 1;
+    MAP.TerrainGeneratorCentral: Mode2Toggle.Selected := 1;
   end;
 {$IFDEF PLUS}
   if DATEN.LanMatch then ShowLanMode;

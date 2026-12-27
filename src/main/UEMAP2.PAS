@@ -2041,7 +2041,7 @@ begin
     ReadLn(InputFile, DataLine)
   else
     Halt(0);
-  for ControlIndex := 16 to 21 do
+  for ControlIndex := OverviewCtrlLayerOwnership to OverviewCtrlCloseButton do
   begin
     if not Eof(InputFile) then
       ReadLn(InputFile, DataLine)
@@ -2058,8 +2058,8 @@ begin
     ReadLn(InputFile, DataLine)
   else
     Halt(0);
-  for Layout := 0 to 1 do
-    for ControlIndex := 0 to 21 do
+  for Layout := OverviewLayoutLarge to OverviewLayoutSmall do
+    for ControlIndex := OverviewCtrlWindow to OverviewCtrlCloseButton do
     begin
       if not Eof(InputFile) then
         ReadLn(InputFile, DataLine)

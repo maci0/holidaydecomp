@@ -527,7 +527,7 @@ begin
   DATEN.TerrainEventFlags.StormSurgeActive := 0;
   DATEN.TerrainEventFlags.EarthquakeActive := 0;
   DATEN.TerrainEventFlags.OilSpillActive := 0;
-  TerrainGeneratorMode := 1;
+  TerrainGeneratorMode := MAP.TerrainGeneratorScattered;
   TerrainPresetRow := 2;
   TerrainPresetColumn := 2;
   GeneratedRiverCount := 5;
@@ -538,7 +538,7 @@ begin
   DATEN.UnusedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
-  DATEN.LevelingMinHeightSeedSaveWord := 20;
+  DATEN.LevelingMinHeightSeedSaveWord := MAP.MaxTerrainHeight;
   DATEN.TerrainSlopeHeights.LeadWord := 1;
   DATEN.TerrainSlopeHeights.ThirdByte := 0;
   DATEN.TerrainSlopeHeights.MidLongInt := 8;

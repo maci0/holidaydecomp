@@ -231,21 +231,17 @@ end;
 
 { ADDRESS: MAIN 0x000c0175 }
 procedure TOptionsScoresButton.Activate;
-var
-  HighScoreForm: TControl absolute MAP.HighscoreFormPtr;
 begin
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;
-  HighScoreForm.Enabled := True;
+  TControl(MAP.HighscoreFormPtr).Enabled := True;
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;
 
 { ADDRESS: MAIN 0x000c01ab }
 procedure TOptionsCreditsButton.Activate;
-var
-  Credits: array[0..17] of TCreditform absolute MAP.MapWorkspacePointers;
 begin
-  Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);
+  MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := Pointer(TCreditform.Create(Application));
   CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;
 end;
 

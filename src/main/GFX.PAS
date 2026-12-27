@@ -212,9 +212,8 @@ procedure ReleaseFontResources;
 procedure WriteGameCalendar(var Stream: file);
 procedure ReadGameCalendar(var Stream: file);
 
-var
-  MonateText6: string;
 {$IFDEF PLUS}
+var
   LanCompanyStatus: string[255];
   LanCompanyStatusSerial: LongWord;
   LanCompanyStatusCode, LanCompanyStatusTileX, LanCompanyStatusTileY: Word;
@@ -386,8 +385,8 @@ end;
 { ADDRESS: MAIN 0x00060465 }
 function GetMappedCategoryName(ClassID: Byte): string;
 begin
-  if (ClassID >= 2) and (ClassID <> 7) and (ClassID <= 11) then
-    if ClassID <= 10 then
+  if (ClassID >= 2) and (ClassID <> 7) and (ClassID <= MAP.UtilityBuildingClassId) then
+    if ClassID <= MAP.HarborBuildingClassId then
       GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[ClassID]]
     else
       GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[7];
