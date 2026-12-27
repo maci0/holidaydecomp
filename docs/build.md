@@ -25,7 +25,7 @@ Follow [fresh-checkout commands](../README.md#build) (tested on Linux x86-64). T
 | `dist/HOLIDAY.EXE` | 672,992 | `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07` |
 | `dist/HOLIDAYE.EXE` | 689,392 | `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9` |
 
-If a hash differs, do not change pinned versions to troubleshoot. The [pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the pre-HD reconstruction. See [Build from C](c-build.md) for C sources.
+If a hash differs, do not change pinned versions to troubleshoot. The [pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the pre-HD reconstruction. See [Build from C](c-build.md) for regenerating C via `pas2bcc`.
 
 `./build.sh english` compiles the same Pascal source with `-DENGLISH` and the English form model/icon into raw `bin/english/HOLIDAY.EXE` and packaged `dist/HOLIDAYE.EXE`. Each build writes a `.MAP` beside its raw EXE. Both packaged builds are byte-identical to retail.
 

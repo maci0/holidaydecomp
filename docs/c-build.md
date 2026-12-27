@@ -2,7 +2,7 @@
 
 ## Routines compiled by a C compiler
 
-`src/c/<area>/<name>.c` contains real C routines grouped into `game/` (`accounting.c`, `construction.c`, `map.c`, ...), `render/` (`graphics.c`, `map_render.c`, `bitmap_controls.c`) and `ui/` (per-window: `build_menu.c`, `finance_menu.c`, ...). Line 1 names the Pascal unit (`/* BAUMENU.PAS: ... */`, read by `pas2bcc.sources`); each file has a sibling header, and `src/c/include` holds `rtl.h`, `vcl.h`, `win16.h`, `data.h` (DGROUP by offset), `types.h` and `platform.h`.
+Generated C unit sources are not committed in this repository; regenerate them on demand from the Pascal sources in `src/main/` with `make c-convert` (`pas2bcc-convert`) using [pas2bcc.toml](../pas2bcc.toml) and the shared runtime headers in `src/c/include/` (`rtl.h`, `vcl.h`, `win16.h`, `types.h`, and `platform.h`). When generated into `src/c/<area>/<name>.c`, line 1 names the Pascal unit (`/* BAUMENU.PAS: ... */`, read by `pas2bcc.sources`).
 
 Compiled with `-ml -p` (functions default to far pascal, pointers to far). `platform.h` defines fixed-width types (Borland C++ 3.1 lacks `<stdint.h>`), `NEAR`/`FAR`/`CDECL` (empty on other compilers), and non-Borland variables for Borland pseudo-registers (`_AX`, `_DL`, ...). `types.h` macros (`FAR_CELL`, `MAKE_LONG`, ...) expand to register-pinned spellings under `__BORLANDC__` and plain expressions elsewhere.
 
@@ -28,12 +28,13 @@ Lines under `#ifdef ENGLISH` are selected before expansions. Except `case` range
 `pas2bcc.c_build` inlines headers, compiles with Borland C++ 3.1 (`-S -ml -p -2 -O- -r- -w-par`), rewrites assembly (`pas2bcc/asmopt.py`), assembles with Open Watcom `wasm`, lengthens Delphi forward jumps (`pas2bcc/reach.py`), patches objects (`pas2bcc/delphify.py`), and links via `external` + `{$L}`:
 
 ```sh
-uv run --frozen python -m pas2bcc.c_build               # build both EXEs, compare hashes
+make c-convert                                        # translate Pascal routines to C and verify matches
+uv run --frozen python -m pas2bcc.c_build             # build both EXEs from generated C, compare hashes
 uv run --frozen python -m pas2bcc.c_build --check DUMMY # per-routine EXACT/diff, by Pascal unit
-uv run --frozen python -m pas2bcc.callees               # after --check: every call and data reference names the original target
+uv run --frozen python -m pas2bcc.callees             # after --check: every call and data reference names the original target
 ```
 
-`src/c/cppcheck.supp` documents byte-match-required suppressions (unused vars, word views of longs, kept uninitialized read). gcc only checks syntax (`-fsyntax-only`); code runs only as 16-bit.
+gcc only checks syntax (`-fsyntax-only`); generated code targets 16-bit Borland C++ 3.1.
 
 Because Delphi places `{$L}` code at segment end, each C file covers a suffix of its unit in ascending `/* ADDRESS: MAIN ... */` order through the last routine, staged as `C<UNIT[:7]>.INC` (rebrew's delphi16 stage skips `.obj` siblings). `Type__Method` maps to object symbol `TYPE@METHOD` (`Self` is last param). Files compile twice (`-DENGLISH` second; German-only code sits under `#ifndef ENGLISH`).
 

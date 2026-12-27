@@ -62,13 +62,13 @@ make build                  # dist/HOLIDAY.EXE
 ./build.sh english          # dist/HOLIDAYE.EXE
 ```
 
-See [build guide](docs/build.md) for expected hashes and Win32 and launcher builds (which require additional tools). The game code also [builds from C](docs/c-build.md) to identical bytes. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
+See [build guide](docs/build.md) for expected hashes and Win32 and launcher builds (which require additional tools). The Pascal sources can also be [lowered to C](docs/c-build.md) via `pas2bcc`. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
 
 ## Contribute
 
 Edit Pascal in [src/main](src/main), then rebuild and compare both retail editions.
 [src/data](src/data) holds initial data, [src/forms](src/forms/README.md) forms,
-[src/runtime](src/runtime) the runtime library, [src/c](src/c) C sources and
+[src/runtime](src/runtime) the runtime library, [src/c/include](src/c/include) the C runtime headers for `pas2bcc` and
 [tools](tools) build/analysis scripts.
 
 ```sh
