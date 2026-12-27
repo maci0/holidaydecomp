@@ -121,9 +121,9 @@ DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `RevenueR
 - `MAP.WaveEffectsVolume` (formerly `P6334`) is numeric LongInt state.
 - `SharedButtonBitmaps` (`MAP`, freed by `BACKGROU`) is a reconstruction array grouping over observed release sites.
 - Opaque packed records exposing one field do not prove total pointee size/class.
-- `GELD` 6 B tables at DS `0x3232`, `0x3238`, `0x323E`, `0x3244` sit inside 74 B `FinanceModeTables` over DataVal's `Data3200` (backed by `Data3200_L0000`).
+- `GELDMENU` 6 B tables at DS `0x3232`, `0x3238`, `0x323E`, `0x3244` sit inside 74 B `FinanceModeTables` over DataVal's `Data3200` (backed by `Data3200_L0000`).
 
-See [MAP.PAS](../src/main/MAP.PAS), [BACKGROU.PAS](../src/main/BACKGROU.PAS) and [SOUND.PAS](../src/main/SOUND.PAS) (`MAP.P6334`).
+See [MAP.PAS](../src/main/MAP.PAS), [BACKGROU.PAS](../src/main/BACKGROU.PAS) and [WAVEFX.PAS](../src/main/WAVEFX.PAS) (`MAP.WaveEffectsVolume`).
 
 ## Layout edits
 
@@ -133,7 +133,7 @@ Check all callers/views before splitting pads or changing types; preserve packed
 
 DCC writes a 64 B header, then typed constants in reverse unit-init order (program first, System last): game `[0x0040, 0x3E6A)`, library `[0x3E6A, 0x4A82)` (3,096 B matching outside pointer slots). `DATAVAL` emits `GAME_DATA_START`..`GAME_DATA_END`. DataVal imports owner interfaces while implementations reference the pool (GFX keeps DataVal out of its interface; DataVal has no init code).
 
-Eliminated duplicate initialized bytes/adapters: `MENU` row colors DS:337C + 2 direct formatters (-8 B), `ABRECHNE` score/expiry (-20 B) and phase direct providers (-24 B; `SEG15` drops stack adapters), `KOMPASS` (-12 B), `EREIGN` (-32 B), `DATWIN` main-window VMT aliases at DS:150A/152A/154E (-104 B), `GELD` direct queries + SEG24 receiver view for near-VMT calls.
+Eliminated duplicate initialized bytes/adapters: `UBERMENU` row colors DS:337C + 2 direct formatters (-8 B), `ABRECHNE` score/expiry (-20 B) and phase direct providers (-24 B; `WORLDOBJ` drops stack adapters), `KOMPASS` (-12 B), `EREIGN` (-32 B), `SCHIRM` main-window VMT aliases at DS:150A/152A/154E (-104 B), `GELDMENU` direct queries + `UIBASE` receiver view for near-VMT calls.
 
 DataVal-held cells are declared as `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`): GFX `NameMap6` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), EREIGN `SpawnOffsets18` (`0x34B0`), `EventSites18` (`0x36A0`), OBJEKT `G3CF4` (`0x3CF4`), SOUND `W3DCE` (`0x3DCE`), `Pad3E24` (`0x3E24`, `Loaded` flags).
 
@@ -147,7 +147,7 @@ DS:1492 (28 B): empty `TNativeTextLabel` descendant of `DATEN.TLabelCallbacks` w
 
 ## Compiler-owned finance tables
 
-DS:324A (36 B) and DS:326E (32 B): empty descendants of `GELD.TFinanceMenuButton`/`TFinanceValueToggle` with zero-size anchors; direct calls to all 5 constructors drop the last private 4 B binding (-72 B total). DataVal implementation-uses GFX to keep GFX's 44 B after the pool (historical checkpoint: 19166 B init data, +92B, 107 headers, 692 virtual targets).
+DS:324A (36 B) and DS:326E (32 B): empty descendants of `GELDMENU.TFinanceMenuButton`/`TFinanceValueToggle` with zero-size anchors; direct calls to all 5 constructors drop the last private 4 B binding (-72 B total). DataVal implementation-uses GFX to keep GFX's 44 B after the pool (historical checkpoint: 19166 B init data, +92B, 107 headers, 692 virtual targets).
 
 ## Compiler-owned compass tables
 
@@ -225,7 +225,7 @@ DS:32A0/32C8/32EC/3310/3334/3358 (menu slider 62 B + 5 buttons 278 B) → 73 com
 
 Canonical build matches the complete data segment literally: 11641 stored bytes, 19074 expanded initialized bytes and all raw relocations (plus all 25 game code payloads and reloc tables; historical note before SDK match: 5 SDK segments differed).
 
-The 109 compiler-owned control types and adjacent initializers are distributed across 14 game units (shared records in `SEG24`), emitting native packing and data reloc order via normal Delphi compilation + stock W8LOSS (no postlink rewriting; raw linker image keeps pre-optimizer fixups). Reference-derived constants live in per-unit includes; `DATAVAL` stays unlinked for isolated probes. Earlier shared-DataVal builds had 47→36 differing selector-chain bytes (rejected probes in `.scratch/vmt-chain-order/`).
+The 109 compiler-owned control types and adjacent initializers are distributed across 14 game units (shared records in `UIBASE`), emitting native packing and data reloc order via normal Delphi compilation + stock W8LOSS (no postlink rewriting; raw linker image keeps pre-optimizer fixups). Reference-derived constants live in per-unit includes; `DATAVAL` stays unlinked for isolated probes. Earlier shared-DataVal builds had 47→36 differing selector-chain bytes (rejected probes in `.scratch/vmt-chain-order/`).
 
 ## Activation base and native VMT fixup order
 

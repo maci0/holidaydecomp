@@ -25,7 +25,7 @@ English's ending routine preserves 81 bytes of unreachable constant pool via a d
 
 ## English reference variant
 
-English has 26 game-bearing code segments (443002 payload bytes) vs German's 25 (427359). English seg 25 matches German SEG24 at 7429/7430 offsets (only segment marker differs; 5 relocations keep sites/addends with 4 internal selectors +1 and unchanged import).
+English has 26 game-bearing code segments (443002 payload bytes) vs German's 25 (427359). English seg 25 matches German `UIBASE` (seg 24) at 7429/7430 offsets (only segment marker differs; 5 relocations keep sites/addends with 4 internal selectors +1 and unchanged import).
 
 All 23 form unit names, component trees and event bindings match, while every serialized stream differs (22 captions → Holiday Island, DPI/layout properties). WaveMix imports move from German seg 20 to English seg 8 (all 10 ordinals and relative positions preserved); high-score form ownership also moves. English adds event-table, ending-movie and high-score asset references (not proof of asset availability).
 
@@ -49,7 +49,7 @@ Joint fixture checks all 21 bodies (18833 stored bytes + 1 zero tail byte comple
 
 ## English scenario callback family
 
-12 START scenario selectors use `DATEN.TScenarioToggleCallbacks` (reconstruction name, 5-px caption inset) sibling to the 16-px extended-toggle family (3 START modes + 13 HIGHSCOR categories) under the same SEG24 base (no extra fields/storage). [test_english_scenario_callbacks.py](../tools/test_english_scenario_callbacks.py) checks 4 methods (406 B; +203B added pair), 28 typed VMTs, 56 Draw/state refs, 6 slots and 282 B headers.
+12 START scenario selectors use `DATEN.TScenarioToggleCallbacks` (reconstruction name, 5-px caption inset) sibling to the 16-px extended-toggle family (3 START modes + 13 HIGHSCOR categories) under the same `UIBASE` base (no extra fields/storage). [test_english_scenario_callbacks.py](../tools/test_english_scenario_callbacks.py) checks 4 methods (406 B; +203B added pair), 28 typed VMTs, 56 Draw/state refs, 6 slots and 282 B headers.
 
 ## English background scenario setup
 

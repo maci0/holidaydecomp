@@ -8,9 +8,9 @@ size = 4
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Single MAP storage owner at native DS:7376; DATWIN allocates 1224 heap bytes in 4:3EA6 and releases them in 4:3F02. Content role remains unresolved. No data verdict or live validation."
+note = "Single MAP storage owner at native DS:7376; COMMONTX allocates 1224 heap bytes in 4:3EA6 and releases them in 4:3F02. Content role remains unresolved. No data verdict or live validation."
 updated_by = "data"
-updated_at = "2026-12-02T03:42:16+00:00"
+updated_at = "2026-12-27T05:39:15+00:00"
 
 ["MAIN.0x0022737a"]
 storage_kind = "object"
@@ -20,9 +20,9 @@ size = 4
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Single MAP storage owner at native DS:737A; DATWIN allocates 1085 heap bytes for 35 String[30] rows read from Sonstige.txt and used by context tips and finance captions. No data verdict or live validation."
+note = "Single MAP storage owner at native DS:737A; COMMONTX allocates 1085 heap bytes for 35 String[30] rows read from Sonstige.txt and used by context tips and finance captions. No data verdict or live validation."
 updated_by = "data"
-updated_at = "2026-12-02T03:42:16+00:00"
+updated_at = "2026-12-27T05:39:15+00:00"
 ["MAIN.0x0022323e"]
 storage_kind = "alias"
 type = "TModeByItem14"
@@ -195,9 +195,9 @@ size = 1
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "GLOBAL"
-note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATEN.PadData1200_00CA+106 (DS1334). Native GELD04D3 mutates this same byte;270F reads it. The source view is exactly128 bytes and adds no allocation; no placement verdict."
+note = "TaxMode.Current is the zero-storage TTaxModeData14 field at logical DATEN.PadData1200_00CA+106 (DS:1334). Native GELDMENU 14:04D3 mutates this same byte; 14:270F reads it. The source view is exactly 128 bytes and adds no allocation; no placement verdict."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
+updated_at = "2026-12-27T05:39:15+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
@@ -1575,9 +1575,9 @@ file = "src/main/UIBASE.PAS"
 section = ".data"
 size = 28
 storage_kind = "literal"
-note = "Compiler-owned 28-byte progress-indicator table at native DS:3E4E in the SEG24 data allocation. The 23-byte instance header and all five SEG24 providers are checked independently. The old base-type table outside the native pool is no longer emitted; aliases allocate no additional storage. No stored byte verdict is earned."
+note = "Compiler-owned 28-byte progress-indicator table at native DS:3E4E in the UIBASE data allocation. The 23-byte instance header and all five UIBASE providers are checked independently. The old base-type table outside the native pool is no longer emitted; aliases allocate no additional storage. No stored byte verdict is earned."
 updated_by = "data"
-updated_at = "2026-12-02T17:18:09+00:00"
+updated_at = "2026-12-27T05:39:15+00:00"
 
 ["MAIN.0x00221be6"]
 name = "StartExitButtonVMT"

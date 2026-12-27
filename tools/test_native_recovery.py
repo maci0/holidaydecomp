@@ -1484,8 +1484,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(checked, 13)
         self.assertEqual(bytes(v for at, v in enumerate(actual) if at not in fields),
                          bytes(v for at, v in enumerate(reference) if at not in fields))
-        declaration, body = next(row for row in _segment_routines(6)
-                                   if row[0] == 'procedure ReleaseGameDataTables;')
+        _, body = next(row for row in _segment_routines(6)
+                       if row[0] == 'procedure ReleaseGameDataTables;')
         self.assertEqual(body.count('FreeMem('), 13)
         self.assertNotIn('Far19C', (ROOT / 'src/main/GFX.PAS').read_text())
 
@@ -1927,7 +1927,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_options_constructor_arguments_bind_native_control_tables(self) -> None:
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
-        symbols, data_owner = _linked_symbols()
+        symbols, _ = _linked_symbols()
         constructors = {0x02A2: 'TTextLabel.Initialize', 0x0559: 'TBitmapToggle.Initialize', 0x083B: 'TBitmapButton.Initialize', 0x09EB: 'TBitmapSlider.Initialize'}
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
