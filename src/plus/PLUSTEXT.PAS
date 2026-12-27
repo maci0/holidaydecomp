@@ -35,6 +35,7 @@ uses WinProcs;
 const
   CellWidth = 12;
   CellHeight = 14;
+  FontBandCount = 11;
   FontHeight = 11;
   Baseline = 11;
   MaxFontWidth = 24;
@@ -45,7 +46,7 @@ const
   InvalidPixel = $FFFFFFFF;
 
 var
-  Inks: array[1..11] of TColorRef;
+  Inks: array[1..FontBandCount] of TColorRef;
   Fonts: array[1..2, 0..MaxFontWidth] of HFONT;
   GlyphCacheReady: array[1..2] of Boolean;
   OutlineValid: array[1..2, 0..255] of Boolean;
@@ -506,7 +507,7 @@ function MeasureTextLogicalWidth(const Text: string; Scale: Integer;
 var
   Render: TTextRender;
   DC: HDC;
-  Font: HFONT;
+  Font, OldFont: HFONT;
   Metrics: TTextMetric;
   Px: Integer;
 begin
@@ -521,7 +522,9 @@ begin
     Render.Target := DC;
     SetMapMode(DC, MM_TEXT);
     Font := OutlineFont(Scale, 0);
-    if (Font <> 0) and (SelectObject(DC, Font) <> 0) and GetTextMetrics(DC, Metrics) and
+    OldFont := 0;
+    if Font <> 0 then OldFont := SelectObject(DC, Font);
+    if (OldFont <> 0) and GetTextMetrics(DC, Metrics) and
       (Metrics.tmPitchAndFamily and TMPF_TRUETYPE <> 0) then
     begin
       Render.AverageWidth := Metrics.tmAveCharWidth;
@@ -529,6 +532,7 @@ begin
       Render.HasOutline := True;
     end;
     Px := MeasureSpanPx(Render, Text, 1, Length(Text), 0, Columns, Advances);
+    if OldFont <> 0 then SelectObject(DC, OldFont);
     DeleteDC(DC);
   end
   else

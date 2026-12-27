@@ -33,7 +33,14 @@ type
   end;
 
 const
-  SabotageOperation = 'S'; { the guest's game does not know what comes of it }
+  OpBuild = 'B';
+  OpConstructionLine = 'C';
+  OpDemolish = 'D';
+  OpFinance = 'F';
+  OpBuildingAction = 'I';
+  OpLowerTerrain = 'L';
+  OpRaiseTerrain = 'R';
+  OpSabotage = 'S'; { the guest's game does not know what comes of it }
   DustMargin = 5; { ticks }
   CommandSizeCheck = 1 div Ord(SizeOf(TCommand) = 6);
 
@@ -66,12 +73,12 @@ begin
     Result := IsValidMapPoint(X, Y) and IsValidMapPoint(EndX, EndY);
     if Result then
       case Operation of
-        'B': Result := CanSelectBuilding(Argument) or (Argument < GFX.BuildingKindCount) and
+        OpBuild: Result := CanSelectBuilding(Argument) or (Argument < GFX.BuildingKindCount) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
-        'C', 'D', 'L', 'R': ;
-        'F': Result := Argument in [FinanceItemNextRenovation..FinanceItemMoreAdvertising, FinanceItemTakeLoan, FinanceItemRepayLoan];
-        'I': Result := Argument in [BuildingActionRepair..BuildingActionSpeedup];
-        SabotageOperation: Result := Argument < AUKTION.SabotageActionCount;
+        OpConstructionLine, OpDemolish, OpLowerTerrain, OpRaiseTerrain: ;
+        OpFinance: Result := Argument in [FinanceItemNextRenovation..FinanceItemMoreAdvertising, FinanceItemTakeLoan, FinanceItemRepayLoan];
+        OpBuildingAction: Result := Argument in [BuildingActionRepair..BuildingActionSpeedup];
+        OpSabotage: Result := Argument < AUKTION.SabotageActionCount;
       else
         Result := False;
       end;
@@ -99,15 +106,15 @@ begin
   while PByteArray(@Packet)^[Bytes - 1] = 0 do Dec(Bytes); { an operation is never zero }
   SetLength(Encoded, Bytes);
   Move(Packet, Encoded[1], Bytes);
-  Number := LANPLAY.SendAction(Encoded, Operation <> SabotageOperation);
-  if (Number = 0) or (Operation = SabotageOperation) then Exit;
+  Number := LANPLAY.SendAction(Encoded, Operation <> OpSabotage);
+  if (Number = 0) or (Operation = OpSabotage) then Exit;
   try
     ApplyLanCommand(Encoded, Number, Refused);
     if Refused then LANPLAY.EndAction(Number, True, True);
     LANWORLD.KeepDust(LANPLAY.GuestDelay + DustMargin);
     { The building it shows may be gone. }
     Info := TInfobox2(MAP.InfoBoxFormPtr);
-    if (Info.InfoBoxActive <> 0) and (Operation = 'D') then Info.RefreshLanInfoBox;
+    if (Info.InfoBoxActive <> 0) and (Operation = OpDemolish) then Info.RefreshLanInfoBox;
   except
     on E: Exception do
     begin
@@ -129,25 +136,26 @@ begin
   case MAP.ActiveMapToolMode of
     MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
-        if MAP.ActiveMapToolMode = MapToolRaiseTerrain then Operation := 'R' else Operation := 'L';
+        if MAP.ActiveMapToolMode = MapToolRaiseTerrain then Operation := OpRaiseTerrain else Operation := OpLowerTerrain;
         BAUMENU.ReadCursorMapCellAbovePointer(Point);
         if DATEN.MapFacing in [1, 2] then Dec(Point.X);
         if DATEN.MapFacing in [2, 3] then Dec(Point.Y);
       end;
     MAP.MapToolDemolish:
       begin
-        Operation := 'D';
+        Operation := OpDemolish;
         BAUMENU.ReadCursorMapCell(Point);
       end;
-    9..15, 17..20:
+    MAP.MapToolFirstBuild..MAP.MapToolConstructionLine - 1,
+    MAP.MapToolConstructionLine + 1..MAP.MapToolLastBuild:
       begin
-        Operation := 'B';
+        Operation := OpBuild;
         Argument := MAP.SelectedConstructionKindByte;
         BAUMENU.ReadCursorMapCell(Point);
       end;
     MapToolSabotage:
       begin
-        Operation := SabotageOperation;
+        Operation := OpSabotage;
         Argument := Selection.SelectedSabotageItem;
         BAUMENU.ReadCursorMapCell(Point);
       end;
@@ -160,21 +168,21 @@ procedure QueueConstructionLine;
 begin
   if MAP.DragPreviewActiveFlag = 0 then Exit;
   BAUMENU.UpdateHoveredMapTile;
-  QueueCommand('C', 0, MAP.DragPreviewStartX, MAP.DragPreviewStartY,
+  QueueCommand(OpConstructionLine, 0, MAP.DragPreviewStartX, MAP.DragPreviewStartY,
     MAP.HoveredTileX, MAP.HoveredTileY);
   MAP.DragPreviewActiveFlag := 0;
 end;
 
 procedure QueueFinanceAction(Button: Byte);
 begin
-  QueueCommand('F', Button, 0, 0, 0, 0);
+  QueueCommand(OpFinance, Button, 0, 0, 0, 0);
 end;
 
 procedure QueueBuildingAction(Action: Byte; Position: LongInt);
 var
   Point: TSignedMapPoint absolute Position;
 begin
-  QueueCommand('I', Action, Point.X, Point.Y, 0, 0);
+  QueueCommand(OpBuildingAction, Action, Point.X, Point.Y, 0, 0);
 end;
 
 procedure ShowTileCommandStatus(Status: Word);
@@ -201,7 +209,7 @@ begin
     if not MakesSense(Packet) then Exit;
     Position := PackTile(X, Y);
     case Operation of
-      'B':
+      OpBuild:
         begin
           if LanCoop and not (LanGuest and LanActsForGuest) and not CanSelectBuilding(Argument) then Status := MAP.StatusNotPossible
           else Status := GFX.ValidateTilePlacement(X, Y, Argument, ActiveCompany, Cost);
@@ -214,17 +222,17 @@ begin
           else
             ShowTileCommandStatus(Status);
         end;
-      'C':
+      OpConstructionLine:
         begin
           MAP.PointerInput.DragStartTerrainKind := DUMMY.ReadBoundedTerrainBaseKind(X, Y);
           WORLDOBJ.TryPlaceConstructionLine(Y, X, EndY, EndX, LastPoint, ActiveCompany);
         end;
-      'D': WORLDOBJ.DemolishTileOrBuilding(Pointer(Position), ActiveCompany);
-      'F': GELDMENU.ApplyLanFinanceAction(Argument);
-      'I': INFOBOXU.ApplyLanBuildingAction(Argument, Position);
-      'L', 'R':
+      OpDemolish: WORLDOBJ.DemolishTileOrBuilding(Pointer(Position), ActiveCompany);
+      OpFinance: GELDMENU.ApplyLanFinanceAction(Argument);
+      OpBuildingAction: INFOBOXU.ApplyLanBuildingAction(Argument, Position);
+      OpLowerTerrain, OpRaiseTerrain:
         begin
-          if Operation = 'R' then Status := MAP.RaiseTerrainVertexWithCost(X, Y, ActiveCompany, Cost)
+          if Operation = OpRaiseTerrain then Status := MAP.RaiseTerrainVertexWithCost(X, Y, ActiveCompany, Cost)
           else Status := MAP.LowerTerrainVertexWithCost(X, Y, ActiveCompany, Cost);
           if Status = MAP.StatusSuccess then
           begin
@@ -238,7 +246,7 @@ begin
           else
             ShowTileCommandStatus(Status);
         end;
-      SabotageOperation: SOUND.RequestSabotageAtTile(ActiveCompany, Argument, Y, X);
+      OpSabotage: SOUND.RequestSabotageAtTile(ActiveCompany, Argument, Y, X);
     end;
   end;
   Result := True;

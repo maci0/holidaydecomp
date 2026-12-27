@@ -70,7 +70,7 @@ end;
 
 destructor TChatBox.Destroy;
 begin
-  Box := nil;
+  if Box = Self then Box := nil;
   inherited Destroy;
 end;
 

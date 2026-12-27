@@ -487,7 +487,8 @@ function TLanCoder.CopyWorld: AnsiString;
 var
   List: TLanList;
 begin
-  SetString(Result, FHeader, SizeOf(FHeader) + SizeOf(FMap));
+  SetLength(Result, SizeOf(FHeader) + SizeOf(FMap));
+  Move(FHeader, Result[1], SizeOf(FHeader));
   Move(FMap, Result[1 + SizeOf(FHeader)], SizeOf(FMap));
   for List := Low(List) to High(List) do Result := Result + FLists[List];
 end;

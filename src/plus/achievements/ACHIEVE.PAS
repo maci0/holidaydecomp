@@ -35,15 +35,21 @@ const
   FnvOffsetBasis = $811C9DC5;
   FnvPrime = $01000193;
   HighScoreThreshold = 80;
+  NetWorthMillion = 1000000;
+  NetWorthTenMillion = 10000000;
+  NetWorthHundredMillion = 100000000;
+  FiveStarRatingThreshold = 95;
+  MaxAdvertisingLevel = 7;
+  CrowdPleaserTourists = 5000;
+  TourismBoomTourists = 50000;
+  EcoGuardianScore = 80;
+  EcoGuardianTourists = 1000;
+  ThreeWondersGoal = 3;
 
   KindZoo = 69;
   KindWaterPark = 70;
   KindCasino = 73;
   KindTheatre = 75;
-
-  EventBitSurfChampionship = 1;
-  EventBitIslandOpen = 2;
-  EventBitMissHoliday = 4;
 
   { BGR color constants }
   ColCardBg = $001C1914;
@@ -91,7 +97,7 @@ type
     Queue: array[0..AchievementCount - 1] of TAchievementId;
     QueueHead, QueueCount: Integer;
     CurrentId: TAchievementId;
-    Showing: Boolean;
+    Showing, FDirty: Boolean;
     procedure EnsureResources;
     procedure RenderCard;
     procedure ShowNext;
@@ -274,7 +280,7 @@ begin
   if (Viewer <> nil) and Viewer.Visible then Viewer.RefreshView;
 end;
 
-{$Q-}
+{$IFOPT Q+}{$DEFINE ACHIEVE_RESTORE_Q}{$Q-}{$ENDIF}
 function HashTerrainHeightMap: LongWord;
 var
   P: PByte;
@@ -289,7 +295,7 @@ begin
     Inc(P);
   end;
 end;
-{$Q+}
+{$IFDEF ACHIEVE_RESTORE_Q}{$UNDEF ACHIEVE_RESTORE_Q}{$Q+}{$ENDIF}
 
 function ComputeEcoScore: LongInt;
 var
@@ -428,18 +434,18 @@ begin
   if not CheckMilestones then Exit;
 
   NetWorth := ABRECHNE.ComputeActorNetWorth(Company);
-  if NetWorth >= 1000000 then Unlock(achMillionaire);
-  if NetWorth >= 10000000 then Unlock(achTenMillionaire);
-  if NetWorth >= 100000000 then Unlock(achHundredMillionaire);
+  if NetWorth >= NetWorthMillion then Unlock(achMillionaire);
+  if NetWorth >= NetWorthTenMillion then Unlock(achTenMillionaire);
+  if NetWorth >= NetWorthHundredMillion then Unlock(achHundredMillionaire);
 
-  if MAP.ActorStatusPtr^.Ratings[Company] >= 95 then Unlock(achFiveStarReputation);
-  if MAP.ActorStatusPtr^.AdvertisingLevels[Company] >= 7 then Unlock(achGlobalCampaign);
+  if MAP.ActorStatusPtr^.Ratings[Company] >= FiveStarRatingThreshold then Unlock(achFiveStarReputation);
+  if MAP.ActorStatusPtr^.AdvertisingLevels[Company] >= MaxAdvertisingLevel then Unlock(achGlobalCampaign);
 
   Tourists := GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).SumRecentFinanceHistory(Company);
-  if Tourists >= 5000 then Unlock(achCrowdPleaser);
-  if Tourists >= 50000 then Unlock(achTourismBoom);
+  if Tourists >= CrowdPleaserTourists then Unlock(achCrowdPleaser);
+  if Tourists >= TourismBoomTourists then Unlock(achTourismBoom);
   EcoScore := ComputeEcoScore;
-  if (EcoScore > 80) and (Tourists >= 1000) then Unlock(achEcoGuardian);
+  if (EcoScore > EcoGuardianScore) and (Tourists >= EcoGuardianTourists) then Unlock(achEcoGuardian);
 
   if (not DATEN.LanMatch) and (MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[Company] = 0) then
     for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
@@ -463,7 +469,7 @@ begin
     WonderCount := 0;
     for Kind := 0 to 255 do
       if Kind in WondersOwned then Inc(WonderCount);
-    if WonderCount >= 3 then Unlock(achThreeWonders);
+    if WonderCount >= ThreeWondersGoal then Unlock(achThreeWonders);
   end;
 end;
 
@@ -555,7 +561,7 @@ begin
       Unlock(achDebtFree);
 
     if (LastDisaster <> 0) and (Disaster = 0) and (not DATEN.LanMatch) and
-      (MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0) then
+      (MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[Company] = 0) then
       Unlock(achWeatherTheStorm);
 
     if (LastScenarioWon = 0) and (ScenarioWon <> 0) then
@@ -610,6 +616,7 @@ begin
   begin
     Buffer.Width := Width;
     Buffer.Height := Height;
+    FDirty := True;
   end;
   if FontKicker = 0 then FontKicker := MakeFont(9 * UIScale, FW_BOLD);
   if FontTitle = 0 then FontTitle := MakeFont(12 * UIScale, FW_BOLD);
@@ -667,12 +674,14 @@ begin
   TextRect := Classes.Rect(TextLeft, 34 * UIScale, Width - Pad, Height - 4 * UIScale);
   DrawTextBox(DC, FontDesc, ColMuted, TextRect, DescText,
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
+  FDirty := False;
 end;
 
 procedure TAchievementToast.Paint;
 begin
   if not Showing then Exit;
-  RenderCard;
+  EnsureResources;
+  if FDirty then RenderCard;
   BitBlt(Canvas.Handle, 0, 0, Width, Height, Buffer.Canvas.Handle, 0, 0, SRCCOPY);
 end;
 
@@ -689,6 +698,7 @@ begin
   QueueHead := (QueueHead + 1) mod AchievementCount;
   Dec(QueueCount);
   Showing := True;
+  FDirty := True;
   Visible := True;
   BringToFront;
   Invalidate;

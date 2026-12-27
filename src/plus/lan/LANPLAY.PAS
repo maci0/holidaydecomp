@@ -169,6 +169,14 @@ const
   ApprovalTimeout = 60000;
   PeerTimeout = 15000;
   ReconnectInterval = 3000;
+  ActionWindowMs = 1000;
+  MaxActionsPerSecond = 200;
+  MaxPacketsPerRead = 64;
+  RecvBufferBytes = 16384;
+  VarintValueMask = 127;
+  VarintContinueBit = 128;
+  PingUnitMicroseconds = 100;
+  PingHalfToMsDivisor = 20;
   ActionQueueLimit = 64 * 1024;
   TurnMask = 127; { of the byte before an action }
   UntriedMark = 128;
@@ -755,13 +763,21 @@ begin
   end;
 end;
 
+var
+  PerfFrequency: Int64;
+
 function MicrosecondsSince(Started: Int64): Integer;
 var
-  Now, Frequency: Int64;
+  Now: Int64;
 begin
+  if PerfFrequency = 0 then QueryPerformanceFrequency(PerfFrequency);
+  if PerfFrequency <= 0 then
+  begin
+    Result := 0;
+    Exit;
+  end;
   QueryPerformanceCounter(Now);
-  QueryPerformanceFrequency(Frequency);
-  Result := (Now - Started) * 1000000 div Frequency;
+  Result := (Now - Started) * 1000000 div PerfFrequency;
 end;
 
 procedure CountDeviation(Milliseconds: Extended);
@@ -784,13 +800,13 @@ var
   Done: Boolean;
 begin
   Now := GetTickCount;
-  if Now - FActionWindow >= 1000 then
+  if Now - FActionWindow >= ActionWindowMs then
   begin
     FActionWindow := Now;
     FActions := 0;
   end;
   Inc(FActions);
-  Result := FActions <= 200;
+  Result := FActions <= MaxActionsPerSecond;
   if not Result then Exit;
   Inc(FActionCount);
   Inc(FAnswered);
@@ -898,12 +914,12 @@ begin
   repeat
     if At = Length(FInput) then Exit;
     Inc(At);
-    Header := Header or ((Ord(FInput[At]) and 127) shl Shift);
+    Header := Header or ((Ord(FInput[At]) and VarintValueMask) shl Shift);
     Inc(Shift, 7);
-  until (Ord(FInput[At]) < 128) or (At - FReadAt = MaxHeaderBytes);
+  until (Ord(FInput[At]) < VarintContinueBit) or (At - FReadAt = MaxHeaderBytes);
   FKind := Header and (1 shl KindBits - 1);
   FBytes := Header shr KindBits;
-  if (Ord(FInput[At]) > 127) or not PacketIsAllowed then
+  if (Ord(FInput[At]) >= VarintContinueBit) or not PacketIsAllowed then
   begin
     Drop(Local('Invalid LAN message or incompatible version.', 'Ung'#252'ltige LAN-Nachricht oder falsche Version.'), False);
     Exit;
@@ -921,13 +937,13 @@ end;
 
 procedure TLanPeer.ReadPackets;
 var
-  Buffer: array[0..16383] of Char;
+  Buffer: array[0..RecvBufferBytes - 1] of Char;
   Received, Budget, Packets, OldLength: Integer;
 begin
   Budget := IoBudget;
   Packets := 0;
   repeat
-    while (Packets < 64) and TakePacket do
+    while (Packets < MaxPacketsPerRead) and TakePacket do
     begin
       FLastRead := GetTickCount;
       Inc(Packets);
@@ -935,7 +951,7 @@ begin
       if not DeliverPacket then Drop(Local('Invalid LAN game data.', 'Ung'#252'ltige LAN-Spieldaten.'), False);
       if FStopping then Exit;
     end;
-    if (FSocket = INVALID_SOCKET) or (Packets = 64) or (Budget <= 0) then Exit;
+    if (FSocket = INVALID_SOCKET) or (Packets = MaxPacketsPerRead) or (Budget <= 0) then Exit;
     Received := recv(FSocket, Buffer, SizeOf(Buffer), 0);
     if Received <= 0 then
     begin
@@ -1053,7 +1069,7 @@ begin
     FTurn := FTurnSerial;
   end;
   Report.Turn := FTurn;
-  Report.Ping := FPing div 100;
+  Report.Ping := FPing div PingUnitMicroseconds;
   if Abs(FTickTime * TickTimeUnits - FToldTickTime) > 1 then FToldTickTime := Round(FTickTime * TickTimeUnits);
   Report.TickTime := FToldTickTime;
   Report.HasWorld := FWorldDue or not FCoder.HasWorld or (FWorldTicks >= GroupTicks) or (FOpenTicks = 0);
@@ -1172,8 +1188,8 @@ begin
   if Report.Ping > 0 then
   begin
     Inc(Traffic.Pings);
-    Traffic.PingMicroseconds := Report.Ping * 100;
-    Lead := Min(Report.Ping / 20, LongestLead); { half of it }
+    Traffic.PingMicroseconds := Report.Ping * PingUnitMicroseconds;
+    Lead := Min(Report.Ping / PingHalfToMsDivisor, LongestLead); { half of it }
     if (FLead = 0) or (Lead < FLead) then FLead := Lead else FLead := FLead + (Lead - FLead) / LeadShare;
   end;
   HasRead := False;

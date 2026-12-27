@@ -6,7 +6,10 @@ interface
 const
   AchievementCount = 50;
   TotalAchievementPoints = 500;
-  AllSpecialEventsMask = 7; { Surf Championship (1), Island Open (2), Miss Holiday (4) }
+  EventBitSurfChampionship = 1;
+  EventBitIslandOpen = 2;
+  EventBitMissHoliday = 4;
+  AllSpecialEventsMask = EventBitSurfChampionship or EventBitIslandOpen or EventBitMissHoliday;
   PalmGoal = 25;
   MasterSaboteurGoal = 5;
 
@@ -454,7 +457,11 @@ begin
       try
         Lines.SaveToFile(Fresh);
       except
-        on Exception do Exit;
+        on Exception do
+        begin
+          SysUtils.DeleteFile(Fresh);
+          Exit;
+        end;
       end;
     finally
       Lines.Free;
@@ -511,24 +518,70 @@ begin
   end;
 end;
 
+const
+  ScenarioStandard = 0;
+  ScenarioMoneyMaker = 1;
+  ScenarioTouristTrap = 2;
+  ScenarioMonopolus = 3;
+  ScenarioGoldenIsland = 4;
+  ScenarioSurfersParadise = 5;
+  ScenarioGreenIsland = 6;
+  ScenarioTutorial = 7;
+  ScenarioNorthIndies = 8;
+  ScenarioCampersDream = 9;
+  ScenarioBBOnly = 10;
+  ScenarioPRWonder = 11;
+  ScenarioHurryUp = 12;
+  ScenarioChallenge = 13;
+
+  { Structure building kind IDs from HAUSDATA.DAT }
+  KindEasterStatues = 29;
+  KindStonehenge = 30;
+  KindEiffelTower = 35;
+  KindStatueOfLiberty = 37;
+  KindLeaningTower = 60;
+  KindSphinx = 108;
+  KindPyramid = 110;
+  KindBrandenburgGate = 125;
+  KindBigBen = 126;
+
+  KindFirstAirportA = 40;
+  KindLastAirportA = 51;
+  KindFirstAirportB = 81;
+  KindLastAirportB = 86;
+  KindJumboAirportA = 50;
+  KindJumboAirportB = 51;
+  KindFirstHarbor = 88;
+  KindLastHarbor = 107;
+  KindLuxuryHotelA = 39;
+  KindLuxuryHotelB = 55;
+  KindLuxuryHotelC = 56;
+  KindRiverBridge = 11;
+  KindOceanBridge = 52;
+
+  { Auction selector IDs }
+  SelectorSurfChampionship = 7;
+  SelectorIslandOpen = 8;
+  SelectorMissHoliday = 85;
+
 function ScenarioAchievement(Scenario: ShortInt; out Id: TAchievementId): Boolean;
 begin
   Result := True;
   case Scenario of
-    0: Id := achWinStandard;
-    1: Id := achWinMoneyMaker;
-    2: Id := achWinTouristTrap;
-    3: Id := achWinMonopolus;
-    4: Id := achWinGoldenIsland;
-    5: Id := achWinSurfersParadise;
-    6: Id := achWinGreenIsland;
-    7: Id := achWinTutorial;
-    8: Id := achWinNorthIndies;
-    9: Id := achWinCampersDream;
-    10: Id := achWinBBOnly;
-    11: Id := achWinPRWonder;
-    12: Id := achWinHurryUp;
-    13: Id := achWinChallenge;
+    ScenarioStandard: Id := achWinStandard;
+    ScenarioMoneyMaker: Id := achWinMoneyMaker;
+    ScenarioTouristTrap: Id := achWinTouristTrap;
+    ScenarioMonopolus: Id := achWinMonopolus;
+    ScenarioGoldenIsland: Id := achWinGoldenIsland;
+    ScenarioSurfersParadise: Id := achWinSurfersParadise;
+    ScenarioGreenIsland: Id := achWinGreenIsland;
+    ScenarioTutorial: Id := achWinTutorial;
+    ScenarioNorthIndies: Id := achWinNorthIndies;
+    ScenarioCampersDream: Id := achWinCampersDream;
+    ScenarioBBOnly: Id := achWinBBOnly;
+    ScenarioPRWonder: Id := achWinPRWonder;
+    ScenarioHurryUp: Id := achWinHurryUp;
+    ScenarioChallenge: Id := achWinChallenge;
   else
     Result := False;
   end;
@@ -536,32 +589,33 @@ end;
 
 function IsWorldWonderKind(Kind: Byte): Boolean;
 begin
-  Result := Kind in [29, 30, 35, 37, 60, 108, 110, 125, 126];
+  Result := Kind in [KindEasterStatues, KindStonehenge, KindEiffelTower, KindStatueOfLiberty,
+    KindLeaningTower, KindSphinx, KindPyramid, KindBrandenburgGate, KindBigBen];
 end;
 
 function IsAirportKind(Kind: Byte): Boolean;
 begin
-  Result := (Kind in [40..51]) or (Kind in [81..86]);
+  Result := (Kind in [KindFirstAirportA..KindLastAirportA]) or (Kind in [KindFirstAirportB..KindLastAirportB]);
 end;
 
 function IsJumboAirportKind(Kind: Byte): Boolean;
 begin
-  Result := Kind in [50, 51];
+  Result := Kind in [KindJumboAirportA, KindJumboAirportB];
 end;
 
 function IsHarborKind(Kind: Byte): Boolean;
 begin
-  Result := Kind in [88..107];
+  Result := Kind in [KindFirstHarbor..KindLastHarbor];
 end;
 
 function IsLuxuryHotelKind(Kind: Byte): Boolean;
 begin
-  Result := Kind in [39, 55, 56];
+  Result := Kind in [KindLuxuryHotelA, KindLuxuryHotelB, KindLuxuryHotelC];
 end;
 
 function IsBridgeKind(Kind: Byte): Boolean;
 begin
-  Result := Kind in [11, 52];
+  Result := Kind in [KindRiverBridge, KindOceanBridge];
 end;
 
 function AuctionWonderSelector(Selector: Integer): Boolean;
@@ -576,9 +630,9 @@ end;
 function AuctionEventBit(Selector: Integer): Word;
 begin
   case Selector of
-    7: Result := 1;   { Surf Championship }
-    8: Result := 2;   { Island Open }
-    85: Result := 4;  { Miss Holiday }
+    SelectorSurfChampionship: Result := EventBitSurfChampionship;
+    SelectorIslandOpen: Result := EventBitIslandOpen;
+    SelectorMissHoliday: Result := EventBitMissHoliday;
   else
     Result := 0;
   end;

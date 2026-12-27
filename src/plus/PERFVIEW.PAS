@@ -21,14 +21,31 @@ const
   RateSeconds = 6; { a LAN host may have nothing to tell for three seconds }
   MinPaintInterval = 33; { ms: smooth ~30 Hz HUD refresh without blocking frame pacing }
   TextUpdateInterval = 100; { ms: steady numeric readout while graphs scroll at frame rate }
+  MaxPaintDtMs = 250;
+  RefreshIdleMarginMs = 20;
   DefaultFrameMs = 16.67;
+  TargetFpsReferenceMs = 1000.0 / 60.0;
+  RefLineVisibilityRatio = 0.94;
   SmoothTau = 200.0;
   ScaleDecayTau = 250.0;
+  DefaultGraphCount = 3;
+  LanGraphCount = 9;
+  LanExtraLineCount = 1;
+  FontPixelHeight = 11;
+  RightTextReserve = 54;
   GraphWidth = SampleCount;
   GraphHeight = 26;
   TextHeight = 14;
   GraphGap = 2;
   Margin = 4;
+  FrameScaleMinMs = 20;
+  JitterScaleMinMs = 5;
+  DrawScaleMinMs = 5;
+  NetRateScaleMinBps = 512;
+  NetJitterScaleMinMs = 20;
+  ProcScaleMinUs = 100;
+  RttScaleMinMs = 10;
+  DelayScaleMinMs = 10;
   PanelBg = $001A1814;
   PanelBorder = $0046423C;
   TrackBg = $00262420;
@@ -107,12 +124,12 @@ function OverlayHeight: Integer;
 var
   Graphs, ExtraLines: Integer;
 begin
-  Graphs := 3;
+  Graphs := DefaultGraphCount;
   ExtraLines := 0;
   if DATEN.LanMatch then
   begin
-    Graphs := 9;
-    ExtraLines := 1;
+    Graphs := LanGraphCount;
+    ExtraLines := LanExtraLineCount;
   end;
   OverlayHeight := (2 * Margin + Graphs * (TextHeight + GraphHeight + GraphGap) + ExtraLines * TextHeight) * UIScale;
 end;
@@ -276,10 +293,10 @@ begin
     FDirty := True;
   end;
   if FontRegular = 0 then
-    FontRegular := CreateFont(-11 * UIScale, 0, 0, 0, FW_NORMAL, 0, 0, 0, ANSI_CHARSET,
+    FontRegular := CreateFont(-FontPixelHeight * UIScale, 0, 0, 0, FW_NORMAL, 0, 0, 0, ANSI_CHARSET,
       OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Arial');
   if FontBold = 0 then
-    FontBold := CreateFont(-11 * UIScale, 0, 0, 0, FW_BOLD, 0, 0, 0, ANSI_CHARSET,
+    FontBold := CreateFont(-FontPixelHeight * UIScale, 0, 0, 0, FW_BOLD, 0, 0, 0, ANSI_CHARSET,
       OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Arial');
   if BrushPanelBg = 0 then BrushPanelBg := CreateSolidBrush(PanelBg);
   if BrushTrackBg = 0 then BrushTrackBg := CreateSolidBrush(TrackBg);
@@ -379,7 +396,7 @@ var
     RightReserve: Integer;
   begin
     RightReserve := 0;
-    if RightStr <> '' then RightReserve := 54 * UIScale;
+    if RightStr <> '' then RightReserve := RightTextReserve * UIScale;
     Clip.Left := GraphLeft;
     Clip.Top := Y;
     Clip.Right := GraphRight - RightReserve;
@@ -429,7 +446,7 @@ var
     FillSolidRectBrush(DC, GraphLeft, Y, GraphRight, Bottom, BrushTrackBg);
     DrawSegmentPen(DC, GraphLeft, Y + (GraphHeight * UIScale) div 2, GraphRight, Y + (GraphHeight * UIScale) div 2,
       PenGrid);
-    if (Reference > 0) and (Reference < Scale * 0.94) then
+    if (Reference > 0) and (Reference < Scale * RefLineVisibilityRatio) then
     begin
       RefY := Bottom - 1 - Round(Reference / Scale * SpanY);
       if (RefY > Y + 1) and (RefY < Bottom - 1) then
@@ -481,7 +498,7 @@ begin
   else
   begin
     Dt := Now - LastPaint;
-    if Dt > 250 then Dt := 250;
+    if Dt > MaxPaintDtMs then Dt := MaxPaintDtMs;
   end;
   LastPaint := Now;
   UpdateReadout(Now, False);
@@ -498,25 +515,25 @@ begin
     GraphRight := (Margin + GraphWidth) * UIScale;
     Y := Margin * UIScale;
     DrawTextLine(FrameText, FpsText);
-    Graph(FrameTimes, PenFrameLine, BrushFrameFill, 20, 1000.0 / 60.0);
+    Graph(FrameTimes, PenFrameLine, BrushFrameFill, FrameScaleMinMs, TargetFpsReferenceMs);
     DrawTextLine(JitterText, '');
-    Graph(Jitter, PenJitterLine, BrushJitterFill, 5, 0);
+    Graph(Jitter, PenJitterLine, BrushJitterFill, JitterScaleMinMs, 0);
     DrawTextLine(DrawingText, '');
-    Graph(Drawing, PenDrawLine, BrushDrawFill, 5, 0);
+    Graph(Drawing, PenDrawLine, BrushDrawFill, DrawScaleMinMs, 0);
     if DATEN.LanMatch then
     begin
       DrawTextLine(SentText, '');
-      Graph(SentRate, PenNetLine, BrushNetFill, 512, 0);
+      Graph(SentRate, PenNetLine, BrushNetFill, NetRateScaleMinBps, 0);
       DrawTextLine(RecvText, '');
-      Graph(ReceivedRate, PenNetLine, BrushNetFill, 512, 0);
+      Graph(ReceivedRate, PenNetLine, BrushNetFill, NetRateScaleMinBps, 0);
       DrawTextLine(NetJitterText, '');
-      Graph(NetworkJitter, PenJitterLine, BrushJitterFill, 20, 0);
+      Graph(NetworkJitter, PenJitterLine, BrushJitterFill, NetJitterScaleMinMs, 0);
       DrawTextLine(ProcText, '');
-      Graph(Processing, PenProcLine, BrushProcFill, 100, 0);
+      Graph(Processing, PenProcLine, BrushProcFill, ProcScaleMinUs, 0);
       DrawTextLine(RttText, '');
-      Graph(RoundTrip, PenDelayLine, BrushDelayFill, 10, 0);
+      Graph(RoundTrip, PenDelayLine, BrushDelayFill, RttScaleMinMs, 0);
       DrawTextLine(DelayText, '');
-      Graph(OwnDelay, PenDelayLine, BrushDelayFill, 10, 0);
+      Graph(OwnDelay, PenDelayLine, BrushDelayFill, DelayScaleMinMs, 0);
       DrawTextLine(WorldText, '');
     end;
   finally
@@ -536,7 +553,7 @@ begin
     UpdateReadout(Now, True);
     FDirty := True;
   end;
-  if HandleAllocated and ((LastPaint = 0) or (Now - LastPaint >= TrafficInterval - 20)) then
+  if HandleAllocated and ((LastPaint = 0) or (Now - LastPaint >= TrafficInterval - RefreshIdleMarginMs)) then
   begin
     FDirty := True;
     InvalidateRect(Handle, nil, False);

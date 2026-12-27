@@ -30,6 +30,8 @@ type
   TNetworkControl = class(TGraphicControl)
   protected
     procedure Click; override;
+  public
+    destructor Destroy; override;
   end;
   TStatusLine = class(TNetworkControl)
   protected
@@ -51,6 +53,13 @@ var
   LightColor: TColor;
   Totals: array[0..RateSamples - 1] of Integer; { bytes in both directions at the last refreshes }
   NextTotal: Integer;
+
+destructor TNetworkControl.Destroy;
+begin
+  if StatusLine = Self then StatusLine := nil;
+  if Key = Self then Key := nil;
+  inherited Destroy;
+end;
 
 procedure TNetworkControl.Click;
 begin
@@ -148,9 +157,12 @@ end;
 procedure CreateNetworkStatus(Owner: TComponent);
 var
   Main: THauptschirm;
-  Left: Integer;
+  Left, I, InitialTotal: Integer;
 begin
   Main := THauptschirm(MainScreenFormPtr);
+  InitialTotal := LANPLAY.Traffic.Sent.Bytes + LANPLAY.Traffic.Received.Bytes;
+  for I := Low(Totals) to High(Totals) do Totals[I] := InitialTotal;
+  NextTotal := 0;
   StatusLine := TStatusLine.Create(Owner);
   StatusLine.Parent := Main;
   StatusLine.BoundsRect := Main.Statusimage.BoundsRect;

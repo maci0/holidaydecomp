@@ -19,7 +19,7 @@ procedure MoveFigures;
 procedure DrawSoon;
 
 implementation
-uses Windows, Messages, Classes, ExtCtrls, Forms, Graphics, Math, MMSystem, SysUtils,
+uses Windows, Classes, Forms, Graphics, MMSystem, SysUtils,
   ANIM, DARSTELL, DATEN, DUMMY, EREIGN, GFX, MAPRENDER, PLUSTEXT, PLUSVIEW,
   LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM, UBERMENU;
 
@@ -29,19 +29,62 @@ const
   LongestGlide = 96; { logical pixels in one tick; anything further is a new place }
   FirstFigure = LastReservedActorSlot + 1;
   MaxRenderActors = LastActorSlotIndex - FirstFigure + 1;
+  LastActorSpriteIndex = High(ANIM.TAnimationSpriteMetricsTable);
+
   MaxCachedOcclusions = 16384;
-  TileOcclTableSize = 2048; { power of two }
+  OcclPoolHeadroom = 64;
+  TileOcclTableBits = 11;
+  TileOcclTableSize = 1 shl TileOcclTableBits;
   TileOcclTableMask = TileOcclTableSize - 1;
+  TileOcclMaxEntries = (TileOcclTableSize * 3) div 4;
+  TileOcclHashShift = 32 - TileOcclTableBits;
+  KnuthHashMultiplier = LongWord($9E3779B1);
+  TileKeyYShift = 9;
+  TileKeyModeShift = 18;
+  OcclModeNormal = 0;
+  OcclModeRoadTraffic = 1;
+  OcclModeDisco = 2;
+
+  OcclTablePrefixBytes = 418;
+  MaxFoundationOcclIdx = 2;
+  FirstForegroundOcclIdx = 1;
+  LastOcclOffsetIdx = 29;
+  FirstNonStructureTileKind = 254;
+  MaxMergeInputs = 32;
+  OcclMergePad = 16; { logical pixels around actor base box for glide headroom }
+
+  FloorDivBias = 1000;
+  FloorDivHalfBias = 500;
+  Facing2ColOrigin = 10;
+  Facing2RowOrigin = 26;
+  Facing3ColOrigin = 13;
+  Facing1RowOrigin = 19;
+  TileFullWidth = 64;
+  TileHalfWidth = 32;
+  TileHalfHeight = 16;
+  ElevationStepPx = 9;
+  SpriteBaseYOffset = 25;
+
+  GlideFixedShift = 16;
+  GlideFixedOne = 1 shl GlideFixedShift;
+  GlideFixedHalf = GlideFixedOne shr 1;
+
   MaxToolSprites = 32;
+  LastToolPreviewFrame = 7;
+  FloatTextWidth = 100;
+  FloatTextPad = 2;
+  FloatTextBoxW = 104;
+  FloatTextBoxH = 26;
   MaxDirtyRects = 2560;
+  MsPerSecond = 1000;
 
 type
   TOcclusionTileOffset = packed record
     TileX, TileY, GridX, GridY: SmallInt;
   end;
   TOcclusionTileView = packed record
-    Prefix: array[0..417] of Byte;
-    Offsets: array[0..3, 0..29] of TOcclusionTileOffset;
+    Prefix: array[0..OcclTablePrefixBytes - 1] of Byte;
+    Offsets: array[0..3, 0..LastOcclOffsetIdx] of TOcclusionTileOffset;
   end;
 
   TCachedOcclusion = record
@@ -52,7 +95,7 @@ type
 
   TTileOcclEntry = record
     Gen: LongWord;
-    Key: LongWord; { packed (ModeFlags shl 18) or (TileY shl 9) or TileX }
+    Key: LongWord; { packed (ModeFlags shl TileKeyModeShift) or (TileY shl TileKeyYShift) or TileX }
     StartIdx, Count: Word;
     MergedSprite: PRleSprite;
     MergedOrigX, MergedOrigY, MergedW, MergedH: SmallInt;
@@ -116,16 +159,17 @@ var
   PrevPos: array[FirstFigure..LastActorSlotIndex] of TPrevPos;
   PosGen: LongWord;
 
-  ActorSpriteCache: array[0..682] of PRleSprite;
+  ActorSpriteCache: array[0..LastActorSpriteIndex] of PRleSprite;
   ActorSpriteCacheRleGen: LongWord;
 
   RenderActors: array[0..MaxRenderActors - 1] of TRenderActor;
   RenderActorCount: Integer;
+  ActorsPreserved: Boolean;
 
   { Per-tile occlusion cache, invalidated only when map view or static geometry changes. }
   TileOcclTable: array[0..TileOcclTableMask] of TTileOcclEntry;
   TileOcclPool: array[0..MaxCachedOcclusions - 1] of TCachedOcclusion;
-  TileOcclPoolCount: Integer;
+  TileOcclPoolCount, TileOcclEntryCount: Integer;
   TileOcclGen: LongWord;
   TileOcclFacing: ShortInt;
   TileOcclOriginX, TileOcclOriginY, TileOcclParity: Word;
@@ -137,7 +181,7 @@ var
   ToolSpriteCount: Integer;
   LastToolMouse: TPoint;
   LastToolMode: Byte;
-  LastToolTickSerial: LongWord;
+  LastToolTickSerial, LastToolRleGen: LongWord;
   LastToolValid: Boolean;
 
   PrevRects: array[0..MaxDirtyRects - 1] of TRect;
@@ -145,7 +189,6 @@ var
   PresentRects: array[0..MaxDirtyRects - 1] of TRect;
   PresentRectCount: Integer;
   HasLastOtherCursor: Boolean;
-  LastOtherCursorRect: TRect;
 
 function Clock: Int64;
 begin
@@ -163,14 +206,7 @@ begin
     (ViewportOriginY = TickOriginY) and (ViewportParityBias = TickParity);
 end;
 
-{ The part of the glide still to come: 1 at its start, 0 at its end. }
-function GlideLeft: Extended;
-begin
-  Result := 0;
-  if GlideTime > 0 then Result := Max(0, 1 - (Milliseconds - GlideStart) / GlideTime);
-end;
-
-function GlideLeftFixed16: Integer;
+function GlideLeftFixed16(NowMs: Extended): Integer;
 var
   Rem: Extended;
 begin
@@ -179,10 +215,10 @@ begin
     Result := 0;
     Exit;
   end;
-  Rem := 1.0 - (Milliseconds - GlideStart) / GlideTime;
+  Rem := 1.0 - (NowMs - GlideStart) / GlideTime;
   if Rem <= 0 then Result := 0
-  else if Rem >= 1.0 then Result := 65536
-  else Result := Trunc(Rem * 65536.0 + 0.5);
+  else if Rem >= 1.0 then Result := GlideFixedOne
+  else Result := Trunc(Rem * GlideFixedOne + 0.5);
 end;
 
 function ScaleGlide(Behind, RemFix: Integer): Integer;
@@ -195,13 +231,18 @@ begin
     Exit;
   end;
   Prod := Behind * RemFix;
-  if Prod >= 0 then Result := (Prod + 32768) shr 16
-  else Result := -((-Prod + 32768) shr 16);
+  if Prod >= 0 then Result := (Prod + GlideFixedHalf) shr GlideFixedShift
+  else Result := -((-Prod + GlideFixedHalf) shr GlideFixedShift);
 end;
 
-procedure AddPrevRect(L, T, R, B: Integer);
+procedure AddPrevRect(L, T, R, B: Integer; var Overflow: Boolean);
 begin
-  if (L >= R) or (T >= B) or (PrevRectCount >= MaxDirtyRects) then Exit;
+  if (L >= R) or (T >= B) then Exit;
+  if PrevRectCount >= MaxDirtyRects then
+  begin
+    Overflow := True;
+    Exit;
+  end;
   PrevRects[PrevRectCount].Left := L;
   PrevRects[PrevRectCount].Top := T;
   PrevRects[PrevRectCount].Right := R;
@@ -209,9 +250,14 @@ begin
   Inc(PrevRectCount);
 end;
 
-procedure AddPresentRect(L, T, R, B: Integer);
+procedure AddPresentRect(L, T, R, B: Integer; var Overflow: Boolean);
 begin
-  if (L >= R) or (T >= B) or (PresentRectCount >= MaxDirtyRects) then Exit;
+  if (L >= R) or (T >= B) then Exit;
+  if PresentRectCount >= MaxDirtyRects then
+  begin
+    Overflow := True;
+    Exit;
+  end;
   PresentRects[PresentRectCount].Left := L;
   PresentRects[PresentRectCount].Top := T;
   PresentRects[PresentRectCount].Right := R;
@@ -219,11 +265,79 @@ begin
   Inc(PresentRectCount);
 end;
 
-procedure AddPresentTRect(const R: TRect);
+procedure AddPresentTRect(const R: TRect; var Overflow: Boolean);
 begin
-  if (R.Left >= R.Right) or (R.Top >= R.Bottom) or (PresentRectCount >= MaxDirtyRects) then Exit;
-  PresentRects[PresentRectCount] := R;
-  Inc(PresentRectCount);
+  AddPresentRect(R.Left, R.Top, R.Right, R.Bottom, Overflow);
+end;
+
+procedure EnsureActorSpriteCacheValid;
+var
+  CurRleGen: LongWord;
+begin
+  CurRleGen := MAPRENDER.RleGen;
+  if ActorSpriteCacheRleGen <> CurRleGen then
+  begin
+    FillChar(ActorSpriteCache, SizeOf(ActorSpriteCache), 0);
+    ActorSpriteCacheRleGen := CurRleGen;
+  end;
+end;
+
+function ResolveActorSprite(SlotIndex: Word): PRleSprite;
+var
+  SpriteMetrics: ANIM.PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
+  SprIdx: Word;
+  AtlasIdx: Integer;
+begin
+  Result := nil;
+  SprIdx := Slots^[SlotIndex].SpriteIndex;
+  if SprIdx > LastActorSpriteIndex then Exit;
+  EnsureActorSpriteCacheValid;
+  Result := ActorSpriteCache[SprIdx];
+  if Result <> nil then Exit;
+  AtlasIdx := MAPRENDER.SheetIndexToAtlas(SpriteMetrics^[SprIdx].SheetIndex);
+  if AtlasIdx < 0 then Exit;
+  with SpriteMetrics^[SprIdx] do
+    Result := MAPRENDER.GetOrBuildRle(AtlasIdx, RleOpXor, SourceX, SourceY, MaskX, MaskY, Width, Height);
+  EnsureActorSpriteCacheValid;
+  ActorSpriteCache[SprIdx] := Result;
+end;
+
+procedure PopulateRenderActor(var Actor: TRenderActor; SlotIndex: Word; NewLeft, NewTop, BX, BY: Integer;
+  PreserveDrawState: Boolean);
+var
+  KindVal: Byte;
+  SprIdx: Word;
+begin
+  KindVal := Slots^[SlotIndex].Kind;
+  Actor.Slot := SlotIndex;
+  Actor.Kind := KindVal;
+  Actor.SkipOcclusion := Slots^[SlotIndex].SkipOcclusionAndTileCleanup;
+  Actor.TileX := SmallInt(Slots^[SlotIndex].TileX);
+  Actor.TileY := SmallInt(Slots^[SlotIndex].TileY);
+  Actor.BaseLeft := SmallInt(NewLeft);
+  Actor.BaseTop := SmallInt(NewTop);
+  Actor.BehindX := SmallInt(BX);
+  Actor.BehindY := SmallInt(BY);
+  Actor.ScreenW := SmallInt(Slots^[SlotIndex].ScreenWidth);
+  Actor.ScreenH := SmallInt(Slots^[SlotIndex].ScreenHeight);
+  if not PreserveDrawState then
+  begin
+    Actor.HasDrawn := False;
+    Actor.LastPhysRect := Rect(0, 0, 0, 0);
+  end;
+  if KindVal = MAP.FloatingValueActorKind then
+  begin
+    Actor.Sprite := nil;
+    Actor.FloatValue := Slots^[SlotIndex].KindSpecificValue;
+  end
+  else
+  begin
+    SprIdx := Slots^[SlotIndex].SpriteIndex;
+    if (SprIdx <= LastActorSpriteIndex) and (ActorSpriteCache[SprIdx] <> nil) then
+      Actor.Sprite := ActorSpriteCache[SprIdx]
+    else
+      Actor.Sprite := ResolveActorSprite(SlotIndex);
+  end;
 end;
 
 procedure EnsureTileOcclCacheValid;
@@ -235,8 +349,11 @@ begin
   if (TileOcclGen = 0) or (TileOcclFacing <> MapFacing) or
      (TileOcclOriginX <> ViewportOriginX) or (TileOcclOriginY <> ViewportOriginY) or
      (TileOcclParity <> ViewportParityBias) or (TileOcclBackingGen <> CurBackGen) or
-     (TileOcclRleGen <> CurRleGen) or (TileOcclPoolCount > MaxCachedOcclusions - 64) then
+     (TileOcclRleGen <> CurRleGen) or
+     (TileOcclPoolCount > MaxCachedOcclusions - OcclPoolHeadroom) or
+     (TileOcclEntryCount >= TileOcclMaxEntries) then
   begin
+    MAPRENDER.ResetMergedRleArena;
     Inc(TileOcclGen);
     if TileOcclGen = 0 then
     begin
@@ -244,6 +361,7 @@ begin
       TileOcclGen := 1;
     end;
     TileOcclPoolCount := 0;
+    TileOcclEntryCount := 0;
     TileOcclFacing := MapFacing;
     TileOcclOriginX := ViewportOriginX;
     TileOcclOriginY := ViewportOriginY;
@@ -254,74 +372,134 @@ begin
 end;
 
 procedure LookupOrBuildTileOcclusions(var A: TRenderActor);
-const
-  MergePad = 16; { logical pixels around actor base box for glide headroom }
 var
   Tiles: TOcclusionTileView absolute UBERMENU.Data3600;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
   TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   ModeFlags: LongWord;
-  Key, Slot, StartSlot: LongWord;
+  Key, TableSlot, StartSlot: LongWord;
   ProjectedColumn, ProjectedRow, OcclusionIndex, SampleX, SampleY: Integer;
   OccKind, Frame: Byte;
-  Pattern, DrawH, DrawW, CalcLeft, BaseY, CalcTop, HeightVal, Elevation, AtlasIdx: Integer;
+  Pattern, DrawH, DrawW, CalcLeft, CalcTop, HeightVal, AtlasIdx: Integer;
   OutStart, OutCount: Word;
-  Spr: PRleSprite;
-  MergeInputs: array[0..31] of TOcclInput;
+  Spr, MergedSpr: PRleSprite;
+  MergeInputs: array[0..MaxMergeInputs - 1] of TOcclInput;
   MergeCount, BoxL, BoxT, BoxW, BoxH, Scale, K: Integer;
-  MergedSpr: PRleSprite;
+
+  procedure CalcOcclusionPos(OccIdx, ShiftX, Lift, CellHeight: Integer; out LeftPx, TopPx: Integer);
+  var
+    BaseY, Elevation: Integer;
+  begin
+    case DATEN.MapFacing of
+      0:
+        begin
+          LeftPx := ProjectedColumn * TileFullWidth +
+            (Tiles.Offsets[0, OccIdx].GridX + (ProjectedRow and 1)) * TileHalfWidth +
+            ShiftX + Integer(MAP.ViewportParityBias) * TileHalfWidth;
+          BaseY := (Tiles.Offsets[0, OccIdx].GridY + ProjectedRow) * TileHalfHeight;
+        end;
+      2:
+        begin
+          LeftPx := ProjectedColumn * TileFullWidth +
+            (Tiles.Offsets[2, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth +
+            ShiftX - Integer(MAP.ViewportParityBias) * TileHalfWidth;
+          BaseY := (Tiles.Offsets[2, OccIdx].GridY + ProjectedRow) * TileHalfHeight;
+        end;
+      3:
+        begin
+          LeftPx := ProjectedColumn * TileFullWidth +
+            (Tiles.Offsets[3, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth + ShiftX;
+          BaseY := (Tiles.Offsets[3, OccIdx].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * TileHalfHeight;
+        end;
+      1:
+        begin
+          LeftPx := ProjectedColumn * TileFullWidth +
+            (Tiles.Offsets[1, OccIdx].GridX + (1 - (ProjectedRow and 1))) * TileHalfWidth + ShiftX;
+          BaseY := (Tiles.Offsets[1, OccIdx].GridY + ProjectedRow + (1 - Integer(MAP.ViewportParityBias))) *
+            TileHalfHeight;
+        end;
+    else
+      begin
+        LeftPx := 0;
+        BaseY := 0;
+      end;
+    end;
+    Elevation := (CellHeight - 1) * ElevationStepPx + Lift;
+    TopPx := BaseY - Elevation - SpriteBaseYOffset;
+  end;
+
+  procedure AppendOcclusion(OccSprite: PRleSprite; LeftPx, TopPx, WidthPx, HeightPx: Integer);
+  begin
+    if (OccSprite = nil) or (OccSprite^.MaxX <= OccSprite^.MinX) then Exit;
+    if TileOcclPoolCount >= MaxCachedOcclusions then Exit;
+    TileOcclPool[TileOcclPoolCount].Sprite := OccSprite;
+    TileOcclPool[TileOcclPoolCount].OccLeft := SmallInt(LeftPx);
+    TileOcclPool[TileOcclPoolCount].OccTop := SmallInt(TopPx);
+    TileOcclPool[TileOcclPoolCount].OccW := SmallInt(WidthPx);
+    TileOcclPool[TileOcclPoolCount].OccH := SmallInt(HeightPx);
+    Inc(TileOcclPoolCount);
+    Inc(OutCount);
+  end;
+
 begin
   A.OcclStart := 0;
   A.OcclCount := 0;
   A.MergedOccl := nil;
   if (A.TileX < 0) or (A.TileY < 0) or (A.TileX > MAP.LastMapTileIndex) or (A.TileY > MAP.LastMapTileIndex) then Exit;
 
-  if A.Kind = MAP.DiscoActorKind then ModeFlags := 2
-  else if (A.Kind >= MAP.FirstRoadTrafficActorKind) and (A.Kind <= MAP.LastRoadTrafficActorKind) then ModeFlags := 1
-  else ModeFlags := 0;
+  if A.Kind = MAP.DiscoActorKind then ModeFlags := OcclModeDisco
+  else if (A.Kind >= MAP.FirstRoadTrafficActorKind) and (A.Kind <= MAP.LastRoadTrafficActorKind) then
+    ModeFlags := OcclModeRoadTraffic
+  else ModeFlags := OcclModeNormal;
 
-  Key := (ModeFlags shl 18) or (LongWord(A.TileY) shl 9) or LongWord(A.TileX);
-  Slot := ((Key * 2654435761) shr 21) and TileOcclTableMask;
-  StartSlot := Slot;
+  Key := (ModeFlags shl TileKeyModeShift) or (LongWord(A.TileY) shl TileKeyYShift) or LongWord(A.TileX);
+  TableSlot := ((Key * KnuthHashMultiplier) shr TileOcclHashShift) and TileOcclTableMask;
+  StartSlot := TableSlot;
   repeat
-    if TileOcclTable[Slot].Gen <> TileOcclGen then Break;
-    if TileOcclTable[Slot].Key = Key then
+    if TileOcclTable[TableSlot].Gen <> TileOcclGen then Break;
+    if TileOcclTable[TableSlot].Key = Key then
     begin
-      A.OcclStart := TileOcclTable[Slot].StartIdx;
-      A.OcclCount := TileOcclTable[Slot].Count;
-      A.MergedOccl := TileOcclTable[Slot].MergedSprite;
-      A.MergedOrigX := TileOcclTable[Slot].MergedOrigX;
-      A.MergedOrigY := TileOcclTable[Slot].MergedOrigY;
-      A.MergedW := TileOcclTable[Slot].MergedW;
-      A.MergedH := TileOcclTable[Slot].MergedH;
+      A.OcclStart := TileOcclTable[TableSlot].StartIdx;
+      A.OcclCount := TileOcclTable[TableSlot].Count;
+      A.MergedOccl := TileOcclTable[TableSlot].MergedSprite;
+      A.MergedOrigX := TileOcclTable[TableSlot].MergedOrigX;
+      A.MergedOrigY := TileOcclTable[TableSlot].MergedOrigY;
+      A.MergedW := TileOcclTable[TableSlot].MergedW;
+      A.MergedH := TileOcclTable[TableSlot].MergedH;
       Exit;
     end;
-    Slot := (Slot + 1) and TileOcclTableMask;
-  until Slot = StartSlot;
+    TableSlot := (TableSlot + 1) and TileOcclTableMask;
+  until TableSlot = StartSlot;
 
   OutStart := Word(TileOcclPoolCount);
   OutCount := 0;
   case DATEN.MapFacing of
     0:
       begin
-        ProjectedColumn := ((A.TileX - MAP.ViewportOriginXSigned) - (A.TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        ProjectedColumn := ((A.TileX - MAP.ViewportOriginXSigned) - (A.TileY - MAP.ViewportOriginYSigned) +
+          FloorDivBias) div 2 - FloorDivHalfBias;
         ProjectedRow := (A.TileY - MAP.ViewportOriginYSigned) + (A.TileX - MAP.ViewportOriginXSigned);
       end;
     2:
       begin
-        ProjectedColumn := 10 - (((A.TileX - MAP.ViewportOriginXSigned) - (A.TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500);
-        ProjectedRow := 26 - ((A.TileY - MAP.ViewportOriginYSigned) + (A.TileX - MAP.ViewportOriginXSigned));
+        ProjectedColumn := Facing2ColOrigin - (((A.TileX - MAP.ViewportOriginXSigned) -
+          (A.TileY - MAP.ViewportOriginYSigned) + FloorDivBias) div 2 - FloorDivHalfBias);
+        ProjectedRow := Facing2RowOrigin - ((A.TileY - MAP.ViewportOriginYSigned) +
+          (A.TileX - MAP.ViewportOriginXSigned));
       end;
     3:
       begin
-        ProjectedColumn := 13 - (((A.TileX - MAP.ViewportOriginXSigned) + (A.TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500);
+        ProjectedColumn := Facing3ColOrigin - (((A.TileX - MAP.ViewportOriginXSigned) +
+          (A.TileY - MAP.ViewportOriginYSigned) + FloorDivBias) div 2 - FloorDivHalfBias);
         ProjectedRow := (A.TileX - MAP.ViewportOriginXSigned) - (A.TileY - MAP.ViewportOriginYSigned);
       end;
     1:
       begin
-        ProjectedColumn := ((A.TileX - MAP.ViewportOriginXSigned) + (A.TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := 19 - ((A.TileX - MAP.ViewportOriginXSigned) - (A.TileY - MAP.ViewportOriginYSigned));
+        ProjectedColumn := ((A.TileX - MAP.ViewportOriginXSigned) + (A.TileY - MAP.ViewportOriginYSigned) +
+          FloorDivBias) div 2 - FloorDivHalfBias;
+        ProjectedRow := Facing1RowOrigin - ((A.TileX - MAP.ViewportOriginXSigned) -
+          (A.TileY - MAP.ViewportOriginYSigned));
       end;
   else
     Exit;
@@ -330,8 +508,8 @@ begin
   Inc(ProjectedRow, HDRowInset);
 
   { Pass 1: sloped foundation tiles (offsets 0..2), matching ANIM.DrawSceneSprite. }
-  if ModeFlags <> 2 then
-    for OcclusionIndex := 0 to 2 do
+  if ModeFlags <> OcclModeDisco then
+    for OcclusionIndex := 0 to MaxFoundationOcclIdx do
     begin
       if TileOcclPoolCount >= MaxCachedOcclusions then Break;
       SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + A.TileX;
@@ -339,7 +517,7 @@ begin
       if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
       begin
         OccKind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
-        if OccKind < 254 then
+        if OccKind < FirstNonStructureTileKind then
         begin
           Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@OccKind)^,
             DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
@@ -350,59 +528,17 @@ begin
             HeightVal := GFX.GetMaxCellHeight(SampleX, SampleY);
             DrawW := TileData.Width;
             DrawH := TileData.Height;
-            case DATEN.MapFacing of
-              0:
-                begin
-                  CalcLeft := ProjectedColumn * 64 +
-                    (Tiles.Offsets[0, OcclusionIndex].GridX + (ProjectedRow and 1)) * 32 +
-                    TileData.OffsetX + Integer(MAP.ViewportParityBias) * 32;
-                  BaseY := (Tiles.Offsets[0, OcclusionIndex].GridY + ProjectedRow) * 16;
-                end;
-              2:
-                begin
-                  CalcLeft := ProjectedColumn * 64 +
-                    (Tiles.Offsets[2, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32 +
-                    TileData.OffsetX - Integer(MAP.ViewportParityBias) * 32;
-                  BaseY := (Tiles.Offsets[2, OcclusionIndex].GridY + ProjectedRow) * 16;
-                end;
-              3:
-                begin
-                  CalcLeft := ProjectedColumn * 64 +
-                    (Tiles.Offsets[3, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32 + TileData.OffsetX;
-                  BaseY := (Tiles.Offsets[3, OcclusionIndex].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * 16;
-                end;
-              1:
-                begin
-                  CalcLeft := ProjectedColumn * 64 +
-                    (Tiles.Offsets[1, OcclusionIndex].GridX + (1 - (ProjectedRow and 1))) * 32 + TileData.OffsetX;
-                  BaseY := (Tiles.Offsets[1, OcclusionIndex].GridY + ProjectedRow + (1 - Integer(MAP.ViewportParityBias))) * 16;
-                end;
-            else
-              begin
-                CalcLeft := 0; BaseY := 0;
-              end;
-            end;
-            Elevation := (HeightVal - 1) * 9 + TileData.HeightBias;
-            CalcTop := BaseY - Elevation - 25;
-            Spr := MAPRENDER.GetOrBuildRle(Ord(House1MapAtlas), 0,
+            CalcOcclusionPos(OcclusionIndex, TileData.OffsetX, TileData.HeightBias, HeightVal, CalcLeft, CalcTop);
+            Spr := MAPRENDER.GetOrBuildRle(Ord(House1MapAtlas), RleOpXor,
               TileData.SourceX, TileData.SourceY, TileData.MaskX, TileData.MaskY, DrawW, DrawH);
-            if (Spr <> nil) and (Spr^.MaxX > Spr^.MinX) then
-            begin
-              TileOcclPool[TileOcclPoolCount].Sprite := Spr;
-              TileOcclPool[TileOcclPoolCount].OccLeft := SmallInt(CalcLeft);
-              TileOcclPool[TileOcclPoolCount].OccTop := SmallInt(CalcTop);
-              TileOcclPool[TileOcclPoolCount].OccW := SmallInt(DrawW);
-              TileOcclPool[TileOcclPoolCount].OccH := SmallInt(DrawH);
-              Inc(TileOcclPoolCount);
-              Inc(OutCount);
-            end;
+            AppendOcclusion(Spr, CalcLeft, CalcTop, DrawW, DrawH);
           end;
         end;
       end;
     end;
 
   { Pass 2: foreground buildings and trees (offsets 1..29), matching ANIM.DrawSceneSprite. }
-  for OcclusionIndex := 1 to 29 do
+  for OcclusionIndex := FirstForegroundOcclIdx to LastOcclOffsetIdx do
   begin
     if TileOcclPoolCount >= MaxCachedOcclusions then Break;
     SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + A.TileX;
@@ -410,101 +546,57 @@ begin
     if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
     begin
       OccKind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
-      if OccKind < 254 then
+      if OccKind < FirstNonStructureTileKind then
       begin
         Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@OccKind)^,
           DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
         Pattern := TileRenderDefs^[OccKind].FirstObjectIndex + Frame mod TileRenderDefs^[OccKind].FramePeriod;
         if (Patterns^[Pattern].Occlusion <> 1) and
-           not ((ModeFlags = 1) and (Patterns^[Pattern].Occlusion = 2)) then
+           not ((ModeFlags = OcclModeRoadTraffic) and (Patterns^[Pattern].Occlusion = 2)) then
         begin
           HeightVal := GFX.GetMaxCellHeight(SampleX, SampleY);
           DrawW := Patterns^[Pattern].Width;
           DrawH := Patterns^[Pattern].Height;
-          case DATEN.MapFacing of
-            0:
-              begin
-                CalcLeft := ProjectedColumn * 64 +
-                  (Tiles.Offsets[0, OcclusionIndex].GridX + (ProjectedRow and 1)) * 32 +
-                  Patterns^[Pattern].ShiftX + Integer(MAP.ViewportParityBias) * 32;
-                BaseY := (Tiles.Offsets[0, OcclusionIndex].GridY + ProjectedRow) * 16;
-              end;
-            2:
-              begin
-                CalcLeft := ProjectedColumn * 64 +
-                  (Tiles.Offsets[2, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32 +
-                  Patterns^[Pattern].ShiftX - Integer(MAP.ViewportParityBias) * 32;
-                BaseY := (Tiles.Offsets[2, OcclusionIndex].GridY + ProjectedRow) * 16;
-              end;
-            3:
-              begin
-                CalcLeft := ProjectedColumn * 64 +
-                  (Tiles.Offsets[3, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32 + Patterns^[Pattern].ShiftX;
-                BaseY := (Tiles.Offsets[3, OcclusionIndex].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * 16;
-              end;
-            1:
-              begin
-                CalcLeft := ProjectedColumn * 64 +
-                  (Tiles.Offsets[1, OcclusionIndex].GridX + (1 - (ProjectedRow and 1))) * 32 + Patterns^[Pattern].ShiftX;
-                BaseY := (Tiles.Offsets[1, OcclusionIndex].GridY + ProjectedRow + (1 - Integer(MAP.ViewportParityBias))) * 16;
-              end;
-          else
-            begin
-              CalcLeft := 0; BaseY := 0;
-            end;
-          end;
-          Elevation := (HeightVal - 1) * 9 + Patterns^[Pattern].Lift;
-          CalcTop := BaseY - Elevation - 25;
+          CalcOcclusionPos(OcclusionIndex, Patterns^[Pattern].ShiftX, Patterns^[Pattern].Lift,
+            HeightVal, CalcLeft, CalcTop);
           AtlasIdx := MAPRENDER.SheetIndexToAtlas(TileRenderDefs^[OccKind].ObjectSheetIndex);
           if AtlasIdx >= 0 then
           begin
-            Spr := MAPRENDER.GetOrBuildRle(AtlasIdx, 0,
+            Spr := MAPRENDER.GetOrBuildRle(AtlasIdx, RleOpXor,
               Patterns^[Pattern].XorX, Patterns^[Pattern].XorY,
               Patterns^[Pattern].AndX, Patterns^[Pattern].AndY, DrawW, DrawH);
-            if (Spr <> nil) and (Spr^.MaxX > Spr^.MinX) then
-            begin
-              TileOcclPool[TileOcclPoolCount].Sprite := Spr;
-              TileOcclPool[TileOcclPoolCount].OccLeft := SmallInt(CalcLeft);
-              TileOcclPool[TileOcclPoolCount].OccTop := SmallInt(CalcTop);
-              TileOcclPool[TileOcclPoolCount].OccW := SmallInt(DrawW);
-              TileOcclPool[TileOcclPoolCount].OccH := SmallInt(DrawH);
-              Inc(TileOcclPoolCount);
-              Inc(OutCount);
-            end;
+            AppendOcclusion(Spr, CalcLeft, CalcTop, DrawW, DrawH);
           end;
         end;
       end;
     end;
   end;
 
-  { Pre-merge all overlapping occlusions for this tile into one zero-overdraw RLE sprite! }
+  { Pre-merge all overlapping occlusions for this tile into one zero-overdraw RLE sprite.
+    Keep OutCount intact in TileOcclTable even when MergeCount = 0 so a second actor on
+    the same tile with a different offset still tests TileOcclPool. }
   MergedSpr := nil;
-  BoxL := A.BaseLeft - MergePad;
-  BoxT := A.BaseTop - MergePad;
-  BoxW := A.ScreenW + MergePad * 2;
-  BoxH := A.ScreenH + MergePad * 2;
+  BoxL := A.BaseLeft - OcclMergePad;
+  BoxT := A.BaseTop - OcclMergePad;
+  BoxW := A.ScreenW + OcclMergePad * 2;
+  BoxH := A.ScreenH + OcclMergePad * 2;
   if OutCount > 0 then
   begin
-    Scale := MapScale;
-    if Scale < 1 then Scale := 1;
+    Scale := MAPRENDER.EffectiveMapScale;
     MergeCount := 0;
     for K := 0 to OutCount - 1 do
       with TileOcclPool[OutStart + K] do
         if (BoxL + BoxW > OccLeft) and (OccLeft + OccW > BoxL) and
            (BoxT + BoxH > OccTop) and (OccTop + OccH > BoxT) then
-        begin
-          if MergeCount < 32 then
+          if MergeCount < MaxMergeInputs then
           begin
             MergeInputs[MergeCount].Sprite := Sprite;
             MergeInputs[MergeCount].RelX := (OccLeft - BoxL) * Scale;
             MergeInputs[MergeCount].RelY := (OccTop - BoxT) * Scale;
             Inc(MergeCount);
           end;
-        end;
     if MergeCount > 0 then
-      MergedSpr := MAPRENDER.BuildMergedRle(MergeInputs, MergeCount, BoxW * Scale, BoxH * Scale)
-    else
-      OutCount := 0; { none of the nearby structures actually overlap the padded actor box }
+      MergedSpr := MAPRENDER.BuildMergedRle(MergeInputs, MergeCount, BoxW * Scale, BoxH * Scale);
   end;
 
   A.OcclStart := OutStart;
@@ -515,17 +607,18 @@ begin
   A.MergedW := SmallInt(BoxW);
   A.MergedH := SmallInt(BoxH);
 
-  if TileOcclTable[Slot].Gen <> TileOcclGen then
+  if TileOcclTable[TableSlot].Gen <> TileOcclGen then
   begin
-    TileOcclTable[Slot].Gen := TileOcclGen;
-    TileOcclTable[Slot].Key := Key;
-    TileOcclTable[Slot].StartIdx := OutStart;
-    TileOcclTable[Slot].Count := OutCount;
-    TileOcclTable[Slot].MergedSprite := MergedSpr;
-    TileOcclTable[Slot].MergedOrigX := SmallInt(BoxL);
-    TileOcclTable[Slot].MergedOrigY := SmallInt(BoxT);
-    TileOcclTable[Slot].MergedW := SmallInt(BoxW);
-    TileOcclTable[Slot].MergedH := SmallInt(BoxH);
+    TileOcclTable[TableSlot].Gen := TileOcclGen;
+    TileOcclTable[TableSlot].Key := Key;
+    TileOcclTable[TableSlot].StartIdx := OutStart;
+    TileOcclTable[TableSlot].Count := OutCount;
+    TileOcclTable[TableSlot].MergedSprite := MergedSpr;
+    TileOcclTable[TableSlot].MergedOrigX := SmallInt(BoxL);
+    TileOcclTable[TableSlot].MergedOrigY := SmallInt(BoxT);
+    TileOcclTable[TableSlot].MergedW := SmallInt(BoxW);
+    TileOcclTable[TableSlot].MergedH := SmallInt(BoxH);
+    Inc(TileOcclEntryCount);
   end;
 end;
 
@@ -546,29 +639,14 @@ begin
   OcclusionsBaked := True;
 end;
 
-function ResolveActorSprite(Slot: Word): PRleSprite;
+procedure RefreshActorSpritesAfterRleReset;
 var
-  SpriteMetrics: ANIM.PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
-  SprIdx: Word;
-  AtlasIdx: Integer;
-  CurRleGen: LongWord;
+  I: Integer;
 begin
-  Result := nil;
-  SprIdx := Slots^[Slot].SpriteIndex;
-  if SprIdx > 682 then Exit;
-  CurRleGen := MAPRENDER.RleGen;
-  if ActorSpriteCacheRleGen <> CurRleGen then
-  begin
-    FillChar(ActorSpriteCache, SizeOf(ActorSpriteCache), 0);
-    ActorSpriteCacheRleGen := CurRleGen;
-  end;
-  Result := ActorSpriteCache[SprIdx];
-  if Result <> nil then Exit;
-  AtlasIdx := MAPRENDER.SheetIndexToAtlas(SpriteMetrics^[SprIdx].SheetIndex);
-  if AtlasIdx < 0 then Exit;
-  with SpriteMetrics^[SprIdx] do
-    Result := MAPRENDER.GetOrBuildRle(AtlasIdx, 0, SourceX, SourceY, MaskX, MaskY, Width, Height);
-  ActorSpriteCache[SprIdx] := Result;
+  EnsureActorSpriteCacheValid;
+  for I := 0 to RenderActorCount - 1 do
+    if RenderActors[I].Kind <> MAP.FloatingValueActorKind then
+      RenderActors[I].Sprite := ResolveActorSprite(RenderActors[I].Slot);
 end;
 
 function UpdateToolSprites(ViewChanged: Boolean): Boolean;
@@ -580,19 +658,20 @@ var
   NewCount, I: Integer;
   NewSprites: array[0..MaxToolSprites - 1] of TToolSpriteEntry;
   Spr: PRleSprite;
+  CurRleGen: LongWord;
 
-  procedure AddSlot(Slot: Word);
+  procedure AddSlot(SlotIndex: Word);
   begin
     if NewCount >= MaxToolSprites then Exit;
-    Spr := ResolveActorSprite(Slot);
+    Spr := ResolveActorSprite(SlotIndex);
     if Spr = nil then Exit;
     with NewSprites[NewCount] do
     begin
       Sprite := Spr;
-      Left := SmallInt(Slots^[Slot].ScreenLeft);
-      Top := SmallInt(Slots^[Slot].ScreenTop);
-      W := SmallInt(Slots^[Slot].ScreenWidth);
-      H := SmallInt(Slots^[Slot].ScreenHeight);
+      Left := SmallInt(Slots^[SlotIndex].ScreenLeft);
+      Top := SmallInt(Slots^[SlotIndex].ScreenTop);
+      W := SmallInt(Slots^[SlotIndex].ScreenWidth);
+      H := SmallInt(Slots^[SlotIndex].ScreenHeight);
     end;
     Inc(NewCount);
   end;
@@ -611,9 +690,10 @@ begin
   end;
 
   GetCursorPos(CurMouse);
+  CurRleGen := MAPRENDER.RleGen;
   if LastToolValid and not ViewChanged and (CurMouse.X = LastToolMouse.X) and
      (CurMouse.Y = LastToolMouse.Y) and (MAP.ActiveMapToolMode = LastToolMode) and
-     (LastToolTickSerial = TickSerial) then
+     (LastToolTickSerial = TickSerial) and (LastToolRleGen = CurRleGen) then
     Exit;
 
   SavedSlot0 := Slots^[0];
@@ -621,7 +701,7 @@ begin
   SavedFrame := MAP.ToolPreviewState.AnimationFrame;
   try
     { Restore pre-increment AnimationFrame so UpdateMapToolPreview uses the current tick's frame. }
-    if SavedFrame = 0 then MAP.ToolPreviewState.AnimationFrame := 7
+    if SavedFrame = 0 then MAP.ToolPreviewState.AnimationFrame := LastToolPreviewFrame
     else MAP.ToolPreviewState.AnimationFrame := SavedFrame - 1;
     EREIGN.UpdateMapToolPreview;
 
@@ -639,6 +719,7 @@ begin
   LastToolMouse := CurMouse;
   LastToolMode := MAP.ActiveMapToolMode;
   LastToolTickSerial := TickSerial;
+  LastToolRleGen := MAPRENDER.RleGen;
   LastToolValid := True;
 
   if NewCount <> ToolSpriteCount then
@@ -676,12 +757,14 @@ var
   Main: THauptschirm;
   RemFix, I, J, Scale, CX, CY, RL, RT, RR, RB, UL, UT, UR, UB: Integer;
   Started: Extended;
+  RleGenBefore: LongWord;
   ViewChanged, BackingWasDirty, FullSync, AnyMoved, ActorsChanged, ToolChanged, CursorActive, NeedsRedraw: Boolean;
   BackingRect, OtherCursor: TRect;
   FrameSurf, BackingSurf: PDibSurface;
   FloatText: string;
   Occl: ^TCachedOcclusion;
   Spr: PRleSprite;
+  SlotIndex: Word;
 begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
   if InTick or not ShowsNextFrame or not MAPRENDER.MapReady then Exit;
@@ -690,8 +773,7 @@ begin
   Started := Milliseconds;
   InTick := True;
   try
-    Scale := MapScale;
-    if Scale < 1 then Scale := 1;
+    Scale := MAPRENDER.EffectiveMapScale;
     ViewChanged := not SameView;
     if ViewChanged then
     begin
@@ -703,36 +785,17 @@ begin
       TickParity := ViewportParityBias;
       GlideTime := 0;
       Inc(TickSerial);
+      EnsureActorSpriteCacheValid;
       RenderActorCount := 0;
       for I := 1 to VisibleActorCount do
       begin
         if RenderActorCount >= MaxRenderActors then Break;
-        with RenderActors[RenderActorCount] do
-        begin
-          Slot := VisibleActorsPtr^[I].ActorIndex;
-          Kind := Slots^[Slot].Kind;
-          SkipOcclusion := Slots^[Slot].SkipOcclusionAndTileCleanup;
-          TileX := SmallInt(Slots^[Slot].TileX);
-          TileY := SmallInt(Slots^[Slot].TileY);
-          BaseLeft := SmallInt(Slots^[Slot].ScreenLeft);
-          BaseTop := SmallInt(Slots^[Slot].ScreenTop);
-          BehindX := 0;
-          BehindY := 0;
-          ScreenW := SmallInt(Slots^[Slot].ScreenWidth);
-          ScreenH := SmallInt(Slots^[Slot].ScreenHeight);
-          CurLeft := BaseLeft;
-          CurTop := BaseTop;
-          HasDrawn := False;
-          if Kind = MAP.FloatingValueActorKind then
-          begin
-            Sprite := nil;
-            FloatValue := Slots^[Slot].KindSpecificValue;
-          end
-          else
-            Sprite := ResolveActorSprite(Slot);
-        end;
+        SlotIndex := VisibleActorsPtr^[I].ActorIndex;
+        PopulateRenderActor(RenderActors[RenderActorCount], SlotIndex,
+          SmallInt(Slots^[SlotIndex].ScreenLeft), SmallInt(Slots^[SlotIndex].ScreenTop), 0, 0, False);
         Inc(RenderActorCount);
       end;
+      ActorsPreserved := False;
       OcclusionsBaked := False;
     end;
 
@@ -747,9 +810,10 @@ begin
     else
       FullSync := False;
 
+    RleGenBefore := MAPRENDER.RleGen;
     if not OcclusionsBaked then RebakeAllOcclusions;
 
-    RemFix := GlideLeftFixed16;
+    RemFix := GlideLeftFixed16(Started);
     ActorsChanged := (DrawnTickSerial <> TickSerial);
     AnyMoved := False;
     for I := 0 to RenderActorCount - 1 do
@@ -764,8 +828,21 @@ begin
       end;
 
     ToolChanged := UpdateToolSprites(ViewChanged);
+
+    { If RLE eviction fired while compiling occlusions or tool sprites, re-resolve all
+      cached PRleSprite pointers so none are dangling before blitting. }
+    if MAPRENDER.RleGen <> RleGenBefore then
+    begin
+      RefreshActorSpritesAfterRleReset;
+      RebakeAllOcclusions;
+      UpdateToolSprites(True);
+      ToolChanged := True;
+      ActorsChanged := True;
+    end;
+
     CursorActive := LanMatch;
-    NeedsRedraw := BackingWasDirty or ActorsChanged or AnyMoved or ToolChanged or CursorActive or HasLastOtherCursor or DrawsSoon;
+    NeedsRedraw := BackingWasDirty or ActorsChanged or AnyMoved or ToolChanged or
+      CursorActive or HasLastOtherCursor or DrawsSoon;
     DrawsSoon := False;
 
     if not NeedsRedraw then
@@ -780,15 +857,15 @@ begin
 
     if BackingWasDirty then
     begin
-      if not FullSync then AddPresentTRect(BackingRect);
+      if not FullSync then AddPresentTRect(BackingRect, FullSync);
     end
     else
     begin
       { Erase previous dynamic rects from BackingDib -> FrameDib using coalesced non-redundant copies. }
       MAPRENDER.EraseBackingRects(FrameSurf^, BackingSurf^, PrevRects, PrevRectCount);
       for I := 0 to PrevRectCount - 1 do
-        if (RenderActorCount = 0) or (I >= RenderActorCount) then
-          AddPresentTRect(PrevRects[I]);
+        if (not ActorsPreserved) or (RenderActorCount = 0) or (I >= RenderActorCount) then
+          AddPresentTRect(PrevRects[I], FullSync);
       PrevRectCount := 0;
     end;
 
@@ -822,7 +899,6 @@ begin
                 Occl := @TileOcclPool[OcclStart];
                 for J := 0 to OcclCount - 1 do
                 begin
-                  { Quick reject in logical coords before calling BlitRleClipped. }
                   if (CurLeft + ScreenW > Occl^.OccLeft) and (Occl^.OccLeft + Occl^.OccW > CurLeft) and
                      (CurTop + ScreenH > Occl^.OccTop) and (Occl^.OccTop + Occl^.OccH > CurTop) then
                     MAPRENDER.BlitRleClipped(FrameSurf^,
@@ -837,24 +913,30 @@ begin
               RR := CX + ScreenW * Scale;
               RB := CY + ScreenH * Scale;
             end;
-            AddPrevRect(RL, RT, RR, RB);
+            AddPrevRect(RL, RT, RR, RB, FullSync);
             if not FullSync then
             begin
-              if HasDrawn and (LastPhysRect.Left < LastPhysRect.Right) then
+              if ActorsPreserved and HasDrawn and (LastPhysRect.Left < LastPhysRect.Right) then
               begin
                 if LastPhysRect.Left < RL then UL := LastPhysRect.Left else UL := RL;
                 if LastPhysRect.Top < RT then UT := LastPhysRect.Top else UT := RT;
                 if LastPhysRect.Right > RR then UR := LastPhysRect.Right else UR := RR;
                 if LastPhysRect.Bottom > RB then UB := LastPhysRect.Bottom else UB := RB;
-                AddPresentRect(UL, UT, UR, UB);
+                AddPresentRect(UL, UT, UR, UB, FullSync);
               end
               else
-                AddPresentRect(RL, RT, RR, RB);
+                AddPresentRect(RL, RT, RR, RB, FullSync);
             end;
             LastPhysRect.Left := RL;
             LastPhysRect.Top := RT;
             LastPhysRect.Right := RR;
             LastPhysRect.Bottom := RB;
+          end
+          else
+          begin
+            if not FullSync and ActorsPreserved and HasDrawn and (LastPhysRect.Left < LastPhysRect.Right) then
+              AddPresentTRect(LastPhysRect, FullSync);
+            LastPhysRect := Rect(0, 0, 0, 0);
           end;
         end
         else if Kind = MAP.FloatingValueActorKind then
@@ -862,19 +944,19 @@ begin
           FloatText := GFX.FormatScaledInteger(FloatValue) + ' ' + MAP.SharedTextPointers.CurrencyTextPtr^;
           MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
           PLUSTEXT.DrawScaledText(FrameSurf^.DC, MAP.FontCanvasHandle, Scale, GFX.FontTitle,
-            CurLeft, CurTop, 100, GFX.TextAlignLeft, False, FloatText,
+            CurLeft, CurTop, FloatTextWidth, GFX.TextAlignLeft, False, FloatText,
             TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
           GdiFlush;
-          RL := CX - 2 * Scale;
-          RT := CY - 2 * Scale;
-          RR := (CurLeft + 104) * Scale;
-          RB := (CurTop + 26) * Scale;
-          AddPrevRect(RL, RT, RR, RB);
+          RL := CX - FloatTextPad * Scale;
+          RT := CY - FloatTextPad * Scale;
+          RR := (CurLeft + FloatTextBoxW) * Scale;
+          RB := (CurTop + FloatTextBoxH) * Scale;
+          AddPrevRect(RL, RT, RR, RB, FullSync);
           if not FullSync then
           begin
-            if HasDrawn and (LastPhysRect.Left < LastPhysRect.Right) then
-              AddPresentTRect(LastPhysRect);
-            AddPresentRect(RL, RT, RR, RB);
+            if ActorsPreserved and HasDrawn and (LastPhysRect.Left < LastPhysRect.Right) then
+              AddPresentTRect(LastPhysRect, FullSync);
+            AddPresentRect(RL, RT, RR, RB, FullSync);
           end;
           LastPhysRect.Left := RL;
           LastPhysRect.Top := RT;
@@ -897,8 +979,8 @@ begin
         RT := CY + Sprite^.MinY;
         RR := CX + Sprite^.MaxX;
         RB := CY + Sprite^.MaxY;
-        AddPrevRect(RL, RT, RR, RB);
-        if not FullSync then AddPresentRect(RL, RT, RR, RB);
+        AddPrevRect(RL, RT, RR, RB, FullSync);
+        if not FullSync then AddPresentRect(RL, RT, RR, RB, FullSync);
       end;
 
     { Composite LAN remote cursor if active. }
@@ -909,12 +991,12 @@ begin
       if not IsRectEmpty(OtherCursor) then
       begin
         HasLastOtherCursor := True;
-        LastOtherCursorRect := OtherCursor;
-        AddPrevRect(OtherCursor.Left, OtherCursor.Top, OtherCursor.Right, OtherCursor.Bottom);
-        if not FullSync then AddPresentTRect(OtherCursor);
+        AddPrevRect(OtherCursor.Left, OtherCursor.Top, OtherCursor.Right, OtherCursor.Bottom, FullSync);
+        if not FullSync then AddPresentTRect(OtherCursor, FullSync);
       end;
     end;
 
+    ActorsPreserved := True;
     DrawnTickSerial := TickSerial;
     MAPRENDER.MarkFrameValid;
     MAPRENDER.PresentDirtyRects(Main.Handle, Main.Hauptbild.Left, Main.Hauptbild.Top,
@@ -935,28 +1017,19 @@ begin
   InTick := True;
 end;
 
-{ Snapshots only the currently visible actors (not all 2,000 slots), computes glide offsets
+{ Snapshots only the currently visible actors (not all 1,600 slots), computes glide offsets
   against their previous tick positions, resolves RLE sprites, and attaches cached occlusions. }
 procedure TakePositions(Glide: Extended);
 var
-  I, N, BX, BY, NewLeft, NewTop: Integer;
-  Slot: Word;
-  Remaining: Extended;
-  OldGen, NewGen: LongWord;
+  I, N, BX, BY, NewLeft, NewTop, RemFix: Integer;
+  SlotIndex: Word;
+  OldGen, NewGen, RleGenStart: LongWord;
   Moved, Comparable, SameActorOrder, NeedRebake: Boolean;
   KindVal: Byte;
-  RemFix: Integer;
   NowMs: Extended;
 begin
   NowMs := Milliseconds;
-  if GlideTime <= 0 then RemFix := 0
-  else
-  begin
-    Remaining := 1.0 - (NowMs - GlideStart) / GlideTime;
-    if Remaining <= 0 then RemFix := 0
-    else if Remaining >= 1.0 then RemFix := 65536
-    else RemFix := Trunc(Remaining * 65536.0 + 0.5);
-  end;
+  RemFix := GlideLeftFixed16(NowMs);
   Comparable := SameView;
   if not Comparable then DARSTELL.MapRedrawn := True;
 
@@ -978,98 +1051,76 @@ begin
   NeedRebake := (not OcclusionsBaked) or (not SameActorOrder);
   if N <> RenderActorCount then Moved := True;
 
-  if ActorSpriteCacheRleGen <> MAPRENDER.RleGen then
-  begin
-    FillChar(ActorSpriteCache, SizeOf(ActorSpriteCache), 0);
-    ActorSpriteCacheRleGen := MAPRENDER.RleGen;
-  end;
+  EnsureActorSpriteCacheValid;
+  RleGenStart := MAPRENDER.RleGen;
 
   for I := 1 to N do
   begin
-    Slot := VisibleActorsPtr^[I].ActorIndex;
-    KindVal := Slots^[Slot].Kind;
-    NewLeft := SmallInt(Slots^[Slot].ScreenLeft);
-    NewTop := SmallInt(Slots^[Slot].ScreenTop);
-    if (PrevPos[Slot].Gen <> OldGen) or (PrevPos[Slot].Kind <> KindVal) or
-       (PrevPos[Slot].Left <> NewLeft) or (PrevPos[Slot].Top <> NewTop) then
+    SlotIndex := VisibleActorsPtr^[I].ActorIndex;
+    KindVal := Slots^[SlotIndex].Kind;
+    NewLeft := SmallInt(Slots^[SlotIndex].ScreenLeft);
+    NewTop := SmallInt(Slots^[SlotIndex].ScreenTop);
+    if (PrevPos[SlotIndex].Gen <> OldGen) or (PrevPos[SlotIndex].Kind <> KindVal) or
+       (PrevPos[SlotIndex].Left <> NewLeft) or (PrevPos[SlotIndex].Top <> NewTop) then
       Moved := True;
     if SameActorOrder then
     begin
-      if (RenderActors[I - 1].Slot <> Slot) then
+      if RenderActors[I - 1].Slot <> SlotIndex then
       begin
         SameActorOrder := False;
         NeedRebake := True;
       end
-      else if (RenderActors[I - 1].TileX <> SmallInt(Slots^[Slot].TileX)) or
-              (RenderActors[I - 1].TileY <> SmallInt(Slots^[Slot].TileY)) or
+      else if (RenderActors[I - 1].TileX <> SmallInt(Slots^[SlotIndex].TileX)) or
+              (RenderActors[I - 1].TileY <> SmallInt(Slots^[SlotIndex].TileY)) or
               (RenderActors[I - 1].Kind <> KindVal) or
-              (RenderActors[I - 1].SkipOcclusion <> Slots^[Slot].SkipOcclusionAndTileCleanup) then
+              (RenderActors[I - 1].SkipOcclusion <> Slots^[SlotIndex].SkipOcclusionAndTileCleanup) then
         NeedRebake := True;
     end;
   end;
 
   for I := 1 to N do
   begin
-    Slot := VisibleActorsPtr^[I].ActorIndex;
-    KindVal := Slots^[Slot].Kind;
-    NewLeft := SmallInt(Slots^[Slot].ScreenLeft);
-    NewTop := SmallInt(Slots^[Slot].ScreenTop);
+    SlotIndex := VisibleActorsPtr^[I].ActorIndex;
+    KindVal := Slots^[SlotIndex].Kind;
+    NewLeft := SmallInt(Slots^[SlotIndex].ScreenLeft);
+    NewTop := SmallInt(Slots^[SlotIndex].ScreenTop);
     BX := 0;
     BY := 0;
-    if Moved and Comparable and (PrevPos[Slot].Gen = OldGen) and (PrevPos[Slot].Kind = KindVal) then
+    if Moved and Comparable and (PrevPos[SlotIndex].Gen = OldGen) and (PrevPos[SlotIndex].Kind = KindVal) then
     begin
-      BX := PrevPos[Slot].Left + ScaleGlide(PrevPos[Slot].BehindX, RemFix) - NewLeft;
-      BY := PrevPos[Slot].Top + ScaleGlide(PrevPos[Slot].BehindY, RemFix) - NewTop;
+      BX := PrevPos[SlotIndex].Left + ScaleGlide(PrevPos[SlotIndex].BehindX, RemFix) - NewLeft;
+      BY := PrevPos[SlotIndex].Top + ScaleGlide(PrevPos[SlotIndex].BehindY, RemFix) - NewTop;
       if (Abs(BX) > LongestGlide) or (Abs(BY) > LongestGlide) then
       begin
         BX := 0;
         BY := 0;
       end;
     end
-    else if (not Moved) and Comparable and (PrevPos[Slot].Gen = OldGen) and (PrevPos[Slot].Kind = KindVal) then
+    else if (not Moved) and Comparable and (PrevPos[SlotIndex].Gen = OldGen) and
+            (PrevPos[SlotIndex].Kind = KindVal) then
     begin
-      BX := PrevPos[Slot].BehindX;
-      BY := PrevPos[Slot].BehindY;
+      BX := PrevPos[SlotIndex].BehindX;
+      BY := PrevPos[SlotIndex].BehindY;
     end;
 
-    with RenderActors[I - 1] do
-    begin
-      Slot := VisibleActorsPtr^[I].ActorIndex;
-      Kind := KindVal;
-      SkipOcclusion := Slots^[Slot].SkipOcclusionAndTileCleanup;
-      TileX := SmallInt(Slots^[Slot].TileX);
-      TileY := SmallInt(Slots^[Slot].TileY);
-      BaseLeft := SmallInt(NewLeft);
-      BaseTop := SmallInt(NewTop);
-      BehindX := SmallInt(BX);
-      BehindY := SmallInt(BY);
-      ScreenW := SmallInt(Slots^[Slot].ScreenWidth);
-      ScreenH := SmallInt(Slots^[Slot].ScreenHeight);
-      if not SameActorOrder then
-      begin
-        HasDrawn := False;
-        LastPhysRect := Rect(0, 0, 0, 0);
-      end;
-      if KindVal = MAP.FloatingValueActorKind then
-      begin
-        Sprite := nil;
-        FloatValue := Slots^[Slot].KindSpecificValue;
-      end
-      else if (Slots^[Slot].SpriteIndex <= 682) and (ActorSpriteCache[Slots^[Slot].SpriteIndex] <> nil) then
-        Sprite := ActorSpriteCache[Slots^[Slot].SpriteIndex]
-      else
-        Sprite := ResolveActorSprite(Slot);
-    end;
+    PopulateRenderActor(RenderActors[I - 1], SlotIndex, NewLeft, NewTop, BX, BY, SameActorOrder);
 
-    PrevPos[Slot].Gen := NewGen;
-    PrevPos[Slot].Kind := KindVal;
-    PrevPos[Slot].Left := SmallInt(NewLeft);
-    PrevPos[Slot].Top := SmallInt(NewTop);
-    PrevPos[Slot].BehindX := SmallInt(BX);
-    PrevPos[Slot].BehindY := SmallInt(BY);
+    PrevPos[SlotIndex].Gen := NewGen;
+    PrevPos[SlotIndex].Kind := KindVal;
+    PrevPos[SlotIndex].Left := SmallInt(NewLeft);
+    PrevPos[SlotIndex].Top := SmallInt(NewTop);
+    PrevPos[SlotIndex].BehindX := SmallInt(BX);
+    PrevPos[SlotIndex].BehindY := SmallInt(BY);
   end;
 
   RenderActorCount := N;
+  if not SameActorOrder then ActorsPreserved := False;
+  if MAPRENDER.RleGen <> RleGenStart then
+  begin
+    RefreshActorSpritesAfterRleReset;
+    NeedRebake := True;
+  end;
+
   if Moved and Comparable then
   begin
     GlideStart := NowMs;
@@ -1122,23 +1173,30 @@ var
 begin
   inherited Create;
   QueryPerformanceFrequency(ClockRate);
+  Rate := FallbackRefreshRate;
   ScreenDC := GetDC(0);
-  Rate := GetDeviceCaps(ScreenDC, VREFRESH);
-  ReleaseDC(0, ScreenDC);
-  if Rate < 2 then Rate := FallbackRefreshRate;
-  RefreshPeriod := ClockRate div Rate;
-  Period := 0;
-  if FrameLimit > 0 then Period := ClockRate div FrameLimit;
-  if VSync then
+  if ScreenDC <> 0 then
   begin
-    if Period < RefreshPeriod then Period := RefreshPeriod;
-    FDwmModule := LoadLibrary('dwmapi.dll');
-    if FDwmModule <> 0 then @Flush := GetProcAddress(FDwmModule, 'DwmFlush');
+    Rate := GetDeviceCaps(ScreenDC, VREFRESH);
+    ReleaseDC(0, ScreenDC);
+    if Rate < 2 then Rate := FallbackRefreshRate;
   end;
-  if Period > 0 then
+  if ClockRate > 0 then
   begin
-    timeBeginPeriod(1);
-    TimerPeriodSet := True;
+    RefreshPeriod := ClockRate div Rate;
+    Period := 0;
+    if FrameLimit > 0 then Period := ClockRate div FrameLimit;
+    if VSync then
+    begin
+      if Period < RefreshPeriod then Period := RefreshPeriod;
+      FDwmModule := LoadLibrary('dwmapi.dll');
+      if FDwmModule <> 0 then @Flush := GetProcAddress(FDwmModule, 'DwmFlush');
+    end;
+    if Period > 0 then
+    begin
+      timeBeginPeriod(1);
+      TimerPeriodSet := True;
+    end;
   end;
   Due := Clock;
 end;
@@ -1186,9 +1244,9 @@ begin
     Exit;
   end;
 
-  { Uncapped mode: draw immediately and return Done=False so the message loop stays responsive
-    with zero thread switching and zero kernel Sleep(1) overhead. }
-  if (Period = 0) and not VSync then
+  { Uncapped mode (or unavailable QPC): draw immediately and return Done=False so the message
+    loop stays responsive with zero thread switching and zero kernel Sleep(1) overhead. }
+  if (ClockRate <= 0) or ((Period = 0) and not VSync) then
   begin
     DrawFrame;
     Done := False;
@@ -1215,7 +1273,7 @@ begin
     else
     begin
       RemainTicks := Due - NowTicks;
-      WaitMs := DWORD((RemainTicks * 1000) div ClockRate);
+      WaitMs := DWORD((RemainTicks * MsPerSecond) div ClockRate);
       if WaitMs > 1 then
       begin
         DummyHandle := 0;

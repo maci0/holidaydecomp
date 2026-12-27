@@ -290,21 +290,24 @@ var
     if Right <= Left then Exit;
     { The Win16 build's TPicture.Bitmap is an empty body of src/runtime/GRAPHICS.PAS. }
     Bitmap := Graphics.TBitmap.Create;
-    Bitmap.Width := Right - Left;
-    Bitmap.Height := BoardHeight * UIScale;
-    Start := (Start mod Period + Period) mod Period;
-    X := 0;
-    while X < Right - Left do
-    begin
-      Width := Period - Start;
-      if Width > Right - Left - X then Width := Right - Left - X;
-      StretchDIBits(Bitmap.Canvas.Handle, X, 0, Width, Bitmap.Height, Start, 0, Width, Bitmap.Height,
-        @Board^.Pixels, PBitmapInfo(@Tinted)^, DIB_RGB_COLORS, SRCCOPY);
-      Inc(X, Width);
-      Start := 0;
+    try
+      Bitmap.Width := Right - Left;
+      Bitmap.Height := BoardHeight * UIScale;
+      Start := (Start mod Period + Period) mod Period;
+      X := 0;
+      while X < Right - Left do
+      begin
+        Width := Period - Start;
+        if Width > Right - Left - X then Width := Right - Left - X;
+        StretchDIBits(Bitmap.Canvas.Handle, X, 0, Width, Bitmap.Height, Start, 0, Width, Bitmap.Height,
+          @Board^.Pixels, PBitmapInfo(@Tinted)^, DIB_RGB_COLORS, SRCCOPY);
+        Inc(X, Width);
+        Start := 0;
+      end;
+      BoardSides[Side].Picture.Graphic := Bitmap;
+    finally
+      Bitmap.Free;
     end;
-    BoardSides[Side].Picture.Graphic := Bitmap;
-    Bitmap.Free;
   end;
 
 begin
@@ -326,23 +329,27 @@ begin
   Resource := FindResource(HInstance, Names[UIScale], RT_BITMAP);
   if Resource = 0 then Exit;
   Memory := LoadResource(HInstance, Resource);
-  Board := LockResource(Memory);
-  if Board = nil then Exit;
-  Tinted := Board^.Info;
-  for Shade := 0 to 255 do
-    with Tinted.Shades[Shade] do
-    begin
-      rgbRed := Tint(rgbRed, Red);
-      rgbGreen := Tint(rgbGreen, Green);
-      rgbBlue := Tint(rgbBlue, Blue);
-    end;
-  { One board, as if it went on where the icons cover it. }
-  Period := BoardWidth * UIScale;
-  IconsRight := IconsLeft + Icons.Width * UIScale;
-  LaySide(1, 0, IconsLeft, Period div 2 - IconsLeft);
-  LaySide(2, IconsRight, WindowWidth, Period div 2);
-  UnlockResource(Memory);
-  FreeResource(Memory);
+  if Memory = 0 then Exit;
+  try
+    Board := LockResource(Memory);
+    if Board = nil then Exit;
+    Tinted := Board^.Info;
+    for Shade := 0 to 255 do
+      with Tinted.Shades[Shade] do
+      begin
+        rgbRed := Tint(rgbRed, Red);
+        rgbGreen := Tint(rgbGreen, Green);
+        rgbBlue := Tint(rgbBlue, Blue);
+      end;
+    { One board, as if it went on where the icons cover it. }
+    Period := BoardWidth * UIScale;
+    IconsRight := IconsLeft + Icons.Width * UIScale;
+    LaySide(1, 0, IconsLeft, Period div 2 - IconsLeft);
+    LaySide(2, IconsRight, WindowWidth, Period div 2);
+  finally
+    UnlockResource(Memory);
+    FreeResource(Memory);
+  end;
 end;
 
 { Image-owned handlers leave form field offsets and bitmap coordinates unchanged. }
@@ -468,10 +475,25 @@ begin
   HasMapAtlases := False;
 end;
 
+function FindScaledAtlasDC(SourceDC: HDC): HDC;
+var
+  Kind: TMapAtlasKind;
+begin
+  Result := 0;
+  if not HasMapAtlases then Exit;
+  for Kind := Low(Kind) to High(Kind) do
+    with MapAtlases[Kind] do
+      if (NativeDC = SourceDC) and (ScaledDC <> 0) then
+      begin
+        Result := ScaledDC;
+        Exit;
+      end;
+end;
+
 procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
   RasterOp: LongInt);
 var
-  Kind: TMapAtlasKind;
+  AtlasDC: HDC;
 begin
   if MAPRENDER.TryMapSpriteBlt(DestDC, X, Y, W, H, SourceDC, SourceX, SourceY, RasterOp) then Exit;
   if MapScale = 1 then
@@ -480,11 +502,8 @@ begin
   begin
     X := X * 2;
     Y := Y * 2;
-    if HasMapAtlases then
-      for Kind := Low(Kind) to High(Kind) do
-        with MapAtlases[Kind] do
-          if (NativeDC = SourceDC) and (ScaledDC <> 0) then
-            if BitBlt(DestDC, X, Y, W * 2, H * 2, ScaledDC, SourceX * 2, SourceY * 2, RasterOp) then Exit;
+    AtlasDC := FindScaledAtlasDC(SourceDC);
+    if (AtlasDC <> 0) and BitBlt(DestDC, X, Y, W * 2, H * 2, AtlasDC, SourceX * 2, SourceY * 2, RasterOp) then Exit;
     SetStretchBltMode(DestDC, COLORONCOLOR);
     StretchBlt(DestDC, X, Y, W * 2, H * 2, SourceDC, SourceX, SourceY, W, H, RasterOp);
   end;
@@ -630,7 +649,6 @@ procedure MapPreviewTileBlt(Image: TImage; DestX, DestY, DestW, DestH: Integer; 
 var
   DestDC: HDC;
   SavedDC: Integer;
-  Kind: TMapAtlasKind;
   AtlasDC: HDC;
 begin
   if (UIScale = 2) and (Image.Picture.Graphic is TScaledBitmap) then
@@ -639,15 +657,7 @@ begin
     SavedDC := SaveDC(DestDC);
     if SavedDC <> 0 then SetMapMode(DestDC, MM_TEXT);
     try
-      AtlasDC := 0;
-      if HasMapAtlases then
-        for Kind := Low(Kind) to High(Kind) do
-          with MapAtlases[Kind] do
-            if (NativeDC = SourceDC) and (ScaledDC <> 0) then
-            begin
-              AtlasDC := ScaledDC;
-              Break;
-            end;
+      AtlasDC := FindScaledAtlasDC(SourceDC);
       SetStretchBltMode(DestDC, COLORONCOLOR);
       if AtlasDC <> 0 then
       begin
@@ -701,7 +711,7 @@ begin
   GdiFlush;
   PW := W * S;
   PH := H * S;
-  if (DestX * S + PW > Dest.Width) or (DestY * S + PH > Dest.Height) then Exit;
+  if (DestX < 0) or (DestY < 0) or (DestX * S + PW > Dest.Width) or (DestY * S + PH > Dest.Height) then Exit;
 
   { Sample face color from center of source button and highest-contrast glyph color inside the face. }
   CenterColor := GetPixel(Source.Canvas.Handle, W div 2, H div 2);
@@ -792,6 +802,7 @@ begin
   inherited Destroy;
 end;
 
+{$IFOPT Q+}{$DEFINE PLUSVIEW_RESTORE_Q}{$Q-}{$ENDIF}
 function TUpscaledBitmap.ComputeHash: LongWord;
 const
   FnvOffsetBasis = $811C9DC5;
@@ -811,6 +822,7 @@ begin
   end;
   Result := H;
 end;
+{$IFDEF PLUSVIEW_RESTORE_Q}{$UNDEF PLUSVIEW_RESTORE_Q}{$Q+}{$ENDIF}
 
 procedure TUpscaledBitmap.Draw(DestCanvas: TCanvas; const Bounds: TRect);
 var
@@ -1100,15 +1112,28 @@ begin
       SetListed(Screen.Forms[I].Handle, Screen.Forms[I] = Largest);
 end;
 
-procedure ListOneWindow;
 var
-  List: TWindowList;
+  WindowList: TWindowList;
+
+procedure ListOneWindow;
 begin
-  List := TWindowList.Create; { until the game ends }
-  Screen.OnActiveFormChange := List.Update;
-  Application.OnMinimize := List.HidePanels;
-  Application.OnRestore := List.ShowPanels;
-  List.Update(nil);
+  if WindowList = nil then WindowList := TWindowList.Create;
+  Screen.OnActiveFormChange := WindowList.Update;
+  Application.OnMinimize := WindowList.HidePanels;
+  Application.OnRestore := WindowList.ShowPanels;
+  WindowList.Update(nil);
 end;
 
+initialization
+finalization
+  if WindowList <> nil then
+  begin
+    if Screen <> nil then Screen.OnActiveFormChange := nil;
+    if Application <> nil then
+    begin
+      Application.OnMinimize := nil;
+      Application.OnRestore := nil;
+    end;
+    FreeAndNil(WindowList);
+  end;
 end.

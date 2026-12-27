@@ -54,7 +54,13 @@ const
   LastBuildingKind = GFX.BuildingKindCount - 1;
   LastTimeUnit = 7;
   LargestCurrencyFactor = 1000;
-  LastActorSprite = 682;
+  LastActorSprite = High(ANIM.TAnimationSpriteMetricsTable);
+  MaxCompanyCount = 8;
+  MaxSlopeKind = 18;
+  MaxAdvertisingLevel = 7;
+  MaxRenovationPeriod = 5;
+  MaxFinanceHistorySamples = 120;
+  RatingsGraphIndex = 5;
   FirstWorldActor = ActorSlotHighWaterStart;
   MaxWorldNodes = (LastMapTileIndex + 1) * (LastMapTileIndex + 1);
   { Of the figures that come and go everywhere. Planes and helicopters have the slots after these. }
@@ -760,7 +766,7 @@ end;
 function ApplyWorld(const World: TLanWorld): Boolean;
 var
   Live: TLanWorld;
-  Header, Before: ^TWorldHeader;
+  IncomingHeader, Before: ^TWorldHeader;
   Grids: PWorldMap;
   SameKeys, NewRegions: Boolean;
   Finance: TGeldmenuform;
@@ -830,7 +836,7 @@ var
     Ground := Grids^.Ground[X, Y];
     Slope := Grids^.Slope[X, Y];
     Variant := Grids^.Variant[X, Y];
-    if (Ground > LastBridgeSpanTerrainKind) or (Slope > 18) or (Grids^.Owner[X, Y] > 8) then Exit;
+    if (Ground > LastBridgeSpanTerrainKind) or (Slope > MaxSlopeKind) or (Grids^.Owner[X, Y] > MaxCompanyCount) then Exit;
     if ((Kind = MAP.RiverBridgeTileKind) and (Variant > 3)) or ((Kind = MAP.BridgeSpanTileKind) and (Variant > 5)) then Exit;
     if ((Y = 0) and (Slope = 3)) or ((Y = LastMapTileIndex) and (Slope = 1)) then Exit;
     Period := 1;
@@ -872,63 +878,65 @@ var
 begin
   Result := False;
   WorldError := 'header';
-  Header := Pointer(World.Header);
+  IncomingHeader := Pointer(World.Header);
   Grids := Pointer(World.Grids[lgHeight]); { the coder keeps the grids as TWorldMap has them }
   PlacementData := Pointer(World.Lists[llPlacements]);
   LodgingData := Pointer(World.Lists[llLodgings]);
   FacilityData := Pointer(World.Lists[llFacilities]);
   RegionData := Pointer(World.Lists[llRegions]);
-  if (Header^.Version <> WorldVersion) or
-    (Header^.GuestCompany < 1) or (Header^.GuestCompany > 2) or (Header^.Outcome > 3) or
-    (Header^.CompanyCount < Header^.GuestCompany) or (Header^.CompanyCount > 8) or (Header^.StormSurge > 1) or (Header^.Locale > 3) or
-    (Header^.Month < 1) or (Header^.Month > 12) or (Header^.Day < 1) or (Header^.Day > 31) or
-    (Integer(Header^.RegionCount) > High(SmallInt)) or
-    (Integer(Header^.LodgingCount) + Header^.FacilityCount + Header^.PlacementCount > MaxWorldNodes) then Exit;
+  if (IncomingHeader^.Version <> WorldVersion) or
+    (IncomingHeader^.GuestCompany < 1) or (IncomingHeader^.GuestCompany > 2) or (IncomingHeader^.Outcome > 3) or
+    (IncomingHeader^.CompanyCount < IncomingHeader^.GuestCompany) or (IncomingHeader^.CompanyCount > MaxCompanyCount) or
+    (IncomingHeader^.StormSurge > 1) or (IncomingHeader^.Locale > 3) or
+    (IncomingHeader^.Month < 1) or (IncomingHeader^.Month > 12) or
+    (IncomingHeader^.Day < 1) or (IncomingHeader^.Day > 31) or
+    (Integer(IncomingHeader^.RegionCount) > High(SmallInt)) or
+    (Integer(IncomingHeader^.LodgingCount) + IncomingHeader^.FacilityCount + IncomingHeader^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
-  if Header^.StatusCode = GFX.TileStatusCode then
+  if IncomingHeader^.StatusCode = GFX.TileStatusCode then
   begin
-    if (Header^.StatusTileX > LastMapTileIndex) or (Header^.StatusTileY > LastMapTileIndex) then Exit;
+    if (IncomingHeader^.StatusTileX > LastMapTileIndex) or (IncomingHeader^.StatusTileY > LastMapTileIndex) then Exit;
   end
-  else if Header^.StatusCode > High(TStatusMessageTable) then Exit;
-  for I := 1 to 8 do
+  else if IncomingHeader^.StatusCode > High(TStatusMessageTable) then Exit;
+  for I := 1 to MaxCompanyCount do
   begin
-    if (Header^.OwnerColors[I] < 1) or (Header^.OwnerColors[I] > 8) then
+    if (IncomingHeader^.OwnerColors[I] < 1) or (IncomingHeader^.OwnerColors[I] > MaxCompanyCount) then
     begin
-      WorldError := 'company color ' + IntToStr(I) + '=' + IntToStr(Header^.OwnerColors[I]);
+      WorldError := 'company color ' + IntToStr(I) + '=' + IntToStr(IncomingHeader^.OwnerColors[I]);
       Exit;
     end;
-    if (Ord(Header^.PlayerNames[I][0]) > 32) or (Header^.AdvertisingLevels[I] > 7) then
+    if (Ord(IncomingHeader^.PlayerNames[I][0]) > 32) or (IncomingHeader^.AdvertisingLevels[I] > MaxAdvertisingLevel) then
     begin
       WorldError := 'company details ' + IntToStr(I);
       Exit;
     end;
   end;
   for I := 1 to 2 do
-    if Ord(Header^.LanNames[I][0]) >= SizeOf(Header^.LanNames[I]) then Exit;
+    if Ord(IncomingHeader^.LanNames[I][0]) >= SizeOf(IncomingHeader^.LanNames[I]) then Exit;
   WorldError := 'renovation period';
   for I := 0 to 1 do
-    if Header^.Renovation[I] > 5 then Exit;
+    if IncomingHeader^.Renovation[I] > MaxRenovationPeriod then Exit;
   WorldError := 'finance history';
-  for I := Low(Header^.History) to High(Header^.History) do
-    with Header^.History[I] do
+  for I := Low(IncomingHeader^.History) to High(IncomingHeader^.History) do
+    with IncomingHeader^.History[I] do
     begin
-      if (Count > 120) or (First >= 120) or (MaxValue < MinValue) then Exit;
-      for Series := 1 to Header^.CompanyCount do
+      if (Count > MaxFinanceHistorySamples) or (First >= MaxFinanceHistorySamples) or (MaxValue < MinValue) then Exit;
+      for Series := 1 to IncomingHeader^.CompanyCount do
         for Sample := 0 to Integer(Count) - 1 do
           { Graph 5 (ratings) keeps MinValue = 1 from init even when a company's rating drops to 0. }
-          if ((I = 5) and (MinValue > 0) and (Rows[(First + Sample) mod 120, Series] < 0)) or
-            (((I <> 5) or (MinValue <= 0)) and (Rows[(First + Sample) mod 120, Series] < MinValue)) or
-            (Rows[(First + Sample) mod 120, Series] > MaxValue) then Exit;
+          if ((I = RatingsGraphIndex) and (MinValue > 0) and (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] < 0)) or
+            (((I <> RatingsGraphIndex) or (MinValue <= 0)) and (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] < MinValue)) or
+            (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] > MaxValue) then Exit;
     end;
   { The host chose what the guest plays. }
-  ActiveCompany := Header^.GuestCompany;
+  ActiveCompany := IncomingHeader^.GuestCompany;
   LanCoop := ActiveCompany = 1;
   CaptureWorld(Live);
   Before := Pointer(Live.Header);
   ActorSlotHighWater := LastCommonSlot; { dust finds a free slot behind the host's figures }
-  WorldRulesChanged := not CompareMem(@Before^.Rules, @Header^.Rules, SizeOf(Header^.Rules));
+  WorldRulesChanged := not CompareMem(@Before^.Rules, @IncomingHeader^.Rules, SizeOf(IncomingHeader^.Rules));
   WorldError := 'game data';
-  if WorldRulesChanged and not ValidRules(Header^.Rules) then Exit;
+  if WorldRulesChanged and not ValidRules(IncomingHeader^.Rules) then Exit;
 
   ChangedCount := ListChangedCells(Live.Grids, World.Grids, ChangedCells);
   for I := 0 to ChangedCount - 1 do
@@ -944,8 +952,8 @@ begin
     end;
   end;
   ListChangedTiles(Live.Grids, World.Grids, ChangedCount);
-  WorldMapChanged := (Before^.StormSurge <> Header^.StormSurge) or (ChangedCount > ManyTiles) or
-    not CompareMem(@Before^.OwnerColors, @Header^.OwnerColors, SizeOf(Header^.OwnerColors));
+  WorldMapChanged := (Before^.StormSurge <> IncomingHeader^.StormSurge) or (ChangedCount > ManyTiles) or
+    not CompareMem(@Before^.OwnerColors, @IncomingHeader^.OwnerColors, SizeOf(IncomingHeader^.OwnerColors));
   SameKeys := SameBuildings(Live, World, ChangedCount);
   NewRegions := SameBytes(Live.Regions, World.Regions, LanRegionBytes) < LanRegionBytes;
   if NewRegions or not SameKeys then
@@ -953,7 +961,7 @@ begin
     WorldError := 'region grid';
     for X := 0 to LastHalfTileIndex do
       for Y := 0 to LastMapTileIndex do
-        if (Grids^.Region[X, Y] > Header^.RegionCount) and (Grids^.Region[X, Y] <> NoRegionId) then Exit;
+        if (Grids^.Region[X, Y] > IncomingHeader^.RegionCount) and (Grids^.Region[X, Y] <> NoRegionId) then Exit;
   end;
 
   if not SameKeys then
@@ -965,7 +973,7 @@ begin
       FillChar(Coverage^, SizeOf(TTileByteGrid), 0);
       FillChar(RegionIds^, SizeOf(TTileByteGrid), 0);
       WorldError := 'placement';
-      for I := 0 to Integer(Header^.PlacementCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.PlacementCount) - 1 do
       begin
         if not ValidBuilding(PlacementData^[I].Kind) then Exit;
         Width := Footprints^[PlacementData^[I].Kind].Width;
@@ -977,9 +985,9 @@ begin
             if Grids^.Structure[X, Y] = ConstructionSiteTileKind then Coverage^[X, Y] := 1;
       end;
       WorldError := 'building';
-      for I := 0 to Integer(Header^.LodgingCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.LodgingCount) - 1 do
         if not ValidBuildingData(LodgingData^[I], False) then Exit;
-      for I := 0 to Integer(Header^.FacilityCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.FacilityCount) - 1 do
         if not ValidBuildingData(FacilityData^[I], True) then Exit;
       WorldError := 'building coverage';
       for X := 0 to LastMapTileIndex do
@@ -1008,9 +1016,9 @@ begin
           end;
         end;
       WorldError := 'region';
-      for I := 0 to Integer(Header^.RegionCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.RegionCount) - 1 do
       begin
-        if (RegionData^[I].Id = 0) or (RegionData^[I].Id > Header^.RegionCount) then Exit;
+        if (RegionData^[I].Id = 0) or (RegionData^[I].Id > IncomingHeader^.RegionCount) then Exit;
         X := RegionData^[I].Id div (LastMapTileIndex + 1);
         Y := RegionData^[I].Id mod (LastMapTileIndex + 1);
         if RegionIds^[X, Y] <> 0 then Exit;
@@ -1032,7 +1040,7 @@ begin
     Regions := nil;
     try
       PlacementLink := @Placements;
-      for I := 0 to Integer(Header^.PlacementCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.PlacementCount) - 1 do
       begin
         New(Placement);
         FillChar(Placement^, SizeOf(TPlacementNode), 0);
@@ -1045,7 +1053,7 @@ begin
         Placement^.CategoryIndex := PlacementData^[I].Category;
       end;
       LodgingLink := @LodgingList;
-      for I := 0 to Integer(Header^.LodgingCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.LodgingCount) - 1 do
       begin
         New(Lodging);
         FillChar(Lodging^, SizeOf(TLodgingNode), 0);
@@ -1054,7 +1062,7 @@ begin
         FillLodging(Lodging^, LodgingData^[I]);
       end;
       FacilityLink := @FacilityList;
-      for I := 0 to Integer(Header^.FacilityCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.FacilityCount) - 1 do
       begin
         New(Facility);
         FillChar(Facility^, SizeOf(TFacilityNode), 0);
@@ -1063,7 +1071,7 @@ begin
         FillFacility(Facility^, FacilityData^[I]);
       end;
       RegionLink := @Regions;
-      for I := 0 to Integer(Header^.RegionCount) - 1 do
+      for I := 0 to Integer(IncomingHeader^.RegionCount) - 1 do
       begin
         New(Region);
         FillChar(Region^, SizeOf(TRegionState), 0);
@@ -1084,10 +1092,10 @@ begin
       LodgingList := nil;
       FacilityList := nil;
       Placements := nil;
-      HighestRegionId := Header^.RegionCount;
-      LodgingCount := Header^.LodgingCount;
-      FacilityCount := Header^.FacilityCount;
-      PlacementNodeCount := Header^.PlacementCount;
+      HighestRegionId := IncomingHeader^.RegionCount;
+      LodgingCount := IncomingHeader^.LodgingCount;
+      FacilityCount := IncomingHeader^.FacilityCount;
+      PlacementNodeCount := IncomingHeader^.PlacementCount;
     finally
       while Placements <> nil do
       begin
@@ -1119,26 +1127,26 @@ begin
   if SameKeys then
   begin
     Placement := PlacementHead;
-    for I := 0 to Integer(Header^.PlacementCount) - 1 do
+    for I := 0 to Integer(IncomingHeader^.PlacementCount) - 1 do
     begin
       Placement^.TicksRemaining := PlacementData^[I].Ticks;
       Placement^.CategoryIndex := PlacementData^[I].Category;
       Placement := Placement^.Next;
     end;
     Lodging := LodgingHead;
-    for I := 0 to Integer(Header^.LodgingCount) - 1 do
+    for I := 0 to Integer(IncomingHeader^.LodgingCount) - 1 do
     begin
       FillLodging(Lodging^, LodgingData^[I]);
       Lodging := Lodging^.Next;
     end;
     Facility := FacilityHead;
-    for I := 0 to Integer(Header^.FacilityCount) - 1 do
+    for I := 0 to Integer(IncomingHeader^.FacilityCount) - 1 do
     begin
       FillFacility(Facility^, FacilityData^[I]);
       Facility := Facility^.Next;
     end;
     Region := RegionHead;
-    for I := 0 to Integer(Header^.RegionCount) - 1 do
+    for I := 0 to Integer(IncomingHeader^.RegionCount) - 1 do
     begin
       FillRegion(Region^, RegionData^[I]);
       Region := Region^.Next;
@@ -1165,40 +1173,40 @@ begin
       for Y := 0 to LastMapTileIndex do
         if TileRegionIdHalfMap^[X, Y] = NoRegionId then TileRegionIdHalfMap^[X, Y] := 0;
   end;
-  for I := 1 to 2 do DATEN.LanNames[I] := Header^.LanNames[I];
-  WorldStatusLocale := Header^.Locale;
-  WorldStatus := Header^.StatusText;
-  WorldStatusSerial := Header^.StatusSerial;
-  WorldStatusCode := Header^.StatusCode;
-  WorldStatusTileX := Header^.StatusTileX;
-  WorldStatusTileY := Header^.StatusTileY;
-  LanOutcome := Header^.Outcome;
-  ActorCountBytes[LastConfiguredActorIndex] := Header^.CompanyCount;
-  ActorCountBytes[ComputerOpponentCountIndex] := Header^.CompanyCount - HumanCompanies;
-  StormSurgeActive := Header^.StormSurge;
-  HostDay := Header^.Day;
-  HostMonth := Header^.Month;
-  HostYear := Header^.Year;
-  for I := 1 to 8 do OwnerColorState.PlayerColorOrder[I - 1] := Header^.OwnerColors[I];
-  for I := 1 to 8 do
+  for I := 1 to 2 do DATEN.LanNames[I] := IncomingHeader^.LanNames[I];
+  WorldStatusLocale := IncomingHeader^.Locale;
+  WorldStatus := IncomingHeader^.StatusText;
+  WorldStatusSerial := IncomingHeader^.StatusSerial;
+  WorldStatusCode := IncomingHeader^.StatusCode;
+  WorldStatusTileX := IncomingHeader^.StatusTileX;
+  WorldStatusTileY := IncomingHeader^.StatusTileY;
+  LanOutcome := IncomingHeader^.Outcome;
+  ActorCountBytes[LastConfiguredActorIndex] := IncomingHeader^.CompanyCount;
+  ActorCountBytes[ComputerOpponentCountIndex] := IncomingHeader^.CompanyCount - HumanCompanies;
+  StormSurgeActive := IncomingHeader^.StormSurge;
+  HostDay := IncomingHeader^.Day;
+  HostMonth := IncomingHeader^.Month;
+  HostYear := IncomingHeader^.Year;
+  for I := 1 to MaxCompanyCount do OwnerColorState.PlayerColorOrder[I - 1] := IncomingHeader^.OwnerColors[I];
+  for I := 1 to MaxCompanyCount do
   begin
-    TileOwnerDisplayNames[I] := Header^.PlayerNames[I];
+    TileOwnerDisplayNames[I] := IncomingHeader^.PlayerNames[I];
     PlayerNames[I - 1] := TileOwnerDisplayNames[I];
   end;
-  ActorLedgerAndWave.Balances := Header^.Ledger.Balances;
-  ActorLedgerAndWave.LoanBalances := Header^.Ledger.LoanBalances;
-  ActorLedgerAndWave.LoanCharges := Header^.Ledger.LoanCharges;
-  ActorLedgerAndWave.GuestCounts := Header^.Ledger.GuestCounts;
-  for I := 1 to Header^.CompanyCount do
+  ActorLedgerAndWave.Balances := IncomingHeader^.Ledger.Balances;
+  ActorLedgerAndWave.LoanBalances := IncomingHeader^.Ledger.LoanBalances;
+  ActorLedgerAndWave.LoanCharges := IncomingHeader^.Ledger.LoanCharges;
+  ActorLedgerAndWave.GuestCounts := IncomingHeader^.Ledger.GuestCounts;
+  for I := 1 to IncomingHeader^.CompanyCount do
   begin
-    ActorStatusPtr^.AdvertisingLevels[I] := Header^.AdvertisingLevels[I];
-    ActorStatusPtr^.Ratings[I] := Header^.Ratings[I];
+    ActorStatusPtr^.AdvertisingLevels[I] := IncomingHeader^.AdvertisingLevels[I];
+    ActorStatusPtr^.Ratings[I] := IncomingHeader^.Ratings[I];
   end;
   Finance := TGeldmenuform(FinanceMenuFormPtr);
-  Finance.FinanceHistoryGraphs^ := Header^.History;
-  for I := 0 to 1 do RenovationPeriods[I] := Header^.Renovation[I];
-  if WorldRulesChanged then ApplyRules(Header^.Rules);
-  ApplyLanFinanceAccounts(Header^.Company1Accounts, Header^.Company2Accounts);
+  Finance.FinanceHistoryGraphs^ := IncomingHeader^.History;
+  for I := 0 to 1 do RenovationPeriods[I] := IncomingHeader^.Renovation[I];
+  if WorldRulesChanged then ApplyRules(IncomingHeader^.Rules);
+  ApplyLanFinanceAccounts(IncomingHeader^.Company1Accounts, IncomingHeader^.Company2Accounts);
   WorldError := '';
   Result := True;
 end;

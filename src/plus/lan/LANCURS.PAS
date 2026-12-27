@@ -6,10 +6,8 @@ uses Windows, Classes, ExtCtrls, Graphics;
 
 { Tells the other game where this player points and which part of the island shows. }
 procedure ShareCursor(MapImage: TImage);
-{ Draws into the map's bitmap. Area is what it covers there in map pixels, empty if nothing. }
+{ Draws into the map's bitmap. Area is what it covers there in physical surface pixels, empty if nothing. }
 procedure DrawOtherCursor(MapImage: TImage; var Area: TRect);
-{ Puts back the pixels below. }
-procedure EraseOtherCursor(MapImage: TImage);
 { How far to scroll the map until the middle shows where the other player points. False if that is not on the island. }
 function FindOtherCursor(var DeltaX, DeltaY: Integer): Boolean;
 { Player 1 is the host's. }
@@ -33,8 +31,7 @@ const
     ($0000E8F8, $002090F8, $002020E0, $00B03090, $00C080F8, $00E8D020, $00E05020, $0030B030);
 
 var
-  Drawn: Boolean;
-  Picture, Mask, Below: TBitmap;
+  Picture, Mask: TBitmap;
   PictureName: string;
   PictureColor: TColor;
   DrawnLeft, DrawnTop: Integer;
@@ -228,8 +225,6 @@ begin
     Picture.PixelFormat := pf24bit;
     Mask := TBitmap.Create;
     Mask.PixelFormat := pf24bit;
-    Below := TBitmap.Create;
-    Below.PixelFormat := pf24bit;
   end;
   Picture.Canvas.Font.Name := 'Arial';
   Picture.Canvas.Font.Style := [fsBold];
@@ -253,8 +248,6 @@ begin
   Picture.Canvas.Brush.Style := bsClear;
   Picture.Canvas.Font.Color := clWhite;
   Picture.Canvas.TextOut(X, Y, Name);
-  Below.Width := Picture.Width;
-  Below.Height := Picture.Height;
 end;
 
 procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
@@ -306,33 +299,17 @@ begin
     BitBlt(Map, DrawnLeft, DrawnTop, Mask.Width, Mask.Height, Mask.Canvas.Handle, 0, 0, SRCAND);
     BitBlt(Map, DrawnLeft, DrawnTop, Picture.Width, Picture.Height, Picture.Canvas.Handle, 0, 0, SRCPAINT);
     GdiFlush;
-    Drawn := True;
     Area := Rect(DrawnLeft, DrawnTop, DrawnLeft + Picture.Width, DrawnTop + Picture.Height);
     Exit;
   end;
   Map := MapImage.Canvas.Handle;
-  BitBlt(Below.Canvas.Handle, 0, 0, Below.Width, Below.Height, Map, DrawnLeft, DrawnTop, SRCCOPY);
   BitBlt(Map, DrawnLeft, DrawnTop, Mask.Width, Mask.Height, Mask.Canvas.Handle, 0, 0, SRCAND);
   BitBlt(Map, DrawnLeft, DrawnTop, Picture.Width, Picture.Height, Picture.Canvas.Handle, 0, 0, SRCPAINT);
-  Drawn := True;
-  Area := Rect(DrawnLeft div MapScale - 1, DrawnTop div MapScale - 1, (DrawnLeft + Picture.Width) div MapScale + 1,
-    (DrawnTop + Picture.Height) div MapScale + 1);
-end;
-
-procedure EraseOtherCursor(MapImage: TImage);
-begin
-  if not Drawn then Exit;
-  Drawn := False;
-  if MAPRENDER.MapReady then
-    MAPRENDER.CopyDibRect(MAPRENDER.FrameSurface^, MAPRENDER.BackingSurface^,
-      DrawnLeft, DrawnTop, DrawnLeft + Picture.Width, DrawnTop + Picture.Height)
-  else
-    BitBlt(MapImage.Canvas.Handle, DrawnLeft, DrawnTop, Below.Width, Below.Height, Below.Canvas.Handle, 0, 0, SRCCOPY);
+  Area := Rect(DrawnLeft, DrawnTop, DrawnLeft + Picture.Width, DrawnTop + Picture.Height);
 end;
 
 initialization
 finalization
   Picture.Free;
   Mask.Free;
-  Below.Free;
 end.

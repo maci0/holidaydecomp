@@ -5,6 +5,10 @@ unit MAPRENDER;
 interface
 uses Windows, Classes, ExtCtrls, Graphics, PLUSVIEW;
 
+const
+  RleOpXor = 0; { SRCINVERT: (Dst and Mask) xor Src }
+  RleOpOr  = 1; { SRCPAINT:  (Dst and Mask) or Src }
+
 type
   PLongWord = ^LongWord;
   TLongWordArray = array[0..$0FFFFFFF] of LongWord;
@@ -24,11 +28,11 @@ type
   PRleSprite = ^TRleSprite;
   TRleSprite = record
     AtlasIdx: Byte;
-    Op: Byte; { 0 = SRCINVERT (xor), 1 = SRCPAINT (or) }
+    Op: Byte; { RleOpXor or RleOpOr }
     HasPartialMask: Boolean;
     SrcX, SrcY, MaskX, MaskY, W, H: SmallInt;
     PhysW, PhysH: SmallInt;
-    MinX, MinY, MaxX, MaxY: SmallInt; { tight non-transparent physical bbox; MaxX < MinX if empty }
+    MinX, MinY, MaxX, MaxY: SmallInt; { tight non-transparent physical bbox; MaxX <= MinX if empty }
     RowStart: PIntegerArray;
     Ops: PLongWordArray;
     OpsCount: Integer;
@@ -39,9 +43,7 @@ type
     RelX, RelY: Integer; { physical coords relative to merge box origin }
   end;
 
-  PRectArray = ^TRectArray;
-  TRectArray = array[0..4095] of TRect;
-
+function EffectiveMapScale: Integer;
 function BackingGen: LongWord;
 function RleGen: LongWord;
 function MapReady: Boolean;
@@ -58,6 +60,7 @@ procedure ReleaseMainMap;
 procedure RegisterAtlas(Kind: TMapAtlasKind; Original, Scaled2x: Graphics.TBitmap; NativeDC: HDC);
 procedure UpdateAtlasDC(Kind: TMapAtlasKind; NativeDC: HDC);
 procedure ReleaseAtlases;
+procedure ResetMergedRleArena;
 
 function ReadGroundAtlasPixel(LogicalX, LogicalY: Integer): LongWord;
 function GetOrBuildRle(AtlasIdx: Integer; Op: Byte; SrcX, SrcY, MaskX, MaskY, W, H: Integer): PRleSprite;
@@ -77,12 +80,9 @@ procedure FlushPendingMask;
 procedure CopyDibRect(var Dest, Src: TDibSurface; L, T, R, B: Integer);
 procedure RestoreBackingRect(LogicalX, LogicalY, LogicalW, LogicalH: Integer);
 procedure EnsureFrameSynced;
-procedure MarkBackingDirtyRect(L, T, R, B: Integer);
-procedure MarkBackingDirtyFull;
 function HasBackingDirty: Boolean;
 procedure SyncBackingToFrame(var OutDirty: TRect; var OutFull: Boolean);
 procedure MarkFrameValid;
-procedure MarkFrameNeedsSync;
 
 procedure PresentDirtyRects(MainHandle: HWND; MapLeft, MapTop, MapVisW, MapVisH: Integer;
   const Rects: array of TRect; Count: Integer; FullPresent: Boolean);
@@ -93,11 +93,38 @@ uses SysUtils;
 const
   RleTableSize = 16384; { power of two }
   RleTableMask = RleTableSize - 1;
-  ArenaChunkBytes = 1024 * 1024; { 1 MB arena chunks for RLE command streams }
+  RleMaxLoadCount = (RleTableSize * 3) div 4;
+  ArenaChunkBytes = 1024 * 1024; { 1 MB arena chunks for cached RLE command streams }
+  OcclArenaChunkBytes = 256 * 1024; { 256 KB chunks reset whenever viewport/map changes }
+  InitCompileOpsCap = 16384;
+  InitCompileRowsCap = 1024;
+  InitMergeCap = 65536;
+
+  MaxSheetIndex = 17;
+  RgbColorMask = $00FFFFFF;
+  TransparentMaskColor = $00FFFFFF;
+  FnvOffsetBasis = $811C9DC5;
+  FnvPrime = $01000193;
+
+  RleKindShift = 30;
+  RleXShift = 16;
+  RleXMask = $3FFF;
+  RleLenMask = $FFFF;
+  RleKindOpaque = 0;
+  RleKindXor = 1;
+  RleKindOr = 2;
+
+  DirectEraseRectLimit = 4;
+  EraseTileShift = 5; { 32x32 physical pixel tiles }
+  EraseTileSize = 1 shl EraseTileShift;
+  EraseWordShift = 10; { 32 tiles * 32 px = 1024 px per LongWord }
+  EraseMaxTile = 255; { covers up to 8192 px }
+  EraseMaxWord = 7;
+
   MaxMergedRects = 8;
-  MergeWasteThreshold = 45000; { physical pixels: amortizes X11/Wine BitBlt syscall cost }
-  MaxEraseRects = 32;
-  EraseMergeWaste = 2048;
+  MergeWasteThreshold = 45000; { physical pixels: amortizes BitBlt syscall overhead }
+  FullPresentUnionPct = 85;
+  FullPresentTotalPct = 60;
 
 type
   PArenaChunk = ^TArenaChunk;
@@ -116,9 +143,7 @@ type
 
 var
   BoundMapImage: TImage;
-  MapBitmapObj: TMapFrameBitmap;
   BackingDib, FrameDib: TDibSurface;
-  RenderScale: Integer;
   HasMapSurfaces: Boolean;
   FrameSynced: Boolean;
   BackingDirty: Boolean;
@@ -130,20 +155,22 @@ var
   AtlasDibs: array[TMapAtlasKind] of TDibSurface;
   AtlasNativeDCs: array[TMapAtlasKind] of HDC;
   AtlasCountReady: Integer;
-  SheetToAtlasMap: array[0..17] of ShortInt;
+  SheetToAtlasMap: array[0..MaxSheetIndex] of ShortInt;
 
   RleTable: array[0..RleTableMask] of PRleSprite;
   RleSpriteCount: Integer;
   ArenaHead: PArenaChunk;
+  OcclArenaHead: PArenaChunk;
 
   PendingMask: Boolean;
   PendDest: PDibSurface;
   PendAtlas: Integer;
   PendX, PendY, PendW, PendH, PendMaskX, PendMaskY: Integer;
 
-  { Reusable tile-bitmask grid for zero-overdraw coalesced erasing (up to 8192x8192 at 32px tiles) }
-  EraseMaskRows: array[0..255, 0..7] of LongWord;
-  { Reusable scratch buffers for RLE compilation and occlusion merging }
+  { Reusable tile-bitmask grid for zero-overdraw coalesced erasing (up to 8192x8192 at 32px tiles). }
+  EraseMaskRows: array[0..EraseMaxTile, 0..EraseMaxWord] of LongWord;
+
+  { Reusable scratch buffers for RLE compilation and occlusion merging. }
   CompileOps: PLongWordArray;
   CompileOpsCap: Integer;
   CompileRows: PIntegerArray;
@@ -152,41 +179,58 @@ var
   MergeMask: PByte;
   MergeCap: Integer;
 
-function ArenaAlloc(Bytes: Integer): Pointer;
+function EffectiveMapScale: Integer;
+begin
+  Result := MapScale;
+  if Result < 1 then Result := 1;
+end;
+
+function ArenaAllocFrom(var Head: PArenaChunk; Bytes, DefaultChunkBytes: Integer): Pointer;
 var
   Chunk: PArenaChunk;
   Cap: Integer;
 begin
   Bytes := (Bytes + 3) and not 3;
-  if (ArenaHead = nil) or (ArenaHead^.Used + Bytes > ArenaHead^.Capacity) then
+  if (Head = nil) or (Head^.Used + Bytes > Head^.Capacity) then
   begin
-    Cap := ArenaChunkBytes;
+    Cap := DefaultChunkBytes;
     if Bytes > Cap then Cap := Bytes;
     GetMem(Chunk, SizeOf(TArenaChunk) + Cap);
-    Chunk^.Next := ArenaHead;
+    Chunk^.Next := Head;
     Chunk^.Used := 0;
     Chunk^.Capacity := Cap;
-    ArenaHead := Chunk;
+    Head := Chunk;
   end;
-  Result := @ArenaHead^.Data[ArenaHead^.Used];
-  Inc(ArenaHead^.Used, Bytes);
+  Result := @Head^.Data[Head^.Used];
+  Inc(Head^.Used, Bytes);
 end;
 
-procedure ClearRleCache;
+procedure FreeArena(var Head: PArenaChunk);
 var
   Chunk, NextChunk: PArenaChunk;
 begin
-  Inc(RleGenVal);
-  FillChar(RleTable, SizeOf(RleTable), 0);
-  RleSpriteCount := 0;
-  Chunk := ArenaHead;
+  Chunk := Head;
   while Chunk <> nil do
   begin
     NextChunk := Chunk^.Next;
     FreeMem(Chunk);
     Chunk := NextChunk;
   end;
-  ArenaHead := nil;
+  Head := nil;
+end;
+
+procedure ResetMergedRleArena;
+begin
+  FreeArena(OcclArenaHead);
+end;
+
+procedure ClearRleCache;
+begin
+  Inc(RleGenVal);
+  FillChar(RleTable, SizeOf(RleTable), 0);
+  RleSpriteCount := 0;
+  FreeArena(ArenaHead);
+  FreeArena(OcclArenaHead);
 end;
 
 function CreateDibSurface(var Surf: TDibSurface; W, H: Integer): Boolean;
@@ -280,7 +324,7 @@ end;
 
 function SheetIndexToAtlas(SheetIndex: Integer): Integer;
 begin
-  if (SheetIndex >= 0) and (SheetIndex <= 17) then
+  if (SheetIndex >= 0) and (SheetIndex <= MaxSheetIndex) then
     Result := SheetToAtlasMap[SheetIndex]
   else
     Result := -1;
@@ -319,10 +363,10 @@ end;
 procedure BindMainMap(Image: TImage; LogicalW, LogicalH, Scale: Integer);
 var
   W, H: Integer;
+  MapBitmap: TMapFrameBitmap;
 begin
   FlushPendingMask;
   if Scale < 1 then Scale := 1;
-  RenderScale := Scale;
   W := LogicalW * Scale;
   H := LogicalH * Scale;
   FreeDibSurface(BackingDib);
@@ -339,14 +383,14 @@ begin
   BackingDirty := True;
   BackingDirtyFull := True;
   BackingDirtyBox := Rect(0, 0, W, H);
-  MapBitmapObj := TMapFrameBitmap.Create;
+  Inc(BackingGenVal);
+  MapBitmap := TMapFrameBitmap.Create;
   try
-    MapBitmapObj.Width := 1;
-    MapBitmapObj.Height := 1;
-    Image.Picture.Graphic := MapBitmapObj;
+    MapBitmap.Width := 1;
+    MapBitmap.Height := 1;
+    Image.Picture.Graphic := MapBitmap;
   finally
-    MapBitmapObj.Free;
-    MapBitmapObj := nil;
+    MapBitmap.Free;
   end;
 end;
 
@@ -361,18 +405,17 @@ end;
 
 procedure RegisterAtlas(Kind: TMapAtlasKind; Original, Scaled2x: Graphics.TBitmap; NativeDC: HDC);
 var
-  W, H, Total, I: Integer;
-  Scale: Integer;
+  W, H, Total, I, Scale: Integer;
   Bits: PLongWordArray;
 begin
   if Original = nil then Exit;
-  Scale := MapScale;
-  if Scale < 1 then Scale := 1;
+  Scale := EffectiveMapScale;
   W := Original.Width * Scale;
   H := Original.Height * Scale;
   if (W <= 0) or (H <= 0) then Exit;
   if AtlasDibs[Kind].DC <> 0 then
   begin
+    ClearRleCache;
     FreeDibSurface(AtlasDibs[Kind]);
     Dec(AtlasCountReady);
   end;
@@ -393,7 +436,7 @@ begin
   Bits := AtlasDibs[Kind].Bits;
   Total := W * H;
   for I := 0 to Total - 1 do
-    Bits^[I] := Bits^[I] and $00FFFFFF;
+    Bits^[I] := Bits^[I] and RgbColorMask;
   AtlasNativeDCs[Kind] := NativeDC;
   Inc(AtlasCountReady);
 end;
@@ -419,12 +462,13 @@ end;
 
 function ReadGroundAtlasPixel(LogicalX, LogicalY: Integer): LongWord;
 var
-  PX, PY: Integer;
+  PX, PY, Scale: Integer;
 begin
   Result := 0;
   if AtlasDibs[GroundMapAtlas].Bits = nil then Exit;
-  PX := LogicalX * MapScale;
-  PY := LogicalY * MapScale;
+  Scale := EffectiveMapScale;
+  PX := LogicalX * Scale;
+  PY := LogicalY * Scale;
   if (PX < 0) or (PY < 0) or (PX >= AtlasDibs[GroundMapAtlas].Width) or
      (PY >= AtlasDibs[GroundMapAtlas].Height) then Exit;
   Result := AtlasDibs[GroundMapAtlas].Bits^[PY * AtlasDibs[GroundMapAtlas].Width + PX];
@@ -458,15 +502,38 @@ procedure EnsureCompileCap(NeedOps, NeedRows: Integer);
 begin
   if NeedOps > CompileOpsCap then
   begin
-    if CompileOpsCap = 0 then CompileOpsCap := 16384;
+    if CompileOpsCap = 0 then CompileOpsCap := InitCompileOpsCap;
     while CompileOpsCap < NeedOps do CompileOpsCap := CompileOpsCap * 2;
     ReallocMem(CompileOps, CompileOpsCap * SizeOf(LongWord));
   end;
   if NeedRows > CompileRowsCap then
   begin
-    if CompileRowsCap = 0 then CompileRowsCap := 1024;
+    if CompileRowsCap = 0 then CompileRowsCap := InitCompileRowsCap;
     while CompileRowsCap < NeedRows do CompileRowsCap := CompileRowsCap * 2;
     ReallocMem(CompileRows, CompileRowsCap * SizeOf(Integer));
+  end;
+end;
+
+procedure FinalizeRleSprite(OutSprite: PRleSprite; var Head: PArenaChunk; DefaultChunkBytes: Integer;
+  FirstRow, LastRow, MinX, MaxX, OpCount: Integer);
+var
+  RowCount: Integer;
+begin
+  if (FirstRow >= 0) and (MaxX > MinX) then
+  begin
+    OutSprite^.MinX := SmallInt(MinX);
+    OutSprite^.MaxX := SmallInt(MaxX);
+    OutSprite^.MinY := SmallInt(FirstRow);
+    OutSprite^.MaxY := SmallInt(LastRow + 1);
+    RowCount := LastRow - FirstRow + 1;
+    OutSprite^.RowStart := ArenaAllocFrom(Head, (RowCount + 1) * SizeOf(Integer), DefaultChunkBytes);
+    Move(CompileRows^[FirstRow], OutSprite^.RowStart^[0], (RowCount + 1) * SizeOf(Integer));
+    if OpCount > 0 then
+    begin
+      OutSprite^.Ops := ArenaAllocFrom(Head, OpCount * SizeOf(LongWord), DefaultChunkBytes);
+      Move(CompileOps^[0], OutSprite^.Ops^[0], OpCount * SizeOf(LongWord));
+    end;
+    OutSprite^.OpsCount := OpCount;
   end;
 end;
 
@@ -474,15 +541,13 @@ function CompileRleSprite(AtlasIdx: Integer; Op: Byte; SrcX, SrcY, MaskX, MaskY,
 var
   Atlas: PDibSurface;
   Scale, PhysW, PhysH, PSrcX, PSrcY, PMaskX, PMaskY: Integer;
-  Y, X, RunStart, RunLen, OpCount, RowCount, FirstRow, LastRow, MinX, MaxX, K: Integer;
+  Y, X, RunStart, RunLen, OpCount, FirstRow, LastRow, MinX, MaxX, K: Integer;
   SrcRow, MaskRow: PLongWordArray;
-  M, S: LongWord;
-  RunKind: LongWord;
+  M, S, RunKind: LongWord;
   OutSprite: PRleSprite;
 begin
   Atlas := @AtlasDibs[TMapAtlasKind(AtlasIdx)];
-  Scale := MapScale;
-  if Scale < 1 then Scale := 1;
+  Scale := EffectiveMapScale;
   PhysW := W * Scale;
   PhysH := H * Scale;
   PSrcX := SrcX * Scale;
@@ -490,17 +555,19 @@ begin
   PMaskX := MaskX * Scale;
   PMaskY := MaskY * Scale;
 
-  { Clamp sprite dimensions to atlas bounds safely. }
-  if PSrcX < 0 then PSrcX := 0;
-  if PSrcY < 0 then PSrcY := 0;
-  if PMaskX < 0 then PMaskX := 0;
-  if PMaskY < 0 then PMaskY := 0;
+  { Clamp sprite dimensions to atlas bounds while keeping source and mask aligned. }
+  if PSrcX < 0 then begin Inc(PMaskX, -PSrcX); Inc(PhysW, PSrcX); PSrcX := 0; end;
+  if PMaskX < 0 then begin Inc(PSrcX, -PMaskX); Inc(PhysW, PMaskX); PMaskX := 0; end;
+  if PSrcY < 0 then begin Inc(PMaskY, -PSrcY); Inc(PhysH, PSrcY); PSrcY := 0; end;
+  if PMaskY < 0 then begin Inc(PSrcY, -PMaskY); Inc(PhysH, PMaskY); PMaskY := 0; end;
   if PSrcX + PhysW > Atlas^.Width then PhysW := Atlas^.Width - PSrcX;
   if PMaskX + PhysW > Atlas^.Width then PhysW := Atlas^.Width - PMaskX;
   if PSrcY + PhysH > Atlas^.Height then PhysH := Atlas^.Height - PSrcY;
   if PMaskY + PhysH > Atlas^.Height then PhysH := Atlas^.Height - PMaskY;
+  if PhysW < 0 then PhysW := 0;
+  if PhysH < 0 then PhysH := 0;
 
-  OutSprite := ArenaAlloc(SizeOf(TRleSprite));
+  OutSprite := ArenaAllocFrom(ArenaHead, SizeOf(TRleSprite), ArenaChunkBytes);
   FillChar(OutSprite^, SizeOf(TRleSprite), 0);
   OutSprite^.AtlasIdx := Byte(AtlasIdx);
   OutSprite^.Op := Op;
@@ -540,7 +607,7 @@ begin
     begin
       M := MaskRow^[X];
       S := SrcRow^[X];
-      if (M = $00FFFFFF) and (S = 0) then
+      if (M = TransparentMaskColor) and (S = 0) then
       begin
         Inc(X);
         Continue;
@@ -556,7 +623,7 @@ begin
         while (X < PhysW) and (MaskRow^[X] = 0) do Inc(X);
         RunLen := X - RunStart;
         if X > MaxX then MaxX := X;
-        CompileOps^[OpCount] := (LongWord(RunStart) shl 16) or LongWord(RunLen);
+        CompileOps^[OpCount] := (LongWord(RunStart) shl RleXShift) or LongWord(RunLen);
         Inc(OpCount);
         Move(SrcRow^[RunStart], CompileOps^[OpCount], RunLen shl 2);
         Inc(OpCount, RunLen);
@@ -567,17 +634,17 @@ begin
         OutSprite^.HasPartialMask := True;
         RunStart := X;
         Inc(X);
-        while (X < PhysW) do
+        while X < PhysW do
         begin
           M := MaskRow^[X];
           S := SrcRow^[X];
-          if (M = 0) or ((M = $00FFFFFF) and (S = 0)) then Break;
+          if (M = 0) or ((M = TransparentMaskColor) and (S = 0)) then Break;
           Inc(X);
         end;
         RunLen := X - RunStart;
         if X > MaxX then MaxX := X;
-        if Op = 0 then RunKind := 1 else RunKind := 2;
-        CompileOps^[OpCount] := (RunKind shl 30) or (LongWord(RunStart) shl 16) or LongWord(RunLen);
+        if Op = RleOpXor then RunKind := RleKindXor else RunKind := RleKindOr;
+        CompileOps^[OpCount] := (RunKind shl RleKindShift) or (LongWord(RunStart) shl RleXShift) or LongWord(RunLen);
         Inc(OpCount);
         for K := RunStart to X - 1 do
         begin
@@ -590,22 +657,7 @@ begin
   end;
   CompileRows^[PhysH] := OpCount;
 
-  if (FirstRow >= 0) and (MaxX > MinX) then
-  begin
-    OutSprite^.MinX := SmallInt(MinX);
-    OutSprite^.MaxX := SmallInt(MaxX);
-    OutSprite^.MinY := SmallInt(FirstRow);
-    OutSprite^.MaxY := SmallInt(LastRow + 1);
-    RowCount := LastRow - FirstRow + 1;
-    OutSprite^.RowStart := ArenaAlloc((RowCount + 1) * SizeOf(Integer));
-    Move(CompileRows^[FirstRow], OutSprite^.RowStart^[0], (RowCount + 1) * SizeOf(Integer));
-    if OpCount > 0 then
-    begin
-      OutSprite^.Ops := ArenaAlloc(OpCount * SizeOf(LongWord));
-      Move(CompileOps^[0], OutSprite^.Ops^[0], OpCount * SizeOf(LongWord));
-    end;
-    OutSprite^.OpsCount := OpCount;
-  end;
+  FinalizeRleSprite(OutSprite, ArenaHead, ArenaChunkBytes, FirstRow, LastRow, MinX, MaxX, OpCount);
   Result := OutSprite;
 end;
 
@@ -613,11 +665,11 @@ function HashRleKey(AtlasIdx: Integer; Op: Byte; SrcX, SrcY, MaskX, MaskY, W, H:
 var
   K: LongWord;
 begin
-  K := $811C9DC5;
-  K := (K xor LongWord(AtlasIdx or (Op shl 8))) * $01000193;
-  K := (K xor LongWord((SrcX and $FFFF) or (SrcY shl 16))) * $01000193;
-  K := (K xor LongWord((MaskX and $FFFF) or (MaskY shl 16))) * $01000193;
-  K := (K xor LongWord((W and $FFFF) or (H shl 16))) * $01000193;
+  K := FnvOffsetBasis;
+  K := (K xor LongWord(AtlasIdx or (Op shl 8))) * FnvPrime;
+  K := (K xor LongWord((SrcX and $FFFF) or (SrcY shl 16))) * FnvPrime;
+  K := (K xor LongWord((MaskX and $FFFF) or (MaskY shl 16))) * FnvPrime;
+  K := (K xor LongWord((W and $FFFF) or (H shl 16))) * FnvPrime;
   Result := K xor (K shr 16);
 end;
 
@@ -631,7 +683,7 @@ begin
     Result := nil;
     Exit;
   end;
-  if RleSpriteCount >= (RleTableSize * 3) div 4 then
+  if RleSpriteCount >= RleMaxLoadCount then
     ClearRleCache;
   Slot := HashRleKey(AtlasIdx, Op, SrcX, SrcY, MaskX, MaskY, W, H) and RleTableMask;
   StartSlot := Slot;
@@ -661,7 +713,7 @@ end;
 function BuildMergedRle(const Items: array of TOcclInput; Count, PhysBoxW, PhysBoxH: Integer): PRleSprite;
 var
   NeedPixels, I, R, RStart, REnd, Idx, EndIdx, RelX, Len, X0, X1, Skip, CopyLen: Integer;
-  DX, DY, Y0, Y1, LocalL, LocalR, Y, X, RunStart, RunLen, OpCount, FirstRow, LastRow, MinX, MaxX, RowCount: Integer;
+  DX, DY, Y0, Y1, LocalL, LocalR, Y, X, RunStart, RunLen, OpCount, FirstRow, LastRow, MinX, MaxX: Integer;
   Tag: LongWord;
   Spr, OutSprite: PRleSprite;
   Ops: PLongWordArray;
@@ -677,7 +729,7 @@ begin
   NeedPixels := PhysBoxW * PhysBoxH;
   if NeedPixels > MergeCap then
   begin
-    if MergeCap = 0 then MergeCap := 65536;
+    if MergeCap = 0 then MergeCap := InitMergeCap;
     while MergeCap < NeedPixels do MergeCap := MergeCap * 2;
     ReallocMem(MergePixels, MergeCap * SizeOf(LongWord));
     ReallocMem(MergeMask, MergeCap);
@@ -710,8 +762,8 @@ begin
       begin
         Tag := Ops^[Idx];
         Inc(Idx);
-        RelX := (Tag shr 16) and $3FFF;
-        Len := Tag and $FFFF;
+        RelX := (Tag shr RleXShift) and RleXMask;
+        Len := Tag and RleLenMask;
         X0 := RelX;
         X1 := RelX + Len;
         if (X1 > LocalL) and (X0 < LocalR) then
@@ -726,7 +778,7 @@ begin
     end;
   end;
 
-  OutSprite := ArenaAlloc(SizeOf(TRleSprite));
+  OutSprite := ArenaAllocFrom(OcclArenaHead, SizeOf(TRleSprite), OcclArenaChunkBytes);
   FillChar(OutSprite^, SizeOf(TRleSprite), 0);
   OutSprite^.PhysW := SmallInt(PhysBoxW);
   OutSprite^.PhysH := SmallInt(PhysBoxH);
@@ -763,7 +815,7 @@ begin
       while (X < PhysBoxW) and (DstMaskRow^[X] <> 0) do Inc(X);
       RunLen := X - RunStart;
       if X > MaxX then MaxX := X;
-      CompileOps^[OpCount] := (LongWord(RunStart) shl 16) or LongWord(RunLen);
+      CompileOps^[OpCount] := (LongWord(RunStart) shl RleXShift) or LongWord(RunLen);
       Inc(OpCount);
       Move(DstPixRow^[RunStart], CompileOps^[OpCount], RunLen shl 2);
       Inc(OpCount, RunLen);
@@ -771,23 +823,18 @@ begin
   end;
   CompileRows^[PhysBoxH] := OpCount;
 
-  if (FirstRow >= 0) and (MaxX > MinX) then
-  begin
-    OutSprite^.MinX := SmallInt(MinX);
-    OutSprite^.MaxX := SmallInt(MaxX);
-    OutSprite^.MinY := SmallInt(FirstRow);
-    OutSprite^.MaxY := SmallInt(LastRow + 1);
-    RowCount := LastRow - FirstRow + 1;
-    OutSprite^.RowStart := ArenaAlloc((RowCount + 1) * SizeOf(Integer));
-    Move(CompileRows^[FirstRow], OutSprite^.RowStart^[0], (RowCount + 1) * SizeOf(Integer));
-    if OpCount > 0 then
-    begin
-      OutSprite^.Ops := ArenaAlloc(OpCount * SizeOf(LongWord));
-      Move(CompileOps^[0], OutSprite^.Ops^[0], OpCount * SizeOf(LongWord));
-    end;
-    OutSprite^.OpsCount := OpCount;
-  end;
+  FinalizeRleSprite(OutSprite, OcclArenaHead, OcclArenaChunkBytes, FirstRow, LastRow, MinX, MaxX, OpCount);
   Result := OutSprite;
+end;
+
+function ClampRectToSurface(const R: TRect; W, H: Integer; out OutR: TRect): Boolean;
+begin
+  OutR := R;
+  if OutR.Left < 0 then OutR.Left := 0;
+  if OutR.Top < 0 then OutR.Top := 0;
+  if OutR.Right > W then OutR.Right := W;
+  if OutR.Bottom > H then OutR.Bottom := H;
+  Result := (OutR.Left < OutR.Right) and (OutR.Top < OutR.Bottom);
 end;
 
 procedure EraseBackingRects(var Dest, Src: TDibSurface; const Rects: array of TRect; Count: Integer);
@@ -797,8 +844,8 @@ var
   R: TRect;
   WordMask, Bit: LongWord;
 begin
-  if Count <= 0 then Exit;
-  if Count <= 4 then
+  if (Count <= 0) or (Dest.Width <= 0) or (Dest.Height <= 0) then Exit;
+  if Count <= DirectEraseRectLimit then
   begin
     for I := 0 to Count - 1 do
       CopyDibRect(Dest, Src, Rects[I].Left, Rects[I].Top, Rects[I].Right, Rects[I].Bottom);
@@ -806,24 +853,19 @@ begin
   end;
 
   { Zero-overdraw 32x32 tile-bitmask eraser: each dirty pixel is copied at most once
-    using wide contiguous horizontal Move spans. }
-  MinTY := 255;
+    using wide contiguous horizontal spans. }
+  MinTY := EraseMaxTile;
   MaxTY := 0;
-  MaxTXWord := (Dest.Width - 1) shr 10; { each LongWord covers 32 tiles = 1024 px }
-  if MaxTXWord > 7 then MaxTXWord := 7;
+  MaxTXWord := (Dest.Width - 1) shr EraseWordShift;
+  if MaxTXWord > EraseMaxWord then MaxTXWord := EraseMaxWord;
 
-  { Clear only the rows we might touch: track MinTY..MaxTY first. }
   for I := 0 to Count - 1 do
   begin
-    R := Rects[I];
-    if R.Left < 0 then R.Left := 0;
-    if R.Top < 0 then R.Top := 0;
-    if R.Right > Dest.Width then R.Right := Dest.Width;
-    if R.Bottom > Dest.Height then R.Bottom := Dest.Height;
-    if (R.Left >= R.Right) or (R.Top >= R.Bottom) then Continue;
-    TY0 := R.Top shr 5;
-    TY1 := (R.Bottom - 1) shr 5;
-    if TY1 > 255 then TY1 := 255;
+    if not ClampRectToSurface(Rects[I], Dest.Width, Dest.Height, R) then Continue;
+    TY0 := R.Top shr EraseTileShift;
+    if TY0 > EraseMaxTile then Continue;
+    TY1 := (R.Bottom - 1) shr EraseTileShift;
+    if TY1 > EraseMaxTile then TY1 := EraseMaxTile;
     if TY0 < MinTY then MinTY := TY0;
     if TY1 > MaxTY then MaxTY := TY1;
   end;
@@ -835,27 +877,24 @@ begin
 
   for I := 0 to Count - 1 do
   begin
-    R := Rects[I];
-    if R.Left < 0 then R.Left := 0;
-    if R.Top < 0 then R.Top := 0;
-    if R.Right > Dest.Width then R.Right := Dest.Width;
-    if R.Bottom > Dest.Height then R.Bottom := Dest.Height;
-    if (R.Left >= R.Right) or (R.Top >= R.Bottom) then Continue;
-    TY0 := R.Top shr 5;
-    TY1 := (R.Bottom - 1) shr 5;
-    if TY1 > 255 then TY1 := 255;
-    TX0 := R.Left shr 5;
-    TX1 := (R.Right - 1) shr 5;
-    if TX1 > 255 then TX1 := 255;
+    if not ClampRectToSurface(Rects[I], Dest.Width, Dest.Height, R) then Continue;
+    TY0 := R.Top shr EraseTileShift;
+    TX0 := R.Left shr EraseTileShift;
+    if (TY0 > EraseMaxTile) or (TX0 > EraseMaxTile) then Continue;
+    TY1 := (R.Bottom - 1) shr EraseTileShift;
+    if TY1 > EraseMaxTile then TY1 := EraseMaxTile;
+    TX1 := (R.Right - 1) shr EraseTileShift;
+    if TX1 > EraseMaxTile then TX1 := EraseMaxTile;
     for TY := TY0 to TY1 do
       for TX := TX0 to TX1 do
-        EraseMaskRows[TY, TX shr 5] := EraseMaskRows[TY, TX shr 5] or (LongWord(1) shl (TX and 31));
+        EraseMaskRows[TY, TX shr EraseTileShift] :=
+          EraseMaskRows[TY, TX shr EraseTileShift] or (LongWord(1) shl (TX and 31));
   end;
 
   for TY := MinTY to MaxTY do
   begin
-    TopY := TY shl 5;
-    BotY := TopY + 32;
+    TopY := TY shl EraseTileShift;
+    BotY := TopY + EraseTileSize;
     if BotY > Dest.Height then BotY := Dest.Height;
     SpanStart := -1;
     for WIdx := 0 to MaxTXWord do
@@ -865,8 +904,8 @@ begin
       begin
         if SpanStart >= 0 then
         begin
-          LeftX := SpanStart shl 5;
-          RightX := (WIdx shl 10);
+          LeftX := SpanStart shl EraseTileShift;
+          RightX := WIdx shl EraseWordShift;
           if RightX > Dest.Width then RightX := Dest.Width;
           CopyDibRect(Dest, Src, LeftX, TopY, RightX, BotY);
           SpanStart := -1;
@@ -879,13 +918,13 @@ begin
       begin
         if (WordMask and Bit) <> 0 then
         begin
-          if SpanStart < 0 then SpanStart := (WIdx shl 5) + BitIdx;
+          if SpanStart < 0 then SpanStart := (WIdx shl EraseTileShift) + BitIdx;
         end
         else if SpanStart >= 0 then
         begin
-          SpanEnd := (WIdx shl 5) + BitIdx;
-          LeftX := SpanStart shl 5;
-          RightX := SpanEnd shl 5;
+          SpanEnd := (WIdx shl EraseTileShift) + BitIdx;
+          LeftX := SpanStart shl EraseTileShift;
+          RightX := SpanEnd shl EraseTileShift;
           if RightX > Dest.Width then RightX := Dest.Width;
           CopyDibRect(Dest, Src, LeftX, TopY, RightX, BotY);
           SpanStart := -1;
@@ -895,8 +934,8 @@ begin
     end;
     if SpanStart >= 0 then
     begin
-      LeftX := SpanStart shl 5;
-      RightX := (MaxTXWord + 1) shl 10;
+      LeftX := SpanStart shl EraseTileShift;
+      RightX := (MaxTXWord + 1) shl EraseWordShift;
       if RightX > Dest.Width then RightX := Dest.Width;
       CopyDibRect(Dest, Src, LeftX, TopY, RightX, BotY);
     end;
@@ -1027,7 +1066,6 @@ asm
   jle @skip_run
   cmp edi, LocalR
   jge @skip_run
-  { Intersect [X0..X1] with [LocalL..LocalR] }
   push edx                { save SrcBase }
   push ecx                { save full Len }
   mov ecx, LocalL
@@ -1064,29 +1102,68 @@ asm
   pop ebx
 end;
 
+procedure BlitRleRun(Dst: PLongWord; Ops: PLongWordArray; OpIdx: Integer; Kind: LongWord; Len: Integer);
+var
+  S: PLongWord;
+  K: Integer;
+begin
+  if Kind = RleKindOpaque then
+  begin
+    if Len <= 4 then
+    begin
+      S := @Ops^[OpIdx];
+      Dst^ := S^;
+      if Len >= 2 then begin Inc(Dst); Inc(S); Dst^ := S^; end;
+      if Len >= 3 then begin Inc(Dst); Inc(S); Dst^ := S^; end;
+      if Len = 4 then begin Inc(Dst); Inc(S); Dst^ := S^; end;
+    end
+    else
+      Move(Ops^[OpIdx], Dst^, Len shl 2);
+  end
+  else if Kind = RleKindXor then
+  begin
+    S := @Ops^[OpIdx];
+    for K := 0 to Len - 1 do
+    begin
+      Dst^ := (Dst^ and S^) xor PLongWord(LongWord(S) + 4)^;
+      Inc(Dst);
+      Inc(S, 2);
+    end;
+  end
+  else
+  begin
+    S := @Ops^[OpIdx];
+    for K := 0 to Len - 1 do
+    begin
+      Dst^ := (Dst^ and S^) or PLongWord(LongWord(S) + 4)^;
+      Inc(Dst);
+      Inc(S, 2);
+    end;
+  end;
+end;
+
 procedure BlitRle(var Dest: TDibSurface; DestX, DestY: Integer; Sprite: PRleSprite);
 var
-  Stride, R, RowCount, Idx, EndIdx, RelX, Len, K: Integer;
+  Stride, R, RowCount, Idx, EndIdx, RelX, Len: Integer;
   Tag, Kind: LongWord;
   Ops: PLongWordArray;
   RowStart: PIntegerArray;
-  DstRow: PLongWordArray;
-  P, S: PLongWord;
+  DstRow: PByte;
 begin
   if (Sprite = nil) or (Sprite^.MaxX <= Sprite^.MinX) then Exit;
   if (DestX + Sprite^.MinX >= 0) and (DestY + Sprite^.MinY >= 0) and
      (DestX + Sprite^.MaxX <= Dest.Width) and (DestY + Sprite^.MaxY <= Dest.Height) then
   begin
+    DstRow := PByte(Integer(Dest.Bits) + ((DestY + Sprite^.MinY) * Dest.Width + DestX) * 4);
     if not Sprite^.HasPartialMask then
     begin
-      BlitOpaqueRleUnclippedAsm(@Dest.Bits^[(DestY + Sprite^.MinY) * Dest.Width + DestX],
-        Dest.Width shl 2, Sprite^.Ops, Sprite^.RowStart, Sprite^.MaxY - Sprite^.MinY);
+      BlitOpaqueRleUnclippedAsm(DstRow, Dest.Width shl 2, Sprite^.Ops, Sprite^.RowStart,
+        Sprite^.MaxY - Sprite^.MinY);
       Exit;
     end;
-    Stride := Dest.Width;
+    Stride := Dest.Width shl 2;
     Ops := Sprite^.Ops;
     RowStart := Sprite^.RowStart;
-    DstRow := @Dest.Bits^[(DestY + Sprite^.MinY) * Stride + DestX];
     RowCount := Sprite^.MaxY - Sprite^.MinY;
     for R := 0 to RowCount - 1 do
     begin
@@ -1096,50 +1173,13 @@ begin
       begin
         Tag := Ops^[Idx];
         Inc(Idx);
-        Kind := Tag shr 30;
-        RelX := (Tag shr 16) and $3FFF;
-        Len := Tag and $FFFF;
-        if Kind = 0 then
-        begin
-          P := @DstRow^[RelX];
-          if Len <= 4 then
-          begin
-            S := @Ops^[Idx];
-            P^ := S^;
-            if Len >= 2 then begin Inc(P); Inc(S); P^ := S^; end;
-            if Len >= 3 then begin Inc(P); Inc(S); P^ := S^; end;
-            if Len = 4 then begin Inc(P); Inc(S); P^ := S^; end;
-          end
-          else
-            Move(Ops^[Idx], P^, Len shl 2);
-          Inc(Idx, Len);
-        end
-        else if Kind = 1 then
-        begin
-          P := @DstRow^[RelX];
-          S := @Ops^[Idx];
-          for K := 0 to Len - 1 do
-          begin
-            P^ := (P^ and S^) xor PLongWord(LongWord(S) + 4)^;
-            Inc(P);
-            Inc(S, 2);
-          end;
-          Inc(Idx, Len shl 1);
-        end
-        else
-        begin
-          P := @DstRow^[RelX];
-          S := @Ops^[Idx];
-          for K := 0 to Len - 1 do
-          begin
-            P^ := (P^ and S^) or PLongWord(LongWord(S) + 4)^;
-            Inc(P);
-            Inc(S, 2);
-          end;
-          Inc(Idx, Len shl 1);
-        end;
+        Kind := Tag shr RleKindShift;
+        RelX := (Tag shr RleXShift) and RleXMask;
+        Len := Tag and RleLenMask;
+        BlitRleRun(PLongWord(Integer(DstRow) + RelX * 4), Ops, Idx, Kind, Len);
+        if Kind = RleKindOpaque then Inc(Idx, Len) else Inc(Idx, Len shl 1);
       end;
-      Inc(PByte(DstRow), Stride shl 2);
+      Inc(DstRow, Stride);
     end;
     Exit;
   end;
@@ -1150,12 +1190,11 @@ procedure BlitRleClipped(var Dest: TDibSurface; DestX, DestY: Integer; Sprite: P
   ClipL, ClipT, ClipR, ClipB: Integer);
 var
   CL, CT, CR, CB, Y0, Y1, LocalL, LocalR: Integer;
-  Stride, R, RStart, REnd, Idx, EndIdx, RelX, Len, X0, X1, Skip, CopyLen, K: Integer;
+  Stride, R, RStart, REnd, Idx, EndIdx, RelX, Len, X0, X1, Skip, CopyLen, SkipWords: Integer;
   Tag, Kind: LongWord;
   Ops: PLongWordArray;
   RowStart: PIntegerArray;
-  DstRow: PLongWordArray;
-  P, S: PLongWord;
+  DstRow: PByte;
 begin
   if (Sprite = nil) or (Sprite^.MaxX <= Sprite^.MinX) then Exit;
   CL := ClipL; if CL < 0 then CL := 0;
@@ -1174,19 +1213,18 @@ begin
   if Y1 > CB then REnd := CB - Y0 else REnd := Y1 - Y0;
   LocalL := CL - DestX;
   LocalR := CR - DestX;
+  DstRow := PByte(Integer(Dest.Bits) + ((Y0 + RStart) * Dest.Width + DestX) * 4);
 
   if not Sprite^.HasPartialMask then
   begin
-    BlitOpaqueRleClippedAsm(@Dest.Bits^[(Y0 + RStart) * Dest.Width + DestX],
-      Dest.Width shl 2, Sprite^.Ops, @Sprite^.RowStart^[RStart], REnd - RStart, LocalL, LocalR);
+    BlitOpaqueRleClippedAsm(DstRow, Dest.Width shl 2, Sprite^.Ops, @Sprite^.RowStart^[RStart],
+      REnd - RStart, LocalL, LocalR);
     Exit;
   end;
 
-  Stride := Dest.Width;
+  Stride := Dest.Width shl 2;
   Ops := Sprite^.Ops;
   RowStart := Sprite^.RowStart;
-  DstRow := @Dest.Bits^[(Y0 + RStart) * Stride + DestX];
-
   for R := RStart to REnd - 1 do
   begin
     Idx := RowStart^[R];
@@ -1195,56 +1233,35 @@ begin
     begin
       Tag := Ops^[Idx];
       Inc(Idx);
-      Kind := Tag shr 30;
-      RelX := (Tag shr 16) and $3FFF;
-      Len := Tag and $FFFF;
+      Kind := Tag shr RleKindShift;
+      RelX := (Tag shr RleXShift) and RleXMask;
+      Len := Tag and RleLenMask;
       X0 := RelX;
       X1 := RelX + Len;
       if (X1 > LocalL) and (X0 < LocalR) then
       begin
         if X0 < LocalL then Skip := LocalL - X0 else Skip := 0;
         if X1 > LocalR then CopyLen := LocalR - (X0 + Skip) else CopyLen := X1 - (X0 + Skip);
-        if Kind = 0 then
-        begin
-          P := @DstRow^[X0 + Skip];
-          if CopyLen <= 4 then
-          begin
-            S := @Ops^[Idx + Skip];
-            P^ := S^;
-            if CopyLen >= 2 then begin Inc(P); Inc(S); P^ := S^; end;
-            if CopyLen >= 3 then begin Inc(P); Inc(S); P^ := S^; end;
-            if CopyLen = 4 then begin Inc(P); Inc(S); P^ := S^; end;
-          end
-          else
-            Move(Ops^[Idx + Skip], P^, CopyLen shl 2);
-        end
-        else if Kind = 1 then
-        begin
-          P := @DstRow^[X0 + Skip];
-          S := @Ops^[Idx + (Skip shl 1)];
-          for K := 0 to CopyLen - 1 do
-          begin
-            P^ := (P^ and S^) xor PLongWord(LongWord(S) + 4)^;
-            Inc(P);
-            Inc(S, 2);
-          end;
-        end
-        else
-        begin
-          P := @DstRow^[X0 + Skip];
-          S := @Ops^[Idx + (Skip shl 1)];
-          for K := 0 to CopyLen - 1 do
-          begin
-            P^ := (P^ and S^) or PLongWord(LongWord(S) + 4)^;
-            Inc(P);
-            Inc(S, 2);
-          end;
-        end;
+        if Kind = RleKindOpaque then SkipWords := Skip else SkipWords := Skip shl 1;
+        BlitRleRun(PLongWord(Integer(DstRow) + (X0 + Skip) * 4), Ops, Idx + SkipWords, Kind, CopyLen);
       end;
-      if Kind = 0 then Inc(Idx, Len) else Inc(Idx, Len shl 1);
+      if Kind = RleKindOpaque then Inc(Idx, Len) else Inc(Idx, Len shl 1);
     end;
-    Inc(PByte(DstRow), Stride shl 2);
+    Inc(DstRow, Stride);
   end;
+end;
+
+function ClipBlitPair(var DX, DY, SX, SY, W, H: Integer; DstW, DstH, SrcW, SrcH: Integer): Boolean;
+begin
+  if DX < 0 then begin Inc(SX, -DX); Inc(W, DX); DX := 0; end;
+  if DY < 0 then begin Inc(SY, -DY); Inc(H, DY); DY := 0; end;
+  if SX < 0 then begin Inc(DX, -SX); Inc(W, SX); SX := 0; end;
+  if SY < 0 then begin Inc(DY, -SY); Inc(H, SY); SY := 0; end;
+  if DX + W > DstW then W := DstW - DX;
+  if DY + H > DstH then H := DstH - DY;
+  if SX + W > SrcW then W := SrcW - SX;
+  if SY + H > SrcH then H := SrcH - SY;
+  Result := (W > 0) and (H > 0);
 end;
 
 procedure BlitRawAtlasOp(Dest: PDibSurface; AtlasIdx, LogicalX, LogicalY, LogicalW, LogicalH,
@@ -1256,33 +1273,19 @@ var
 begin
   Atlas := @AtlasDibs[TMapAtlasKind(AtlasIdx)];
   if Atlas^.Bits = nil then Exit;
-  Scale := MapScale;
-  if Scale < 1 then Scale := 1;
+  Scale := EffectiveMapScale;
   DX := LogicalX * Scale;
   DY := LogicalY * Scale;
   DW := LogicalW * Scale;
   DH := LogicalH * Scale;
   SX := SrcX * Scale;
   SY := SrcY * Scale;
-
-  if DX < 0 then begin Inc(SX, -DX); Inc(DW, DX); DX := 0; end;
-  if DY < 0 then begin Inc(SY, -DY); Inc(DH, DY); DY := 0; end;
-  if SX < 0 then begin Inc(DX, -SX); Inc(DW, SX); SX := 0; end;
-  if SY < 0 then begin Inc(DY, -SY); Inc(DH, SY); SY := 0; end;
-  if DX + DW > Dest^.Width then DW := Dest^.Width - DX;
-  if DY + DH > Dest^.Height then DH := Dest^.Height - DY;
-  if SX + DW > Atlas^.Width then DW := Atlas^.Width - SX;
-  if SY + DH > Atlas^.Height then DH := Atlas^.Height - SY;
-  if (DW <= 0) or (DH <= 0) then Exit;
+  if not ClipBlitPair(DX, DY, SX, SY, DW, DH, Dest^.Width, Dest^.Height, Atlas^.Width, Atlas^.Height) then Exit;
 
   if RasterOp = SRCCOPY then
-  begin
-    for Y := 0 to DH - 1 do
-      Move(Atlas^.Bits^[(SY + Y) * Atlas^.Width + SX],
-        Dest^.Bits^[(DY + Y) * Dest^.Width + DX], DW shl 2);
-  end
+    CopyRect32(@Dest^.Bits^[DY * Dest^.Width + DX], @Atlas^.Bits^[SY * Atlas^.Width + SX],
+      DW, DH, Dest^.Width shl 2, Atlas^.Width shl 2)
   else if RasterOp = SRCPAINT then
-  begin
     for Y := 0 to DH - 1 do
     begin
       DstRow := @Dest^.Bits^[(DY + Y) * Dest^.Width + DX];
@@ -1293,10 +1296,8 @@ begin
         Inc(DstRow);
         Inc(SrcRow);
       end;
-    end;
-  end
+    end
   else if RasterOp = SRCAND then
-  begin
     for Y := 0 to DH - 1 do
     begin
       DstRow := @Dest^.Bits^[(DY + Y) * Dest^.Width + DX];
@@ -1307,10 +1308,8 @@ begin
         Inc(DstRow);
         Inc(SrcRow);
       end;
-    end;
-  end
+    end
   else if RasterOp = SRCINVERT then
-  begin
     for Y := 0 to DH - 1 do
     begin
       DstRow := @Dest^.Bits^[(DY + Y) * Dest^.Width + DX];
@@ -1322,7 +1321,6 @@ begin
         Inc(SrcRow);
       end;
     end;
-  end;
 end;
 
 procedure FlushPendingMask;
@@ -1332,28 +1330,29 @@ begin
   BlitRawAtlasOp(PendDest, PendAtlas, PendX, PendY, PendW, PendH, PendMaskX, PendMaskY, SRCAND);
 end;
 
+procedure UnionRectBounds(var Dest: TRect; const Add: TRect);
+begin
+  if Add.Left < Dest.Left then Dest.Left := Add.Left;
+  if Add.Top < Dest.Top then Dest.Top := Add.Top;
+  if Add.Right > Dest.Right then Dest.Right := Add.Right;
+  if Add.Bottom > Dest.Bottom then Dest.Bottom := Add.Bottom;
+end;
+
 procedure MarkBackingDirtyRect(L, T, R, B: Integer);
+var
+  Box: TRect;
 begin
   if not HasMapSurfaces then Exit;
   Inc(BackingGenVal);
-  if L < 0 then L := 0;
-  if T < 0 then T := 0;
-  if R > BackingDib.Width then R := BackingDib.Width;
-  if B > BackingDib.Height then B := BackingDib.Height;
-  if (L >= R) or (T >= B) then Exit;
+  if not ClampRectToSurface(Rect(L, T, R, B), BackingDib.Width, BackingDib.Height, Box) then Exit;
   if not BackingDirty then
   begin
     BackingDirty := True;
     BackingDirtyFull := False;
-    BackingDirtyBox := Rect(L, T, R, B);
+    BackingDirtyBox := Box;
   end
   else if not BackingDirtyFull then
-  begin
-    if L < BackingDirtyBox.Left then BackingDirtyBox.Left := L;
-    if T < BackingDirtyBox.Top then BackingDirtyBox.Top := T;
-    if R > BackingDirtyBox.Right then BackingDirtyBox.Right := R;
-    if B > BackingDirtyBox.Bottom then BackingDirtyBox.Bottom := B;
-  end;
+    UnionRectBounds(BackingDirtyBox, Box);
   FrameSynced := False;
 end;
 
@@ -1420,15 +1419,7 @@ procedure ScrollDibSelf(var Surf: TDibSurface; DstX, DstY, W, H, SrcX, SrcY: Int
 var
   Y, Bytes, Stride: Integer;
 begin
-  if DstX < 0 then begin Inc(SrcX, -DstX); Inc(W, DstX); DstX := 0; end;
-  if DstY < 0 then begin Inc(SrcY, -DstY); Inc(H, DstY); DstY := 0; end;
-  if SrcX < 0 then begin Inc(DstX, -SrcX); Inc(W, SrcX); SrcX := 0; end;
-  if SrcY < 0 then begin Inc(DstY, -SrcY); Inc(H, SrcY); SrcY := 0; end;
-  if DstX + W > Surf.Width then W := Surf.Width - DstX;
-  if SrcX + W > Surf.Width then W := Surf.Width - SrcX;
-  if DstY + H > Surf.Height then H := Surf.Height - DstY;
-  if SrcY + H > Surf.Height then H := Surf.Height - SrcY;
-  if (W <= 0) or (H <= 0) then Exit;
+  if not ClipBlitPair(DstX, DstY, SrcX, SrcY, W, H, Surf.Width, Surf.Height, Surf.Width, Surf.Height) then Exit;
   Bytes := W shl 2;
   Stride := Surf.Width;
   if DstY <= SrcY then
@@ -1453,8 +1444,7 @@ begin
   if AtlasIdx < 0 then Exit;
   Result := True;
   if (W <= 0) or (H <= 0) then Exit;
-  Scale := MapScale;
-  if Scale < 1 then Scale := 1;
+  Scale := EffectiveMapScale;
   if Dest = @BackingDib then
     MarkBackingDirtyRect(X * Scale, Y * Scale, (X + W) * Scale, (Y + H) * Scale);
 
@@ -1503,8 +1493,7 @@ begin
   Dest := FindDestSurface(DestDC);
   if Dest = nil then Exit;
   if PendingMask then FlushPendingMask;
-  Scale := MapScale;
-  if Scale < 1 then Scale := 1;
+  Scale := EffectiveMapScale;
 
   if RasterOp = BLACKNESS then
   begin
@@ -1540,8 +1529,7 @@ var
 begin
   if not HasMapSurfaces then Exit;
   if PendingMask then FlushPendingMask;
-  Scale := MapScale;
-  if Scale < 1 then Scale := 1;
+  Scale := EffectiveMapScale;
   CopyDibRect(FrameDib, BackingDib, LogicalX * Scale, LogicalY * Scale,
     (LogicalX + LogicalW) * Scale, (LogicalY + LogicalH) * Scale);
 end;
@@ -1587,20 +1575,15 @@ begin
   FrameSynced := True;
 end;
 
-procedure MarkFrameNeedsSync;
-begin
-  FrameSynced := False;
-end;
-
 procedure PresentDirtyRects(MainHandle: HWND; MapLeft, MapTop, MapVisW, MapVisH: Integer;
   const Rects: array of TRect; Count: Integer; FullPresent: Boolean);
 var
   DC: HDC;
   Merged: array[0..MaxMergedRects - 1] of TRect;
-  Areas: array[0..MaxMergedRects - 1] of Integer;
-  MergedCount, I, J, BestJ, BestWaste, Waste, TotalArea, FullArea: Integer;
+  Areas: array[0..MaxMergedRects - 1] of Int64;
+  MergedCount, I, J, BestJ: Integer;
+  BestWaste, Waste, TotalArea, FullArea, RArea, UArea: Int64;
   R, U: TRect;
-  RArea, UArea: Integer;
 begin
   if not HasMapSurfaces or (MainHandle = 0) or (MapVisW <= 0) or (MapVisH <= 0) then Exit;
   if PendingMask then FlushPendingMask;
@@ -1621,27 +1604,20 @@ begin
   if Count <= 0 then Exit;
   MergedCount := 0;
   TotalArea := 0;
-  FullArea := MapVisW * MapVisH;
+  FullArea := Int64(MapVisW) * MapVisH;
 
   for I := 0 to Count - 1 do
   begin
-    R := Rects[I];
-    if R.Left < 0 then R.Left := 0;
-    if R.Top < 0 then R.Top := 0;
-    if R.Right > MapVisW then R.Right := MapVisW;
-    if R.Bottom > MapVisH then R.Bottom := MapVisH;
-    if (R.Left >= R.Right) or (R.Top >= R.Bottom) then Continue;
-    RArea := (R.Right - R.Left) * (R.Bottom - R.Top);
+    if not ClampRectToSurface(Rects[I], MapVisW, MapVisH, R) then Continue;
+    RArea := Int64(R.Right - R.Left) * (R.Bottom - R.Top);
 
     BestJ := -1;
-    BestWaste := MaxInt;
+    BestWaste := High(Int64);
     for J := 0 to MergedCount - 1 do
     begin
-      if R.Left < Merged[J].Left then U.Left := R.Left else U.Left := Merged[J].Left;
-      if R.Top < Merged[J].Top then U.Top := R.Top else U.Top := Merged[J].Top;
-      if R.Right > Merged[J].Right then U.Right := R.Right else U.Right := Merged[J].Right;
-      if R.Bottom > Merged[J].Bottom then U.Bottom := R.Bottom else U.Bottom := Merged[J].Bottom;
-      UArea := (U.Right - U.Left) * (U.Bottom - U.Top);
+      U := Merged[J];
+      UnionRectBounds(U, R);
+      UArea := Int64(U.Right - U.Left) * (U.Bottom - U.Top);
       Waste := UArea - Areas[J] - RArea;
       if Waste < BestWaste then
       begin
@@ -1652,31 +1628,18 @@ begin
 
     if (BestJ >= 0) and ((BestWaste <= MergeWasteThreshold) or (MergedCount >= MaxMergedRects)) then
     begin
-      if R.Left < Merged[BestJ].Left then Merged[BestJ].Left := R.Left;
-      if R.Top < Merged[BestJ].Top then Merged[BestJ].Top := R.Top;
-      if R.Right > Merged[BestJ].Right then Merged[BestJ].Right := R.Right;
-      if R.Bottom > Merged[BestJ].Bottom then Merged[BestJ].Bottom := R.Bottom;
+      UnionRectBounds(Merged[BestJ], R);
       Dec(TotalArea, Areas[BestJ]);
-      Areas[BestJ] := (Merged[BestJ].Right - Merged[BestJ].Left) * (Merged[BestJ].Bottom - Merged[BestJ].Top);
+      Areas[BestJ] := Int64(Merged[BestJ].Right - Merged[BestJ].Left) *
+        (Merged[BestJ].Bottom - Merged[BestJ].Top);
       Inc(TotalArea, Areas[BestJ]);
     end
-    else if MergedCount < MaxMergedRects then
+    else
     begin
       Merged[MergedCount] := R;
       Areas[MergedCount] := RArea;
       Inc(MergedCount);
       Inc(TotalArea, RArea);
-    end
-    else
-    begin
-      { Fallback merge into slot 0 }
-      if R.Left < Merged[0].Left then Merged[0].Left := R.Left;
-      if R.Top < Merged[0].Top then Merged[0].Top := R.Top;
-      if R.Right > Merged[0].Right then Merged[0].Right := R.Right;
-      if R.Bottom > Merged[0].Bottom then Merged[0].Bottom := R.Bottom;
-      Dec(TotalArea, Areas[0]);
-      Areas[0] := (Merged[0].Right - Merged[0].Left) * (Merged[0].Bottom - Merged[0].Top);
-      Inc(TotalArea, Areas[0]);
     end;
   end;
 
@@ -1689,11 +1652,9 @@ begin
     J := I + 1;
     while J < MergedCount do
     begin
-      if Merged[J].Left < Merged[I].Left then U.Left := Merged[J].Left else U.Left := Merged[I].Left;
-      if Merged[J].Top < Merged[I].Top then U.Top := Merged[J].Top else U.Top := Merged[I].Top;
-      if Merged[J].Right > Merged[I].Right then U.Right := Merged[J].Right else U.Right := Merged[I].Right;
-      if Merged[J].Bottom > Merged[I].Bottom then U.Bottom := Merged[J].Bottom else U.Bottom := Merged[I].Bottom;
-      UArea := (U.Right - U.Left) * (U.Bottom - U.Top);
+      U := Merged[I];
+      UnionRectBounds(U, Merged[J]);
+      UArea := Int64(U.Right - U.Left) * (U.Bottom - U.Top);
       if UArea - Areas[I] - Areas[J] <= MergeWasteThreshold then
       begin
         Dec(TotalArea, Areas[I] + Areas[J]);
@@ -1716,20 +1677,16 @@ begin
   { Compute overall bounding box; if it is nearly tight, one BitBlt beats multiple calls. }
   U := Merged[0];
   for I := 1 to MergedCount - 1 do
-  begin
-    if Merged[I].Left < U.Left then U.Left := Merged[I].Left;
-    if Merged[I].Top < U.Top then U.Top := Merged[I].Top;
-    if Merged[I].Right > U.Right then U.Right := Merged[I].Right;
-    if Merged[I].Bottom > U.Bottom then U.Bottom := Merged[I].Bottom;
-  end;
-  UArea := (U.Right - U.Left) * (U.Bottom - U.Top);
+    UnionRectBounds(U, Merged[I]);
+  UArea := Int64(U.Right - U.Left) * (U.Bottom - U.Top);
 
   DC := GetDCEx(MainHandle, 0, DCX_CACHE or DCX_CLIPCHILDREN);
   if DC = 0 then Exit;
   try
-    if (UArea * 100 >= FullArea * 85) and (TotalArea * 100 >= FullArea * 60) then
+    if (UArea * 100 >= FullArea * FullPresentUnionPct) and
+       (TotalArea * 100 >= FullArea * FullPresentTotalPct) then
       BitBlt(DC, MapLeft, MapTop, MapVisW, MapVisH, FrameDib.DC, 0, 0, SRCCOPY)
-    else if (MergedCount > 1) and ((UArea - TotalArea) <= MergeWasteThreshold * MergedCount) then
+    else if (MergedCount > 1) and ((UArea - TotalArea) <= Int64(MergeWasteThreshold) * MergedCount) then
       BitBlt(DC, MapLeft + U.Left, MapTop + U.Top, U.Right - U.Left, U.Bottom - U.Top,
         FrameDib.DC, U.Left, U.Top, SRCCOPY)
     else
@@ -1746,7 +1703,7 @@ procedure InitSheetToAtlasMap;
 var
   I: Integer;
 begin
-  for I := 0 to 17 do SheetToAtlasMap[I] := -1;
+  for I := 0 to MaxSheetIndex do SheetToAtlasMap[I] := -1;
   SheetToAtlasMap[0] := Ord(PalmMapAtlas);
   SheetToAtlasMap[1] := Ord(House1MapAtlas);
   SheetToAtlasMap[2] := Ord(House6MapAtlas);

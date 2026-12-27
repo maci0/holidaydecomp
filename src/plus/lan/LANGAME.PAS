@@ -27,12 +27,18 @@ uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, S
 
 const
   AllOverviewLayers = 63;
+  MaxCompanyCount = 8;
   NameAction = 'N'; { followed by the guest's name; the other actions are in LANCMD }
   WelcomeDelay = 4; { polls, in which the guest's name arrives }
+  PollIntervalMs = 250;
   GuestPollInterval = 15; { milliseconds; the guest's timer only looks whether a tick is due }
   KeyRepeatFlag = $40000000; { WM_KEYDOWN lParam bit 30: key was already down }
+  GuestStatusMessageTicks = 20;
   ShortStatusMessageTicks = 30;
   LongStatusMessageTicks = 50;
+  OutcomeBannerMaxWidth = 448;
+  OutcomeBannerHeight = 40;
+  OutcomeBannerMargin = 16;
 
 type
   TLanGame = class(TComponent)
@@ -129,8 +135,8 @@ end;
 
 function TGameSide.ShowNews(const News: TLanNews): Boolean;
 begin
-  Result := (News.Kind <= High(TSharedMonitorMediaNames)) and (News.FirstName <= 8) and (News.SecondName <= 8) and
-    IsValidPackedMapPoint(News.Point);
+  Result := (News.Kind <= High(TSharedMonitorMediaNames)) and (News.FirstName <= MaxCompanyCount) and
+    (News.SecondName <= MaxCompanyCount) and IsValidPackedMapPoint(News.Point);
   if Result then
     MONITOR.QueueNewsMessage(News.Kind, News.FirstName, News.SecondName, News.FirstAmount, News.SecondAmount, News.Point, False);
 end;
@@ -268,8 +274,8 @@ begin
     Text := TileOwnerDisplayNames[LanOutcome] +
       PLUSVIEW.LocalText(' wins the LAN match', ' gewinnt das LAN-Spiel');
   Banner := Game.OutcomeBanner;
-  Banner.Width := GFX.MinInt32(448 * UIScale, Main.ClientWidth - 16 * UIScale);
-  Banner.Height := 40 * UIScale;
+  Banner.Width := GFX.MinInt32(OutcomeBannerMaxWidth * UIScale, Main.ClientWidth - OutcomeBannerMargin * UIScale);
+  Banner.Height := OutcomeBannerHeight * UIScale;
   Banner.Left := (Main.ClientWidth - Banner.Width) div 2;
   Banner.Top := (Main.ClientHeight - Banner.Height) div 2;
   Banner.Picture.Bitmap.Width := Banner.Width;
@@ -447,7 +453,7 @@ begin
           if ((WorldStatusLocale = 0) = (MAP.LocaleMode = MAP.LocaleGerman)) or (WorldStatus = '') then
           begin
             GFX.DrawStatusText(WorldStatus);
-            DATEN.StatusMessageTicks := 20;
+            DATEN.StatusMessageTicks := GuestStatusMessageTicks;
           end;
         GFX.TileStatusCode: GFX.ShowTileStatusMessage(WorldStatusTileY, WorldStatusTileX);
       else
@@ -630,7 +636,7 @@ begin
   Game.OutcomeBanner.Parent := Main;
   Game.OutcomeBanner.Visible := False;
   Game.PollTimer := TTimer.Create(Game);
-  Game.PollTimer.Interval := 250;
+  Game.PollTimer.Interval := PollIntervalMs;
   Game.PollTimer.OnTimer := Game.Poll;
   CreateNetworkStatus(Game);
   CreateChat(Game);
