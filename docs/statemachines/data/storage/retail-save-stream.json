@@ -71,7 +71,7 @@
   "transitions": [
     {
       "to": "header",
-      "src": "MONITOR.PAS:1460",
+      "src": "MONITOR.PAS:1454",
       "doc": "Rewrite in byte mode and write the retail version bytes.",
       "from": "idle",
       "event": "write",
@@ -85,7 +85,7 @@
     },
     {
       "to": "header",
-      "src": "MONITOR.PAS:1360",
+      "src": "MONITOR.PAS:1354",
       "doc": "Open in byte mode and consume six prefix bytes.",
       "from": "idle",
       "event": "read",
@@ -99,33 +99,33 @@
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1464",
+      "src": "MONITOR.PAS:1458",
       "doc": "Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook.",
       "from": "header",
       "guard": "writing",
       "calls": [
         "STATEIO.WriteCoreGameState",
         "SCHLUSS.WriteRegionState",
-        "DATEN.WriteEconomyAndWindowStates",
+        "SESSION.WriteEconomyAndWindowStates",
         "DATMENU.WriteFileMenuStateHook"
       ]
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1367",
+      "src": "MONITOR.PAS:1361",
       "doc": "Read the corresponding subsystem records in their write order.",
       "from": "header",
       "guard": "!writing",
       "calls": [
         "STATEIO.ReadCoreGameState",
         "SCHLUSS.ReadRegionState",
-        "DATEN.ReadEconomyAndWindowStates",
+        "SESSION.ReadEconomyAndWindowStates",
         "DATMENU.ReadFileMenuStateHook"
       ]
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1479",
+      "src": "MONITOR.PAS:1473",
       "doc": "Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "writing",
@@ -133,26 +133,26 @@
         "Close",
         "Reset",
         "Seek",
-        "DATEN.WriteTimedEventsState",
+        "TIMEEVNT.WriteTimedEventsState",
         "WriteNewsMonitorState",
         "SOUND.WriteSabotageAndBuildingEventState"
       ]
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1379",
+      "src": "MONITOR.PAS:1373",
       "doc": "Continue reading timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "!writing",
       "calls": [
-        "DATEN.ReadTimedEventsState",
+        "TIMEEVNT.ReadTimedEventsState",
         "ReadNewsMonitorState",
         "SOUND.ReadSabotageAndBuildingEventState"
       ]
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1521",
+      "src": "MONITOR.PAS:1515",
       "doc": "Close the retail save after the final write.",
       "from": "late",
       "guard": "writing",
@@ -162,7 +162,7 @@
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1430",
+      "src": "MONITOR.PAS:1424",
       "doc": "Close the retail save after the final read.",
       "from": "late",
       "guard": "!writing",

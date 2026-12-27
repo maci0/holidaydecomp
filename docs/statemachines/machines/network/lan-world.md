@@ -65,19 +65,19 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | snapshot |  | Header | Set the initial diagnostic and begin checking the header. |  |  | [`LANWORLD.PAS:878`](../../../../src/plus/lan/LANWORLD.PAS#L878) |
-| 1 | Header | automatic | `!HeaderValid` | Rejected | Return failure when the header validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:879`](../../../../src/plus/lan/LANWORLD.PAS#L879) |
-| 2 | Header | automatic | `HeaderValid` | Status | Continue to status after the header checks pass. |  |  | [`LANWORLD.PAS:895`](../../../../src/plus/lan/LANWORLD.PAS#L895) |
-| 3 | Status | automatic | `!StatusValid` | Rejected | Return failure when the status validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:896`](../../../../src/plus/lan/LANWORLD.PAS#L896) |
-| 4 | Status | automatic | `StatusValid` | Finance | Continue to finance after the status checks pass. |  |  | [`LANWORLD.PAS:912`](../../../../src/plus/lan/LANWORLD.PAS#L912) |
-| 5 | Finance | automatic | `!FinanceValid` | Rejected | Return failure when the finance validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:916`](../../../../src/plus/lan/LANWORLD.PAS#L916) |
-| 6 | Finance | automatic | `FinanceValid` | Grid | Continue to grid after the finance checks pass. |  |  | [`LANWORLD.PAS:930`](../../../../src/plus/lan/LANWORLD.PAS#L930) |
-| 7 | Grid | automatic | `!GridValid` | Rejected | Return failure when the grid validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:948`](../../../../src/plus/lan/LANWORLD.PAS#L948) |
-| 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:967`](../../../../src/plus/lan/LANWORLD.PAS#L967) |
-| 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:977`](../../../../src/plus/lan/LANWORLD.PAS#L977) |
-| 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:1034`](../../../../src/plus/lan/LANWORLD.PAS#L1034) |
-| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeLodgingList` `FreeFacilityList` `FreePlacementList` | [`LANWORLD.PAS:1083`](../../../../src/plus/lan/LANWORLD.PAS#L1083) |
-| 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:1125`](../../../../src/plus/lan/LANWORLD.PAS#L1125) |
+| 0 | Ready | snapshot |  | Header | Set the initial diagnostic and begin checking the header. |  |  | [`LANWORLD.PAS:883`](../../../../src/plus/lan/LANWORLD.PAS#L883) |
+| 1 | Header | automatic | `!HeaderValid` | Rejected | Return failure when the header validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:884`](../../../../src/plus/lan/LANWORLD.PAS#L884) |
+| 2 | Header | automatic | `HeaderValid` | Status | Continue to status after the header checks pass. |  |  | [`LANWORLD.PAS:900`](../../../../src/plus/lan/LANWORLD.PAS#L900) |
+| 3 | Status | automatic | `!StatusValid` | Rejected | Return failure when the status validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:901`](../../../../src/plus/lan/LANWORLD.PAS#L901) |
+| 4 | Status | automatic | `StatusValid` | Finance | Continue to finance after the status checks pass. |  |  | [`LANWORLD.PAS:918`](../../../../src/plus/lan/LANWORLD.PAS#L918) |
+| 5 | Finance | automatic | `!FinanceValid` | Rejected | Return failure when the finance validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:922`](../../../../src/plus/lan/LANWORLD.PAS#L922) |
+| 6 | Finance | automatic | `FinanceValid` | Grid | Continue to grid after the finance checks pass. |  |  | [`LANWORLD.PAS:936`](../../../../src/plus/lan/LANWORLD.PAS#L936) |
+| 7 | Grid | automatic | `!GridValid` | Rejected | Return failure when the grid validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:954`](../../../../src/plus/lan/LANWORLD.PAS#L954) |
+| 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:973`](../../../../src/plus/lan/LANWORLD.PAS#L973) |
+| 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:983`](../../../../src/plus/lan/LANWORLD.PAS#L983) |
+| 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:1040`](../../../../src/plus/lan/LANWORLD.PAS#L1040) |
+| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeLodgingList` `FreeFacilityList` `FreePlacementList` | [`LANWORLD.PAS:1089`](../../../../src/plus/lan/LANWORLD.PAS#L1089) |
+| 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:1131`](../../../../src/plus/lan/LANWORLD.PAS#L1131) |
 
 ## Events
 

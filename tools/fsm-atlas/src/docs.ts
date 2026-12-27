@@ -121,7 +121,7 @@ export function indexMarkdown(machines: Machine[], report: CoverageReport, retai
   const L = [
     "# Holiday Island state machine atlas",
     "",
-    "State machines, dispatchers and sequenced flows in the recovered Holiday Island source under `src/main/`.",
+    "State machines, dispatchers and sequenced flows in the recovered Holiday Island source under `src/main/`, `src/win32/` and `src/plus/`.",
     "",
     `**[Original game simulator](${SIMULATOR_URL})** · [Plus simulator](${SIMULATOR_URL}?edition=mod) · **[Knowledge graph](${SIMULATOR_URL}#/graph)** · [Coverage](coverage.md) · [Function index](functions.md) · [Open questions](open-questions.md) · [Curiosities](curiosities.md) · [Glossary](GLOSSARY.md) · [Authoring guide](AUTHORING.md)`,
     "",

@@ -45,12 +45,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | any state | frame | `!Seen` | Absent | Show nothing without a match, a connection or a pointer on the map. |  |  | [`LANCURS.PAS:287`](../../../../src/plus/lan/LANCURS.PAS#L287) |
-| 1 | Absent | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:288`](../../../../src/plus/lan/LANCURS.PAS#L288) |
-| 2 | Drawn | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:288`](../../../../src/plus/lan/LANCURS.PAS#L288) |
-| 3 | Outside the view | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:288`](../../../../src/plus/lan/LANCURS.PAS#L288) |
-| 4 | Place | automatic | `InView` | Drawn | Keep the map's pixels and draw the arrow and the name. |  | `PaintPicture` | [`LANCURS.PAS:305`](../../../../src/plus/lan/LANCURS.PAS#L305) |
-| 5 | Place | automatic | `!InView` | Outside the view | Leave the map as it is. |  |  | [`LANCURS.PAS:295`](../../../../src/plus/lan/LANCURS.PAS#L295) |
+| 0 | any state | frame | `!Seen` | Absent | Show nothing without a match, a connection or a pointer on the map. |  |  | [`LANCURS.PAS:288`](../../../../src/plus/lan/LANCURS.PAS#L288) |
+| 1 | Absent | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:289`](../../../../src/plus/lan/LANCURS.PAS#L289) |
+| 2 | Drawn | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:289`](../../../../src/plus/lan/LANCURS.PAS#L289) |
+| 3 | Outside the view | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:289`](../../../../src/plus/lan/LANCURS.PAS#L289) |
+| 4 | Place | automatic | `InView` | Drawn | Keep the map's pixels and draw the arrow and the name. |  | `PaintPicture` | [`LANCURS.PAS:306`](../../../../src/plus/lan/LANCURS.PAS#L306) |
+| 5 | Place | automatic | `!InView` | Outside the view | Leave the map as it is. |  |  | [`LANCURS.PAS:296`](../../../../src/plus/lan/LANCURS.PAS#L296) |
 
 ## Events
 

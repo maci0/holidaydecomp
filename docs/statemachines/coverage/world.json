@@ -9,7 +9,7 @@
     "file": "src/main/MAPTOOLS.PAS",
     "verdict": "machine",
     "machine": "map-tool-dispatch-en",
-    "reason": "English map tool mode routes edits, construction and sabotage. The placement child covers validation feedback."
+    "reason": "Shared map tool mode routes edits, construction and sabotage across both editions. The placement child covers validation feedback."
   },
   {
     "file": "src/main/BAUEN.PAS",

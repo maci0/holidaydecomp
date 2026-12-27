@@ -1,11 +1,11 @@
 {
   "id": "english-midi-playlist",
-  "title": "English MIDI playlist",
+  "title": "Shared MIDI playlist",
   "level": 2,
   "parent": "media-overview",
   "subsystem": "media",
   "kind": "fsm",
-  "summary": "The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.",
+  "summary": "The shared music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.",
   "sources": [
     {
       "file": "src/main/MIDIPLAY.PAS",

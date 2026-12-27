@@ -85,7 +85,7 @@
     {
       "to": "ready",
       "doc": "Copy the original sprite at its native size.",
-      "src": "PLUSVIEW.PAS:494",
+      "src": "PLUSVIEW.PAS:498",
       "from": "ready",
       "event": "blit",
       "guard": "scale == 1",
@@ -99,7 +99,7 @@
     {
       "to": "scaled",
       "doc": "Double the destination origin before looking up an atlas.",
-      "src": "PLUSVIEW.PAS:497",
+      "src": "PLUSVIEW.PAS:501",
       "from": "ready",
       "event": "blit",
       "guard": "scale == 2"
@@ -107,7 +107,7 @@
     {
       "to": "ready",
       "doc": "Copy the doubled source rectangle from the matching atlas.",
-      "src": "PLUSVIEW.PAS:504",
+      "src": "PLUSVIEW.PAS:508",
       "from": "scaled",
       "guard": "bound && copy_ok",
       "actions": [
@@ -120,7 +120,7 @@
     {
       "to": "ready",
       "doc": "Stretch the native bitmap when no scaled copy succeeds.",
-      "src": "PLUSVIEW.PAS:506",
+      "src": "PLUSVIEW.PAS:510",
       "from": "scaled",
       "guard": "!bound || !copy_ok",
       "actions": [
@@ -133,6 +133,6 @@
     }
   ],
   "notes": [
-    "The atlas loader accepts only validated, uncompressed 24-bit BMPs with exactly twice the original dimensions. The simulator summarizes the atlas scan as whether a matching bound copy succeeds. Win32 loads one bitmap, whereas the Win16 HD branch attempts strips."
+    "The atlas loader accepts only validated, uncompressed 24-bit BMPs with exactly twice the original dimensions. The simulator summarizes the atlas scan as whether a matching bound copy succeeds."
   ]
 }

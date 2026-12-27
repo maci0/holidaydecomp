@@ -285,7 +285,7 @@
     {
       "to": "dial",
       "doc": "Start the first guest socket attempt and enable timer polling.",
-      "src": "LANPLAY.PAS:546",
+      "src": "LANPLAY.PAS:545",
       "from": "idle",
       "guard": "!Hosting",
       "event": "join",
@@ -296,7 +296,7 @@
     {
       "to": "hello",
       "doc": "Accept the guest socket and reset its connection timers.",
-      "src": "LANPLAY.PAS:640",
+      "src": "LANPLAY.PAS:639",
       "from": "idle",
       "guard": "Hosting",
       "event": "accept",
@@ -307,7 +307,7 @@
     {
       "to": "dial",
       "doc": "Retry the address after the reconnect interval.",
-      "src": "LANPLAY.PAS:1282",
+      "src": "LANPLAY.PAS:1281",
       "from": "retry",
       "event": "retry-elapsed",
       "calls": [
@@ -317,7 +317,7 @@
     {
       "to": "connecting",
       "doc": "Wait for the pending nonblocking connection.",
-      "src": "LANPLAY.PAS:578",
+      "src": "LANPLAY.PAS:577",
       "from": "dial",
       "guard": "DialResult == 0",
       "calls": [
@@ -327,7 +327,7 @@
     {
       "to": "approval",
       "doc": "Queue a hello on the immediately connected socket.",
-      "src": "LANPLAY.PAS:584",
+      "src": "LANPLAY.PAS:583",
       "from": "dial",
       "guard": "DialResult == 1",
       "calls": [
@@ -337,7 +337,7 @@
     {
       "to": "retry",
       "doc": "Schedule a retry after a socket or connect failure.",
-      "src": "LANPLAY.PAS:587",
+      "src": "LANPLAY.PAS:586",
       "from": "dial",
       "guard": "DialResult == 2",
       "calls": [
@@ -347,7 +347,7 @@
     {
       "to": "approval",
       "doc": "Reset the approval timer and queue the hello.",
-      "src": "LANPLAY.PAS:612",
+      "src": "LANPLAY.PAS:611",
       "from": "connecting",
       "event": "connect-ready",
       "calls": [
@@ -357,7 +357,7 @@
     {
       "to": "retry",
       "doc": "Close the failed socket and schedule another attempt.",
-      "src": "LANPLAY.PAS:607",
+      "src": "LANPLAY.PAS:606",
       "from": "connecting",
       "event": "connect-failed",
       "calls": [
@@ -367,7 +367,7 @@
     {
       "to": "approval",
       "doc": "Start the approval wait, bring the host prompt forward and flash the taskbar button.",
-      "src": "LANPLAY.PAS:869",
+      "src": "LANPLAY.PAS:868",
       "from": "hello",
       "guard": "!Known",
       "event": "hello"
@@ -375,7 +375,7 @@
     {
       "to": "active",
       "doc": "Let a known guest in without asking the host operator.",
-      "src": "LANPLAY.PAS:738",
+      "src": "LANPLAY.PAS:737",
       "from": "hello",
       "guard": "Known",
       "event": "hello",
@@ -386,7 +386,7 @@
     {
       "to": "idle",
       "doc": "Drop a guest whose game speaks another version of the protocol.",
-      "src": "LANPLAY.PAS:861",
+      "src": "LANPLAY.PAS:860",
       "from": "hello",
       "event": "wrong-version",
       "calls": [
@@ -396,7 +396,7 @@
     {
       "to": "idle",
       "doc": "Drop the socket that failed to send a hello.",
-      "src": "LANPLAY.PAS:1288",
+      "src": "LANPLAY.PAS:1287",
       "from": "hello",
       "event": "hello-timeout",
       "calls": [
@@ -406,7 +406,7 @@
     {
       "to": "active",
       "doc": "Accept the guest, queue approval, and hide the host prompt.",
-      "src": "LANPLAY.PAS:646",
+      "src": "LANPLAY.PAS:645",
       "from": "approval",
       "guard": "Hosting && !InTick",
       "event": "approve",
@@ -417,7 +417,7 @@
     {
       "to": "declining",
       "doc": "Queue the decline and hide the host prompt.",
-      "src": "LANPLAY.PAS:661",
+      "src": "LANPLAY.PAS:660",
       "from": "approval",
       "guard": "Hosting && !InTick",
       "event": "decline",
@@ -428,7 +428,7 @@
     {
       "to": "active",
       "doc": "Accept approval and wait for the first world update.",
-      "src": "LANPLAY.PAS:880",
+      "src": "LANPLAY.PAS:879",
       "from": "approval",
       "guard": "!Hosting",
       "event": "approved"
@@ -436,7 +436,7 @@
     {
       "to": "idle",
       "doc": "Stop retrying after the host declines.",
-      "src": "LANPLAY.PAS:883",
+      "src": "LANPLAY.PAS:882",
       "from": "approval",
       "guard": "!Hosting",
       "event": "denied",
@@ -447,7 +447,7 @@
     {
       "to": "retry",
       "doc": "Schedule another dial when the host is busy.",
-      "src": "LANPLAY.PAS:884",
+      "src": "LANPLAY.PAS:883",
       "from": "approval",
       "guard": "!Hosting",
       "event": "busy",
@@ -458,7 +458,7 @@
     {
       "to": "idle",
       "doc": "Close the socket when approval takes too long.",
-      "src": "LANPLAY.PAS:1290",
+      "src": "LANPLAY.PAS:1289",
       "from": "approval",
       "event": "approval-timeout",
       "calls": [
@@ -468,7 +468,7 @@
     {
       "to": "active",
       "doc": "Install a baseline so the guest can report connected.",
-      "src": "LANPLAY.PAS:1220",
+      "src": "LANPLAY.PAS:1219",
       "from": "active",
       "guard": "!Hosting",
       "event": "baseline",
@@ -479,7 +479,7 @@
     {
       "to": "idle",
       "doc": "Close on invalid LAN framing or game data.",
-      "src": "LANPLAY.PAS:924",
+      "src": "LANPLAY.PAS:923",
       "from": "hello",
       "event": "invalid",
       "actions": [
@@ -492,7 +492,7 @@
     {
       "to": "idle",
       "doc": "Close on invalid LAN framing or game data.",
-      "src": "LANPLAY.PAS:924",
+      "src": "LANPLAY.PAS:923",
       "from": "approval",
       "event": "invalid",
       "actions": [
@@ -505,7 +505,7 @@
     {
       "to": "idle",
       "doc": "Close on invalid LAN framing or game data.",
-      "src": "LANPLAY.PAS:924",
+      "src": "LANPLAY.PAS:923",
       "from": "active",
       "event": "invalid",
       "actions": [
@@ -518,7 +518,7 @@
     {
       "to": "idle",
       "doc": "Clear the connection. The host plays on and listens for the guest.",
-      "src": "LANPLAY.PAS:681",
+      "src": "LANPLAY.PAS:680",
       "from": "active",
       "guard": "Hosting",
       "event": "lost",
@@ -532,7 +532,7 @@
     {
       "to": "retry",
       "doc": "Clear the baseline and schedule guest reconnection.",
-      "src": "LANPLAY.PAS:684",
+      "src": "LANPLAY.PAS:683",
       "from": "active",
       "guard": "!Hosting",
       "event": "lost",
@@ -546,7 +546,7 @@
     {
       "to": "idle",
       "doc": "Close after the decline drains or times out.",
-      "src": "LANPLAY.PAS:1330",
+      "src": "LANPLAY.PAS:1329",
       "from": "declining",
       "event": "decline-drained",
       "calls": [
@@ -556,7 +556,7 @@
     {
       "to": "closed",
       "doc": "Mark the peer for cleanup and disable the timer.",
-      "src": "LANPLAY.PAS:1346",
+      "src": "LANPLAY.PAS:1345",
       "from": "*",
       "event": "stop",
       "actions": [

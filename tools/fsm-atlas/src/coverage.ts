@@ -142,7 +142,7 @@ export function coverageMarkdown(r: CoverageReport): string {
     `| Transitions with a source reference | ${r.transitionsWithSrc} (${pct(r.transitionsWithSrc, r.transitions)}) |`,
     `| Functions cited as machine sources | ${r.sourceFunctions} |`,
     "",
-    "Coverage counts tracked top-level Pascal units in `src/main/` and `HOLIDAY.DPR`.",
+    "Coverage counts tracked Pascal units across `src/main/`, `src/win32/`, `src/plus/` and `HOLIDAY.DPR`.",
     "The [slice ledgers](coverage/) document each file's machine or its reason for",
     "having none. The percentage measures ledger coverage.",
     "",

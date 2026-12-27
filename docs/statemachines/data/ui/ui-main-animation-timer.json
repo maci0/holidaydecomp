@@ -395,7 +395,7 @@
         "calendarTicks = 0"
       ],
       "calls": [
-        "GFX.AdvanceCalendarDay",
+        "GFX.TCalendarState.AdvanceDay",
         "GFX.DrawRightInfoText",
         "UpdateMidiPlayback"
       ]

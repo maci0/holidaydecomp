@@ -75,7 +75,7 @@ stateDiagram-v2
 | `stillOver` | input | bool | 1 | 0..1 | 1 when the mouse-up lands on the pressed button. |
 | `advertising` | output | int | 0 | 0..7 | ActorStatusPtr^.AdvertisingLevels[ActiveCompany]; scales ComputeActorCompanyCharge. |
 | `renovation` | output | int | 1 | 0 = never, 1 = every year, 2 = every 2 years, 3 = every 3 years, 4 = every 4 years, 5 = every 5 years | DATEN.RenovationPeriods[ActiveCompany - 1]: renovation period in years (1..5); 0 means never, since the annual rollover renovates only when the period is > 0. The button order is 1, 2, 3, 4, 5, 0. |
-| `toggleHit` | input | bool | 0 | 0..1 | UIBASE.ToggleSelectionAtPoint consumed the click on a value toggle. |
+| `toggleHit` | input | bool | 0 | 0..1 | UIBASE.TBitmapToggle.ToggleAtPoint consumed the click on a value toggle. |
 | `lanMatch` | input | bool | 0 | 0..1 | PLUS builds only: a LAN match is running. |
 | `isGuest` | input | bool | 0 | 0..1 | PLUS builds only: this machine is the LAN guest. |
 
@@ -90,7 +90,7 @@ stateDiagram-v2
 ## Notes
 
 - RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:54 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
-- The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2006.
+- The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2008.
 - The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:349).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.

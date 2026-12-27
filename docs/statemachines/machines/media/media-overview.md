@@ -49,8 +49,8 @@ stateDiagram-v2
 | 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `COMMONTX.InitializeCommonTextResources` | [`GAMELOAD.PAS:253`](../../../../src/main/GAMELOAD.PAS#L253) |
 | 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GAMELOAD.PAS:290`](../../../../src/main/GAMELOAD.PAS#L290) |
 | 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GAMELOAD.PAS:237`](../../../../src/main/GAMELOAD.PAS#L237) |
-| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `BAUMENU.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:239`](../../../../src/main/GAMELOAD.PAS#L239) |
-| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `BAUMENU.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GAMELOAD.PAS:304`](../../../../src/main/GAMELOAD.PAS#L304) |
+| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `MIDIPLAY.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:239`](../../../../src/main/GAMELOAD.PAS#L239) |
+| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `MIDIPLAY.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GAMELOAD.PAS:304`](../../../../src/main/GAMELOAD.PAS#L304) |
 
 ## Events
 
@@ -71,11 +71,11 @@ stateDiagram-v2
 
 ## Sub-machines
 
-- [English MIDI playlist](english-midi-playlist.md) · The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.
 - [Game calendar rollover](game-calendar-rollover.md) · Advance the date by a day using the native month-length table, wrapping the month and year when needed.
 - [HD map sprite blit](map-atlas-blit.md) (Plus only) · Experimental HD map blits choose a native copy at scale 1, or try a bound 2× atlas before stretching the native bitmap.
 - [HD outline text and bitmap fallback](hd-outline-text.md) (Plus only) · Experimental HD text selects an outline font for supported inks and glyphs, falling back to the atlas for each glyph that cannot be rendered.
 - [Projected map rectangle redraw](map-rect-redraw.md) · Project a changed tile rectangle in the current facing and redraw its column span if the projected bounds intersect the viewport.
+- [Shared MIDI playlist](english-midi-playlist.md) · The shared music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.
 - [Venue event countdown](building-special-event.md) · A building special-event slot picks a venue-specific delay, then runs scheduled appearance, map, ratings, actor and news changes before the slot becomes free.
 - [Wave effect replay gate](wave-effect-cooldown.md) · Each sound effect has a replay countdown. The playback routine resolves aliases before checking readiness, and actor updates decrement positive countdowns.
 - [Wave mixer lifecycle](wave-mixer-lifecycle.md) · The mixer is gated by a game feature flag. Initialization builds sample handles and requests activation, while later calls can deactivate, reactivate or free the mixer.

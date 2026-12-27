@@ -1,10 +1,10 @@
-# English MIDI playlist
+# Shared MIDI playlist
 
 Generated from [`data/media/english-midi-playlist.json`](../../data/media/english-midi-playlist.json). Do not edit.
 
 [Atlas](../../README.md) / [media](README.md) / [Holiday Island](../app/holiday-island.md) / [Graphics, sound and presentation](media-overview.md)
 
-The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.
+The shared music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/english-midi-playlist) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/english-midi-playlist)
 
@@ -12,7 +12,7 @@ The English music timer detects an unchanged media position and advances over di
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (Feature) | 4 | 16 |  |
 
-![English MIDI playlist](../../svg/media/english-midi-playlist.svg)
+![Shared MIDI playlist](../../svg/media/english-midi-playlist.svg)
 
 ```mermaid
 stateDiagram-v2

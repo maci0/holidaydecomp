@@ -36,10 +36,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Current date | advance |  | Day incremented | Increment the stored day before testing month rollover. | `day++`<br>`month_length = month == 2 ? (year % 4 == 0 ? 29 : 28) : (month == 4 \|\| month == 6 \|\| month == 9 \|\| month == 11 ? 30 : 31)` |  | [`GFX.PAS:276`](../../../../src/main/GFX.PAS#L276) |
-| 1 | Day incremented | automatic | `day <= month_length` | Current date | The new date still fits in the same month. |  |  | [`GFX.PAS:277`](../../../../src/main/GFX.PAS#L277) |
-| 2 | Day incremented | automatic | `day > month_length && month < 12` | Current date | Reset the day and move to the next month. | `day = 1`<br>`month++` |  | [`GFX.PAS:279`](../../../../src/main/GFX.PAS#L279) |
-| 3 | Day incremented | automatic | `day > month_length && month == 12` | Current date | Wrap December to January and increment the 16-bit year. | `day = 1`<br>`month = 1`<br>`year = (year + 1) & 65535` |  | [`GFX.PAS:283`](../../../../src/main/GFX.PAS#L283) |
+| 0 | Current date | advance |  | Day incremented | Increment the stored day before testing month rollover. | `day++`<br>`month_length = month == 2 ? (year % 4 == 0 ? 29 : 28) : (month == 4 \|\| month == 6 \|\| month == 9 \|\| month == 11 ? 30 : 31)` |  | [`GFX.PAS:275`](../../../../src/main/GFX.PAS#L275) |
+| 1 | Day incremented | automatic | `day <= month_length` | Current date | The new date still fits in the same month. |  |  | [`GFX.PAS:276`](../../../../src/main/GFX.PAS#L276) |
+| 2 | Day incremented | automatic | `day > month_length && month < 12` | Current date | Reset the day and move to the next month. | `day = 1`<br>`month++` |  | [`GFX.PAS:278`](../../../../src/main/GFX.PAS#L278) |
+| 3 | Day incremented | automatic | `day > month_length && month == 12` | Current date | Wrap December to January and increment the 16-bit year. | `day = 1`<br>`month = 1`<br>`year = (year + 1) & 65535` |  | [`GFX.PAS:282`](../../../../src/main/GFX.PAS#L282) |
 
 ## Events
 

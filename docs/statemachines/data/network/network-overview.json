@@ -247,7 +247,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:1325",
+      "src": "LANPLAY.PAS:1324",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -257,7 +257,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:887",
+      "src": "LANPLAY.PAS:886",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -267,7 +267,7 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action of the guest.",
-      "src": "LANPLAY.PAS:900",
+      "src": "LANPLAY.PAS:899",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -307,7 +307,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1338",
+      "src": "MONITOR.PAS:1332",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -327,7 +327,7 @@
     {
       "to": "lan-pointer-share",
       "doc": "Each player sends where they point.",
-      "src": "LANCURS.PAS:184",
+      "src": "LANCURS.PAS:185",
       "from": "lan",
       "event": "lan-pointer-share",
       "calls": [
@@ -337,7 +337,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:990",
+      "src": "FRAMES.PAS:995",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [

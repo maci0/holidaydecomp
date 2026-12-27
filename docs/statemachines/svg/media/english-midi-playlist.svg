@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1169 902" width="1169" height="902" role="img" aria-labelledby="t d" data-machine="english-midi-playlist" data-body="0 78 1169 824">
-<title id="t">English MIDI playlist</title><desc id="d">The English music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.</desc>
+<title id="t">Shared MIDI playlist</title><desc id="d">The shared music timer detects an unchanged media position and advances over disabled tracks in a seven-entry playlist.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
@@ -28,7 +28,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
 <rect class="fa-bg" width="1169" height="902"/>
-<g class="fa-header"><text class="fa-title" x="24" y="37">English MIDI playlist</text>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Shared MIDI playlist</text>
 <text class="fa-sub" x="24" y="57">State machine, level 2, media: 4 states, 16 transitions</text>
 <line class="fa-rule" x1="24" y1="70" x2="1145" y2="70"/></g>
 <g class="fa-body" transform="translate(0.0,78)">

@@ -32,7 +32,7 @@ Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matche
 
 Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.
 
-[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:295-329`, `src/main/AUKTION.PAS:339-349`, `src/main/SOUND.PAS:256-281` · recovered Object Pascal source
+[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:291-325`, `src/main/AUKTION.PAS:335-345`, `src/main/SOUND.PAS:256-281` · recovered Object Pascal source
 
 ### Bankruptcy is tested differently for the player
 

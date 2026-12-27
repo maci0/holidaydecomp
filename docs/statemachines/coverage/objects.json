@@ -21,7 +21,7 @@
     "file": "src/main/SABOTAGE.PAS",
     "verdict": "machine",
     "machine": "sabotage-window",
-    "reason": "TSabowin pressed-control handling; ApplySelectedMapTool is the separate map-tool-dispatch machine."
+    "reason": "TSabowin pressed-control handling and sabotage target dialog; map-tool dispatch lives in MAPTOOLS.PAS."
   },
   {
     "file": "src/main/TIMEEVNT.PAS",

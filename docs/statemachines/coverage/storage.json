@@ -1,9 +1,8 @@
 [
   {
     "file": "src/main/DATEN.PAS",
-    "verdict": "machine",
-    "reason": "Economy persistence delegates to the window record traversal and its special-slot branches.",
-    "machine": "window-state-restore"
+    "verdict": "stateless",
+    "reason": "Data tables, font loaders, window enable state and map queries shared across both editions; economy and window persistence live in SESSION.PAS."
   },
   {
     "file": "src/main/DATMENU.PAS",
@@ -14,7 +13,7 @@
   {
     "file": "src/main/GAMELOAD.PAS",
     "verdict": "machine",
-    "reason": "Owns resource initialization, staged loading and teardown for the English build.",
+    "reason": "Owns shared resource initialization, staged loading and teardown across both editions.",
     "machine": "game-resources"
   },
   {

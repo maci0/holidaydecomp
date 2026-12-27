@@ -127,7 +127,7 @@
       "from": "session-renderer",
       "calls": [
         "SOUND.AllocateSabotageAndBuildingEventBuffers",
-        "BAUMENU.ResetMidiPlaylist",
+        "MIDIPLAY.ResetMidiPlaylist",
         "WASNUN.UpdateProgressPercent"
       ]
     },
@@ -138,7 +138,7 @@
       "from": "session-ready",
       "event": "release",
       "calls": [
-        "BAUMENU.CloseMidiPlayer",
+        "MIDIPLAY.CloseMidiPlayer",
         "SOUND.FreeSabotageBuffer",
         "DARSTELL.FreeRenderTables",
         "ReleaseGameResources"

@@ -94,7 +94,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Opened from MODEBAR.PAS:209 as mode button 4; closed from MODEBAR.PAS:162 when toggled off.
+- Opened from MODEBAR.PAS:219 as mode button 4; closed from MODEBAR.PAS:163 when toggled off.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
 - Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1574).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.

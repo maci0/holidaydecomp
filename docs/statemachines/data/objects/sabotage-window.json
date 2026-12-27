@@ -309,8 +309,8 @@
       ],
       "calls": [
         "TSabowin.Malbuttonunpressed",
-        "DATEN.DeactivateModeButton",
-        "DATEN.ActivateModeButton"
+        "MODEBAR.DeactivateModeButton",
+        "MODEBAR.ActivateModeButton"
       ],
       "doc": "Releasing on the close box closes the window and restores the default tool.",
       "src": "SABOTAGE.PAS:205"

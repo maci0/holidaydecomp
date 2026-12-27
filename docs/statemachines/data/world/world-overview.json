@@ -102,7 +102,7 @@
     {
       "from": "entry-points",
       "to": "ai-planning",
-      "src": "ABRECHNE.PAS:1981",
+      "src": "ABRECHNE.PAS:1983",
       "doc": "The accounting phase can advance one computer opponent.",
       "event": "run-ai-task",
       "calls": [
@@ -112,7 +112,7 @@
     {
       "from": "entry-points",
       "to": "overview-window",
-      "src": "MODEBAR.PAS:210",
+      "src": "MODEBAR.PAS:220",
       "doc": "Main mode button five opens the overview window.",
       "event": "open-overview",
       "calls": [
@@ -136,14 +136,14 @@
     {
       "from": "ai-planning",
       "to": "entry-points",
-      "src": "ABRECHNE.PAS:1981",
+      "src": "ABRECHNE.PAS:1983",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "overview-window",
       "to": "entry-points",
-      "src": "MODEBAR.PAS:210",
+      "src": "MODEBAR.PAS:220",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -192,7 +192,7 @@
     {
       "id": "apply-map-tool",
       "label": "Apply map tool",
-      "doc": "Deal with a left-only click on the main map in the English build."
+      "doc": "Deal with a left-only click on the main map."
     },
     {
       "id": "run-ai-task",
@@ -202,7 +202,7 @@
     {
       "id": "open-overview",
       "label": "Open overview",
-      "doc": "Activate the overview from the English session toolbar."
+      "doc": "Activate the overview from the main mode toolbar."
     },
     {
       "id": "return",
@@ -221,7 +221,7 @@
     }
   ],
   "notes": [
-    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. Overview activation is in MODEBAR.PAS:210; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host."
+    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. Overview activation is in MODEBAR.PAS:220; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host."
   ],
   "parent": "holiday-island",
   "level": 1,

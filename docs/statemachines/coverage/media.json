@@ -9,7 +9,7 @@
     "file": "src/main/GFX.PAS",
     "verdict": "machine",
     "machine": "media-overview",
-    "reason": "Owns German game resource setup and teardown plus the shared calendar."
+    "reason": "Provides shared calendar, text drawing and bitmap helpers used by media flows."
   },
   {
     "file": "src/plus/PLUSTEXT.PAS",
@@ -38,12 +38,12 @@
     "file": "src/main/SOUND.PAS",
     "verdict": "machine",
     "machine": "building-special-event",
-    "reason": "Dispatches building and sabotage tick effects and provides the German wave mixer."
+    "reason": "Dispatches building, sabotage and disaster tick effects."
   },
   {
     "file": "src/main/WAVEFX.PAS",
     "verdict": "machine",
     "machine": "wave-effect-cooldown",
-    "reason": "Provides English wave mixer controls and per-effect replay gating."
+    "reason": "Provides shared wave mixer controls and per-effect replay gating across both editions."
   }
 ]

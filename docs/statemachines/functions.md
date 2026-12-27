@@ -55,8 +55,8 @@ Game functions cited as the source of a machine.
 | `CheckScenarioOutcome` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `CheckScenarioOutcome` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `CloseAuctionWindow` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
-| `CloseMidiPlayer` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `CloseMidiPlayer` | [Retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
+| `CloseMidiPlayer` | [Shared MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `CloseNewsMonitor` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `CompleteTimedPlacement` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
 | `ComputeActorPropertyValue` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
@@ -177,7 +177,7 @@ Game functions cited as the source of a machine.
 | `ReserveNextActorTileState` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `ResetActorBuildStates` | [Computer company AI task planner](machines/world/ai-planning.md) | source |
 | `ResetActorBuildStates` | [Computer company building](machines/world/ai-building.md) | source |
-| `ResetMidiPlaylist` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
+| `ResetMidiPlaylist` | [Shared MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `ResolveAuctionWithComputerBid` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `ResolveAuctionWithComputerBid` | [Auction settlement](machines/economy/auction-settlement.md) | source |
 | `RestoreBuildOrDefaultMode` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
@@ -215,13 +215,13 @@ Game functions cited as the source of a machine.
 | `SpawnSurfChampionshipActors` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `StartLanGame` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `StartLanGame` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
-| `StartMusicPlayback` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `StartMusicPlayback` | [Retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
+| `StartMusicPlayback` | [Shared MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `StepNextActorTask` | [Computer company AI task planner](machines/world/ai-planning.md) | source |
 | `StopLanGame` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `StopMonitorVideo` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
-| `StopMusicPlayback` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `StopMusicPlayback` | [Retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
+| `StopMusicPlayback` | [Shared MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `TAuktionsform.FormKeyDown` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
 | `TAuktionsform.knopfimageMouseDown` | [Auction bidding and hammer](machines/economy/auction-hammer.md) | source |
 | `TAuktionsform.knopfimageMouseDown` | [Auction lifecycle](machines/economy/auction-lifecycle.md) | source |
@@ -507,8 +507,8 @@ Game functions cited as the source of a machine.
 | `TWasNunForm.ShowProgressWindow` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `TWasNunForm.UpdateProgressPercent` | [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md) | source |
 | `UpdateActorMotionForTerrain` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
-| `UpdateMidiPlayback` | [English MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `UpdateMidiPlayback` | [Retail MIDI playlist](machines/ui/ui-midi-playlist.md) | source |
+| `UpdateMidiPlayback` | [Shared MIDI playlist](machines/media/english-midi-playlist.md) | source |
 | `UpdateNewsMonitorPlayback` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `UpdateNewsMonitorPlayback` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `WriteCoreGameState` | [Core game records](machines/storage/core-state-stream.md) | source |

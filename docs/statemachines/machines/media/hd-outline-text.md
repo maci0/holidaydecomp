@@ -91,4 +91,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The outline drawing input represents character eligibility, metrics, font-width retries and the final text draw result. Win32 additionally checks its converted glyph index.
+- The outline drawing input represents character eligibility, metrics, font-width retries and the final text draw result, including converted glyph index checks.

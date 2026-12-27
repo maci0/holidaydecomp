@@ -71,8 +71,8 @@ stateDiagram-v2
 | 5 | Island simulation | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`SCHIRM.PAS:1305`](../../../../src/main/SCHIRM.PAS#L1305) |
 | 6 | Explore the island | explore-objects |  | Construction and objects | Follow construction from placement and payment through to completion. |  |  | [`WORLDOBJ.PAS:804`](../../../../src/main/WORLDOBJ.PAS#L804) |
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:804`](../../../../src/main/WORLDOBJ.PAS#L804) |
-| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2107`](../../../../src/main/ABRECHNE.PAS#L2107) |
-| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2107`](../../../../src/main/ABRECHNE.PAS#L2107) |
+| 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2109`](../../../../src/main/ABRECHNE.PAS#L2109) |
+| 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2109`](../../../../src/main/ABRECHNE.PAS#L2109) |
 | 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:234`](../../../../src/main/WAVEFX.PAS#L234) |
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:234`](../../../../src/main/WAVEFX.PAS#L234) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:47`](../../../../src/main/STATEIO.PAS#L47) |

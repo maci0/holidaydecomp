@@ -63,21 +63,21 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Lot pending | computer-resolve |  | Computer resolution | The computer bidders get the lot. |  | `ResolveAuctionWithComputerBid` | [`AUKTION.PAS:409`](../../../../src/main/AUKTION.PAS#L409) |
-| 1 | Computer resolution | automatic | `maxRival > price` | Random offers | Some rival can pay more than the price. |  |  | [`AUKTION.PAS:411`](../../../../src/main/AUKTION.PAS#L411) |
-| 2 | Computer resolution | automatic | `maxRival <= price && selector == 22` | Rival property cleared | No rival can pay and the lot is a bankrupt rival. |  | `SOUND.ClearActorOwnedMapObjects` | [`AUKTION.PAS:429`](../../../../src/main/AUKTION.PAS#L429) |
-| 3 | Computer resolution | automatic | `maxRival <= price && selector != 22` | Settled | No rival can pay; the lot is not sold. |  |  | [`AUKTION.PAS:429`](../../../../src/main/AUKTION.PAS#L429) |
-| 4 | Random offers | automatic | `offerHit != 0` | Charge winner | A rival accepts an offer below its limit. | `bidder = 2` | `SettleWinningAuctionBid` | [`AUKTION.PAS:423`](../../../../src/main/AUKTION.PAS#L423) |
-| 5 | Random offers | automatic | `offerHit == 0` | Settled | 101 attempts without a match: unsold, and a selector-22 rival is not cleared. |  |  | [`AUKTION.PAS:412`](../../../../src/main/AUKTION.PAS#L412) |
-| 6 | Lot pending | settle-direct |  | Charge winner | Hammer settlement from Timer1. |  | `SettleWinningAuctionBid` | [`AUKTION.PAS:631`](../../../../src/main/AUKTION.PAS#L631) |
-| 7 | Charge winner | automatic | `selector == 7 \|\| selector == 85 \|\| selector == 10 \|\| selector == 1 \|\| selector == 6 \|\| selector == 8 \|\| selector == 13 \|\| selector == 16 \|\| selector == 60 \|\| selector == 51 \|\| selector == 19 \|\| selector == 57 \|\| selector == 54` | Landmark or sponsorship | Landmark or sponsorship lot. |  | `WORLDOBJ.AdjustActorBalance` `MONITOR.QueueNewsMessage` `SOUND.DispatchBuildingChoiceForActor` | [`AUKTION.PAS:307`](../../../../src/main/AUKTION.PAS#L307) |
-| 8 | Charge winner | automatic | `selector == 21` | Resort changes owner | Selector 21. |  | `WORLDOBJ.AdjustActorBalance` `SOUND.SetBuildingFootprintOwner` | [`AUKTION.PAS:351`](../../../../src/main/AUKTION.PAS#L351) |
-| 9 | Charge winner | automatic | `selector == 22` | Rival bought out | Selector 22. |  | `WORLDOBJ.AdjustActorBalance` `SOUND.ReplaceActorOwnershipGridValue` | [`AUKTION.PAS:362`](../../../../src/main/AUKTION.PAS#L362) |
-| 10 | Charge winner | automatic | `!(selector == 7 \|\| selector == 85 \|\| selector == 10 \|\| selector == 1 \|\| selector == 6 \|\| selector == 8 \|\| selector == 13 \|\| selector == 16 \|\| selector == 60 \|\| selector == 51 \|\| selector == 19 \|\| selector == 57 \|\| selector == 54 \|\| selector == 21 \|\| selector == 22)` | Settled | Any other selector: only the charge applies. |  |  | [`AUKTION.PAS:400`](../../../../src/main/AUKTION.PAS#L400) |
-| 11 | Landmark or sponsorship | automatic |  | Settled | Lot applied. |  |  | [`AUKTION.PAS:401`](../../../../src/main/AUKTION.PAS#L401) |
-| 12 | Resort changes owner | automatic |  | Settled | Lot applied. |  |  | [`AUKTION.PAS:361`](../../../../src/main/AUKTION.PAS#L361) |
-| 13 | Rival bought out | automatic |  | Settled | Lot applied. |  |  | [`AUKTION.PAS:366`](../../../../src/main/AUKTION.PAS#L366) |
-| 14 | Rival property cleared | automatic |  | Settled | Rival removed. |  |  | [`AUKTION.PAS:430`](../../../../src/main/AUKTION.PAS#L430) |
+| 0 | Lot pending | computer-resolve |  | Computer resolution | The computer bidders get the lot. |  | `ResolveAuctionWithComputerBid` | [`AUKTION.PAS:405`](../../../../src/main/AUKTION.PAS#L405) |
+| 1 | Computer resolution | automatic | `maxRival > price` | Random offers | Some rival can pay more than the price. |  |  | [`AUKTION.PAS:407`](../../../../src/main/AUKTION.PAS#L407) |
+| 2 | Computer resolution | automatic | `maxRival <= price && selector == 22` | Rival property cleared | No rival can pay and the lot is a bankrupt rival. |  | `SOUND.ClearActorOwnedMapObjects` | [`AUKTION.PAS:425`](../../../../src/main/AUKTION.PAS#L425) |
+| 3 | Computer resolution | automatic | `maxRival <= price && selector != 22` | Settled | No rival can pay; the lot is not sold. |  |  | [`AUKTION.PAS:425`](../../../../src/main/AUKTION.PAS#L425) |
+| 4 | Random offers | automatic | `offerHit != 0` | Charge winner | A rival accepts an offer below its limit. | `bidder = 2` | `SettleWinningAuctionBid` | [`AUKTION.PAS:419`](../../../../src/main/AUKTION.PAS#L419) |
+| 5 | Random offers | automatic | `offerHit == 0` | Settled | 101 attempts without a match: unsold, and a selector-22 rival is not cleared. |  |  | [`AUKTION.PAS:408`](../../../../src/main/AUKTION.PAS#L408) |
+| 6 | Lot pending | settle-direct |  | Charge winner | Hammer settlement from Timer1. |  | `SettleWinningAuctionBid` | [`AUKTION.PAS:627`](../../../../src/main/AUKTION.PAS#L627) |
+| 7 | Charge winner | automatic | `selector == 7 \|\| selector == 85 \|\| selector == 10 \|\| selector == 1 \|\| selector == 6 \|\| selector == 8 \|\| selector == 13 \|\| selector == 16 \|\| selector == 60 \|\| selector == 51 \|\| selector == 19 \|\| selector == 57 \|\| selector == 54` | Landmark or sponsorship | Landmark or sponsorship lot. |  | `WORLDOBJ.AdjustActorBalance` `MONITOR.QueueNewsMessage` `SOUND.DispatchBuildingChoiceForActor` | [`AUKTION.PAS:303`](../../../../src/main/AUKTION.PAS#L303) |
+| 8 | Charge winner | automatic | `selector == 21` | Resort changes owner | Selector 21. |  | `WORLDOBJ.AdjustActorBalance` `SOUND.SetBuildingFootprintOwner` | [`AUKTION.PAS:347`](../../../../src/main/AUKTION.PAS#L347) |
+| 9 | Charge winner | automatic | `selector == 22` | Rival bought out | Selector 22. |  | `WORLDOBJ.AdjustActorBalance` `SOUND.ReplaceActorOwnershipGridValue` | [`AUKTION.PAS:358`](../../../../src/main/AUKTION.PAS#L358) |
+| 10 | Charge winner | automatic | `!(selector == 7 \|\| selector == 85 \|\| selector == 10 \|\| selector == 1 \|\| selector == 6 \|\| selector == 8 \|\| selector == 13 \|\| selector == 16 \|\| selector == 60 \|\| selector == 51 \|\| selector == 19 \|\| selector == 57 \|\| selector == 54 \|\| selector == 21 \|\| selector == 22)` | Settled | Any other selector: only the charge applies. |  |  | [`AUKTION.PAS:396`](../../../../src/main/AUKTION.PAS#L396) |
+| 11 | Landmark or sponsorship | automatic |  | Settled | Lot applied. |  |  | [`AUKTION.PAS:397`](../../../../src/main/AUKTION.PAS#L397) |
+| 12 | Resort changes owner | automatic |  | Settled | Lot applied. |  |  | [`AUKTION.PAS:357`](../../../../src/main/AUKTION.PAS#L357) |
+| 13 | Rival bought out | automatic |  | Settled | Lot applied. |  |  | [`AUKTION.PAS:362`](../../../../src/main/AUKTION.PAS#L362) |
+| 14 | Rival property cleared | automatic |  | Settled | Rival removed. |  |  | [`AUKTION.PAS:426`](../../../../src/main/AUKTION.PAS#L426) |
 
 ## Events
 
@@ -105,6 +105,6 @@ stateDiagram-v2
 
 ## Notes
 
-- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:429) does not run. Because ABRECHNE.PAS:1897 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
+- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:425) does not run. Because ABRECHNE.PAS:1897 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
 - The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.
 - Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break.
