@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2267 864" width="2267" height="864" role="img" aria-labelledby="t d" data-machine="sabotage-window" data-body="0 78 2267 786">
-<title id="t">Sabotage window (TSabowin)</title><desc id="d">The German build's sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.</desc>
+<title id="t">Sabotage window (TSabowin)</title><desc id="d">The sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}

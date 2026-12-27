@@ -1,10 +1,10 @@
-# English game resource lifecycle
+# Shared game resource lifecycle
 
 Generated from [`data/storage/game-resources.json`](../../data/storage/game-resources.json). Do not edit.
 
 [Atlas](../../README.md) / [storage](README.md) / [Holiday Island](../app/holiday-island.md) / [Files, state and resources](storage-overview.md)
 
-The English resource unit allocates shared storage, loads content and initialization tables, then releases the session and shared resources in order.
+The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/game-resources) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/game-resources)
 
@@ -12,7 +12,7 @@ The English resource unit allocates shared storage, loads content and initializa
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (Feature) | 6 | 7 |  |
 
-![English game resource lifecycle](../../svg/storage/game-resources.svg)
+![Shared game resource lifecycle](../../svg/storage/game-resources.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -59,10 +59,10 @@ stateDiagram-v2
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `initialize` | Initialize | Allocate base resources through the English initialization routine. |
+| `initialize` | Initialize | Allocate base resources through the shared initialization routine. |
 | `generate` | Generate terrain | Invoke the optional terrain generation wrapper with a busy cursor. |
 | `load` | Load resources | Begin loading the session tables, artwork and subsystems. |
-| `release` | Release session | Tear down the loaded English game session. |
+| `release` | Release session | Tear down the loaded game session. |
 
 ## Variables
 
@@ -83,4 +83,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The German retail entry points live in GFX. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
+- Both retail editions share GAMELOAD for these entry points. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.

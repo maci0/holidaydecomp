@@ -87,6 +87,6 @@ stateDiagram-v2
 
 ## Notes
 
-- ArmTimedEvent lives in DATEN (MAIN) or TIMEEVNT (ENGLISH).
+- ArmTimedEvent lives in the shared TIMEEVNT unit.
 - The milestone tests nest: the higher threshold is checked only in the else branch of a pending lower one, so at most one milestone arms per month.
 - The player's own bankruptcy is not handled here; it is a loss condition in scenario-outcome-check.

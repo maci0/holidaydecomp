@@ -1,7 +1,7 @@
 {
   "id": "map-tool-dispatch-en",
-  "title": "English map tool dispatch",
-  "summary": "Route one English-edition map action through the active tool selector.",
+  "title": "Map tool dispatch (MAPTOOLS)",
+  "summary": "Route one map action through the active tool selector in the shared MAPTOOLS unit.",
   "kind": "dispatcher",
   "sources": [
     {
@@ -283,7 +283,7 @@
     }
   ],
   "notes": [
-    "SCHIRM.PAS:895 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations."
+    "SCHIRM.PAS:895 routes both retail builds through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations."
   ],
   "parent": "world-overview",
   "level": 2,

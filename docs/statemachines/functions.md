@@ -32,9 +32,9 @@ Game functions cited as the source of a machine.
 | `ApplyLanCommand` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `ApplyLanFinanceAction` | [Finance actions tab](machines/economy/finance-actions.md) | source |
 | `ApplyNewsVolume` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
-| `ApplySelectedMapTool` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `ApplySelectedMapTool` | [Island objects and events](machines/objects/objects-overview.md) | source |
 | `ApplySelectedMapTool` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
+| `ApplySelectedMapTool` | [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md) | source |
 | `ApplySuccessfulSabotageEffects` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
 | `ApplyWorld` | [Guest world validation and install](machines/network/lan-world.md) (Plus only) | source |
 | `ApplyWorld` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
@@ -72,8 +72,8 @@ Game functions cited as the source of a machine.
 | `DecideCoopOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `DecideLanOutcome` | [LAN match outcome](machines/network/lan-outcome.md) (Plus only) | source |
 | `DecideLanOutcome` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
-| `DemolishAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `DemolishAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
+| `DemolishAtCursor` | [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md) | source |
 | `DispatchAccountingTick` | [Accounting tick](machines/economy/accounting-tick.md) | source |
 | `DispatchAccountingTick` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `DispatchAccountingTick` | [Holiday Island economy overview](machines/economy/economy-overview.md) | source |
@@ -83,7 +83,7 @@ Game functions cited as the source of a machine.
 | `EndTextRender` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
 | `FinishLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (Plus only) | source |
 | `FinishOilSpill` | [Oil spill location and cleanup](machines/world/oil-spill-picking.md) | source |
-| `GenerateMapWithBusyCursor` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
+| `GenerateMapWithBusyCursor` | [Shared game resource lifecycle](machines/storage/game-resources.md) | source |
 | `GenerateMapWithBusyCursor` | [World and map](machines/world/world-overview.md) | source |
 | `GenerateRivers` | [River generation](machines/world/river-generation.md) | source |
 | `GenerateSingleRiver` | [River generation](machines/world/river-generation.md) | source |
@@ -101,10 +101,10 @@ Game functions cited as the source of a machine.
 | `InitializeCommonTextResources` | [Interface interaction surfaces](machines/ui/ui-overview.md) | source |
 | `InitializeCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
 | `InitializeConstructionFootprint` | [Construction site to finished building](machines/objects/construction-placement.md) | source |
-| `InitializeGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `InitializeGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
-| `InitializeGameSubsystems` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
+| `InitializeGameResources` | [Shared game resource lifecycle](machines/storage/game-resources.md) | source |
 | `InitializeGameSubsystems` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
+| `InitializeGameSubsystems` | [Shared game resource lifecycle](machines/storage/game-resources.md) | source |
 | `InitializeMapTerrain` | [Terrain generation](machines/world/terrain-generation.md) | source |
 | `InitializeWaveMixer` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `InitializeWaveMixer` | [Wave mixer lifecycle](machines/media/wave-mixer-lifecycle.md) | source |
@@ -117,9 +117,9 @@ Game functions cited as the source of a machine.
 | `IsProjectedMapRangeVisible` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `IsValidSaveFileBaseName` | [In-game file menu](machines/storage/file-menu.md) | source |
 | `LanSimulationPaused` | [Company control](machines/network/lan-control.md) (Plus only) | source |
-| `LoadGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
 | `LoadGameResources` | [Files, state and resources](machines/storage/storage-overview.md) | source |
 | `LoadGameResources` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
+| `LoadGameResources` | [Shared game resource lifecycle](machines/storage/game-resources.md) | source |
 | `LoadMapAtlas` | [HD map sprite blit](machines/media/map-atlas-blit.md) (Plus only) | source |
 | `LoadNewsMonitorResources` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `LoadSavedGame` | [Experimental LAN save restore](machines/storage/lan-save-restore.md) (Plus only) | source |
@@ -162,17 +162,17 @@ Game functions cited as the source of a machine.
 | `RedrawMapColumnRange` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `RedrawMapRect` | [Projected map rectangle redraw](machines/media/map-rect-redraw.md) | source |
 | `ReleaseCommonTextResources` | [Shared captions and context hint resources](machines/ui/ui-common-text.md) | source |
-| `ReleaseGameResources` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
-| `ReleaseGameSession` | [English game resource lifecycle](machines/storage/game-resources.md) | source |
+| `ReleaseGameResources` | [Shared game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseGameSession` | [Graphics, sound and presentation](machines/media/media-overview.md) | source |
+| `ReleaseGameSession` | [Shared game resource lifecycle](machines/storage/game-resources.md) | source |
 | `ReleaseMapAtlases` | [HD map sprite blit](machines/media/map-atlas-blit.md) (Plus only) | source |
 | `RemoveActorSlot` | [Animated actor slot](machines/objects/actor-slot-lifecycle.md) | source |
 | `RenderGlyph` | [HD outline text and bitmap fallback](machines/media/hd-outline-text.md) (Plus only) | source |
 | `RepeatLanCommands` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
 | `ReplaceBuildingFootprintKind` | [Venue event countdown](machines/media/building-special-event.md) | source |
 | `RequestSabotageAtTile` | [Sabotage target selection](machines/world/sabotage-target-selection.md) | source |
-| `RequestSelectedSabotageAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `RequestSelectedSabotageAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
+| `RequestSelectedSabotageAtCursor` | [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md) | source |
 | `RequestSelectedSabotageAtCursor` | [World and map](machines/world/world-overview.md) | source |
 | `ReserveNextActorTileState` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
 | `ResetActorBuildStates` | [Computer company AI task planner](machines/world/ai-planning.md) | source |
@@ -450,13 +450,13 @@ Game functions cited as the source of a machine.
 | `TPauseform.PausebildClick` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TPauseform.ShowPauseWindow` | [Pause window](machines/app/app-pause-window.md) | source |
 | `TryConstructionAtCursor` | [Cursor construction](machines/world/cursor-construction.md) | source |
-| `TryConstructionAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `TryConstructionAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
-| `TryLowerTerrainAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
+| `TryConstructionAtCursor` | [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md) | source |
 | `TryLowerTerrainAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
+| `TryLowerTerrainAtCursor` | [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md) | source |
 | `TryLowerTerrainAtCursor` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
-| `TryRaiseTerrainAtCursor` | [English map tool dispatch](machines/world/map-tool-dispatch-en.md) | source |
 | `TryRaiseTerrainAtCursor` | [Map click tool dispatch](machines/objects/map-tool-dispatch.md) | source |
+| `TryRaiseTerrainAtCursor` | [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md) | source |
 | `TryRaiseTerrainAtCursor` | [Paid terrain editing](machines/world/cursor-terrain-edit.md) | source |
 | `TryRepayActorLoan` | [Company bank loan](machines/objects/company-loan.md) | source |
 | `TryTakeActorLoan` | [Company bank loan](machines/objects/company-loan.md) | source |

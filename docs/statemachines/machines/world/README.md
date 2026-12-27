@@ -11,7 +11,7 @@ Generated. Do not edit.
 - [World and map](world-overview.md) (dispatcher, level 1, 7 states)
   - [Computer company AI task planner](ai-planning.md) (fsm, level 2, 4 states)
     - [Computer company building](ai-building.md) (fsm, level 3, 11 states)
-  - [English map tool dispatch](map-tool-dispatch-en.md) (dispatcher, level 2, 5 states)
+  - [Map tool dispatch (MAPTOOLS)](map-tool-dispatch-en.md) (dispatcher, level 2, 5 states)
     - [Cursor construction](cursor-construction.md) (sequence, level 3, 5 states)
     - [Paid terrain editing](cursor-terrain-edit.md) (sequence, level 3, 8 states)
   - [Oil spill location and cleanup](oil-spill-picking.md) (sequence, level 2, 6 states)
@@ -29,7 +29,7 @@ Generated. Do not edit.
 | [Computer company AI task planner](ai-planning.md) | fsm | 2 | 4 | 12 | source | Run one persistent company task step, with a loan check, randomized redevelopment, and counted waits. |
 | [Computer company building](ai-building.md) | fsm | 3 | 11 | 31 | source | Step the persistent per-company building state through island selection, placement retries, and road work. |
 | [Cursor construction](cursor-construction.md) | sequence | 3 | 5 | 4 | source | Validate a selected construction at the map cursor, then place it or report the precise kind of rejection. |
-| [English map tool dispatch](map-tool-dispatch-en.md) | dispatcher | 2 | 5 | 21 | source | Route one English-edition map action through the active tool selector. |
+| [Map tool dispatch (MAPTOOLS)](map-tool-dispatch-en.md) | dispatcher | 2 | 5 | 21 | source | Route one map action through the active tool selector in the shared MAPTOOLS unit. |
 | [Oil spill location and cleanup](oil-spill-picking.md) | sequence | 2 | 6 | 17 | source | Sample a coastal site, advance a short water-only random walk, and keep the resulting location for oil spill effects and cleanup. |
 | [Overview map layers](overview-layers.md) | fsm | 3 | 6 | 48 | source | Select, deselect and repaint the map overlays while toggling the separate terrain rendering style. |
 | [Overview map window](overview-window.md) | lifecycle | 2 | 2 | 3 | source | Open the overview around the current main-map camera and return focus to the main map when closing it. |

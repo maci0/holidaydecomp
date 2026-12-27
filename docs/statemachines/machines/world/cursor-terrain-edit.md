@@ -2,7 +2,7 @@
 
 Generated from [`data/world/cursor-terrain-edit.json`](../../data/world/cursor-terrain-edit.json). Do not edit.
 
-[Atlas](../../README.md) / [world](README.md) / [Holiday Island](../app/holiday-island.md) / [World and map](world-overview.md) / [English map tool dispatch](map-tool-dispatch-en.md)
+[Atlas](../../README.md) / [world](README.md) / [Holiday Island](../app/holiday-island.md) / [World and map](world-overview.md) / [Map tool dispatch (MAPTOOLS)](map-tool-dispatch-en.md)
 
 Adjust the target vertex for map facing, apply a raise or lower, and charge only for a successful edit.
 
@@ -113,4 +113,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The simulator covers the English MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset.
+- The simulator covers the shared MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset.

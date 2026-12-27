@@ -56,7 +56,7 @@ stateDiagram-v2
 | Core game stream |  | normal | Inspect the core record traversal inside full-game persistence. | [Core game records](core-state-stream.md) |
 | Experimental LAN save |  | normal | Inspect the multiplayer save replacement path. | [Experimental LAN save replacement](lan-save-replacement.md) (Plus only) |
 | Experimental LAN restore |  | normal | Inspect the multiplayer save restore path. | [Experimental LAN save restore](lan-save-restore.md) (Plus only) |
-| Game resources |  | normal | Inspect loading and releasing the English game resources. | [English game resource lifecycle](game-resources.md) |
+| Game resources |  | normal | Inspect loading and releasing the English game resources. | [Shared game resource lifecycle](game-resources.md) |
 | Saved window table |  | normal | Inspect the German window state table restore. | [Saved window table restore](window-state-restore.md) |
 | Win32 data spans |  | normal | Inspect the HD Win32 data reconstruction. | [Win32 data span initialization](win32-data-spans.md) (Plus only) |
 
@@ -74,7 +74,7 @@ stateDiagram-v2
 | 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1336`](../../../../src/main/MONITOR.PAS#L1336) |
 | 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:292`](../../../../src/main/GAMELOAD.PAS#L292) |
 | 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:546`](../../../../src/main/DATEN.PAS#L546) |
-| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:65`](../../../../src/win32/SPANDATA.PAS#L65) |
+| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:66`](../../../../src/win32/SPANDATA.PAS#L66) |
 
 ## Events
 
@@ -111,13 +111,13 @@ stateDiagram-v2
 ## Sub-machines
 
 - [Core game records](core-state-stream.md) · The core snapshot traverses options, terrain and actor grids, then viewport, render and scenario fields.
-- [English game resource lifecycle](game-resources.md) · The English resource unit allocates shared storage, loads content and initialization tables, then releases the session and shared resources in order.
 - [Experimental LAN save replacement](lan-save-replacement.md) (Plus only) · The multiplayer saver validates the destination, writes a temporary file in the same directory and replaces the destination after the write.
 - [Experimental LAN save restore](lan-save-restore.md) (Plus only) · The multiplayer loader checks the LAN save before reading game data, then restores the saved multiplayer turn and active finance account.
 - [In-game file menu](file-menu.md) · The file menu suspends the other windows and routes save and load commands through filename focus and row selection.
 - [News monitor queue and playback](news-monitor-playback.md) · New stories enter the rolling news queue. Category options determine automatic presentation, and the monitor switches from narration or a timed wait to video or closure.
 - [Retail game save stream](retail-save-stream.md) · The retail reader and writer traverse a fixed sequence of subsystem records after the six-byte prefix.
 - [Saved window table restore](window-state-restore.md) · The German economy-state reader restores window records in table order with reserved slots and special visibility handlers.
+- [Shared game resource lifecycle](game-resources.md) · The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order.
 - [Startup map loader](startup-map-loader.md) · The startup picker scans map basenames and defers a valid selection to the background startup timer.
 - [Terrain map export](terrain-export.md) · Terrain export writes a distinct map envelope around the terrain snapshot.
 - [Win32 data span initialization](win32-data-spans.md) (Plus only) · The Win32 initialization rebuilds selected cross-chunk data tables and checks adjacency where the original layout is still used directly.

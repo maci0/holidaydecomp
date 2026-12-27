@@ -4,7 +4,7 @@ export function retail(m: Machine): Machine | null {
   switch (m.id) {
     case "objects-overview":
       if (m.notes) {
-        m.notes[1] = "TIMEEVNT models the English edition's timed events. The map tool dispatcher in SABOTAGE is specific to the German edition.";
+        m.notes[1] = "Both German and English retail editions share TIMEEVNT for timed events and MAPTOOLS for the map tool dispatcher.";
       }
       break;
     case "timed-event-row":

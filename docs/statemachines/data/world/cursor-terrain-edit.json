@@ -381,7 +381,7 @@
     }
   ],
   "notes": [
-    "The simulator covers the English MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset."
+    "The simulator covers the shared MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset."
   ],
   "parent": "map-tool-dispatch-en",
   "level": 3,

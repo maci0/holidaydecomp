@@ -30,7 +30,7 @@ export function retail(m: Machine): Machine | null {
       break;
     case "game-resources":
       m.notes = [
-        "The German edition uses GFX for these entry points. Terrain generation and session loading are separate caller operations.",
+        "Both retail editions share GAMELOAD for these entry points. Terrain generation and session loading are separate caller operations.",
         "Session cleanup leaves StatusStripBackgroundBitmap and GroundAnimation2Bitmap allocated.",
       ];
       break;

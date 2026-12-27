@@ -174,7 +174,7 @@
         "RefreshFinanceTotalsIfVisible"
       ],
       "doc": "Totals refreshed, current rows copied to previous and zeroed.",
-      "src": "GELDMENU.PAS:1194"
+      "src": "GELDMENU.PAS:1193"
     },
     {
       "from": "lan-tracking",
@@ -188,7 +188,7 @@
         "SelectLanFinanceCompany"
       ],
       "doc": "Each LAN company's rows roll; the window reselects ActiveCompany.",
-      "src": "GELDMENU.PAS:1185"
+      "src": "GELDMENU.PAS:1184"
     },
     {
       "from": "tracking",
@@ -199,7 +199,7 @@
         "count += 1"
       ],
       "doc": "Ring not full: append.",
-      "src": "GELDMENU.PAS:1079"
+      "src": "GELDMENU.PAS:1078"
     },
     {
       "from": "tracking",
@@ -210,7 +210,7 @@
         "first = (first + 1) % 120"
       ],
       "doc": "Ring full: overwrite the oldest sample.",
-      "src": "GELDMENU.PAS:1081"
+      "src": "GELDMENU.PAS:1080"
     },
     {
       "from": "lan-tracking",
@@ -221,7 +221,7 @@
         "count += 1"
       ],
       "doc": "Samples are taken the same way in LAN games.",
-      "src": "GELDMENU.PAS:1079"
+      "src": "GELDMENU.PAS:1078"
     },
     {
       "from": "*",
@@ -232,7 +232,7 @@
         "previous = 0"
       ],
       "doc": "New game clears both years (and LanFinanceAccounts in PLUS).",
-      "src": "GELDMENU.PAS:1156"
+      "src": "GELDMENU.PAS:1155"
     }
   ],
   "notes": [

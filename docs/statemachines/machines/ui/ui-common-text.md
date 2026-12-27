@@ -60,5 +60,5 @@ stateDiagram-v2
 
 ## Notes
 
-- Address annotations in this unit identify the English retail implementation. Source includes a non-English text directory branch.
+- COMMONTX is shared across both retail editions, with a conditional text directory branch for German versus English.
 - Loading uses disabled I/O checking and this code defines no missing-file recovery. The state hooks have empty bodies.

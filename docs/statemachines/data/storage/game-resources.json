@@ -1,11 +1,11 @@
 {
   "id": "game-resources",
-  "title": "English game resource lifecycle",
+  "title": "Shared game resource lifecycle",
   "level": 2,
   "parent": "storage-overview",
   "subsystem": "storage",
   "kind": "lifecycle",
-  "summary": "The English resource unit allocates shared storage, loads content and initialization tables, then releases the session and shared resources in order.",
+  "summary": "The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order.",
   "sources": [
     {
       "file": "src/main/GAMELOAD.PAS",
@@ -53,7 +53,7 @@
     {
       "id": "initialize",
       "label": "Initialize",
-      "doc": "Allocate base resources through the English initialization routine."
+      "doc": "Allocate base resources through the shared initialization routine."
     },
     {
       "id": "generate",
@@ -68,7 +68,7 @@
     {
       "id": "release",
       "label": "Release session",
-      "doc": "Tear down the loaded English game session."
+      "doc": "Tear down the loaded game session."
     }
   ],
   "initial": "idle",
@@ -196,6 +196,6 @@
     }
   ],
   "notes": [
-    "The German retail entry points live in GFX. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations."
+    "Both retail editions share GAMELOAD for these entry points. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations."
   ]
 }

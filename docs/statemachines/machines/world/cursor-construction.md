@@ -2,7 +2,7 @@
 
 Generated from [`data/world/cursor-construction.json`](../../data/world/cursor-construction.json). Do not edit.
 
-[Atlas](../../README.md) / [world](README.md) / [Holiday Island](../app/holiday-island.md) / [World and map](world-overview.md) / [English map tool dispatch](map-tool-dispatch-en.md)
+[Atlas](../../README.md) / [world](README.md) / [Holiday Island](../app/holiday-island.md) / [World and map](world-overview.md) / [Map tool dispatch (MAPTOOLS)](map-tool-dispatch-en.md)
 
 Validate a selected construction at the map cursor, then place it or report the precise kind of rejection.
 

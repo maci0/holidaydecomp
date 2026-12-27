@@ -148,7 +148,7 @@
     {
       "to": "running",
       "doc": "Update the button and the connection sample.",
-      "src": "LANGAME.PAS:175",
+      "src": "LANGAME.PAS:176",
       "from": "running",
       "event": "poll",
       "actions": [
@@ -161,7 +161,7 @@
     {
       "to": "running",
       "doc": "Show the end form once the match has an outcome.",
-      "src": "LANGAME.PAS:212",
+      "src": "LANGAME.PAS:213",
       "from": "running",
       "event": "state-button",
       "guard": "LanOutcome != 0",
@@ -211,7 +211,7 @@
     {
       "to": "saving",
       "doc": "Open the save dialog, invalidating the guest's turn while Saving is set.",
-      "src": "LANGAME.PAS:222",
+      "src": "LANGAME.PAS:223",
       "from": "running",
       "event": "save",
       "calls": [
@@ -222,7 +222,7 @@
     {
       "to": "running",
       "doc": "Free the dialog, clear the saving flag, and re-publish state so the guest's turn resumes.",
-      "src": "LANGAME.PAS:241",
+      "src": "LANGAME.PAS:242",
       "from": "saving",
       "event": "save-return",
       "calls": [

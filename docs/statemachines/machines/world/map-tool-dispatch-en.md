@@ -1,10 +1,10 @@
-# English map tool dispatch
+# Map tool dispatch (MAPTOOLS)
 
 Generated from [`data/world/map-tool-dispatch-en.json`](../../data/world/map-tool-dispatch-en.json). Do not edit.
 
 [Atlas](../../README.md) / [world](README.md) / [Holiday Island](../app/holiday-island.md) / [World and map](world-overview.md)
 
-Route one English-edition map action through the active tool selector.
+Route one map action through the active tool selector in the shared MAPTOOLS unit.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/map-tool-dispatch-en) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/map-tool-dispatch-en)
 
@@ -12,7 +12,7 @@ Route one English-edition map action through the active tool selector.
 | --- | --- | ---: | ---: | --- |
 | dispatcher | 2 (Feature) | 5 | 21 |  |
 
-![English map tool dispatch](../../svg/world/map-tool-dispatch-en.svg)
+![Map tool dispatch (MAPTOOLS)](../../svg/world/map-tool-dispatch-en.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -113,4 +113,4 @@ stateDiagram-v2
 
 ## Notes
 
-- SCHIRM.PAS:895 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:895 routes both retail builds through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.

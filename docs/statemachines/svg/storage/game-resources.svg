@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1100" width="520" height="1100" role="img" aria-labelledby="t d" data-machine="game-resources" data-body="0 78 520 1022">
-<title id="t">English game resource lifecycle</title><desc id="d">The English resource unit allocates shared storage, loads content and initialization tables, then releases the session and shared resources in order.</desc>
+<title id="t">Shared game resource lifecycle</title><desc id="d">The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
@@ -28,7 +28,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
 <rect class="fa-bg" width="520" height="1100"/>
-<g class="fa-header"><text class="fa-title" x="24" y="37">English game resource lifecycle</text>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Shared game resource lifecycle</text>
 <text class="fa-sub" x="24" y="57">Lifecycle, level 2, storage: 6 states, 7 transitions</text>
 <line class="fa-rule" x1="24" y1="70" x2="496" y2="70"/></g>
 <g class="fa-body" transform="translate(62.5,78)">

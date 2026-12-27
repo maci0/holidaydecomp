@@ -45,7 +45,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Entry points |  | initial | Choose one of the source-backed world operation entry points. |  |
 | Terrain generation |  | normal | Terrain setup runs during map initialization. | [Terrain generation](terrain-generation.md) |
-| Map tool dispatch en |  | normal | World tools are applied from the main map interaction. | [English map tool dispatch](map-tool-dispatch-en.md) |
+| Map tool dispatch en |  | normal | World tools are applied from the main map interaction. | [Map tool dispatch (MAPTOOLS)](map-tool-dispatch-en.md) |
 | AI planning |  | normal | The accounting phase can advance one computer opponent. | [Computer company AI task planner](ai-planning.md) |
 | Overview window |  | normal | Main mode button five opens the overview window. | [Overview map window](overview-window.md) |
 | Oil spill picking |  | normal | A terrain event triggers coastal oil placement and later cleanup. | [Oil spill location and cleanup](oil-spill-picking.md) |
@@ -58,11 +58,11 @@ stateDiagram-v2
 | 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GAMELOAD.PAS:285`](../../../../src/main/GAMELOAD.PAS#L285) |
 | 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:895`](../../../../src/main/SCHIRM.PAS#L895) |
 | 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
-| 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`SESSION.PAS:542`](../../../../src/main/SESSION.PAS#L542) |
+| 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`SESSION.PAS:543`](../../../../src/main/SESSION.PAS#L543) |
 | 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GAMELOAD.PAS:285`](../../../../src/main/GAMELOAD.PAS#L285) |
 | 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:895`](../../../../src/main/SCHIRM.PAS#L895) |
 | 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
-| 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SESSION.PAS:542`](../../../../src/main/SESSION.PAS#L542) |
+| 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SESSION.PAS:543`](../../../../src/main/SESSION.PAS#L543) |
 | 8 | Entry points | begin-oil-spill |  | Oil spill picking | A terrain event triggers coastal oil placement and later cleanup. |  | `BeginOilSpill` | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
 | 9 | Oil spill picking | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
 | 10 | Entry points | request-sabotage |  | Sabotage target selection | A sabotage tool request submits the selection and hovered tile. |  | `RequestSabotageAtTile` | [`MAPTOOLS.PAS:173`](../../../../src/main/MAPTOOLS.PAS#L173) |
@@ -95,7 +95,7 @@ stateDiagram-v2
 ## Sub-machines
 
 - [Computer company AI task planner](ai-planning.md) · Run one persistent company task step, with a loan check, randomized redevelopment, and counted waits.
-- [English map tool dispatch](map-tool-dispatch-en.md) · Route one English-edition map action through the active tool selector.
+- [Map tool dispatch (MAPTOOLS)](map-tool-dispatch-en.md) · Route one map action through the active tool selector in the shared MAPTOOLS unit.
 - [Oil spill location and cleanup](oil-spill-picking.md) · Sample a coastal site, advance a short water-only random walk, and keep the resulting location for oil spill effects and cleanup.
 - [Overview map window](overview-window.md) · Open the overview around the current main-map camera and return focus to the main map when closing it.
 - [Sabotage target selection](sabotage-target-selection.md) · Check the requested tile and action requirements, then pass an eligible request to the paid attempt procedure.
@@ -103,4 +103,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1736; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1737; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

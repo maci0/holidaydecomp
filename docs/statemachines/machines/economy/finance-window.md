@@ -44,16 +44,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | open |  | Shown | Open on the requested tab; SetFinanceViewMode only when it differs. | `mode = requestedMode` | `SetFinanceViewMode` `ShowFinanceWindow` | [`GELDMENU.PAS:1316`](../../../../src/main/GELDMENU.PAS#L1316) |
-| 1 | Shown | open |  | Shown | Reopening an open window refreshes it. | `mode = requestedMode` | `ShowFinanceWindow` | [`GELDMENU.PAS:1318`](../../../../src/main/GELDMENU.PAS#L1318) |
+| 0 | Hidden | open |  | Shown | Open on the requested tab; SetFinanceViewMode only when it differs. | `mode = requestedMode` | `SetFinanceViewMode` `ShowFinanceWindow` | [`GELDMENU.PAS:1315`](../../../../src/main/GELDMENU.PAS#L1315) |
+| 1 | Shown | open |  | Shown | Reopening an open window refreshes it. | `mode = requestedMode` | `ShowFinanceWindow` | [`GELDMENU.PAS:1317`](../../../../src/main/GELDMENU.PAS#L1317) |
 | 2 | Shown | select-tab | `requestedMode != mode` | Shown | Another tab: redraw and highlight the menu. | `mode = requestedMode` | `SetFinanceViewMode` `RedrawFinanceWindow` `DrawFinanceMenuSelection` | [`GELDMENU.PAS:565`](../../../../src/main/GELDMENU.PAS#L565) |
 | 3 | Shown | select-tab | `requestedMode == mode` | Shown | Same tab via menu or number key: nothing happens. |  |  | [`GELDMENU.PAS:563`](../../../../src/main/GELDMENU.PAS#L563) |
-| 4 | Shown | close |  | Hidden | Close: sound 14, mode button 4 deactivated, height 0. |  | `CloseFinanceWindow` | [`GELDMENU.PAS:1348`](../../../../src/main/GELDMENU.PAS#L1348) |
+| 4 | Shown | close |  | Hidden | Close: sound 14, mode button 4 deactivated, height 0. |  | `CloseFinanceWindow` | [`GELDMENU.PAS:1347`](../../../../src/main/GELDMENU.PAS#L1347) |
 | 5 | Shown | title-press |  | Collapsed while dragging | Title drag starts; the window shrinks to its title. |  |  | [`GELDMENU.PAS:509`](../../../../src/main/GELDMENU.PAS#L509) |
 | 6 | Collapsed while dragging | title-release | `doubleClick == 0` | Shown | Release after a single click restores the height. |  |  | [`GELDMENU.PAS:536`](../../../../src/main/GELDMENU.PAS#L536) |
 | 7 | Collapsed while dragging | title-release | `doubleClick != 0` | Collapsed while dragging | Release after a double click keeps it collapsed. |  |  | [`GELDMENU.PAS:536`](../../../../src/main/GELDMENU.PAS#L536) |
-| 8 | Collapsed while dragging | close |  | Hidden | Escape or another close while collapsed. |  | `CloseFinanceWindow` | [`GELDMENU.PAS:1546`](../../../../src/main/GELDMENU.PAS#L1546) |
-| 9 | Shown | space |  | Shown | Space brings the main screen forward; the window stays open behind it. |  |  | [`GELDMENU.PAS:1550`](../../../../src/main/GELDMENU.PAS#L1550) |
+| 8 | Collapsed while dragging | close |  | Hidden | Escape or another close while collapsed. |  | `CloseFinanceWindow` | [`GELDMENU.PAS:1547`](../../../../src/main/GELDMENU.PAS#L1547) |
+| 9 | Shown | space |  | Shown | Space brings the main screen forward; the window stays open behind it. |  |  | [`GELDMENU.PAS:1551`](../../../../src/main/GELDMENU.PAS#L1551) |
 
 ## Events
 
@@ -94,7 +94,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Opened from DATEN.PAS:1735 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1679 and SESSION.PAS:485 when another mode is chosen.
+- Opened from DATEN.PAS:1736 (MAIN) and SESSION.PAS:542 (ENGLISH) as mode button 4; closed from DATEN.PAS:1680 and SESSION.PAS:486 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1573).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1574).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.

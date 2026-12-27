@@ -78,7 +78,7 @@ stateDiagram-v2
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `schedule` | Auction scheduled | A timed event in DATEN (MAIN) or TIMEEVNT (ENGLISH) calls ScheduleAuction with a selector and start price. |
+| `schedule` | Auction scheduled | A timed event in TIMEEVNT calls ScheduleAuction with a selector and start price. |
 | `timer2` | Timer2 tick | The scheduling timer fires while an auction waits to open. |
 | `start-pressed` | Start pressed | The player releases the start button (region 3) or presses Enter (MAIN only) on an idle window. |
 | `pass` | Pass | The player presses the pass button (region 4); the computer bidders resolve the lot. |

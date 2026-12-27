@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 606" width="936" height="606" role="img" aria-labelledby="t d" data-machine="map-tool-dispatch-en" data-body="0 78 936 528">
-<title id="t">English map tool dispatch</title><desc id="d">Route one English-edition map action through the active tool selector.</desc>
+<title id="t">Map tool dispatch (MAPTOOLS)</title><desc id="d">Route one map action through the active tool selector in the shared MAPTOOLS unit.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
@@ -28,7 +28,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
 <rect class="fa-bg" width="936" height="606"/>
-<g class="fa-header"><text class="fa-title" x="24" y="37">English map tool dispatch</text>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Map tool dispatch (MAPTOOLS)</text>
 <text class="fa-sub" x="24" y="57">Dispatcher, level 2, world: 5 states, 21 transitions</text>
 <line class="fa-rule" x1="24" y1="70" x2="912" y2="70"/></g>
 <g class="fa-body" transform="translate(0.0,78)">

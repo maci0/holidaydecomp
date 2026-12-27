@@ -58,7 +58,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - The model keeps one tool and a window counter; the real bar stores 23 independent pressed flags in MAP.ModeButtonStates, redrawn by RefreshModeButtonBar (SESSION.PAS:385).
 - Release of a tool button calls RestoreBuildOrDefaultMode with the current ActiveMapToolMode (SESSION.PAS:410), which tests 9..15 and 17..20. Item 17 also clears DragPreviewActiveFlag; item 21 hides the sabotage window first.
-- Experimental: under PLUS a LAN match refuses the file menu (status text 'Saving is unavailable in LAN play') and ignores items 1 to 3 for company 2 (SESSION.PAS:461-490).
+- Experimental: under PLUS a LAN match refuses the file menu (status text 'Saving is unavailable in LAN play') and ignores items 1 to 3 for company 2 (SESSION.PAS:462-491).
 - The pause button's window is detailed in app-pause-window.
 - SESSION.PAS also holds economy table loading and window-state save/load (WriteEconomyAndWindowStates, ReadEconomyAndWindowStates); those are file I/O without a state variable and are not modelled.
 
@@ -114,7 +114,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Finance actions tab](machines/economy/finance-actions.md)
 
-- RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
+- RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:29 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
 - The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2017.
 - The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:349).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
@@ -129,9 +129,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Finance window](machines/economy/finance-window.md)
 
-- Opened from DATEN.PAS:1735 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1679 and SESSION.PAS:485 when another mode is chosen.
+- Opened from DATEN.PAS:1736 (MAIN) and SESSION.PAS:542 (ENGLISH) as mode button 4; closed from DATEN.PAS:1680 and SESSION.PAS:486 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1573).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1574).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -147,7 +147,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md)
 
-- ArmTimedEvent lives in DATEN (MAIN) or TIMEEVNT (ENGLISH).
+- ArmTimedEvent lives in the shared TIMEEVNT unit.
 - The milestone tests nest: the higher threshold is checked only in the else branch of a pending lower one, so at most one milestone arms per month.
 - The player's own bankruptcy is not handled here; it is a loss condition in scenario-outcome-check.
 
@@ -343,10 +343,6 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - These functions borrow an open stream and do not handle its header. SavedOnly fields are zero-initialized and round-tripped only in BlockWrite/BlockRead for binary save-file compatibility; no gameplay code reads them. WIN32 adapts drag points via the saved-point helpers.
 
-### [English game resource lifecycle](machines/storage/game-resources.md)
-
-- The German retail entry points live in GFX. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
-
 ### [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (Plus only)
 
 - This is conditional PLUS source. The temporary path cleanup executes in the finally block even after a successful move. The model groups write failures at the call boundary.
@@ -374,6 +370,10 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Saved window table restore](machines/storage/window-state-restore.md)
 
 - The English build uses SESSION for the economy block. Window geometry assignment also follows WindowGeometryRestoreExclusions. The simulator models record traversal and flag dispatch. Geometry and actual VCL state live outside it.
+
+### [Shared game resource lifecycle](machines/storage/game-resources.md)
+
+- Both retail editions share GAMELOAD for these entry points. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
 
 ### [Terrain map export](machines/storage/terrain-export.md)
 
@@ -456,7 +456,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Shared captions and context hint resources](machines/ui/ui-common-text.md)
 
-- Address annotations in this unit identify the English retail implementation. Source includes a non-English text directory branch.
+- COMMONTX is shared across both retail editions, with a conditional text directory branch for German versus English.
 - Loading uses disabled I/O checking and this code defines no missing-file recovery. The state hooks have empty bodies.
 
 ### [Computer company AI task planner](machines/world/ai-planning.md)
@@ -474,9 +474,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - The validator computes cost and blocking coordinates from the live map. The simulator abstracts that calculation as an input status.
 
-### [English map tool dispatch](machines/world/map-tool-dispatch-en.md)
+### [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md)
 
-- SCHIRM.PAS:895 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:895 routes both retail builds through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.
 
 ### [Oil spill location and cleanup](machines/world/oil-spill-picking.md)
 
@@ -498,7 +498,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Paid terrain editing](machines/world/cursor-terrain-edit.md)
 
-- The simulator covers the English MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset.
+- The simulator covers the shared MAPTOOLS wrappers for the four defined facings. The paid MAP routines compute map changes, obstruction details, status and cost. The floating indicator uses the cursor cell before the facing offset.
 
 ### [River generation](machines/world/river-generation.md)
 
@@ -515,4 +515,4 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [World and map](machines/world/world-overview.md)
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1736; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1737; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

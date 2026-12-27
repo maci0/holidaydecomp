@@ -18,7 +18,7 @@ export function retail(m: Machine): Machine | null {
         if (state.machine === "map-atlas-blit") delete state.machine;
       }
       m.notes = [
-        "The sequence follows the German GFX definitions. Other media models cover the calendar, MIDI, wave mixer, sound replay and building events.",
+        "The sequence follows the shared GAMELOAD definitions. Other media models cover the calendar, MIDI, wave mixer, sound replay and building events.",
       ];
       break;
     case "map-rect-redraw":

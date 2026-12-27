@@ -136,7 +136,7 @@
     {
       "id": "schedule",
       "label": "Auction scheduled",
-      "doc": "A timed event in DATEN (MAIN) or TIMEEVNT (ENGLISH) calls ScheduleAuction with a selector and start price."
+      "doc": "A timed event in TIMEEVNT calls ScheduleAuction with a selector and start price."
     },
     {
       "id": "timer2",

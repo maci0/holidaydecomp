@@ -47,7 +47,7 @@ stateDiagram-v2
 | Timed island event (ereignis.dat row) |  | normal | One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters. | [Timed island event (ereignis.dat row)](timed-event-row.md) |
 | Company bank loan |  | normal | A holiday company's bank loan. | [Company bank loan](company-loan.md) |
 | Construction site to finished building |  | normal | A building placed on the island. | [Construction site to finished building](construction-placement.md) |
-| Sabotage window (TSabowin) |  | normal | The German build's sabotage dialog. | [Sabotage window (TSabowin)](sabotage-window.md) |
+| Sabotage window (TSabowin) |  | normal | The sabotage dialog. | [Sabotage window (TSabowin)](sabotage-window.md) |
 | Map click tool dispatch (German build) |  | normal | ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. | [Map click tool dispatch](map-tool-dispatch.md) |
 | Animated actor slot |  | normal | One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. | [Animated actor slot](actor-slot-lifecycle.md) |
 
@@ -75,7 +75,7 @@ stateDiagram-v2
 | `to-timed-event-row` | Timed island event (ereignis.dat row) | One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters. |
 | `to-company-loan` | Company bank loan | A holiday company's bank loan. |
 | `to-construction-placement` | Construction site to finished building | A building placed on the island. |
-| `to-sabotage-window` | Sabotage window (TSabowin) | The German build's sabotage dialog. |
+| `to-sabotage-window` | Sabotage window (TSabowin) | The sabotage dialog. |
 | `to-map-tool-dispatch` | Map click tool dispatch (German build) | ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. |
 | `to-actor-slot-lifecycle` | Animated actor slot | One slot of the animated actor table that holds the island's tourists, traffic, boats, whales, floating money numbers and effects. |
 | `done` | Part finished | The active part has done its work and returns to the code that called it. |
@@ -95,7 +95,7 @@ stateDiagram-v2
 - [Company bank loan](company-loan.md) · A holiday company's bank loan. The player (finance window) or the AI takes or repays one AILoanStep at a time; the loan is capped by FinanceTerms.LoanLimit and the per-period interest charge is recomputed from the balance after every change.
 - [Construction site to finished building](construction-placement.md) · A building placed on the island. PlaceConstruction pays for it and turns its footprint into construction site tiles with a pending placement node; when the node's time is up (ABRECHNE.PAS:2096) CompleteTimedPlacement writes the real building tiles, removes the builder actors and frees the node. Palm trees skip the construction site.
 - [Map click tool dispatch](map-tool-dispatch.md) · ApplySelectedMapTool routes a click on the island map by MAP.ActiveMapToolMode: raise or lower terrain, demolish, place one of the build kinds, or send the selected sabotage to the hovered tile. Terrain edits charge the cost and show it as a floating number.
-- [Sabotage window (TSabowin)](sabotage-window.md) · The German build's sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.
+- [Sabotage window (TSabowin)](sabotage-window.md) · The sabotage dialog. The player picks an act of sabotage from the list and presses Apply, which hides the window and switches the map cursor to tool 21 so the next click targets a rival's tile. Close, Cancel, Escape, Space and Alt+F4 return to tool 22. The title bar drags the window.
 - [Timed island event (ereignis.dat row)](timed-event-row.md) · One row of the timed event table loaded from ereignis.dat: auctions, news items, building offers and island disasters. Each game tick AdvanceTimedEvents either rolls to start a waiting row inside its tick window or counts a running row towards its completion tick.
 
 ## Notes

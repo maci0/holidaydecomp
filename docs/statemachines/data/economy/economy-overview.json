@@ -48,7 +48,7 @@
     {
       "id": "to-auction-lifecycle",
       "label": "Auction window",
-      "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival."
+      "doc": "A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival."
     },
     {
       "id": "to-finance-window",
@@ -117,7 +117,7 @@
       "from": "idle",
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
-      "doc": "A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival.",
+      "doc": "A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival.",
       "src": "AUKTION.PAS:290"
     },
     {
@@ -132,14 +132,14 @@
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "DATEN.PAS:1735"
+      "src": "DATEN.PAS:1736"
     },
     {
       "from": "finance-window",
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1348"
+      "src": "GELDMENU.PAS:1347"
     },
     {
       "from": "idle",
@@ -153,7 +153,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1199"
+      "src": "GELDMENU.PAS:1198"
     }
   ],
   "notes": [

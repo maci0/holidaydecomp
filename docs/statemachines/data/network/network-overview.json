@@ -237,7 +237,7 @@
     {
       "to": "lan-peer",
       "doc": "Start the LAN peer with the game's side of the connection.",
-      "src": "LANGAME.PAS:653",
+      "src": "LANGAME.PAS:644",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -337,7 +337,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:185",
+      "src": "FRAMES.PAS:186",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [

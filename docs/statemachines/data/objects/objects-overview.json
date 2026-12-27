@@ -48,7 +48,7 @@
     {
       "id": "to-sabotage-window",
       "label": "Sabotage window (TSabowin)",
-      "doc": "The German build's sabotage dialog."
+      "doc": "The sabotage dialog."
     },
     {
       "id": "to-map-tool-dispatch",
@@ -95,7 +95,7 @@
       "id": "sabotage-window",
       "label": "Sabotage window (TSabowin)",
       "machine": "sabotage-window",
-      "doc": "The German build's sabotage dialog."
+      "doc": "The sabotage dialog."
     },
     {
       "id": "map-tool-dispatch",
