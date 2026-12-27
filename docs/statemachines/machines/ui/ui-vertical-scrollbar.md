@@ -50,8 +50,8 @@ stateDiagram-v2
 | 4 | Idle | left-press | `hit == 5` | Dragging | Grab the thumb and retain the pointer offset within it. |  |  | [`SCHIRM.PAS:598`](../../../../src/main/SCHIRM.PAS#L598) |
 | 5 | Dragging | pointer-move | `leftHeld && interior && !hd` | Dragging | Apply the retail movement derived from the change in thumb offset. |  | `StepVerticalMapScrollbar` | [`SCHIRM.PAS:620`](../../../../src/main/SCHIRM.PAS#L620) |
 | 6 | Dragging | pointer-move | `leftHeld && hd` | Dragging | Apply the HD drag calculation to the current pointer position. |  | `HDDragDelta` `StepVerticalMapScrollbar` | [`SCHIRM.PAS:610`](../../../../src/main/SCHIRM.PAS#L610) |
-| 7 | Dragging | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:654`](../../../../src/main/SCHIRM.PAS#L654) |
-| 8 | Repeat | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:654`](../../../../src/main/SCHIRM.PAS#L654) |
+| 7 | Dragging | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:649`](../../../../src/main/SCHIRM.PAS#L649) |
+| 8 | Repeat | release |  | Idle | Restore either pressed-arrow bitmap and clear thumb dragging and repeat. | `timerTag = 0` |  | [`SCHIRM.PAS:649`](../../../../src/main/SCHIRM.PAS#L649) |
 
 ## Events
 

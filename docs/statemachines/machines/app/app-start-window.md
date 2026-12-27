@@ -69,7 +69,7 @@ stateDiagram-v2
 | 10 | Load dialog open | start |  | Handed back to startup timer | The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag. | `load_map = 1` |  | [`LADEN.PAS:253`](../../../../src/main/LADEN.PAS#L253) |
 | 11 | Free-game setup | make-map |  | Handed back to startup timer | The map generator button hides the form and arms the timer with tag 700. |  | `TStartform.MaperstButtonClick` | [`START.PAS:1008`](../../../../src/main/START.PAS#L1008) |
 | 12 | Free-game setup | exit |  | Application terminated | Exit button: the player leaves Holiday Island from the setup screen. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:561`](../../../../src/main/START.PAS#L561) |
-| 13 | Scenario setup | exit |  | Application terminated | Alt+F4 on the start form also terminates, from either mode. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:1667`](../../../../src/main/START.PAS#L1667) |
+| 13 | Scenario setup | exit |  | Application terminated | Alt+F4 on the start form also terminates, from either mode. |  | `ReleaseGameResources` `Application.Terminate` | [`START.PAS:1657`](../../../../src/main/START.PAS#L1657) |
 
 ## Events
 

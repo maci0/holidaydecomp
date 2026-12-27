@@ -14,7 +14,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
 - Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:206-748). The German retail case (BACKGROU.PAS:749-759) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:749) and goes 420 -> 422 (BACKGROU.PAS:749) instead of 420 -> 100.
-- Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:132) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
+- Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:135) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
 
@@ -83,9 +83,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Accounting tick](machines/economy/accounting-tick.md)
 
-- Tick counts calls, not days: SCHIRM.PAS:1330-1340 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
+- Tick counts calls, not days: SCHIRM.PAS:1303-1313 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1374.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1369.
 
 ### [Annual accounting rollover](machines/economy/accounting-annual-rollover.md)
 
@@ -116,7 +116,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
 - The captions for each period come from CaptionBanks.RenovationCaptions and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2017.
-- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:356).
+- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:349).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.
 
@@ -124,14 +124,14 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1384.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1379.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.
 
 ### [Finance window](machines/economy/finance-window.md)
 
 - Opened from DATEN.PAS:1742 (MAIN) and SESSION.PAS:541 (ENGLISH) as mode button 4; closed from DATEN.PAS:1686 and SESSION.PAS:485 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1581).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1573).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -270,27 +270,27 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1517), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:667) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1562).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1100). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1931); see plane-landing and road-traffic-step.
-- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:233). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1372).
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1100). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1926); see plane-landing and road-traffic-step.
+- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:233). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1345).
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
-- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:147); the simulator does not model the saturation.
-- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:164) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:52-54) keeps part of the cash while the loan drops by the full step.
-- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:142), and GetActorBalance reports 100000000 so repayment always passes the cash check.
+- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:129); the simulator does not model the saturation.
+- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:146) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:52-54) keeps part of the cash while the loan drops by the full step.
+- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:124), and GetActorBalance reports 100000000 so repayment always passes the cash check.
 - Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor).
 
 ### [Construction site to finished building](machines/objects/construction-placement.md)
 
-- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:900); not modelled.
+- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:885); not modelled.
 - How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.
-- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:911).
-- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1049) is not modelled here.
+- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:896).
+- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1034) is not modelled here.
 
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:131). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1858) and DATEN.ArmTimedEvent (DATEN.PAS:1848) instead (SCHIRM.PAS:1325). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
+- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1858) and DATEN.ArmTimedEvent (DATEN.PAS:1848) instead (SCHIRM.PAS:1298). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -299,7 +299,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Map click tool dispatch (German build)](machines/objects/map-tool-dispatch.md)
 
-- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:501). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:900), outside this slice.
+- German retail only ({$IFNDEF ENGLISH}, SABOTAGE.PAS:500). The English build dispatches through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895), outside this slice.
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.
@@ -307,28 +307,28 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1890).
-- EREIGN.PAS:1551 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1315); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1645 that checks runway variants and SabotageRunwaySoap.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1885).
+- EREIGN.PAS:1546 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1310); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1640 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:882); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:876).
-- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1250) holds for both.
+- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1245) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2236); the simulator folds them into the segment-end transition.
-- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2195), and only for vehicles on screen, so off-screen jams never clear this way.
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2231); the simulator folds them into the segment-end transition.
+- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2199), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1103).
-- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1372).
+- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1345).
 
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
 
-- TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:9, 92); only the 4 map-click tool handlers at SABOTAGE.PAS:501 sit under {$IFNDEF ENGLISH}, while English retail routes map clicks through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:900).
-- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:203).
+- TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:9, 92); only the 4 map-click tool handlers at SABOTAGE.PAS:500 sit under {$IFNDEF ENGLISH}, while English retail routes map clicks through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:895).
+- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:202).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1858) and DATEN.ArmTimedEvent (DATEN.PAS:1848) instead (SCHIRM.PAS:1325). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
+- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1858) and DATEN.ArmTimedEvent (DATEN.PAS:1848) instead (SCHIRM.PAS:1298). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:176) reads the same row format from another path; the caller is outside this slice.
@@ -405,7 +405,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Context hint display](machines/ui/ui-context-hints.md)
 
 - The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.
-- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:87), and STATEIO.PAS:538 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1315).
+- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:87), and STATEIO.PAS:538 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1288).
 
 ### [Credits window lifetime](machines/ui/ui-credits.md)
 
@@ -476,7 +476,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [English map tool dispatch](machines/world/map-tool-dispatch-en.md)
 
-- SCHIRM.PAS:900 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:895 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations.
 
 ### [Oil spill location and cleanup](machines/world/oil-spill-picking.md)
 

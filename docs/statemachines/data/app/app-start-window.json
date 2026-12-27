@@ -343,7 +343,7 @@
         "Application.Terminate"
       ],
       "doc": "Alt+F4 on the start form also terminates, from either mode.",
-      "src": "START.PAS:1667"
+      "src": "START.PAS:1657"
     }
   ],
   "notes": [

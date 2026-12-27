@@ -111,7 +111,7 @@
       "from": "hidden",
       "to": "shown",
       "doc": "Initialize, center and draw the building overview.",
-      "src": "UBERMENU.PAS:469",
+      "src": "UBERMENU.PAS:464",
       "event": "show-overview",
       "calls": [
         "InitializeMenu",

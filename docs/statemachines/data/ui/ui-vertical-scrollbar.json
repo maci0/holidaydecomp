@@ -204,7 +204,7 @@
       "from": "dragging",
       "to": "idle",
       "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat.",
-      "src": "SCHIRM.PAS:654",
+      "src": "SCHIRM.PAS:649",
       "event": "release",
       "actions": [
         "timerTag = 0"
@@ -214,7 +214,7 @@
       "from": "repeat",
       "to": "idle",
       "doc": "Restore either pressed-arrow bitmap and clear thumb dragging and repeat.",
-      "src": "SCHIRM.PAS:654",
+      "src": "SCHIRM.PAS:649",
       "event": "release",
       "actions": [
         "timerTag = 0"

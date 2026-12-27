@@ -68,14 +68,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:905`](../../../../src/main/SCHIRM.PAS#L905) |
-| 1 | Hidden | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:915`](../../../../src/main/SCHIRM.PAS#L915) |
-| 2 | Momentary | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:905`](../../../../src/main/SCHIRM.PAS#L905) |
-| 3 | Momentary | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:915`](../../../../src/main/SCHIRM.PAS#L915) |
-| 4 | Latched | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:905`](../../../../src/main/SCHIRM.PAS#L905) |
-| 5 | Latched | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:915`](../../../../src/main/SCHIRM.PAS#L915) |
-| 6 | Momentary | map-release |  | Hidden | Hide the box because the information click was momentary. |  | `HideMainInfoBox` | [`SCHIRM.PAS:987`](../../../../src/main/SCHIRM.PAS#L987) |
-| 7 | Latched | map-release |  | Latched | Leave the latched box open after the mouse button is released. |  |  | [`SCHIRM.PAS:987`](../../../../src/main/SCHIRM.PAS#L987) |
+| 0 | Hidden | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:900`](../../../../src/main/SCHIRM.PAS#L900) |
+| 1 | Hidden | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:910`](../../../../src/main/SCHIRM.PAS#L910) |
+| 2 | Momentary | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:900`](../../../../src/main/SCHIRM.PAS#L900) |
+| 3 | Momentary | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:910`](../../../../src/main/SCHIRM.PAS#L910) |
+| 4 | Latched | info-single-click |  | Momentary | Clear the latch and show details for the pointed map tile. |  | `ShowInfoBoxAtCursor` | [`SCHIRM.PAS:900`](../../../../src/main/SCHIRM.PAS#L900) |
+| 5 | Latched | info-double-click |  | Latched | Latch the box and show details while disabling other windows. |  | `ShowInfoBoxAtCursor` `SaveAndDisableOtherWindows(7)` | [`SCHIRM.PAS:910`](../../../../src/main/SCHIRM.PAS#L910) |
+| 6 | Momentary | map-release |  | Hidden | Hide the box because the information click was momentary. |  | `HideMainInfoBox` | [`SCHIRM.PAS:982`](../../../../src/main/SCHIRM.PAS#L982) |
+| 7 | Latched | map-release |  | Latched | Leave the latched box open after the mouse button is released. |  |  | [`SCHIRM.PAS:982`](../../../../src/main/SCHIRM.PAS#L982) |
 | 8 | Momentary | dismiss |  | Hidden | Close the box with Return or Escape when the monitor does not intercept the key. |  | `HideInfoBox` | [`INFOBOXU.PAS:1217`](../../../../src/main/INFOBOXU.PAS#L1217) |
 | 9 | Momentary | activate-button | `action == 0 && !lanMatch` | Momentary | Repair the classified building and redraw its details. |  | `DATEN.RepairBuilding` `RedrawInfoBox` | [`INFOBOXU.PAS:1127`](../../../../src/main/INFOBOXU.PAS#L1127) |
 | 10 | Momentary | activate-button | `action == 1 && !lanMatch` | Momentary | Decrease the fee or category price, then redraw details. |  | `DATEN.StepFeeDown or DATEN.StepPriceDown` `RedrawInfoBox` | [`INFOBOXU.PAS:1132`](../../../../src/main/INFOBOXU.PAS#L1132) |

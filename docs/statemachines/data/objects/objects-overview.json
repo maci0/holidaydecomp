@@ -130,42 +130,42 @@
       "to": "company-loan",
       "event": "to-company-loan",
       "doc": "Enter Company bank loan.",
-      "src": "WORLDOBJ.PAS:209"
+      "src": "WORLDOBJ.PAS:194"
     },
     {
       "from": "company-loan",
       "to": "idle",
       "event": "done",
       "doc": "Company bank loan finished its step.",
-      "src": "WORLDOBJ.PAS:209"
+      "src": "WORLDOBJ.PAS:194"
     },
     {
       "from": "idle",
       "to": "construction-placement",
       "event": "to-construction-placement",
       "doc": "Enter Construction site to finished building.",
-      "src": "WORLDOBJ.PAS:822"
+      "src": "WORLDOBJ.PAS:807"
     },
     {
       "from": "construction-placement",
       "to": "idle",
       "event": "done",
       "doc": "Construction site to finished building finished its step.",
-      "src": "WORLDOBJ.PAS:822"
+      "src": "WORLDOBJ.PAS:807"
     },
     {
       "from": "idle",
       "to": "sabotage-window",
       "event": "to-sabotage-window",
       "doc": "Enter Sabotage window (TSabowin).",
-      "src": "SABOTAGE.PAS:348"
+      "src": "SABOTAGE.PAS:347"
     },
     {
       "from": "sabotage-window",
       "to": "idle",
       "event": "done",
       "doc": "Sabotage window (TSabowin) finished its step.",
-      "src": "SABOTAGE.PAS:348"
+      "src": "SABOTAGE.PAS:347"
     },
     {
       "from": "idle",
