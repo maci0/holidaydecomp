@@ -45,7 +45,7 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 implementation
 
 uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}{$IFDEF ENGLISH}SESSION, {$ENDIF}
-  DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+  DATEN, MODEBAR, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
