@@ -226,7 +226,7 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANPLAY, PLUSVIEW, PLUSTEXT, {$ENDIF}
+uses {$IFDEF PLUS}LANPLAY, MAPRENDER, PLUSVIEW, PLUSTEXT, {$ENDIF}
   WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
   MONITOR, DARSTELL, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN,
@@ -1332,9 +1332,17 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
 begin
   if Length(Text) <= 0 then Exit;
   MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
-  DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
-    BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, False, Text,
-    TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
+  if MAPRENDER.MapReady and MAPRENDER.IsMainMapImage(TImage(Image)) then
+  begin
+    MAPRENDER.EnsureFrameSynced;
+    DrawScaledText(MAPRENDER.FrameDC, MAP.FontCanvasHandle, MapScale, FontIndex, Left, Top, Width,
+      TextAlignment, False, Text, TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
+    GdiFlush;
+  end
+  else
+    DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
+      BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, False, Text,
+      TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
   if RefreshAfterDraw <> 0 then
     TImage(Image).Refresh;
 end;

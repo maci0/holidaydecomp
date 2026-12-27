@@ -19,7 +19,7 @@ const
   TrafficInterval = 250;
   TrafficRate = 1000 div TrafficInterval;
   RateSeconds = 6; { a LAN host may have nothing to tell for three seconds }
-  MinPaintInterval = 10; { ms: locks to 60-100 Hz frames, caps uncapped redraws }
+  MinPaintInterval = 33; { ms: smooth ~30 Hz HUD refresh without blocking frame pacing }
   TextUpdateInterval = 100; { ms: steady numeric readout while graphs scroll at frame rate }
   DefaultFrameMs = 16.67;
   SmoothTau = 200.0;
@@ -61,6 +61,10 @@ type
     Timer: TTimer;
     Buffer: Graphics.TBitmap;
     FontRegular, FontBold: HFONT;
+    BrushPanelBg, BrushTrackBg: HBRUSH;
+    BrushFrameFill, BrushJitterFill, BrushDrawFill, BrushNetFill, BrushProcFill, BrushDelayFill: HBRUSH;
+    PenBorder, PenGrid, PenRef60: HPEN;
+    PenFrameLine, PenJitterLine, PenDrawLine, PenNetLine, PenProcLine, PenDelayLine: HPEN;
     Points: array[0..SampleCount + 1] of TPoint;
     FrameTimes, Jitter, Drawing: TSamples;
     LastFrame, LastFrameTime, LastPaint, LastTextUpdate: Extended;
@@ -165,47 +169,63 @@ begin
   if Count > 0 then Mean := Mean / Count;
 end;
 
-procedure FillSolidRect(DC: HDC; Left, Top, Right, Bottom: Integer; Color: TColorRef);
+procedure FillSolidRectBrush(DC: HDC; Left, Top, Right, Bottom: Integer; Brush: HBRUSH);
 var
   R: TRect;
-  Brush: HBRUSH;
 begin
+  if Brush = 0 then Exit;
   R.Left := Left;
   R.Top := Top;
   R.Right := Right;
   R.Bottom := Bottom;
-  Brush := CreateSolidBrush(Color);
-  if Brush <> 0 then
-  begin
-    FillRect(DC, R, Brush);
-    DeleteObject(Brush);
-  end;
+  FillRect(DC, R, Brush);
 end;
 
-procedure DrawSegment(DC: HDC; X1, Y1, X2, Y2: Integer; Color: TColorRef; PenWidth: Integer);
+procedure DrawSegmentPen(DC: HDC; X1, Y1, X2, Y2: Integer; Pen: HPEN);
 var
   Seg: array[0..1] of TPoint;
-  Pen, OldPen: HPEN;
+  OldPen: HPEN;
 begin
+  if Pen = 0 then Exit;
   Seg[0].X := X1;
   Seg[0].Y := Y1;
   Seg[1].X := X2;
   Seg[1].Y := Y2;
-  Pen := CreatePen(PS_SOLID, PenWidth, Color);
-  if Pen <> 0 then
-  begin
-    OldPen := SelectObject(DC, Pen);
-    Polyline(DC, Seg[0], 2);
-    SelectObject(DC, OldPen);
-    DeleteObject(Pen);
-  end;
+  OldPen := SelectObject(DC, Pen);
+  Polyline(DC, Seg[0], 2);
+  SelectObject(DC, OldPen);
 end;
 
 destructor TPerformanceView.Destroy;
+  procedure FreeObj(var H: HGDIOBJ);
+  begin
+    if H <> 0 then
+    begin
+      DeleteObject(H);
+      H := 0;
+    end;
+  end;
 begin
   if View = Self then View := nil;
-  if FontRegular <> 0 then DeleteObject(FontRegular);
-  if FontBold <> 0 then DeleteObject(FontBold);
+  FreeObj(HGDIOBJ(FontRegular));
+  FreeObj(HGDIOBJ(FontBold));
+  FreeObj(HGDIOBJ(BrushPanelBg));
+  FreeObj(HGDIOBJ(BrushTrackBg));
+  FreeObj(HGDIOBJ(BrushFrameFill));
+  FreeObj(HGDIOBJ(BrushJitterFill));
+  FreeObj(HGDIOBJ(BrushDrawFill));
+  FreeObj(HGDIOBJ(BrushNetFill));
+  FreeObj(HGDIOBJ(BrushProcFill));
+  FreeObj(HGDIOBJ(BrushDelayFill));
+  FreeObj(HGDIOBJ(PenBorder));
+  FreeObj(HGDIOBJ(PenGrid));
+  FreeObj(HGDIOBJ(PenRef60));
+  FreeObj(HGDIOBJ(PenFrameLine));
+  FreeObj(HGDIOBJ(PenJitterLine));
+  FreeObj(HGDIOBJ(PenDrawLine));
+  FreeObj(HGDIOBJ(PenNetLine));
+  FreeObj(HGDIOBJ(PenProcLine));
+  FreeObj(HGDIOBJ(PenDelayLine));
   if Buffer <> nil then Buffer.Free;
   inherited Destroy;
 end;
@@ -261,6 +281,23 @@ begin
   if FontBold = 0 then
     FontBold := CreateFont(-11 * UIScale, 0, 0, 0, FW_BOLD, 0, 0, 0, ANSI_CHARSET,
       OUT_TT_ONLY_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, 'Arial');
+  if BrushPanelBg = 0 then BrushPanelBg := CreateSolidBrush(PanelBg);
+  if BrushTrackBg = 0 then BrushTrackBg := CreateSolidBrush(TrackBg);
+  if BrushFrameFill = 0 then BrushFrameFill := CreateSolidBrush(FrameFillColor);
+  if BrushJitterFill = 0 then BrushJitterFill := CreateSolidBrush(JitterFillColor);
+  if BrushDrawFill = 0 then BrushDrawFill := CreateSolidBrush(DrawFillColor);
+  if BrushNetFill = 0 then BrushNetFill := CreateSolidBrush(NetFillColor);
+  if BrushProcFill = 0 then BrushProcFill := CreateSolidBrush(ProcFillColor);
+  if BrushDelayFill = 0 then BrushDelayFill := CreateSolidBrush(DelayFillColor);
+  if PenBorder = 0 then PenBorder := CreatePen(PS_SOLID, 1, PanelBorder);
+  if PenGrid = 0 then PenGrid := CreatePen(PS_SOLID, 1, GridColor);
+  if PenRef60 = 0 then PenRef60 := CreatePen(PS_SOLID, 1, Ref60Color);
+  if PenFrameLine = 0 then PenFrameLine := CreatePen(PS_SOLID, UIScale, FrameLineColor);
+  if PenJitterLine = 0 then PenJitterLine := CreatePen(PS_SOLID, UIScale, JitterLineColor);
+  if PenDrawLine = 0 then PenDrawLine := CreatePen(PS_SOLID, UIScale, DrawLineColor);
+  if PenNetLine = 0 then PenNetLine := CreatePen(PS_SOLID, UIScale, NetLineColor);
+  if PenProcLine = 0 then PenProcLine := CreatePen(PS_SOLID, UIScale, ProcLineColor);
+  if PenDelayLine = 0 then PenDelayLine := CreatePen(PS_SOLID, UIScale, DelayLineColor);
 end;
 
 procedure TPerformanceView.SampleTraffic;
@@ -367,12 +404,12 @@ var
   end;
 
   { Smoothly damped auto-scale with filled area and connected top curve. }
-  procedure Graph(var Samples: TSamples; LineColor, FillColor: TColorRef; Smallest, Reference: Extended);
+  procedure Graph(var Samples: TSamples; LinePen: HPEN; FillBrush: HBRUSH; Smallest, Reference: Extended);
   var
     I, Count, Bottom, SpanX, SpanY, Py, RefY: Integer;
     TargetScale, Scale, Value, Mean, Decay: Extended;
-    FillBrush, OldBrush: HBRUSH;
-    LinePen, OldPen: HPEN;
+    OldBrush: HBRUSH;
+    OldPen: HPEN;
   begin
     Measure(Samples, SampleCount, Mean, TargetScale);
     if TargetScale < Smallest then TargetScale := Smallest;
@@ -389,14 +426,14 @@ var
     Bottom := Y + GraphHeight * UIScale;
     SpanX := GraphRight - GraphLeft - 1;
     SpanY := GraphHeight * UIScale - 2;
-    FillSolidRect(DC, GraphLeft, Y, GraphRight, Bottom, TrackBg);
-    DrawSegment(DC, GraphLeft, Y + (GraphHeight * UIScale) div 2, GraphRight, Y + (GraphHeight * UIScale) div 2,
-      GridColor, 1);
+    FillSolidRectBrush(DC, GraphLeft, Y, GraphRight, Bottom, BrushTrackBg);
+    DrawSegmentPen(DC, GraphLeft, Y + (GraphHeight * UIScale) div 2, GraphRight, Y + (GraphHeight * UIScale) div 2,
+      PenGrid);
     if (Reference > 0) and (Reference < Scale * 0.94) then
     begin
       RefY := Bottom - 1 - Round(Reference / Scale * SpanY);
       if (RefY > Y + 1) and (RefY < Bottom - 1) then
-        DrawSegment(DC, GraphLeft, RefY, GraphRight, RefY, Ref60Color, 1);
+        DrawSegmentPen(DC, GraphLeft, RefY, GraphRight, RefY, PenRef60);
     end;
     Count := 0;
     for I := 0 to SampleCount - 1 do
@@ -419,7 +456,6 @@ var
       Points[Count].Y := Bottom;
       Points[Count + 1].X := Points[0].X;
       Points[Count + 1].Y := Bottom;
-      FillBrush := CreateSolidBrush(FillColor);
       if FillBrush <> 0 then
       begin
         OldBrush := SelectObject(DC, FillBrush);
@@ -427,19 +463,16 @@ var
         Polygon(DC, Points[0], Count + 2);
         SelectObject(DC, OldPen);
         SelectObject(DC, OldBrush);
-        DeleteObject(FillBrush);
       end;
-      LinePen := CreatePen(PS_SOLID, UIScale, LineColor);
       if LinePen <> 0 then
       begin
         OldPen := SelectObject(DC, LinePen);
         Polyline(DC, Points[0], Count);
         SelectObject(DC, OldPen);
-        DeleteObject(LinePen);
       end;
     end
     else if Count = 1 then
-      DrawSegment(DC, Points[0].X, Points[0].Y, Points[0].X, Bottom, LineColor, UIScale);
+      DrawSegmentPen(DC, Points[0].X, Points[0].Y, Points[0].X, Bottom, LinePen);
     Y := Bottom + GraphGap * UIScale;
   end;
 
@@ -455,35 +488,35 @@ begin
   DC := Buffer.Canvas.Handle;
   SavedDC := SaveDC(DC);
   try
-    FillSolidRect(DC, 0, 0, Width, Height, PanelBg);
-    DrawSegment(DC, 0, 0, Width - 1, 0, PanelBorder, 1);
-    DrawSegment(DC, Width - 1, 0, Width - 1, Height - 1, PanelBorder, 1);
-    DrawSegment(DC, Width - 1, Height - 1, 0, Height - 1, PanelBorder, 1);
-    DrawSegment(DC, 0, Height - 1, 0, 0, PanelBorder, 1);
+    FillSolidRectBrush(DC, 0, 0, Width, Height, BrushPanelBg);
+    DrawSegmentPen(DC, 0, 0, Width - 1, 0, PenBorder);
+    DrawSegmentPen(DC, Width - 1, 0, Width - 1, Height - 1, PenBorder);
+    DrawSegmentPen(DC, Width - 1, Height - 1, 0, Height - 1, PenBorder);
+    DrawSegmentPen(DC, 0, Height - 1, 0, 0, PenBorder);
     SetBkMode(DC, TRANSPARENT);
     GraphLeft := Margin * UIScale;
     GraphRight := (Margin + GraphWidth) * UIScale;
     Y := Margin * UIScale;
     DrawTextLine(FrameText, FpsText);
-    Graph(FrameTimes, FrameLineColor, FrameFillColor, 20, 1000.0 / 60.0);
+    Graph(FrameTimes, PenFrameLine, BrushFrameFill, 20, 1000.0 / 60.0);
     DrawTextLine(JitterText, '');
-    Graph(Jitter, JitterLineColor, JitterFillColor, 5, 0);
+    Graph(Jitter, PenJitterLine, BrushJitterFill, 5, 0);
     DrawTextLine(DrawingText, '');
-    Graph(Drawing, DrawLineColor, DrawFillColor, 5, 0);
+    Graph(Drawing, PenDrawLine, BrushDrawFill, 5, 0);
     if DATEN.LanMatch then
     begin
       DrawTextLine(SentText, '');
-      Graph(SentRate, NetLineColor, NetFillColor, 512, 0);
+      Graph(SentRate, PenNetLine, BrushNetFill, 512, 0);
       DrawTextLine(RecvText, '');
-      Graph(ReceivedRate, NetLineColor, NetFillColor, 512, 0);
+      Graph(ReceivedRate, PenNetLine, BrushNetFill, 512, 0);
       DrawTextLine(NetJitterText, '');
-      Graph(NetworkJitter, JitterLineColor, JitterFillColor, 20, 0);
+      Graph(NetworkJitter, PenJitterLine, BrushJitterFill, 20, 0);
       DrawTextLine(ProcText, '');
-      Graph(Processing, ProcLineColor, ProcFillColor, 100, 0);
+      Graph(Processing, PenProcLine, BrushProcFill, 100, 0);
       DrawTextLine(RttText, '');
-      Graph(RoundTrip, DelayLineColor, DelayFillColor, 10, 0);
+      Graph(RoundTrip, PenDelayLine, BrushDelayFill, 10, 0);
       DrawTextLine(DelayText, '');
-      Graph(OwnDelay, DelayLineColor, DelayFillColor, 10, 0);
+      Graph(OwnDelay, PenDelayLine, BrushDelayFill, 10, 0);
       DrawTextLine(WorldText, '');
     end;
   finally
@@ -575,10 +608,7 @@ begin
   View.LastFrame := Now;
   View.FDirty := True;
   if View.HandleAllocated and ((View.LastPaint = 0) or (Now - View.LastPaint >= MinPaintInterval)) then
-  begin
     InvalidateRect(View.Handle, nil, False);
-    UpdateWindow(View.Handle);
-  end;
 end;
 
 procedure CountChange(ArrivedAt: Extended);

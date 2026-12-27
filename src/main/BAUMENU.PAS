@@ -180,7 +180,7 @@ procedure ReadCursorState(var StateFile: file);
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
+uses {$IFDEF PLUS}MAPRENDER, PLUSVIEW, {$ENDIF}
   WINPROCS, WINTYPES, MMSYSTEM, SESSION, BACKGROU, DATEN, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
 {$ELSE}
@@ -1688,7 +1688,11 @@ begin
   Y := Y div MapScale;
 {$ENDIF}
   Column := X div 32;
+{$IFDEF PLUS}
+  if not MAPRENDER.AtlasesReady then GFX.CacheBitmapCanvasHandles;
+{$ELSE}
   GFX.CacheBitmapCanvasHandles;
+{$ENDIF}
   MouseY := Y;
   Parity := (Column mod 2 + Integer(MAP.ViewportParityBias)) mod 2;
   Found := False;
@@ -1740,9 +1744,22 @@ begin
       TileTop := YOffset - HeightPixels;
       PixelY := MouseY - TileTop;
       PixelX := X mod 32 + NextParity * 32;
+{$IFDEF PLUS}
+      if (MAPRENDER.AtlasesReady and
+          (MAPRENDER.ReadGroundAtlasPixel(
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY +
+            PixelY) = 0)) or
+         ((not MAPRENDER.AtlasesReady) and
+          (WinProcs.GetPixel(MAP.GroundAtlasDC,
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
+            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY +
+            PixelY) = 0)) then
+{$ELSE}
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
         DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
         DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY + PixelY) = 0 then
+{$ENDIF}
       begin
         ResultPoint.X := WorldX - MAP.PViewportSteps(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1 - NextParity];
         ResultPoint.Y := WorldY - MAP.PViewportSteps(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1 - NextParity];

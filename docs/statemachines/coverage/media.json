@@ -24,6 +24,11 @@
     "reason": "Loads and binds optional scaled art and chooses the sprite blit route."
   },
   {
+    "file": "src/plus/MAPRENDER.PAS",
+    "verdict": "stateless",
+    "reason": "Plus only. Flat 32-bit DIB surfaces, span-RLE sprite cache and dirty-rect presentation. Changes no game state."
+  },
+  {
     "file": "src/main/MIDIPLAY.PAS",
     "verdict": "machine",
     "machine": "english-midi-playlist",

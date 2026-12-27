@@ -150,7 +150,7 @@ var
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANWORLD, LANSOUND, PLUSVIEW, FRAMES, {$ENDIF}
+uses {$IFDEF PLUS}LANWORLD, LANSOUND, MAPRENDER, PLUSVIEW, FRAMES, {$ENDIF}
   WinProcs, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND,
@@ -1217,6 +1217,13 @@ end;
 { The VCL may free a bitmap's DC once it has painted the bitmap, so handles kept across a repaint are stale. }
 procedure RefreshMapCanvasHandles;
 begin
+{$IFDEF PLUS}
+  if MAPRENDER.MapReady then
+  begin
+    MAP.MainMapCanvasHandle := MAPRENDER.FrameDC;
+    Exit;
+  end;
+{$ENDIF}
   MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
   MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
 end;
@@ -1228,8 +1235,16 @@ var
   UnusedFrameWords: array[0..1] of Word;
   TileX, TileY: Integer;
 begin
+{$IFDEF PLUS}
+  if not MAPRENDER.MapReady then
+  begin
+    MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
+    MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+  end;
+{$ELSE}
   MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
   MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+{$ENDIF}
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;
   MAP.SpriteBackgroundScratch.ClipHeight :=
@@ -1261,10 +1276,18 @@ begin
   MAP.Slots^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
   MAP.Slots^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
   MAP.Slots^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
-  {$IFDEF PLUS}PLUSVIEW.MapSurfaceBlt{$ELSE}WinProcs.BitBlt{$ENDIF}(
+{$IFDEF PLUS}
+  if not MAPRENDER.MapReady then
+    PLUSVIEW.MapSurfaceBlt(
+      MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
+      MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
+      MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
+{$ELSE}
+  WinProcs.BitBlt(
     MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
     MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
     MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
+{$ENDIF}
   if (MAP.Slots^[ActorIndex].Kind = MAP.Airplane1ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.Airplane2ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.Airplane3ActorKind) or
@@ -1288,6 +1311,21 @@ var
   SavedActorIndex: Word;
   UnusedFrameWord: Word;
 begin
+{$IFDEF PLUS}
+  for SortPass := 2 to VisibleActorCount do
+  begin
+    SavedSortKey := VisibleActorsPtr^[SortPass].Key;
+    SavedActorIndex := VisibleActorsPtr^[SortPass].ActorIndex;
+    EntryIndex := SortPass - 1;
+    while (EntryIndex >= 1) and (VisibleActorsPtr^[EntryIndex].Key > SavedSortKey) do
+    begin
+      VisibleActorsPtr^[EntryIndex + 1] := VisibleActorsPtr^[EntryIndex];
+      Dec(EntryIndex);
+    end;
+    VisibleActorsPtr^[EntryIndex + 1].Key := SavedSortKey;
+    VisibleActorsPtr^[EntryIndex + 1].ActorIndex := SavedActorIndex;
+  end;
+{$ELSE}
   for SortPass := 1 to VisibleActorCount - 1 do
     for EntryIndex := 1 to VisibleActorCount - 1 do
       if VisibleActorsPtr^[EntryIndex].Key > VisibleActorsPtr^[EntryIndex + 1].Key then
@@ -1299,6 +1337,7 @@ begin
         VisibleActorsPtr^[EntryIndex + 1].Key := SavedSortKey;
         VisibleActorsPtr^[EntryIndex + 1].ActorIndex := SavedActorIndex;
       end;
+{$ENDIF}
 end;
 {$F+}
 
@@ -1311,20 +1350,39 @@ const
   FirstSortableActorSlot = LastReservedActorSlot + 1;
 var
   ActorIndex: Word;
+{$IFDEF PLUS}
+  HighSlot: Word;
+{$ENDIF}
 begin
   VisibleActorCount := 0;
-  for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
-    if (Slots^[ActorIndex].Kind <> MAP.EmptyActorKind) and (Slots^[ActorIndex].Visible = 1) then
 {$IFDEF PLUS}
+  HighSlot := MAP.ActorSlotHighWater;
+  if HighSlot >= MAP.FirstAirActorSlot then HighSlot := MAP.FirstAirActorSlot - 1;
+  for ActorIndex := FirstSortableActorSlot to HighSlot do
+    if (Slots^[ActorIndex].Kind <> MAP.EmptyActorKind) and (Slots^[ActorIndex].Visible = 1) then
       if DARSTELL.IsMapTileVisible(SignedSlots^[ActorIndex].TileX,
         SignedSlots^[ActorIndex].TileY) then
-{$ELSE}
-      if IsPackedPositionVisible(Slots^[ActorIndex].Position) = 1 then
-{$ENDIF}
       begin
         Inc(VisibleActorCount);
         SaveActorBackgroundForDrawing(ActorIndex);
       end;
+  for ActorIndex := MAP.FirstAirActorSlot to LastActorSlotIndex do
+    if (Slots^[ActorIndex].Kind <> MAP.EmptyActorKind) and (Slots^[ActorIndex].Visible = 1) then
+      if DARSTELL.IsMapTileVisible(SignedSlots^[ActorIndex].TileX,
+        SignedSlots^[ActorIndex].TileY) then
+      begin
+        Inc(VisibleActorCount);
+        SaveActorBackgroundForDrawing(ActorIndex);
+      end;
+{$ELSE}
+  for ActorIndex := FirstSortableActorSlot to LastActorSlotIndex do
+    if (Slots^[ActorIndex].Kind <> MAP.EmptyActorKind) and (Slots^[ActorIndex].Visible = 1) then
+      if IsPackedPositionVisible(Slots^[ActorIndex].Position) = 1 then
+      begin
+        Inc(VisibleActorCount);
+        SaveActorBackgroundForDrawing(ActorIndex);
+      end;
+{$ENDIF}
   SortVisibleActorSlots;
 end;
 
@@ -1379,11 +1437,23 @@ var
 begin
   SampleX := TileX;
   SampleY := TileY;
-  GFX.CacheBitmapCanvasHandles;
 {$IFDEF PLUS}
-  DARSTELL.RefreshMapAtlasHandles;
-{$ENDIF}
+  if not MAPRENDER.AtlasesReady then
+  begin
+    GFX.CacheBitmapCanvasHandles;
+    DARSTELL.RefreshMapAtlasHandles;
+  end;
+  if MAPRENDER.MapReady then
+  begin
+    MAPRENDER.EnsureFrameSynced;
+    MAP.MainMapCanvasHandle := MAPRENDER.FrameDC;
+  end
+  else
+    MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+{$ELSE}
+  GFX.CacheBitmapCanvasHandles;
   MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+{$ENDIF}
   case DATEN.MapFacing of
     0:
       begin

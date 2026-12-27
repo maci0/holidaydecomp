@@ -88,7 +88,7 @@ procedure ReadRenderState(var StateFile: file);
 
 implementation
 
-uses WinProcs, {$IFDEF PLUS}FRAMES, PLUSVIEW, {$ENDIF}DATEN, GFX, KOMPASS, START, MAP, UIBASE;
+uses WinProcs, {$IFDEF PLUS}FRAMES, MAPRENDER, PLUSVIEW, {$ENDIF}DATEN, GFX, KOMPASS, START, MAP, UIBASE;
 
 const
   LastViewportColumn = 19;
@@ -128,38 +128,50 @@ end;
 procedure LoadMapArt;
 var
   Directory: string;
-  procedure Load(Kind: TMapAtlasKind; Original: Pointer; Name: string);
+  procedure Load(Kind: TMapAtlasKind; Original: Pointer; NativeDC: HDC; Name: string);
   begin
-    LoadMapAtlas(Kind, Graphics.TBitmap(Original), Directory + Name);
+    if MapScale = 2 then
+      LoadMapAtlas(Kind, Graphics.TBitmap(Original), Directory + Name);
+    MAPRENDER.RegisterAtlas(Kind, Graphics.TBitmap(Original), MapAtlasBitmap(Kind), NativeDC);
   end;
 begin
-  if MapScale <> 2 then Exit;
+  GFX.CacheBitmapCanvasHandles;
   Directory := Copy(MAP.BitmapDirectory, 1, Length(MAP.BitmapDirectory) - 1) + '2\';
-  Load(GroundMapAtlas, MAP.SharedBitmapSlots.GroundAtlasBitmap, 'GFXGROUN.BMP');
-  Load(PalmMapAtlas, MAP.SharedBitmapSlots.PalmAtlasBitmap, 'GFXPALM2.BMP');
-  Load(House1MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas1Bitmap, 'GFXHAUS1.BMP');
-  Load(House5MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas5Bitmap, 'GFXHAUS5.BMP');
-  Load(House6MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas6Bitmap, 'GFXHAUS6.BMP');
-  Load(House9MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas9Bitmap, 'GFXHAUS9.BMP');
-  Load(GroundAnimationMapAtlas, MAP.AdditionalBitmapSlots.GroundAnimationBitmap, 'GROUNDAN.BMP');
-  Load(GroundAnimation2MapAtlas, MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap, 'GRANIM2.BMP');
-  Load(AutoMapAtlas, MAP.AdditionalBitmapSlots.AutoBitmap, 'AUTO.BMP');
-  Load(FlightMapAtlas, MAP.SharedBitmapSlots.AircraftAtlasBitmap, 'GFXFLUG.BMP');
+  Load(GroundMapAtlas, MAP.SharedBitmapSlots.GroundAtlasBitmap, MAP.GroundAtlasDC, 'GFXGROUN.BMP');
+  Load(PalmMapAtlas, MAP.SharedBitmapSlots.PalmAtlasBitmap, MAP.PalmAtlasDC, 'GFXPALM2.BMP');
+  Load(House1MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas1Bitmap, MAP.HouseAtlasDC, 'GFXHAUS1.BMP');
+  Load(House5MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas5Bitmap,
+    MAP.BitmapCanvases.Building5Canvas, 'GFXHAUS5.BMP');
+  Load(House6MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas6Bitmap,
+    MAP.BitmapCanvases.Building6Canvas, 'GFXHAUS6.BMP');
+  Load(House9MapAtlas, MAP.SharedBitmapSlots.BuildingAtlas9Bitmap,
+    MAP.BitmapCanvases.Building9Canvas, 'GFXHAUS9.BMP');
+  Load(GroundAnimationMapAtlas, MAP.AdditionalBitmapSlots.GroundAnimationBitmap,
+    MAP.BitmapCanvases.GroundAnimationCanvas, 'GROUNDAN.BMP');
+  Load(GroundAnimation2MapAtlas, MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap,
+    MAP.BitmapCanvases.GroundAnimation2Canvas, 'GRANIM2.BMP');
+  Load(AutoMapAtlas, MAP.AdditionalBitmapSlots.AutoBitmap, MAP.BitmapCanvases.AutoCanvas, 'AUTO.BMP');
+  Load(FlightMapAtlas, MAP.SharedBitmapSlots.AircraftAtlasBitmap,
+    MAP.BitmapCanvases.FlightCanvas, 'GFXFLUG.BMP');
 end;
 
 procedure RefreshMapAtlasHandles;
+  procedure Bind(Kind: TMapAtlasKind; SourceDC: HDC);
+  begin
+    if MapScale = 2 then BindMapAtlasHandle(Kind, SourceDC);
+    MAPRENDER.UpdateAtlasDC(Kind, SourceDC);
+  end;
 begin
-  if MapScale <> 2 then Exit;
-  BindMapAtlasHandle(GroundMapAtlas, MAP.GroundAtlasDC);
-  BindMapAtlasHandle(PalmMapAtlas, MAP.PalmAtlasDC);
-  BindMapAtlasHandle(House1MapAtlas, MAP.HouseAtlasDC);
-  BindMapAtlasHandle(House5MapAtlas, MAP.BitmapCanvases.Building5Canvas);
-  BindMapAtlasHandle(House6MapAtlas, MAP.BitmapCanvases.Building6Canvas);
-  BindMapAtlasHandle(House9MapAtlas, MAP.BitmapCanvases.Building9Canvas);
-  BindMapAtlasHandle(GroundAnimationMapAtlas, MAP.BitmapCanvases.GroundAnimationCanvas);
-  BindMapAtlasHandle(GroundAnimation2MapAtlas, MAP.BitmapCanvases.GroundAnimation2Canvas);
-  BindMapAtlasHandle(AutoMapAtlas, MAP.BitmapCanvases.AutoCanvas);
-  BindMapAtlasHandle(FlightMapAtlas, MAP.BitmapCanvases.FlightCanvas);
+  Bind(GroundMapAtlas, MAP.GroundAtlasDC);
+  Bind(PalmMapAtlas, MAP.PalmAtlasDC);
+  Bind(House1MapAtlas, MAP.HouseAtlasDC);
+  Bind(House5MapAtlas, MAP.BitmapCanvases.Building5Canvas);
+  Bind(House6MapAtlas, MAP.BitmapCanvases.Building6Canvas);
+  Bind(House9MapAtlas, MAP.BitmapCanvases.Building9Canvas);
+  Bind(GroundAnimationMapAtlas, MAP.BitmapCanvases.GroundAnimationCanvas);
+  Bind(GroundAnimation2MapAtlas, MAP.BitmapCanvases.GroundAnimation2Canvas);
+  Bind(AutoMapAtlas, MAP.BitmapCanvases.AutoCanvas);
+  Bind(FlightMapAtlas, MAP.BitmapCanvases.FlightCanvas);
 end;
 {$ENDIF}
 
@@ -217,7 +229,8 @@ begin
   else if Across <> 0 then
   begin
     { Even shifts preserve the alternating column origins and the actor-free backing bitmap. }
-    MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+    if MAPRENDER.MapReady then MainMapCanvasHandle := MAPRENDER.BackingDC
+    else MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
     Pixels := Abs(Across) * 32;
     if Across > 0 then
     begin
@@ -655,13 +668,20 @@ begin
   R.OwnerMarks := RenderOwnerMarkRectsPtr;
 {$ENDIF}
   DATEN.ActorFrameEnabled := 0;
-  CacheBitmapCanvasHandles;
 {$IFDEF PLUS}
+  if not MAPRENDER.AtlasesReady then
+  begin
+    CacheBitmapCanvasHandles;
+    RefreshMapAtlasHandles;
+  end;
   MapRedrawn := True;
   FRAMES.DrawSoon;
-  RefreshMapAtlasHandles;
-{$ENDIF}
+  if MAPRENDER.MapReady then MainMapCanvasHandle := MAPRENDER.BackingDC
+  else MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+{$ELSE}
+  CacheBitmapCanvasHandles;
   MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+{$ENDIF}
   if Shift < 0 then
     R.LimitY := (-Shift) * 16
   else
@@ -1052,6 +1072,9 @@ begin
   RenderGroundKind := R.GroundKind;
   RenderStructureKind := R.StructureKind;
   RenderTileVariant := R.TileVariant;
+{$ENDIF}
+{$IFDEF PLUS}
+  MAPRENDER.FlushPendingMask;
 {$ENDIF}
   DATEN.ActorFrameEnabled := 1;
 end;

@@ -143,7 +143,7 @@ procedure ResumeMainAnimationTimer;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, PLUSVIEW, FRAMES,
+uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, MAPRENDER, PLUSVIEW, FRAMES,
   PLUSKEYS, LANCHAT, PERFVIEW, {$ENDIF}
   WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
   SESSION, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPTOOLS, ENDE, TIMEEVNT,
@@ -1114,22 +1114,19 @@ begin
 {$IFDEF PLUS}
   try
     BindMapImage(Hauptbild);
+    MAPRENDER.BindMainMap(Hauptbild, HDMapWidth, HDMapHeight, MapScale);
+    if not MAPRENDER.MapReady then
+    begin
+      MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island Plus', MB_OK);
+      Halt(1);
+    end;
+    MAP.MainMapCanvasHandle := MAPRENDER.BackingDC;
     with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
     begin
-      { It holds map pixels, which the palette of an indexed second.bmp may lack. }
       PixelFormat := pf24bit;
-      Width := HDMapWidth * MapScale;
-      Height := HDMapHeight * MapScale;
+      Width := 1;
+      Height := 1;
       MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;
-    end;
-    with Hauptbild do
-    begin
-      { Canvas creates the bitmap at the control's current size. }
-      if MapScale > 1 then
-        SetBounds(Left, Top, HDMapWidth * MapScale, HDMapHeight * MapScale);
-      MAP.MainMapCanvasHandle := Canvas.Handle;
-      if MapScale > 1 then
-        SetBounds(Left, Top, MapPixelWidth, MapPixelHeight);
     end;
   except
     MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island Plus', MB_OK);
@@ -1355,18 +1352,22 @@ begin
       if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.UpdateMapToolPreview;
+{$IFDEF PLUS}
+      if not SmoothFrames then
+      begin
+{$ENDIF}
       ANIM.RenderSortedVisibleActors;
       if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RenderMapToolPreview;
-{$IFDEF PLUS}
-      if not SmoothFrames then
-{$ENDIF}
       MainScreenForm.Hauptbild.Repaint;
       if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RestoreObjectBackgroundRects;
       EREIGN.RestoreSortedObjectBackgroundRects;
+{$IFDEF PLUS}
+      end;
+{$ENDIF}
     end;
   end
   else

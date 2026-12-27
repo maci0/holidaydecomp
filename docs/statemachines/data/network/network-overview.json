@@ -337,7 +337,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:186",
+      "src": "FRAMES.PAS:908",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [

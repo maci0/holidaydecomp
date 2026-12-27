@@ -40,6 +40,7 @@ function BitmapScale(Image: TImage): Integer;
 procedure PrepareScaledBitmap(Image: TImage);
 procedure BindMapImage(Image: TImage);
 procedure LoadMapAtlas(Kind: TMapAtlasKind; Original: Graphics.TBitmap; FileName: string);
+function MapAtlasBitmap(Kind: TMapAtlasKind): Graphics.TBitmap;
 procedure BindMapAtlasHandle(Kind: TMapAtlasKind; SourceDC: HDC);
 procedure ReleaseMapAtlases;
 procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
@@ -52,7 +53,7 @@ procedure MapPreviewTileBlt(Image: TImage; DestX, DestY, DestW, DestH: Integer; 
 procedure DrawBuildRotateGlyph(Image: TImage; DestX, DestY, W, H: Integer; Source: Graphics.TBitmap; Pressed: Boolean);
 
 implementation
-uses SysUtils, DATEN, MAP;
+uses SysUtils, DATEN, MAP, MAPRENDER;
 
 function LocalText(const English, German: AnsiString): AnsiString;
 begin
@@ -438,6 +439,11 @@ begin
   Bitmap.Free;
 end;
 
+function MapAtlasBitmap(Kind: TMapAtlasKind): Graphics.TBitmap;
+begin
+  Result := MapAtlases[Kind].Bitmap;
+end;
+
 procedure BindMapAtlasHandle(Kind: TMapAtlasKind; SourceDC: HDC);
 begin
   with MapAtlases[Kind] do
@@ -456,6 +462,7 @@ procedure ReleaseMapAtlases;
 var
   Kind: TMapAtlasKind;
 begin
+  MAPRENDER.ReleaseAtlases;
   for Kind := Low(Kind) to High(Kind) do
     ReleaseMapAtlas(MapAtlases[Kind]);
   HasMapAtlases := False;
@@ -466,6 +473,7 @@ procedure MapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX,
 var
   Kind: TMapAtlasKind;
 begin
+  if MAPRENDER.TryMapSpriteBlt(DestDC, X, Y, W, H, SourceDC, SourceX, SourceY, RasterOp) then Exit;
   if MapScale = 1 then
     BitBlt(DestDC, X, Y, W, H, SourceDC, SourceX, SourceY, RasterOp)
   else
@@ -485,6 +493,7 @@ end;
 procedure MapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
   RasterOp: LongInt);
 begin
+  if MAPRENDER.TryMapSurfaceBlt(DestDC, X, Y, W, H, SourceDC, SourceX, SourceY, RasterOp) then Exit;
   BitBlt(DestDC, X * MapScale, Y * MapScale, W * MapScale, H * MapScale,
     SourceDC, SourceX * MapScale, SourceY * MapScale, RasterOp);
 end;

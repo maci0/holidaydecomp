@@ -17,7 +17,7 @@ procedure DescribePlayer(Player: Integer; var Name: string; var Color: TColor);
 
 implementation
 uses Forms, Math, SysUtils,
-  BAUMENU, DARSTELL, DATEN, GFX, PLUSVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
+  BAUMENU, DARSTELL, DATEN, GFX, MAPRENDER, PLUSVIEW, INFOBOXU, LANCODE, LANPLAY, MAP;
 
 const
   AcrossUnits = 64; { of TLanCursor in one tile }
@@ -300,6 +300,16 @@ begin
     PaintPicture(Name, Color);
   if (DrawnLeft + Picture.Width <= 0) or (DrawnTop + Picture.Height <= 0) or (DrawnLeft >= HDMapWidth * MapScale) or
     (DrawnTop >= HDMapHeight * MapScale) then Exit;
+  if MAPRENDER.MapReady then
+  begin
+    Map := MAPRENDER.FrameDC;
+    BitBlt(Map, DrawnLeft, DrawnTop, Mask.Width, Mask.Height, Mask.Canvas.Handle, 0, 0, SRCAND);
+    BitBlt(Map, DrawnLeft, DrawnTop, Picture.Width, Picture.Height, Picture.Canvas.Handle, 0, 0, SRCPAINT);
+    GdiFlush;
+    Drawn := True;
+    Area := Rect(DrawnLeft, DrawnTop, DrawnLeft + Picture.Width, DrawnTop + Picture.Height);
+    Exit;
+  end;
   Map := MapImage.Canvas.Handle;
   BitBlt(Below.Canvas.Handle, 0, 0, Below.Width, Below.Height, Map, DrawnLeft, DrawnTop, SRCCOPY);
   BitBlt(Map, DrawnLeft, DrawnTop, Mask.Width, Mask.Height, Mask.Canvas.Handle, 0, 0, SRCAND);
@@ -313,7 +323,11 @@ procedure EraseOtherCursor(MapImage: TImage);
 begin
   if not Drawn then Exit;
   Drawn := False;
-  BitBlt(MapImage.Canvas.Handle, DrawnLeft, DrawnTop, Below.Width, Below.Height, Below.Canvas.Handle, 0, 0, SRCCOPY);
+  if MAPRENDER.MapReady then
+    MAPRENDER.CopyDibRect(MAPRENDER.FrameSurface^, MAPRENDER.BackingSurface^,
+      DrawnLeft, DrawnTop, DrawnLeft + Picture.Width, DrawnTop + Picture.Height)
+  else
+    BitBlt(MapImage.Canvas.Handle, DrawnLeft, DrawnTop, Below.Width, Below.Height, Below.Canvas.Handle, 0, 0, SRCCOPY);
 end;
 
 initialization

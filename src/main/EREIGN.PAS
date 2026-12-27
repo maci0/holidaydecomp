@@ -40,7 +40,7 @@ procedure AdvanceEventActors;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANSOUND, PLUSVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANSOUND, MAPRENDER, PLUSVIEW, {$ENDIF}
   WinProcs, WinTypes, DUMMY, BACKGROU, DATEN, BAUMENU, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
@@ -650,8 +650,11 @@ var
 begin
   X := SmallInt(Slots^[SlotIndex].ScreenLeft);
   Y := SmallInt(Slots^[SlotIndex].ScreenTop);
-  PLUSVIEW.MapSurfaceBlt(MAP.MainMapCanvasHandle, X, Y, Slots^[SlotIndex].ScreenWidth,
-    Slots^[SlotIndex].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC, X, Y, WinTypes.SRCCOPY);
+  if MAPRENDER.MapReady then
+    MAPRENDER.RestoreBackingRect(X, Y, Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight)
+  else
+    PLUSVIEW.MapSurfaceBlt(MAP.MainMapCanvasHandle, X, Y, Slots^[SlotIndex].ScreenWidth,
+      Slots^[SlotIndex].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC, X, Y, WinTypes.SRCCOPY);
 end;
 {$ELSE}
 var
