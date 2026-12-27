@@ -13,7 +13,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
-- Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:206-739). The German retail case (BACKGROU.PAS:740-750) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:740) and goes 420 -> 422 (BACKGROU.PAS:740) instead of 420 -> 100.
+- Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:206-743). The German retail case (BACKGROU.PAS:744-754) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:744) and goes 420 -> 422 (BACKGROU.PAS:744) instead of 420 -> 100.
 - Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:123) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
@@ -72,7 +72,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Retail: German builds call DATEN.DeactivateModeButton, English builds SESSION.DeactivateModeButton (PAUSE.PAS:73); both clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:63).
-- SaveAndDisableOtherWindows(11) (DATEN.PAS:1454) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
+- SaveAndDisableOtherWindows(11) (DATEN.PAS:1468) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
@@ -116,7 +116,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - RenovationCycles is absolute over SCHLUSS.Data3200 (DS 0x3200), so Previous and Next sit at DS 0x3294 and 0x329A. SPANDATA.PAS:28 places GELDMENU.FinanceModeAndTaxCycleBytes at DS 0x328E, which makes them bytes 6..11 and 12..17 of that table: Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
 - The captions for each period come from CaptionBanks.RenovationCaptions and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2011.
-- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:306).
+- The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:314).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.
 
@@ -129,9 +129,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Finance window](machines/economy/finance-window.md)
 
-- Opened from DATEN.PAS:1696 (MAIN) and SESSION.PAS:540 (ENGLISH) as mode button 4; closed from DATEN.PAS:1641 and SESSION.PAS:485 when another mode is chosen.
+- Opened from DATEN.PAS:1710 (MAIN) and SESSION.PAS:540 (ENGLISH) as mode button 4; closed from DATEN.PAS:1655 and SESSION.PAS:485 when another mode is chosen.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1489).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1503).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -290,7 +290,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:131). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1812) and DATEN.ArmTimedEvent (DATEN.PAS:1802) instead (SCHIRM.PAS:1324). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
+- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1826) and DATEN.ArmTimedEvent (DATEN.PAS:1816) instead (SCHIRM.PAS:1324). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -328,7 +328,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1812) and DATEN.ArmTimedEvent (DATEN.PAS:1802) instead (SCHIRM.PAS:1324). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
+- Retail English links TIMEEVNT under {$IFDEF ENGLISH}; German retail calls DATEN.AdvanceTimedEvents (DATEN.PAS:1826) and DATEN.ArmTimedEvent (DATEN.PAS:1816) instead (SCHIRM.PAS:1324). Both retail copies are behaviorally identical across all 7 timed-event routines; TIMEEVNT adds only the PLUS-only LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:176) reads the same row format from another path; the caller is outside this slice.
@@ -515,4 +515,4 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [World and map](machines/world/world-overview.md)
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1697 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1711 and the German map tool call goes to SABOTAGE. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.

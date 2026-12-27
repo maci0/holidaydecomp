@@ -43,8 +43,8 @@ stateDiagram-v2
 | 0 | Focus on dummy form | key |  | Route key | A key reaches the dummy form. | `skipped = 0` |  | [`DUMMY.PAS:73`](../../../../src/main/DUMMY.PAS#L73) |
 | 1 | Route key | automatic | `ending_visible` | Focus on dummy form | The ending window is up, so the key ends the outcome or farewell movie. | `skipped = 2` | `TSchlussform.FormKeyDown` `FinishEndingMovie` | [`DUMMY.PAS:74`](../../../../src/main/DUMMY.PAS#L74) |
 | 2 | Route key | automatic | `!ending_visible` | Background handler | Otherwise the key goes to the background form. |  | `THintergrund.FormKeyDown` | [`DUMMY.PAS:76`](../../../../src/main/DUMMY.PAS#L76) |
-| 3 | Background handler | automatic | `tag == 1113 \|\| tag == 410` | Focus on dummy form | The title movie (1113 -> 1120) or logo movie (410 -> 420) is cut short. | `skipped = 1` |  | [`BACKGROU.PAS:757`](../../../../src/main/BACKGROU.PAS#L757) |
-| 4 | Background handler | automatic | `tag != 1113 && tag != 410` | Focus on dummy form | No movie is playing; only the timer interval is shortened to 1 ms. |  |  | [`BACKGROU.PAS:756`](../../../../src/main/BACKGROU.PAS#L756) |
+| 3 | Background handler | automatic | `tag == 1113 \|\| tag == 410` | Focus on dummy form | The title movie (1113 -> 1120) or logo movie (410 -> 420) is cut short. | `skipped = 1` |  | [`BACKGROU.PAS:761`](../../../../src/main/BACKGROU.PAS#L761) |
+| 4 | Background handler | automatic | `tag != 1113 && tag != 410` | Focus on dummy form | No movie is playing; only the timer interval is shortened to 1 ms. |  |  | [`BACKGROU.PAS:760`](../../../../src/main/BACKGROU.PAS#L760) |
 
 ## Events
 

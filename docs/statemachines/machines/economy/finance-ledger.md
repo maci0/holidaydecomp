@@ -42,15 +42,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Tracking | book | `lanMatch == 0` | Tracking | Retail: the amount is added to the window's row. | `current += amount` |  | [`GELDMENU.PAS:747`](../../../../src/main/GELDMENU.PAS#L747) |
-| 1 | Tracking | book | `lanMatch != 0` | LAN tracking (experimental) | LAN match: book per company (owner 0 means ActiveCompany). | `current += amount` |  | [`GELDMENU.PAS:741`](../../../../src/main/GELDMENU.PAS#L741) |
-| 2 | LAN tracking (experimental) | book |  | LAN tracking (experimental) | Further LAN bookings. | `current += amount` |  | [`GELDMENU.PAS:741`](../../../../src/main/GELDMENU.PAS#L741) |
-| 3 | Tracking | year-end | `lanMatch == 0` | Tracking | Totals refreshed, current rows copied to previous and zeroed. | `previous = current`<br>`current = 0` | `RefreshFinanceAccountTotals` `RefreshFinanceTotalsIfVisible` | [`GELDMENU.PAS:1119`](../../../../src/main/GELDMENU.PAS#L1119) |
-| 4 | LAN tracking (experimental) | year-end |  | LAN tracking (experimental) | Each LAN company's rows roll; the window reselects ActiveCompany. | `previous = current`<br>`current = 0` | `SelectLanFinanceCompany` | [`GELDMENU.PAS:1110`](../../../../src/main/GELDMENU.PAS#L1110) |
-| 5 | Tracking | sample | `count < 120` | Tracking | Ring not full: append. | `count += 1` |  | [`GELDMENU.PAS:1004`](../../../../src/main/GELDMENU.PAS#L1004) |
-| 6 | Tracking | sample | `count >= 120` | Tracking | Ring full: overwrite the oldest sample. | `first = (first + 1) % 120` |  | [`GELDMENU.PAS:1006`](../../../../src/main/GELDMENU.PAS#L1006) |
-| 7 | LAN tracking (experimental) | sample | `count < 120` | LAN tracking (experimental) | Samples are taken the same way in LAN games. | `count += 1` |  | [`GELDMENU.PAS:1004`](../../../../src/main/GELDMENU.PAS#L1004) |
-| 8 | any state | new-game |  | Tracking | New game clears both years (and LanFinanceAccounts in PLUS). | `current = 0`<br>`previous = 0` |  | [`GELDMENU.PAS:1081`](../../../../src/main/GELDMENU.PAS#L1081) |
+| 0 | Tracking | book | `lanMatch == 0` | Tracking | Retail: the amount is added to the window's row. | `current += amount` |  | [`GELDMENU.PAS:761`](../../../../src/main/GELDMENU.PAS#L761) |
+| 1 | Tracking | book | `lanMatch != 0` | LAN tracking (experimental) | LAN match: book per company (owner 0 means ActiveCompany). | `current += amount` |  | [`GELDMENU.PAS:755`](../../../../src/main/GELDMENU.PAS#L755) |
+| 2 | LAN tracking (experimental) | book |  | LAN tracking (experimental) | Further LAN bookings. | `current += amount` |  | [`GELDMENU.PAS:755`](../../../../src/main/GELDMENU.PAS#L755) |
+| 3 | Tracking | year-end | `lanMatch == 0` | Tracking | Totals refreshed, current rows copied to previous and zeroed. | `previous = current`<br>`current = 0` | `RefreshFinanceAccountTotals` `RefreshFinanceTotalsIfVisible` | [`GELDMENU.PAS:1133`](../../../../src/main/GELDMENU.PAS#L1133) |
+| 4 | LAN tracking (experimental) | year-end |  | LAN tracking (experimental) | Each LAN company's rows roll; the window reselects ActiveCompany. | `previous = current`<br>`current = 0` | `SelectLanFinanceCompany` | [`GELDMENU.PAS:1124`](../../../../src/main/GELDMENU.PAS#L1124) |
+| 5 | Tracking | sample | `count < 120` | Tracking | Ring not full: append. | `count += 1` |  | [`GELDMENU.PAS:1018`](../../../../src/main/GELDMENU.PAS#L1018) |
+| 6 | Tracking | sample | `count >= 120` | Tracking | Ring full: overwrite the oldest sample. | `first = (first + 1) % 120` |  | [`GELDMENU.PAS:1020`](../../../../src/main/GELDMENU.PAS#L1020) |
+| 7 | LAN tracking (experimental) | sample | `count < 120` | LAN tracking (experimental) | Samples are taken the same way in LAN games. | `count += 1` |  | [`GELDMENU.PAS:1018`](../../../../src/main/GELDMENU.PAS#L1018) |
+| 8 | any state | new-game |  | Tracking | New game clears both years (and LanFinanceAccounts in PLUS). | `current = 0`<br>`previous = 0` |  | [`GELDMENU.PAS:1095`](../../../../src/main/GELDMENU.PAS#L1095) |
 
 ## Events
 

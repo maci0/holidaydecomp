@@ -51,10 +51,10 @@ stateDiagram-v2
 | 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2112`](../../../../src/main/ABRECHNE.PAS#L2112) |
 | 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event (DATEN or TIMEEVNT) calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:290`](../../../../src/main/AUKTION.PAS#L290) |
 | 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:229`](../../../../src/main/AUKTION.PAS#L229) |
-| 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`DATEN.PAS:1696`](../../../../src/main/DATEN.PAS#L1696) |
-| 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1264`](../../../../src/main/GELDMENU.PAS#L1264) |
+| 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`DATEN.PAS:1710`](../../../../src/main/DATEN.PAS#L1710) |
+| 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1278`](../../../../src/main/GELDMENU.PAS#L1278) |
 | 6 | Island economy at rest | to-finance-ledger |  | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |  |  | [`ABRECHNE.PAS:1971`](../../../../src/main/ABRECHNE.PAS#L1971) |
-| 7 | Finance ledger and history | done |  | Island economy at rest | Finance ledger and history has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1124`](../../../../src/main/GELDMENU.PAS#L1124) |
+| 7 | Finance ledger and history | done |  | Island economy at rest | Finance ledger and history has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1138`](../../../../src/main/GELDMENU.PAS#L1138) |
 
 ## Events
 
