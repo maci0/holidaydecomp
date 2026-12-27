@@ -12,6 +12,49 @@ const
   { Main-menu items are the mode-bar cells 0..22; this value means none. }
   NoMainMenuItem = 23;
 
+  BuildCtrlWindow = 0;
+  BuildCtrlClose = 1;
+  BuildCtrlTitleBar = 2;
+  BuildCtrlHeading = 3;
+  BuildCtrlScrollUp = 4;
+  BuildCtrlScrollUpHit = 5;
+  BuildCtrlScrollDown = 6;
+  BuildCtrlScrollDownHit = 7;
+  BuildCtrlChoiceList = 8;
+  BuildCtrlPreview = 9;
+  BuildCtrlRotate = 10;
+  BuildCtrlBuildingName = 11;
+  BuildCtrlPriceLabel = 13;
+  BuildCtrlPriceValue = 14;
+  BuildCtrlPriceCurrency = 15;
+  BuildCtrlBuildTimeLabel = 16;
+  BuildCtrlBuildTimeValue = 17;
+  BuildCtrlCategoryValue = 18;
+  BuildCtrlMaintenanceLabel = 19;
+  BuildCtrlMaintenanceValue = 20;
+  BuildCtrlMaintenanceCurrency = 21;
+  BuildCtrlCapacityLabel = 22;
+  BuildCtrlCapacityValue = 23;
+  BuildCtrlCapacityUnit = 24;
+  BuildCtrlRevenueLabel = 25;
+  BuildCtrlRevenueValue = 26;
+  BuildCtrlRevenueCurrency = 27;
+  BuildCtrlCancel = 28;
+  BuildCtrlCancelHit = 29;
+  BuildCtrlKeepTool = 30;
+  BuildCtrlKeepToolHit = 31;
+
+  BuildCaptionPrice = 0;
+  BuildCaptionBuildTime = 1;
+  BuildCaptionMaintenance = 2;
+  BuildCaptionCurrencyPerMonth = 3;
+  BuildCaptionCapacity = 4;
+  BuildCaptionCapacityUnit = 5;
+  BuildCaptionRent = 6;
+  BuildCaptionFee = 7;
+  BuildCaptionCancel = 8;
+  BuildCaptionKeepTool = 9;
+
 type
   TBuildMenuHitCell = packed record
     case Byte of
@@ -169,60 +212,60 @@ procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton;
 begin
   if Button = mbLeft then
   begin
-    if HitTestBuildMenuControl(X, Y, 1) then
+    if HitTestBuildMenuControl(X, Y, BuildCtrlClose) then
     begin
-      PressedControl := 1;
+      PressedControl := BuildCtrlClose;
       DrawPressedBuildMenuCloseButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if (CanRotateChoice <> 0) and HitTestBuildMenuControl(X, Y, 10) then
+    else if (CanRotateChoice <> 0) and HitTestBuildMenuControl(X, Y, BuildCtrlRotate) then
     begin
-      PressedControl := 10;
+      PressedControl := BuildCtrlRotate;
       DrawPressedBuildRotationButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if HitTestBuildMenuControl(X, Y, 5) then
+    else if HitTestBuildMenuControl(X, Y, BuildCtrlScrollUpHit) then
     begin
-      PressedControl := 5;
+      PressedControl := BuildCtrlScrollUpHit;
       DrawPressedBuildScrollUpButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if HitTestBuildMenuControl(X, Y, 7) then
+    else if HitTestBuildMenuControl(X, Y, BuildCtrlScrollDownHit) then
     begin
-      PressedControl := 7;
+      PressedControl := BuildCtrlScrollDownHit;
       DrawPressedBuildScrollDownButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if HitTestBuildMenuControl(X, Y, 8) then
+    else if HitTestBuildMenuControl(X, Y, BuildCtrlChoiceList) then
     begin
-      SelectBuildChoiceAtListY(Y - ControlBounds^[LayoutIndex, 8].Top);
+      SelectBuildChoiceAtListY(Y - ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Top);
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
       if ssDouble in Shift then
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
-    else if HitTestBuildMenuControl(X, Y, 31) then
+    else if HitTestBuildMenuControl(X, Y, BuildCtrlKeepToolHit) then
     begin
-      PressedControl := 31;
+      PressedControl := BuildCtrlKeepToolHit;
       DrawPressedBuildMenuKeepToolButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if HitTestBuildMenuControl(X, Y, 29) then
+    else if HitTestBuildMenuControl(X, Y, BuildCtrlCancelHit) then
     begin
-      PressedControl := 29;
+      PressedControl := BuildCtrlCancelHit;
       DrawPressedBuildMenuCancelButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end;
   end;
-  if HitTestBuildMenuControl(X, Y, 2) then
+  if HitTestBuildMenuControl(X, Y, BuildCtrlTitleBar) then
   begin
-    PressedControl := 2;
+    PressedControl := BuildCtrlTitleBar;
     WinProcs.GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
     DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
@@ -236,7 +279,7 @@ procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
 begin
-  if PressedControl = 2 then
+  if PressedControl = BuildCtrlTitleBar then
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(CursorPos);
@@ -252,63 +295,63 @@ procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; S
 begin
   if Button = mbLeft then
   begin
-    if PressedControl = 1 then
+    if PressedControl = BuildCtrlClose then
     begin
       RestoreBuildMenuCloseButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestBuildMenuControl(X, Y, 1) then
+      if HitTestBuildMenuControl(X, Y, BuildCtrlClose) then
       begin
         DeactivateModeAndSelectDefault(MainMenuItem);
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
-    else if PressedControl = 29 then
+    else if PressedControl = BuildCtrlCancelHit then
     begin
       RestoreBuildMenuCancelButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestBuildMenuControl(X, Y, 29) then
+      if HitTestBuildMenuControl(X, Y, BuildCtrlCancelHit) then
       begin
         DeactivateModeAndSelectDefault(MainMenuItem);
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
       end;
     end
-    else if PressedControl = 31 then
+    else if PressedControl = BuildCtrlKeepToolHit then
     begin
       RestoreBuildMenuKeepToolButton;
       Baumenuebild.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestBuildMenuControl(X, Y, 31) then
+      if HitTestBuildMenuControl(X, Y, BuildCtrlKeepToolHit) then
         TBaumenue(MAP.BuildMenuFormPtr).CollapseBuildMenu;
     end
-    else if PressedControl = 10 then
+    else if PressedControl = BuildCtrlRotate then
     begin
       ReleaseBuildRotationButton;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestBuildMenuControl(X, Y, 10) then
+      if HitTestBuildMenuControl(X, Y, BuildCtrlRotate) then
       begin
         ChoiceRotation[BuildMode] := (ChoiceRotation[BuildMode] + 1) mod 4;
         DrawSelectedBuildingDetails;
       end;
       Baumenuebild.Refresh;
     end
-    else if PressedControl = 5 then
+    else if PressedControl = BuildCtrlScrollUpHit then
     begin
       RestoreBuildScrollUpButton;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestBuildMenuControl(X, Y, 5) then
+      if HitTestBuildMenuControl(X, Y, BuildCtrlScrollUpHit) then
       begin
         FirstVisibleChoice^[BuildMode] := GFX.MaxInt32(0, FirstVisibleChoice^[BuildMode] - 1);
         DrawBuildMenuChoiceList;
       end;
       Baumenuebild.Refresh;
     end
-    else if PressedControl = 7 then
+    else if PressedControl = BuildCtrlScrollDownHit then
     begin
       RestoreBuildScrollDownButton;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestBuildMenuControl(X, Y, 7) then
+      if HitTestBuildMenuControl(X, Y, BuildCtrlScrollDownHit) then
       begin
         FirstVisibleChoice^[BuildMode] :=
           GFX.MinInt32(GFX.MaxInt32(0,
@@ -319,12 +362,12 @@ begin
       Baumenuebild.Refresh;
     end;
   end;
-  if (PressedControl = 2) and (TitleDoubleClick = 0) then
+  if (PressedControl = BuildCtrlTitleBar) and (TitleDoubleClick = 0) then
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight :=
 {$IFDEF PLUS}
       Baumenuebild.Height;
 {$ELSE}
-      ControlBounds^[LayoutIndex, 0].Bottom + 1;
+      ControlBounds^[LayoutIndex, BuildCtrlWindow].Bottom + 1;
 {$ENDIF}
   PressedControl := 0;
 end;
@@ -450,8 +493,8 @@ var
     BlitHeight := Frames^[Tile].Height;
     RightClip := GFX.ClampNonNegative(X + BlitWidth - ClipWidth);
     BottomClip := GFX.ClampNonNegative(Y + BlitHeight - ClipHeight);
-    X := ControlBounds^[LayoutIndex, 9].Left + X + LeftClip;
-    Y := ControlBounds^[LayoutIndex, 9].Top + Y + TopClip;
+    X := ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + X + LeftClip;
+    Y := ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + Y + TopClip;
     BlitWidth := BlitWidth - LeftClip - RightClip;
     BlitHeight := BlitHeight - TopClip - BottomClip;
 {$IFDEF PLUS}
@@ -497,11 +540,11 @@ begin
   FirstTile := Word(Defs^[Kind].FirstObjectIndex);
   { kept: VariantSpan is not read; dropping the store changes the generated code. }
   VariantSpan := Word(Defs^[Kind].VariantSpan);
-  ClipWidth := ControlBounds^[LayoutIndex, 9].Right - ControlBounds^[LayoutIndex, 9].Left + 1;
-  ClipHeight := ControlBounds^[LayoutIndex, 9].Bottom - ControlBounds^[LayoutIndex, 9].Top + 1;
+  ClipWidth := ControlBounds^[LayoutIndex, BuildCtrlPreview].Right - ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1;
+  ClipHeight := ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom - ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1;
   { kept: the original never reads CenterX/CenterY; dropping the stores changes the generated code. }
-  CenterX := ControlBounds^[LayoutIndex, 9].Left + ClipWidth div 2;
-  CenterY := ControlBounds^[LayoutIndex, 9].Top + ClipHeight div 2;
+  CenterX := ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + ClipWidth div 2;
+  CenterY := ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + ClipHeight div 2;
   ColumnCount := Word(Defs^[Kind].Width);
   RowCount := Word(Defs^[Kind].Height);
   Sum := ColumnCount + RowCount;
@@ -552,15 +595,21 @@ begin
 {$IFDEF PLUS}
   if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
     BlitScaledUI(Baumenuebild,
-      ControlBounds^[LayoutIndex, 9].Left, ControlBounds^[LayoutIndex, 9].Top,
-      ControlBounds^[LayoutIndex, 9].Right - ControlBounds^[LayoutIndex, 9].Left + 1,
-      ControlBounds^[LayoutIndex, 9].Bottom - ControlBounds^[LayoutIndex, 9].Top + 1,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Left,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Top,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Right -
+        ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom -
+        ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1,
       MenuBitmaps.SandBackground, 0, 0)
   else
     BlitScaledUI(Baumenuebild,
-      ControlBounds^[LayoutIndex, 9].Left, ControlBounds^[LayoutIndex, 9].Top,
-      ControlBounds^[LayoutIndex, 9].Right - ControlBounds^[LayoutIndex, 9].Left + 1,
-      ControlBounds^[LayoutIndex, 9].Bottom - ControlBounds^[LayoutIndex, 9].Top + 1,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Left,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Top,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Right -
+        ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1,
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom -
+        ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1,
       MenuBitmaps.GrassBackground, 0, 0);
   Exit;
 {$ENDIF}
@@ -569,16 +618,14 @@ begin
     SourceDC := MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := MenuBitmaps.GrassBackground.Canvas.Handle;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
-{$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 9].Left,
-    ControlBounds^[LayoutIndex, 9].Top,
-    ControlBounds^[LayoutIndex, 9].Right - ControlBounds^[LayoutIndex, 9].Left + 1,
-    ControlBounds^[LayoutIndex, 9].Bottom - ControlBounds^[LayoutIndex, 9].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlPreview].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlPreview].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlPreview].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 end;
 
@@ -612,11 +659,7 @@ begin
     1: SourceDC := MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
-{$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC,
     ControlBounds^[LayoutIndex, ControlIndex].Left,
     ControlBounds^[LayoutIndex, ControlIndex].Top,
@@ -633,19 +676,23 @@ var
 begin
 {$IFDEF PLUS}
   DrawBuildRotateGlyph(Baumenuebild,
-    ControlBounds^[LayoutIndex, 10].Left,
-    ControlBounds^[LayoutIndex, 10].Top,
-    ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
-    ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Top + 1,
     MenuBitmaps.RotationButton, False);
 {$ELSE}
   SourceDC := MenuBitmaps.RotationButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 10].Left,
-    ControlBounds^[LayoutIndex, 10].Top,
-    ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
-    ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -666,11 +713,7 @@ begin
     1: SourceDC := MenuBitmaps.FirstLayoutBackground.Canvas.Handle;
     2: SourceDC := MenuBitmaps.SecondLayoutBackground.Canvas.Handle;
   end;
-{$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(Baumenuebild).Handle;
-{$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;
-{$ENDIF}
   WinProcs.BitBlt(DestinationDC, X0, Y0, X1 - X0 + 1, Y1 - Y0 + 1, SourceDC, X0, Y0, SRCCOPY);
 end;
 
@@ -711,20 +754,24 @@ begin
           MAP.SelectedConstructionKindWord := ChoiceVariants^[BuildMode, SelectedChoice[BuildMode], 0];
       end;
   end;
-  DrawBuildMenuControlText(11, 1, 10, MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord]);
-  DrawBuildMenuControlText(14, 2, 9,
-    GFX.FormatScaledInteger(GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].BasePrice));
-  DrawBuildMenuControlText(17, 2, 9,
-    IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].BuildTime));
-  DrawBuildMenuControlText(18, 0, 9,
+  DrawBuildMenuControlText(BuildCtrlBuildingName, TextAlignCenter, 10,
+    MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord]);
+  DrawBuildMenuControlText(BuildCtrlPriceValue, TextAlignRight, 9,
+    GFX.FormatScaledInteger(
+      GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].BasePrice));
+  DrawBuildMenuControlText(BuildCtrlBuildTimeValue, TextAlignRight, 9,
+    IntToStr(
+      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].BuildTime));
+  DrawBuildMenuControlText(BuildCtrlCategoryValue, TextAlignLeft, 9,
     MAP.BuildingCategoryNamesPtr^[
       GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category]);
-  DrawBuildMenuControlText(20, 2, 9, GFX.FormatScaledInteger(
+  DrawBuildMenuControlText(BuildCtrlMaintenanceValue, TextAlignRight, 9, GFX.FormatScaledInteger(
     GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].MaintenanceCost));
-  DrawBuildMenuControlText(26, 2, 9, GFX.FormatScaledInteger(
+  DrawBuildMenuControlText(BuildCtrlRevenueValue, TextAlignRight, 9, GFX.FormatScaledInteger(
     GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].RevenueRate));
-  DrawBuildMenuControlText(23, 2, 9,
-    IntToStr(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Capacity));
+  DrawBuildMenuControlText(BuildCtrlCapacityValue, TextAlignRight, 9,
+    IntToStr(
+      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Capacity));
   DrawBuildingPreviewBackground;
   DrawBuildingPreview;
   if CanRotateChoice <> 0 then RestoreBuildRotationButton;
@@ -738,13 +785,15 @@ procedure TBaumenue.DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: strin
 var
   RowTop: Integer;
 begin
-  RowTop := ControlBounds^[LayoutIndex, 8].Top + 2 + Row * ChoiceRowHeight;
-  RestoreBuildMenuRect(ControlBounds^[LayoutIndex, 8].Left, RowTop + 1,
-    ControlBounds^[LayoutIndex, 8].Right, RowTop + ChoiceRowHeight);
+  RowTop := ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Top + 2 + Row * ChoiceRowHeight;
+  RestoreBuildMenuRect(ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left, RowTop + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Right, RowTop + ChoiceRowHeight);
   if Selected <> 0 then
-    GFX.DrawBitmapText(Baumenuebild, 10, ControlBounds^[LayoutIndex, 8].Left + 2, RowTop, 200, 0, TextAlignLeft, Text)
+    GFX.DrawBitmapText(Baumenuebild, 10, ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left + 2,
+      RowTop, 200, 0, TextAlignLeft, Text)
   else
-    GFX.DrawBitmapText(Baumenuebild, 9, ControlBounds^[LayoutIndex, 8].Left + 2, RowTop, 200, 0, TextAlignLeft, Text);
+    GFX.DrawBitmapText(Baumenuebild, 9, ControlBounds^[LayoutIndex, BuildCtrlChoiceList].Left + 2,
+      RowTop, 200, 0, TextAlignLeft, Text);
 end;
 
 { ADDRESS: MAIN 0x00031a43 }
@@ -774,29 +823,31 @@ end;
 { ADDRESS: MAIN 0x00031b5e }
 procedure TBaumenue.DrawBuildMenuModeLabels;
 begin
-  DrawBuildMenuControlText(3, 1, 1, ModeCaptions^[BuildMode]);
-  DrawBuildMenuControlText(13, 0, 9, ControlCaptions^[0]);
-  DrawBuildMenuControlText(15, 0, 9, MAP.SharedTextPointers.CurrencyTextPtr^);
-  DrawBuildMenuControlText(16, 0, 9, ControlCaptions^[1]);
-  DrawBuildMenuControlText(19, 0, 9, ControlCaptions^[2]);
-  DrawBuildMenuControlText(21, 0, 9, ControlCaptions^[3]);
-  DrawBuildMenuControlText(22, 0, 9, ControlCaptions^[4]);
-  DrawBuildMenuControlText(24, 0, 9, ControlCaptions^[5]);
+  DrawBuildMenuControlText(BuildCtrlHeading, TextAlignCenter, 1, ModeCaptions^[BuildMode]);
+  DrawBuildMenuControlText(BuildCtrlPriceLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionPrice]);
+  DrawBuildMenuControlText(BuildCtrlPriceCurrency, TextAlignLeft, 9, MAP.SharedTextPointers.CurrencyTextPtr^);
+  DrawBuildMenuControlText(BuildCtrlBuildTimeLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionBuildTime]);
+  DrawBuildMenuControlText(BuildCtrlMaintenanceLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionMaintenance]);
+  DrawBuildMenuControlText(BuildCtrlMaintenanceCurrency, TextAlignLeft, 9,
+    ControlCaptions^[BuildCaptionCurrencyPerMonth]);
+  DrawBuildMenuControlText(BuildCtrlCapacityLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionCapacity]);
+  DrawBuildMenuControlText(BuildCtrlCapacityUnit, TextAlignLeft, 9, ControlCaptions^[BuildCaptionCapacityUnit]);
   case BuildMode of
-    9, 10: DrawBuildMenuControlText(25, 0, 9, ControlCaptions^[6]);
+    9, 10: DrawBuildMenuControlText(BuildCtrlRevenueLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionRent]);
   else
-    DrawBuildMenuControlText(25, 0, 9, ControlCaptions^[7]);
+    DrawBuildMenuControlText(BuildCtrlRevenueLabel, TextAlignLeft, 9, ControlCaptions^[BuildCaptionFee]);
   end;
-  DrawBuildMenuControlText(27, 0, 9, ControlCaptions^[3]);
-  DrawBuildMenuButtonLabel(30, ControlCaptions^[9]);
-  DrawBuildMenuButtonLabel(28, ControlCaptions^[8]);
+  DrawBuildMenuControlText(BuildCtrlRevenueCurrency, TextAlignLeft, 9,
+    ControlCaptions^[BuildCaptionCurrencyPerMonth]);
+  DrawBuildMenuButtonLabel(BuildCtrlKeepTool, ControlCaptions^[BuildCaptionKeepTool]);
+  DrawBuildMenuButtonLabel(BuildCtrlCancel, ControlCaptions^[BuildCaptionCancel]);
   DrawBuildMenuChoiceList;
 end;
 
 { ADDRESS: MAIN 0x00031cff }
 procedure TBaumenue.RestoreBuildMenuCloseButton;
 begin
-  RestoreBuildMenuControlBitmap(1);
+  RestoreBuildMenuControlBitmap(BuildCtrlClose);
 end;
 
 { ADDRESS: MAIN 0x00031d12 }
@@ -808,15 +859,15 @@ end;
 { ADDRESS: MAIN 0x00031d23 }
 procedure TBaumenue.RestoreBuildMenuKeepToolButton;
 begin
-  RestoreBuildMenuControlBitmap(30);
-  DrawBuildMenuButtonLabel(30, ControlCaptions^[9]);
+  RestoreBuildMenuControlBitmap(BuildCtrlKeepTool);
+  DrawBuildMenuButtonLabel(BuildCtrlKeepTool, ControlCaptions^[BuildCaptionKeepTool]);
 end;
 
 { ADDRESS: MAIN 0x00031d50 }
 procedure TBaumenue.RestoreBuildMenuCancelButton;
 begin
-  RestoreBuildMenuControlBitmap(28);
-  DrawBuildMenuButtonLabel(28, ControlCaptions^[8]);
+  RestoreBuildMenuControlBitmap(BuildCtrlCancel);
+  DrawBuildMenuButtonLabel(BuildCtrlCancel, ControlCaptions^[BuildCaptionCancel]);
 end;
 
 { ADDRESS: MAIN 0x00031d7d }
@@ -826,19 +877,23 @@ var
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
-    ControlBounds^[LayoutIndex, 1].Left,
-    ControlBounds^[LayoutIndex, 1].Top,
-    ControlBounds^[LayoutIndex, 1].Right - ControlBounds^[LayoutIndex, 1].Left + 1,
-    ControlBounds^[LayoutIndex, 1].Bottom - ControlBounds^[LayoutIndex, 1].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlClose].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlClose].Top + 1,
     Graphics.TBitmap(MAP.SharedButtonBitmaps[1]), 0, 0);
 {$ELSE}
   SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 1].Left,
-    ControlBounds^[LayoutIndex, 1].Top,
-    ControlBounds^[LayoutIndex, 1].Right - ControlBounds^[LayoutIndex, 1].Left + 1,
-    ControlBounds^[LayoutIndex, 1].Bottom - ControlBounds^[LayoutIndex, 1].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlClose].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlClose].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlClose].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -850,19 +905,23 @@ var
 begin
 {$IFDEF PLUS}
   DrawBuildRotateGlyph(Baumenuebild,
-    ControlBounds^[LayoutIndex, 10].Left,
-    ControlBounds^[LayoutIndex, 10].Top,
-    ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
-    ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Top + 1,
     MenuBitmaps.PressedRotationButton, True);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedRotationButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 10].Left,
-    ControlBounds^[LayoutIndex, 10].Top,
-    ControlBounds^[LayoutIndex, 10].Right - ControlBounds^[LayoutIndex, 10].Left + 1,
-    ControlBounds^[LayoutIndex, 10].Bottom - ControlBounds^[LayoutIndex, 10].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlRotate].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlRotate].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -874,22 +933,26 @@ var
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
-    ControlBounds^[LayoutIndex, 30].Left,
-    ControlBounds^[LayoutIndex, 30].Top,
-    ControlBounds^[LayoutIndex, 30].Right - ControlBounds^[LayoutIndex, 30].Left + 1,
-    ControlBounds^[LayoutIndex, 30].Bottom - ControlBounds^[LayoutIndex, 30].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Top + 1,
     MenuBitmaps.PressedButton, 0, 0);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 30].Left,
-    ControlBounds^[LayoutIndex, 30].Top,
-    ControlBounds^[LayoutIndex, 30].Right - ControlBounds^[LayoutIndex, 30].Left + 1,
-    ControlBounds^[LayoutIndex, 30].Bottom - ControlBounds^[LayoutIndex, 30].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlKeepTool].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
-  DrawBuildMenuButtonLabel(31, ControlCaptions^[9]);
+  DrawBuildMenuButtonLabel(BuildCtrlKeepToolHit, ControlCaptions^[BuildCaptionKeepTool]);
 end;
 
 { ADDRESS: MAIN 0x00032069 }
@@ -899,22 +962,26 @@ var
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
-    ControlBounds^[LayoutIndex, 28].Left,
-    ControlBounds^[LayoutIndex, 28].Top,
-    ControlBounds^[LayoutIndex, 28].Right - ControlBounds^[LayoutIndex, 28].Left + 1,
-    ControlBounds^[LayoutIndex, 28].Bottom - ControlBounds^[LayoutIndex, 28].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlCancel].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlCancel].Top + 1,
     MenuBitmaps.PressedButton, 0, 0);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedButton.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 28].Left,
-    ControlBounds^[LayoutIndex, 28].Top,
-    ControlBounds^[LayoutIndex, 28].Right - ControlBounds^[LayoutIndex, 28].Left + 1,
-    ControlBounds^[LayoutIndex, 28].Bottom - ControlBounds^[LayoutIndex, 28].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlCancel].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlCancel].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlCancel].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
-  DrawBuildMenuButtonLabel(29, ControlCaptions^[8]);
+  DrawBuildMenuButtonLabel(BuildCtrlCancelHit, ControlCaptions^[BuildCaptionCancel]);
 end;
 
 { ADDRESS: MAIN 0x00032171 }
@@ -924,19 +991,23 @@ var
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
-    ControlBounds^[LayoutIndex, 4].Left,
-    ControlBounds^[LayoutIndex, 4].Top,
-    ControlBounds^[LayoutIndex, 4].Right - ControlBounds^[LayoutIndex, 4].Left + 1,
-    ControlBounds^[LayoutIndex, 4].Bottom - ControlBounds^[LayoutIndex, 4].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Top + 1,
     MenuBitmaps.PressedScrollUp, 0, 0);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedScrollUp.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 4].Left,
-    ControlBounds^[LayoutIndex, 4].Top,
-    ControlBounds^[LayoutIndex, 4].Right - ControlBounds^[LayoutIndex, 4].Left + 1,
-    ControlBounds^[LayoutIndex, 4].Bottom - ControlBounds^[LayoutIndex, 4].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollUp].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -944,7 +1015,7 @@ end;
 { ADDRESS: MAIN 0x00032265 }
 procedure TBaumenue.RestoreBuildScrollUpButton;
 begin
-  RestoreBuildMenuControlBitmap(4);
+  RestoreBuildMenuControlBitmap(BuildCtrlScrollUp);
 end;
 
 { ADDRESS: MAIN 0x00032278 }
@@ -954,19 +1025,23 @@ var
 begin
 {$IFDEF PLUS}
   BlitScaledUI(Baumenuebild,
-    ControlBounds^[LayoutIndex, 6].Left,
-    ControlBounds^[LayoutIndex, 6].Top,
-    ControlBounds^[LayoutIndex, 6].Right - ControlBounds^[LayoutIndex, 6].Left + 1,
-    ControlBounds^[LayoutIndex, 6].Bottom - ControlBounds^[LayoutIndex, 6].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Top + 1,
     MenuBitmaps.PressedScrollDown, 0, 0);
 {$ELSE}
   SourceDC := MenuBitmaps.PressedScrollDown.Canvas.Handle;
   DestinationDC := Baumenuebild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC,
-    ControlBounds^[LayoutIndex, 6].Left,
-    ControlBounds^[LayoutIndex, 6].Top,
-    ControlBounds^[LayoutIndex, 6].Right - ControlBounds^[LayoutIndex, 6].Left + 1,
-    ControlBounds^[LayoutIndex, 6].Bottom - ControlBounds^[LayoutIndex, 6].Top + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Left,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Top,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Right -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Left + 1,
+    ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Bottom -
+      ControlBounds^[LayoutIndex, BuildCtrlScrollDown].Top + 1,
     SourceDC, 0, 0, SRCCOPY);
 {$ENDIF}
 end;
@@ -974,7 +1049,7 @@ end;
 { ADDRESS: MAIN 0x0003236c }
 procedure TBaumenue.RestoreBuildScrollDownButton;
 begin
-  RestoreBuildMenuControlBitmap(6);
+  RestoreBuildMenuControlBitmap(BuildCtrlScrollDown);
 end;
 
 { ADDRESS: MAIN 0x0003237f }
@@ -1102,8 +1177,8 @@ begin
     LayoutIndex := 1;
   end;
   PressedControl := 0;
-  Baumenuebild.Width := ControlBounds^[LayoutIndex, 0].Right + 1;
-  Baumenuebild.Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
+  Baumenuebild.Width := ControlBounds^[LayoutIndex, BuildCtrlWindow].Right + 1;
+  Baumenuebild.Height := ControlBounds^[LayoutIndex, BuildCtrlWindow].Bottom + 1;
   Baumenuebild.Left := 0;
   Baumenuebild.Top := 0;
 {$IFDEF PLUS}
@@ -1116,7 +1191,7 @@ begin
     RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
   end;
 {$ENDIF}
-  RestoreBuildMenuControlBitmap(0);
+  RestoreBuildMenuControlBitmap(BuildCtrlWindow);
   DrawBuildMenuModeLabels;
   DrawSelectedBuildingDetails;
   Baumenuebild.Refresh;
@@ -1134,9 +1209,9 @@ begin
     LayoutIndex := 1;
   end;
   PressedControl := 0;
-  Width := ControlBounds^[LayoutIndex, 0].Right + 1;
-  Baumenuebild.Width := ControlBounds^[LayoutIndex, 0].Right + 1;
-  Baumenuebild.Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
+  Width := ControlBounds^[LayoutIndex, BuildCtrlWindow].Right + 1;
+  Baumenuebild.Width := ControlBounds^[LayoutIndex, BuildCtrlWindow].Right + 1;
+  Baumenuebild.Height := ControlBounds^[LayoutIndex, BuildCtrlWindow].Bottom + 1;
   Baumenuebild.Left := 0;
   Baumenuebild.Top := 0;
 {$IFDEF PLUS}
@@ -1144,7 +1219,7 @@ begin
   ScaleImage(Baumenuebild);
   Width := Baumenuebild.Width;
 {$ENDIF}
-  RestoreBuildMenuControlBitmap(0);
+  RestoreBuildMenuControlBitmap(BuildCtrlWindow);
   DrawBuildMenuModeLabels;
   DrawSelectedBuildingDetails;
   Baumenuebild.Refresh;
@@ -1155,7 +1230,7 @@ begin
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ELSE}
   Left := GFX.MinInt32(Left, Integer(MAP.DisplayWidth) - Width - 1);
-  Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
+  Height := ControlBounds^[LayoutIndex, BuildCtrlWindow].Bottom + 1;
 {$ENDIF}
   PlaySoundEffect(SoundWindowOpen);
 end;
@@ -1215,8 +1290,8 @@ begin
   Height := 0;
   Show;
   LayoutIndex := 2;
-  Baumenuebild.Width := ControlBounds^[LayoutIndex, 0].Right + 1;
-  Baumenuebild.Height := ControlBounds^[LayoutIndex, 0].Bottom + 1;
+  Baumenuebild.Width := ControlBounds^[LayoutIndex, BuildCtrlWindow].Right + 1;
+  Baumenuebild.Height := ControlBounds^[LayoutIndex, BuildCtrlWindow].Bottom + 1;
   Baumenuebild.Left := 0;
   Baumenuebild.Top := 0;
 {$IFDEF PLUS}
@@ -1224,7 +1299,7 @@ begin
   ScaleImage(Baumenuebild);
   Width := Baumenuebild.Width;
 {$ENDIF}
-  RestoreBuildMenuControlBitmap(0);
+  RestoreBuildMenuControlBitmap(BuildCtrlWindow);
   ActiveToolLayoutShown := 0;
 {$IFDEF PLUS}
   Top := TControl(MAP.MainScreenFormPtr).Top + 59 * UIScale;

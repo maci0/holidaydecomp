@@ -26,10 +26,12 @@ class BaumenuPreviewTest(unittest.TestCase):
         parent = source[start:end].rstrip()
         form_end = source.index("    function HitTestBuildMenuControl(", form_start)
         form = source[form_start:form_end] + "    procedure DrawBuildingPreview;\n  end;\n"
+        build_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/baumenu-preview-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls;\n" + types + form
+            "unit BMATCHU;{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls;\n"
+            + build_consts + "\n" + types + form
             + "\nprocedure InspectViews(var A,B,C,D,E,F,G,H,I);\n"
             + "var ProbeForm:TBaumenue;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")

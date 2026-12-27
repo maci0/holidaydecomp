@@ -1692,19 +1692,21 @@ begin
       VK_ESCAPE, Ord('Q'):
         if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
           TForm(MAP.EndFormPtr).Show;
-      Ord('1'), Ord('D'): ToggleModeButtonFromKeyboard(0);
+      Ord('1'), Ord('D'): ToggleModeButtonFromKeyboard(MAP.ModeButtonFileMenu);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-      Ord('2'), VK_PAUSE, Ord('P'): ToggleModeButtonFromKeyboard(1);
-      Ord('3'), Ord('O'): ToggleModeButtonFromKeyboard(2);
-      Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(3);
-      Ord('5'), Ord('G'): ToggleModeButtonFromKeyboard(4);
-      Ord('6'), Ord('U'), 186: ToggleModeButtonFromKeyboard(5); { 186 is the German-layout U-umlaut key }
-      Ord('7'), Ord('H'): ToggleModeButtonFromKeyboard(6);
-      Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(7);
-      Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(8);
-      Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(21);
+      Ord('2'), VK_PAUSE, Ord('P'): ToggleModeButtonFromKeyboard(MAP.ModeButtonPause);
+      Ord('3'), Ord('O'): ToggleModeButtonFromKeyboard(MAP.ModeButtonOptions);
+      Ord('4'), Ord('N'): ToggleModeButtonFromKeyboard(MAP.ModeButtonNewsMonitor);
+      Ord('5'), Ord('G'): ToggleModeButtonFromKeyboard(MAP.ModeButtonFinances);
+      { 186 is the German-layout U-umlaut key. }
+      Ord('6'), Ord('U'), 186: ToggleModeButtonFromKeyboard(MAP.ModeButtonOverviewMap);
+      Ord('7'), Ord('H'): ToggleModeButtonFromKeyboard(MAP.MapToolRaiseTerrain);
+      Ord('8'), Ord('S'): ToggleModeButtonFromKeyboard(MAP.MapToolLowerTerrain);
+      Ord('9'), Ord('A'): ToggleModeButtonFromKeyboard(MAP.MapToolDemolish);
+      Ord('0'), Ord('Y'): ToggleModeButtonFromKeyboard(MAP.MapToolSabotage);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-      219, Ord('I'): ToggleModeButtonFromKeyboard(22); { 219 is the German-layout sharp-s key }
+      { 219 is the German-layout sharp-s key. }
+      219, Ord('I'): ToggleModeButtonFromKeyboard(MAP.MapToolPointer);
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:
 {$IFDEF ENGLISH}
@@ -1716,7 +1718,7 @@ begin
       VK_F5: ToggleModeButtonFromKeyboard(13);
       VK_F6: ToggleModeButtonFromKeyboard(14);
       VK_F7: ToggleModeButtonFromKeyboard(15);
-      VK_F8: ToggleModeButtonFromKeyboard(16);
+      VK_F8: ToggleModeButtonFromKeyboard(MAP.MapToolConstructionLine);
       VK_F9: ToggleModeButtonFromKeyboard(17);
       VK_F10: ToggleModeButtonFromKeyboard(18);
       VK_F11: ToggleModeButtonFromKeyboard(19);

@@ -1624,7 +1624,7 @@ end;
 procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
-  if ModeDeactivationButtonIndices[ModeIndex] = 21 then
+  if ModeDeactivationButtonIndices[ModeIndex] = MapToolSabotage then
     TForm(MAP.SabotageFormPtr).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BuildMenuForm.CollapseBuildMenu;
@@ -1863,7 +1863,7 @@ begin
                     begin
                       TerrainEventFlags.StormSurgeActive := 1;
                       SOUND.ApplyStormSurge;
-                      MainScreenForm.RedrawMainMap;
+                      SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
                     end;
                   MAP.NewsEarthquake:
                     begin
@@ -1935,7 +1935,7 @@ begin
                   begin
                     TerrainEventFlags.StormSurgeActive := 0;
                     SOUND.CreditStormSurgeCompensation;
-                    MainScreenForm.RedrawMainMap;
+                    SCHIRM.THauptschirm(MAP.MainScreenFormPtr).RedrawMainMap;
                   end;
                 MAP.NewsEarthquake:
                   begin

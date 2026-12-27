@@ -299,8 +299,8 @@ procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, PlayerRatingPenaltyFlag, 1);
-  BlockWrite(StateFile, DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex], 1);
-  BlockWrite(StateFile, DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex], 1);
+  BlockWrite(StateFile, ActorCountBytes[ComputerOpponentCountIndex], 1);
+  BlockWrite(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
   BlockWrite(StateFile, RenovationPeriods, 8);
   BlockWrite(StateFile, MAP.CoarseMapEffectExtent, 1);
   BlockWrite(StateFile, MAP.StructureClassEffectExtent, 1);
@@ -333,8 +333,8 @@ procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, PlayerRatingPenaltyFlag, 1);
-  BlockRead(StateFile, DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex], 1);
-  BlockRead(StateFile, DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex], 1);
+  BlockRead(StateFile, ActorCountBytes[ComputerOpponentCountIndex], 1);
+  BlockRead(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
   BlockRead(StateFile, RenovationPeriods, 8);
   BlockRead(StateFile, MAP.CoarseMapEffectExtent, 1);
   BlockRead(StateFile, MAP.StructureClassEffectExtent, 1);
@@ -442,7 +442,7 @@ end;
 procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
-  if ModeDeactivationButtonIndices[ModeIndex] = 21 then
+  if ModeDeactivationButtonIndices[ModeIndex] = MapToolSabotage then
     TForm(MAP.SabotageFormPtr).Hide;
   if TControl(MAP.BuildMenuFormPtr).Visible then
     BuildMenuForm.CollapseBuildMenu;
@@ -458,12 +458,12 @@ end;
 procedure ToggleSelectedModeButton;
 begin
 {$IFDEF PLUS}
-  if LanMatch and (MAP.MainMenuItemIndex = 0) then
+  if LanMatch and (MAP.MainMenuItemIndex = ModeButtonFileMenu) then
   begin
     LANGAME.SaveOrExplain;
     Exit;
   end;
-  if LanMatch and (MAP.MainMenuItemIndex = 1) then
+  if LanMatch and (MAP.MainMenuItemIndex = ModeButtonPause) then
   begin
     if MAP.LocaleMode = MAP.LocaleGerman then GFX.DrawStatusText('LAN-Spiele haben keine Pause')
     else GFX.DrawStatusText('LAN games have no pause');

@@ -131,15 +131,25 @@ begin
     1, TextAlignCenter, Caption);
 end;
 
+const
+  EndMenuRegionWindow = 0;
+  EndMenuRegionClose = 1;
+  EndMenuRegionTitleBar = 2;
+  EndMenuRegionPrompt = 3;
+  EndMenuRegionCancel = 4;
+  EndMenuRegionCancelHit = 5;
+  EndMenuRegionConfirm = 6;
+  EndMenuRegionConfirmHit = 7;
+
 { ADDRESS: MAIN 0x0004367c }
 procedure TEndeform.RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);
 begin
   RestoreEndMenuButtonBackground(ButtonIndex);
   case ButtonIndex of
-    6:
+    EndMenuRegionConfirm:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    4:
+    EndMenuRegionCancel:
       DrawReleasedEndMenuButtonCaption(ButtonIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
@@ -157,9 +167,10 @@ begin
 {$ENDIF}
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
-    1: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
+    EndMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[1]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    6, 4: SourceDC := Graphics.TBitmap(MAP.EndMenuResources.PressedButtonsBitmapPtr).Canvas.Handle;
+    EndMenuRegionConfirm, EndMenuRegionCancel:
+      SourceDC := Graphics.TBitmap(MAP.EndMenuResources.PressedButtonsBitmapPtr).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC,
     EndMenuBounds.Rows[ButtonIndex].Left,
@@ -169,10 +180,10 @@ begin
     EndMenuBounds.Rows[ButtonIndex].Bottom -
       EndMenuBounds.Rows[ButtonIndex].Top + 1, SourceDC, 0, 0, SRCCOPY);
   case ButtonIndex of
-    6:
+    EndMenuRegionConfirm:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-    4:
+    EndMenuRegionCancel:
       DrawPressedEndMenuButtonCaption(ButtonIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   end;
@@ -182,30 +193,30 @@ end;
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button = mbLeft then
-    if PointInEndMenuRegion(X, Y, 1) then
+    if PointInEndMenuRegion(X, Y, EndMenuRegionClose) then
     begin
-      MAP.EndMenuResources.PressedControlId := 1;
-      DrawPressedEndMenuButton(1);
+      MAP.EndMenuResources.PressedControlId := EndMenuRegionClose;
+      DrawPressedEndMenuButton(EndMenuRegionClose);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if PointInEndMenuRegion(X, Y, 5) then
+    else if PointInEndMenuRegion(X, Y, EndMenuRegionCancelHit) then
     begin
-      MAP.EndMenuResources.PressedControlId := 5;
-      DrawPressedEndMenuButton(4);
+      MAP.EndMenuResources.PressedControlId := EndMenuRegionCancelHit;
+      DrawPressedEndMenuButton(EndMenuRegionCancel);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if PointInEndMenuRegion(X, Y, 7) then
+    else if PointInEndMenuRegion(X, Y, EndMenuRegionConfirmHit) then
     begin
-      MAP.EndMenuResources.PressedControlId := 7;
-      DrawPressedEndMenuButton(6);
+      MAP.EndMenuResources.PressedControlId := EndMenuRegionConfirmHit;
+      DrawPressedEndMenuButton(EndMenuRegionConfirm);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-    else if PointInEndMenuRegion(X, Y, 2) then
+    else if PointInEndMenuRegion(X, Y, EndMenuRegionTitleBar) then
     begin
-      MAP.EndMenuResources.PressedControlId := 2;
+      MAP.EndMenuResources.PressedControlId := EndMenuRegionTitleBar;
       WinProcs.GetCursorPos(DragOffset);
       DragOffset.X := DragOffset.X - Left;
       DragOffset.Y := DragOffset.Y - Top;
@@ -218,7 +229,7 @@ procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y
 var
   CursorPos: TPoint absolute MAP.WindowDragCursor;
 begin
-  if (MAP.EndMenuResources.PressedControlId = 2) and (ssLeft in Shift) then
+  if (MAP.EndMenuResources.PressedControlId = EndMenuRegionTitleBar) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(CursorPos);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
@@ -233,34 +244,34 @@ procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shif
 begin
   if Button = mbLeft then
   begin
-    if MAP.EndMenuResources.PressedControlId = 1 then
+    if MAP.EndMenuResources.PressedControlId = EndMenuRegionClose then
     begin
-      RestoreReleasedEndMenuButton(1);
+      RestoreReleasedEndMenuButton(EndMenuRegionClose);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if PointInEndMenuRegion(X, Y, 1) then
+      if PointInEndMenuRegion(X, Y, EndMenuRegionClose) then
       begin
         Hide;
         ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.EndMenuResources.PressedControlId = 5 then
+    else if MAP.EndMenuResources.PressedControlId = EndMenuRegionCancelHit then
     begin
-      RestoreReleasedEndMenuButton(4);
+      RestoreReleasedEndMenuButton(EndMenuRegionCancel);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if PointInEndMenuRegion(X, Y, 5) then
+      if PointInEndMenuRegion(X, Y, EndMenuRegionCancelHit) then
       begin
         Hide;
         ResumeMainAnimationTimer;
       end;
     end
-    else if MAP.EndMenuResources.PressedControlId = 7 then
+    else if MAP.EndMenuResources.PressedControlId = EndMenuRegionConfirmHit then
     begin
-      RestoreReleasedEndMenuButton(6);
+      RestoreReleasedEndMenuButton(EndMenuRegionConfirm);
       EndeImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if PointInEndMenuRegion(X, Y, 7) then
+      if PointInEndMenuRegion(X, Y, EndMenuRegionConfirmHit) then
       begin
         Hide;
         QuitInProgress := 1;
@@ -270,11 +281,11 @@ begin
         QuitInProgress := 0;
       end;
     end
-    else if MAP.EndMenuResources.PressedControlId = 2 then
+    else if MAP.EndMenuResources.PressedControlId = EndMenuRegionTitleBar then
 {$IFDEF PLUS}
-      Height := (EndMenuBounds.Rows[0].Bottom + 1) * UIScale;
+      Height := (EndMenuBounds.Rows[EndMenuRegionWindow].Bottom + 1) * UIScale;
 {$ELSE}
-      Height := EndMenuBounds.Rows[0].Bottom + 1;
+      Height := EndMenuBounds.Rows[EndMenuRegionWindow].Bottom + 1;
 {$ENDIF}
     MAP.EndMenuResources.PressedControlId := 0;
   end;
@@ -283,19 +294,21 @@ end;
 { ADDRESS: MAIN 0x00043aad }
 procedure TEndeform.DrawEndMenuCaptions;
 begin
-  DrawReleasedEndMenuButtonCaption(6, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
-  DrawReleasedEndMenuButtonCaption(4, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
+  DrawReleasedEndMenuButtonCaption(EndMenuRegionConfirm,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionConfirm]);
+  DrawReleasedEndMenuButtonCaption(EndMenuRegionCancel,
+    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCancel]);
   DrawBitmapText(EndeImage, 1,
-    EndMenuBounds.Rows[2].Left,
-    EndMenuBounds.Rows[2].Top + 1,
-    EndMenuBounds.Rows[2].Right -
-      EndMenuBounds.Rows[2].Left,
+    EndMenuBounds.Rows[EndMenuRegionTitleBar].Left,
+    EndMenuBounds.Rows[EndMenuRegionTitleBar].Top + 1,
+    EndMenuBounds.Rows[EndMenuRegionTitleBar].Right -
+      EndMenuBounds.Rows[EndMenuRegionTitleBar].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionEndTitle]);
   GFX.DrawBitmapText(EndeImage, 7,
-    EndMenuBounds.Rows[3].Left,
-    EndMenuBounds.Rows[3].Top,
-    EndMenuBounds.Rows[3].Right -
-      EndMenuBounds.Rows[3].Left,
+    EndMenuBounds.Rows[EndMenuRegionPrompt].Left,
+    EndMenuBounds.Rows[EndMenuRegionPrompt].Top,
+    EndMenuBounds.Rows[EndMenuRegionPrompt].Right -
+      EndMenuBounds.Rows[EndMenuRegionPrompt].Left,
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionEndPrompt]);
 end;
 
@@ -314,15 +327,15 @@ begin
     SizeOf(EndMenuBoundsContinuationBytes));
 {$ENDIF}
   Top := (Integer(MAP.DisplayHeight) -
-    EndMenuBounds.Rows[0].Bottom) div 2;
+    EndMenuBounds.Rows[EndMenuRegionWindow].Bottom) div 2;
   Left := (Integer(MAP.DisplayWidth) -
-    EndMenuBounds.Rows[0].Right) div 2;
-  Width := EndMenuBounds.Rows[0].Right + 1;
-  Height := EndMenuBounds.Rows[0].Bottom + 1;
+    EndMenuBounds.Rows[EndMenuRegionWindow].Right) div 2;
+  Width := EndMenuBounds.Rows[EndMenuRegionWindow].Right + 1;
+  Height := EndMenuBounds.Rows[EndMenuRegionWindow].Bottom + 1;
   EndeImage.Top := 0;
   EndeImage.Left := 0;
-  EndeImage.Width := EndMenuBounds.Rows[0].Right + 1;
-  EndeImage.Height := EndMenuBounds.Rows[0].Bottom + 1;
+  EndeImage.Width := EndMenuBounds.Rows[EndMenuRegionWindow].Right + 1;
+  EndeImage.Height := EndMenuBounds.Rows[EndMenuRegionWindow].Bottom + 1;
   UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
   UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
   UIBASE.PBitmapReference(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
@@ -409,8 +422,7 @@ begin
   GetMem(UnusedTextBuffer, SizeOf(MAP.TUnusedTextBuffer));
   GetMem(ContextHints, SizeOf(DATEN.TContextHintRows));
   LoadCommonTextResources;
-  MAP.SharedTextPointers.CurrencyTextPtr^ :=
-    MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
+  MAP.SharedTextPointers.CurrencyTextPtr^ := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
 end;
 
 { ADDRESS: MAIN 0x00043f02 }

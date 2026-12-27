@@ -97,10 +97,12 @@ class BaumenuHitTest(unittest.TestCase):
         for name in ("MaxInt32", "MinInt32"):
             start = graphics.index("function " + name + "(", graphics.index("\nimplementation\n"))
             math.append(graphics[start:graphics.index("\nend;", start) + 5])
+        build_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/baumenu-hit-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes,Controls;\n" + types + form
+            "unit BMATCHU;\n{$F+}\ninterface\nuses Forms,Graphics,ExtCtrls,Classes,Controls;\n"
+            + build_consts + "\n" + types + form
             + "\nprocedure ClearMouseHistoryHold;\nprocedure ResetMidiPlaylist;\nprocedure StopMusicPlayback;\nprocedure CloseMidiPlayer;\n"
             + volume.splitlines()[0] + "\n" + "\n".join(cursor_file_decls)
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
