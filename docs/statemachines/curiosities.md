@@ -18,7 +18,7 @@ Target a rival building outside the piranha sabotage allowlist and the action do
 
 After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:962-984` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:965-987` · recovered Object Pascal source
 
 ## Oddities (8)
 
@@ -26,7 +26,7 @@ After spawning a shark, the ambient spawner looks for sand two tiles away and ma
 
 Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.
 
-[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1732-1741`, `src/main/WORLDOBJ.PAS:119-142`, `src/main/STATEIO.PAS:165`, `src/main/STATEIO.PAS:288`, `src/main/ABRECHNE.PAS:364-382` · recovered Object Pascal source
+[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1733-1742`, `src/main/WORLDOBJ.PAS:119-142`, `src/main/STATEIO.PAS:165`, `src/main/STATEIO.PAS:288`, `src/main/ABRECHNE.PAS:364-382` · recovered Object Pascal source
 
 ### Win the auction and get Stonehenge on the build menu
 
@@ -56,7 +56,7 @@ The sabotage charge is taken before the outcome roll and before reserving an eve
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1667-1714`, `src/main/EREIGN.PAS:1876-1897`, `src/main/SOUND.PAS:474-496`, `src/main/SOUND.PAS:650-654` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1670-1717`, `src/main/EREIGN.PAS:1879-1900`, `src/main/SOUND.PAS:474-496`, `src/main/SOUND.PAS:650-654` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 

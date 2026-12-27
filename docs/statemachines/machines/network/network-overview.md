@@ -91,7 +91,7 @@ stateDiagram-v2
 | 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1338`](../../../../src/main/MONITOR.PAS#L1338) |
 | 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:429`](../../../../src/plus/lan/LANGAME.PAS#L429) |
 | 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:187`](../../../../src/plus/lan/LANCURS.PAS#L187) |
-| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:186`](../../../../src/plus/FRAMES.PAS#L186) |
+| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:908`](../../../../src/plus/FRAMES.PAS#L908) |
 | 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:218`](../../../../src/main/WAVEFX.PAS#L218) |
 
 ## Events

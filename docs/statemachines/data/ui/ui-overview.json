@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1654",
+      "src": "SCHIRM.PAS:1655",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1206",
+      "src": "SCHIRM.PAS:1203",
       "event": "visit-main-animation-timer"
     }
   ],

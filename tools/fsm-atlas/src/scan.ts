@@ -11,7 +11,7 @@ const SLICE_UNITS = {
   world: "MAP MAPTOOLS BAUEN UEMAP2 REACH",
   objects: "ANIM OBJEKT EREIGN WORLDOBJ TIMEEVNT SABOTAGE",
   economy: "ABRECHNE AUKTION GELDMENU",
-  media: "DARSTELL GFX PLUSTEXT PLUSVIEW MIDIPLAY SOUND WAVEFX",
+  media: "DARSTELL GFX MAPRENDER PLUSTEXT PLUSVIEW MIDIPLAY SOUND WAVEFX",
   storage: "DATEN DATMENU GAMELOAD LADEN MONITOR SPANDATA STATEIO",
 };
 const UNIT_SLICES = new Map(
@@ -43,7 +43,7 @@ export function sourcePathOfUnit(unitFile: string): string {
   if (upper === "SPANDATA.PAS") return `src/win32/${unitFile}`;
   if (upper.startsWith("LAN") && upper.endsWith(".PAS")) return `src/plus/lan/${unitFile}`;
   if (upper === "ACHIEVE.PAS" || upper === "ACHSTORE.PAS") return `src/plus/achievements/${unitFile}`;
-  if (/^(?:FRAMES|PERFVIEW|PLUSKEYS|PLUSTEXT|PLUSVIEW)\.PAS$/.test(upper)) return `src/plus/${unitFile}`;
+  if (/^(?:FRAMES|MAPRENDER|PERFVIEW|PLUSKEYS|PLUSTEXT|PLUSVIEW)\.PAS$/.test(upper)) return `src/plus/${unitFile}`;
   return `${SRC_ROOT}/${unitFile}`;
 }
 

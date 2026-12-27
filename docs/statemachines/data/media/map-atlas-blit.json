@@ -85,7 +85,7 @@
     {
       "to": "ready",
       "doc": "Copy the original sprite at its native size.",
-      "src": "PLUSVIEW.PAS:465",
+      "src": "PLUSVIEW.PAS:472",
       "from": "ready",
       "event": "blit",
       "guard": "scale == 1",
@@ -99,7 +99,7 @@
     {
       "to": "scaled",
       "doc": "Double the destination origin before looking up an atlas.",
-      "src": "PLUSVIEW.PAS:468",
+      "src": "PLUSVIEW.PAS:475",
       "from": "ready",
       "event": "blit",
       "guard": "scale == 2"
@@ -107,7 +107,7 @@
     {
       "to": "ready",
       "doc": "Copy the doubled source rectangle from the matching atlas.",
-      "src": "PLUSVIEW.PAS:474",
+      "src": "PLUSVIEW.PAS:482",
       "from": "scaled",
       "guard": "bound && copy_ok",
       "actions": [
@@ -120,7 +120,7 @@
     {
       "to": "ready",
       "doc": "Stretch the native bitmap when no scaled copy succeeds.",
-      "src": "PLUSVIEW.PAS:476",
+      "src": "PLUSVIEW.PAS:484",
       "from": "scaled",
       "guard": "!bound || !copy_ok",
       "actions": [

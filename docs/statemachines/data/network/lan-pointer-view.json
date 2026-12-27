@@ -109,7 +109,7 @@
     {
       "from": "place",
       "to": "drawn",
-      "src": "LANCURS.PAS:304",
+      "src": "LANCURS.PAS:314",
       "doc": "Keep the map's pixels and draw the arrow and the name.",
       "guard": "InView",
       "calls": [

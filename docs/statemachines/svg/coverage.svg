@@ -5,13 +5,13 @@
 <text class="t" x="32" y="66">96 machines, 552 states, 1227 transitions</text>
 <text class="big" x="948" y="72" text-anchor="end">100.0%</text>
 <rect x="32" y="92" width="916" height="10" rx="5" fill="#d3efec"/>
-<rect x="32.0" y="92" width="785.1" height="10" fill="#0a6e74"/>
-<rect x="817.1" y="92" width="14.5" height="10" fill="#d9745b"/>
-<rect x="831.7" y="92" width="116.3" height="10" fill="#a27d43"/>
+<rect x="32.0" y="92" width="772.9" height="10" fill="#0a6e74"/>
+<rect x="804.9" y="92" width="14.3" height="10" fill="#d9745b"/>
+<rect x="819.2" y="92" width="128.8" height="10" fill="#a27d43"/>
 <rect x="32" y="116" width="10" height="10" rx="2" fill="#0a6e74"/><text class="s" x="48" y="125">machine 54</text>
 <rect x="164" y="116" width="10" height="10" rx="2" fill="#d9745b"/><text class="s" x="180" y="125">part-of 1</text>
 <rect x="296" y="116" width="10" height="10" rx="2" fill="#37836e"/><text class="s" x="312" y="125">lookup 0</text>
-<rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 8</text>
+<rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 9</text>
 <rect x="560" y="116" width="10" height="10" rx="2" fill="#b8351a"/><text class="s" x="576" y="125">unruled 0</text>
 <text class="s" x="32" y="159">app</text>
 <text class="n" x="948" y="159" text-anchor="end">9/9</text>
@@ -30,7 +30,7 @@
 <rect x="161" y="173" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/AUKTION.PAS</title></rect>
 <rect x="172" y="173" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/GELDMENU.PAS</title></rect>
 <text class="s" x="32" y="205">media</text>
-<text class="n" x="948" y="205" text-anchor="end">7/7</text>
+<text class="n" x="948" y="205" text-anchor="end">8/8</text>
 <rect x="150" y="196" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/DARSTELL.PAS</title></rect>
 <rect x="161" y="196" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/GFX.PAS</title></rect>
 <rect x="172" y="196" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MIDIPLAY.PAS</title></rect>
@@ -38,6 +38,7 @@
 <rect x="194" y="196" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/WAVEFX.PAS</title></rect>
 <rect x="205" y="196" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/plus/PLUSTEXT.PAS</title></rect>
 <rect x="216" y="196" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/plus/PLUSVIEW.PAS</title></rect>
+<rect x="227" y="196" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/MAPRENDER.PAS</title></rect>
 <text class="s" x="32" y="228">network</text>
 <text class="n" x="948" y="228" text-anchor="end">10/10</text>
 <rect x="150" y="219" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/plus/lan/LANCMD.PAS</title></rect>
@@ -92,5 +93,5 @@
 <rect x="172" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MAPTOOLS.PAS</title></rect>
 <rect x="183" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/UEMAP2.PAS</title></rect>
 <rect x="194" y="311" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/REACH.PAS</title></rect>
-<text class="k" x="32" y="366">63 of 63 Pascal files with a ledger ruling</text>
+<text class="k" x="32" y="366">64 of 64 Pascal files with a ledger ruling</text>
 </svg>

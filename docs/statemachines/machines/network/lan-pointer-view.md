@@ -49,7 +49,7 @@ stateDiagram-v2
 | 1 | Absent | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:295`](../../../../src/plus/lan/LANCURS.PAS#L295) |
 | 2 | Drawn | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:295`](../../../../src/plus/lan/LANCURS.PAS#L295) |
 | 3 | Outside the view | frame | `Seen` | Place | Take the newest place. |  |  | [`LANCURS.PAS:295`](../../../../src/plus/lan/LANCURS.PAS#L295) |
-| 4 | Place | automatic | `InView` | Drawn | Keep the map's pixels and draw the arrow and the name. |  | `PaintPicture` | [`LANCURS.PAS:304`](../../../../src/plus/lan/LANCURS.PAS#L304) |
+| 4 | Place | automatic | `InView` | Drawn | Keep the map's pixels and draw the arrow and the name. |  | `PaintPicture` | [`LANCURS.PAS:314`](../../../../src/plus/lan/LANCURS.PAS#L314) |
 | 5 | Place | automatic | `!InView` | Outside the view | Leave the map as it is. |  |  | [`LANCURS.PAS:302`](../../../../src/plus/lan/LANCURS.PAS#L302) |
 
 ## Events
