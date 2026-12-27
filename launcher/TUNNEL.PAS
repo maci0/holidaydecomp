@@ -637,8 +637,7 @@ end;
 function TTunnel.ReadLog: string;
 const
   MaxTail = 16384;
-const
-  MaxPipeReadBytes = 65536;
+  MaxLogReadBytes = 65536;
 var
   Input: TFileStream;
   Avail, Got, LF: Integer;
@@ -655,7 +654,7 @@ begin
       while Input.Size > FLogOffset do
       begin
         Avail := Input.Size - FLogOffset;
-        if Avail > MaxPipeReadBytes then Avail := MaxPipeReadBytes;
+        if Avail > MaxLogReadBytes then Avail := MaxLogReadBytes;
         Input.Seek(FLogOffset, soFromBeginning);
         SetLength(Chunk, Avail);
         Got := Input.Read(Chunk[1], Avail);
