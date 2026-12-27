@@ -32,7 +32,7 @@ Routines can end in an allocated, zero-filled code tail; physical file bytes and
 
 ## Reachability and data placement
 
-DCC smart-links out unreferenced bodies. Synthetic retention fragments in [REACH](../src/main/REACH.PAS) stay unlinked ([runtime scope](build.md#runtime-scope)). Native startup covers module guard, title, form creation, background setup and Run.
+DCC smart-links out unreferenced bodies. Unlinked data support units (`POOLS`, `TABLES`, `DATAVAL`) stay excluded from the program ([runtime scope](build.md#runtime-scope)). Native startup covers module guard, title, form creation, background setup and Run.
 
 Aliases, array elements, unit order and data blocks shift DGROUP displacements; matching shape with shifted data addresses is not raw equality. Verify backing objects and operands instead of masking displacements.
 

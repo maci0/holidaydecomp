@@ -288,7 +288,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = _method("THauptschirm", "ShowInfoBoxAtCursor")
-        self.assertIn("BAUMENU.ReadCursorMapCell(CellAndAnchor);", body)
+        self.assertIn("MAPCURS.ReadCursorMapCell(CellAndAnchor);", body)
         self.assertIn("CellAndAnchor[3] := CursorPos.X - MainScreenForm.Left;", body)
         self.assertIn("CellAndAnchor[2] := CursorPos.Y - MainScreenForm.Top;", body)
         self.assertIn("PackedTile: LongInt absolute CellAndAnchor;", body)
@@ -386,14 +386,14 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("HasPointerShiftState := 0", body)
         self.assertIn("HasPointerShiftState := 1", body)
         self.assertIn("MAP.PointerInput.ShiftBits := Byte(Shift);", body)
-        self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
+        self.assertIn("MAPCURS.ClearMouseHistoryHold;", body)
 
     def test_button_move_keeps_history_gate_and_full_shift_byte(self) -> None:
         body = _method("THauptschirm", "ButtonImageMouseMove")
         self.assertIn(".ShiftBits := Byte(Shift);", body)
         self.assertIn("if MAP.HoldMouseHistory = 0 then", body)
         self.assertLess(body.index(".PreviousMouseY :="), body.index(".MouseY := Y;"))
-        self.assertIn("BAUMENU.ClearMouseHistoryHold;", body)
+        self.assertIn("MAPCURS.ClearMouseHistoryHold;", body)
 
     def test_corner_press_uses_compass_toggle_and_image(self) -> None:
         body = _method("THauptschirm", "eckimageMouseDown")
@@ -465,8 +465,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         expected = ["FreeMem(Slots, SizeOf(MAP.TActorStates));",
                     "FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));",
                     "FreeMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));",
-                    "FreeMem(PrimaryActorTileStateMap, TileGridBytes);",
-                    "FreeMem(SecondaryActorTileStateMap, TileGridBytes);",
+                    "FreeMem(PrimaryActorTileStateMap, MAP.TerrainGridBytes);",
+                    "FreeMem(SecondaryActorTileStateMap, MAP.TerrainGridBytes);",
                     "FreeMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));",
                     "FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));",
                     "FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));",

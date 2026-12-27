@@ -94,17 +94,33 @@ typedef struct {
     UV_info uvInfo;
     } UV_driverPUB;
 
-#define DRIVER_SIG      "Universal VESA VBE"
-#define UNIVBE_DRV      "univbe.drv"
-#define DATFILE1        "UVCONFIG.DAT"
-#define uvSVGA_NONE     0x28
+#define DRIVER_SIG              "Universal VESA VBE"
+#define UNIVBE_DRV              "univbe.drv"
+#define DATFILE1                "UVCONFIG.DAT"
+#define uvSVGA_NONE             0x28
+
+#define BIOS_INT_VIDEO          0x10
+#define DOS_INT_MULTIPLEX       0x2F
+#define VBE_FUNC_GET_INFO       0x4F00
+#define VBE_FUNC_UNIVBE_INFO    0x4F0F
+#define VBE_UNIVBE_MAGIC_BX     0x1234
+#define VBE_STATUS_OK           0x4F
+#define VBE_VERSION_1_2         0x102
+#define VBE_VERSION_2_0         0x200
+#define VBE_OEM_VORT_TAG        0x54524F56UL /* "VORT" */
+#define VBE_MODE_LIST_END       0xFFFF
+#define VBE_INFO_REAL_SEG_BYTES 512
+#define DRIVER_ALIGN_PAD_BYTES  16
+#define KB_PER_64K_BLOCK        64
+#define WINEXEC_SUCCESS_MIN     32
+#define UNIVBE_SKIP_BANNER_KEY  0x4321
 
 enum {
     UV_ok,
     UV_noDetect,
     UV_alreadyVBE20,
     UV_laterVersion,
-    UV_errConfNotFound,
+    UV_errConfNotFound, /* original binary quirk: retained in enum to preserve error code numbering */
     UV_errNotFound,
     UV_errNotValid,
     UV_errOldVersion,
@@ -128,12 +144,14 @@ static long     oldInt2F = 0;
 static char     SuperVGAName[80];
 static char     DACName[50];
 static char     ClockName[50];
+/* original binary quirk: SciTech internal banner-suppression flag symbol name */
 ibool           ___xyz1234___ = 0;
 
 /*----------------------------- Implementation ----------------------------*/
 
 static void FATAL_noVBE(void)
 {
+    /* original binary quirk: "implemenation" spelling is verbatim from retail holiuvbe.exe */
     MessageBox(NULL,
         "In order for this program to be able to function correctly with your video "
         "card, it requires a VESA VBE SuperVGA BIOS implemenation to be installed. "
@@ -160,7 +178,7 @@ static void CallVBE(RMREGS *regs, void *buffer, int size)
     sregs.es = vbeRSeg;
     regs->x.di = vbeROff;
     PM_memcpyfn(vbeSel, vbeOff, buffer, size);
-    PM_int86x(0x10, regs, regs, &sregs);
+    PM_int86x(BIOS_INT_VIDEO, regs, regs, &sregs);
     PM_memcpynf(buffer, vbeSel, vbeOff, size);
 }
 
@@ -172,10 +190,10 @@ static UV_info * UVisInstalled(void)
     VBE_vgaInfo     vgaInfo;
     static UV_info  uvInfo;
 
-    regs.x.ax = 0x4F00;
+    regs.x.ax = VBE_FUNC_GET_INFO;
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
-    if (regs.x.ax != 0x4F)
+    if (regs.x.ax != VBE_STATUS_OK)
         return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)
         return NULL;
@@ -184,10 +202,10 @@ static UV_info * UVisInstalled(void)
     if (strncmp(oem,DRIVER_SIG,sizeof(DRIVER_SIG)-1) != 0)
         return NULL;
 
-    regs.x.ax = 0x4F0F;
-    regs.x.bx = 0x1234;
-    PM_int86(0x10,&regs,&regs);
-    if (regs.x.ax != 0x4F)
+    regs.x.ax = VBE_FUNC_UNIVBE_INFO;
+    regs.x.bx = VBE_UNIVBE_MAGIC_BX;
+    PM_int86(BIOS_INT_VIDEO,&regs,&regs);
+    if (regs.x.ax != VBE_STATUS_OK)
         return NULL;
     PM_mapRealPointer(&sel,&off,regs.x.dx,regs.x.bx);
     PM_memcpynf(&uvInfo,sel,off,sizeof(uvInfo));
@@ -200,17 +218,17 @@ static int VBEdetectInt(void)
     RMREGS      regs;
     VBE_vgaInfo vgaInfo;
 
-    regs.x.ax = 0x4F00;
+    regs.x.ax = VBE_FUNC_GET_INFO;
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
-    if (regs.x.ax != 0x4F)
+    if (regs.x.ax != VBE_STATUS_OK)
         return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)
         return NULL;
-    if (vgaInfo.VESAVersion > 0x200) {
+    if (vgaInfo.VESAVersion > VBE_VERSION_2_0) {
         PM_mapRealPointer(&sel,&off,vgaInfo.OemStringPtr >> 16,vgaInfo.OemStringPtr & 0xFFFF);
-        if (PM_getLong(sel,off) == 0x54524F56UL) /* "VORT" */
-            vgaInfo.VESAVersion = 0x102;
+        if (PM_getLong(sel,off) == VBE_OEM_VORT_TAG)
+            vgaInfo.VESAVersion = VBE_VERSION_1_2;
         }
     return vgaInfo.VESAVersion;
 }
@@ -219,7 +237,7 @@ static void disableLowResModes(UV_driverPUB *driver)
 {
     ushort  *p = driver->validModes,*q;
 
-    while (*p != 0xFFFF) {
+    while (*p != VBE_MODE_LIST_END) {
         switch (*p) {
             case 0x10D: case 0x10E: case 0x10F:
             case 0x12D: case 0x12E: case 0x12F: case 0x130:
@@ -233,9 +251,9 @@ static void disableLowResModes(UV_driverPUB *driver)
                 p++;
                 continue;
             }
-        for (q = p; *(q+1) != 0xFFFF; q++)
+        for (q = p; *(q+1) != VBE_MODE_LIST_END; q++)
             *q = *(q+1);
-        *q = 0xFFFF;
+        *q = VBE_MODE_LIST_END;
         }
 }
 
@@ -267,11 +285,12 @@ static int generateDRVFile(char *driverDir,ibool analyseModes)
     strcpy(filename,driverDir);
     strcat(filename,"WCONFIG.EXE ");
     strcat(filename,buf);
-    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)32) {
+    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)WINEXEC_SUCCESS_MIN) {
         while (GetModuleUsage(hInst) > 0)
             ClearMessageQueue();
         return 1;
         }
+    /* original binary quirk: SciTech reused DOS spawnl return switch on WinExec error codes */
     switch (retVal = (int)hInst) {
         case -1:
             break;
@@ -287,11 +306,12 @@ static int generateDRVFile(char *driverDir,ibool analyseModes)
     /* Then try in the current directory */
     strcpy(filename,"WCONFIG.EXE ");
     strcat(filename,buf);
-    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)32) {
+    if ((hInst = (HINSTANCE)WinExec(filename,SW_SHOW)) > (HINSTANCE)WINEXEC_SUCCESS_MIN) {
         while (GetModuleUsage(hInst) > 0)
             ClearMessageQueue();
         return 1;
         }
+    /* original binary quirk: retVal is still from the first WinExec call */
     switch (retVal) {
         case -1:
             return -1;
@@ -318,12 +338,12 @@ int _cdecl UV_install(char *driverDir0,ibool ignoreVBE,
     RMREGS          regs;
     RMSREGS         sregs;
 
-    if (!PM_allocRealSeg(512, &vbeSel, &vbeOff, &vbeRSeg, &vbeROff))
+    if (!PM_allocRealSeg(VBE_INFO_REAL_SEG_BYTES, &vbeSel, &vbeOff, &vbeRSeg, &vbeROff))
         return UV_errNoRealMemory;
     haveVBE = VBEdetectInt();
     uvInfo = UVisInstalled();
     PM_freeRealSeg(vbeSel, vbeOff);
-    if (!ignoreVBE && haveVBE >= 0x200)
+    if (!ignoreVBE && haveVBE >= VBE_VERSION_2_0)
         return UV_alreadyVBE20;
 
 BeginInstall:
@@ -355,7 +375,7 @@ BeginInstall:
         }
     size = fileSize(driverFile);
 
-    if ((driverStart = malloc(size+16)) == NULL)
+    if ((driverStart = malloc(size+DRIVER_ALIGN_PAD_BYTES)) == NULL)
         return UV_errNoMemory;
     driver = driverStart;
     fread(driver,1,size,driverFile);
@@ -394,11 +414,11 @@ BeginInstall:
         goto DontInstall;
         }
 
-    _PM_getRMvect(0x10,&oldInt10);
-    _PM_getRMvect(0x2F,&oldInt2F);
+    _PM_getRMvect(BIOS_INT_VIDEO,&oldInt10);
+    _PM_getRMvect(DOS_INT_MULTIPLEX,&oldInt2F);
     driver->oldInt10 = oldInt10;
     driver->oldInt2F = oldInt2F;
-    driver->TotalMemory = driver->cntMemory / 64;
+    driver->TotalMemory = driver->cntMemory / KB_PER_64K_BLOCK;
     driver->residentSeg = driverRSeg;
     PM_memcpyfn(driverSel,driverOff,driver,size);
 
@@ -426,14 +446,14 @@ BeginInstall:
     strcpy(DACName,driver->uvInfo.DACName);
     strcpy(ClockName,driver->uvInfo.ClockName);
 
-    if (___xyz1234___ != 0x4321)
+    if (___xyz1234___ != UNIVBE_SKIP_BANNER_KEY)
         displayBanner();
     driver->uvInfo.disableVBE30 = 1;
     disableLowResModes(driver);
 
     PM_memcpyfn(driverSel,driverOff,driver,size);
-    _PM_setRMvect(0x10,((ulong)driverRSeg << 16) | driver->int10Entry);
-    _PM_setRMvect(0x2F,((ulong)driverRSeg << 16) | driver->int2FEntry);
+    _PM_setRMvect(BIOS_INT_VIDEO,((ulong)driverRSeg << 16) | driver->int10Entry);
+    _PM_setRMvect(DOS_INT_MULTIPLEX,((ulong)driverRSeg << 16) | driver->int2FEntry);
     free(driverStart);
     return UV_ok;
 
@@ -447,8 +467,8 @@ DontInstall:
 void _cdecl UV_exit(void)
 {
     if (oldInt10) {
-        _PM_setRMvect(0x2F,oldInt2F);
-        _PM_setRMvect(0x10,oldInt10);
+        _PM_setRMvect(DOS_INT_MULTIPLEX,oldInt2F);
+        _PM_setRMvect(BIOS_INT_VIDEO,oldInt10);
         PM_freeRealSeg(driverSel,driverOff);
         oldInt10 = 0;
         oldInt2F = 0;

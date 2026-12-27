@@ -18,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuRangesTest(unittest.TestCase):
     def test_signed_selector_and_existing_backing(self):
-        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
+        source = flat_data_references((ROOT / "src/main/MAPCURS.PAS").read_text())
         start = source.index("procedure UpdateHoveredMainMenuItem;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("function GetMainMenuItemUnderCursor: ShortInt;", source.index("\nimplementation\n"))

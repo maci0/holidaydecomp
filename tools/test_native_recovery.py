@@ -564,7 +564,9 @@ def _linked_symbols():
                       'TGeldmenuform.LoadFinanceWindowData', 'TGeldmenuform.InitializeFinanceWindow',
                       'TGeldmenuform.ReleaseFinanceWindowResources', 'TGeldmenuform.WriteFinanceWindowState',
                       'TGeldmenuform.ReadFinanceWindowState')),
-            ('DATEN', ('WriteWindowStates', 'RestoreWindowStates', 'ActivateMappedModeButton', 'AreMapTileLayersClear', 'IsClearRegionRoadTile', 'IsClearFlatWaterTile',
+            ('SESSION', ('WriteWindowStates', 'RestoreWindowStates')),
+            ('MODEBAR', ('ActivateMappedModeButton',)),
+            ('DATEN', ('AreMapTileLayersClear', 'IsClearRegionRoadTile', 'IsClearFlatWaterTile',
                        'FindClearRegionRoadTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
                        'TSliderCallbacks.OnRelease', 'TSliderCallbacks.OnPageStep',
@@ -1366,7 +1368,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for name, start, size in (('WriteWindowStates', 0x0799, 318),
                                    ('RestoreWindowStates', 0x08D7, 555)):
             with self.subTest(routine=name):
-                self.assertEqual(symbols['DATEN.' + name], (2, start))
+                self.assertEqual(symbols['SESSION.' + name], (2, start))
                 row = metadata['MAIN', 0x20000 + start]
                 self.assertEqual((row['symbol'], row['size']), (name, size))
                 self.assertEqual(next(f.size for f in decompile.discover(raw.segments[2])
@@ -7475,7 +7477,7 @@ class NativeRecoveryTest(unittest.TestCase):
             self.assertNotIn(obsolete, symbols)
         for caller_name, target_name, native_segment, native_site, data_name, native_data in (
                 ('GAMELOAD.ReleaseGameSession', 'KOMPASS.TKompassform.ReleaseCompassWindowResources', 6, 0x3A0B, 'CompassFormPtr', 0x6620),
-                ('DATEN.ToggleSelectedModeButton', 'UEMAP2.TUebersichtsmap2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
+                ('MODEBAR.ToggleSelectedModeButton', 'UEMAP2.TUebersichtsmap2.ActivateOverviewWindow', 2, 0x2E6D, 'OverviewMapFormPtr', 0x723A)):
             with self.subTest(caller=caller_name):
                 caller_owner, caller_entry = symbols[caller_name]
                 caller = next(f for f in decompile.discover(rebuilt.segments[caller_owner])

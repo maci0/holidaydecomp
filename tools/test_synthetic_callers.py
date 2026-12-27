@@ -23,12 +23,9 @@ class SyntheticCallersNotExecutedTest(unittest.TestCase):
             self.assertIn(step, dpr)
         for loader in ("LoadPools;", "LoadTables;", "LoadData;"):
             self.assertNotIn(loader, dpr)
-        # ReachMore is synthetic: it rewrites x.txt, touches nil VCL objects,
-        # calls Randomize/Halt and a nested Application.Run, so it must never
-        # execute at program startup.  The helper itself stays in REACH.PAS.
+        # ReachMore was a synthetic reachability probe and must never return to program startup.
         self.assertNotIn("ReachMore;", dpr)
-        reach = (ROOT / "src" / "main" / "REACH.PAS").read_text(encoding="utf-8")
-        self.assertIn("procedure ReachMore;", reach)
+        self.assertFalse((ROOT / "src" / "main" / "REACH.PAS").exists())
 
 
 if __name__ == "__main__":

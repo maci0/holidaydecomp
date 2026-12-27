@@ -60,8 +60,8 @@ A routine only the English game has is under `#if defined(SPLICE) && defined(ENG
 code, each once, and the build finds them there; a macro with one therefore stands after the
 routine's `ADDRESS` comment.
 
-`HDVIEW`, `HDTEXT`, `PERFVIEW` and `HOLIDAY.DPR` have no C, nor do the empty state hooks of
-`MIDIPLAY`, `MAPTOOLS` and `WAVEFX`. Win32 and LAN code stays in the Pascal.
+`PLUSVIEW`, `PLUSTEXT`, `PERFVIEW` and `HOLIDAY.DPR` have no C, nor do the empty state hooks of
+`MIDIPLAY`, `MODEBAR`, `MAPTOOLS` and `WAVEFX`. Win32 and LAN code stays in the Pascal.
 
 ## Checks and limits
 

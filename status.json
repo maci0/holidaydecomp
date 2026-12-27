@@ -1,7 +1,7 @@
 {
   "target": "main",
-  "source_sha256": "72a0749469b5a1c2c312adfa49d4a0bb9c9e707424aa1b732c82d173cb2ba899",
-  "source_files": 45,
+  "source_sha256": "f01dc98c8f9b8c278edbfd7728521b2fe73e10b31551432b84bd21c3d6ef12b3",
+  "source_files": 46,
   "procedures": {
     "candidate": 1237,
     "empty_stub": 31,
@@ -26,8 +26,18 @@
       "empty_stub": 0
     },
     {
+      "file": "src/main/SESSION.PAS",
+      "candidate": 9,
+      "empty_stub": 0
+    },
+    {
       "file": "src/main/DATEN.PAS",
-      "candidate": 66,
+      "candidate": 44,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/MODEBAR.PAS",
+      "candidate": 13,
       "empty_stub": 0
     },
     {
@@ -37,8 +47,18 @@
     },
     {
       "file": "src/main/BAUMENU.PAS",
-      "candidate": 58,
+      "candidate": 43,
+      "empty_stub": 0
+    },
+    {
+      "file": "src/main/MIDIPLAY.PAS",
+      "candidate": 6,
       "empty_stub": 2
+    },
+    {
+      "file": "src/main/MAPCURS.PAS",
+      "candidate": 9,
+      "empty_stub": 0
     },
     {
       "file": "src/main/SCHIRM.PAS",

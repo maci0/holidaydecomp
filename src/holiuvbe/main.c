@@ -3,6 +3,8 @@
 
 #include <windows.h>
 
+#define WINEXEC_SUCCESS_MIN 32
+
 int _cdecl UV_install(char *driverDir,int ignoreVBE,int analyseModes);
 void _cdecl UV_exit(void);
 
@@ -13,7 +15,7 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     HINSTANCE   hInst;
 
     UV_install(".\\vbe", 1, 1);
-    if ((hInst = WinExec("holiday.exe", SW_SHOWMAXIMIZED)) > 32) {
+    if ((hInst = WinExec("holiday.exe", SW_SHOWMAXIMIZED)) > WINEXEC_SUCCESS_MIN) {
         do {
             while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
                 TranslateMessage(&msg);

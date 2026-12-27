@@ -18,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuMusicTest(unittest.TestCase):
     def test_complete_start_and_existing_owners(self):
-        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
+        source = flat_data_references((ROOT / "src/main/MIDIPLAY.PAS").read_text())
         start = source.index("procedure StartMusicPlayback;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure UpdateMidiPlayback;", source.index("\nimplementation\n"))

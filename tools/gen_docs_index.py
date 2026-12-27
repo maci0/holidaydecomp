@@ -21,20 +21,18 @@ def render() -> str:
              "[Current status](../STATUS.md) owns progress counts. [Native addressing](native-format.md#native-addresses) owns the address convention.", "",
              "| Segment | Tracked unit | Form classes | Working role |", "| ---: | --- | --- | --- |"]
     lines.append('| 0 | [STATEIO.PAS](../src/main/STATEIO.PAS) | logic-only | native 0243..1FCD, before form class metadata; reconstruction name |')
-    first_unit: dict[int, str] = {}
     for segment, name, classes, _evidence in unit_names.SOURCE_UNITS:
-        if segment in first_unit:
-            role = f"shares segment {segment}'s role with {first_unit[segment]}.PAS"
-        else:
-            first_unit[segment] = name
-            role = unit_names.JOBS[segment][1]
-        if name == "CREDIT":
+        primary, primary_role = unit_names.JOBS[segment]
+        if f"{name}.PAS" == primary:
+            role = primary_role
+        elif name == "CREDIT":
             role = "credits window; native Credit unit identifier from RTTI"
+        else:
+            role = f"shares segment {segment}'s role with {primary}"
         owners = ", ".join(f"`{cls}`" for cls in classes) or "logic-only"
         lines.append(f"| {segment} | [{name}.PAS](../src/main/{name}.PAS) | {owners} | {role} |")
     lines += ["", "## Build support", "",
               "- [HOLIDAY.DPR](../src/main/HOLIDAY.DPR) creates the forms and starts the VCL application.",
-              "- [REACH.PAS](../src/main/REACH.PAS) is isolated synthetic library reachability support, unlinked from the program.",
               "- [Form sources](../src/forms/README.md) own component layouts and callback wiring.",
               "- Local `*.INC` data files hold reference-derived constants in their declaring game units. `DATAVAL.PAS` provides zero-storage compatibility views; it, `POOLS.PAS` and `TABLES.PAS` remain unlinked from the program.",
               "", "See [source ownership](source-layout.md) before moving definitions or assigning original unit names.", ""]

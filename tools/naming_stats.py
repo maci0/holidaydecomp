@@ -75,7 +75,13 @@ def tokens(source, english):
                 defines.add(args[0])
             elif active and directive == 'undef':
                 defines.discard(args[0])
-            elif directive in {'if', 'ifopt', 'elseif', 'ifend'}:
+            elif directive == 'ifopt':
+                # Project builds compile with default switches (-$Q- etc.).
+                option = args[0] if args else ''
+                enabled = option.endswith('-')
+                branches.append((active, enabled))
+                active = active and enabled
+            elif directive in {'if', 'elseif', 'ifend'}:
                 raise ValueError(f'Unsupported Pascal conditional directive: {match[0]}')
         elif active and match.lastgroup != 'comment':
             # A literal still occupies a token, e.g. a record variant label.

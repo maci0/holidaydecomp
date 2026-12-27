@@ -7,12 +7,16 @@ Segment membership and form RTTI are evidence. Filenames and subsystem labels ar
 | Segment | Tracked unit | Form classes | Working role |
 | ---: | --- | --- | --- |
 | 0 | [STATEIO.PAS](../src/main/STATEIO.PAS) | logic-only | native 0243..1FCD, before form class metadata; reconstruction name |
-| 0 | [BACKGROU.PAS](../src/main/BACKGROU.PAS) | `THintergrund` | start-up, the CD check, the intro and the main form's bitmap |
-| 0 | [DUMMY.PAS](../src/main/DUMMY.PAS) | `TDummyForm` | shares segment 0's role with BACKGROU.PAS |
+| 0 | [BACKGROU.PAS](../src/main/BACKGROU.PAS) | `THintergrund` | shares segment 0's role with HOLIDAY.DPR |
+| 0 | [DUMMY.PAS](../src/main/DUMMY.PAS) | `TDummyForm` | shares segment 0's role with HOLIDAY.DPR |
 | 1 | [ABRECHNE.PAS](../src/main/ABRECHNE.PAS) | logic-only | the accounting pass over a game's ledger |
+| 2 | [SESSION.PAS](../src/main/SESSION.PAS) | logic-only | shares segment 2's role with DATEN.PAS |
 | 2 | [DATEN.PAS](../src/main/DATEN.PAS) | logic-only | loads and saves the game data files and the map |
+| 2 | [MODEBAR.PAS](../src/main/MODEBAR.PAS) | logic-only | shares segment 2's role with DATEN.PAS |
 | 2 | [TIMEEVNT.PAS](../src/main/TIMEEVNT.PAS) | logic-only | shares segment 2's role with DATEN.PAS |
 | 3 | [BAUMENU.PAS](../src/main/BAUMENU.PAS) | `TBaumenue` | the building window |
+| 3 | [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS) | logic-only | shares segment 3's role with BAUMENU.PAS |
+| 3 | [MAPCURS.PAS](../src/main/MAPCURS.PAS) | logic-only | shares segment 3's role with BAUMENU.PAS |
 | 4 | [SCHIRM.PAS](../src/main/SCHIRM.PAS) | `THauptschirm` | main window and exit dialog |
 | 4 | [ENDE.PAS](../src/main/ENDE.PAS) | `TEndeform` | shares segment 4's role with SCHIRM.PAS |
 | 4 | [COMMONTX.PAS](../src/main/COMMONTX.PAS) | logic-only | shares segment 4's role with SCHIRM.PAS |
@@ -51,7 +55,6 @@ Segment membership and form RTTI are evidence. Filenames and subsystem labels ar
 ## Build support
 
 - [HOLIDAY.DPR](../src/main/HOLIDAY.DPR) creates the forms and starts the VCL application.
-- [REACH.PAS](../src/main/REACH.PAS) is isolated synthetic library reachability support, unlinked from the program.
 - [Form sources](../src/forms/README.md) own component layouts and callback wiring.
 - Local `*.INC` data files hold reference-derived constants in their declaring game units. `DATAVAL.PAS` provides zero-storage compatibility views; it, `POOLS.PAS` and `TABLES.PAS` remain unlinked from the program.
 

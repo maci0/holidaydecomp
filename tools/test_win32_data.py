@@ -128,15 +128,20 @@ class Win32DataTest(unittest.TestCase):
     @unittest.skipUnless(decompile.ORIGINAL.is_file(), "local native executable required")
     def test_spanning_tables_copy_each_chunk_from_its_retail_address(self):
         text = (ROOT / "src/win32/SPANDATA.PAS").read_text()
-        copies = re.findall(r"  Copy\((\w+)\.(\w+), SizeOf\(\1\.\2\), \$(\w+)\);", text)
+        const_offsets = {
+            name: int(value, 16)
+            for name, value in re.findall(r"  (\w+)\s*=\s*\$([0-9A-Fa-f]+);", text)
+        }
+        copies = re.findall(r"  Copy\((\w+)\.(\w+), SizeOf\(\1\.\2\), (\$[0-9A-Fa-f]+|\w+)\);", text)
         self.assertEqual(len(copies), text.count("  Copy("))
         data = decompile.Image(decompile.ORIGINAL).segments[DATA_SEGMENT].data
         for unit, name, address in copies:
+            offset = int(address[1:], 16) if address.startswith("$") else const_offsets[address]
             size, value = constants(compiled(ROOT / f"src/data/{unit}.INC", EDITIONS[0]))[name]
             chunk = bytes(int(byte, 16) for byte in re.findall(r"\$([0-9A-Fa-f]{2})", value))
             with self.subTest(chunk=name):
                 self.assertEqual(len(chunk), size)
-                self.assertEqual(chunk, data[int(address, 16):int(address, 16) + size])
+                self.assertEqual(chunk, data[offset:offset + size])
 
 
 if __name__ == "__main__":

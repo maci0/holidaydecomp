@@ -21,21 +21,25 @@ COMPILER_TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["co
 class BaumenuHitTest(unittest.TestCase):
     def test_complete_hit_gate_and_table_extent(self):
         source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
+        midi_source = flat_data_references((ROOT / "src/main/MIDIPLAY.PAS").read_text())
+        curs_source = flat_data_references((ROOT / "src/main/MAPCURS.PAS").read_text())
         start = source.index("  TBaumenue = class(TForm)")
         types = source[source.index("\ntype\n") + 1:start]
         impl = source.index("\nimplementation\n")
+        midi_impl = midi_source.index("\nimplementation\n")
+        curs_impl = curs_source.index("\nimplementation\n")
         start = source.index("function TBaumenue.HitTestBuildMenuControl(", impl)
         body = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure ClearMouseHistoryHold;", impl)
-        reset = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure ResetMidiPlaylist;", impl)
-        state_reset = source[start:source.index("\nend;", start) + 5]
+        start = curs_source.index("procedure ClearMouseHistoryHold;", curs_impl)
+        reset = curs_source[start:curs_source.index("\nend;", start) + 5]
+        start = midi_source.index("procedure ResetMidiPlaylist;", midi_impl)
+        state_reset = midi_source[start:midi_source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.SelectBuildChoiceAtListY", impl)
         selection = source[start:source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.ReleaseBuildMenuTables", impl)
         release = source[start:source.index("\nend;", start) + 5]
-        start = source.index("procedure SetMidiOutputVolume", impl)
-        volume = source[start:source.index("\nend;", start) + 5]
+        start = midi_source.index("procedure SetMidiOutputVolume", midi_impl)
+        volume = midi_source[start:midi_source.index("\nend;", start) + 5]
         start = source.index("procedure TBaumenue.BaumenuebildMouseMove", impl)
         drag = source[start:source.index("\nend;", start) + 5]
         click_methods = []
@@ -53,17 +57,17 @@ class BaumenuHitTest(unittest.TestCase):
         cursor_file_bodies = []
         cursor_file_decls = []
         for name in ("WriteCursorState", "ReadCursorState"):
-            cursor_file_decls.append(next(line for line in source.splitlines() if line.startswith("procedure " + name + "(")))
-            start = source.index("procedure " + name, impl)
-            cursor_file_bodies.append(source[start:source.index("\nend;", start) + 5])
+            cursor_file_decls.append(next(line for line in curs_source.splitlines() if line.startswith("procedure " + name + "(")))
+            start = curs_source.index("procedure " + name, curs_impl)
+            cursor_file_bodies.append(curs_source[start:curs_source.index("\nend;", start) + 5])
         menu_file_bodies = []
         for name in ("WriteBuildMenuState", "ReadBuildMenuState"):
             start = source.index("procedure TBaumenue." + name, impl)
             menu_file_bodies.append(source[start:source.index("\nend;", start) + 5])
         music_bodies = []
         for name in ("CloseMidiPlayer", "StopMusicPlayback"):
-            start = source.index("procedure " + name + ";", impl)
-            music_bodies.append(source[start:source.index("\nend;", start) + 5])
+            start = midi_source.index("procedure " + name + ";", midi_impl)
+            music_bodies.append(midi_source[start:midi_source.index("\nend;", start) + 5])
         text_forwards = []
         for name in ("RestoreBuildMenuKeepToolButton", "RestoreBuildMenuCancelButton"):
             start = source.index("procedure TBaumenue." + name, impl)
@@ -74,9 +78,9 @@ class BaumenuHitTest(unittest.TestCase):
         refresh = source[start:source.index("\nend;", start) + 5]
         cursors = []
         for name in ("ReadCursorMapCell", "ReadCursorMapCellAbovePointer"):
-            start = source.index("procedure " + name, impl)
-            cursors.append(source[start:source.index("\nend;", start) + 5])
-        near_decl = next(line for line in source.splitlines() if line.startswith("procedure ScreenPointToMapCell("))
+            start = curs_source.index("procedure " + name, curs_impl)
+            cursors.append(curs_source[start:curs_source.index("\nend;", start) + 5])
+        near_decl = next(line for line in curs_source.splitlines() if line.startswith("procedure ScreenPointToMapCell("))
         form_start = source.index("  TBaumenue = class(TForm)")
         form_end = source.index("\n  published\n", form_start)
         # Expose all fields publicly in the probe so PROBE.DPR can inspect and populate them.
@@ -108,7 +112,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n" + "\n".join(cursor.splitlines()[0] for cursor in cursors)
             + "\nprocedure InspectLayout(var A,B,C);\nprocedure InspectBitmapStorage(var A,B,C,D,E,F);\nprocedure InspectBank(var A,B);\nprocedure InspectControl(var A,B,C,D,E,F,G);\nprocedure InspectForms(var A,B,C,D);\nprocedure InspectListOwners(var A,B,C,D,E,F,G,H,I,J);\n"
             + "var ProbeForm:TBaumenue;\n"
-            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,WAVEFX,DATEN;\n"
+            + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,WAVEFX,DATEN,MODEBAR;\n"
             + "const ChoiceRowHeight=15; InitialSavedMusicPosition=12345;\n"
             + "var DragOffset: TPoint absolute MAP.WindowDragOffset;\n"
             + "  BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;\n"
@@ -186,10 +190,11 @@ class BaumenuHitTest(unittest.TestCase):
         (work / "SOUND.PAS").write_text("unit SOUND;{$F+}interface\nconst StereoVolumeHighWordScale=$10000; VolumePercentToWordScale=655;\nimplementation\nend.\n")
         (work / "WAVEFX.PAS").write_text("unit WAVEFX;{$F+}interface\n" + sound_decl
                                         + "\nimplementation\n" + sound_decl + "begin end;end.\n")
-        dates = (ROOT / "src/main/DATEN.PAS").read_text()
-        mode_decl = next(line for line in dates.splitlines() if line.startswith("procedure DeactivateModeAndSelectDefault("))
-        (work / "DATEN.PAS").write_text("unit DATEN;{$F+}interface\n" + mode_decl
-                                       + "\nimplementation\n" + mode_decl + "begin end;end.\n")
+        modes = (ROOT / "src/main/MODEBAR.PAS").read_text()
+        mode_decl = next(line for line in modes.splitlines() if line.startswith("procedure DeactivateModeAndSelectDefault("))
+        (work / "MODEBAR.PAS").write_text("unit MODEBAR;{$F+}interface\n" + mode_decl
+                                          + "\nimplementation\n" + mode_decl + "begin end;end.\n")
+        (work / "DATEN.PAS").write_text("unit DATEN;{$F+}interface\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"

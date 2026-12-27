@@ -500,7 +500,6 @@ var
 {$ELSE}
   GameFeatureFlags: array[0..5] of Byte absolute GameFeatureFlagHeadBytes;
   EndingFinanceColorState: array[0..11] of Byte absolute EndingAndBalanceFlagBytes;
-  PadData1200_0000: array[0..137] of Byte absolute LastOwnerNameFinalBytes;
   SlopeAndDisplayStorage: array[0..31] of Byte absolute SlopeCornerDeltaTailBytes;
   PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;
   ClassSlotsAndTerrainKindStorage: array[0..31] of Byte absolute ClassCategoryTailBytes;

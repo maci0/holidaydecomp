@@ -70,7 +70,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             + overview_consts + "\ntype\n"
             + "\n".join(grid) + "\n" + form
             + "    " + declarations + "\n    " + "\n    ".join(helper_decls) + "\n  end;\n"
-            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,WAVEFX;\n"
+            + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,MODEBAR,WAVEFX;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);begin end;\n"
             + "\n".join(header.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "\nbegin end;" for header in helper_decls) + "\n"
             + "\n".join(bodies) + "\nend.\n")
@@ -106,12 +106,14 @@ class OverviewInterpolationTest(unittest.TestCase):
             " procedure FormKeyDown(Sender:TObject;var Key:Word;Shift:TShiftState);end;\n"
             "implementation\nprocedure THauptschirm.FormKeyDown(Sender:TObject;var Key:Word;"
             "Shift:TShiftState);begin end;\nend.\n")
-        for unit, name in (("DATEN", "DeactivateModeButton"), ("WAVEFX", "PlaySoundEffect")):
+        for unit, name in (("MODEBAR", "DeactivateModeButton"), ("WAVEFX", "PlaySoundEffect")):
             dependency = (ROOT / "src/main" / (unit + ".PAS")).read_text()
             declaration = next(line for line in dependency.splitlines() if line.startswith("procedure " + name + "("))
-            captions = dependency[dependency.index("const\n{$IFDEF ENGLISH}"):dependency.index("  TContextHintRows =")] if unit == "DATEN" else ""
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls,Forms;\n"
-                                                 + captions + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
+                                                 + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
+        daten_source = (ROOT / "src/main/DATEN.PAS").read_text()
+        captions = daten_source[daten_source.index("const\n{$IFDEF ENGLISH}"):daten_source.index("  TContextHintRows =")]
+        (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses Classes,Controls,Forms;\n" + captions + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProbeForm.GetOverviewVerticalThumbY;\n"
                            "ProbeForm.OverviewVerticalThumbYToScrollValue(0);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"

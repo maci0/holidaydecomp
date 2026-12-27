@@ -103,7 +103,7 @@ Win32 uses its own VCL controls/resources, replaces segmented pointers, widens w
 
 Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one constant, `src/win32/SPANDATA.PAS` assembles multi-chunk tables at startup, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks all three; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
 
-Plus windows belong to the main window (`HDVIEW.OwnPanels`), so they stay above it, and open below the row of icons if there is room. Space closes finances, the island overview and the building menu, where the original puts the main window in front of them.
+Plus windows belong to the main window (`PLUSVIEW.OwnPanels`), so they stay above it, and open below the row of icons if there is room. Space closes finances, the island overview and the building menu, where the original puts the main window in front of them.
 
 Known issue: in Plus at sea, a moving whale can leave sprite trails across tiles until redrawn.
 
@@ -230,7 +230,7 @@ Each run writes isolated raw copy, optimizer copy, output and logs under `build/
 
 ## Runtime scope
 
-Both packaged EXEs match retail byte for byte and run under 32-bit Wine 8.0; Wine 11 (new WoW64) corrupts DGROUP at startup. Synthetic retention initializers and `REACH`/`POOLS`/`TABLES` stay unlinked (`LoadData` is a calibration probe; keep retention probes in private compile-only artifacts).
+Both packaged EXEs match retail byte for byte and run under 32-bit Wine 8.0; Wine 11 (new WoW64) corrupts DGROUP at startup. Synthetic retention initializers and `POOLS`/`TABLES` stay unlinked (`LoadData` is a calibration probe; keep retention probes in private compile-only artifacts).
 
 ## Cleanup
 

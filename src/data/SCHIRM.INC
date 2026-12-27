@@ -61,7 +61,6 @@ var
 {$IFDEF WIN32}
   Data1600: array[0..393] of Byte; { assembled by SPANDATA }
 {$ELSE}
-  PadData1600_0000: array[0..529] of Byte absolute PadData1600_0000_L0000;
   Data1600: array[0..511] of Byte absolute PadData1600_0000_L0000;
 {$ENDIF}
   InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;

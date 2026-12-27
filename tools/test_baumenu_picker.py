@@ -18,7 +18,7 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 @unittest.skipUnless(ORIGINAL.is_file() and shutil.which("docker"), "native image and Docker required")
 class BaumenuPickerTest(unittest.TestCase):
     def test_complete_picker_with_direct_byte_result(self):
-        source = flat_data_references((ROOT / "src/main/BAUMENU.PAS").read_text())
+        source = flat_data_references((ROOT / "src/main/MAPCURS.PAS").read_text())
         start = source.index("procedure ScreenPointToMapCell(", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start) + 5]
         work = ROOT / ".scratch/baumenu-picker-test"
