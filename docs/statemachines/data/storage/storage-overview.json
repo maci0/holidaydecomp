@@ -198,7 +198,7 @@
   "transitions": [
     {
       "to": "file-menu",
-      "src": "DATMENU.PAS:1083",
+      "src": "DATMENU.PAS:1044",
       "doc": "Open the in-game File dialog.",
       "from": "idle",
       "event": "file-menu"

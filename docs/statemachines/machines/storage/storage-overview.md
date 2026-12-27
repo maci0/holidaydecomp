@@ -64,7 +64,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Storage entry points | file-menu |  | In-game File dialog | Open the in-game File dialog. |  |  | [`DATMENU.PAS:1083`](../../../../src/main/DATMENU.PAS#L1083) |
+| 0 | Storage entry points | file-menu |  | In-game File dialog | Open the in-game File dialog. |  |  | [`DATMENU.PAS:1044`](../../../../src/main/DATMENU.PAS#L1044) |
 | 1 | Storage entry points | startup-map-loader |  | Startup map picker | Open the picker from startup. |  |  | [`LADEN.PAS:282`](../../../../src/main/LADEN.PAS#L282) |
 | 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1464`](../../../../src/main/MONITOR.PAS#L1464) |
 | 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:814`](../../../../src/main/MONITOR.PAS#L814) |
