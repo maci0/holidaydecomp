@@ -61,20 +61,20 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1311`](../../../../src/main/SCHIRM.PAS#L1311) |
-| 1 | Day changed? | automatic | `day != dayMark` | Construction countdowns | A new day: countdowns advance and no phase runs on this call. |  | `AdvancePlacementCountdowns` | [`ABRECHNE.PAS:2103`](../../../../src/main/ABRECHNE.PAS#L2103) |
-| 2 | Construction countdowns | automatic |  | Waiting for timer | DayMark takes the current day. | `dayMark = day` |  | [`ABRECHNE.PAS:2107`](../../../../src/main/ABRECHNE.PAS#L2107) |
-| 3 | Day changed? | automatic | `day == dayMark` | Count tick | Same day: Tick is incremented. | `tick += 1` |  | [`ABRECHNE.PAS:2111`](../../../../src/main/ABRECHNE.PAS#L2111) |
-| 4 | Count tick | automatic | `tick > 12 && day == 1` | January? | After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0. | `tick = 0` |  | [`ABRECHNE.PAS:2114`](../../../../src/main/ABRECHNE.PAS#L2114) |
-| 5 | Count tick | automatic | `!(tick > 12 && day == 1)` | Scenario check due? | No reset on this call. |  |  | [`ABRECHNE.PAS:2112`](../../../../src/main/ABRECHNE.PAS#L2112) |
-| 6 | January? | automatic | `month == 1` | Annual rollover | January 1: the year closes. |  | `RunAnnualAccountingRollover` | [`ABRECHNE.PAS:2115`](../../../../src/main/ABRECHNE.PAS#L2115) |
-| 7 | January? | automatic | `month != 1` | Scenario check due? | Any other month: no rollover. |  |  | [`ABRECHNE.PAS:2115`](../../../../src/main/ABRECHNE.PAS#L2115) |
-| 8 | Annual rollover | automatic |  | Scenario check due? | Rollover finished. |  |  | [`ABRECHNE.PAS:2117`](../../../../src/main/ABRECHNE.PAS#L2117) |
-| 9 | Scenario check due? | automatic | `month == 1 && tick == 5` | Scenario check | January at Tick 5: the win and loss conditions are checked once a year. |  | `CheckScenarioOutcome` | [`ABRECHNE.PAS:2117`](../../../../src/main/ABRECHNE.PAS#L2117) |
-| 10 | Scenario check due? | automatic | `!(month == 1 && tick == 5)` | Run phase Tick | Not the yearly check tick. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2118`](../../../../src/main/ABRECHNE.PAS#L2118) |
-| 11 | Scenario check | automatic |  | Run phase Tick | Phase 5 runs after the scenario check. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2118`](../../../../src/main/ABRECHNE.PAS#L2118) |
-| 12 | Run phase Tick | automatic |  | Waiting for timer | RunAccountingPhase returns. |  |  | [`ABRECHNE.PAS:2119`](../../../../src/main/ABRECHNE.PAS#L2119) |
-| 13 | any state | day-changed |  | Construction countdowns | The calendar day moved on. |  |  | [`ABRECHNE.PAS:2103`](../../../../src/main/ABRECHNE.PAS#L2103) |
+| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1313`](../../../../src/main/SCHIRM.PAS#L1313) |
+| 1 | Day changed? | automatic | `day != dayMark` | Construction countdowns | A new day: countdowns advance and no phase runs on this call. |  | `AdvancePlacementCountdowns` | [`ABRECHNE.PAS:2092`](../../../../src/main/ABRECHNE.PAS#L2092) |
+| 2 | Construction countdowns | automatic |  | Waiting for timer | DayMark takes the current day. | `dayMark = day` |  | [`ABRECHNE.PAS:2096`](../../../../src/main/ABRECHNE.PAS#L2096) |
+| 3 | Day changed? | automatic | `day == dayMark` | Count tick | Same day: Tick is incremented. | `tick += 1` |  | [`ABRECHNE.PAS:2100`](../../../../src/main/ABRECHNE.PAS#L2100) |
+| 4 | Count tick | automatic | `tick > 12 && day == 1` | January? | After more than 12 calls on day 1 Tick resets to 0, so each month starts at Tick 0. | `tick = 0` |  | [`ABRECHNE.PAS:2103`](../../../../src/main/ABRECHNE.PAS#L2103) |
+| 5 | Count tick | automatic | `!(tick > 12 && day == 1)` | Scenario check due? | No reset on this call. |  |  | [`ABRECHNE.PAS:2101`](../../../../src/main/ABRECHNE.PAS#L2101) |
+| 6 | January? | automatic | `month == 1` | Annual rollover | January 1: the year closes. |  | `RunAnnualAccountingRollover` | [`ABRECHNE.PAS:2104`](../../../../src/main/ABRECHNE.PAS#L2104) |
+| 7 | January? | automatic | `month != 1` | Scenario check due? | Any other month: no rollover. |  |  | [`ABRECHNE.PAS:2104`](../../../../src/main/ABRECHNE.PAS#L2104) |
+| 8 | Annual rollover | automatic |  | Scenario check due? | Rollover finished. |  |  | [`ABRECHNE.PAS:2106`](../../../../src/main/ABRECHNE.PAS#L2106) |
+| 9 | Scenario check due? | automatic | `month == 1 && tick == 5` | Scenario check | January at Tick 5: the win and loss conditions are checked once a year. |  | `CheckScenarioOutcome` | [`ABRECHNE.PAS:2106`](../../../../src/main/ABRECHNE.PAS#L2106) |
+| 10 | Scenario check due? | automatic | `!(month == 1 && tick == 5)` | Run phase Tick | Not the yearly check tick. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2107`](../../../../src/main/ABRECHNE.PAS#L2107) |
+| 11 | Scenario check | automatic |  | Run phase Tick | Phase 5 runs after the scenario check. |  | `RunAccountingPhase` | [`ABRECHNE.PAS:2107`](../../../../src/main/ABRECHNE.PAS#L2107) |
+| 12 | Run phase Tick | automatic |  | Waiting for timer | RunAccountingPhase returns. |  |  | [`ABRECHNE.PAS:2108`](../../../../src/main/ABRECHNE.PAS#L2108) |
+| 13 | any state | day-changed |  | Construction countdowns | The calendar day moved on. |  |  | [`ABRECHNE.PAS:2092`](../../../../src/main/ABRECHNE.PAS#L2092) |
 
 ## Events
 
@@ -108,6 +108,6 @@ stateDiagram-v2
 
 ## Notes
 
-- Tick counts calls, not days: SCHIRM.PAS:1300-1310 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
+- Tick counts calls, not days: SCHIRM.PAS:1302-1312 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
 - AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1370.

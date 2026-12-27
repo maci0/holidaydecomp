@@ -4,7 +4,7 @@ Generated from [`data/storage/window-state-restore.json`](../../data/storage/win
 
 [Atlas](../../README.md) / [storage](README.md) / [Holiday Island](../app/holiday-island.md) / [Files, state and resources](storage-overview.md)
 
-The German economy-state reader restores window records in table order with reserved slots and special visibility handlers.
+The shared economy-state reader restores window records in table order with reserved slots and special visibility handlers.
 
 [Original game simulator](https://maci0.github.io/holidaydecomp/#/m/window-state-restore) · [Plus simulator](https://maci0.github.io/holidaydecomp/?edition=mod#/m/window-state-restore)
 
@@ -48,15 +48,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | restore |  | Window slot | After reading economy values and the enabled snapshot, enter the window table reader. | `windowIndex = 0`<br>`bytesRead = 0` | `RestoreWindowStates` | [`DATEN.PAS:653`](../../../../src/main/DATEN.PAS#L653) |
-| 1 | Window slot | automatic | `windowIndex == 17` | Table complete | Finish after visiting index sixteen. |  |  | [`DATEN.PAS:546`](../../../../src/main/DATEN.PAS#L546) |
-| 2 | Window slot | slot | `windowIndex == 2` | Window slot | Skip slot two without consuming a file record. | `windowIndex += 1` |  | [`DATEN.PAS:547`](../../../../src/main/DATEN.PAS#L547) |
-| 3 | Window slot | slot | `windowIndex < 17 && windowIndex != 2` | Visibility byte | Consume four two-byte geometry fields and the visibility byte, with display bounds applied where enabled. | `bytesRead += 9` | `BlockRead` | [`DATEN.PAS:550`](../../../../src/main/DATEN.PAS#L550) |
-| 4 | Visibility byte | automatic | `windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && savedVisible` | Enabled byte | Show an ordinary saved-visible window. |  | `Show` | [`DATEN.PAS:568`](../../../../src/main/DATEN.PAS#L568) |
-| 5 | Visibility byte | automatic | `windowIndex == 15 && currentlyVisible` | Enabled byte | Hide the already visible menu and release its resources for slot fifteen. |  | `UBERMENU.HideMenu` `UBERMENU.ReleaseMenuResources` | [`DATEN.PAS:573`](../../../../src/main/DATEN.PAS#L573) |
-| 6 | Visibility byte | automatic | `windowIndex == 9 && currentlyVisible` | Enabled byte | Close the already visible news monitor for slot nine. |  | `MONITOR.CloseNewsMonitor` | [`DATEN.PAS:578`](../../../../src/main/DATEN.PAS#L578) |
-| 7 | Visibility byte | automatic | `windowIndex == 10 \|\| windowIndex == 11 \|\| ((windowIndex == 9 \|\| windowIndex == 15) && !currentlyVisible) \|\| (windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && !savedVisible)` | Enabled byte | Leave visibility handling unchanged for reserved slots, ordinary invisible records and closed special windows. |  |  | [`DATEN.PAS:564`](../../../../src/main/DATEN.PAS#L564) |
-| 8 | Enabled byte | automatic |  | Window slot | Consume the enabled byte and apply it except for slots ten and eleven. | `bytesRead += 1`<br>`windowIndex += 1` | `BlockRead` | [`DATEN.PAS:579`](../../../../src/main/DATEN.PAS#L579) |
+| 0 | Ready | restore |  | Window slot | After reading economy values and the enabled snapshot, enter the window table reader. | `windowIndex = 0`<br>`bytesRead = 0` | `RestoreWindowStates` | [`SESSION.PAS:356`](../../../../src/main/SESSION.PAS#L356) |
+| 1 | Window slot | automatic | `windowIndex == 17` | Table complete | Finish after visiting index sixteen. |  |  | [`SESSION.PAS:240`](../../../../src/main/SESSION.PAS#L240) |
+| 2 | Window slot | slot | `windowIndex == 2` | Window slot | Skip slot two without consuming a file record. | `windowIndex += 1` |  | [`SESSION.PAS:241`](../../../../src/main/SESSION.PAS#L241) |
+| 3 | Window slot | slot | `windowIndex < 17 && windowIndex != 2` | Visibility byte | Consume four two-byte geometry fields and the visibility byte, with display bounds applied where enabled. | `bytesRead += 9` | `BlockRead` | [`SESSION.PAS:248`](../../../../src/main/SESSION.PAS#L248) |
+| 4 | Visibility byte | automatic | `windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && savedVisible` | Enabled byte | Show an ordinary saved-visible window. |  | `Show` | [`SESSION.PAS:274`](../../../../src/main/SESSION.PAS#L274) |
+| 5 | Visibility byte | automatic | `windowIndex == 15 && currentlyVisible` | Enabled byte | Hide the already visible menu and release its resources for slot fifteen. |  | `UBERMENU.HideMenu` `UBERMENU.ReleaseMenuResources` | [`SESSION.PAS:275`](../../../../src/main/SESSION.PAS#L275) |
+| 6 | Visibility byte | automatic | `windowIndex == 9 && currentlyVisible` | Enabled byte | Close the already visible news monitor for slot nine. |  | `MONITOR.CloseNewsMonitor` | [`SESSION.PAS:282`](../../../../src/main/SESSION.PAS#L282) |
+| 7 | Visibility byte | automatic | `windowIndex == 10 \|\| windowIndex == 11 \|\| ((windowIndex == 9 \|\| windowIndex == 15) && !currentlyVisible) \|\| (windowIndex != 9 && windowIndex != 10 && windowIndex != 11 && windowIndex != 15 && !savedVisible)` | Enabled byte | Leave visibility handling unchanged for reserved slots, ordinary invisible records and closed special windows. |  |  | [`SESSION.PAS:270`](../../../../src/main/SESSION.PAS#L270) |
+| 8 | Enabled byte | automatic |  | Window slot | Consume the enabled byte and apply it except for slots ten and eleven. | `bytesRead += 1`<br>`windowIndex += 1` | `BlockRead` | [`SESSION.PAS:284`](../../../../src/main/SESSION.PAS#L284) |
 
 ## Events
 
@@ -78,10 +78,10 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `ReadEconomyAndWindowStates` | Object Pascal source |  | [`DATEN.PAS`](../../../../src/main/DATEN.PAS) |
-| `RestoreWindowStates` | Object Pascal source |  | [`DATEN.PAS`](../../../../src/main/DATEN.PAS) |
-| `WriteWindowStates` | Object Pascal source |  | [`DATEN.PAS`](../../../../src/main/DATEN.PAS) |
+| `ReadEconomyAndWindowStates` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
+| `RestoreWindowStates` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
+| `WriteWindowStates` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
 
 ## Notes
 
-- The English build uses SESSION for the economy block. Window geometry assignment also follows WindowGeometryRestoreExclusions. The simulator models record traversal and flag dispatch. Geometry and actual VCL state live outside it.
+- Both retail editions share SESSION for the economy block and window table restore. Window geometry assignment also follows WindowGeometryRestoreExclusions. The simulator models record traversal and flag dispatch. Geometry and actual VCL state live outside it.

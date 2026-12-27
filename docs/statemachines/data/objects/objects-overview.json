@@ -130,28 +130,28 @@
       "to": "company-loan",
       "event": "to-company-loan",
       "doc": "Enter Company bank loan.",
-      "src": "WORLDOBJ.PAS:194"
+      "src": "WORLDOBJ.PAS:189"
     },
     {
       "from": "company-loan",
       "to": "idle",
       "event": "done",
       "doc": "Company bank loan finished its step.",
-      "src": "WORLDOBJ.PAS:194"
+      "src": "WORLDOBJ.PAS:189"
     },
     {
       "from": "idle",
       "to": "construction-placement",
       "event": "to-construction-placement",
       "doc": "Enter Construction site to finished building.",
-      "src": "WORLDOBJ.PAS:807"
+      "src": "WORLDOBJ.PAS:802"
     },
     {
       "from": "construction-placement",
       "to": "idle",
       "event": "done",
       "doc": "Construction site to finished building finished its step.",
-      "src": "WORLDOBJ.PAS:807"
+      "src": "WORLDOBJ.PAS:802"
     },
     {
       "from": "idle",
@@ -186,14 +186,14 @@
       "to": "actor-slot-lifecycle",
       "event": "to-actor-slot-lifecycle",
       "doc": "Enter Animated actor slot.",
-      "src": "ANIM.PAS:224"
+      "src": "ANIM.PAS:222"
     },
     {
       "from": "actor-slot-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Animated actor slot finished its step.",
-      "src": "ANIM.PAS:224"
+      "src": "ANIM.PAS:222"
     }
   ],
   "notes": [

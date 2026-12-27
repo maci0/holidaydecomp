@@ -53,7 +53,7 @@
       "basis": "source"
     },
     {
-      "file": "src/main/DATEN.PAS",
+      "file": "src/main/SESSION.PAS",
       "function": "RestoreWindowStates",
       "basis": "source"
     },
@@ -261,14 +261,14 @@
     },
     {
       "to": "window-state-restore",
-      "src": "DATEN.PAS:546",
-      "doc": "Inspect the German window state table restore.",
+      "src": "SESSION.PAS:229",
+      "doc": "Inspect the shared window state table restore.",
       "from": "idle",
       "event": "window-state-restore"
     },
     {
       "to": "win32-data-spans",
-      "src": "SPANDATA.PAS:66",
+      "src": "SPANDATA.PAS:76",
       "doc": "Inspect the HD Win32 data reconstruction.",
       "from": "idle",
       "event": "win32-data-spans"

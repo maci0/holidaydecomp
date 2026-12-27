@@ -57,12 +57,12 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GAMELOAD.PAS:285`](../../../../src/main/GAMELOAD.PAS#L285) |
 | 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:895`](../../../../src/main/SCHIRM.PAS#L895) |
-| 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
-| 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`SESSION.PAS:543`](../../../../src/main/SESSION.PAS#L543) |
+| 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1981`](../../../../src/main/ABRECHNE.PAS#L1981) |
+| 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`MODEBAR.PAS:210`](../../../../src/main/MODEBAR.PAS#L210) |
 | 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GAMELOAD.PAS:285`](../../../../src/main/GAMELOAD.PAS#L285) |
 | 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:895`](../../../../src/main/SCHIRM.PAS#L895) |
-| 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
-| 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SESSION.PAS:543`](../../../../src/main/SESSION.PAS#L543) |
+| 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1981`](../../../../src/main/ABRECHNE.PAS#L1981) |
+| 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`MODEBAR.PAS:210`](../../../../src/main/MODEBAR.PAS#L210) |
 | 8 | Entry points | begin-oil-spill |  | Oil spill picking | A terrain event triggers coastal oil placement and later cleanup. |  | `BeginOilSpill` | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
 | 9 | Oil spill picking | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`TIMEEVNT.PAS:91`](../../../../src/main/TIMEEVNT.PAS#L91) |
 | 10 | Entry points | request-sabotage |  | Sabotage target selection | A sabotage tool request submits the selection and hovered tile. |  | `RequestSabotageAtTile` | [`MAPTOOLS.PAS:173`](../../../../src/main/MAPTOOLS.PAS#L173) |
@@ -87,8 +87,7 @@ stateDiagram-v2
 | `GenerateMapWithBusyCursor` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
 | `THauptschirm.HauptbildMouseDown` | Object Pascal source |  | [`SCHIRM.PAS`](../../../../src/main/SCHIRM.PAS) |
 | `RunAccountingPhase` | Object Pascal source |  | [`ABRECHNE.PAS`](../../../../src/main/ABRECHNE.PAS) |
-| `ToggleSelectedModeButton` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `ToggleSelectedModeButton` | Object Pascal source |  | [`DATEN.PAS`](../../../../src/main/DATEN.PAS) |
+| `ToggleSelectedModeButton` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
 | `AdvanceTimedEvents` | Object Pascal source |  | [`TIMEEVNT.PAS`](../../../../src/main/TIMEEVNT.PAS) |
 | `RequestSelectedSabotageAtCursor` | Object Pascal source |  | [`MAPTOOLS.PAS`](../../../../src/main/MAPTOOLS.PAS) |
 
@@ -103,4 +102,4 @@ stateDiagram-v2
 
 ## Notes
 
-- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. The German overview activation is in DATEN.PAS:1737; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host. The REACH support unit is unlinked from the retail program.
+- The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. Overview activation is in MODEBAR.PAS:210; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host.

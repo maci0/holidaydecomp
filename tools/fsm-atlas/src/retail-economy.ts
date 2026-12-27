@@ -31,7 +31,7 @@ export function retail(m: Machine): Machine | null {
       const playerOwned = m.variables.find((variable) => variable.name === "ownedByPlayer");
       if (playerOwned) playerOwned.doc = "1 when the building belongs to the player (owner 1).";
       reviseNote("Rival buildings get Condition", "Rival buildings get Condition 127 without paying. Only the player's balance is charged.");
-      reviseNote("The renovation period table", "The renovation period table is indexed by owner id and reached through PadData1200_00CA. Its period values come from the finance window cycle tables (finance-actions).");
+      reviseNote("The renovation period table", "The renovation period table is indexed by owner id through DATEN.RenovationPeriods. Its period values come from the finance window cycle tables (finance-actions).");
       break;
     }
     case "auction-lifecycle":

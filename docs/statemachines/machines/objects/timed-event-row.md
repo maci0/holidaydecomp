@@ -76,7 +76,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | `load` | AllocateAndLoadTimedEvents | Game start: the row is read from ereignis.dat, including its threshold, window and elapsed fields. |
 | `arm` | ArmTimedEvent | Game code (building auction, company liquidation, money milestones) arms the row so its next in-window roll is certain. |
-| `tick` | AdvanceTimedEvents | One step of the island clock; SCHIRM.PAS:1295 calls it from the main timer. |
+| `tick` | AdvanceTimedEvents | One step of the island clock; SCHIRM.PAS:1297 calls it from the main timer. |
 
 ## Variables
 
@@ -107,7 +107,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1295); PLUS adds only the LanMatch early exit.
+- Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1297); PLUS adds only the LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:98). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:186) reads the same row format from another path; the caller is outside this slice.

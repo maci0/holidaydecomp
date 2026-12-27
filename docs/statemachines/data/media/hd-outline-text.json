@@ -135,7 +135,7 @@
     {
       "to": "setup",
       "doc": "Save the target DC and record whether restoration is needed.",
-      "src": "PLUSTEXT.PAS:160",
+      "src": "PLUSTEXT.PAS:161",
       "from": "idle",
       "event": "begin",
       "actions": [
@@ -149,7 +149,7 @@
     {
       "to": "bitmap",
       "doc": "Force scale one if the DC cannot be saved.",
-      "src": "PLUSTEXT.PAS:163",
+      "src": "PLUSTEXT.PAS:164",
       "from": "setup",
       "guard": "!restore_dc",
       "actions": [
@@ -159,14 +159,14 @@
     {
       "to": "bitmap",
       "doc": "Retain the atlas path when any outline prerequisite fails.",
-      "src": "PLUSTEXT.PAS:168",
+      "src": "PLUSTEXT.PAS:169",
       "from": "setup",
       "guard": "restore_dc && !font_ready"
     },
     {
       "to": "outline",
       "doc": "Enable outline drawing after setting transparent background, alignment and ink.",
-      "src": "PLUSTEXT.PAS:180",
+      "src": "PLUSTEXT.PAS:181",
       "from": "setup",
       "guard": "restore_dc && font_ready",
       "calls": [
@@ -179,7 +179,7 @@
     {
       "to": "outline",
       "doc": "Draw the glyph as an outline and skip both atlas blits.",
-      "src": "PLUSTEXT.PAS:237",
+      "src": "PLUSTEXT.PAS:238",
       "from": "outline",
       "event": "glyph",
       "guard": "glyph != 0 && outline_drawn",
@@ -193,7 +193,7 @@
     {
       "to": "outline",
       "doc": "Use the atlas mask and ink after an unavailable or failed outline.",
-      "src": "PLUSTEXT.PAS:238",
+      "src": "PLUSTEXT.PAS:239",
       "from": "outline",
       "event": "glyph",
       "guard": "glyph == 0 || !outline_drawn",
@@ -208,7 +208,7 @@
     {
       "to": "bitmap",
       "doc": "Use the bitmap mask followed by the selected band ink.",
-      "src": "PLUSTEXT.PAS:238",
+      "src": "PLUSTEXT.PAS:239",
       "from": "bitmap",
       "event": "glyph",
       "actions": [
@@ -222,7 +222,7 @@
     {
       "to": "idle",
       "doc": "Restore the target DC saved at the start of the render.",
-      "src": "PLUSTEXT.PAS:243",
+      "src": "PLUSTEXT.PAS:244",
       "from": "bitmap",
       "event": "end",
       "guard": "restore_dc",
@@ -236,7 +236,7 @@
     {
       "to": "idle",
       "doc": "Restore the target DC saved at the start of the render.",
-      "src": "PLUSTEXT.PAS:243",
+      "src": "PLUSTEXT.PAS:244",
       "from": "outline",
       "event": "end",
       "guard": "restore_dc",
@@ -250,7 +250,7 @@
     {
       "to": "idle",
       "doc": "Finish drawing when SaveDC did not provide a context to restore.",
-      "src": "PLUSTEXT.PAS:243",
+      "src": "PLUSTEXT.PAS:244",
       "from": "bitmap",
       "event": "end",
       "guard": "!restore_dc"

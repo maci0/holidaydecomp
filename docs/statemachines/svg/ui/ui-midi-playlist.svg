@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 686" width="520" height="686" role="img" aria-labelledby="t d" data-machine="ui-midi-playlist" data-body="0 78 520 608">
-<title id="t">German retail MIDI playlist</title><desc id="d">Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.</desc>
+<title id="t">Retail MIDI playlist</title><desc id="d">Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
@@ -28,7 +28,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="fa-head" d="M0,0.6 L10,5 L0,9.4 z"/></marker></defs>
 <rect class="fa-bg" width="520" height="686"/>
-<g class="fa-header"><text class="fa-title" x="24" y="37">German retail MIDI playlist</text>
+<g class="fa-header"><text class="fa-title" x="24" y="37">Retail MIDI playlist</text>
 <text class="fa-sub" x="24" y="57">Protocol, level 2, ui: 3 states, 7 transitions</text>
 <line class="fa-rule" x1="24" y1="70" x2="496" y2="70"/></g>
 <g class="fa-body" transform="translate(5.0,78)">

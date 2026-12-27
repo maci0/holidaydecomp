@@ -3,7 +3,12 @@
     "file": "src/main/BAUMENU.PAS",
     "verdict": "machine",
     "machine": "ui-build-menu",
-    "reason": "Build palette layout, press and release, rotation and collapse. Also covers MIDI polling in ui-midi-playlist."
+    "reason": "Build palette layout, press and release, rotation and collapse."
+  },
+  {
+    "file": "src/main/MAPCURS.PAS",
+    "verdict": "stateless",
+    "reason": "Map pointer tracking, mode-bar hit testing and isometric screen-to-tile projection. Reads pointer and viewport state without driving a state machine."
   },
   {
     "file": "src/main/UBERMENU.PAS",

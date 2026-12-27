@@ -22,10 +22,5 @@
     "verdict": "machine",
     "machine": "overview-window",
     "reason": "Overview activation and closure control the window lifecycle. The layer child records the selection and relief toggles."
-  },
-  {
-    "file": "src/main/REACH.PAS",
-    "verdict": "stateless",
-    "reason": "Unlinked compiler reachability probes exercise VCL and RTL calls. No retail world state is driven here."
   }
 ]

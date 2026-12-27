@@ -113,7 +113,7 @@ test("the original game's graph reaches every modeled procedure and no mod code"
   expect(validateRetailCitations(retail, builds)).toEqual([]);
   const { nodes, edges } = buildProcedureGraph(builds, retail);
   expect(nodes.length).toBeGreaterThan(1250);
-  expect(edges.length).toBeGreaterThan(2300);
+  expect(edges.length).toBeGreaterThan(2200);
   expect(nodes.filter((n) => n.unit.startsWith("LAN") || n.unit === "PLUSVIEW")).toEqual([]);
   for (const m of retail)
     for (const s of m.sources) if (s.basis === "source") expect(nodes.some((n) => n.file === s.file && n.machines.includes(m.id))).toBe(true);

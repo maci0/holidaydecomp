@@ -180,42 +180,42 @@
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1303",
+      "src": "SCHIRM.PAS:1305",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1303",
+      "src": "SCHIRM.PAS:1305",
       "from": "world"
     },
     {
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:809",
+      "src": "WORLDOBJ.PAS:804",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:809",
+      "src": "WORLDOBJ.PAS:804",
       "from": "objects"
     },
     {
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2118",
+      "src": "ABRECHNE.PAS:2107",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2118",
+      "src": "ABRECHNE.PAS:2107",
       "from": "economy"
     },
     {
@@ -250,14 +250,14 @@
       "to": "network",
       "event": "explore-network",
       "doc": "See how the experimental Plus edition connects a LAN guest and coordinates turns.",
-      "src": "LANGAME.PAS:576",
+      "src": "LANGAME.PAS:582",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "LANGAME.PAS:576",
+      "src": "LANGAME.PAS:582",
       "from": "network"
     }
   ],

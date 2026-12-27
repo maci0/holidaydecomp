@@ -32,7 +32,7 @@
     "file": "src/main/MIDIPLAY.PAS",
     "verdict": "machine",
     "machine": "english-midi-playlist",
-    "reason": "Tracks the English playlist index and detects when playback stalls."
+    "reason": "Shared MIDI playback and playlist controller across both editions; tracks playlist index and playback stalls."
   },
   {
     "file": "src/main/SOUND.PAS",

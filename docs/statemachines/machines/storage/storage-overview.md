@@ -73,8 +73,8 @@ stateDiagram-v2
 | 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1537`](../../../../src/main/MONITOR.PAS#L1537) |
 | 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1336`](../../../../src/main/MONITOR.PAS#L1336) |
 | 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:292`](../../../../src/main/GAMELOAD.PAS#L292) |
-| 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the German window state table restore. |  |  | [`DATEN.PAS:546`](../../../../src/main/DATEN.PAS#L546) |
-| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:66`](../../../../src/win32/SPANDATA.PAS#L66) |
+| 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the shared window state table restore. |  |  | [`SESSION.PAS:229`](../../../../src/main/SESSION.PAS#L229) |
+| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:76`](../../../../src/win32/SPANDATA.PAS#L76) |
 
 ## Events
 
@@ -105,7 +105,7 @@ stateDiagram-v2
 | `SaveLanGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 | `LoadGameResources` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
-| `RestoreWindowStates` | Object Pascal source |  | [`DATEN.PAS`](../../../../src/main/DATEN.PAS) |
+| `RestoreWindowStates` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
 | `CopyChunk` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/win32/SPANDATA.PAS) |
 
 ## Sub-machines
@@ -116,7 +116,7 @@ stateDiagram-v2
 - [In-game file menu](file-menu.md) · The file menu suspends the other windows and routes save and load commands through filename focus and row selection.
 - [News monitor queue and playback](news-monitor-playback.md) · New stories enter the rolling news queue. Category options determine automatic presentation, and the monitor switches from narration or a timed wait to video or closure.
 - [Retail game save stream](retail-save-stream.md) · The retail reader and writer traverse a fixed sequence of subsystem records after the six-byte prefix.
-- [Saved window table restore](window-state-restore.md) · The German economy-state reader restores window records in table order with reserved slots and special visibility handlers.
+- [Saved window table restore](window-state-restore.md) · The shared economy-state reader restores window records in table order with reserved slots and special visibility handlers.
 - [Shared game resource lifecycle](game-resources.md) · The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order.
 - [Startup map loader](startup-map-loader.md) · The startup picker scans map basenames and defers a valid selection to the background startup timer.
 - [Terrain map export](terrain-export.md) · Terrain export writes a distinct map envelope around the terrain snapshot.

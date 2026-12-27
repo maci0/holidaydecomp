@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1232",
+      "src": "BAUMENU.PAS:1210",
       "event": "visit-build-menu"
     },
     {
@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1655",
+      "src": "SCHIRM.PAS:1657",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1203",
+      "src": "SCHIRM.PAS:1205",
       "event": "visit-main-animation-timer"
     }
   ],

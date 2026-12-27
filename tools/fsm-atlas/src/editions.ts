@@ -23,7 +23,7 @@ const PROJECT = new Map<string, (machine: Machine) => Machine | null>([
 
 export function modOnlyFile(file: string): boolean {
   return /^src\/(?:win32|plus)\//.test(file) ||
-    /(?:^|\/)(?:LAN\w*|FRAMES|MAPRENDER|PLUSKEYS|PLUSTEXT|PLUSVIEW|HDKEYS|HDTEXT|HDVIEW|PERFVIEW|SPANDATA|ACHIEVE|ACHSTORE)\.PAS$/i.test(file);
+    /(?:^|\/)(?:LAN\w*|FRAMES|MAPRENDER|PLUSKEYS|PLUSTEXT|PLUSVIEW|PERFVIEW|SPANDATA|ACHIEVE|ACHSTORE)\.PAS$/i.test(file);
 }
 
 export function retailMachines(machines: Machine[]): Machine[] {

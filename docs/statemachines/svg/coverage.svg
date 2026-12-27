@@ -5,25 +5,26 @@
 <text class="t" x="32" y="66">96 machines, 552 states, 1227 transitions</text>
 <text class="big" x="948" y="72" text-anchor="end">100.0%</text>
 <rect x="32" y="92" width="916" height="10" rx="5" fill="#d3efec"/>
-<rect x="32.0" y="92" width="772.9" height="10" fill="#0a6e74"/>
-<rect x="804.9" y="92" width="14.3" height="10" fill="#d9745b"/>
-<rect x="819.2" y="92" width="128.8" height="10" fill="#a27d43"/>
+<rect x="32.0" y="92" width="761.0" height="10" fill="#0a6e74"/>
+<rect x="793.0" y="92" width="28.2" height="10" fill="#d9745b"/>
+<rect x="821.2" y="92" width="126.8" height="10" fill="#a27d43"/>
 <rect x="32" y="116" width="10" height="10" rx="2" fill="#0a6e74"/><text class="s" x="48" y="125">machine 54</text>
-<rect x="164" y="116" width="10" height="10" rx="2" fill="#d9745b"/><text class="s" x="180" y="125">part-of 1</text>
+<rect x="164" y="116" width="10" height="10" rx="2" fill="#d9745b"/><text class="s" x="180" y="125">part-of 2</text>
 <rect x="296" y="116" width="10" height="10" rx="2" fill="#37836e"/><text class="s" x="312" y="125">lookup 0</text>
 <rect x="428" y="116" width="10" height="10" rx="2" fill="#a27d43"/><text class="s" x="444" y="125">stateless 9</text>
 <rect x="560" y="116" width="10" height="10" rx="2" fill="#b8351a"/><text class="s" x="576" y="125">unruled 0</text>
 <text class="s" x="32" y="159">app</text>
-<text class="n" x="948" y="159" text-anchor="end">9/9</text>
+<text class="n" x="948" y="159" text-anchor="end">10/10</text>
 <rect x="150" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/BACKGROU.PAS</title></rect>
 <rect x="161" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/ENDE.PAS</title></rect>
 <rect x="172" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/HOLIDAY.DPR</title></rect>
-<rect x="183" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/PAUSE.PAS</title></rect>
-<rect x="194" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/SCHLUSS.PAS</title></rect>
-<rect x="205" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/SESSION.PAS</title></rect>
+<rect x="183" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MODEBAR.PAS</title></rect>
+<rect x="194" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/PAUSE.PAS</title></rect>
+<rect x="205" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/SCHLUSS.PAS</title></rect>
 <rect x="216" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/START.PAS</title></rect>
 <rect x="227" y="150" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/WASNUN.PAS</title></rect>
 <rect x="238" y="150" width="9" height="9" rx="1.5" fill="#d9745b"><title>src/main/DUMMY.PAS</title></rect>
+<rect x="249" y="150" width="9" height="9" rx="1.5" fill="#d9745b"><title>src/main/SESSION.PAS</title></rect>
 <text class="s" x="32" y="182">economy</text>
 <text class="n" x="948" y="182" text-anchor="end">3/3</text>
 <rect x="150" y="173" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/ABRECHNE.PAS</title></rect>
@@ -69,7 +70,7 @@
 <rect x="205" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/STATEIO.PAS</title></rect>
 <rect x="216" y="265" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/win32/SPANDATA.PAS</title></rect>
 <text class="s" x="32" y="297">ui</text>
-<text class="n" x="948" y="297" text-anchor="end">16/16</text>
+<text class="n" x="948" y="297" text-anchor="end">17/17</text>
 <rect x="150" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/BAUMENU.PAS</title></rect>
 <rect x="161" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/COMMONTX.PAS</title></rect>
 <rect x="172" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/CREDIT.PAS</title></rect>
@@ -81,17 +82,17 @@
 <rect x="238" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/SCHIRM.PAS</title></rect>
 <rect x="249" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/UBERMENU.PAS</title></rect>
 <rect x="260" y="288" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/UIBASE.PAS</title></rect>
-<rect x="271" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/FRAMES.PAS</title></rect>
-<rect x="282" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/PERFVIEW.PAS</title></rect>
-<rect x="293" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/PLUSKEYS.PAS</title></rect>
-<rect x="304" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/achievements/ACHIEVE.PAS</title></rect>
-<rect x="315" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/achievements/ACHSTORE.PAS</title></rect>
+<rect x="271" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/MAPCURS.PAS</title></rect>
+<rect x="282" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/FRAMES.PAS</title></rect>
+<rect x="293" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/PERFVIEW.PAS</title></rect>
+<rect x="304" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/PLUSKEYS.PAS</title></rect>
+<rect x="315" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/achievements/ACHIEVE.PAS</title></rect>
+<rect x="326" y="288" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/plus/achievements/ACHSTORE.PAS</title></rect>
 <text class="s" x="32" y="320">world</text>
-<text class="n" x="948" y="320" text-anchor="end">5/5</text>
+<text class="n" x="948" y="320" text-anchor="end">4/4</text>
 <rect x="150" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/BAUEN.PAS</title></rect>
 <rect x="161" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MAP.PAS</title></rect>
 <rect x="172" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/MAPTOOLS.PAS</title></rect>
 <rect x="183" y="311" width="9" height="9" rx="1.5" fill="#0a6e74"><title>src/main/UEMAP2.PAS</title></rect>
-<rect x="194" y="311" width="9" height="9" rx="1.5" fill="#a27d43"><title>src/main/REACH.PAS</title></rect>
-<text class="k" x="32" y="366">64 of 64 Pascal files with a ledger ruling</text>
+<text class="k" x="32" y="366">65 of 65 Pascal files with a ledger ruling</text>
 </svg>

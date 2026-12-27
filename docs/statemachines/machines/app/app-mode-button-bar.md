@@ -45,17 +45,17 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Pointer mode | click |  | Dispatch click | A click in pointer mode is dispatched. |  |  | [`SESSION.PAS:456`](../../../../src/main/SESSION.PAS#L456) |
-| 1 | Map tool active | click |  | Dispatch click | A click while a tool is active is dispatched. |  |  | [`SESSION.PAS:456`](../../../../src/main/SESSION.PAS#L456) |
-| 2 | Dispatch click | automatic | `!pressed && item <= 5 && tool == 22` | Pointer mode | A window button opens its window (file menu, pause, options, news, finance or overview map); the tool is unchanged. | `windows_open++` | `ActivateModeButton` `PAUSE.ShowPauseWindow` `OPTIONEN.TOptionenform.ShowOptionsWindow` | [`SESSION.PAS:526`](../../../../src/main/SESSION.PAS#L526) |
-| 3 | Dispatch click | automatic | `!pressed && item <= 5 && tool != 22` | Map tool active | A window opens while a tool stays active. | `windows_open++` | `ActivateModeButton` | [`SESSION.PAS:526`](../../../../src/main/SESSION.PAS#L526) |
-| 4 | Dispatch click | automatic | `pressed && item <= 5 && tool == 22` | Pointer mode | Releasing a window button closes that window. | `windows_open = max(windows_open - 1, 0)` | `DeactivateModeButton` `PAUSE.ClosePauseWindow` `MONITOR.CloseNewsMonitor` | [`SESSION.PAS:482`](../../../../src/main/SESSION.PAS#L482) |
-| 5 | Dispatch click | automatic | `pressed && item <= 5 && tool != 22` | Map tool active | Releasing a window button closes the window; the tool stays. | `windows_open = max(windows_open - 1, 0)` | `DeactivateModeButton` | [`SESSION.PAS:482`](../../../../src/main/SESSION.PAS#L482) |
-| 6 | Dispatch click | automatic | `!pressed && item >= 6 && item <= 21` | Map tool active | A tool button replaces the previous tool, releases its button and (for build tools) shows the build menu; sabotage shows the sabotage window. | `tool = item` | `ActivateModeButton` `DeactivateMappedModeButton` `BAUMENU.ShowBuildMenuForActiveTool` | [`SESSION.PAS:521`](../../../../src/main/SESSION.PAS#L521) |
-| 7 | Dispatch click | automatic | `!pressed && item == 22` | Pointer mode | The pointer button ends the current tool. | `tool = 22` | `ActivateModeButton` `DeactivateMappedModeButton` | [`SESSION.PAS:616`](../../../../src/main/SESSION.PAS#L616) |
-| 8 | Dispatch click | automatic | `pressed && item == 22` | Pointer mode | Clicking the already pressed pointer button keeps pointer mode. | `tool = 22` | `ActivateModeButton` | [`SESSION.PAS:514`](../../../../src/main/SESSION.PAS#L514) |
-| 9 | Dispatch click | automatic | `pressed && item >= 6 && item <= 21 && (build_menu_shown \|\| tool < 9 \|\| tool == 16 \|\| tool > 20)` | Pointer mode | Releasing a tool button falls back to pointer mode; an expanded build menu is collapsed. | `tool = 22` | `DeactivateModeButton` `RestoreBuildOrDefaultMode` `TBaumenue.CollapseBuildMenu` | [`SESSION.PAS:415`](../../../../src/main/SESSION.PAS#L415) |
-| 10 | Dispatch click | automatic | `pressed && item >= 6 && item <= 21 && !build_menu_shown && tool >= 9 && tool <= 20 && tool != 16` | Map tool active | For build tools 9 to 15 and 17 to 20 with the menu collapsed, releasing re-opens the build menu and re-presses the tool's mapped button instead. |  | `DeactivateModeButton` `RestoreBuildOrDefaultMode` `BAUMENU.ShowBuildMenuForActiveTool` | [`SESSION.PAS:423`](../../../../src/main/SESSION.PAS#L423) |
+| 0 | Pointer mode | click |  | Dispatch click | A click in pointer mode is dispatched. |  |  | [`MODEBAR.PAS:129`](../../../../src/main/MODEBAR.PAS#L129) |
+| 1 | Map tool active | click |  | Dispatch click | A click while a tool is active is dispatched. |  |  | [`MODEBAR.PAS:129`](../../../../src/main/MODEBAR.PAS#L129) |
+| 2 | Dispatch click | automatic | `!pressed && item <= 5 && tool == 22` | Pointer mode | A window button opens its window (file menu, pause, options, news, finance or overview map); the tool is unchanged. | `windows_open++` | `ActivateModeButton` `PAUSE.ShowPauseWindow` `OPTIONEN.TOptionenform.ShowOptionsWindow` | [`MODEBAR.PAS:195`](../../../../src/main/MODEBAR.PAS#L195) |
+| 3 | Dispatch click | automatic | `!pressed && item <= 5 && tool != 22` | Map tool active | A window opens while a tool stays active. | `windows_open++` | `ActivateModeButton` | [`MODEBAR.PAS:195`](../../../../src/main/MODEBAR.PAS#L195) |
+| 4 | Dispatch click | automatic | `pressed && item <= 5 && tool == 22` | Pointer mode | Releasing a window button closes that window. | `windows_open = max(windows_open - 1, 0)` | `DeactivateModeButton` `PAUSE.ClosePauseWindow` `MONITOR.CloseNewsMonitor` | [`MODEBAR.PAS:155`](../../../../src/main/MODEBAR.PAS#L155) |
+| 5 | Dispatch click | automatic | `pressed && item <= 5 && tool != 22` | Map tool active | Releasing a window button closes the window; the tool stays. | `windows_open = max(windows_open - 1, 0)` | `DeactivateModeButton` | [`MODEBAR.PAS:155`](../../../../src/main/MODEBAR.PAS#L155) |
+| 6 | Dispatch click | automatic | `!pressed && item >= 6 && item <= 21` | Map tool active | A tool button replaces the previous tool, releases its button and (for build tools) shows the build menu; sabotage shows the sabotage window. | `tool = item` | `ActivateModeButton` `DeactivateMappedModeButton` `BAUMENU.ShowBuildMenuForActiveTool` | [`MODEBAR.PAS:211`](../../../../src/main/MODEBAR.PAS#L211) |
+| 7 | Dispatch click | automatic | `!pressed && item == 22` | Pointer mode | The pointer button ends the current tool. | `tool = 22` | `ActivateModeButton` `DeactivateMappedModeButton` | [`MODEBAR.PAS:281`](../../../../src/main/MODEBAR.PAS#L281) |
+| 8 | Dispatch click | automatic | `pressed && item == 22` | Pointer mode | Clicking the already pressed pointer button keeps pointer mode. | `tool = 22` | `ActivateModeButton` | [`MODEBAR.PAS:187`](../../../../src/main/MODEBAR.PAS#L187) |
+| 9 | Dispatch click | automatic | `pressed && item >= 6 && item <= 21 && (build_menu_shown \|\| tool < 9 \|\| tool == 16 \|\| tool > 20)` | Pointer mode | Releasing a tool button falls back to pointer mode; an expanded build menu is collapsed. | `tool = 22` | `DeactivateModeButton` `RestoreBuildOrDefaultMode` `TBaumenue.CollapseBuildMenu` | [`MODEBAR.PAS:89`](../../../../src/main/MODEBAR.PAS#L89) |
+| 10 | Dispatch click | automatic | `pressed && item >= 6 && item <= 21 && !build_menu_shown && tool >= 9 && tool <= 20 && tool != 16` | Map tool active | For build tools 9 to 15 and 17 to 20 with the menu collapsed, releasing re-opens the build menu and re-presses the tool's mapped button instead. |  | `DeactivateModeButton` `RestoreBuildOrDefaultMode` `BAUMENU.ShowBuildMenuForActiveTool` | [`MODEBAR.PAS:96`](../../../../src/main/MODEBAR.PAS#L96) |
 
 ## Events
 
@@ -77,13 +77,13 @@ stateDiagram-v2
 
 | Procedure | Evidence | Address | File |
 | --- | --- | --- | --- |
-| `ToggleSelectedModeButton` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `HandleModeButtonClick` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `ActivateModeButton` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `DeactivateModeButton` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `RestoreBuildOrDefaultMode` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `DeactivateMappedModeButton` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `DeactivateModeAndSelectDefault` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
+| `ToggleSelectedModeButton` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
+| `HandleModeButtonClick` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
+| `ActivateModeButton` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
+| `DeactivateModeButton` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
+| `RestoreBuildOrDefaultMode` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
+| `DeactivateMappedModeButton` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
+| `DeactivateModeAndSelectDefault` | Object Pascal source |  | [`MODEBAR.PAS`](../../../../src/main/MODEBAR.PAS) |
 
 ## Sub-machines
 
@@ -91,8 +91,8 @@ stateDiagram-v2
 
 ## Notes
 
-- The model keeps one tool and a window counter; the real bar stores 23 independent pressed flags in MAP.ModeButtonStates, redrawn by RefreshModeButtonBar (SESSION.PAS:385).
-- Release of a tool button calls RestoreBuildOrDefaultMode with the current ActiveMapToolMode (SESSION.PAS:410), which tests 9..15 and 17..20. Item 17 also clears DragPreviewActiveFlag; item 21 hides the sabotage window first.
-- Experimental: under PLUS a LAN match refuses the file menu (status text 'Saving is unavailable in LAN play') and ignores items 1 to 3 for company 2 (SESSION.PAS:462-491).
+- The model keeps one tool and a window counter; the real bar stores 23 independent pressed flags in MAP.ModeButtonStates, redrawn by RefreshModeButtonBar (MODEBAR.PAS:54).
+- Release of a tool button calls RestoreBuildOrDefaultMode with the current ActiveMapToolMode (MODEBAR.PAS:83), which tests 9..15 and 17..20. Item 17 also clears DragPreviewActiveFlag; item 21 hides the sabotage window first.
+- Experimental: under PLUS a LAN match routes the file menu through LANGAME.SaveOrExplain and refuses pause (MODEBAR.PAS:139-151).
 - The pause button's window is detailed in app-pause-window.
-- SESSION.PAS also holds economy table loading and window-state save/load (WriteEconomyAndWindowStates, ReadEconomyAndWindowStates); those are file I/O without a state variable and are not modelled.
+- SESSION.PAS holds shared economy table loading and window-state save/load (WriteEconomyAndWindowStates, ReadEconomyAndWindowStates); window-state restore is modelled in window-state-restore.

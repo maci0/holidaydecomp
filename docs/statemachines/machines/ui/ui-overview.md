@@ -55,7 +55,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Main map |  | initial | The main screen routes mouse input and owns map-facing interface controls. |  |
 | Build menu |  | normal | The build palette chooses a per-tool layout, holds a pressed control until release, and can collapse with or without keeping the selected tool. | [Build menu](ui-build-menu.md) |
-| MIDI playlist |  | normal | Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist. | [German retail MIDI playlist](ui-midi-playlist.md) |
+| MIDI playlist |  | normal | Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist. | [Retail MIDI playlist](ui-midi-playlist.md) |
 | Bitmap button |  | normal | A bitmap button latches on an enabled hit; the next mouse-up redraws it released and activates only if the release hits its bounds. | [Bitmap button press and activation](ui-bitmap-button.md) |
 | Info box |  | normal | The information tool supports a momentary display on single click and a latched display on double click. | [Map tile information box](ui-info-box.md) |
 | Building overview |  | normal | The building overview can locate, repair and reprice the selected row. Access to the selection is bounded by the last populated row. | [Building overview menu](ui-building-overview.md) |
@@ -73,7 +73,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Main map | visit-build-menu |  | Build menu | Show the build palette for the active tool. |  |  | [`BAUMENU.PAS:1232`](../../../../src/main/BAUMENU.PAS#L1232) |
+| 0 | Main map | visit-build-menu |  | Build menu | Show the build palette for the active tool. |  |  | [`BAUMENU.PAS:1210`](../../../../src/main/BAUMENU.PAS#L1210) |
 | 1 | Options | visit-midi-playlist |  | MIDI playlist | Dispatch the music toggle to the playlist player. |  |  | [`OPTIONEN.PAS:256`](../../../../src/main/OPTIONEN.PAS#L256) |
 | 2 | Credits | visit-bitmap-button |  | Bitmap button | Delegate a click to the common bitmap button protocol. |  |  | [`CREDIT.PAS:102`](../../../../src/main/CREDIT.PAS#L102) |
 | 3 | Main map | visit-info-box |  | Info box | Open tile information at the map cursor. |  |  | [`SCHIRM.PAS:901`](../../../../src/main/SCHIRM.PAS#L901) |
@@ -85,8 +85,8 @@ stateDiagram-v2
 | 9 | Main map | visit-compass |  | Compass | Expand the compass using the selected main toggle. |  |  | [`SCHIRM.PAS:171`](../../../../src/main/SCHIRM.PAS#L171) |
 | 10 | Main map | visit-vertical-scrollbar |  | Vertical scrollbar | Dispatch a left press to the vertical map scrollbar. |  |  | [`SCHIRM.PAS:562`](../../../../src/main/SCHIRM.PAS#L562) |
 | 11 | Main map | visit-common-text |  | Common text | Load the shared caption and hint resources. |  |  | [`COMMONTX.PAS:64`](../../../../src/main/COMMONTX.PAS#L64) |
-| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1655`](../../../../src/main/SCHIRM.PAS#L1655) |
-| 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1203`](../../../../src/main/SCHIRM.PAS#L1203) |
+| 12 | Main map | visit-main-shortcuts |  | Main shortcuts | Dispatch shortcuts by the main window modifier state. |  |  | [`SCHIRM.PAS:1657`](../../../../src/main/SCHIRM.PAS#L1657) |
+| 13 | Main map | visit-main-animation-timer |  | Main animation timer | Run a main animation timer callback. |  |  | [`SCHIRM.PAS:1205`](../../../../src/main/SCHIRM.PAS#L1205) |
 
 ## Events
 
@@ -134,13 +134,13 @@ stateDiagram-v2
 - [Compass panel and map facing](ui-compass.md) · The compass expands from the main window, marks the current map facing and offers four mutually exclusive orientation buttons.
 - [Context hint display](ui-context-hints.md) · The hint is a height-collapsed form that redraws and repositions when the type changes or the hint is re-expanded.
 - [Credits window lifetime](ui-credits.md) · Credits is allocated on demand, disables Options while open and frees its bitmaps and form on normal closure.
-- [German retail MIDI playlist](ui-midi-playlist.md) · Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.
 - [High-score display and categories](ui-high-scores.md) · High scores opens with a caller-dependent return path, supports category changes and clears ten saved rows of the displayed category.
 - [Main animation timer tick](ui-main-animation-timer.md) · The timer services UI status, simulation counters, scheduled node events, scrolling and actor rendering in source order.
 - [Main map vertical scrollbar](ui-vertical-scrollbar.md) · A vertical scrollbar press either starts an arrow or page repeat or grabs the thumb. Mouse-up clears the drag and repeat flags.
 - [Main window keyboard shortcuts](ui-main-shortcuts.md) · Exact modifier combinations select mode buttons, pan or rotate the map, request exit or apply a hidden balance shortcut.
 - [Map tile information box](ui-info-box.md) · The information tool supports a momentary display on single click and a latched display on double click.
 - [Options window and modal children](ui-options.md) · Options pauses main animation, takes control of input and can temporarily hand input to either scores or credits.
+- [Retail MIDI playlist](ui-midi-playlist.md) · Music uses a saved position sample to detect a stalled track, then walks a circular seven-track playlist.
 - [Shared captions and context hint resources](ui-common-text.md) · Shared text loading allocates caption and hint tables, parses Sonstige.txt and derives currency text from common caption row 5.
 
 ## Notes

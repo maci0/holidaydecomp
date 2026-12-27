@@ -32,7 +32,7 @@ Generated. Do not edit.
 | [In-game file menu](file-menu.md) | fsm | 2 | 2 | 10 | source | The file menu suspends the other windows and routes save and load commands through filename focus and row selection. |
 | [News monitor queue and playback](news-monitor-playback.md) | fsm | 2 | 7 | 26 | source | New stories enter the rolling news queue. Category options determine automatic presentation, and the monitor switches from narration or a timed wait to video or closure. |
 | [Retail game save stream](retail-save-stream.md) | protocol | 2 | 5 | 8 | source | The retail reader and writer traverse a fixed sequence of subsystem records after the six-byte prefix. |
-| [Saved window table restore](window-state-restore.md) | protocol | 2 | 5 | 9 | source | The German economy-state reader restores window records in table order with reserved slots and special visibility handlers. |
+| [Saved window table restore](window-state-restore.md) | protocol | 2 | 5 | 9 | source | The shared economy-state reader restores window records in table order with reserved slots and special visibility handlers. |
 | [Shared game resource lifecycle](game-resources.md) | lifecycle | 2 | 6 | 7 | source | The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order. |
 | [Startup map loader](startup-map-loader.md) | fsm | 2 | 3 | 4 | source | The startup picker scans map basenames and defers a valid selection to the background startup timer. |
 | [Terrain map export](terrain-export.md) | sequence | 2 | 5 | 4 | source | Terrain export writes a distinct map envelope around the terrain snapshot. |

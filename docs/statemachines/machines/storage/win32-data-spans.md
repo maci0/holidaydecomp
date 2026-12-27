@@ -46,10 +46,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Before initialization | initialize |  | Base spans copied | Copy source chunks into the mode-bar, screen and news category tables. |  | `CopyChunk` | [`SPANDATA.PAS:66`](../../../../src/win32/SPANDATA.PAS#L66) |
-| 1 | Base spans copied | automatic |  | Animation spans copied | Copy chunks whose start addresses fall within each animation or sound table. |  | `CopyAnimationChunks` `CopyChunk` | [`SPANDATA.PAS:85`](../../../../src/win32/SPANDATA.PAS#L85) |
-| 2 | Animation spans copied | check | `adjacent` | Adjacent spans verified | Verify direct map header, playlist and actor lookup backing adjacency. |  | `CheckAdjacent` | [`SPANDATA.PAS:90`](../../../../src/win32/SPANDATA.PAS#L90) |
-| 3 | Animation spans copied | check | `!adjacent` | Adjacency failure | Raise if a checked pair lacks the required address difference. |  | `CheckAdjacent` | [`SPANDATA.PAS:62`](../../../../src/win32/SPANDATA.PAS#L62) |
+| 0 | Before initialization | initialize |  | Base spans copied | Copy source chunks into the mode-bar, screen and news category tables. |  | `CopyChunk` | [`SPANDATA.PAS:76`](../../../../src/win32/SPANDATA.PAS#L76) |
+| 1 | Base spans copied | automatic |  | Animation spans copied | Copy chunks whose start addresses fall within each animation or sound table. |  | `CopyAnimationChunks` `CopyChunk` | [`SPANDATA.PAS:95`](../../../../src/win32/SPANDATA.PAS#L95) |
+| 2 | Animation spans copied | check | `adjacent` | Adjacent spans verified | Verify direct map header, playlist and actor lookup backing adjacency. |  | `CheckAdjacent` | [`SPANDATA.PAS:100`](../../../../src/win32/SPANDATA.PAS#L100) |
+| 3 | Animation spans copied | check | `!adjacent` | Adjacency failure | Raise if a checked pair lacks the required address difference. |  | `CheckAdjacent` | [`SPANDATA.PAS:72`](../../../../src/win32/SPANDATA.PAS#L72) |
 
 ## Events
 
