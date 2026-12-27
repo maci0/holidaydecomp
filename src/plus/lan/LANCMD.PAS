@@ -48,7 +48,7 @@ begin
   if Kind >= GFX.BuildingKindCount then Exit;
   Menu := TBaumenue(MAP.BuildMenuFormPtr);
   for Mode := 9 to 20 do
-    if Mode <> 16 then
+    if Mode <> MAP.MapToolConstructionLine then
       for Choice := 0 to Menu.ChoiceCounts^[Mode] - 1 do
         for Variant := 0 to 3 do
           if Menu.ChoiceVariants^[Mode, Choice, Variant] = Kind then
@@ -69,7 +69,7 @@ begin
         'B': Result := CanSelectBuilding(Argument) or (Argument < GFX.BuildingKindCount) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
         'C', 'D', 'L', 'R': ;
-        'F': Result := Argument in [18..21, 23, 24];
+        'F': Result := Argument in [FinanceItemNextRenovation..FinanceItemMoreAdvertising, FinanceItemTakeLoan, FinanceItemRepayLoan];
         'I': Result := Argument in [BuildingActionRepair..BuildingActionSpeedup];
         SabotageOperation: Result := Argument < AUKTION.SabotageActionCount;
       else

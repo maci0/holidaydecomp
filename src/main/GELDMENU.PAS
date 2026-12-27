@@ -1336,10 +1336,10 @@ begin
   RefreshFinanceAccountTotals;
   BringToFront;
 {$IFDEF PLUS}
-  Height := (FinanceItemBounds^[0].Bottom + 1) * UIScale;
+  Height := (FinanceItemBounds^[FinanceItemWindow].Bottom + 1) * UIScale;
   RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
 {$ELSE}
-  Height := FinanceItemBounds^[0].Bottom - 1;
+  Height := FinanceItemBounds^[FinanceItemWindow].Bottom - 1;
 {$ENDIF}
   PlaySoundEffect(SoundWindowOpen);
   if FinanceViewMode = 1 then
@@ -1482,27 +1482,27 @@ begin
   FinanceBitmaps[FinancePressedValueToggleBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldchpr.BMP');
   PNativeFinanceValueToggle(@FinanceValueToggle)^.Initialize(
     @FinanceBitmaps[FinanceValueToggleBitmap], @FinanceBitmaps[FinancePressedValueToggleBitmap],
-    FinanceWindowLabels^[31], 0, GFX.FontBody, 242, 124, 130, 18);
+    FinanceWindowLabels^[31], GFX.TextAlignLeft, GFX.FontBody, 242, 124, 130, 18);
   DATEN.PNativeTextLabel(@FinancePrimaryCaption)^.Initialize(
-    MAP.SharedTextPointers.CommonCaptionsPtr^[22], 0, GFX.FontBody, 10, 124, 200, 18);
+    MAP.SharedTextPointers.CommonCaptionsPtr^[22], GFX.TextAlignLeft, GFX.FontBody, 10, 124, 200, 18);
   DATEN.PNativeTextLabel(@FinanceSecondaryCaption)^.Initialize(
-    MAP.SharedTextPointers.CommonCaptionsPtr^[23], 0, GFX.FontBody, 20, 145, 190, 18);
-  DATEN.PNativeTextLabel(@FinanceValueCaption)^.Initialize('', 2, GFX.FontBody, 266, 145, 104, 18);
-  Width := FinanceItemBounds^[0].Right + 1;
+    MAP.SharedTextPointers.CommonCaptionsPtr^[23], GFX.TextAlignLeft, GFX.FontBody, 20, 145, 190, 18);
+  DATEN.PNativeTextLabel(@FinanceValueCaption)^.Initialize('', GFX.TextAlignRight, GFX.FontBody, 266, 145, 104, 18);
+  Width := FinanceItemBounds^[FinanceItemWindow].Right + 1;
   Top := 0;
-  Left := Integer(MAP.DisplayWidth) - Integer(FinanceItemBounds^[0].Right);
-  UeberschriftImage.Width := FinanceItemBounds^[4].Right + 1;
-  UeberschriftImage.Height := FinanceItemBounds^[4].Bottom + 1;
-  UeberschriftImage.Left := FinanceItemBounds^[1].Left;
-  UeberschriftImage.Top := FinanceItemBounds^[1].Top;
-  BildImage.Width := FinanceItemBounds^[17].Right + 1;
-  BildImage.Height := FinanceItemBounds^[17].Bottom + 1;
-  BildImage.Left := FinanceItemBounds^[2].Left;
-  BildImage.Top := FinanceItemBounds^[2].Top;
-  MenuImage.Width := FinanceItemBounds^[8].Right + 1;
-  MenuImage.Height := FinanceItemBounds^[8].Bottom + 1;
-  MenuImage.Left := FinanceItemBounds^[3].Left;
-  MenuImage.Top := FinanceItemBounds^[3].Top;
+  Left := Integer(MAP.DisplayWidth) - Integer(FinanceItemBounds^[FinanceItemWindow].Right);
+  UeberschriftImage.Width := FinanceItemBounds^[FinanceItemHeadingBackground].Right + 1;
+  UeberschriftImage.Height := FinanceItemBounds^[FinanceItemHeadingBackground].Bottom + 1;
+  UeberschriftImage.Left := FinanceItemBounds^[FinanceItemHeadingFrame].Left;
+  UeberschriftImage.Top := FinanceItemBounds^[FinanceItemHeadingFrame].Top;
+  BildImage.Width := FinanceItemBounds^[FinanceItemBodyBackground].Right + 1;
+  BildImage.Height := FinanceItemBounds^[FinanceItemBodyBackground].Bottom + 1;
+  BildImage.Left := FinanceItemBounds^[FinanceItemBodyFrame].Left;
+  BildImage.Top := FinanceItemBounds^[FinanceItemBodyFrame].Top;
+  MenuImage.Width := FinanceItemBounds^[FinanceItemMenuBackground].Right + 1;
+  MenuImage.Height := FinanceItemBounds^[FinanceItemMenuBackground].Bottom + 1;
+  MenuImage.Left := FinanceItemBounds^[FinanceItemMenuFrame].Left;
+  MenuImage.Top := FinanceItemBounds^[FinanceItemMenuFrame].Top;
 {$IFDEF PLUS}
   PrepareScaledBitmap(UeberschriftImage);
   ScaleChild(UeberschriftImage);

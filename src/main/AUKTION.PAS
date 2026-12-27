@@ -584,7 +584,7 @@ begin
   Auction.BackgroundCopyDC := Auction.AuctionBackgroundBitmap.Canvas.Handle;
   Auction.AuctionImageDC := Auction.Form.AuktionsImage.Canvas.Handle;
   Stamp := GetTickCount;
-  SpriteY := 235;
+  SpriteY := AuctionImageHeight;
   while SpriteY > 167 do
   begin
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;

@@ -1455,7 +1455,7 @@ begin
   PressedCompassBitmap := Graphics.TBitmap.Create;
   Graphics.TBitmap(CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
   Graphics.TBitmap(PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
-  MainCompassToggle.Initialize(@CompassBitmap, @PressedCompassBitmap, '', 0, 9, 0, 0, 16, 16);
+  MainCompassToggle.Initialize(@CompassBitmap, @PressedCompassBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 0, 0, 16, 16);
   MainCompassToggle.Enable(eckimage);
   with CloseBild do
   begin
@@ -1480,9 +1480,9 @@ begin
   Graphics.TBitmap(MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
   Graphics.TBitmap(PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   MainCloseButton.Initialize(@MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
-    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', 9, 0, 0, 16, 16);
+    @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   MainCloseButton.Enable(CloseBild);
-  MainMinimizeButton.Initialize(@MinimizeBitmap, @PressedMinimizeBitmap, '', 9, 0, 0, 16, 16);
+  MainMinimizeButton.Initialize(@MinimizeBitmap, @PressedMinimizeBitmap, '', GFX.FontBody, 0, 0, 16, 16);
   MainMinimizeButton.Enable(Kleinbild);
 {$IFDEF PLUS}
   ScaleImage(Ueberschriftbild);

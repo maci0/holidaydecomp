@@ -60,7 +60,7 @@ def main() -> int:
         "Each `.DFM` here is Delphi's own text form, recovered from the appended",
         "resource region of `original/holiday.exe` by `tools/dfm_extract.py`.",
         "The unit column is the reconstructed `src/main/*.PAS` whose code segment",
-        "carries that form class's RTTI — a segment can hold several forms, which is",
+        "carries that form class's RTTI; a segment can hold several forms, which is",
         "what the 16 KB packing rule leaves behind.",
         "",
         "| form | instance | unit | components | event handlers | file offset |",

@@ -1371,7 +1371,7 @@ var
     var
       CellStatus: Word;
     begin
-      CellStatus := 0;
+      CellStatus := StatusSuccess;
       if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] <> EmptyStructureTileKind then
         if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
         begin
@@ -1380,17 +1380,17 @@ var
         end
         else
           CellStatus := StatusBuildingInWay;
-      if CellStatus = 0 then
+      if CellStatus = StatusSuccess then
         if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
           if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] < FirstRiverBridgeTerrainKind then
             CellStatus := StatusRoadInWay;
-      if CellStatus = 0 then
+      if CellStatus = StatusSuccess then
         if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
           CellStatus := StatusRiverInWay;
-      if CellStatus = 0 then
+      if CellStatus = StatusSuccess then
         if PrimaryActorTileStateMap^[OffsetX + X, OffsetY + Y] <> EmptyActorTileState then
           CellStatus := 28;
-      if CellStatus <> 0 then
+      if CellStatus <> StatusSuccess then
       begin
         FailureX := OffsetX + X;
         FailureY := OffsetY + Y;
@@ -1405,15 +1405,15 @@ var
       Exit;
     end;
 {$ENDIF}
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateRaiseTerrainCell(OffsetX, OffsetY);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateRaiseTerrainCell(OffsetX + 1, OffsetY);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateRaiseTerrainCell(OffsetX, OffsetY + 1);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateRaiseTerrainCell(OffsetX + 1, OffsetY + 1);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
     begin
       Inc(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, X + OffsetX);
@@ -1447,7 +1447,7 @@ begin
   RaisedCells^ := 0;
   FailureX := X;
   FailureY := Y;
-  EditResult := 0;
+  EditResult := StatusSuccess;
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
   begin
@@ -1486,13 +1486,13 @@ begin
       DirtyMaxY := Y;
       PropagateTerrainRaise(0, 0);
 {$IFDEF PLUS}
-      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = 0) then
+      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = StatusSuccess) then
         if TerrainEditCrossesProperty(X, Y, ActorIndex) then EditResult := StatusNotYourProperty;
 {$ENDIF}
       if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
-      if EditResult = 0 then
+      if EditResult = StatusSuccess then
       begin
         for ScanX := Integer(MaxInt32(0, X - EditRadius)) to Integer(MinInt32(LastMapTileIndex, X + EditRadius)) do
           for ScanY := Integer(MaxInt32(0, Y - EditRadius)) to Integer(MinInt32(LastMapTileIndex, Y + EditRadius)) do
@@ -1516,7 +1516,7 @@ begin
   end
   else
     EditResult := StatusWaterTooDeep;
-  if EditResult <> 0 then
+  if EditResult <> StatusSuccess then
   begin
 {$IFDEF WIN32}
     PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
@@ -1557,11 +1557,11 @@ var
     var
       CellStatus: Word;
     begin
-      CellStatus := 0;
+      CellStatus := StatusSuccess;
       if Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] = PalmTreeTileKind then
         Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY] := EmptyStructureTileKind;
       { kept: CellStatus is still 0 here, but dropping the test changes the generated code. }
-      if CellStatus = 0 then
+      if CellStatus = StatusSuccess then
         if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
           (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
           CellStatus := StatusRiverInWay;
@@ -1575,15 +1575,15 @@ var
       Exit;
     end;
 {$ENDIF}
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX, OffsetY);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX + 1, OffsetY);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX, OffsetY + 1);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := ValidateFreeRaiseTerrainCell(OffsetX + 1, OffsetY + 1);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
     begin
       Inc(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, VertexX + OffsetX);
@@ -1609,7 +1609,7 @@ var
 begin
   GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
   RaisedCells^ := 0;
-  EditResult := 0;
+  EditResult := StatusSuccess;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin
     if TerrainHeightMap^[VertexX, VertexY] >= 20 then
@@ -1646,7 +1646,7 @@ begin
       DirtyMinY := VertexY;
       DirtyMaxY := VertexY;
       PropagateFreeTerrainRaise(0, 0);
-      if EditResult = 0 then
+      if EditResult = StatusSuccess then
       begin
         for ScanX := Integer(GFX.MaxInt32(0, VertexX - EditRadius)) to
           Integer(GFX.MinInt32(LastMapTileIndex, VertexX + EditRadius)) do
@@ -1769,7 +1769,7 @@ var
         FailureX := OffsetX + X + 1;
         FailureY := OffsetY + Y + 1;
       end;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRoadTerrainKind then
       begin
         if TerrainBaseKindMap^[OffsetX + X, OffsetY + Y] >= FirstRiverBridgeTerrainKind then
@@ -1806,7 +1806,7 @@ var
         FailureX := OffsetX + X + 1;
         FailureY := OffsetY + Y + 1;
       end;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
     begin
       Dec(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, X + OffsetX);
@@ -1835,7 +1835,7 @@ var
 begin
   FailureX := X;
   FailureY := Y;
-  EditResult := 0;
+  EditResult := StatusSuccess;
   EditCost := 0;
   if (X >= 0) and (X <= LastMapTileIndex) and (Y >= 0) and (Y <= LastMapTileIndex) then
   begin
@@ -1865,13 +1865,13 @@ begin
       DirtyMaxY := Y;
       PropagateTerrainLower(0, 0);
 {$IFDEF PLUS}
-      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = 0) then
+      if DATEN.LanMatch and DATEN.IsHumanCompany(ActorIndex) and (EditResult = StatusSuccess) then
         if TerrainEditCrossesProperty(X, Y, ActorIndex) then EditResult := StatusNotYourProperty;
 {$ENDIF}
       if ActorIndex = DATEN.ActiveCompany then
         if WORLDOBJ.GetActorBalance(ActorIndex) < EditCost then
           EditResult := StatusPlayerCannotAfford;
-      if EditResult = 0 then
+      if EditResult = StatusSuccess then
       begin
         for ScanX := Integer(GFX.MaxInt32(0, X - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, X + EditRadius)) do
           for ScanY := Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
@@ -1894,7 +1894,7 @@ begin
   end
   else
     EditResult := StatusAlreadyDeep;
-  if EditResult <> 0 then
+  if EditResult <> StatusSuccess then
   begin
 {$IFDEF WIN32}
     PackedFailurePosition := GFX.PackTile(FailureX, FailureY);
@@ -1934,23 +1934,23 @@ var
       Workspace.TerrainEditStructure^.Cells[OffsetX, OffsetY + 1] := EmptyStructureTileKind;
     if Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] = PalmTreeTileKind then
       Workspace.TerrainEditStructure^.Cells[OffsetX + 1, OffsetY + 1] := EmptyStructureTileKind;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] >= FirstRiverBridgeTerrainKind) and
         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       if (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] >= FirstRiverBridgeTerrainKind) and
         (TerrainBaseKindMap^[OffsetX + VertexX, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       if (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] >= FirstRiverBridgeTerrainKind) and
         (TerrainBaseKindMap^[OffsetX + VertexX + 1, OffsetY + VertexY + 1] <= LastRiverTerrainKind) then
         EditResult := StatusRiverInWay;
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
     begin
       Dec(Workspace.TerrainEditHeight^.Cells[OffsetX, OffsetY]);
       DirtyMinX := GFX.MinInt32(DirtyMinX, VertexX + OffsetX);
@@ -1972,7 +1972,7 @@ var
     end;
   end;
 begin
-  EditResult := 0;
+  EditResult := StatusSuccess;
   if (VertexX >= 0) and (VertexX <= LastMapTileIndex) and (VertexY >= 0) and (VertexY <= LastMapTileIndex) then
   begin
     if TerrainHeightMap^[VertexX, VertexY] <= 0 then
@@ -2000,7 +2000,7 @@ begin
       DirtyMinY := VertexY;
       DirtyMaxY := VertexY;
       PropagateFreeTerrainLower(0, 0);
-      if EditResult = 0 then
+      if EditResult = StatusSuccess then
       begin
         for ScanX := Integer(GFX.MaxInt32(0, VertexX - EditRadius)) to
           Integer(GFX.MinInt32(LastMapTileIndex, VertexX + EditRadius)) do
@@ -2241,13 +2241,13 @@ begin
   TotalCost := 0;
   if (X > 0) and (Y > 0) and (X < LastMapTileIndex) and (Y < LastMapTileIndex) then
   begin
-    EditResult := 0;
-    while (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) do
+    EditResult := StatusSuccess;
+    while (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = StatusSuccess) do
     begin
       EditResult := RaiseTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
       TotalCost := TotalCost + StepCost;
     end;
-    while (TerrainHeightMap^[X, Y] > TargetHeight) and (EditResult = 0) do
+    while (TerrainHeightMap^[X, Y] > TargetHeight) and (EditResult = StatusSuccess) do
     begin
       EditResult := LowerTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
       TotalCost := TotalCost + StepCost;
@@ -2266,14 +2266,14 @@ begin
   TotalCost := 0;
   if (X > 0) and (Y > 0) and (X < LastMapTileIndex) and (Y < LastMapTileIndex) then
   begin
-    EditResult := 0;
+    EditResult := StatusSuccess;
     { kept: EditResult is still 0 in both tests below, but dropping them changes the generated code. }
-    if (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = 0) then
+    if (TerrainHeightMap^[X, Y] < TargetHeight) and (EditResult = StatusSuccess) then
     begin
       EditResult := RaiseTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
       TotalCost := TotalCost + StepCost;
     end
-    else if (TerrainHeightMap^[X, Y] > TargetHeight) and (EditResult = 0) then
+    else if (TerrainHeightMap^[X, Y] > TargetHeight) and (EditResult = StatusSuccess) then
     begin
       EditResult := LowerTerrainVertexWithCost(X, Y, ActorIndex, StepCost);
       TotalCost := TotalCost + StepCost;
@@ -2290,12 +2290,12 @@ function LevelVertexToHeightFree(VertexX, VertexY, TargetHeight: Integer): Word;
 var
   EditResult: Word;
 begin
-  EditResult := 0;
+  EditResult := StatusSuccess;
   if (VertexX > 0) and (VertexY > 0) and (VertexX < LastMapTileIndex) and (VertexY < LastMapTileIndex) then
   begin
-    while (TerrainHeightMap^[VertexX, VertexY] < TargetHeight) and (EditResult = 0) do
+    while (TerrainHeightMap^[VertexX, VertexY] < TargetHeight) and (EditResult = StatusSuccess) do
       EditResult := RaiseTerrainVertexFree(VertexX, VertexY);
-    while (TerrainHeightMap^[VertexX, VertexY] > TargetHeight) and (EditResult = 0) do
+    while (TerrainHeightMap^[VertexX, VertexY] > TargetHeight) and (EditResult = StatusSuccess) do
       EditResult := LowerTerrainVertexFree(VertexX, VertexY);
   end
   else
@@ -2309,13 +2309,13 @@ var
   EditResult: Word;
 begin
   { The repeated store is kept: dropping it changes the generated code. }
-  EditResult := 0;
+  EditResult := StatusSuccess;
   EditResult := LevelVertexToHeightFree(CellX, CellY, TargetHeight);
-  if EditResult = 0 then
+  if EditResult = StatusSuccess then
     EditResult := LevelVertexToHeightFree(CellX - 1, CellY, TargetHeight);
-  if EditResult = 0 then
+  if EditResult = StatusSuccess then
     EditResult := LevelVertexToHeightFree(CellX, CellY - 1, TargetHeight);
-  if EditResult = 0 then
+  if EditResult = StatusSuccess then
     EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, TargetHeight);
   LevelCellCornersToHeight := EditResult;
 end;
@@ -2325,46 +2325,46 @@ function SetDirectionalCellSlope(CellY, CellX: Integer; UpperHeight, Direction: 
 var
   EditResult: Word;
 begin
-  EditResult := 0;
+  EditResult := StatusSuccess;
   case Direction of
     0:
       begin
         EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight - 1);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight - 1);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight);
       end;
     1:
       begin
         EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight - 1);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight - 1);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight);
       end;
     2:
       begin
         EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight - 1);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight - 1);
       end;
     3:
       begin
         EditResult := LevelVertexToHeightFree(CellX, CellY, UpperHeight);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY, UpperHeight - 1);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX, CellY - 1, UpperHeight);
-        if EditResult = 0 then
+        if EditResult = StatusSuccess then
           EditResult := LevelVertexToHeightFree(CellX - 1, CellY - 1, UpperHeight - 1);
       end;
   end;
@@ -2745,7 +2745,7 @@ begin
       case OutgoingDirection of
         0:
           case SlopeKind of
-            16:
+            FlatTerrainSlopeKind:
               case BaseKind of
                 SandTerrainKind: GraphicIndex := 4;
                 GrassTerrainKind: GraphicIndex := 5;
@@ -2778,7 +2778,7 @@ begin
           end;
         1:
           case SlopeKind of
-            16:
+            FlatTerrainSlopeKind:
               case BaseKind of
                 SandTerrainKind: GraphicIndex := 6;
                 GrassTerrainKind: GraphicIndex := 7;
@@ -2806,7 +2806,7 @@ begin
           end;
         2:
           case SlopeKind of
-            16:
+            FlatTerrainSlopeKind:
               case BaseKind of
                 SandTerrainKind: GraphicIndex := 4;
                 GrassTerrainKind: GraphicIndex := 5;
@@ -2839,7 +2839,7 @@ begin
           end;
         3:
           case SlopeKind of
-            16:
+            FlatTerrainSlopeKind:
               case BaseKind of
                 SandTerrainKind: GraphicIndex := 6;
                 GrassTerrainKind: GraphicIndex := 7;
@@ -2904,9 +2904,9 @@ begin
   if SharedHeight >= 3 then
   begin
     EditResult := LevelCellCornersToHeight(SourceCell.Y, SourceCell.X, SharedHeight);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       EditResult := LevelCellCornersToHeight(AdjacentCell.Y, AdjacentCell.X, SharedHeight);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       FlattenRiverSourcePair := 0
     else
       FlattenRiverSourcePair := 1;
@@ -3084,11 +3084,11 @@ begin
   else
     CandidateHeight := GFX.MaxInt32(0, EntryHeight - 1);
   { The repeated store is kept: dropping it changes the generated code. }
-  EditResult := 0;
+  EditResult := StatusSuccess;
   if CandidateHeight = EntryHeight then
   begin
     EditResult := LevelCellCornersToHeight(RiverCell.Y, RiverCell.X, EntryHeight);
-    if EditResult = 0 then
+    if EditResult = StatusSuccess then
       NextDirection := ChooseRiverDirectionByHeight(RiverCell.Y, RiverCell.X, IncomingDirection);
   end
   else
@@ -3096,7 +3096,7 @@ begin
     EditResult := SetDirectionalCellSlope(RiverCell.Y, RiverCell.X, EntryHeight, IncomingDirection);
     NextDirection := IncomingDirection;
   end;
-  if EditResult = 0 then
+  if EditResult = StatusSuccess then
     if CountAdjacentRiverTiles(RiverCell.Y, RiverCell.X) > 1 then
       EditResult := 1
     else

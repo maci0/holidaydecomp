@@ -494,7 +494,7 @@ begin
   DATEN.ActorProcessingOptions.AnimationsEnabled := 1;
   ActorFrameEnabled := 1;
   ActorUpdateFlags[1] := 1;
-  OwnershipOverlayFlag := 0;
+  MapOverlayFlags[MapOverlayOwnership] := 0;
   MapOverlayFlags[MapOverlayRating] := 1;
   DATEN.MusicOptionsView.SavedOnlyByte := 0;
   DATEN.MusicOptionsView.Enabled := 1;

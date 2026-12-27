@@ -404,7 +404,7 @@ var
   BaseHeight: Byte;
   ResultCode: Word;
 begin
-  ResultCode := 0;
+  ResultCode := MAP.StatusSuccess;
   if (OriginX < 0) or (OriginY < 0) or
     (Footprints^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
     (Footprints^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
@@ -419,11 +419,11 @@ begin
       BaseHeight := GetMaxCellHeight(OriginX, OriginY);
       ScanY := OriginY;
       while (Footprints^[BuildingKind].Height + OriginY - 1 >= ScanY) and
-        (ResultCode = 0) do
+        (ResultCode = MAP.StatusSuccess) do
       begin
         ScanX := OriginX;
         while (Footprints^[BuildingKind].Width + OriginX - 1 >= ScanX) and
-          (ResultCode = 0) do
+          (ResultCode = MAP.StatusSuccess) do
         begin
 {$IFDEF PLUS}
           if LanMatch and (MAP.TileOwnerIdMap^[ScanX, ScanY] <> 0) and
@@ -441,7 +441,7 @@ begin
                   if Actor = ActiveCompany then
                     ResultCode := MAP.StatusPlayerCannotAfford;
               end;
-            if ResultCode = 0 then
+            if ResultCode = MAP.StatusSuccess then
             begin
               if (MAP.TerrainBaseKindMap^[ScanX, ScanY] >= MAP.FirstRoadTerrainKind) and
                 (MAP.TerrainBaseKindMap^[ScanX, ScanY] < MAP.FirstRiverBridgeTerrainKind) then
@@ -505,7 +505,7 @@ begin
                 end;
             end;
           end;
-          if ResultCode = 0 then
+          if ResultCode = MAP.StatusSuccess then
             case PlacementRules^[BuildingKind].SlopePlacementRule of
               0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
                   ResultCode := MAP.StatusLevelGroundRequired;

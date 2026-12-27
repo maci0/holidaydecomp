@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_pools.py — recover each program unit's string constants and link them back.
+"""gen_pools.py - recover each program unit's string constants and link them back.
 
 Delphi 1 stores a `string` literal as a length byte plus its characters, packed
 consecutively in the *unit's code segment*.  The original's program segments
@@ -7,7 +7,7 @@ still hold those pools, so the literals can be read out in their compiled order:
 
     seg 11 @ 0x2680: 'start1.bmp' 'scrli.bmp' 'scrre.bmp' ...  (27 literals, 314 bytes)
 
-Writing them back as source restores them exactly — measured, a unit that
+Writing them back as source restores them exactly: measured, a unit that
 assigns the segment-11 pool in order compiles to a **314-byte run identical to
 the original's**, in a code segment.  The placement depends on how a constant is
 declared, which is what makes that possible:

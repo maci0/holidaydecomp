@@ -598,14 +598,14 @@ begin
   PNativeEndingCloseButton(@SummaryButtons[5])^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
-  DATEN.PNativeTextLabel(@SummaryLabels[1])^.Initialize('', 1, GFX.FontTitle, 16, 0, 416, 16);
-  DATEN.PNativeTextLabel(@SummaryLabels[2])^.Initialize('', 1, GFX.FontBody, 16, 32, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[3])^.Initialize('', 1, GFX.FontBody, 16, 74, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[4])^.Initialize('', 1, GFX.FontBody, 16, 116, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[5])^.Initialize('', 1, GFX.FontBody, 16, 158, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[6])^.Initialize('', 1, GFX.FontBody, 16, 200, 400, 32);
-  DATEN.PNativeTextLabel(@SummaryLabels[7])^.Initialize('', 1, GFX.FontBody, 16, 242, 400, 16);
-  DATEN.PNativeTextLabel(@SummaryLabels[8])^.Initialize('', 1, GFX.FontBody, 16, 268, 400, 16);
+  DATEN.PNativeTextLabel(@SummaryLabels[1])^.Initialize('', GFX.TextAlignCenter, GFX.FontTitle, 16, 0, 416, 16);
+  DATEN.PNativeTextLabel(@SummaryLabels[2])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 32, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[3])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 74, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[4])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 116, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[5])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 158, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[6])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 200, 400, 32);
+  DATEN.PNativeTextLabel(@SummaryLabels[7])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 242, 400, 16);
+  DATEN.PNativeTextLabel(@SummaryLabels[8])^.Initialize('', GFX.TextAlignCenter, GFX.FontBody, 16, 268, 400, 16);
   Height := 330;
   Width := 442;
   with Bild do

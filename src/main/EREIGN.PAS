@@ -310,7 +310,8 @@ begin
       (MAP.ActiveMapToolMode <> MapToolSabotage) then
     begin
       PreviewKind := MAP.SelectedConstructionKindWord;
-      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), ActiveCompany, ConstructionCost) = 0 then
+      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), ActiveCompany,
+        ConstructionCost) = MAP.StatusSuccess then
         PreviewInvalid := False
       else
         PreviewInvalid := True;

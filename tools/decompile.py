@@ -395,7 +395,7 @@ def form_classes_by_segment(image: Image) -> dict[int, list[str]]:
 
 
 #: A frame larger than this, or an `enter` nesting level above it, is not a
-#: frame the compiler would emit — see `plausible_entry`.
+#: frame the compiler would emit; see `plausible_entry`.
 MAX_FRAME = 0x2000
 MAX_NESTING = 3
 
@@ -404,7 +404,7 @@ def entry_point_at(segment: Segment, offset: int) -> bool:
     """Do the bytes at *offset* look like a procedure the compiler emitted?
 
     Both frame forms count, but the `enter` form only when its nesting level
-    and frame size are ones DCC emits — a bare `0xC8` is a common immediate and
+    and frame size are ones DCC emits: a bare `0xC8` is a common immediate and
     displacement byte, so the frame fields are what make it credible.
     """
     data = segment.data
@@ -589,16 +589,16 @@ def _discover_uncached(
 #: The codegen vocabulary, keyed by the counter `patterns()` emits. The
 #: prose version with measurements lives in docs/codegen-patterns.md.
 PATTERN_NOTES = {
-    "prologue": "push bp; mov bp,sp (55 89 E5) — a frame-based procedure",
-    "enter": "C8 nn nn nn — `enter <locals>, <level>`, the majority frame form here",
+    "prologue": "push bp; mov bp,sp (55 89 E5): a frame-based procedure",
+    "enter": "C8 nn nn nn: `enter <locals>, <level>`, the majority frame form here",
     "epilogue": "leave; retf (C9 CB) or leave; retf imm16 (C9 CA xx xx)",
-    "op:les": "les reg, [bp+N] — a far pointer parameter: Self or a class reference",
-    "frame:access": "mov/lea against [bp-N] — a local or parameter",
+    "op:les": "les reg, [bp+N] - a far pointer parameter: Self or a class reference",
+    "frame:access": "mov/lea against [bp-N]: a local or parameter",
     "imm:absolute": "an absolute address immediate: a global or a far pointer",
     "op:lcall": "far call (9A) into another unit; the selector is a placeholder",
     "call:near": "near call (E8) inside the same unit",
-    "call:self": "near call of the following address — the recursive-call idiom",
-    "op:cwde": "byte/word to int — the Integer conversions",
+    "call:self": "near call of the following address: the recursive-call idiom",
+    "op:cwde": "byte/word to int: the Integer conversions",
     "op:imul": "record-array indexing: the multiply is the element stride",
     "op:idiv": "integer division",
     "op:retf": "procedure epilogue",
@@ -606,7 +606,7 @@ PATTERN_NOTES = {
 
 
 def patterns(functions: list[Function], segment: Segment) -> dict[str, int]:
-    """Count the codegen patterns across *functions* — the catalogue input."""
+    """Count the codegen patterns across *functions* (the catalogue input)."""
     md = engine()
     counts: collections.Counter = collections.Counter()
     for func in functions:
@@ -707,8 +707,8 @@ def immediate_code_refs(image):
 def _immediate_code_refs_uncached(image) -> set[int]:
     """The immediates `immediate_refs` finds that are pushed with `cs`.
 
-    `push cs:offset` names code — a procedure passed as a callback or a method
-    slot — while `push ds:offset` names a data-segment object. The two are the
+    `push cs:offset` names code (a procedure passed as a callback or a method
+    slot), while `push ds:offset` names a data-segment object. The two are the
     same instruction shape, so only the pushed segment tells them apart.
     """
     code: set[int] = set()
@@ -1230,7 +1230,7 @@ def heap_allocations(
     Delphi 1 allocates through the System wrapper at `33:0182`: `push <size>`
     is followed by the call and by two stores of the returned far pointer,
     `mov [g],ax` and `mov [g+2],dx`.  Reading those pairs names the game's
-    global heap state — the buffer sizes are the arrays' shapes.
+    global heap state; the buffer sizes are the arrays' shapes.
     """
     image = image or Image(ORIGINAL)
     md = engine()

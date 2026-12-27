@@ -826,7 +826,7 @@ begin
     FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
     BuildingKind := ChosenBuildings^[Actor];
     TileHandled := False;
-    LevelingResult := 0;
+    LevelingResult := MAP.StatusSuccess;
     ColumnAttempt := 1;
     ColumnCount := BuildFootprints^[BuildingKind].Width + 1;
     TileX := Random(ColumnCount);
@@ -858,7 +858,7 @@ begin
       Inc(ColumnAttempt);
       TileX := (TileX + 17) mod ColumnCount;
     end;
-    if not TileHandled or (LevelingResult <> 0) then
+    if not TileHandled or (LevelingResult <> MAP.StatusSuccess) then
     begin
       StepActorFootprintLeveling := True;
       BuildFixedState.LevelingPhases[Actor] := SelectLevelHeight;

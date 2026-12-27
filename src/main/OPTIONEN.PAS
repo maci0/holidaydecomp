@@ -850,83 +850,83 @@ begin
   PNativeOptionsCreditsButton(@CreditsButton)^.Initialize(
     @SmallButtonBitmap, @SmallButtonPressedBitmap, '', GFX.FontBody, 259, 318, 70, 22);
   PNativeOptionsMusicEnabledToggle(@MusicEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 12, 24, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 12, 24, 122, 16);
   PNativeOptionsTrack1EnabledToggle(@Track1EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', 0, GFX.FontBody, 12, 44, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Anotrian', GFX.TextAlignLeft, GFX.FontBody, 12, 44, 122, 16);
   PNativeOptionsTrack2EnabledToggle(@Track2EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', 0, GFX.FontBody, 12, 62, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Dub''o''What?', GFX.TextAlignLeft, GFX.FontBody, 12, 62, 122, 16);
   PNativeOptionsTrack3EnabledToggle(@Track3EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', 0, GFX.FontBody, 12, 80, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Floatin''', GFX.TextAlignLeft, GFX.FontBody, 12, 80, 122, 16);
   PNativeOptionsTrack4EnabledToggle(@Track4EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', 0, GFX.FontBody, 12, 98, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Samba do...', GFX.TextAlignLeft, GFX.FontBody, 12, 98, 122, 16);
   PNativeOptionsTrack5EnabledToggle(@Track5EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', 0, GFX.FontBody, 12, 116, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Ukanchi', GFX.TextAlignLeft, GFX.FontBody, 12, 116, 122, 16);
   PNativeOptionsTrack6EnabledToggle(@Track6EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', 0, GFX.FontBody, 12, 134, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Cuban Memories', GFX.TextAlignLeft, GFX.FontBody, 12, 134, 122, 16);
   PNativeOptionsTrack7EnabledToggle(@Track7EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', 0, GFX.FontBody, 12, 152, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, 'Holiday Island', GFX.TextAlignLeft, GFX.FontBody, 12, 152, 122, 16);
   PNativeOptionsTrack1SelectionToggle(@Track1SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 44, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 44, 16, 16);
   PNativeOptionsTrack2SelectionToggle(@Track2SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 62, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 62, 16, 16);
   PNativeOptionsTrack3SelectionToggle(@Track3SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 80, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 80, 16, 16);
   PNativeOptionsTrack4SelectionToggle(@Track4SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 98, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 98, 16, 16);
   PNativeOptionsTrack5SelectionToggle(@Track5SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 116, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 116, 16, 16);
   PNativeOptionsTrack6SelectionToggle(@Track6SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 134, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 134, 16, 16);
   PNativeOptionsTrack7SelectionToggle(@Track7SelectionToggle)^.Initialize(
-    @SelectionBitmap, @SelectedSelectionBitmap, '', 0, GFX.FontBody, 146, 152, 16, 16);
+    @SelectionBitmap, @SelectedSelectionBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 146, 152, 16, 16);
   PNativeOptionsMidiVolumeSlider(@MidiVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, 12, 190, 151, 16);
   PNativeOptionsSoundEffectsEnabledToggle(@SoundEffectsEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 12, 215, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 12, 215, 122, 16);
   PNativeOptionsWaveVolumeSlider(@WaveVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, 12, 251, 151, 16);
   PNativeOptionsNewsAudioEnabledToggle(@NewsAudioEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 12, 275, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 12, 275, 122, 16);
   PNativeOptionsNewsVolumeSlider(@NewsVolumeSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, 12, 311, 151, 16);
   PNativeOptionsNewsCategory0EnabledToggle(@NewsCategory0EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 42, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 42, 122, 16);
   PNativeOptionsNewsCategory1EnabledToggle(@NewsCategory1EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 60, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 60, 122, 16);
   PNativeOptionsNewsCategory2EnabledToggle(@NewsCategory2EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 78, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 78, 122, 16);
   PNativeOptionsNewsCategory3EnabledToggle(@NewsCategory3EnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 96, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 96, 122, 16);
   PNativeOptionsAutoFinanceDisplayToggle(@AutoFinanceDisplayToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 217, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 217, 122, 16);
   PNativeOptionsAuctionStartPromptToggle(@AuctionStartPromptToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 235, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 235, 122, 16);
   PNativeOptionsContextHintsEnabledToggle(@ContextHintsEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 253, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 253, 122, 16);
   PNativeOptionsAnimationsEnabledToggle(@AnimationsEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 271, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 271, 122, 16);
   PNativeOptionsGameSpeedSlider(@GameSpeedSlider)^.Initialize(
     @SliderDecreaseBitmap, @SliderIncreaseBitmap, @SliderDecreasePressedBitmap, @SliderIncreasePressedBitmap,
     @SliderThumbBitmap, @SliderTrackBitmap, 12, 353, 151, 16);
   PNativeOptionsDisastersEnabledToggle(@DisastersEnabledToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 295, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 295, 122, 16);
   PNativeOptionsOwnershipOverlayToggle(@OwnershipOverlayToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 139, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 139, 122, 16);
   PNativeOptionsRatingOverlayToggle(@RatingOverlayToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 157, 122, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 157, 122, 16);
   PNativeOptionsNoOverlayToggle(@NoOverlayToggle)^.Initialize(
-    @ToggleBitmap, @ToggleSelectedBitmap, '', 0, GFX.FontBody, 179, 175, 122, 16);
-  DATEN.PNativeTextLabel(@HeaderLabel)^.Initialize('', 1, GFX.FontTitle, 16, 0, 326, 16);
-  DATEN.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', 0, GFX.FontBody, 24, 172, 150, 16);
-  DATEN.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', 0, GFX.FontBody, 24, 233, 150, 16);
-  DATEN.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', 0, GFX.FontBody, 24, 293, 150, 16);
-  DATEN.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', 0, GFX.FontBody, 24, 335, 150, 16);
-  DATEN.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', 0, GFX.FontBody, 179, 23, 150, 16);
-  DATEN.PNativeTextLabel(@OverlayLabel)^.Initialize('', 0, GFX.FontBody, 179, 120, 150, 16);
-  DATEN.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', 0, GFX.FontBody, 179, 198, 150, 16);
+    @ToggleBitmap, @ToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 179, 175, 122, 16);
+  DATEN.PNativeTextLabel(@HeaderLabel)^.Initialize('', GFX.TextAlignCenter, GFX.FontTitle, 16, 0, 326, 16);
+  DATEN.PNativeTextLabel(@MusicVolumeLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 24, 172, 150, 16);
+  DATEN.PNativeTextLabel(@WaveVolumeLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 24, 233, 150, 16);
+  DATEN.PNativeTextLabel(@NewsVolumeLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 24, 293, 150, 16);
+  DATEN.PNativeTextLabel(@GameSpeedLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 24, 335, 150, 16);
+  DATEN.PNativeTextLabel(@NewsCategoryLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 179, 23, 150, 16);
+  DATEN.PNativeTextLabel(@OverlayLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 179, 120, 150, 16);
+  DATEN.PNativeTextLabel(@AutomaticActionsLabel)^.Initialize('', GFX.TextAlignLeft, GFX.FontBody, 179, 198, 150, 16);
   Height := 377;
   Width := 342;
   bild.Height := 377;

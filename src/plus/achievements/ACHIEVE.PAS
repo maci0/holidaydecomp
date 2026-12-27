@@ -23,7 +23,7 @@ procedure OnLanOutcome(Coop: Boolean; Outcome: Byte);
 implementation
 
 uses Windows, Messages, Classes, Controls, ExtCtrls, Forms, Graphics, StdCtrls, SysUtils,
-  ABRECHNE, DATEN, GELDMENU, GFX, LANSTATE, MAP, PLUSVIEW, SCHIRM, SCHLUSS, WORLDOBJ;
+  ABRECHNE, AUKTION, DATEN, GELDMENU, GFX, LANSTATE, MAP, PLUSVIEW, SCHIRM, SCHLUSS, WORLDOBJ;
 
 const
   PollIntervalMs = 250;
@@ -34,11 +34,8 @@ const
 
   FnvOffsetBasis = $811C9DC5;
   FnvPrime = $01000193;
-  FullConditionThreshold = 127;
   HighScoreThreshold = 80;
 
-  KindPowerPlant = 32;
-  KindSewagePlant = 33;
   KindZoo = 69;
   KindWaterPark = 70;
   KindCasino = 73;
@@ -340,7 +337,7 @@ begin
     with LodgingNode^ do
       if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
-        if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
+        if Condition >= MAP.FullBuildingCondition then Inc(FullCond) else Inc(Damaged);
     LodgingNode := LodgingNode^.Next;
   end;
   FacilityNode := SCHLUSS.PFacilityNode(MAP.FacilityHeadOffset);
@@ -349,7 +346,7 @@ begin
     with FacilityNode^ do
       if (TileX >= 0) and (TileX <= MAP.LastMapTileIndex) and (TileY >= 0) and (TileY <= MAP.LastMapTileIndex) and
         (MAP.TileOwnerIdMap^[TileX, TileY] = Company) then
-        if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
+        if Condition >= MAP.FullBuildingCondition then Inc(FullCond) else Inc(Damaged);
     FacilityNode := FacilityNode^.Next;
   end;
 end;
@@ -404,8 +401,8 @@ begin
           Inc(OwnedTiles);
           if CheckMilestones then
           begin
-            if Kind = KindPowerPlant then HasPower := True
-            else if Kind = KindSewagePlant then HasSewage := True
+            if Kind = MAP.PowerPlantTileKind then HasPower := True
+            else if Kind = MAP.SewagePlantTileKind then HasSewage := True
             else if Kind = KindZoo then HasZoo := True
             else if Kind = KindWaterPark then HasWaterPark := True
             else if Kind = KindTheatre then HasTheatre := True
@@ -1148,7 +1145,7 @@ var
   Bit: Word;
 begin
   Unlock(achDirtyTricks);
-  if (Kind >= 0) and (Kind <= 8) then
+  if (Kind >= 0) and (Kind < AUKTION.SabotageActionCount) then
   begin
     Bit := Word(1) shl Kind;
     if (Progress.SabotageKindsMask and Bit) = 0 then

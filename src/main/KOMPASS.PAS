@@ -158,13 +158,17 @@ begin
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   PNativeCompassSouthToggle(@ModeButtons[CompassSouthButton])^.Initialize(
-    @Bitmaps[CompassSouthBitmap], @Bitmaps[CompassSouthPressedBitmap], '', 0, GFX.FontBody, 20, 53, 20, 20);
+    @Bitmaps[CompassSouthBitmap], @Bitmaps[CompassSouthPressedBitmap], '', GFX.TextAlignLeft,
+    GFX.FontBody, 20, 53, 20, 20);
   PNativeCompassEastToggle(@ModeButtons[CompassEastButton])^.Initialize(
-    @Bitmaps[CompassEastBitmap], @Bitmaps[CompassEastPressedBitmap], '', 0, GFX.FontBody, 37, 36, 20, 20);
+    @Bitmaps[CompassEastBitmap], @Bitmaps[CompassEastPressedBitmap], '', GFX.TextAlignLeft,
+    GFX.FontBody, 37, 36, 20, 20);
   PNativeCompassNorthToggle(@ModeButtons[CompassNorthButton])^.Initialize(
-    @Bitmaps[CompassNorthBitmap], @Bitmaps[CompassNorthPressedBitmap], '', 0, GFX.FontBody, 20, 19, 20, 20);
+    @Bitmaps[CompassNorthBitmap], @Bitmaps[CompassNorthPressedBitmap], '', GFX.TextAlignLeft,
+    GFX.FontBody, 20, 19, 20, 20);
   PNativeCompassWestToggle(@ModeButtons[CompassWestButton])^.Initialize(
-    @Bitmaps[CompassWestBitmap], @Bitmaps[CompassWestPressedBitmap], '', 0, GFX.FontBody, 3, 36, 20, 20);
+    @Bitmaps[CompassWestBitmap], @Bitmaps[CompassWestPressedBitmap], '', GFX.TextAlignLeft,
+    GFX.FontBody, 3, 36, 20, 20);
   Bild.Canvas.Draw(0, 0, Bitmaps[CompassBackgroundBitmap]);
   ModeButtons[CompassSouthButton].Enable(Bild);
   ModeButtons[CompassEastButton].Enable(Bild);

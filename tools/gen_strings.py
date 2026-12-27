@@ -2,7 +2,7 @@
 """Every string literal the code passes as `push cs:offset`.
 
 The 16-bit compiler hands a literal to a routine by loading its address and
-pushing the code segment with it — `mov di, 0x15F0 ; push cs ; push di` — so a
+pushing the code segment with it (`mov di, 0x15F0 ; push cs ; push di`), so a
 sweep over the discovered procedures finds every literal the program uses,
 without guessing where an embedded string starts. `docs/strings.md` is that
 sweep, regenerated here so it cannot drift; `--check` compares instead of
@@ -135,7 +135,7 @@ def render(found: dict[str, list[tuple[int, int]]]) -> str:
     ]
     for tail in sorted(by_extension, key=lambda t: (-len(by_extension[t]), t)):
         names = by_extension[tail]
-        lines += [f"## `.{tail}` — {len(names)} names", "", "| literal | sites | used by |", "| --- | ---: | --- |"]
+        lines += [f"## `.{tail}` - {len(names)} names", "", "| literal | sites | used by |", "| --- | ---: | --- |"]
         for text in names:
             owners = found[text]
             where = ", ".join(f"{segment}:{offset:#06x}" for segment, offset in sorted(set(owners))[:3])
@@ -143,7 +143,7 @@ def render(found: dict[str, list[tuple[int, int]]]) -> str:
                 where += f", +{len(set(owners)) - 3} more"
             lines.append(f"| `{text}` | {len(owners)} | {where} |")
         lines.append("")
-    lines += [f"## Other — {len(other)} literals", "", "| literal | sites | used by |", "| --- | ---: | --- |"]
+    lines += [f"## Other - {len(other)} literals", "", "| literal | sites | used by |", "| --- | ---: | --- |"]
     for text in other:
         owners = found[text]
         where = ", ".join(f"{segment}:{offset:#06x}" for segment, offset in sorted(set(owners))[:3])

@@ -883,91 +883,91 @@ begin
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
+    ScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
+    ScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], 0, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
+    ScoreCaptions^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], 0, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
+    ScoreCaptions^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], 0, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
+    ScoreCaptions^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], 0, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
+    ScoreCaptions^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], 0, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
+    ScoreCaptions^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
   end
   else
 {$ENDIF}
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 3, 230, 126, 13);
+    ScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 230, 126, 13);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 3, 247, 126, 13);
+    ScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 247, 126, 13);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], 0, GFX.FontBody, GFX.FontHighlight, 3, 264, 126, 13);
+    ScoreCaptions^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 264, 126, 13);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], 0, GFX.FontBody, GFX.FontHighlight, 3, 281, 126, 13);
+    ScoreCaptions^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 281, 126, 13);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], 0, GFX.FontBody, GFX.FontHighlight, 129, 230, 126, 13);
+    ScoreCaptions^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 230, 126, 13);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], 0, GFX.FontBody, GFX.FontHighlight, 129, 247, 126, 13);
+    ScoreCaptions^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 247, 126, 13);
   PNativeHighScoreCategory8Toggle(@Category8Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[0], 0, GFX.FontBody, GFX.FontHighlight, 129, 264, 126, 13);
+    AdditionalScoreCaptions^[0], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 264, 126, 13);
   PNativeHighScoreCategory9Toggle(@Category9Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[1], 0, GFX.FontBody, GFX.FontHighlight, 129, 281, 126, 13);
+    AdditionalScoreCaptions^[1], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 281, 126, 13);
   PNativeHighScoreCategory10Toggle(@Category10Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[2], 0, GFX.FontBody, GFX.FontHighlight, 265, 230, 126, 13);
+    AdditionalScoreCaptions^[2], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 230, 126, 13);
   PNativeHighScoreCategory11Toggle(@Category11Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[3], 0, GFX.FontBody, GFX.FontHighlight, 265, 247, 126, 13);
+    AdditionalScoreCaptions^[3], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 247, 126, 13);
   PNativeHighScoreCategory12Toggle(@Category12Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 265, 264, 126, 13);
+    AdditionalScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 264, 126, 13);
   PNativeHighScoreCategory13Toggle(@Category13Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 265, 281, 126, 13);
+    AdditionalScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 281, 126, 13);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], 0, GFX.FontBody, GFX.FontHighlight, 421, 230, 126, 13);
+    ScoreCaptions^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 421, 230, 126, 13);
   end;
 {$ELSE}
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], 0, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
+    ScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], 0, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
+    ScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], 0, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
+    ScoreCaptions^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], 0, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
+    ScoreCaptions^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], 0, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
+    ScoreCaptions^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], 0, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
+    ScoreCaptions^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], 0, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
+    ScoreCaptions^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
 {$ENDIF}
   Height := 300;
   Width := 640;

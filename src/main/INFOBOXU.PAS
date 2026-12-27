@@ -161,6 +161,8 @@ const
   InfoBoxTextRowBytes = SizeOf(TInfoBoxTextRowLayouts);
   InfoBoxDimensionBytes = SizeOf(Integer);
   InfoBoxTextPairBytes = SizeOf(TInfoBoxRowTextPairs);
+  LeadingTextPairIndex = 0;
+  TrailingTextPairIndex = 1;
   InfoBoxTextAlignmentBytes = SizeOf(TInfoBoxTextAlignments);
   InfoBoxTerrainLabelBytes = SizeOf(TInfoBoxTerrainLabels);
   InfoBoxButtonBitmapIndex = 0;
@@ -299,7 +301,7 @@ begin
       begin
         ValueText := GFX.FormatScaledHundredths((Price * 100 div 30) div
           BytePlacementRules^[Kind].Capacity);
-        TextPairs^[InfoBoxRowCategoryPrice, 0] :=
+        TextPairs^[InfoBoxRowCategoryPrice, LeadingTextPairIndex] :=
           InfoTables.CategoryNames^[ShortInt(DATEN.GetTileStatisticsCategory(Kind))];
       end;
     InfoBoxRowCondition: ValueText := IntToStr(Condition * 100 div MAP.FullBuildingCondition);
@@ -316,7 +318,7 @@ begin
     DrawBitmapText(Infoimage, GFX.FontBody,
       TextRows^[RowIndex].LeadingTextLeft, LayoutHeight,
       TextRows^[RowIndex].LeadingTextRight - TextRows^[RowIndex].LeadingTextLeft, 0,
-      TextAlignments^[RowIndex, LeadingTextAlignmentColumn], TextPairs^[RowIndex, 0]);
+      TextAlignments^[RowIndex, LeadingTextAlignmentColumn], TextPairs^[RowIndex, LeadingTextPairIndex]);
   if TextRows^[RowIndex].ValueTextRight <> 0 then
     DrawBitmapText(Infoimage, GFX.FontBody,
       TextRows^[RowIndex].ValueTextLeft, LayoutHeight,
@@ -326,7 +328,7 @@ begin
     DrawBitmapText(Infoimage, GFX.FontBody,
       TextRows^[RowIndex].TrailingTextLeft, LayoutHeight,
       TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft, 0,
-      TextAlignments^[RowIndex, TrailingTextAlignmentColumn], TextPairs^[RowIndex, 1]);
+      TextAlignments^[RowIndex, TrailingTextAlignmentColumn], TextPairs^[RowIndex, TrailingTextPairIndex]);
   LayoutHeight := LayoutHeight + TextRows^[RowIndex].HeightAdvance;
   LayoutWidth := GFX.MaxInt32(LayoutWidth, TextRows^[RowIndex].MinimumWindowWidth);
 end;
@@ -659,9 +661,9 @@ begin
   MaxOverflow := 0;
   for RowIndex := 0 to 16 do
     if (TextRows^[RowIndex].TrailingTextRight > TextRows^[RowIndex].TrailingTextLeft) and
-      (TextPairs^[RowIndex, 1] <> '') then
+      (TextPairs^[RowIndex, TrailingTextPairIndex] <> '') then
     begin
-      MeasuredWidth := PLUSTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, 1], UIScale,
+      MeasuredWidth := PLUSTEXT.MeasureTextLogicalWidth(TextPairs^[RowIndex, TrailingTextPairIndex], UIScale,
         TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
       if Integer(MeasuredWidth) >
         TextRows^[RowIndex].TrailingTextRight - TextRows^[RowIndex].TrailingTextLeft then

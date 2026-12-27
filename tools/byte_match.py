@@ -390,9 +390,9 @@ def main() -> int:
         # `ca` `retf imm16`, `cb` `retf`. Read the bytes, never a note (rounds 551, 552).
         tail = bytes(original)[-3:]
         if tail[0] == 0xC2 or tail[0:1] == b"\xc3":
-                print("target returns NEAR (`ret`) — the probe routine must be {$F-} and unit-private")
+                print("target returns NEAR (`ret`); the probe routine must be {$F-} and unit-private")
         elif tail[0] == 0xCA or tail[0] == 0xCB:
-                print("target returns FAR (`retf`) — the probe routine goes in the interface")
+                print("target returns FAR (`retf`); the probe routine goes in the interface")
 
         # Prologue selects attempt order, not a proven stack-check setting.
         head = bytes(image.segments[segment].data[function.offset:function.offset + 3])

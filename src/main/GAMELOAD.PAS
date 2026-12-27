@@ -33,9 +33,7 @@ begin
       MAP.IsometricGrid[Col, Row].Y := -Col + Row div 2;
     end;
 end;
-{$F+}
 
-{$F-}
 procedure AllocateMapLayers;
 begin
   GetMem(MAP.TerrainHeightMap, TerrainGridBytes);

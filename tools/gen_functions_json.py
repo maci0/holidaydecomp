@@ -31,7 +31,7 @@ MERGE_STORE = TARGET / "function_merges.toml"
 
 
 def va(segment: int, offset: int) -> int:
-    """Rebrew's linearisation of (segment, offset) — confirmed against the store."""
+    """Rebrew's linearisation of (segment, offset); confirmed against the store."""
     return segment * 0x10000 + offset
 
 

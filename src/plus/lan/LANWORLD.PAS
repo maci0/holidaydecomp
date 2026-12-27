@@ -54,7 +54,7 @@ uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, MAP, OBJEKT, SCHLU
 const
   WorldVersion = 7;
   NoRegionId = $FFFF;
-  LastBuildingKind = 126;
+  LastBuildingKind = GFX.BuildingKindCount - 1;
   LastTimeUnit = 7;
   LargestCurrencyFactor = 1000;
   LastActorSprite = 682;
@@ -835,10 +835,10 @@ var
     Slope := Grids^.Slope[X, Y];
     Variant := Grids^.Variant[X, Y];
     if (Ground > LastBridgeSpanTerrainKind) or (Slope > 18) or (Grids^.Owner[X, Y] > 8) then Exit;
-    if ((Kind = 11) and (Variant > 3)) or ((Kind = 52) and (Variant > 5)) then Exit;
+    if ((Kind = MAP.RiverBridgeTileKind) and (Variant > 3)) or ((Kind = MAP.BridgeSpanTileKind) and (Variant > 5)) then Exit;
     if ((Y = 0) and (Slope = 3)) or ((Y = LastMapTileIndex) and (Slope = 1)) then Exit;
     Period := 1;
-    if Kind <> 255 then
+    if Kind <> MAP.EmptyStructureTileKind then
     begin
       if not ValidBuilding(Kind) then Exit;
       Period := Footprints^[Kind].FramePeriod;
