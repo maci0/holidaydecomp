@@ -55,15 +55,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | check |  | Size | Read the file size before inspecting the envelope. |  | `FileSize` | [`LANSTATE.PAS:90`](../../../../src/plus/lan/LANSTATE.PAS#L90) |
-| 1 | Size | automatic | `Size <= 12 \|\| Size > 67108864` | Rejected | Reject files without a body or larger than 64 MiB. | returns `False` |  | [`LANSTATE.PAS:91`](../../../../src/plus/lan/LANSTATE.PAS#L91) |
-| 2 | Size | automatic | `Size > 12 && Size <= 67108864` | Tag | Read the six-byte LAN save tag. |  | `BlockRead` | [`LANSTATE.PAS:93`](../../../../src/plus/lan/LANSTATE.PAS#L93) |
-| 3 | Tag | automatic | `!TagMatches` | Rejected | Reject a file with a different save tag. | returns `False` |  | [`LANSTATE.PAS:94`](../../../../src/plus/lan/LANSTATE.PAS#L94) |
-| 4 | Tag | automatic | `TagMatches` | Turn | Seek to and read the turn and stored checksum. |  | `Seek` `BlockRead` | [`LANSTATE.PAS:95`](../../../../src/plus/lan/LANSTATE.PAS#L95) |
-| 5 | Turn | automatic | `Mode < 1 \|\| Mode > 3 \|\| Outcome > 3` | Rejected | Reject impossible mode or outcome values. | returns `False` |  | [`LANSTATE.PAS:98`](../../../../src/plus/lan/LANSTATE.PAS#L98) |
-| 6 | Turn | automatic | `Mode >= 1 && Mode <= 3 && Outcome <= 3` | Checksum | Compute the checksum of the tag, body and turn and rewind the file. |  | `SaveChecksum` `Seek` | [`LANSTATE.PAS:99`](../../../../src/plus/lan/LANSTATE.PAS#L99) |
-| 7 | Checksum | automatic | `ChecksumMatches` | Accepted | Accept the envelope when the checksums agree. | returns `True` |  | [`LANSTATE.PAS:101`](../../../../src/plus/lan/LANSTATE.PAS#L101) |
-| 8 | Checksum | automatic | `!ChecksumMatches` | Rejected | Reject the envelope when the checksum differs. | returns `False` |  | [`LANSTATE.PAS:101`](../../../../src/plus/lan/LANSTATE.PAS#L101) |
+| 0 | Ready | check |  | Size | Read the file size before inspecting the envelope. |  | `FileSize` | [`LANSTATE.PAS:92`](../../../../src/plus/lan/LANSTATE.PAS#L92) |
+| 1 | Size | automatic | `Size <= 12 \|\| Size > 67108864` | Rejected | Reject files without a body or larger than 64 MiB. | returns `False` |  | [`LANSTATE.PAS:93`](../../../../src/plus/lan/LANSTATE.PAS#L93) |
+| 2 | Size | automatic | `Size > 12 && Size <= 67108864` | Tag | Read the six-byte LAN save tag. |  | `BlockRead` | [`LANSTATE.PAS:95`](../../../../src/plus/lan/LANSTATE.PAS#L95) |
+| 3 | Tag | automatic | `!TagMatches` | Rejected | Reject a file with a different save tag. | returns `False` |  | [`LANSTATE.PAS:96`](../../../../src/plus/lan/LANSTATE.PAS#L96) |
+| 4 | Tag | automatic | `TagMatches` | Turn | Seek to and read the turn and stored checksum. |  | `Seek` `BlockRead` | [`LANSTATE.PAS:97`](../../../../src/plus/lan/LANSTATE.PAS#L97) |
+| 5 | Turn | automatic | `Mode < 1 \|\| Mode > 3 \|\| Outcome > 3` | Rejected | Reject impossible mode or outcome values. | returns `False` |  | [`LANSTATE.PAS:100`](../../../../src/plus/lan/LANSTATE.PAS#L100) |
+| 6 | Turn | automatic | `Mode >= 1 && Mode <= 3 && Outcome <= 3` | Checksum | Compute the checksum of the tag, body and turn and rewind the file. |  | `SaveChecksum` `Seek` | [`LANSTATE.PAS:101`](../../../../src/plus/lan/LANSTATE.PAS#L101) |
+| 7 | Checksum | automatic | `ChecksumMatches` | Accepted | Accept the envelope when the checksums agree. | returns `True` |  | [`LANSTATE.PAS:103`](../../../../src/plus/lan/LANSTATE.PAS#L103) |
+| 8 | Checksum | automatic | `!ChecksumMatches` | Rejected | Reject the envelope when the checksum differs. | returns `False` |  | [`LANSTATE.PAS:103`](../../../../src/plus/lan/LANSTATE.PAS#L103) |
 
 ## Events
 

@@ -69,7 +69,7 @@ stateDiagram-v2
 | 3 | Computer resolution | automatic | `maxRival <= price && selector != 22` | Settled | No rival can pay; the lot is not sold. |  |  | [`AUKTION.PAS:429`](../../../../src/main/AUKTION.PAS#L429) |
 | 4 | Random offers | automatic | `offerHit != 0` | Charge winner | A rival accepts an offer below its limit. | `bidder = 2` | `SettleWinningAuctionBid` | [`AUKTION.PAS:423`](../../../../src/main/AUKTION.PAS#L423) |
 | 5 | Random offers | automatic | `offerHit == 0` | Settled | 101 attempts without a match: unsold, and a selector-22 rival is not cleared. |  |  | [`AUKTION.PAS:412`](../../../../src/main/AUKTION.PAS#L412) |
-| 6 | Lot pending | settle-direct |  | Charge winner | Hammer settlement from Timer1. |  | `SettleWinningAuctionBid` | [`AUKTION.PAS:629`](../../../../src/main/AUKTION.PAS#L629) |
+| 6 | Lot pending | settle-direct |  | Charge winner | Hammer settlement from Timer1. |  | `SettleWinningAuctionBid` | [`AUKTION.PAS:631`](../../../../src/main/AUKTION.PAS#L631) |
 | 7 | Charge winner | automatic | `selector == 7 \|\| selector == 85 \|\| selector == 10 \|\| selector == 1 \|\| selector == 6 \|\| selector == 8 \|\| selector == 13 \|\| selector == 16 \|\| selector == 60 \|\| selector == 51 \|\| selector == 19 \|\| selector == 57 \|\| selector == 54` | Landmark or sponsorship | Landmark or sponsorship lot. |  | `WORLDOBJ.AdjustActorBalance` `MONITOR.QueueNewsMessage` `SOUND.DispatchBuildingChoiceForActor` | [`AUKTION.PAS:307`](../../../../src/main/AUKTION.PAS#L307) |
 | 8 | Charge winner | automatic | `selector == 21` | Resort changes owner | Selector 21. |  | `WORLDOBJ.AdjustActorBalance` `SOUND.SetBuildingFootprintOwner` | [`AUKTION.PAS:351`](../../../../src/main/AUKTION.PAS#L351) |
 | 9 | Charge winner | automatic | `selector == 22` | Rival bought out | Selector 22. |  | `WORLDOBJ.AdjustActorBalance` `SOUND.ReplaceActorOwnershipGridValue` | [`AUKTION.PAS:362`](../../../../src/main/AUKTION.PAS#L362) |
@@ -105,6 +105,6 @@ stateDiagram-v2
 
 ## Notes
 
-- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:429) does not run. Because ABRECHNE.PAS:1896 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
+- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:429) does not run. Because ABRECHNE.PAS:1898 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
 - The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.
 - Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break.

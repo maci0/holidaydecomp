@@ -113,4 +113,4 @@ stateDiagram-v2
 
 ## Notes
 
-- SCHIRM.PAS:899 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:900 routes the German build through SABOTAGE and the English build through MAPTOOLS. The next event is a simulator reset between invocations.

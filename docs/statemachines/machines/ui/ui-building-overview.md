@@ -41,7 +41,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | show-overview |  | Shown | Initialize, center and draw the building overview. |  | `InitializeMenu` `DrawMenuModeHeader` `DrawMenuRows` | [`UBERMENU.PAS:468`](../../../../src/main/UBERMENU.PAS#L468) |
+| 0 | Hidden | show-overview |  | Shown | Initialize, center and draw the building overview. |  | `InitializeMenu` `DrawMenuModeHeader` `DrawMenuRows` | [`UBERMENU.PAS:469`](../../../../src/main/UBERMENU.PAS#L469) |
 | 1 | Shown | close-overview |  | Hidden | Hide the building overview after activation of the close button. |  | `HideMenu` | [`UBERMENU.PAS:219`](../../../../src/main/UBERMENU.PAS#L219) |
 | 2 | Shown | locate-building | `selected <= lastRow` | Shown | Recenter the main viewport on the selected building. |  | `RecenterMainMapViewport` | [`UBERMENU.PAS:153`](../../../../src/main/UBERMENU.PAS#L153) |
 | 3 | Shown | repair-building | `selected <= lastRow` | Shown | Repair the selected building and redraw the overview rows. |  | `RepairBuilding` `DrawMenuRows` | [`UBERMENU.PAS:143`](../../../../src/main/UBERMENU.PAS#L143) |

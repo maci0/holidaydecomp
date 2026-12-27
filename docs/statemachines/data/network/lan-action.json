@@ -241,7 +241,7 @@
     {
       "to": "ignored",
       "doc": "Ignore the action when the guest cannot play on the host.",
-      "src": "LANGAME.PAS:558",
+      "src": "LANGAME.PAS:552",
       "from": "dispatch",
       "guard": "!NameAction && !(GameExists && Connected && !Paused)",
       "returns": "True"
@@ -249,7 +249,7 @@
     {
       "to": "named",
       "doc": "Take the guest's name.",
-      "src": "LANGAME.PAS:551",
+      "src": "LANGAME.PAS:545",
       "from": "dispatch",
       "guard": "NameAction",
       "returns": "True"
@@ -257,7 +257,7 @@
     {
       "to": "apply-command",
       "doc": "Send other payloads to the world command dispatcher.",
-      "src": "LANGAME.PAS:565",
+      "src": "LANGAME.PAS:559",
       "from": "dispatch",
       "guard": "!NameAction && GameExists && Connected && !Paused",
       "calls": [
@@ -283,7 +283,7 @@
     {
       "to": "rejected",
       "doc": "Propagate the command validator failure.",
-      "src": "LANGAME.PAS:565",
+      "src": "LANGAME.PAS:559",
       "from": "apply-command",
       "guard": "!CommandAccepted",
       "returns": "False"

@@ -158,14 +158,14 @@
       "to": "sabotage-window",
       "event": "to-sabotage-window",
       "doc": "Enter Sabotage window (TSabowin).",
-      "src": "SABOTAGE.PAS:349"
+      "src": "SABOTAGE.PAS:348"
     },
     {
       "from": "sabotage-window",
       "to": "idle",
       "event": "done",
       "doc": "Sabotage window (TSabowin) finished its step.",
-      "src": "SABOTAGE.PAS:349"
+      "src": "SABOTAGE.PAS:348"
     },
     {
       "from": "idle",

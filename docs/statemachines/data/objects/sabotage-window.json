@@ -196,7 +196,7 @@
         "TSabowin.Textefestlegen"
       ],
       "doc": "Opening the window.",
-      "src": "SABOTAGE.PAS:349"
+      "src": "SABOTAGE.PAS:348"
     },
     {
       "from": "idle",
@@ -207,7 +207,7 @@
         "pressed = 0"
       ],
       "doc": "Any non-left press only clears the pressed control.",
-      "src": "SABOTAGE.PAS:142"
+      "src": "SABOTAGE.PAS:141"
     },
     {
       "from": "idle",
@@ -221,7 +221,7 @@
         "TSabowin.Malbuttonpressed"
       ],
       "doc": "Pressing the close box.",
-      "src": "SABOTAGE.PAS:145"
+      "src": "SABOTAGE.PAS:144"
     },
     {
       "from": "idle",
@@ -235,7 +235,7 @@
         "TSabowin.Malbuttonpressed"
       ],
       "doc": "Pressing Cancel.",
-      "src": "SABOTAGE.PAS:152"
+      "src": "SABOTAGE.PAS:151"
     },
     {
       "from": "idle",
@@ -249,7 +249,7 @@
         "TSabowin.Malbuttonpressed"
       ],
       "doc": "Pressing Apply.",
-      "src": "SABOTAGE.PAS:159"
+      "src": "SABOTAGE.PAS:158"
     },
     {
       "from": "idle",
@@ -260,7 +260,7 @@
         "pressed = 4"
       ],
       "doc": "Grabbing the title bar collapses the window to the title.",
-      "src": "SABOTAGE.PAS:166"
+      "src": "SABOTAGE.PAS:165"
     },
     {
       "from": "idle",
@@ -274,7 +274,7 @@
         "TSabowin.Textefestlegen"
       ],
       "doc": "Clicking a valid list row selects that sabotage.",
-      "src": "SABOTAGE.PAS:177"
+      "src": "SABOTAGE.PAS:176"
     },
     {
       "from": "idle",
@@ -285,7 +285,7 @@
         "pressed = 5"
       ],
       "doc": "Clicking below the last row only plays the click sound.",
-      "src": "SABOTAGE.PAS:174"
+      "src": "SABOTAGE.PAS:173"
     },
     {
       "from": "idle",
@@ -295,7 +295,7 @@
         "pressed = 0"
       ],
       "doc": "Press outside every control.",
-      "src": "SABOTAGE.PAS:141"
+      "src": "SABOTAGE.PAS:140"
     },
     {
       "from": "close-pressed",
@@ -313,7 +313,7 @@
         "DATEN.ActivateModeButton"
       ],
       "doc": "Releasing on the close box closes the window and restores the default tool.",
-      "src": "SABOTAGE.PAS:212"
+      "src": "SABOTAGE.PAS:211"
     },
     {
       "from": "cancel-pressed",
@@ -329,7 +329,7 @@
         "TSabowin.Malbuttonunpressed"
       ],
       "doc": "Releasing on Cancel closes the window without sabotage.",
-      "src": "SABOTAGE.PAS:225"
+      "src": "SABOTAGE.PAS:224"
     },
     {
       "from": "apply-pressed",
@@ -345,7 +345,7 @@
         "TSabowin.Malbuttonunpressed"
       ],
       "doc": "Releasing on Apply hides the window and arms sabotage targeting on the map.",
-      "src": "SABOTAGE.PAS:238"
+      "src": "SABOTAGE.PAS:237"
     },
     {
       "from": "apply-pressed",
@@ -360,7 +360,7 @@
         "TSabowin.Malbuttonunpressed"
       ],
       "doc": "Releasing outside Apply still switches to tool 21 and sets the target flag, but the window stays open.",
-      "src": "SABOTAGE.PAS:236"
+      "src": "SABOTAGE.PAS:235"
     },
     {
       "from": "close-pressed",
@@ -368,7 +368,7 @@
       "event": "mouse-up",
       "guard": "left_button",
       "doc": "Released outside the close box: the button pops up and nothing else happens.",
-      "src": "SABOTAGE.PAS:207"
+      "src": "SABOTAGE.PAS:206"
     },
     {
       "from": "cancel-pressed",
@@ -376,7 +376,7 @@
       "event": "mouse-up",
       "guard": "left_button",
       "doc": "Released outside Cancel: the button pops up.",
-      "src": "SABOTAGE.PAS:220"
+      "src": "SABOTAGE.PAS:219"
     },
     {
       "from": "dragging",
@@ -384,7 +384,7 @@
       "event": "mouse-up",
       "guard": "left_button",
       "doc": "Releasing the title restores the full window height.",
-      "src": "SABOTAGE.PAS:244"
+      "src": "SABOTAGE.PAS:243"
     },
     {
       "from": "list-pressed",
@@ -395,7 +395,7 @@
         "pressed = 0"
       ],
       "doc": "Mouse up after a list click has no handler branch.",
-      "src": "SABOTAGE.PAS:204"
+      "src": "SABOTAGE.PAS:203"
     },
     {
       "from": "idle",
@@ -433,8 +433,8 @@
     }
   ],
   "notes": [
-    "TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:9, 92); only the 4 map-click tool handlers at SABOTAGE.PAS:501 sit under {$IFNDEF ENGLISH}, while English retail routes map clicks through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:899).",
-    "SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:204).",
+    "TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:9, 92); only the 4 map-click tool handlers at SABOTAGE.PAS:501 sit under {$IFNDEF ENGLISH}, while English retail routes map clicks through MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:900).",
+    "SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:203).",
     "The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds."
   ]
 }

@@ -74,12 +74,12 @@ stateDiagram-v2
 | 3 | Token | automatic | `FActions > 200` | Rejected | Reject more than 200 actions in the window. | returns `False` |  | [`LANPLAY.PAS:793`](../../../../src/plus/lan/LANPLAY.PAS#L793) |
 | 4 | Token | automatic | `FActions <= 200 && (FTurn == 0 \|\| Turn != FTurn)` | Ignored | Ignore an old token while keeping the peer connected. | returns `True` |  | [`LANPLAY.PAS:802`](../../../../src/plus/lan/LANPLAY.PAS#L802) |
 | 5 | Token | automatic | `FActions <= 200 && FTurn != 0 && Turn == FTurn` | Dispatch | Pass the action to the host's game. |  | `TGameSide.Act` | [`LANPLAY.PAS:802`](../../../../src/plus/lan/LANPLAY.PAS#L802) |
-| 6 | Dispatch | automatic | `!NameAction && !(GameExists && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:558`](../../../../src/plus/lan/LANGAME.PAS#L558) |
-| 7 | Dispatch | automatic | `NameAction` | Named | Take the guest's name. | returns `True` |  | [`LANGAME.PAS:551`](../../../../src/plus/lan/LANGAME.PAS#L551) |
-| 8 | Dispatch | automatic | `!NameAction && GameExists && Connected && !Paused` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:565`](../../../../src/plus/lan/LANGAME.PAS#L565) |
+| 6 | Dispatch | automatic | `!NameAction && !(GameExists && Connected && !Paused)` | Ignored | Ignore the action when the guest cannot play on the host. | returns `True` |  | [`LANGAME.PAS:552`](../../../../src/plus/lan/LANGAME.PAS#L552) |
+| 7 | Dispatch | automatic | `NameAction` | Named | Take the guest's name. | returns `True` |  | [`LANGAME.PAS:545`](../../../../src/plus/lan/LANGAME.PAS#L545) |
+| 8 | Dispatch | automatic | `!NameAction && GameExists && Connected && !Paused` | Apply command | Send other payloads to the world command dispatcher. |  | `ApplyLanCommand` | [`LANGAME.PAS:559`](../../../../src/plus/lan/LANGAME.PAS#L559) |
 | 9 | Apply command | automatic | `CommandAccepted && SameResult` | Agreed | Count the action as answered and let the next world say so. | returns `True` |  | [`LANPLAY.PAS:805`](../../../../src/plus/lan/LANPLAY.PAS#L805) |
 | 10 | Apply command | automatic | `CommandAccepted && !SameResult` | Corrected | Publish at once after sabotage or a refusal. | returns `True` |  | [`LANPLAY.PAS:806`](../../../../src/plus/lan/LANPLAY.PAS#L806) |
-| 11 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:565`](../../../../src/plus/lan/LANGAME.PAS#L565) |
+| 11 | Apply command | automatic | `!CommandAccepted` | Rejected | Propagate the command validator failure. | returns `False` |  | [`LANGAME.PAS:559`](../../../../src/plus/lan/LANGAME.PAS#L559) |
 
 ## Events
 

@@ -237,7 +237,7 @@
     {
       "to": "lan-peer",
       "doc": "Start the LAN peer with the game's side of the connection.",
-      "src": "LANGAME.PAS:659",
+      "src": "LANGAME.PAS:653",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -277,7 +277,7 @@
     {
       "to": "lan-command",
       "doc": "Apply a guest gameplay command.",
-      "src": "LANGAME.PAS:565",
+      "src": "LANGAME.PAS:559",
       "from": "lan",
       "event": "lan-command",
       "calls": [
@@ -287,7 +287,7 @@
     {
       "to": "lan-control",
       "doc": "Wire the state button to its click handler.",
-      "src": "LANGAME.PAS:591",
+      "src": "LANGAME.PAS:585",
       "from": "lan",
       "event": "lan-control",
       "calls": [
@@ -317,7 +317,7 @@
     {
       "to": "lan-world",
       "doc": "Validate the snapshot and copy its changes onto the guest world.",
-      "src": "LANGAME.PAS:435",
+      "src": "LANGAME.PAS:429",
       "from": "lan",
       "event": "lan-world",
       "calls": [
@@ -327,7 +327,7 @@
     {
       "to": "lan-pointer-share",
       "doc": "Each player sends where they point.",
-      "src": "LANCURS.PAS:177",
+      "src": "LANCURS.PAS:187",
       "from": "lan",
       "event": "lan-pointer-share",
       "calls": [
@@ -337,7 +337,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:184",
+      "src": "FRAMES.PAS:185",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [

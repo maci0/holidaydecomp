@@ -5,7 +5,7 @@
     "machine": "ui-main-shortcuts",
     "machines": ["scenario-outcome-check", "core-state-stream"],
     "text": "Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.",
-    "evidence": ["src/main/SCHIRM.PAS:1760-1769", "src/main/WORLDOBJ.PAS:133-156", "src/main/STATEIO.PAS:165", "src/main/STATEIO.PAS:288", "src/main/ABRECHNE.PAS:364-382"],
+    "evidence": ["src/main/SCHIRM.PAS:1761-1770", "src/main/WORLDOBJ.PAS:133-156", "src/main/STATEIO.PAS:165", "src/main/STATEIO.PAS:288", "src/main/ABRECHNE.PAS:364-382"],
     "basis": "source"
   },
   {
@@ -38,7 +38,7 @@
     "category": "bug",
     "machine": "sabotage-target-selection",
     "text": "Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.",
-    "evidence": ["src/main/SOUND.PAS:888-916"],
+    "evidence": ["src/main/SOUND.PAS:889-917"],
     "basis": "source"
   },
   {
@@ -46,7 +46,7 @@
     "category": "odd",
     "machine": "sabotage-attempt",
     "text": "The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.",
-    "evidence": ["src/main/SOUND.PAS:838-873"],
+    "evidence": ["src/main/SOUND.PAS:839-874"],
     "basis": "source"
   },
   {
@@ -63,7 +63,7 @@
     "category": "odd",
     "machine": "whale-actor",
     "text": "Every 28 animation steps, a whale takes a map step selected by the current view facing. If the next tile is outside the interior, occupied in the primary actor layer, or anything other than flat water, the whale disappears.",
-    "evidence": ["src/main/OBJEKT.PAS:676-725"],
+    "evidence": ["src/main/OBJEKT.PAS:679-728"],
     "basis": "source"
   },
   {

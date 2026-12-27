@@ -57,16 +57,16 @@ stateDiagram-v2
 | 0 | Free (Kind 0) | spawn-indicator |  | Floating value (Kind 1) | The first free slot between the reserved slots and ActorSlotHighWaterStart takes the indicator. | `kind = 1`<br>`offset_y = 15` |  | [`ANIM.PAS:224`](../../../../src/main/ANIM.PAS#L224) |
 | 1 | Free (Kind 0) | spawn-effect |  | Timed effect | A spawn picks a free slot below 1400 in the high-water range. | `kind = 2`<br>`counter = 0` | `SpawnActorAtPosition` | [`ANIM.PAS:268`](../../../../src/main/ANIM.PAS#L268) |
 | 2 | Free (Kind 0) | spawn-whale |  | Whale | A whale spawn takes a free slot. | `kind = 3`<br>`counter = 0` | `SpawnActorAtPosition` | [`ANIM.PAS:268`](../../../../src/main/ANIM.PAS#L268) |
-| 3 | Floating value (Kind 1) | frame | `offset_y - 1 == 0` | Free (Kind 0) | The number has risen 15 pixels and disappears. This runs even with animations off. | `offset_y = 0`<br>`kind = 0` | `RemoveActorSlot` | [`OBJEKT.PAS:1552`](../../../../src/main/OBJEKT.PAS#L1552) |
-| 4 | Floating value (Kind 1) | frame |  | Floating value (Kind 1) | The number rises one pixel. | `offset_y = offset_y - 1` |  | [`OBJEKT.PAS:1551`](../../../../src/main/OBJEKT.PAS#L1551) |
-| 5 | Timed effect | frame | `counter + 1 >= limit` | Free (Kind 0) | The effect has played all its frames. | `counter = counter + 1`<br>`kind = 0` | `RemoveActorSlot` | [`OBJEKT.PAS:1534`](../../../../src/main/OBJEKT.PAS#L1534) |
-| 6 | Timed effect | frame |  | Timed effect | Next effect frame. | `counter = counter + 1` |  | [`OBJEKT.PAS:1531`](../../../../src/main/OBJEKT.PAS#L1531) |
-| 7 | Whale | whale-gone |  | Free (Kind 0) | The whale machine removed the slot. | `kind = 0` |  | [`OBJEKT.PAS:682`](../../../../src/main/OBJEKT.PAS#L682) |
-| 8 | Free (Kind 0) | spawn-plane |  | Plane | With animations on, a plane takes the first free slot in 1400..1500; its shadow uses index + 100. | `kind = 4` | `SpawnActorAtPosition` | [`ANIM.PAS:873`](../../../../src/main/ANIM.PAS#L873) |
+| 3 | Floating value (Kind 1) | frame | `offset_y - 1 == 0` | Free (Kind 0) | The number has risen 15 pixels and disappears. This runs even with animations off. | `offset_y = 0`<br>`kind = 0` | `RemoveActorSlot` | [`OBJEKT.PAS:1555`](../../../../src/main/OBJEKT.PAS#L1555) |
+| 4 | Floating value (Kind 1) | frame |  | Floating value (Kind 1) | The number rises one pixel. | `offset_y = offset_y - 1` |  | [`OBJEKT.PAS:1554`](../../../../src/main/OBJEKT.PAS#L1554) |
+| 5 | Timed effect | frame | `counter + 1 >= limit` | Free (Kind 0) | The effect has played all its frames. | `counter = counter + 1`<br>`kind = 0` | `RemoveActorSlot` | [`OBJEKT.PAS:1537`](../../../../src/main/OBJEKT.PAS#L1537) |
+| 6 | Timed effect | frame |  | Timed effect | Next effect frame. | `counter = counter + 1` |  | [`OBJEKT.PAS:1534`](../../../../src/main/OBJEKT.PAS#L1534) |
+| 7 | Whale | whale-gone |  | Free (Kind 0) | The whale machine removed the slot. | `kind = 0` |  | [`OBJEKT.PAS:685`](../../../../src/main/OBJEKT.PAS#L685) |
+| 8 | Free (Kind 0) | spawn-plane |  | Plane | With animations on, a plane takes the first free slot in 1400..1500; its shadow uses index + 100. | `kind = 4` | `SpawnActorAtPosition` | [`ANIM.PAS:877`](../../../../src/main/ANIM.PAS#L877) |
 | 9 | Free (Kind 0) | spawn-vehicle |  | Road vehicle | A vehicle spawn takes a free slot in the high-water range. | `kind = 5` | `SpawnActorAtPosition` | [`ANIM.PAS:268`](../../../../src/main/ANIM.PAS#L268) |
-| 10 | Plane | plane-gone |  | Free (Kind 0) | RemoveActorSlot clears both the plane and its shadow slot. | `kind = 0` |  | [`ANIM.PAS:1096`](../../../../src/main/ANIM.PAS#L1096) |
-| 11 | Road vehicle | vehicle-gone |  | Free (Kind 0) | RemoveActorSlot lowers the origin tile counter and clears the transition tile layers. | `kind = 0` |  | [`ANIM.PAS:1111`](../../../../src/main/ANIM.PAS#L1111) |
-| 12 | any state | remove |  | Free (Kind 0) | Removal releases tile reservations (origin counters for traffic, tile state maps otherwise) and sets Kind to 0. | `kind = 0`<br>`counter = 0`<br>`offset_y = 0` | `RemoveActorSlot` | [`ANIM.PAS:1136`](../../../../src/main/ANIM.PAS#L1136) |
+| 10 | Plane | plane-gone |  | Free (Kind 0) | RemoveActorSlot clears both the plane and its shadow slot. | `kind = 0` |  | [`ANIM.PAS:1100`](../../../../src/main/ANIM.PAS#L1100) |
+| 11 | Road vehicle | vehicle-gone |  | Free (Kind 0) | RemoveActorSlot lowers the origin tile counter and clears the transition tile layers. | `kind = 0` |  | [`ANIM.PAS:1115`](../../../../src/main/ANIM.PAS#L1115) |
+| 12 | any state | remove |  | Free (Kind 0) | Removal releases tile reservations (origin counters for traffic, tile state maps otherwise) and sets Kind to 0. | `kind = 0`<br>`counter = 0`<br>`offset_y = 0` | `RemoveActorSlot` | [`ANIM.PAS:1140`](../../../../src/main/ANIM.PAS#L1140) |
 
 ## Events
 
@@ -75,7 +75,7 @@ stateDiagram-v2
 | `spawn-indicator` | SpawnFloatingValueIndicator | A cost or income is shown as a number rising from a map position. |
 | `spawn-effect` | SpawnActorAtPosition (timed effect kind) | An explosion, demolition dust, tennis players or similar timed effect appears. |
 | `spawn-whale` | SpawnActorAtPosition (whale) | A whale surfaces in open water. |
-| `frame` | AdvanceEventActors | One animation frame; each slot past LastReservedActorSlot is advanced (SCHIRM.PAS:1371). |
+| `frame` | AdvanceEventActors | One animation frame; each slot past LastReservedActorSlot is advanced (SCHIRM.PAS:1372). |
 | `whale-gone` | Whale removed | The whale child machine removed its slot. |
 | `spawn-plane` | SpawnActorAtPosition (kinds 7..9) | An aircraft and its shadow slot at index + 100 appear on the approach to an airport. |
 | `spawn-vehicle` | SpawnActorAtPosition (kinds 17..22) | A road vehicle appears on an island road, linked to its origin tile. |
@@ -112,7 +112,7 @@ stateDiagram-v2
 ## Notes
 
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
-- Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1514), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:664) and the whale are inside it and freeze when animations are off.
-- Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1559).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1096). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1929); see plane-landing and road-traffic-step.
-- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:233). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1371).
+- Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1517), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:667) and the whale are inside it and freeze when animations are off.
+- Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1562).
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1100). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1930); see plane-landing and road-traffic-step.
+- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:233). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1372).

@@ -165,14 +165,14 @@
     {
       "to": "decode",
       "doc": "Draw the same random numbers in both games: the number of the action is the seed.",
-      "src": "LANCMD.PAS:247",
+      "src": "LANCMD.PAS:251",
       "from": "ready",
       "event": "command"
     },
     {
       "to": "invalid",
       "doc": "Reject a command that is empty or longer than six bytes.",
-      "src": "LANCMD.PAS:190",
+      "src": "LANCMD.PAS:194",
       "from": "decode",
       "guard": "Bytes < 1 || Bytes > 6",
       "returns": "False"
@@ -180,14 +180,14 @@
     {
       "to": "coordinates",
       "doc": "Decode operation, argument and both coordinate pairs. Final zero bytes are left out of the packet.",
-      "src": "LANCMD.PAS:192",
+      "src": "LANCMD.PAS:196",
       "from": "decode",
       "guard": "Bytes >= 1 && Bytes <= 6"
     },
     {
       "to": "invalid",
       "doc": "Reject invalid coordinates even for non-map operations.",
-      "src": "LANCMD.PAS:195",
+      "src": "LANCMD.PAS:199",
       "from": "coordinates",
       "guard": "!ValidPoints",
       "returns": "False"
@@ -195,7 +195,7 @@
     {
       "to": "dispatch",
       "doc": "Pack the first coordinate pair as a tile position.",
-      "src": "LANCMD.PAS:196",
+      "src": "LANCMD.PAS:200",
       "from": "coordinates",
       "guard": "ValidPoints",
       "calls": [
@@ -205,7 +205,7 @@
     {
       "to": "building",
       "doc": "Look up the menu selection for a build command.",
-      "src": "LANCMD.PAS:199",
+      "src": "LANCMD.PAS:203",
       "from": "dispatch",
       "guard": "Operation == 66",
       "calls": [
@@ -215,7 +215,7 @@
     {
       "to": "invalid",
       "doc": "Reject a building that no player can choose.",
-      "src": "LANCMD.PAS:63",
+      "src": "LANCMD.PAS:67",
       "from": "building",
       "guard": "!SelectableBuilding",
       "returns": "False"
@@ -223,7 +223,7 @@
     {
       "to": "handled",
       "doc": "Play the confirmation sound and place the building when validation succeeds.",
-      "src": "LANCMD.PAS:202",
+      "src": "LANCMD.PAS:206",
       "from": "building",
       "guard": "SelectableBuilding && Status == 0",
       "calls": [
@@ -236,7 +236,7 @@
     {
       "to": "handled",
       "doc": "Report the tile placement status while treating the operation as handled.",
-      "src": "LANCMD.PAS:208",
+      "src": "LANCMD.PAS:212",
       "from": "building",
       "guard": "SelectableBuilding && Status != 0",
       "calls": [
@@ -248,7 +248,7 @@
     {
       "to": "handled",
       "doc": "Set the drag-start terrain kind and attempt to place a construction line.",
-      "src": "LANCMD.PAS:212",
+      "src": "LANCMD.PAS:216",
       "from": "dispatch",
       "guard": "Operation == 67",
       "calls": [
@@ -260,7 +260,7 @@
     {
       "to": "handled",
       "doc": "Demolish the selected tile or building for the active company.",
-      "src": "LANCMD.PAS:215",
+      "src": "LANCMD.PAS:219",
       "from": "dispatch",
       "guard": "Operation == 68",
       "calls": [
@@ -271,7 +271,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:66",
+      "src": "LANCMD.PAS:70",
       "from": "dispatch",
       "guard": "Operation == 70 && !((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
       "returns": "False"
@@ -279,7 +279,7 @@
     {
       "to": "handled",
       "doc": "Apply the selected finance-window action.",
-      "src": "LANCMD.PAS:217",
+      "src": "LANCMD.PAS:221",
       "from": "dispatch",
       "guard": "Operation == 70 && ((Argument >= 18 && Argument <= 21) || Argument == 23 || Argument == 24)",
       "calls": [
@@ -290,7 +290,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:67",
+      "src": "LANCMD.PAS:71",
       "from": "dispatch",
       "guard": "Operation == 73 && !(Argument <= 3)",
       "returns": "False"
@@ -298,7 +298,7 @@
     {
       "to": "handled",
       "doc": "Apply the selected building information action.",
-      "src": "LANCMD.PAS:218",
+      "src": "LANCMD.PAS:222",
       "from": "dispatch",
       "guard": "Operation == 73 && (Argument <= 3)",
       "calls": [
@@ -309,7 +309,7 @@
     {
       "to": "invalid",
       "doc": "Reject an argument outside the allowed action range.",
-      "src": "LANCMD.PAS:68",
+      "src": "LANCMD.PAS:72",
       "from": "dispatch",
       "guard": "Operation == 83 && !(Argument < SabotageCount)",
       "returns": "False"
@@ -317,7 +317,7 @@
     {
       "to": "handled",
       "doc": "Request the selected sabotage at the target tile.",
-      "src": "LANCMD.PAS:234",
+      "src": "LANCMD.PAS:238",
       "from": "dispatch",
       "guard": "Operation == 83 && (Argument < SabotageCount)",
       "calls": [
@@ -328,7 +328,7 @@
     {
       "to": "terrain",
       "doc": "Attempt to raise the selected terrain vertex.",
-      "src": "LANCMD.PAS:220",
+      "src": "LANCMD.PAS:224",
       "from": "dispatch",
       "guard": "Operation == 82",
       "calls": [
@@ -338,7 +338,7 @@
     {
       "to": "terrain",
       "doc": "Attempt to lower the selected terrain vertex.",
-      "src": "LANCMD.PAS:221",
+      "src": "LANCMD.PAS:225",
       "from": "dispatch",
       "guard": "Operation == 76",
       "calls": [
@@ -348,7 +348,7 @@
     {
       "to": "handled",
       "doc": "Book the cost, refresh the finance totals and post the edit feedback.",
-      "src": "LANCMD.PAS:224",
+      "src": "LANCMD.PAS:228",
       "from": "terrain",
       "guard": "Status == 0",
       "calls": [
@@ -363,7 +363,7 @@
     {
       "to": "handled",
       "doc": "Report the terrain validation failure and consume the command.",
-      "src": "LANCMD.PAS:232",
+      "src": "LANCMD.PAS:236",
       "from": "terrain",
       "guard": "Status != 0",
       "calls": [
@@ -374,7 +374,7 @@
     {
       "to": "invalid",
       "doc": "Reject any operation outside the supported command set.",
-      "src": "LANCMD.PAS:70",
+      "src": "LANCMD.PAS:74",
       "from": "dispatch",
       "guard": "Operation != 66 && Operation != 67 && Operation != 68 && Operation != 70 && Operation != 73 && Operation != 76 && Operation != 82 && Operation != 83",
       "returns": "False"
