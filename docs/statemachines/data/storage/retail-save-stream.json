@@ -71,7 +71,7 @@
   "transitions": [
     {
       "to": "header",
-      "src": "MONITOR.PAS:1454",
+      "src": "MONITOR.PAS:1455",
       "doc": "Rewrite in byte mode and write the retail version bytes.",
       "from": "idle",
       "event": "write",
@@ -99,7 +99,7 @@
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1458",
+      "src": "MONITOR.PAS:1459",
       "doc": "Write core, regions, economy, accounting, animation, auction, build/menu/map state, rendering and the file-menu hook.",
       "from": "header",
       "guard": "writing",
@@ -112,7 +112,7 @@
     },
     {
       "to": "early",
-      "src": "MONITOR.PAS:1361",
+      "src": "MONITOR.PAS:1362",
       "doc": "Read the corresponding subsystem records in their write order.",
       "from": "header",
       "guard": "!writing",
@@ -125,7 +125,7 @@
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1473",
+      "src": "MONITOR.PAS:1474",
       "doc": "Close and reopen at end of file before writing timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "writing",
@@ -140,7 +140,7 @@
     },
     {
       "to": "late",
-      "src": "MONITOR.PAS:1373",
+      "src": "MONITOR.PAS:1374",
       "doc": "Continue reading timed events, finance, calendar, news and remaining window and event state.",
       "from": "early",
       "guard": "!writing",
@@ -152,7 +152,7 @@
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1515",
+      "src": "MONITOR.PAS:1516",
       "doc": "Close the retail save after the final write.",
       "from": "late",
       "guard": "writing",
@@ -162,7 +162,7 @@
     },
     {
       "to": "closed",
-      "src": "MONITOR.PAS:1424",
+      "src": "MONITOR.PAS:1425",
       "doc": "Close the retail save after the final read.",
       "from": "late",
       "guard": "!writing",

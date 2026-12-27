@@ -182,7 +182,7 @@
     },
     {
       "to": "snapshot",
-      "src": "MONITOR.PAS:1361",
+      "src": "MONITOR.PAS:1362",
       "doc": "Read the game’s core and subsystem state before reading the LAN extension.",
       "from": "validated",
       "event": "read",
@@ -195,7 +195,7 @@
     },
     {
       "to": "stream-error",
-      "src": "MONITOR.PAS:1391",
+      "src": "MONITOR.PAS:1392",
       "doc": "Raise an I/O error for the snapshot and close through the LAN finally block.",
       "from": "validated",
       "event": "read",
@@ -207,7 +207,7 @@
     },
     {
       "to": "restored",
-      "src": "MONITOR.PAS:1392",
+      "src": "MONITOR.PAS:1393",
       "doc": "Read the finance accounts and turn, select the active finance company and close.",
       "from": "snapshot",
       "event": "turn",
@@ -224,7 +224,7 @@
     },
     {
       "to": "stream-error",
-      "src": "MONITOR.PAS:1420",
+      "src": "MONITOR.PAS:1421",
       "doc": "Close through the LAN finally block when trailer processing raises.",
       "from": "snapshot",
       "event": "turn",

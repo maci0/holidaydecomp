@@ -212,7 +212,7 @@
     },
     {
       "to": "retail-save-stream",
-      "src": "MONITOR.PAS:1454",
+      "src": "MONITOR.PAS:1455",
       "doc": "Inspect the retail full-game save and load record sequence.",
       "from": "idle",
       "event": "retail-save-stream"
@@ -226,7 +226,7 @@
     },
     {
       "to": "terrain-export",
-      "src": "MONITOR.PAS:1591",
+      "src": "MONITOR.PAS:1592",
       "doc": "Inspect the terrain export record sequence.",
       "from": "idle",
       "event": "terrain-export"
@@ -240,7 +240,7 @@
     },
     {
       "to": "lan-save-replacement",
-      "src": "MONITOR.PAS:1531",
+      "src": "MONITOR.PAS:1532",
       "doc": "Inspect the multiplayer save replacement path.",
       "from": "idle",
       "event": "lan-save-replacement"

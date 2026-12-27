@@ -85,7 +85,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Tick counts calls, not days: SCHIRM.PAS:1302-1312 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1364.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1365.
 
 ### [Annual accounting rollover](machines/economy/accounting-annual-rollover.md)
 
@@ -124,7 +124,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1374.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1375.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.
 
 ### [Finance window](machines/economy/finance-window.md)
@@ -226,7 +226,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Experimental atlas of the multiplayer source.
 - The coding is represented by its results. Run one publication attempt at a time.
-- A request for an answer, which measures the line, follows each of the first five messages, later at most every ten seconds.
+- A request for an answer, which measures the line, follows the first message, later at most every thirty seconds.
 - News and the sounds of what the host's player does leave at once in messages of their own.
 
 ### [LAN match outcome](machines/network/lan-outcome.md) (Plus only)

@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.",
+  "summary": "The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 50 ticks, together with the world's changes and a report.",
   "sources": [
     {
       "file": "src/plus/lan/LANPLAY.PAS",
@@ -28,8 +28,8 @@
       "basis": "source"
     },
     {
-      "file": "src/plus/lan/LANPLAY.PAS",
-      "function": "TLanPeer.Mirror",
+      "file": "src/plus/lan/LANCODE.PAS",
+      "function": "TLanCoder.CopyForesightFrom",
       "basis": "source"
     },
     {
@@ -140,7 +140,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Whether three seconds have passed without a game tick or a message."
+      "doc": "Whether five seconds have passed without a game tick or a message."
     },
     {
       "name": "CapturedTurn",
@@ -267,7 +267,7 @@
     {
       "id": "sent",
       "label": "Sent",
-      "doc": "The coder keeps the world, figures and token of the message for the next comparison. A second coder reads it like the guest's and foresees the next ticks as the guest does.",
+      "doc": "The coder keeps the world, figures and token of the message for the next comparison. A second coder copies its foresight state and foresees the next ticks as the guest does.",
       "kind": "final"
     }
   ],
@@ -275,7 +275,7 @@
     {
       "to": "open",
       "doc": "Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest.",
-      "src": "LANPLAY.PAS:1035",
+      "src": "LANPLAY.PAS:1062",
       "from": "open",
       "event": "tick",
       "actions": [
@@ -291,7 +291,7 @@
     {
       "to": "open",
       "doc": "Count the action. The next message with a world answers it.",
-      "src": "LANPLAY.PAS:811",
+      "src": "LANPLAY.PAS:835",
       "from": "open",
       "event": "action",
       "actions": [
@@ -303,18 +303,18 @@
     },
     {
       "to": "check",
-      "doc": "Start a message for the guest's view, after 30 ticks without a world, or after three quiet seconds.",
-      "src": "LANPLAY.PAS:1305",
+      "doc": "Start a message for the guest's view, after 50 ticks without a world, or after five quiet seconds.",
+      "src": "LANPLAY.PAS:1335",
       "from": "open",
-      "guard": "FPublishNow || FWorldDue || FWorldTicks >= 30 || Quiet",
+      "guard": "FPublishNow || FWorldDue || FWorldTicks >= 50 || Quiet",
       "event": "poll"
     },
     {
       "to": "skipped",
       "doc": "Stop publishing when the capture marks the peer for teardown.",
-      "src": "LANPLAY.PAS:1079",
+      "src": "LANPLAY.PAS:1108",
       "from": "check",
-      "guard": "(FWorldDue || FWorldTicks >= 30 || FOpenTicks == 0) && Stopping",
+      "guard": "(FWorldDue || FWorldTicks >= 50 || FOpenTicks == 0) && Stopping",
       "calls": [
         "TGameSide.Capture"
       ]
@@ -322,9 +322,9 @@
     {
       "to": "turn",
       "doc": "Capture the world and compare it with the last one sent.",
-      "src": "LANPLAY.PAS:1080",
+      "src": "LANPLAY.PAS:1109",
       "from": "check",
-      "guard": "(FWorldDue || FWorldTicks >= 30 || FOpenTicks == 0) && !Stopping",
+      "guard": "(FWorldDue || FWorldTicks >= 50 || FOpenTicks == 0) && !Stopping",
       "actions": [
         "FWorldTicks = 0"
       ],
@@ -336,14 +336,14 @@
     {
       "to": "turn",
       "doc": "Send only the ticks.",
-      "src": "LANPLAY.PAS:1074",
+      "src": "LANPLAY.PAS:1103",
       "from": "check",
-      "guard": "!(FWorldDue || FWorldTicks >= 30 || FOpenTicks == 0)"
+      "guard": "!(FWorldDue || FWorldTicks >= 50 || FOpenTicks == 0)"
     },
     {
       "to": "compare",
       "doc": "Send a zero token when the guest may not act.",
-      "src": "LANPLAY.PAS:1063",
+      "src": "LANPLAY.PAS:1091",
       "from": "turn",
       "guard": "!CapturedTurn",
       "actions": [
@@ -353,14 +353,14 @@
     {
       "to": "compare",
       "doc": "Keep the token while the guest may act.",
-      "src": "LANPLAY.PAS:1070",
+      "src": "LANPLAY.PAS:1098",
       "from": "turn",
       "guard": "CapturedTurn && FTurn > 0"
     },
     {
       "to": "compare",
       "doc": "Issue the next token from 1 to 127.",
-      "src": "LANPLAY.PAS:1068",
+      "src": "LANPLAY.PAS:1096",
       "from": "turn",
       "guard": "CapturedTurn && FTurn == 0",
       "actions": [
@@ -371,14 +371,14 @@
     {
       "to": "skipped",
       "doc": "Send nothing when ticks, world, figures, token and answers are all unchanged.",
-      "src": "LANPLAY.PAS:1092",
+      "src": "LANPLAY.PAS:1121",
       "from": "compare",
       "guard": "FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn"
     },
     {
       "to": "queue-update",
       "doc": "Close the ticks and code the report. The first world is coded against an empty one.",
-      "src": "LANPLAY.PAS:1095",
+      "src": "LANPLAY.PAS:1124",
       "from": "compare",
       "guard": "!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)",
       "calls": [
@@ -390,7 +390,7 @@
     {
       "to": "sent",
       "doc": "Queue the message, write it to the socket and start an empty one.",
-      "src": "LANPLAY.PAS:1097",
+      "src": "LANPLAY.PAS:1126",
       "from": "queue-update",
       "event": "queue",
       "actions": [
@@ -401,14 +401,14 @@
       "calls": [
         "TLanPeer.Queue",
         "TLanPeer.Flush",
-        "TLanPeer.Mirror"
+        "TLanCoder.CopyForesightFrom"
       ]
     }
   ],
   "notes": [
     "Experimental atlas of the multiplayer source.",
     "The coding is represented by its results. Run one publication attempt at a time.",
-    "A request for an answer, which measures the line, follows each of the first five messages, later at most every ten seconds.",
+    "A request for an answer, which measures the line, follows the first message, later at most every thirty seconds.",
     "News and the sounds of what the host's player does leave at once in messages of their own."
   ]
 }

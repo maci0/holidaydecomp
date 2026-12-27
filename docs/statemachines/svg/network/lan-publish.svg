@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 742 1176" width="742" height="1176" role="img" aria-labelledby="t d" data-machine="lan-publish" data-body="0 78 742 1098">
-<title id="t">Host state publication</title><desc id="d">The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.</desc>
+<title id="t">Host state publication</title><desc id="d">The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 50 ticks, together with the world's changes and a report.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}
@@ -63,11 +63,11 @@
 <text class="fa-gd" x="344.5" y="258.5" text-anchor="middle">[FPublishNow || FWorldDue || FWorl…]</text>
 </g>
 <g class="fa-edge" data-i="3"><rect class="fa-plate" x="30.0" y="603.0" width="247" height="22" rx="4"/>
-<text class="fa-gd" x="153.5" y="617.5" text-anchor="middle">[(FWorldDue || FWorldTicks &gt;= 30 |…]</text>
+<text class="fa-gd" x="153.5" y="617.5" text-anchor="middle">[(FWorldDue || FWorldTicks &gt;= 50 |…]</text>
 </g>
 <rect class="fa-plate" x="181.0" y="404.0" width="363" height="42" rx="4"/>
-<g class="fa-edge" data-i="4"><rect class="fa-row" x="183.0" y="407.0" width="359" height="18" rx="3"/><text x="189.0" y="420.0"><tspan class="fa-gd">[(FWorldDue || FWorldTicks &gt;= 30 |…]</tspan><tspan class="fa-ac" dx="7">/ FWorldTicks = 0</tspan></text></g>
-<g class="fa-edge" data-i="5"><rect class="fa-row" x="183.0" y="425.0" width="359" height="18" rx="3"/><text x="189.0" y="438.0"><tspan class="fa-gd">[!(FWorldDue || FWorldTicks &gt;= 30 …]</tspan></text></g>
+<g class="fa-edge" data-i="4"><rect class="fa-row" x="183.0" y="407.0" width="359" height="18" rx="3"/><text x="189.0" y="420.0"><tspan class="fa-gd">[(FWorldDue || FWorldTicks &gt;= 50 |…]</tspan><tspan class="fa-ac" dx="7">/ FWorldTicks = 0</tspan></text></g>
+<g class="fa-edge" data-i="5"><rect class="fa-row" x="183.0" y="425.0" width="359" height="18" rx="3"/><text x="189.0" y="438.0"><tspan class="fa-gd">[!(FWorldDue || FWorldTicks &gt;= 50 …]</tspan></text></g>
 <rect class="fa-plate" x="291.0" y="584.0" width="421" height="60" rx="4"/>
 <g class="fa-edge" data-i="6"><rect class="fa-row" x="293.0" y="587.0" width="417" height="18" rx="3"/><text x="299.0" y="600.0"><tspan class="fa-gd">[!CapturedTurn]</tspan><tspan class="fa-ac" dx="7">/ FTurn = 0</tspan></text></g>
 <g class="fa-edge" data-i="7"><rect class="fa-row" x="293.0" y="605.0" width="417" height="18" rx="3"/><text x="299.0" y="618.0"><tspan class="fa-gd">[CapturedTurn &amp;&amp; FTurn &gt; 0]</tspan></text></g>

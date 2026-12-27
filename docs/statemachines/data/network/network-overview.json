@@ -247,7 +247,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:1324",
+      "src": "LANPLAY.PAS:1354",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -257,7 +257,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:886",
+      "src": "LANPLAY.PAS:912",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -267,7 +267,7 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action of the guest.",
-      "src": "LANPLAY.PAS:899",
+      "src": "LANPLAY.PAS:930",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -337,7 +337,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:995",
+      "src": "FRAMES.PAS:998",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [

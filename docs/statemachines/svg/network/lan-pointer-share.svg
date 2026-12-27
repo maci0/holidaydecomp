@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582 594" width="582" height="594" role="img" aria-labelledby="t d" data-machine="lan-pointer-share" data-body="0 78 582 516">
-<title id="t">Sharing the pointer</title><desc id="d">Each player sends the place on the island they point at when it changed: at once, at most every 15 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.</desc>
+<title id="t">Sharing the pointer</title><desc id="d">Each player sends the place on the island they point at when it changed: at once, at most every 120 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.</desc>
 <style>
 .fa-bg{fill:#12b5b0}
 .fa-title{font:800 27px 'Barlow Condensed','Arial Narrow','Helvetica Neue',Arial,sans-serif;fill:#05202b}

@@ -4,7 +4,7 @@ Generated from [`data/network/lan-publish.json`](../../data/network/lan-publish.
 
 [Atlas](../../README.md) / [network](README.md) / [Holiday Island](../app/holiday-island.md) / [LAN multiplayer](network-overview.md) (Plus only)
 
-The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 30 ticks, together with the world's changes and a report.
+The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 50 ticks, together with the world's changes and a report.
 
 **Plus only.**
 
@@ -28,10 +28,10 @@ stateDiagram-v2
     [*] --> s0
     s0 --> s0: tick
     s0 --> s0: action
-    s0 --> s1: poll [FPublishNow || FWorldDue || FWorldTicks ≥ 30 |…]
-    s1 --> s5: [(FWorldDue || FWorldTicks ≥ 30 || FOpenTicks =…]
-    s1 --> s2: [(FWorldDue || FWorldTicks ≥ 30 || FOpenTicks =…]
-    s1 --> s2: [!(FWorldDue || FWorldTicks ≥ 30 || FOpenTicks …]
+    s0 --> s1: poll [FPublishNow || FWorldDue || FWorldTicks ≥ 50 |…]
+    s1 --> s5: [(FWorldDue || FWorldTicks ≥ 50 || FOpenTicks =…]
+    s1 --> s2: [(FWorldDue || FWorldTicks ≥ 50 || FOpenTicks =…]
+    s1 --> s2: [!(FWorldDue || FWorldTicks ≥ 50 || FOpenTicks …]
     s2 --> s3: [!CapturedTurn]
     s2 --> s3: [CapturedTurn && FTurn ＞ 0]
     s2 --> s3: [CapturedTurn && FTurn == 0]
@@ -52,24 +52,24 @@ stateDiagram-v2
 | Compare |  | choice | The outgoing token is known. |  |
 | Queue update |  | normal | The message carries the ticks, the token, the length of the host's ticks, how many actions are answered, the changes of the world and the figures that moved since the last tick, compressed. |  |
 | Skipped |  | final | Nothing has changed, so nothing is sent. |  |
-| Sent |  | final | The coder keeps the world, figures and token of the message for the next comparison. A second coder reads it like the guest's and foresees the next ticks as the guest does. |  |
+| Sent |  | final | The coder keeps the world, figures and token of the message for the next comparison. A second coder copies its foresight state and foresees the next ticks as the guest does. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Open message | tick |  | Open message | Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest. | `FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200`<br>`FWorldTicks += 1` | `TLanCoder.CodeTick` `TLanCoder.Foresee` `TLanPeer.CheckView` | [`LANPLAY.PAS:1035`](../../../../src/plus/lan/LANPLAY.PAS#L1035) |
-| 1 | Open message | action |  | Open message | Count the action. The next message with a world answers it. | `FAnswered += 1` | `TLanPeer.HandleAction` | [`LANPLAY.PAS:811`](../../../../src/plus/lan/LANPLAY.PAS#L811) |
-| 2 | Open message | poll | `FPublishNow \|\| FWorldDue \|\| FWorldTicks >= 30 \|\| Quiet` | Check | Start a message for the guest's view, after 30 ticks without a world, or after three quiet seconds. |  |  | [`LANPLAY.PAS:1305`](../../../../src/plus/lan/LANPLAY.PAS#L1305) |
-| 3 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && Stopping` | Skipped | Stop publishing when the capture marks the peer for teardown. |  | `TGameSide.Capture` | [`LANPLAY.PAS:1079`](../../../../src/plus/lan/LANPLAY.PAS#L1079) |
-| 4 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0) && !Stopping` | Turn | Capture the world and compare it with the last one sent. | `FWorldTicks = 0` | `TGameSide.Capture` `TLanCoder.Differs` | [`LANPLAY.PAS:1080`](../../../../src/plus/lan/LANPLAY.PAS#L1080) |
-| 5 | Check | automatic | `!(FWorldDue \|\| FWorldTicks >= 30 \|\| FOpenTicks == 0)` | Turn | Send only the ticks. |  |  | [`LANPLAY.PAS:1074`](../../../../src/plus/lan/LANPLAY.PAS#L1074) |
-| 6 | Turn | automatic | `!CapturedTurn` | Compare | Send a zero token when the guest may not act. | `FTurn = 0` |  | [`LANPLAY.PAS:1063`](../../../../src/plus/lan/LANPLAY.PAS#L1063) |
-| 7 | Turn | automatic | `CapturedTurn && FTurn > 0` | Compare | Keep the token while the guest may act. |  |  | [`LANPLAY.PAS:1070`](../../../../src/plus/lan/LANPLAY.PAS#L1070) |
-| 8 | Turn | automatic | `CapturedTurn && FTurn == 0` | Compare | Issue the next token from 1 to 127. | `FTurnSerial = FTurnSerial % 127 + 1`<br>`FTurn = FTurnSerial` |  | [`LANPLAY.PAS:1068`](../../../../src/plus/lan/LANPLAY.PAS#L1068) |
-| 9 | Compare | automatic | `FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn` | Skipped | Send nothing when ticks, world, figures, token and answers are all unchanged. |  |  | [`LANPLAY.PAS:1092`](../../../../src/plus/lan/LANPLAY.PAS#L1092) |
-| 10 | Compare | automatic | `!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)` | Queue update | Close the ticks and code the report. The first world is coded against an empty one. |  | `TLanCoder.CodeReport` `TLanCoder.CodeWorld` `TLanCoder.CodeFigures` | [`LANPLAY.PAS:1095`](../../../../src/plus/lan/LANPLAY.PAS#L1095) |
-| 11 | Queue update | queue |  | Sent | Queue the message, write it to the socket and start an empty one. | `FOpenTicks = 0`<br>`FAnswered = FWorldTicks == 0 ? 0 : FAnswered`<br>`PublishedTurn = FTurn` | `TLanPeer.Queue` `TLanPeer.Flush` `TLanPeer.Mirror` | [`LANPLAY.PAS:1097`](../../../../src/plus/lan/LANPLAY.PAS#L1097) |
+| 0 | Open message | tick |  | Open message | Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest. | `FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200`<br>`FWorldTicks += 1` | `TLanCoder.CodeTick` `TLanCoder.Foresee` `TLanPeer.CheckView` | [`LANPLAY.PAS:1062`](../../../../src/plus/lan/LANPLAY.PAS#L1062) |
+| 1 | Open message | action |  | Open message | Count the action. The next message with a world answers it. | `FAnswered += 1` | `TLanPeer.HandleAction` | [`LANPLAY.PAS:835`](../../../../src/plus/lan/LANPLAY.PAS#L835) |
+| 2 | Open message | poll | `FPublishNow \|\| FWorldDue \|\| FWorldTicks >= 50 \|\| Quiet` | Check | Start a message for the guest's view, after 50 ticks without a world, or after five quiet seconds. |  |  | [`LANPLAY.PAS:1335`](../../../../src/plus/lan/LANPLAY.PAS#L1335) |
+| 3 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 50 \|\| FOpenTicks == 0) && Stopping` | Skipped | Stop publishing when the capture marks the peer for teardown. |  | `TGameSide.Capture` | [`LANPLAY.PAS:1108`](../../../../src/plus/lan/LANPLAY.PAS#L1108) |
+| 4 | Check | automatic | `(FWorldDue \|\| FWorldTicks >= 50 \|\| FOpenTicks == 0) && !Stopping` | Turn | Capture the world and compare it with the last one sent. | `FWorldTicks = 0` | `TGameSide.Capture` `TLanCoder.Differs` | [`LANPLAY.PAS:1109`](../../../../src/plus/lan/LANPLAY.PAS#L1109) |
+| 5 | Check | automatic | `!(FWorldDue \|\| FWorldTicks >= 50 \|\| FOpenTicks == 0)` | Turn | Send only the ticks. |  |  | [`LANPLAY.PAS:1103`](../../../../src/plus/lan/LANPLAY.PAS#L1103) |
+| 6 | Turn | automatic | `!CapturedTurn` | Compare | Send a zero token when the guest may not act. | `FTurn = 0` |  | [`LANPLAY.PAS:1091`](../../../../src/plus/lan/LANPLAY.PAS#L1091) |
+| 7 | Turn | automatic | `CapturedTurn && FTurn > 0` | Compare | Keep the token while the guest may act. |  |  | [`LANPLAY.PAS:1098`](../../../../src/plus/lan/LANPLAY.PAS#L1098) |
+| 8 | Turn | automatic | `CapturedTurn && FTurn == 0` | Compare | Issue the next token from 1 to 127. | `FTurnSerial = FTurnSerial % 127 + 1`<br>`FTurn = FTurnSerial` |  | [`LANPLAY.PAS:1096`](../../../../src/plus/lan/LANPLAY.PAS#L1096) |
+| 9 | Compare | automatic | `FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn` | Skipped | Send nothing when ticks, world, figures, token and answers are all unchanged. |  |  | [`LANPLAY.PAS:1121`](../../../../src/plus/lan/LANPLAY.PAS#L1121) |
+| 10 | Compare | automatic | `!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)` | Queue update | Close the ticks and code the report. The first world is coded against an empty one. |  | `TLanCoder.CodeReport` `TLanCoder.CodeWorld` `TLanCoder.CodeFigures` | [`LANPLAY.PAS:1124`](../../../../src/plus/lan/LANPLAY.PAS#L1124) |
+| 11 | Queue update | queue |  | Sent | Queue the message, write it to the socket and start an empty one. | `FOpenTicks = 0`<br>`FAnswered = FWorldTicks == 0 ? 0 : FAnswered`<br>`PublishedTurn = FTurn` | `TLanPeer.Queue` `TLanPeer.Flush` `TLanCoder.CopyForesightFrom` | [`LANPLAY.PAS:1126`](../../../../src/plus/lan/LANPLAY.PAS#L1126) |
 
 ## Events
 
@@ -88,7 +88,7 @@ stateDiagram-v2
 | `FWorldTicks` | internal | int | 0 | 0.. | Ticks since the host last compared the world. |
 | `FPublishNow` | input | bool | 0 |  | Whether the guest has no world yet, foresees something else than the last tick brought, misses a sound or a new day of it, or waits for an answer that it needs at once. |
 | `FWorldDue` | input | bool | 0 |  | Whether the guest sees a part of the island that has changed, the host's player changed the island, or an answer needs the world. |
-| `Quiet` | input | bool | 0 |  | Whether three seconds have passed without a game tick or a message. |
+| `Quiet` | input | bool | 0 |  | Whether five seconds have passed without a game tick or a message. |
 | `CapturedTurn` | input | bool | 1 |  | Whether the host lets the guest act. |
 | `Stopping` | input | bool | 0 |  | Whether the capture left the peer marked for cleanup. |
 | `WorldDiffers` | input | bool | 0 |  | Whether the world differs from the last one sent. |
@@ -106,7 +106,7 @@ stateDiagram-v2
 | `TLanPeer.CheckView` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
 | `TLanPeer.Tick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
 | `TLanPeer.PublishState` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
-| `TLanPeer.Mirror` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
+| `TLanCoder.CopyForesightFrom` | Object Pascal source |  | [`LANCODE.PAS`](../../../../src/plus/lan/LANCODE.PAS) |
 | `TLanPeer.MeasureTick` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
 | `TLanPeer.HandleAction` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
 | `TLanPeer.Queue` | Object Pascal source |  | [`LANPLAY.PAS`](../../../../src/plus/lan/LANPLAY.PAS) |
@@ -126,5 +126,5 @@ stateDiagram-v2
 
 - Experimental atlas of the multiplayer source.
 - The coding is represented by its results. Run one publication attempt at a time.
-- A request for an answer, which measures the line, follows each of the first five messages, later at most every ten seconds.
+- A request for an answer, which measures the line, follows the first message, later at most every thirty seconds.
 - News and the sounds of what the host's player does leave at once in messages of their own.

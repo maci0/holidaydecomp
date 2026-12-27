@@ -367,6 +367,7 @@ Game functions cited as the source of a machine.
 | `TLanCoder.CodeTick` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
 | `TLanCoder.CodeTick` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `TLanCoder.CodeWorld` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
+| `TLanCoder.CopyForesightFrom` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `TLanCoder.Differs` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `TLanCoder.Foresee` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
 | `TLanCoder.Foresee` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
@@ -396,7 +397,6 @@ Game functions cited as the source of a machine.
 | `TLanPeer.LetGuestIn` | [LAN peer connection](machines/network/lan-peer.md) (Plus only) | source |
 | `TLanPeer.Listen` | [LAN peer connection](machines/network/lan-peer.md) (Plus only) | source |
 | `TLanPeer.MeasureTick` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
-| `TLanPeer.Mirror` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `TLanPeer.PacketIsAllowed` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
 | `TLanPeer.PlayTick` | [Guest snapshot receipt](machines/network/lan-receive.md) (Plus only) | source |
 | `TLanPeer.PublishState` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
