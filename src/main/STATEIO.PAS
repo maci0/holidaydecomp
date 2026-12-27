@@ -510,7 +510,7 @@ begin
   NewsAudioAndPauseFlags[GamePausedForNewsFlag] := 0;
   Score.RatingScore := 0;
   Score.HasRecordedHighScore := 0;
-  ScenarioIndex := 0;
+  ScenarioIndex := ScenarioRetirement;
   ScenarioStateFlags[ScenarioCheatUsedFlag] := 0;
   EndingFinanceColorState[FreeBuildModeFlag] := 0;
   EndingFinanceColorState[ScenarioWonFlag] := 0;

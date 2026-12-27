@@ -319,55 +319,55 @@ begin
   if MAP.GermanRetailMedia then
   begin
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      0:
+      DATEN.ScenarioRetirement:
         begin
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 7);
         end;
-      7:
+      DATEN.ScenarioTutorial:
         begin
           ReadLn(CaptionFile);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 6);
         end;
-      1:
+      DATEN.ScenarioMoney:
         begin
           SkipEndingTextLines(@CaptionFile, 2);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 5);
         end;
-      2:
+      DATEN.ScenarioGuests:
         begin
           SkipEndingTextLines(@CaptionFile, 3);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 4);
         end;
-      3:
+      DATEN.ScenarioKing:
         begin
           SkipEndingTextLines(@CaptionFile, 4);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 3);
         end;
-      4:
+      DATEN.ScenarioLuxury:
         begin
           SkipEndingTextLines(@CaptionFile, 5);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 2);
         end;
-      5:
+      DATEN.ScenarioSurfer:
         begin
           SkipEndingTextLines(@CaptionFile, 6);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 1);
         end;
-      6:
+      DATEN.ScenarioEco:
         begin
           SkipEndingTextLines(@CaptionFile, 7);
           ReadLn(CaptionFile, TextLine);
@@ -379,97 +379,97 @@ begin
 {$ENDIF}
   begin
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      0:
+      DATEN.ScenarioRetirement:
         begin
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 13);
         end;
-      7:
+      DATEN.ScenarioTutorial:
         begin
           ReadLn(CaptionFile);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 12);
         end;
-      1:
+      DATEN.ScenarioMoney:
         begin
           SkipEndingTextLines(@CaptionFile, 2);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 11);
         end;
-      2:
+      DATEN.ScenarioGuests:
         begin
           SkipEndingTextLines(@CaptionFile, 3);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 10);
         end;
-      3:
+      DATEN.ScenarioKing:
         begin
           SkipEndingTextLines(@CaptionFile, 4);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 9);
         end;
-      4:
+      DATEN.ScenarioLuxury:
         begin
           SkipEndingTextLines(@CaptionFile, 5);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 8);
         end;
-      5:
+      DATEN.ScenarioSurfer:
         begin
           SkipEndingTextLines(@CaptionFile, 6);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 7);
         end;
-      6:
+      DATEN.ScenarioEco:
         begin
           SkipEndingTextLines(@CaptionFile, 7);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 6);
         end;
-      8:
+      DATEN.ScenarioEastFrisia:
         begin
           SkipEndingTextLines(@CaptionFile, 8);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 5);
         end;
-      9:
+      DATEN.ScenarioCamper:
         begin
           SkipEndingTextLines(@CaptionFile, 9);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 4);
         end;
-      10:
+      DATEN.ScenarioBedAndBreakfast:
         begin
           SkipEndingTextLines(@CaptionFile, 10);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 3);
         end;
-      11:
+      DATEN.ScenarioPrMiracle:
         begin
           SkipEndingTextLines(@CaptionFile, 11);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 2);
         end;
-      12:
+      DATEN.ScenarioHurry:
         begin
           SkipEndingTextLines(@CaptionFile, 12);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 1);
         end;
-      13:
+      DATEN.ScenarioChallenge:
         begin
           SkipEndingTextLines(@CaptionFile, 13);
           ReadLn(CaptionFile, TextLine);
@@ -479,55 +479,55 @@ begin
   end;
 {$ELSE}
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      0:
+      DATEN.ScenarioRetirement:
         begin
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 7);
         end;
-      7:
+      DATEN.ScenarioTutorial:
         begin
           ReadLn(CaptionFile);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 6);
         end;
-      1:
+      DATEN.ScenarioMoney:
         begin
           SkipEndingTextLines(@CaptionFile, 2);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 5);
         end;
-      2:
+      DATEN.ScenarioGuests:
         begin
           SkipEndingTextLines(@CaptionFile, 3);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 4);
         end;
-      3:
+      DATEN.ScenarioKing:
         begin
           SkipEndingTextLines(@CaptionFile, 4);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 3);
         end;
-      4:
+      DATEN.ScenarioLuxury:
         begin
           SkipEndingTextLines(@CaptionFile, 5);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 2);
         end;
-      5:
+      DATEN.ScenarioSurfer:
         begin
           SkipEndingTextLines(@CaptionFile, 6);
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
           SkipEndingTextLines(@CaptionFile, 1);
         end;
-      6:
+      DATEN.ScenarioEco:
         begin
           SkipEndingTextLines(@CaptionFile, 7);
           ReadLn(CaptionFile, TextLine);
@@ -741,13 +741,13 @@ begin
   begin
     MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'gewonn.mid';
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      0: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABrente.avi';
-      1: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABgeld.avi';
-      3: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABking.avi';
-      2: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABleute.avi';
-      6: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABoeko.avi';
-      5: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABsurfer.avi';
-      4: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABluxus.avi';
+      DATEN.ScenarioRetirement: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABrente.avi';
+      DATEN.ScenarioMoney: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABgeld.avi';
+      DATEN.ScenarioKing: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABking.avi';
+      DATEN.ScenarioGuests: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABleute.avi';
+      DATEN.ScenarioEco: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABoeko.avi';
+      DATEN.ScenarioSurfer: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABsurfer.avi';
+      DATEN.ScenarioLuxury: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABluxus.avi';
     end;
 {$IFDEF ENGLISH}
     { Keep unreferenced English short-string pool entries. The last encodes
@@ -763,12 +763,12 @@ begin
       Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
     end;
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      8: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABFries.avi';
-      9: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABCamper.avi';
-      10: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABBBonly.avi';
-      11: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPRWund.avi';
-      12: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABHurry.avi';
-      13: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABChalle.avi';
+      DATEN.ScenarioEastFrisia: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABFries.avi';
+      DATEN.ScenarioCamper: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABCamper.avi';
+      DATEN.ScenarioBedAndBreakfast: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABBBonly.avi';
+      DATEN.ScenarioPrMiracle: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPRWund.avi';
+      DATEN.ScenarioHurry: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABHurry.avi';
+      DATEN.ScenarioChallenge: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABChalle.avi';
     end;
 {$ENDIF}
   end

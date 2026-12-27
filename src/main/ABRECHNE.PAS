@@ -234,10 +234,10 @@ var
   Calendar: PCalendarState absolute GameCalendar;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-    0: ScenarioWon := Calendar^.GetYear = 2056;
-    1: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
-    2: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
-    3:
+    DATEN.ScenarioRetirement: ScenarioWon := Calendar^.GetYear = 2056;
+    DATEN.ScenarioMoney: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
+    DATEN.ScenarioGuests: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
+    DATEN.ScenarioKing:
       ScenarioWon :=
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0) and
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[2] <> 0) and
@@ -247,21 +247,21 @@ begin
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[6] <> 0) and
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[7] <> 0) and
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[8] <> 0);
-    4: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
-    5: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
-    6:
+    DATEN.ScenarioLuxury: ScenarioWon := SumActorClassZeroCountsAboveFee320(1) >= 4000;
+    DATEN.ScenarioSurfer: ScenarioWon := SumActorSurfRentalQuantity(1) >= 4000;
+    DATEN.ScenarioEco:
       ScenarioWon :=
         (GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 12000) and
         (ComputeWeightedRegionScore > 70);
 {$IFDEF ENGLISH}
-    8: ScenarioWon := HasSingleRegionAtThreshold42;
-    9: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
-    10: ScenarioWon := Calendar^.GetYear = 2021;
-    11: ScenarioWon := HasNineScenario11Objects(1);
-    12: ScenarioWon := Calendar^.GetYear = 2001;
-    13: ScenarioWon := AllRegionsMeetScenario13Threshold;
+    DATEN.ScenarioEastFrisia: ScenarioWon := HasSingleRegionAtThreshold42;
+    DATEN.ScenarioCamper: ScenarioWon := SumActorCampingSiteClassZeroCount(1) >= 5000;
+    DATEN.ScenarioBedAndBreakfast: ScenarioWon := Calendar^.GetYear = 2021;
+    DATEN.ScenarioPrMiracle: ScenarioWon := HasNineScenario11Objects(1);
+    DATEN.ScenarioHurry: ScenarioWon := Calendar^.GetYear = 2001;
+    DATEN.ScenarioChallenge: ScenarioWon := AllRegionsMeetScenario13Threshold;
 {$ENDIF}
-    7:
+    DATEN.ScenarioTutorial:
       ScenarioWon :=
         (Integer(Calendar^.GetYear) >= 2001) or
         (ComputeActorNetWorth(1) >= 1000000);
@@ -277,34 +277,34 @@ var
   Calendar: PCalendarState absolute GameCalendar;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-    0:
+    DATEN.ScenarioRetirement:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    1: ScenarioLost := Calendar^.GetYear = 2017;
-    2: ScenarioLost := Calendar^.GetYear = 2017;
-    3: ScenarioLost := Calendar^.GetYear = 2017;
-    4: ScenarioLost := Calendar^.GetYear = 2027;
-    5: ScenarioLost := Calendar^.GetYear = 2007;
-    6: ScenarioLost := Calendar^.GetYear = 2017;
+    DATEN.ScenarioMoney: ScenarioLost := Calendar^.GetYear = 2017;
+    DATEN.ScenarioGuests: ScenarioLost := Calendar^.GetYear = 2017;
+    DATEN.ScenarioKing: ScenarioLost := Calendar^.GetYear = 2017;
+    DATEN.ScenarioLuxury: ScenarioLost := Calendar^.GetYear = 2027;
+    DATEN.ScenarioSurfer: ScenarioLost := Calendar^.GetYear = 2007;
+    DATEN.ScenarioEco: ScenarioLost := Calendar^.GetYear = 2017;
 {$IFDEF ENGLISH}
-    8: ScenarioLost := Calendar^.GetYear = 2016;
-    9: ScenarioLost := Calendar^.GetYear = 2011;
-    10:
+    DATEN.ScenarioEastFrisia: ScenarioLost := Calendar^.GetYear = 2016;
+    DATEN.ScenarioCamper: ScenarioLost := Calendar^.GetYear = 2011;
+    DATEN.ScenarioBedAndBreakfast:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    11: ScenarioLost := Calendar^.GetYear = 2026;
-    12:
+    DATEN.ScenarioPrMiracle: ScenarioLost := Calendar^.GetYear = 2026;
+    DATEN.ScenarioHurry:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;
       end;
-    13: ScenarioLost := Calendar^.GetYear = 2026;
+    DATEN.ScenarioChallenge: ScenarioLost := Calendar^.GetYear = 2026;
 {$ENDIF}
-    7:
+    DATEN.ScenarioTutorial:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
         if ScenarioLost then ActorStatusPtr^.BankruptcyEventIssuedBytes[1] := 1;

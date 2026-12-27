@@ -981,68 +981,68 @@ begin
   Top := (Integer(MAP.DisplayHeight) - Height) div 2;
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
   case DATEN.ScenarioIndex of
-    0:
+    DATEN.ScenarioRetirement:
       begin
         Category0Toggle.Selected := 1;
         Category0Toggle.Activate;
       end;
-    1:
+    DATEN.ScenarioMoney:
       begin
         Category1Toggle.Selected := 1;
         Category1Toggle.Activate;
       end;
-    2:
+    DATEN.ScenarioGuests:
       begin
         Category2Toggle.Selected := 1;
         Category2Toggle.Activate;
       end;
-    3:
+    DATEN.ScenarioKing:
       begin
         Category3Toggle.Selected := 1;
         Category3Toggle.Activate;
       end;
-    4:
+    DATEN.ScenarioLuxury:
       begin
         Category4Toggle.Selected := 1;
         Category4Toggle.Activate;
       end;
-    5:
+    DATEN.ScenarioSurfer:
       begin
         Category5Toggle.Selected := 1;
         Category5Toggle.Activate;
       end;
-    6:
+    DATEN.ScenarioEco:
       begin
         Category6Toggle.Selected := 1;
         Category6Toggle.Activate;
       end;
 {$IFDEF ENGLISH}
-    8:
+    DATEN.ScenarioEastFrisia:
       begin
         Category8Toggle.Selected := 1;
         Category8Toggle.Activate;
       end;
-    9:
+    DATEN.ScenarioCamper:
       begin
         Category9Toggle.Selected := 1;
         Category9Toggle.Activate;
       end;
-    10:
+    DATEN.ScenarioBedAndBreakfast:
       begin
         Category10Toggle.Selected := 1;
         Category10Toggle.Activate;
       end;
-    11:
+    DATEN.ScenarioPrMiracle:
       begin
         Category11Toggle.Selected := 1;
         Category11Toggle.Activate;
       end;
-    12:
+    DATEN.ScenarioHurry:
       begin
         Category12Toggle.Selected := 1;
         Category12Toggle.Activate;
       end;
-    13:
+    DATEN.ScenarioChallenge:
       begin
         Category13Toggle.Selected := 1;
         Category13Toggle.Activate;

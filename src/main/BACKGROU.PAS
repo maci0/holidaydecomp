@@ -606,19 +606,19 @@ begin
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-            1: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
-            2: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
-            3: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
-            4: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
-            5: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
-            6: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            DATEN.ScenarioMoney: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
+            DATEN.ScenarioGuests: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
+            DATEN.ScenarioKing: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
+            DATEN.ScenarioLuxury: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
+            DATEN.ScenarioSurfer: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
+            DATEN.ScenarioEco: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
 {$IFDEF ENGLISH}
-            8: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
-            9: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
-            10: LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
-            11: LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
-            12: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
-            13: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
+            DATEN.ScenarioEastFrisia: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
+            DATEN.ScenarioCamper: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
+            DATEN.ScenarioBedAndBreakfast: LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
+            DATEN.ScenarioPrMiracle: LoadSavedGame(MAP.UpgradeDirectoryPath + 'PRWunder.his');
+            DATEN.ScenarioHurry: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Hurryup.his');
+            DATEN.ScenarioChallenge: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Challeng.his');
 {$ENDIF}
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
@@ -653,71 +653,71 @@ begin
           MAP.ActorLedgerAndWave.Balances[1] := MAP.FinanceTerms.InitialFunds;
           WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
           case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-            1:
+            DATEN.ScenarioMoney:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
                 LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
                 RemoveScenarioBuildingChoices;
               end;
-            2:
+            DATEN.ScenarioGuests:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
                 LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
               end;
-            3:
+            DATEN.ScenarioKing:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
                 LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
               end;
-            4:
+            DATEN.ScenarioLuxury:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
                 LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
                 RemoveScenarioBuildingChoices;
               end;
-            5:
+            DATEN.ScenarioSurfer:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
                 LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
               end;
-            6:
+            DATEN.ScenarioEco:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
                 LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
               end;
 {$IFDEF ENGLISH}
-            8:
+            DATEN.ScenarioEastFrisia:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign7.dat');
                 RemoveScenarioBuildingChoices;
               end;
-            9:
+            DATEN.ScenarioCamper:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign8.dat');
               end;
-            10:
+            DATEN.ScenarioBedAndBreakfast:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign9.dat');
                 BAUEN.SetScenario10BuildingChoiceCount;
               end;
-            11:
+            DATEN.ScenarioPrMiracle:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign10.dat');
                 RemoveEventVenueBuildingChoices;
               end;
-            12:
+            DATEN.ScenarioHurry:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign11.dat');
                 RemoveScenarioBuildingChoices;
                 BuildMenuForm.ResetBuildMode14Scroll;
               end;
-            13:
+            DATEN.ScenarioChallenge:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 5;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign12.dat');
@@ -735,7 +735,11 @@ begin
           DATEN.MusicOptionsView.Enabled := 1;
 {$IFDEF ENGLISH}
           case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-            1, 2, 3, 4, 5, 6, 7, 8, 11, 13: BAUEN.InitializeActorBuildSeeds;
+            DATEN.ScenarioMoney, DATEN.ScenarioGuests, DATEN.ScenarioKing,
+            DATEN.ScenarioLuxury, DATEN.ScenarioSurfer, DATEN.ScenarioEco,
+            DATEN.ScenarioTutorial, DATEN.ScenarioEastFrisia,
+            DATEN.ScenarioPrMiracle, DATEN.ScenarioChallenge:
+              BAUEN.InitializeActorBuildSeeds;
           end;
 {$ELSE}
           BAUEN.InitializeActorBuildSeeds;

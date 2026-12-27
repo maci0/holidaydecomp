@@ -1273,7 +1273,7 @@ begin
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[BuildMode];
 {$IFDEF ENGLISH}
-        if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
+        if (DATEN.ScenarioIndex = DATEN.ScenarioBedAndBreakfast) and (MAP.MainMenuItemIndex = 10) then
           MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[10];
 {$ENDIF}
         ToggleSelectedModeButton;
@@ -1282,7 +1282,7 @@ begin
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[BuildMode];
 {$IFDEF ENGLISH}
-        if (DATEN.ScenarioIndex = 10) and (MAP.MainMenuItemIndex = 10) then
+        if (DATEN.ScenarioIndex = DATEN.ScenarioBedAndBreakfast) and (MAP.MainMenuItemIndex = 10) then
           MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.PreviousMode[10];
 {$ENDIF}
         ToggleSelectedModeButton;
@@ -1538,7 +1538,7 @@ begin
 {$ENDIF}
     end;
 {$IFDEF ENGLISH}
-  if (DATEN.ScenarioIndex = 10) and (MenuItem = 10) then
+  if (DATEN.ScenarioIndex = DATEN.ScenarioBedAndBreakfast) and (MenuItem = 10) then
     MenuItem := NoMainMenuItem;
   GetMainMenuItemUnderCursor := MenuItem;
 {$ENDIF}

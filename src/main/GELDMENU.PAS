@@ -24,6 +24,14 @@ const
   FinancePressedValueToggleBitmap = 12;
   FinanceMenuButtonBitmap = 13;
   FinancePressedMenuButtonBitmap = 14;
+  FinanceViewAccounts = 0;
+  FinanceItemNextRenovation = 18;
+  FinanceItemPrevRenovation = 19;
+  FinanceItemLessAdvertising = 20;
+  FinanceItemMoreAdvertising = 21;
+  FinanceItemTakeLoan = 23;
+  FinanceItemRepayLoan = 24;
+  FinanceMaxAdvertisingLevel = 7;
 type
   TFinanceMenuButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
@@ -244,46 +252,46 @@ begin
     else
       { kept: a one-label case; an if test changes the generated code. }
       case FinanceViewMode of
-        0:
-          if HitTestFinanceItem(Word(X), Word(Y), 23) <> 0 then
+        FinanceViewAccounts:
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTakeLoan) <> 0 then
           begin
-            FinancePressedButton := 23;
-            DrawFinancePressedItem(23);
+            FinancePressedButton := FinanceItemTakeLoan;
+            DrawFinancePressedItem(FinanceItemTakeLoan);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), 24) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemRepayLoan) <> 0 then
           begin
-            FinancePressedButton := 24;
-            DrawFinancePressedItem(24);
+            FinancePressedButton := FinanceItemRepayLoan;
+            DrawFinancePressedItem(FinanceItemRepayLoan);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), 18) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
           begin
-            FinancePressedButton := 18;
-            DrawFinancePressedItem(18);
+            FinancePressedButton := FinanceItemNextRenovation;
+            DrawFinancePressedItem(FinanceItemNextRenovation);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), 19) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) <> 0 then
           begin
-            FinancePressedButton := 19;
-            DrawFinancePressedItem(19);
+            FinancePressedButton := FinanceItemPrevRenovation;
+            DrawFinancePressedItem(FinanceItemPrevRenovation);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), 20) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemLessAdvertising) <> 0 then
           begin
-            FinancePressedButton := 20;
-            DrawFinancePressedItem(20);
+            FinancePressedButton := FinanceItemLessAdvertising;
+            DrawFinancePressedItem(FinanceItemLessAdvertising);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), 21) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMoreAdvertising) <> 0 then
           begin
-            FinancePressedButton := 21;
-            DrawFinancePressedItem(21);
+            FinancePressedButton := FinanceItemMoreAdvertising;
+            DrawFinancePressedItem(FinanceItemMoreAdvertising);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end;
@@ -306,14 +314,18 @@ var
 procedure ApplyLanFinanceAction(Button: Byte);
 begin
   case Button of
-    18: DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
-    19: DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
-    20: with MAP.ActorStatusPtr^ do
-          if AdvertisingLevels[ActiveCompany] > 0 then Dec(AdvertisingLevels[ActiveCompany]);
-    21: with MAP.ActorStatusPtr^ do
-          if AdvertisingLevels[ActiveCompany] < 7 then Inc(AdvertisingLevels[ActiveCompany]);
-    23: WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
-    24: WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
+    FinanceItemNextRenovation:
+      DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
+    FinanceItemPrevRenovation:
+      DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
+    FinanceItemLessAdvertising:
+      with MAP.ActorStatusPtr^ do
+        if AdvertisingLevels[ActiveCompany] > 0 then Dec(AdvertisingLevels[ActiveCompany]);
+    FinanceItemMoreAdvertising:
+      with MAP.ActorStatusPtr^ do
+        if AdvertisingLevels[ActiveCompany] < FinanceMaxAdvertisingLevel then Inc(AdvertisingLevels[ActiveCompany]);
+    FinanceItemTakeLoan: WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
+    FinanceItemRepayLoan: WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
   end;
   FinanceMenuForm.RefreshFinanceTotalsIfVisible;
 end;
@@ -329,8 +341,9 @@ var
 {$ENDIF}
 begin
 {$IFDEF PLUS}
-  if LanMatch and (Button = mbLeft) and (FinanceViewMode = 0) and
-    (FinancePressedButton in [18..21, 23, 24]) then
+  if LanMatch and (Button = mbLeft) and (FinanceViewMode = FinanceViewAccounts) and
+    (FinancePressedButton in [FinanceItemNextRenovation..FinanceItemMoreAdvertising,
+      FinanceItemTakeLoan, FinanceItemRepayLoan]) then
   begin
     ReleasedButton := FinancePressedButton;
     RestoreFinanceReleasedItem(ReleasedButton);
@@ -349,11 +362,11 @@ begin
   begin
     { kept: a one-label case; an if test changes the generated code. }
     case FinanceViewMode of
-      0:
-        if FinancePressedButton = 23 then
+      FinanceViewAccounts:
+        if FinancePressedButton = FinanceItemTakeLoan then
         begin
-          RestoreFinanceReleasedItem(23);
-          if HitTestFinanceItem(Word(X), Word(Y), 23) <> 0 then
+          RestoreFinanceReleasedItem(FinanceItemTakeLoan);
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTakeLoan) <> 0 then
           begin
             WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
             RefreshFinanceAccountSummary;
@@ -362,10 +375,10 @@ begin
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
         end
-        else if FinancePressedButton = 24 then
+        else if FinancePressedButton = FinanceItemRepayLoan then
         begin
-          RestoreFinanceReleasedItem(24);
-          if HitTestFinanceItem(Word(X), Word(Y), 24) <> 0 then
+          RestoreFinanceReleasedItem(FinanceItemRepayLoan);
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemRepayLoan) <> 0 then
           begin
             WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
             RefreshFinanceAccountSummary;
@@ -374,10 +387,10 @@ begin
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
         end
-        else if FinancePressedButton = 18 then
+        else if FinancePressedButton = FinanceItemNextRenovation then
         begin
-          RestoreFinanceReleasedItem(18);
-          if HitTestFinanceItem(Word(X), Word(Y), 18) <> 0 then
+          RestoreFinanceReleasedItem(FinanceItemNextRenovation);
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
             DrawFinanceText(27, 5, CaptionBanks.RenovationCaptions^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
@@ -385,10 +398,10 @@ begin
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
         end
-        else if FinancePressedButton = 19 then
+        else if FinancePressedButton = FinanceItemPrevRenovation then
         begin
-          RestoreFinanceReleasedItem(19);
-          if HitTestFinanceItem(Word(X), Word(Y), 19) <> 0 then
+          RestoreFinanceReleasedItem(FinanceItemPrevRenovation);
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) <> 0 then
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] :=
               RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
@@ -397,10 +410,10 @@ begin
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
         end
-        else if FinancePressedButton = 20 then
+        else if FinancePressedButton = FinanceItemLessAdvertising then
         begin
-          RestoreFinanceReleasedItem(20);
-          if HitTestFinanceItem(Word(X), Word(Y), 20) <> 0 then
+          RestoreFinanceReleasedItem(FinanceItemLessAdvertising);
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemLessAdvertising) <> 0 then
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
               Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) - 1));
@@ -411,13 +424,14 @@ begin
           BildImage.Refresh;
           PlaySoundEffect(SoundButtonLow);
         end
-        else if FinancePressedButton = 21 then
+        else if FinancePressedButton = FinanceItemMoreAdvertising then
         begin
-          RestoreFinanceReleasedItem(21);
-          if HitTestFinanceItem(Word(X), Word(Y), 21) <> 0 then
+          RestoreFinanceReleasedItem(FinanceItemMoreAdvertising);
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMoreAdvertising) <> 0 then
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
-              Byte(GFX.MinInt32(7, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) + 1));
+              Byte(GFX.MinInt32(FinanceMaxAdvertisingLevel,
+                Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) + 1));
             DrawFinanceText(25, 5, CaptionBanks.AdvertisingCaptions^[MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]]);
             DrawFinanceText(26, 4, GFX.FormatScaledInteger(ABRECHNE.ComputeActorCompanyCharge(ActiveCompany)) + ' ' +
                 MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency]);

@@ -381,7 +381,7 @@ begin
     if MAP.StartScenarioModeActive = 0 then
     begin
       MAP.StartScenarioModeActive := 1;
-      DATEN.ScenarioIndex := 1;
+      DATEN.ScenarioIndex := DATEN.ScenarioMoney;
       OpponentCountRowMiddleLabel.Disable(Bild, BackgroundBitmap);
       OpponentCountLabel.Disable(Bild, BackgroundBitmap);
       TerrainPresetRowLeftLabel.Disable(Bild, BackgroundBitmap);
@@ -439,7 +439,7 @@ begin
     else
     begin
       MAP.StartScenarioModeActive := 0;
-      DATEN.ScenarioIndex := 0;
+      DATEN.ScenarioIndex := DATEN.ScenarioRetirement;
       ScenarioDescriptionLabel.Disable(Bild, BackgroundBitmap);
       Scenario1Toggle.Disable(Bild, BackgroundBitmap);
       Scenario2Toggle.Disable(Bild, BackgroundBitmap);
@@ -709,7 +709,7 @@ end;
 { ADDRESS: MAIN 0x000b14a5 }
 procedure TStartScenario1Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 1;
+  DATEN.ScenarioIndex := DATEN.ScenarioMoney;
   with StartForm do
   begin
     Scenario2Toggle.ClearSelection(Bild);
@@ -735,7 +735,7 @@ end;
 { ADDRESS: MAIN 0x000b1584 }
 procedure TStartScenario2Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 2;
+  DATEN.ScenarioIndex := DATEN.ScenarioGuests;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -761,7 +761,7 @@ end;
 { ADDRESS: MAIN 0x000b1663 }
 procedure TStartScenario3Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 3;
+  DATEN.ScenarioIndex := DATEN.ScenarioKing;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -787,7 +787,7 @@ end;
 { ADDRESS: MAIN 0x000b1742 }
 procedure TStartScenario4Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 4;
+  DATEN.ScenarioIndex := DATEN.ScenarioLuxury;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -813,7 +813,7 @@ end;
 { ADDRESS: MAIN 0x000b1821 }
 procedure TStartScenario5Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 5;
+  DATEN.ScenarioIndex := DATEN.ScenarioSurfer;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -839,7 +839,7 @@ end;
 { ADDRESS: MAIN 0x000b1900 }
 procedure TStartScenario6Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 6;
+  DATEN.ScenarioIndex := DATEN.ScenarioEco;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -865,7 +865,7 @@ end;
 { ADDRESS: ENGLISH 0x000b1ead }
 procedure TStartScenario8Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 8;
+  DATEN.ScenarioIndex := DATEN.ScenarioEastFrisia;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -888,7 +888,7 @@ end;
 { ADDRESS: ENGLISH 0x000b201c }
 procedure TStartScenario9Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 9;
+  DATEN.ScenarioIndex := DATEN.ScenarioCamper;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -911,7 +911,7 @@ end;
 { ADDRESS: ENGLISH 0x000b218b }
 procedure TStartScenario10Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 10;
+  DATEN.ScenarioIndex := DATEN.ScenarioBedAndBreakfast;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -934,7 +934,7 @@ end;
 { ADDRESS: ENGLISH 0x000b22fa }
 procedure TStartScenario11Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 11;
+  DATEN.ScenarioIndex := DATEN.ScenarioPrMiracle;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -957,7 +957,7 @@ end;
 { ADDRESS: ENGLISH 0x000b2469 }
 procedure TStartScenario12Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 12;
+  DATEN.ScenarioIndex := DATEN.ScenarioHurry;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -980,7 +980,7 @@ end;
 { ADDRESS: ENGLISH 0x000b25d8 }
 procedure TStartScenario13Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := 13;
+  DATEN.ScenarioIndex := DATEN.ScenarioChallenge;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);

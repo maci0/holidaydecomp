@@ -34,7 +34,6 @@ const
 
   FnvOffsetBasis = $811C9DC5;
   FnvPrime = $01000193;
-  TutorialScenarioIndex = 7;
   FullConditionThreshold = 127;
 
   KindPowerPlant = 32;
@@ -366,7 +365,7 @@ var
 begin
   if DATEN.LanMatch then Exit;
   if ScenarioAchievement(DATEN.ScenarioIndex, Id) then Unlock(Id);
-  if (DATEN.ScenarioIndex <> TutorialScenarioIndex) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
+  if (DATEN.ScenarioIndex <> DATEN.ScenarioTutorial) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
     Unlock(achHardVictory);
   if Score.RatingScore >= 80 then
     Unlock(achHighScorer);
