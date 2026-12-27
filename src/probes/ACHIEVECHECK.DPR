@@ -53,7 +53,7 @@ begin
   Require(not ScenarioAchievement(-1, MappedId), 'invalid scenario -1');
   Require(not ScenarioAchievement(14, MappedId), 'invalid scenario 14');
 
-  { 3. Kind and auction helper predicates. }
+  { 3. Kind helper predicates. }
   Require(IsWorldWonderKind(29) and IsWorldWonderKind(60) and IsWorldWonderKind(126) and not IsWorldWonderKind(73), 'wonders');
   Require(IsAirportKind(40) and IsAirportKind(51) and IsAirportKind(86) and not IsAirportKind(0), 'airports');
   Require(IsJumboAirportKind(50) and IsJumboAirportKind(51) and not IsJumboAirportKind(40), 'jumbo airport');

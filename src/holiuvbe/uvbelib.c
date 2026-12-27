@@ -194,7 +194,6 @@ static UV_info * UVisInstalled(void)
     regs.x.ax = VBE_FUNC_GET_INFO;
     strncpy(vgaInfo.VESASignature,"VBE2",4);
     CallVBE(&regs, &vgaInfo, sizeof(vgaInfo));
-    /* original binary quirk: SciTech returns NULL from int VBEdetectInt (copied from UVisInstalled) */
     if (regs.x.ax != VBE_STATUS_OK)
         return NULL;
     if (strncmp(vgaInfo.VESASignature,"VESA",4) != 0)

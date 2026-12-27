@@ -820,7 +820,7 @@ def _decl(name, blob) -> str:
 #: absolute data-segment offset: (start, length, name, scalar-alias, type),
 #: the fifth element naming the alias's type (default ShortInt). Round 713:
 #: TerrainGeneratorMode/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount land at the index the original occupied, so the
-#: identifier pays the +0xCE class like 0x00A2; LevelingMinHeightSeedByte is its byte view;
+#: identifier pays the +0xCE class like 0x00A2 (LevelingMinHeightSeedBytes);
 #: chunk 0x1200's odd start (0x1273) puts G1341 on 0x1341 exactly.
 #: Round 718 scope: the class is the whole early DATAVAL block, not only the
 #: named views. seg0-24's landing check (107-immediate census) shows every
@@ -873,7 +873,7 @@ SPLITS = {
     # start and pads around it; the cell stays held.
     # Prefix cells 0x59/0x5d/0x5f sit at odd indices, so they keep no alias
     # of their own: read them as MapOverlayFlags[1], NewsCategoryFlags01[1], NewsCategoryFlags23[1]
-    # (piece base + 1, same +0xCE class as LevelingMinHeightSeedByte). Piece starts stay even.
+    # (piece base + 1, same +0xCE class as LevelingMinHeightSeedBytes). Piece starts stay even.
     # Round 732: the 032E cells spell by element pass on the piece names
     # (0x0054/0x0055 = actor-processing options, 0x0057..0x0087 from the pair
     # bases, 0x0096/0x009A/0x009E = InitialPalmTreeChanceBytes[2]/[6]/[10], 0x00A6 =

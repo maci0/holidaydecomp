@@ -7705,7 +7705,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if MAP.NewsVideoPlaying = 1 then', body)
         self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleBar) and (MAP.NewsMonitorInputReady = 1)', body)
-        self.assertIn('ButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;', body)
+        self.assertIn('Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;', body)
         self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
         self.assertIn('WinProcs.GetCursorPos(DragOffset);', body)
         self.assertIn('DragOffset.X := DragOffset.X - TV.Left;', body)
@@ -7737,8 +7737,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(record[4] - 1, 6)
         body = next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionsCreditsButton.Activate;'))
         # DS:74CA is Forms.Application, the library's own variable.
-        self.assertIn('Credits[MAP.CreditWindowSlot] := TCreditform.Create(Application);', body)
-        self.assertIn('absolute MAP.MapWorkspacePointers;', body)
+        self.assertIn('MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := Pointer(TCreditform.Create(Application));', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
         self.assertIn('CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;', body)
         rebuilt = decompile.Image(REBUILT)
@@ -8026,7 +8025,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;', body)
         self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;', body)
-        self.assertIn('HighScoreForm.Enabled := True;', body)
+        self.assertIn('TControl(MAP.HighscoreFormPtr).Enabled := True;', body)
         self.assertIn('TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;', body)
 
 

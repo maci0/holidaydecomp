@@ -807,7 +807,11 @@ begin
     begin
       MAPRENDER.SyncBackingToFrame(BackingRect, FullSync);
       DARSTELL.MapRedrawn := False;
-      PrevRectCount := 0;
+      if FullSync then
+      begin
+        PrevRectCount := 0;
+        PrevActorRectCount := 0;
+      end;
       OcclusionsBaked := False;
     end
     else
@@ -858,11 +862,10 @@ begin
     BackingSurf := MAPRENDER.BackingSurface;
     PresentRectCount := 0;
 
-    if BackingWasDirty then
-    begin
-      if not FullSync then AddPresentTRect(BackingRect, FullSync);
-    end
-    else
+    if BackingWasDirty and not FullSync then
+      AddPresentTRect(BackingRect, FullSync);
+
+    if not FullSync then
     begin
       { Erase previous dynamic rects from BackingDib -> FrameDib using coalesced non-redundant copies. }
       MAPRENDER.EraseBackingRects(FrameSurf^, BackingSurf^, PrevRects, PrevRectCount);

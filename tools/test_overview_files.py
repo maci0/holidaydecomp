@@ -33,6 +33,7 @@ class OverviewFilesTest(unittest.TestCase):
             declaration = ""
             call = "ProbeObj." + procedure + ";"
         else:
+            consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
             form_start = source.index("  TUebersichtsmap2 = class(TForm)")
             form_end = source.index("    function HitTestOverviewControl(", form_start)
             record = source[form_start:form_end] + "    procedure " + procedure + ";\n  end;\n"
@@ -42,15 +43,18 @@ class OverviewFilesTest(unittest.TestCase):
             call = "ProbeObj." + procedure + ";"
         work = ROOT / (".scratch/files-test-" + unit.lower())
         work.mkdir(parents=True, exist_ok=True)
+        unit_consts = "" if unit == "BAUMENU" else consts + "\n"
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\nuses Forms,WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\ntype\n"
+            "unit BMATCHU;{$F+}interface\nuses Forms,WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\n"
+            + unit_consts + "type\n"
             "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n" + declaration
             + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
             + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("GameDataPathHead", "GameDataPathTail", "TextFilesDirectory", "TextFilesPathTail", "MusicDirectoryStorage", "BitmapPathHead")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in (*names, "GameDataDirectory", "TextDirectory", "BitmapDirectory")]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        map_consts = [next(line for line in map_source.splitlines() if line.startswith("  " + name + " =")) for name in ("MapToolFirstBuild", "MapToolLastBuild")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + "\n".join(map_consts) + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectPaths(GameDataPathHead,GameDataPathTail,TextFilesDirectory,TextFilesPathTail,MusicDirectoryStorage,BitmapPathHead);\n"
