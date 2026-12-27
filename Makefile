@@ -95,6 +95,6 @@ coverage:
 
 clean:
 	rm -rf build bin output dist .scratch .rebrew .ruff_cache .pytest_cache
-	find tools launcher -type d -name __pycache__ -prune -exec rm -rf {} +
+	for d in tools launcher; do if [ -d "$$d" ]; then find "$$d" -type d -name __pycache__ -prune -exec rm -rf {} +; fi; done
 	rm -rf src/main/HOLIDAY.RES src/main/HOLIDAYE.RES
 	rm -f src/main/DATAVAL.PAS src/main/POOLS.PAS src/main/TABLES.PAS src/main/GRAPHICS.PAS src/main/*.INC

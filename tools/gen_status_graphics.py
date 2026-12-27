@@ -21,7 +21,7 @@ from rebrew.status.collect import collect_status
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 STATUS_JSON = ROOT / "status.json"
-# holiuvbe is a reference-only target with no reconstruction (rebrew-project.toml).
+# Status graphs track the two main game editions; holiuvbe is rebuilt separately via make holiuvbe.
 TARGETS = {"main": "measurement", "english": "english_measurement"}
 
 FONTS = ASSETS / "brand/fonts"

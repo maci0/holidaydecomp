@@ -4,9 +4,9 @@
 
 ## Object slot view and background rectangles
 
-`MAP.TObjectSlotView` (40 B non-owning view over `Slots`): `TileX`/`TileY` (two words, compared to viewport X/Y), `ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` (`+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), rest opaque.
+`MAP.TActorRuntimeStateView` (40 B non-owning view over `Slots`): `TileX`/`TileY` (two words, compared to viewport X/Y), `ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` (`+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), rest opaque.
 
-`ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TObjectSlotView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapStorage`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record.
+`ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TActorRuntimeStateView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapStorage`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record.
 
 ## Directory path owners
 
@@ -80,8 +80,8 @@ Zero-storage views: `ModeBarGeometry` (image-height word + 23×4 B signed Left/R
 
 - `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers (110 of 142 B in `MainControlLayoutRowBytes`, `Data1400` owner; last 32 B outside).
 - `MAP.FileMenuState` (18 B over `FileMenuStorage`): 2 far pointers, 2 action bytes, map-name list pointer, Word `MapCount`, cache byte, 1 B unresolved.
-- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word over `PreviewKindStorage`); `OptionsFormSlot` (far pointer at `Pad6ED4+8`).
-- `DATMENU.TFileMenuControlView` (1248 B form prefix): `UIBASE.TTextInput` (`Focused`, `Text`), file list, and up/down button pressed flags.
+- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word over `PreviewKindStorage`); `OptionsFormSlot` (far pointer at `MapFileCacheAndOptionsStorage+8`).
+- `TDateimenue` (`DATMENU.PAS`): declares `FileNameInput` (`UIBASE.TTextInput`), file list, and up/down button fields directly.
 
 ## Start-screen caption owners
 
@@ -89,7 +89,7 @@ Zero-storage views: `ModeBarGeometry` (image-height word + 23×4 B signed Left/R
 
 ## Scenario building-choice views
 
-`SetScenario10BuildingChoiceCount` uses `MAP.Pad70E2+8` (533 B = 13×41 B allocated by `InitializeBuildState`) via `TBuildingChoiceTable` to write 7 at row 10 byte 0. `ResetBuildMode14Scroll` indexes `F1ED` (lower bound 9; index 14 = offset +10; broader role unresolved).
+`SetScenario10BuildingChoiceCount` uses `MAP.AIQueues` (`AIQueuePtrs.BuildingChoiceBuckets`, 533 B = 13×41 B allocated by `InitializeBuildState`) via `TBuildingChoiceTable` to write 7 at row 10 byte 0. `ResetBuildMode14Scroll` indexes `FirstVisibleChoice^[14]` (lower bound 9; index 14 = offset +10; broader role unresolved).
 
 Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main-window input uses shared scrollbar/thumb/modifier state with packed X/Y + 4 B panning-anchor union. News-monitor callbacks use `THauptschirm.Hauptbild` via `MainScreenFormPtr`.
 
@@ -104,8 +104,8 @@ Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main
 - `FacingRotationTables` (8 B over `FacingRotationKeyBytes`: `NextFacing`/`PreviousFacing`).
 - `MusicOptionsView` (2 B `TMusicOptionsState` over `MusicOptionBytes`: `SavedOnlyByte` + `Enabled`, transferred separately).
 - `TerrainEventFlags` (3 B: 2 B `TerrainEventFlagBytes` for low-terrain/random-tile damage + 1st byte of `TerrainEventTailStorage` for kind 43–45; state IO saves first 2 B; renderer keeps signed `StormSurgeActive`).
-- `MAP.TMapDataGrid` (5×5 Word = 50 B): `InitializeMapDataGrids`/`LoadMapDataGrids` (`Maperste.dat`)/`ReleaseMapDataGrids` manage 11 grids in `G71F2[0..10]` (later slots hold temp workspaces; nested reader captures parent `Text`).
-- Construction classifier/queue read DS:13D8 and DS:13F8 via `PadData1200_018A+4E/+6E` (fixing old `PadData1200_00CA+40/+60` at `130A`/`132A`).
+- `MAP.TMapDataGrid` (5×5 Word = 50 B): `InitializeMapDataGrids`/`LoadMapDataGrids` (`Maperste.dat`)/`ReleaseMapDataGrids` manage 11 grids in `MapWorkspacePointers[ScatterOddsSlot..SecondaryPolygonJitterSlot]` (later slots hold temp workspaces; nested reader captures parent `Text`).
+- Construction classifier/queue read DS:13D8 and DS:13F8 via `DATEN.BuildRouteSlopeKinds` (`BuildRouteSlopeKindBytes`) and `DATEN.RestrictedLineTerrainKinds`.
 
 Backing allocations own bytes; casts/aliases/views/high-words do not. Keep DGROUP stored vs loader-zeroed domains separate ([native format](native-format.md#dgroup-and-mapped-bytes)).
 
@@ -113,7 +113,7 @@ DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `RevenueR
 
 ## Variant menu bounds
 
-`DATMENU` owns `Data1812`: 190 B German (21 rows = 168 B), 206 B English (23 rows = 184 B; inserts two `(8,158,85,176)` rects = 16 B at byte 136). `DATEN.EndMenuBoundsOffset` derives the 64 B (8-row) end-menu base spanning the last 22 B of `Data1812` + all 42 B of `EndMenuBoundsContinuationBytes` (unchanged across editions; `EndMenuBoundsContinuation` adds no storage).
+`DATMENU` owns `FileEndMenuBoundsBytes` (at DS:1812): 190 B German (21 rows = 168 B), 206 B English (23 rows = 184 B; inserts two `(8,158,85,176)` rects = 16 B at byte 136). `DATEN.EndMenuBoundsOffset` derives the 64 B (8-row) end-menu base spanning the last 22 B of `FileEndMenuBoundsBytes` + all 42 B of `EndMenuBoundsContinuationBytes` (unchanged across editions; `EndMenuBoundsContinuation` adds no storage).
 
 ## Concrete boundaries
 
@@ -135,7 +135,7 @@ DCC writes a 64 B header, then typed constants in reverse unit-init order (progr
 
 Eliminated duplicate initialized bytes/adapters: `UBERMENU` row colors DS:337C + 2 direct formatters (-8 B), `ABRECHNE` score/expiry (-20 B) and phase direct providers (-24 B; `WORLDOBJ` drops stack adapters), `KOMPASS` (-12 B), `EREIGN` (-32 B), `SCHIRM` main-window VMT aliases at DS:150A/152A/154E (-104 B), `GELDMENU` direct queries + `UIBASE` receiver view for near-VMT calls.
 
-DataVal-held cells are declared as `absolute DataVal.Cell<offset>` ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`): GFX `NameMap6` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), EREIGN `SpawnOffsets18` (`0x34B0`), `EventSites18` (`0x36A0`), OBJEKT `G3CF4` (`0x3CF4`), SOUND `W3DCE` (`0x3DCE`), `Pad3E24` (`0x3E24`, `Loaded` flags).
+DataVal-held cells are declared as `absolute` views ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`): `DataVal.ClassSlotIndices` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), `EREIGN.SpawnOffsets` (`0x34B0`), `EREIGN.EventSites` (`0x36A0`), `OBJEKT.TerrainPathPointBounds` (`0x3CF4`), `SOUND.ReplayDelayTableBase` (`0x3DCE`), `SOUND.SoundLoadedFlags` (`0x3E24`).
 
 BSS follows in unit order from `0x4A82`: `MAP.ProgramAndAccountingStorage` `[0x4A82, 0x4AEE)` (108 B; `ABRECHNE`/`ModuleState` pad from `0x4A82`) through `BuildingAttributesPtr`, `UnusedTextBuffer` (`DS:7376`, 1224 B heap) and `ContextHints` (`DS:737A`, 1085 B heap = 35 strings; freed/allocated by shared `COMMONTX`; read by `MAP.ContextHints` in GELDMENU). Stock BSS starts at `0x737E`; game reads library `Application` (`DS:74CA`) directly.
 

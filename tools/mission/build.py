@@ -6,8 +6,8 @@ win16 is the retail English source, win32 the classic HOLIDAY32E of build.sh; wi
 edition, win32 then HOLIDAY32. These lines differ from the shipped
 program, on both sides alike:
     HOLIDAY.DPR                   calls InstallReplay before Application.Run
-    GAMELOAD, GFX                 set RandSeed to SEED where they called Randomize
-    BAUMENU, SCHIRM, UEMAP2       ask MOUSEPOS.PAS for the pointer instead of Windows
+    GAMELOAD                      sets RandSeed to SEED where it called Randomize
+    BAUMENU, MAPCURS, SCHIRM, UEMAP2 ask MOUSEPOS.PAS for the pointer instead of Windows
     AUKTION, MONITOR              ask MOUSEPOS.PAS for the time instead of Windows
     MONITOR                       takes 6 seconds of that time for every spoken report, then ends its film at once
     BACKGROU                      ends a film at once: under Wine its position never reaches its length
@@ -45,11 +45,13 @@ def build(source: Path, out: Path, system: str, target: str, defines: str) -> No
     patch(stage / "HOLIDAY.DPR", "UEMAP2, UIBASE\n", "UEMAP2, UIBASE, REPLAY\n")
     patch(stage / "HOLIDAY.DPR", "UEMAP2, UIBASE{$IFDEF", "UEMAP2, UIBASE, REPLAY{$IFDEF")
     patch(stage / "HOLIDAY.DPR", "    Application.Run;\n", "    InstallReplay;\n    Application.Run;\n")
-    for unit in ("GAMELOAD.PAS", "GFX.PAS"):
-        patch(stage / unit, "  Randomize;\n", f"  RandSeed := {SEED};\n")
+    patch(stage / "GAMELOAD.PAS", "  Randomize;\n", f"  RandSeed := {SEED};\n")
     for unit, question, answer, count in (
-        ("BAUMENU.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 4), ("SCHIRM.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 7),
-        ("UEMAP2.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 5), ("AUKTION.PAS", "GetTickCount", "MOUSEPOS.GetScriptedTime", 7),
+        ("BAUMENU.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 2),
+        ("MAPCURS.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 2),
+        ("SCHIRM.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 7),
+        ("UEMAP2.PAS", "WinProcs.GetCursorPos(", "MOUSEPOS.GetScripted(", 3),
+        ("AUKTION.PAS", "GetTickCount", "MOUSEPOS.GetScriptedTime", 7),
         ("MONITOR.PAS", "WinProcs.GetTickCount", "MOUSEPOS.GetScriptedTime", 8)):
         patch(stage / unit, question, answer, count)
         for name in (b"WINPROCS, ", b"WinProcs, "):  # the English and the German uses
@@ -60,8 +62,8 @@ def build(source: Path, out: Path, system: str, target: str, defines: str) -> No
     patch(stage / "MONITOR.PAS", "TV.MediaPlayer2.Length = TV.MediaPlayer2.Position", f"{speech} >= 6000")
     patch(stage / "MONITOR.PAS", "(TV.MediaPlayer1.Length = TV.MediaPlayer1.Position) and ", "", 2)
     patch(stage / "MONITOR.PAS", " and AVIPlaybackFinished(TV.MediaPlayer1)", "", 2)
-    patch(stage / "BACKGROU.PAS", "if AVIPlaybackFinished(FilmMediaPlayer) then", "if FilmMediaPlayer.Position >= 0 then", 4)
-    patch(stage / "BACKGROU.PAS", "if FilmMediaPlayer.Position = FilmMediaPlayer.Length then", "if FilmMediaPlayer.Position >= 0 then", 4)
+    patch(stage / "BACKGROU.PAS", "if AVIPlaybackFinished(FilmMediaPlayer) then", "if FilmMediaPlayer.Position >= 0 then", 2)
+    patch(stage / "BACKGROU.PAS", "if FilmMediaPlayer.Position = FilmMediaPlayer.Length then", "if FilmMediaPlayer.Position >= 0 then", 2)
     if system == "win16":
         subprocess.run(["rebrew", "build", "delphi", stage / "HOLIDAY.DPR", "--target", target, *([f"--dcc-args=-D{defines}"] if defines else []),
                         "--output", out / "HOLIDAY.EXE", "--map", out / "HOLIDAY.MAP", "--work-dir", out / "work"], cwd=source, check=True)

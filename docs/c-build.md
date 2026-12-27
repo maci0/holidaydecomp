@@ -60,12 +60,13 @@ A routine only the English game has is under `#if defined(SPLICE) && defined(ENG
 code, each once, and the build finds them there; a macro with one therefore stands after the
 routine's `ADDRESS` comment.
 
-`PLUSVIEW`, `PLUSTEXT`, `PERFVIEW` and `HOLIDAY.DPR` have no C, nor do the empty state hooks of
-`MIDIPLAY`, `MODEBAR`, `MAPTOOLS` and `WAVEFX`. Win32 and LAN code stays in the Pascal.
+`PLUSVIEW`, `PLUSTEXT`, `PLUSKEYS`, `MAPRENDER`, `FRAMES`, `PERFVIEW`, `ACHIEVE`, `ACHSTORE` and
+`HOLIDAY.DPR` have no C, nor do the empty state hooks of `MIDIPLAY`, `MODEBAR`, `MAPTOOLS` and
+`WAVEFX`. Win32 and LAN code stays in the Pascal.
 
 ## Checks and limits
 
-Full builds run `pas2bcc.callees` first, failing unless every C call/data name matches the original target and relocated sites/jump tables match. Currently all 1267 routines across 36 units build from C with both EXEs matching (1187 linked, 80 spliced).
+Full builds run `pas2bcc.callees` first, failing unless every C call/data name matches the original target and relocated sites/jump tables match. Currently all 1267 routines across 45 units build from C with both EXEs matching (1187 linked, 80 spliced).
 
 Limits: DCC rejects System standard routines as `EXTRN` (`GetMem`, `FreeMem`, `Move`, `FillChar`, `Copy`, `Random`: "Error 52: Invalid EXTRN definition"), string/file/LongInt helpers are unnamed, and constructors like `TBitmap.Create` fail identically (System methods like `TObject.Free` and cross-unit routines link); string-result functions use a different ABI.
 

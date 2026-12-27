@@ -149,11 +149,9 @@ class EnglishMidiTest(unittest.TestCase):
         self.assertTrue(all(unit != "BAUMENU" or not any(
             seg == owner and start <= at < start + size and name in entries
             for owner, at, name in publics) for seg, start, size, unit in scopes))
-        # German implementations remain in their original conditional owner.
-        main_blocks = re.findall(r"(?ms)^\{\$IFNDEF ENGLISH\}\n(.*?)^\{\$ENDIF\}", main_source)
-        bodies = [block for block in main_blocks if re.search(r"(?m)^begin\s*$", block)]
-        self.assertEqual(len(bodies), 1)
-        self.assertEqual(re.findall(r"(?m)^procedure\s+(\w+)", bodies[0]), definitions)
+        # Both editions share MIDIPLAY.PAS; BAUMENU.PAS defines none of the MIDI procedures.
+        for name in definitions:
+            self.assertNotRegex(main_source, rf"(?m)^procedure\s+{re.escape(name)}\b")
 
 
 if __name__ == "__main__":

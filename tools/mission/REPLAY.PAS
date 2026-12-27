@@ -9,7 +9,7 @@ procedure InstallReplay;
 implementation
 
 uses WINTYPES, WINPROCS, MESSAGES, SYSUTILS, CLASSES, CONTROLS, FORMS, EXTCTRLS, MOUSEPOS, STATEIO, ABRECHNE,
-  {$IFDEF ENGLISH}SESSION, MAPTOOLS, TIMEEVNT, WAVEFX, MIDIPLAY, {$ELSE}SABOTAGE, BACKGROU, {$ENDIF}
+  SESSION, MODEBAR, MAPTOOLS, TIMEEVNT, WAVEFX, MIDIPLAY, MAPCURS, SABOTAGE, BACKGROU,
   BAUMENU, SCHIRM, AUKTION, GFX, MONITOR, DARSTELL, DATMENU, DATEN, SCHLUSS,
   GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, BAUEN, MAP, UEMAP2;
 
@@ -173,20 +173,20 @@ begin
   Rewrite(StateFile, 1);
   STATEIO.WriteCoreGameState(StateFile); Mark;
   SCHLUSS.WriteRegionState(StateFile); Mark;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteEconomyAndWindowStates(StateFile); Mark;
+  SESSION.WriteEconomyAndWindowStates(StateFile); Mark;
   ABRECHNE.WriteAccountingStateToFile(StateFile); Mark;
   ANIM.WriteAnimationState(StateFile); Mark;
   AUKTION.WriteAuctionState(StateFile); Mark;
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).WriteBuildMenuState(StateFile); Mark;
   WriteMapToolsStateHook(StateFile); Mark;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.WriteModeButtonStates(StateFile); Mark;
+  MODEBAR.WriteModeButtonStates(StateFile); Mark;
   BAUEN.WriteBuildState(StateFile); Mark;
   DARSTELL.WriteRenderState(StateFile); Mark;
   DATMENU.WriteFileMenuStateHook(StateFile); Mark;
-  {$IFDEF ENGLISH}TIMEEVNT{$ELSE}DATEN{$ENDIF}.WriteTimedEventsState(StateFile); Mark;
+  TIMEEVNT.WriteTimedEventsState(StateFile); Mark;
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).WriteFinanceWindowState(StateFile); Mark;
   GFX.WriteGameCalendar(StateFile); Mark;
-  BAUMENU.WriteCursorState(StateFile); Mark;
+  MAPCURS.WriteCursorState(StateFile); Mark;
   WriteMidiStateHook(StateFile); Mark;
   MONITOR.WriteNewsMonitorState(StateFile); Mark;
   WriteSessionStateHook(StateFile); Mark;

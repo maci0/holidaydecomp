@@ -19,7 +19,7 @@ The supplied `HOLIDAY` directory holds ten EXE/DLL paths and eight unique Win16 
 
 `make build` (German) and `./build.sh english` (English) produce byte-identical retail EXEs from `src/main/HOLIDAY.DPR`, tracked form models, owner includes, pinned Delphi 1 and stock W8LOSS ([status.json](../status.json)).
 
-Both editions share reconstruction-named `TIMEEVNT`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD` and `WAVEFX` directly; English adds `SESSION` and `MIDIPLAY` to preserve its native code order.
+Both editions share reconstruction-named `SESSION`, `MODEBAR`, `TIMEEVNT`, `MIDIPLAY`, `MAPCURS`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD` and `WAVEFX` directly.
 
 English's ending routine preserves 81 bytes of unreachable constant pool via a dead Pascal branch interning six filenames and an opaque 11-byte string (12 pool tail bytes of unknown original meaning; emits no instructions and reproduces the packaged EXE exactly).
 
@@ -79,7 +79,7 @@ Form size is `0x1329` (`Bild` at `0x17C`, background pointer/flag at `0x1324`/`0
 
 `DATEN.ReturnToStartMenu` restores the English CD retry loop checking `surfwm.avi` (retry on confirm, halt on cancel, then disable background form/image); [test_english_return_menu.py](../tools/test_english_return_menu.py) checks 450 B body, 148 B prefix, globals, class operand and 27 far calls.
 
-English places MIDI playback in reconstruction-named [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS) (German stays in BAUMENU); callers target the owner directly with no forwarders or new storage. [test_english_midi.py](../tools/test_english_midi.py) checks all 8 bodies (788 B), 25 resolved calls, and linked MPLAYER/SYSTEM providers and relocs.
+Both editions place MIDI playback in shared reconstruction-named [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS); callers target the owner directly with no forwarders or new storage. [test_english_midi.py](../tools/test_english_midi.py) checks all 8 bodies (788 B), 25 resolved calls, and linked MPLAYER/SYSTEM providers and relocs.
 
 ## English ending selection
 
