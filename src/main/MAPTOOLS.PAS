@@ -6,7 +6,7 @@ procedure WriteMapToolsStateHook(var StateFile: file);
 procedure ReadMapToolsStateHook(var StateFile: file);
 
 implementation
-uses WINTYPES, EXTCTRLS, GRAPHICS, CONTROLS, FORMS, CLASSES, SYSUTILS, WINPROCS,
+uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs,
   {$IFDEF ENGLISH}SESSION, {$ENDIF}DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, INFOBOXU,
   KOMPASS, MONITOR, LADEN, {$IFDEF ENGLISH}WAVEFX, {$ENDIF}GELDMENU, WORLDOBJ, ANIM, SOUND,
   {$IFNDEF ENGLISH}WAVEFX, {$ENDIF}BAUEN, MAP;

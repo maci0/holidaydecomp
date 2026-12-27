@@ -144,8 +144,6 @@ procedure InitializeAnimationSubsystem;
 procedure ReleaseAnimationSubsystem;
 procedure WriteAnimationState(var StateFile: file);
 procedure ReadAnimationState(var StateFile: file);
-var
-  SortAnchor17: array[0..15] of Byte;
 
 implementation
 
@@ -1341,9 +1339,6 @@ begin
 end;
 {$F+}
 
-const
-  TileGridBytes = SizeOf(MAP.TTileByteGrid);
-
 { ADDRESS: MAIN 0x0011385d }
 procedure CollectAndSortVisibleActors;
 const
@@ -1428,11 +1423,7 @@ var
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionPointerStorage;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
-{$IFDEF WIN32}
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
-{$ELSE}
-  TileData: DARSTELL.TTileDrawParametersView absolute DATEN.PadData1200_0000;
-{$ENDIF}
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin
   SampleX := TileX;
@@ -2871,8 +2862,8 @@ begin
   GetMem(Slots, SizeOf(MAP.TActorStates));
   GetMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
   GetMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));
-  GetMem(PrimaryActorTileStateMap, TileGridBytes);
-  GetMem(SecondaryActorTileStateMap, TileGridBytes);
+  GetMem(PrimaryActorTileStateMap, MAP.TerrainGridBytes);
+  GetMem(SecondaryActorTileStateMap, MAP.TerrainGridBytes);
   GetMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));
   GetMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
   GetMem(CompactActorFrameTablePtr, SizeOf(TAnimationFrames));
@@ -2918,8 +2909,8 @@ begin
   FreeMem(Slots, SizeOf(MAP.TActorStates));
   FreeMem(ActorSpriteMetricsTablePtr, SizeOf(TAnimationSpriteMetricsTable));
   FreeMem(ActorFrameTable, SizeOf(MAP.TByteAnimationFrameTable));
-  FreeMem(PrimaryActorTileStateMap, TileGridBytes);
-  FreeMem(SecondaryActorTileStateMap, TileGridBytes);
+  FreeMem(PrimaryActorTileStateMap, MAP.TerrainGridBytes);
+  FreeMem(SecondaryActorTileStateMap, MAP.TerrainGridBytes);
   FreeMem(MAP.TerrainTransitionsPtr, SizeOf(MAP.TTerrainTransitions));
   FreeMem(ActorCoordinateFrameTablePtr, SizeOf(TCoordinateFrameBanks));
   FreeMem(VisibleActorsPtr, SizeOf(MAP.TActorSortEntries));

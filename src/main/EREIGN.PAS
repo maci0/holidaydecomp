@@ -76,7 +76,8 @@ begin
     MAP.ToolPreviewState.ActorCount := 0;
     Endpoint.X := MAP.HoveredTileX;
     Endpoint.Y := MAP.HoveredTileY;
-    if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
+    if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and
+      (MAP.PointerInput.DragStartTerrainKind <> MAP.ShoreTerrainKind) then
     begin
       if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
       begin
@@ -656,9 +657,6 @@ begin
     PLUSVIEW.MapSurfaceBlt(MAP.MainMapCanvasHandle, X, Y, Slots^[SlotIndex].ScreenWidth,
       Slots^[SlotIndex].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC, X, Y, WinTypes.SRCCOPY);
 end;
-{$ELSE}
-var
-  DestinationDC: HDC absolute MAP.MainMapCanvasHandle;
 {$ENDIF}
 
 { ADDRESS: MAIN 0x00121836 }
@@ -673,7 +671,7 @@ begin
 {$IFDEF PLUS}
     RestoreMapActorBackground(0);
 {$ELSE}
-    WinProcs.BitBlt(DestinationDC, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
+    WinProcs.BitBlt(MAP.MainMapCanvasHandle, Slots^[0].ScreenLeft, Slots^[0].ScreenTop,
       Slots^[0].ScreenWidth, Slots^[0].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC,
       Slots^[0].ScreenLeft, Slots^[0].ScreenTop, WinTypes.SRCCOPY);
 {$ENDIF}
@@ -683,7 +681,7 @@ begin
 {$IFDEF PLUS}
       RestoreMapActorBackground(SlotIndex);
 {$ELSE}
-      WinProcs.BitBlt(DestinationDC, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
+      WinProcs.BitBlt(MAP.MainMapCanvasHandle, Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop,
         Slots^[SlotIndex].ScreenWidth, Slots^[SlotIndex].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC,
         Slots^[SlotIndex].ScreenLeft, Slots^[SlotIndex].ScreenTop, WinTypes.SRCCOPY);
 {$ENDIF}
@@ -702,7 +700,7 @@ begin
 {$IFDEF PLUS}
       RestoreMapActorBackground(VisibleActorsPtr^[SortedIndex].ActorIndex);
 {$ELSE}
-      WinProcs.BitBlt(DestinationDC, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
+      WinProcs.BitBlt(MAP.MainMapCanvasHandle, Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenLeft,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenTop,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenWidth,
         Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].ScreenHeight, MAP.SharedBitmapSlots.BackgroundCanvasDC,

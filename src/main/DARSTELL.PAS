@@ -47,9 +47,6 @@ type
     River: PRiverSpritePositions;
   end;
   TTileDrawParametersView = packed record
-{$IFNDEF WIN32}
-    Prefix: array[0..1] of Byte;
-{$ENDIF}
     SpriteBase: array[0..9] of Byte;
     Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt;
   end;
@@ -637,11 +634,7 @@ var
   Terrain: TTerrainSprites absolute TerrainPositionPointerStorage;
   Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
-{$IFDEF WIN32}
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
-{$ELSE}
-  Background: TTileDrawParametersView absolute DATEN.PadData1200_0000;
-{$ENDIF}
   HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   DCs: TRenderDCs absolute PalmAtlasDC;

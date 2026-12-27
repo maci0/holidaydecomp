@@ -1374,7 +1374,7 @@ begin
     if not FileExists(MAP.MovieDirectoryView.Directory + 'surfwm.avi') then
     begin
       RequiredMediaPresent := False;
-      case Byte(MAP.LocaleAmerican) of
+      case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
         MAP.LocaleGerman: MessageText := 'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk.';
         MAP.LocaleFrench: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
         MAP.LocaleAmerican, MAP.LocaleBritish: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';

@@ -44,13 +44,8 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 
 implementation
 
-{$IFDEF ENGLISH}
-uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
-  SESSION, DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP,
-  UEMAP2;
-{$ELSE}
-uses DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
-{$ENDIF}
+uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}{$IFDEF ENGLISH}SESSION, {$ENDIF}
+  DATEN, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
@@ -474,14 +469,14 @@ begin
         end;
     end;
     case SmallInt(Rules^[Kind].ClassID) of
-      9:
+      MAP.AirportBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
           with GlobalStatisticsSlot.State^ do
             if Region^.ClassNineOrTenTileCount = 1 then
               Inc(ClassNineOrTenRegionCount);
         end;
-      10:
+      MAP.HarborBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
           with GlobalStatisticsSlot.State^ do
@@ -550,14 +545,14 @@ begin
         end;
     end;
     case SmallInt(Rules^[Kind].ClassID) of
-      9:
+      MAP.AirportBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
           with GlobalStatisticsSlot.State^ do
             if Region^.ClassNineOrTenTileCount = 0 then
               Dec(ClassNineOrTenRegionCount);
         end;
-      10:
+      MAP.HarborBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
           with GlobalStatisticsSlot.State^ do
@@ -905,7 +900,8 @@ var
   Region: SCHLUSS.PRegionState;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
-  if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and (MAP.PointerInput.DragStartTerrainKind <> 3) then
+  if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and
+    (MAP.PointerInput.DragStartTerrainKind <> MAP.ShoreTerrainKind) then
     Region^.SecondaryRegionCount := Region^.SecondaryRegionCount + GFX.MaxInt32(Abs(StartX - EndX), Abs(StartY - EndY)) + 1;
   for TileX := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartX, EndX) - 5 + 1 - 4), MAP.LastMapTileIndex)) to
     SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartX, EndX) + 5 - 1), 0)) do
@@ -985,33 +981,21 @@ end;
 
 {$F-}
 { ADDRESS: MAIN 0x000f267e }
-procedure ClearStoredNodeTouristTiles(TileY, TileX: Word);
-type
-  PTouristTileNode = ^TTouristTileNode;
-  TTouristTileNode = packed record
-    UnreadKindByte, UnreadByteAfterKind, UnreadByteBeforeNodeX: Byte;
-    NodeX, NodeY: Word;
-    UnreadByteBeforeLink: Byte;
-    Next: PTouristTileNode;
-    UnreadBytesBeforeTilePositions: array[0..10] of Byte;
-    TouristTilePositions: array[1..5] of GFX.TMapPoint;
-    TouristTileCount: Byte;
-  end;
+procedure ClearStoredNodeTouristTiles(TargetY, TargetX: Word);
 var
-  Head: PTouristTileNode absolute MAP.LodgingHeadOffset;
-  Current: PTouristTileNode;
+  Current: SCHLUSS.PLodgingNode;
   TileIndex: Byte;
 begin
-  case Rules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID of
+  case Rules^[MAP.StructureTileKindMap^[TargetX, TargetY]].ClassID of
     0, 1:
       begin
-        Current := Head;
+        Current := LodgingHead;
         while Current <> nil do
           with Current^ do
-            if (NodeX = TileX) and (NodeY = TileY) then
+            if (UnsignedX = TargetX) and (UnsignedY = TargetY) then
             begin
-              for TileIndex := 1 to TouristTileCount do
-                DATEN.ClearTouristTileAtPosition(LongInt(TouristTilePositions[TileIndex]));
+              for TileIndex := 1 to TileCount do
+                DATEN.ClearTouristTileAtPosition(TilePositions[TileIndex]);
               Current := nil;
             end
             else
@@ -1364,13 +1348,13 @@ begin
   {$I-}
   BlockWrite(StateFile, GlobalStatisticsSlot.State^, SizeOf(DATEN.TGlobalStatistics));
   BlockWrite(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
-  BlockWrite(StateFile, MAP.ActorLoanRequestFlags, 8);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, 32);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanBalances, 32);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanCharges, 32);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.GuestCounts, 32);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, 2);
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, 2);
+  BlockWrite(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanBalances, SizeOf(MAP.ActorLedgerAndWave.LoanBalances));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanCharges, SizeOf(MAP.ActorLedgerAndWave.LoanCharges));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.GuestCounts, SizeOf(MAP.ActorLedgerAndWave.GuestCounts));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.PrimaryWaveDivisor));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.SecondaryWaveDivisor));
   {$I+}
 end;
 
@@ -1380,13 +1364,13 @@ begin
   {$I-}
   BlockRead(StateFile, GlobalStatisticsSlot.State^, SizeOf(DATEN.TGlobalStatistics));
   BlockRead(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
-  BlockRead(StateFile, MAP.ActorLoanRequestFlags, 8);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, 32);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanBalances, 32);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanCharges, 32);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.GuestCounts, 32);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, 2);
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, 2);
+  BlockRead(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanBalances, SizeOf(MAP.ActorLedgerAndWave.LoanBalances));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanCharges, SizeOf(MAP.ActorLedgerAndWave.LoanCharges));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.GuestCounts, SizeOf(MAP.ActorLedgerAndWave.GuestCounts));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.PrimaryWaveDivisor));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.SecondaryWaveDivisor));
   {$I+}
 end;
 end.

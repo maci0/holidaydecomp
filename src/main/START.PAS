@@ -405,15 +405,15 @@ begin
       BackgroundBitmap.Free;
       BackgroundBitmap := TBitmap.Create;
 {$IFDEF PLUS}
-  if MAP.GermanRetailMedia then
-    BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp')
-  else
-    BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'startsz1.bmp');
-  LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
+      if MAP.GermanRetailMedia then
+        BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'startsze.bmp')
+      else
+        BackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'startsz1.bmp');
+      LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
-  BackgroundBitmap.LoadFromFile(
-    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath + 'startsz1.bmp'{$ELSE}MAP.BitmapDirectory + 'startsze.bmp'{$ENDIF});
-  Bild.Canvas.Draw(0, 0, BackgroundBitmap);
+      BackgroundBitmap.LoadFromFile(
+        {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath + 'startsz1.bmp'{$ELSE}MAP.BitmapDirectory + 'startsze.bmp'{$ENDIF});
+      Bild.Canvas.Draw(0, 0, BackgroundBitmap);
 {$ENDIF}
       ScenarioDescriptionLabel.Enable(Bild);
       Scenario1Toggle.Enable(Bild);

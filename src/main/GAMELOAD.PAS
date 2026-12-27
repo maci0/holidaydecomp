@@ -205,7 +205,7 @@ procedure InitializeGameSubsystems;
 begin
   Screen.Cursor := crNoDrop;
   MAP.ActiveMapToolMode := MapToolPointer;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.ResetModeButtonStates;
+  ResetModeButtonStates;
   MAP.GameCalendar := New(PNativeCalendarState, Initialize);
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(55);
   ABRECHNE.InitializeAccountingTables;
@@ -238,7 +238,7 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(92);
   SOUND.AllocateSabotageAndBuildingEventBuffers;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(94);
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.ResetMidiPlaylist;
+  ResetMidiPlaylist;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(96);
   HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).InitializeContextHintWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(98);
@@ -254,7 +254,7 @@ procedure InitializeGameResources;
 begin
   Randomize;
   DUMMY.TDummyForm(DummyFormPtr).InitializeDummyCloseImage;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.InitializeEconomyAndWindowTable;
+  InitializeEconomyAndWindowTable;
   InitializeMapDataGrids;
   AllocateMapLayers;
   InitializeGameDataTables;
@@ -270,7 +270,7 @@ begin
   ReleaseGameDataTables;
   ReleaseMapDataGrids;
   ReleaseMapLayers;
-  {$IFDEF ENGLISH}SESSION{$ELSE}DATEN{$ENDIF}.FreeEconomyModelBuffers;
+  FreeEconomyModelBuffers;
   STATEIO.GameResourceShutdownHook;
   ReleaseFontResources;
   ShutdownWaveMixer;
@@ -319,7 +319,7 @@ begin
   AUKTION.FreeAuctionTextResources;
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).ReleaseOverviewWindowAssets;
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).FreeInfoBoxResources;
-  {$IFDEF ENGLISH}MIDIPLAY{$ELSE}BAUMENU{$ENDIF}.CloseMidiPlayer;
+  CloseMidiPlayer;
   GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ReleaseFinanceWindowResources;
   ABRECHNE.FreeAccountingTables;
   TIMEEVNT.FreeTimedEventsTable;

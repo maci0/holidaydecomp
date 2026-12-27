@@ -640,10 +640,6 @@ type
     Prefix: array[0..211] of Byte;
     Steps: array[0..3, 0..1] of SmallInt;
   end;
-  TActorRouteDirectionView = packed record
-    Prefix: array[0..401] of Byte;
-    DirectionByRoute: array[0..15] of Byte;
-  end;
   TActorMotionTimings = packed record
     Prefix: array[0..99] of Byte;
     LimitsByDirection: array[0..7] of SmallInt;
@@ -657,7 +653,6 @@ var
   RouteMask: SmallInt absolute MAP.ActorRouteMask;
   SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
-  Routes: TActorRouteDirectionView absolute UBERMENU.Data3600;
   Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
   Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
   Actors: PActorStateDispatchSlots absolute MAP.Slots;
@@ -890,11 +885,11 @@ begin
             if Actors^[ActorIndex].TileY <
               Actors^[ActorIndex].KindSpecificSecondWord then
               RouteMask := RouteMask + 8;
-            if Routes.DirectionByRoute[RouteMask] = NoRouteDirection then
+            if Directions.DirectionToMotion[RouteMask] = NoRouteDirection then
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
             else
             begin
-              Actors^[ActorIndex].Direction := Routes.DirectionByRoute[RouteMask];
+              Actors^[ActorIndex].Direction := Directions.DirectionToMotion[RouteMask];
               Actors^[ActorIndex].KindSpecificLimit :=
                 Timings.LimitsByDirection[Actors^[ActorIndex].Direction];
             end;
@@ -914,11 +909,11 @@ begin
               if Actors^[ActorIndex].TileY <
                 Actors^[ActorIndex].KindSpecificSecondWord then
                 RouteMask := RouteMask + 8;
-              if Routes.DirectionByRoute[RouteMask] = NoRouteDirection then
+              if Directions.DirectionToMotion[RouteMask] = NoRouteDirection then
                 ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
               else
               begin
-                Actors^[ActorIndex].Direction := Routes.DirectionByRoute[RouteMask];
+                Actors^[ActorIndex].Direction := Directions.DirectionToMotion[RouteMask];
                 Actors^[ActorIndex].KindSpecificLimit :=
                   Timings.LimitsByDirection[Actors^[ActorIndex].Direction];
               end;
@@ -966,7 +961,7 @@ begin
                 if Actors^[ActorIndex].TileY <
                   Actors^[ActorIndex].KindSpecificSecondWord then
                   RouteMask := RouteMask + 8;
-                if Routes.DirectionByRoute[RouteMask] = NoRouteDirection then
+                if Directions.DirectionToMotion[RouteMask] = NoRouteDirection then
                 begin
                   if (Actors^[ActorIndex].TileX =
                       Actors^[ActorIndex].KindSpecificFirstWord) and
@@ -987,7 +982,7 @@ begin
                 end
                 else
                 begin
-                  Actors^[ActorIndex].Direction := Routes.DirectionByRoute[RouteMask];
+                  Actors^[ActorIndex].Direction := Directions.DirectionToMotion[RouteMask];
                   Actors^[ActorIndex].KindSpecificLimit :=
                     Timings.LimitsByDirection[Actors^[ActorIndex].Direction];
                 end;

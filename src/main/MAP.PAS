@@ -247,6 +247,8 @@ const
   BrandenburgGateTileKind = 126;
   EmptyStructureTileKind = 255;
   AirportBuildingClassId = 9;
+  HarborBuildingClassId = 10;
+  UtilityBuildingClassId = 11;
   { Actor kinds: named from DATA/ANIMDAT1.DAT sprite rows, spawning sites, and sound effects. }
   EmptyActorKind = 0;
   FloatingValueActorKind = 1;
@@ -362,6 +364,7 @@ const
   SandTerrainKind = 0;
   GrassTerrainKind = 1;
   WaterTerrainKind = 2;
+  ShoreTerrainKind = 3;
   GrassSandTerrainKind = 4;
   FirstRoadTerrainKind = 10;
   FirstGrassRoadTerrainKind = 25;
@@ -372,6 +375,10 @@ const
   FirstBridgeSpanTerrainKind = 95;
   LastBridgeSpanTerrainKind = 100;
   FlatTerrainSlopeKind = 16;
+  MaxTerrainHeight = 20;
+  TerrainGeneratorClosedPath = 0;
+  TerrainGeneratorScattered = 1;
+  TerrainGeneratorCentral = 2;
   { Status message indices: 0 is success; positive values are line numbers of TEXTE/FEHLER.TXT,
     loaded by MONITOR.LoadErrorMessages. }
   StatusSuccess = 0;
@@ -1457,7 +1464,7 @@ begin
   EditCost := 0;
   if IsValidMapPoint(X, Y) then
   begin
-    if TerrainHeightMap^[X, Y] >= 20 then
+    if TerrainHeightMap^[X, Y] >= MaxTerrainHeight then
       EditResult := StatusMaximumHeight
     else if TerrainHeightMap^[X, Y] > Pred(Pred(LastMapTileIndex - X)) then
       EditResult := StatusNearSouthEastEdge
@@ -1618,7 +1625,7 @@ begin
   EditResult := StatusSuccess;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin
-    if TerrainHeightMap^[VertexX, VertexY] >= 20 then
+    if TerrainHeightMap^[VertexX, VertexY] >= MaxTerrainHeight then
       EditResult := StatusMaximumHeight
     else if TerrainHeightMap^[VertexX, VertexY] > Pred(Pred(LastMapTileIndex - VertexX)) then
       EditResult := StatusNearSouthEastEdge
@@ -3292,9 +3299,9 @@ begin
     GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
     case TerrainGeneratorMode of
-      0: GenerateClosedPathTerrain;
-      1: GenerateScatteredTerrain(20);
-      2: GenerateCentralTerrain;
+      TerrainGeneratorClosedPath: GenerateClosedPathTerrain;
+      TerrainGeneratorScattered: GenerateScatteredTerrain(MaxTerrainHeight);
+      TerrainGeneratorCentral: GenerateCentralTerrain;
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));

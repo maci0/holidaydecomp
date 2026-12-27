@@ -946,7 +946,7 @@ begin
       Eligible := True
     else if (MAP.StructureTileKindMap^[TileX, TileY] <= BuildingKindCount) and
       ((PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.AirportBuildingClassId) or
-        (PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = 10)) then
+        (PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.HarborBuildingClassId)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;

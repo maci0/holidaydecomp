@@ -789,8 +789,8 @@ begin
   case ReadBoundedTerrainBaseKind(TileX, TileY) of
     SandTerrainKind: GetConstructionBankOffset := 0;
     GrassTerrainKind: GetConstructionBankOffset := 15;
-    WaterTerrainKind: GetConstructionBankOffset := 95;
-    3: GetConstructionBankOffset := 95;
+    WaterTerrainKind: GetConstructionBankOffset := FirstBridgeSpanTerrainKind;
+    ShoreTerrainKind: GetConstructionBankOffset := FirstBridgeSpanTerrainKind;
     GrassSandTerrainKind, 5: GetConstructionBankOffset := 30;
   else
     GetConstructionBankOffset := 0;
@@ -889,7 +889,7 @@ begin
   UnusedFrameWord := 0;
   TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
-    16:
+    FlatTerrainSlopeKind:
       if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 0) or
             (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 2)) and
           (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstBridgeSpanTerrainKind) and

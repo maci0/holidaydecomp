@@ -1674,6 +1674,9 @@ procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 var
   Column, YOffset, TileTop, PixelY, PixelX, NextParity, Parity, MouseY: Integer;
   WorldX, WorldY, CornerHeight, SlopeVariant, HeightPixels: Integer;
+{$IFDEF PLUS}
+  AtlasX, AtlasY: Integer;
+{$ENDIF}
   Found: Boolean;
   ResultPoint: GFX.TSignedMapPoint absolute OutputPoint;
 begin
@@ -1718,7 +1721,7 @@ begin
     else
     begin
       CornerHeight := 0;
-      SlopeVariant := 16;
+      SlopeVariant := MAP.FlatTerrainSlopeKind;
     end;
     HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
     TileTop := YOffset - HeightPixels;
@@ -1738,23 +1741,19 @@ begin
       else
       begin
         CornerHeight := 0;
-        SlopeVariant := 16;
+        SlopeVariant := MAP.FlatTerrainSlopeKind;
       end;
       HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
       TileTop := YOffset - HeightPixels;
       PixelY := MouseY - TileTop;
       PixelX := X mod 32 + NextParity * 32;
 {$IFDEF PLUS}
-      if (MAPRENDER.AtlasesReady and
-          (MAPRENDER.ReadGroundAtlasPixel(
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY +
-            PixelY) = 0)) or
-         ((not MAPRENDER.AtlasesReady) and
-          (WinProcs.GetPixel(MAP.GroundAtlasDC,
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY +
-            PixelY) = 0)) then
+      AtlasX := DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX +
+        PixelX;
+      AtlasY := DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY +
+        PixelY;
+      if (MAPRENDER.AtlasesReady and (MAPRENDER.ReadGroundAtlasPixel(AtlasX, AtlasY) = 0)) or
+        ((not MAPRENDER.AtlasesReady) and (WinProcs.GetPixel(MAP.GroundAtlasDC, AtlasX, AtlasY) = 0)) then
 {$ELSE}
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
         DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,

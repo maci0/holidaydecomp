@@ -134,7 +134,7 @@ end;
 { ADDRESS: MAIN 0x00072c04 }
 procedure TKompassform.InitializeCompass;
 const
-  CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = 278 + ControlExtraBytes);
+  CompassCollapseButtonSizeCheck = 1 div Ord(SizeOf(TCompassCollapseButton) = UIBASE.ControlButtonBytes);
 begin
   Bitmaps[CompassBackgroundBitmap] := Graphics.TBitmap.Create;
   Bitmaps[CompassSouthBitmap] := Graphics.TBitmap.Create;

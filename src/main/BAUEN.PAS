@@ -211,7 +211,7 @@ begin
   begin
     if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
       BidLimit := 0
-    else if MAP.AuctionDecisions.Selector = 21 then
+    else if MAP.AuctionDecisions.Selector = MAP.NewsBuildingAuction then
     begin
       if IsValidPackedMapPoint(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition) then
       begin
@@ -224,7 +224,7 @@ begin
       else
         BidLimit := ComputeRandomizedBidBudget;
     end
-    else if MAP.AuctionDecisions.Selector <> 22 then
+    else if MAP.AuctionDecisions.Selector <> MAP.NewsActorLiquidationAuction then
     begin
       if InitialRouteFlags^[ActorIndex] <> 0 then
         BidLimit := 0
@@ -237,7 +237,7 @@ begin
   else if ActorIndex = 1 then
   begin
     BidLimit := GetActorBalance(1);
-    if (MAP.AuctionDecisions.Selector = 21) and
+    if (MAP.AuctionDecisions.Selector = MAP.NewsBuildingAuction) and
       IsValidPackedMapPoint(MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].PackedPosition) and
       (TileOwnerIdMap^[MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Lo,
           MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].Position.Hi] = ActorIndex) then
@@ -654,7 +654,7 @@ var
       end;
       case SmallInt(BytePlacementRules^[BuildingKind].ClassID) of
         { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-        11, 9:
+        MAP.UtilityBuildingClassId, MAP.AirportBuildingClassId:
           if HasNearbyOwnedClass01Tile then
             MeetsActorBuildSiteRules := False;
       end;

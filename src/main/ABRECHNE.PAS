@@ -529,8 +529,6 @@ function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
   TBuildingValueDivisors = array[0..255] of TAccountingKind;
   PBuildingValueDivisors = ^TBuildingValueDivisors;
-const
-  FullCondition = MAP.FullBuildingCondition;
 begin
   with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
     if PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value > 0 then
@@ -539,7 +537,8 @@ begin
         PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value
     else
       ComputeBuildingCurrentValue :=
-        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition) div FullCondition;
+        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition) div
+        MAP.FullBuildingCondition;
 end;
 {$F+}
 
@@ -1985,20 +1984,10 @@ end;
 
 { ADDRESS: MAIN 0x00014f64 }
 procedure RunAnnualAccountingRollover;
-type
-  TRenovationPeriodOwnerView = packed record
-    { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
-{$IFDEF WIN32}
-    ByOwnerId: array[1..8] of Byte;
-{$ELSE}
-    PrecedingDataBytes: array[0..104] of Byte;
-    ByOwnerId: array[0..8] of Byte;
-{$ENDIF}
-  end;
 var
   UnusedFrameWord: Word;
-  RenovationPeriodView: TRenovationPeriodOwnerView absolute
-    DATEN.{$IFDEF WIN32}RenovationPeriods{$ELSE}PadData1200_00CA{$ENDIF};
+  { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
+  RenovationPeriodByOwner: array[1..8] of Byte absolute DATEN.RenovationPeriods;
   LodgingCursor: SCHLUSS.PRegionChildCoordinatesView absolute LodgingAccountingCursor;
   FacilityCursor: SCHLUSS.PRegionChildCoordinatesView absolute FacilityAccountingCursor;
   LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute LodgingHeadOffset;
@@ -2014,9 +2003,9 @@ begin
   while LodgingCursor <> nil do
   begin
     with LodgingCursor^ do
-      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
+      if (RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
         (Integer(Calendar^.GetYear) mod
-          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
+          RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
         if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
@@ -2035,9 +2024,9 @@ begin
   while FacilityCursor <> nil do
   begin
     with FacilityCursor^ do
-      if (RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
+      if (RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
         (Integer(Calendar^.GetYear) mod
-          RenovationPeriodView.ByOwnerId[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
+          RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
       begin
         if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
            {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then

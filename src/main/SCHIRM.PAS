@@ -1115,20 +1115,22 @@ begin
   try
     BindMapImage(Hauptbild);
     MAPRENDER.BindMainMap(Hauptbild, HDMapWidth, HDMapHeight, MapScale);
-    if not MAPRENDER.MapReady then
+    if MAPRENDER.MapReady then
     begin
-      MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island Plus', MB_OK);
-      Halt(1);
-    end;
-    MAP.MainMapCanvasHandle := MAPRENDER.BackingDC;
-    with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
-    begin
-      PixelFormat := pf24bit;
-      Width := 1;
-      Height := 1;
-      MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;
+      MAP.MainMapCanvasHandle := MAPRENDER.BackingDC;
+      with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
+      begin
+        PixelFormat := pf24bit;
+        Width := 1;
+        Height := 1;
+        MAP.SharedBitmapSlots.BackgroundCanvasDC := Canvas.Handle;
+      end;
     end;
   except
+    MAPRENDER.ReleaseMainMap;
+  end;
+  if not MAPRENDER.MapReady then
+  begin
     MessageBox(0, 'Windows could not allocate the map bitmaps. Try a smaller /size.', 'Holiday Island Plus', MB_OK);
     Halt(1);
   end;
@@ -1378,7 +1380,7 @@ begin
   if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
   if not LanGuest and (CalendarTicks = 0) then AutoSave;
   if not SmoothFrames or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) then
-  CountFrame(Milliseconds - TickStarted);
+    CountFrame(Milliseconds - TickStarted);
 {$ENDIF}
 end;
 
@@ -1400,8 +1402,8 @@ end;
 { ADDRESS: MAIN 0x00042501 }
 procedure THauptschirm.InitializeMainWindowControls;
 const
-  MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = 278 + ControlExtraBytes);
-  MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = 278 + ControlExtraBytes);
+  MainMinimizeButtonSizeCheck = 1 div Ord(SizeOf(TMainMinimizeButton) = UIBASE.ControlButtonBytes);
+  MainCloseButtonSizeCheck = 1 div Ord(SizeOf(TMainCloseButton) = UIBASE.ControlButtonBytes);
   MainCompassToggleSizeCheck = 1 div Ord(SizeOf(TMainCompassToggle) = 280 + ControlExtraBytes);
 begin
   HorizontalThumbDragging := 0;
@@ -1709,7 +1711,9 @@ begin
       VK_DELETE, VK_DECIMAL: RotateMapAndRefreshCompass(DATEN.FacingRotationTables.PreviousFacing[DATEN.MapFacing]);
 {$IFDEF PLUS}
       Ord('R'):
-        if Byte(MAP.ActiveMapToolMode) in [9..15, 17..20] then
+        if Byte(MAP.ActiveMapToolMode) in
+          [MAP.MapToolFirstBuild..MAP.MapToolConstructionLine - 1,
+           MAP.MapToolConstructionLine + 1..MAP.MapToolLastBuild] then
           BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RotateSelectedBuildingChoice;
 {$ENDIF}
     end

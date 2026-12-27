@@ -111,12 +111,8 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
-  WINPROCS, DIALOGS, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
-{$ELSE}
-uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
-{$ENDIF}
+  WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, SOUND, MAP;
 
 var
   HighscoreForm: Thighscoreform absolute MAP.HighscoreFormPtr;

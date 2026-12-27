@@ -574,6 +574,7 @@ begin
   if not (Kind in TerrainLikeStructureKinds) then
     for TileX := X to Footprints^[Kind].Width + X - 1 do
       for TileY := Y to Footprints^[Kind].Height + Y - 1 do
+        { kept: original binary passes actor kind 219 here (unused/out-of-range in ANIMDAT1). }
         SpawnActorAtPosition({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}MAP.PLongIntValue(@TileX)^{$ENDIF}, 219);
 end;
 
