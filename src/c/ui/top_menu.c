@@ -115,7 +115,7 @@ void TMenuCloseButton__Activate(void *Self)
 void DrawMenuRows(uint16_t UnusedMode)
 {
     int UnusedFrameWord;
-    TRegionChildNode *FirstChild, *SecondChild;
+    TRegionChildNode *LodgingNode, *FacilityNode;
     int Count, Index;
     TMenuEntryView *With; /* with Entries^[Index]^ */
     uint8_t Temp[256];
@@ -126,25 +126,25 @@ void DrawMenuRows(uint16_t UnusedMode)
     switch (MenuMode) {
         case 0:
         case 1:
-            FirstChild = FirstRegionChildHead;
+            LodgingNode = LodgingListHead;
             Count = 0;
-            for (; FirstChild != 0; FirstChild = FirstChild->Next) {
-                With = (TMenuEntryView *)FirstChild;
+            for (; LodgingNode != 0; LodgingNode = LodgingNode->Next) {
+                With = (TMenuEntryView *)LodgingNode;
                 if (Count <= 500 && TileOwnerIdMap[With->TileX][With->TileY] == 1 &&
                     PlacementRules[With->BuildingKind].ClassID == MenuMode) {
-                    MenuEntries[Count] = (TMenuEntryView *)FirstChild;
+                    MenuEntries[Count] = (TMenuEntryView *)LodgingNode;
                     Count++;
                 }
             }
             break;
         default:
-            SecondChild = SecondRegionChildHead;
+            FacilityNode = FacilityListHead;
             Count = 0;
-            for (; SecondChild != 0; SecondChild = SecondChild->Next) {
-                With = (TMenuEntryView *)SecondChild;
+            for (; FacilityNode != 0; FacilityNode = FacilityNode->Next) {
+                With = (TMenuEntryView *)FacilityNode;
                 if (Count <= 500 && TileOwnerIdMap[With->TileX][With->TileY] == 1 &&
                     PlacementRules[With->BuildingKind].ClassID == MenuMode) {
-                    MenuEntries[Count] = (TMenuEntryView *)SecondChild;
+                    MenuEntries[Count] = (TMenuEntryView *)FacilityNode;
                     Count++;
                 }
             }

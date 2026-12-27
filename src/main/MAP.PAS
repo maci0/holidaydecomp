@@ -770,10 +770,10 @@ var
 {$ENDIF}
   AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView;
   RegionAccountingCursor: Pointer;
-  FirstChildReferenceCursor: Pointer;
-  SecondChildReferenceCursor: Pointer;
-  FirstChildAccountingCursor: Pointer;
-  SecondChildAccountingCursor: Pointer;
+  LodgingReferenceCursor: Pointer;
+  FacilityReferenceCursor: Pointer;
+  LodgingAccountingCursor: Pointer;
+  FacilityAccountingCursor: Pointer;
   PlacementValueCursor: Pointer;
   AccountingTotal: LongInt;
   UnusedAfterAccountingTotal: array[0..3] of Byte;
@@ -1096,20 +1096,20 @@ var
 {$ENDIF}
   FinanceMenuFormPtr: Pointer;
 {$IFDEF WIN32}
-  PlacementHeadOffset, RegionHeadOffset, FirstRegionChildHeadOffset, SecondRegionChildHeadOffset: Pointer;
+  PlacementHeadOffset, RegionHeadOffset, LodgingHeadOffset, FacilityHeadOffset: Pointer;
 {$ELSE}
   PlacementHeadOffset: Word;
   PlacementHeadSelector: Word;
   RegionHeadOffset: Word;
   RegionHeadSelector: Word;
-  FirstRegionChildHeadOffset: Word;
-  FirstRegionChildHeadSelector: Word;
-  SecondRegionChildHeadOffset: Word;
-  SecondRegionChildHeadSelector: Word;
+  LodgingHeadOffset: Word;
+  LodgingHeadSelector: Word;
+  FacilityHeadOffset: Word;
+  FacilityHeadSelector: Word;
 {$ENDIF}
   PlacementNodeCount: Word;
-  FirstRegionChildCount: Word;
-  SecondRegionChildCount: Word;
+  LodgingCount: Word;
+  FacilityCount: Word;
   GlobalStatisticsSlotStorage: array[0..5] of Byte;
   ActorStatusPtr: PActorStatusTable;
   ActorLoanRequestFlags: array[0..7] of Byte;

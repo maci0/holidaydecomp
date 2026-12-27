@@ -28,10 +28,10 @@ typedef struct TAccountingCategoryNode {
     uint8_t ValueRatioScore;
 } TAccountingCategoryNode;
 
-extern TAccountingLodgingNode *NEAR LodgingCursor; /* MAP.FirstChildAccountingCursor */
-extern TAccountingLodgingNode *NEAR LodgingHead;   /* MAP.FirstRegionChildHeadOffset */
-extern TAccountingCategoryNode *NEAR CategoryCursor;   /* MAP.SecondChildAccountingCursor */
-extern TAccountingCategoryNode *NEAR CategoryHead;     /* MAP.SecondRegionChildHeadOffset */
+extern TAccountingLodgingNode *NEAR LodgingCursor; /* MAP.LodgingAccountingCursor */
+extern TAccountingLodgingNode *NEAR LodgingHead;   /* MAP.LodgingHeadOffset */
+extern TAccountingCategoryNode *NEAR CategoryCursor;   /* MAP.FacilityAccountingCursor */
+extern TAccountingCategoryNode *NEAR CategoryHead;     /* MAP.FacilityHeadOffset */
 
 /* ABRECHNE.TTouristTileStorageView. */
 typedef struct TTouristTileStorageView {

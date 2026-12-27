@@ -1111,25 +1111,25 @@ void NEAR BalanceActorLoans(uint8_t ActorIndex)
 uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Actor)
 {
     int BestPercent;
-    TFirstRegionChild *FirstChild;
-    TSecondRegionChild *SecondChild;
+    TLodgingNode *LodgingNode;
+    TFacilityNode *FacilityNode;
     BestPercent = 100;
-    FirstChild = (TFirstRegionChild *)FirstRegionChildHead;
-    while (FirstChild != 0) {
-        const TFirstRegionChild *With; /* with FirstChild^ */
-        With = FirstChild;
+    LodgingNode = (TLodgingNode *)LodgingListHead;
+    while (LodgingNode != 0) {
+        const TLodgingNode *With; /* with LodgingNode^ */
+        With = LodgingNode;
         if (TileOwnerIdMap[With->Node.X][With->Node.Y] == Actor)
             if (BuildingPrices[With->Node.StructureKind].MaintenanceCost > With->Fee * With->OccupiedGuests)
                 if (CAPACITY_PERCENT(With) < BestPercent) {
                     *SelectedCoord = *(const TPoint *)&With->Node.X;
                     BestPercent = CAPACITY_PERCENT(With);
                 }
-        FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
+        LodgingNode = (TLodgingNode *)LodgingNode->Node.Next;
     }
-    SecondChild = (TSecondRegionChild *)SecondRegionChildHead;
-    while (SecondChild != 0) {
-        const TSecondRegionChild *With; /* with SecondChild^ */
-        With = SecondChild;
+    FacilityNode = (TFacilityNode *)FacilityListHead;
+    while (FacilityNode != 0) {
+        const TFacilityNode *With; /* with FacilityNode^ */
+        With = FacilityNode;
         if (TileOwnerIdMap[With->Node.X][With->Node.Y] == Actor)
             if (BuildingPrices[With->Node.StructureKind].MaintenanceCost >
                 With->Price * (uint16_t)With->AllocatedPercent / 100)
@@ -1138,7 +1138,7 @@ uint8_t NEAR FindLowestEligibleBuildingPercent(TPoint *SelectedCoord, uint8_t Ac
                         *SelectedCoord = *(const TPoint *)&With->Node.X;
                         BestPercent = With->AllocatedPercent;
                     }
-        SecondChild = (TSecondRegionChild *)SecondChild->Node.Next;
+        FacilityNode = (TFacilityNode *)FacilityNode->Node.Next;
     }
     return BestPercent < 100;
 }

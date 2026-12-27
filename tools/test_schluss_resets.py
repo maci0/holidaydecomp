@@ -9,8 +9,8 @@ class SchlussResetTest(unittest.TestCase):
     def test_reset_reuses_map_storage(self):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         for name, head, count in (
-            ("ResetFirstRegionChildList", "FirstRegionChildHeadOffset", "FirstRegionChildCount"),
-            ("ResetSecondRegionChildList", "SecondRegionChildHeadOffset", "SecondRegionChildCount"),
+            ("ResetLodgingList", "LodgingHeadOffset", "LodgingCount"),
+            ("ResetFacilityList", "FacilityHeadOffset", "FacilityCount"),
             ("ResetPlacementList", "PlacementHeadOffset", "PlacementNodeCount"),
         ):
             with self.subTest(name=name):

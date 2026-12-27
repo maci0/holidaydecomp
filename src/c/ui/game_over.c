@@ -607,19 +607,19 @@ void TSchlussform__Panel1Click(TObject Sender, void *Self)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d19ac */
-void ResetFirstRegionChildList(void)
+void ResetLodgingList(void)
 {
-    FirstRegionChildHeadOffset = 0;
-    FirstRegionChildCount = 0;
+    LodgingHeadOffset = 0;
+    LodgingCount = 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d19be */
-void ResetSecondRegionChildList(void)
+void ResetFacilityList(void)
 {
-    SecondRegionChildHeadOffset = 0;
-    SecondRegionChildCount = 0;
+    FacilityHeadOffset = 0;
+    FacilityCount = 0;
 }
 #endif
 
@@ -634,7 +634,7 @@ void ResetPlacementList(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d19e2 */
-void ResetFirstRegionChildReferences(TRegionChildReference **Head)
+void ResetLodgingReferences(TRegionChildReference **Head)
 {
     *Head = 0;
 }
@@ -642,7 +642,7 @@ void ResetFirstRegionChildReferences(TRegionChildReference **Head)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d19f5 */
-void ResetSecondRegionChildReferences(TRegionChildReference **Head)
+void ResetFacilityReferences(TRegionChildReference **Head)
 {
     *Head = 0;
 }
@@ -650,12 +650,12 @@ void ResetSecondRegionChildReferences(TRegionChildReference **Head)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1a08 */
-void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
+void AddLodgingNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
 {
-    TFirstRegionChild *Node;
+    TLodgingNode *Node;
     TRegionState *Parent;
-    TFirstRegionChild *With; /* with Node^ */
-    Node = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
+    TLodgingNode *With; /* with Node^ */
+    Node = GetMem(LODGING_NODE_BYTES);
     With = Node;
     With->Node.X = TileX;
     With->Node.Y = TileY;
@@ -670,22 +670,22 @@ void AddFirstRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
     With->Node.DistanceLookupValue = (RoadConnectionConversions + 1)[FindEligibleRegionTileDistance(
         With->Node.X, With->Node.Y, Footprints[With->Node.StructureKind].Width + With->Node.X - 1,
         Footprints[With->Node.StructureKind].Height + With->Node.Y - 1)];
-    With->Node.Next = FirstRegionChildHead;
-    FirstRegionChildHead = &Node->Node;
-    FirstRegionChildCount++;
-    Parent = FindRegionById(GetRegionIdAtCell(FirstRegionChildHead->X, FirstRegionChildHead->Y));
-    PrependFirstRegionChildReference(&Parent->FirstChildReferences, FirstRegionChildHead);
+    With->Node.Next = LodgingListHead;
+    LodgingListHead = &Node->Node;
+    LodgingCount++;
+    Parent = FindRegionById(GetRegionIdAtCell(LodgingListHead->X, LodgingListHead->Y));
+    PrependLodgingReference(&Parent->LodgingReferences, LodgingListHead);
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1b3e */
-void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
+void AddFacilityNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
 {
-    TSecondRegionChild *Node;
+    TFacilityNode *Node;
     TRegionState *Parent;
-    TSecondRegionChild *With; /* with Node^ */
-    Node = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
+    TFacilityNode *With; /* with Node^ */
+    Node = GetMem(FACILITY_NODE_BYTES);
     With = Node;
     With->Node.StructureKind = StructureKind;
     With->Node.X = TileX;
@@ -694,7 +694,7 @@ void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
         With->Node.X, With->Node.Y, Footprints[With->Node.StructureKind].Width + With->Node.X - 1,
         Footprints[With->Node.StructureKind].Height + With->Node.Y - 1)];
     With->Node.Condition = FULL_BUILDING_CONDITION;
-    With->Node.Next = SecondRegionChildHead;
+    With->Node.Next = FacilityListHead;
     With->Node.WeightedTargetPercent = PlacementRules[With->Node.StructureKind].BaseScore;
     With->AllocatedCount = 0;
     With->RequestedCount = 0;
@@ -702,10 +702,10 @@ void AddSecondRegionChild(uint8_t TileX, uint8_t TileY, uint8_t StructureKind)
     With->AllocatedPercent = 0;
     With->Price = BuildingPrices[With->Node.StructureKind].RevenueRate;
     With->ValueRatioScore = 0;
-    SecondRegionChildHead = &Node->Node;
-    SecondRegionChildCount++;
-    Parent = FindRegionById(GetRegionIdAtCell(SecondRegionChildHead->X, SecondRegionChildHead->Y));
-    PrependSecondRegionChildReference(&Parent->SecondChildReferences, SecondRegionChildHead);
+    FacilityListHead = &Node->Node;
+    FacilityCount++;
+    Parent = FindRegionById(GetRegionIdAtCell(FacilityListHead->X, FacilityListHead->Y));
+    PrependFacilityReference(&Parent->FacilityReferences, FacilityListHead);
 }
 #endif
 
@@ -733,7 +733,7 @@ void AddPlacementNode(uint8_t TileX, uint8_t TileY, uint8_t StructureKind, uint8
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1d05 */
-void PrependFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
+void PrependLodgingReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node;
     TRegionChildReference *With;
@@ -747,7 +747,7 @@ void PrependFirstRegionChildReference(TRegionChildReference **Head, TRegionChild
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1d55 */
-void PrependSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
+void PrependFacilityReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node;
     TRegionChildReference *With;
@@ -761,7 +761,7 @@ void PrependSecondRegionChildReference(TRegionChildReference **Head, TRegionChil
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1da5 */
-void AppendFirstRegionChildReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
+void AppendLodgingReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
 {
     TRegionChildReference *Tail;
     if (*Head == 0)
@@ -778,7 +778,7 @@ void AppendFirstRegionChildReferences(TRegionChildReference **Head, TRegionChild
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1e09 */
-void AppendSecondRegionChildReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
+void AppendFacilityReferences(TRegionChildReference **Head, TRegionChildReference *SourceHead)
 {
     TRegionChildReference *Tail;
     if (*Head == 0)
@@ -795,25 +795,25 @@ void AppendSecondRegionChildReferences(TRegionChildReference **Head, TRegionChil
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1e6d */
-void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
+void RemoveLodgingNodeAtTile(uint8_t TileX, uint8_t TileY)
 {
     TRegionChildNode *Current, *Previous;
     uint8_t Found;
     TRegionState *Parent;
-    if (FirstRegionChildHead == 0)
+    if (LodgingListHead == 0)
         return;
-    Current = FirstRegionChildHead;
-    Previous = FirstRegionChildHead;
+    Current = LodgingListHead;
+    Previous = LodgingListHead;
     Found = 0;
-    if (TileX == FirstRegionChildHead->X && TileY == FirstRegionChildHead->Y) {
-        Parent = FindRegionById(GetRegionIdAtCell(FirstRegionChildHead->X, FirstRegionChildHead->Y));
-        RemoveFirstRegionChildReference(&Parent->FirstChildReferences, FirstRegionChildHead);
-        FirstRegionChildHead = FirstRegionChildHead->Next;
-        FreeMem(Current, FIRST_REGION_CHILD_NODE_BYTES);
+    if (TileX == LodgingListHead->X && TileY == LodgingListHead->Y) {
+        Parent = FindRegionById(GetRegionIdAtCell(LodgingListHead->X, LodgingListHead->Y));
+        RemoveLodgingReference(&Parent->LodgingReferences, LodgingListHead);
+        LodgingListHead = LodgingListHead->Next;
+        FreeMem(Current, LODGING_NODE_BYTES);
         Found = 1;
-        FirstRegionChildCount--;
+        LodgingCount--;
     } else {
-        Current = FirstRegionChildHead->Next;
+        Current = LodgingListHead->Next;
         while (Current != 0 && Found == 0) {
             if (TileX == Current->X && TileY == Current->Y)
                 Found = 1;
@@ -824,10 +824,10 @@ void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
         }
         if (Found) {
             Parent = FindRegionById(GetRegionIdAtCell(Current->X, Current->Y));
-            RemoveFirstRegionChildReference(&Parent->FirstChildReferences, Current);
+            RemoveLodgingReference(&Parent->LodgingReferences, Current);
             Previous->Next = Current->Next;
-            FreeMem(Current, FIRST_REGION_CHILD_NODE_BYTES);
-            FirstRegionChildCount--;
+            FreeMem(Current, LODGING_NODE_BYTES);
+            LodgingCount--;
         }
     }
 }
@@ -835,25 +835,25 @@ void RemoveFirstRegionChildAtTile(uint8_t TileX, uint8_t TileY)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d1fe0 */
-void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY)
+void RemoveFacilityNodeAtTile(uint8_t TileX, uint8_t TileY)
 {
     TRegionChildNode *Current, *Previous;
     uint8_t Found;
     TRegionState *Parent;
-    if (SecondRegionChildHead == 0)
+    if (FacilityListHead == 0)
         return;
-    Current = SecondRegionChildHead;
-    Previous = SecondRegionChildHead;
+    Current = FacilityListHead;
+    Previous = FacilityListHead;
     Found = 0;
-    if (TileX == SecondRegionChildHead->X && TileY == SecondRegionChildHead->Y) {
-        Parent = FindRegionById(GetRegionIdAtCell(SecondRegionChildHead->X, SecondRegionChildHead->Y));
-        RemoveSecondRegionChildReference(&Parent->SecondChildReferences, SecondRegionChildHead);
-        SecondRegionChildHead = SecondRegionChildHead->Next;
-        FreeMem(Current, SECOND_REGION_CHILD_NODE_BYTES);
+    if (TileX == FacilityListHead->X && TileY == FacilityListHead->Y) {
+        Parent = FindRegionById(GetRegionIdAtCell(FacilityListHead->X, FacilityListHead->Y));
+        RemoveFacilityReference(&Parent->FacilityReferences, FacilityListHead);
+        FacilityListHead = FacilityListHead->Next;
+        FreeMem(Current, FACILITY_NODE_BYTES);
         Found = 1;
-        SecondRegionChildCount--;
+        FacilityCount--;
     } else {
-        Current = SecondRegionChildHead->Next;
+        Current = FacilityListHead->Next;
         while (Current != 0 && Found == 0) {
             if (TileX == Current->X && TileY == Current->Y)
                 Found = 1;
@@ -864,10 +864,10 @@ void RemoveSecondRegionChildAtTile(uint8_t TileX, uint8_t TileY)
         }
         if (Found) {
             Parent = FindRegionById(GetRegionIdAtCell(Current->X, Current->Y));
-            RemoveSecondRegionChildReference(&Parent->SecondChildReferences, Current);
+            RemoveFacilityReference(&Parent->FacilityReferences, Current);
             Previous->Next = Current->Next;
-            FreeMem(Current, SECOND_REGION_CHILD_NODE_BYTES);
-            SecondRegionChildCount--;
+            FreeMem(Current, FACILITY_NODE_BYTES);
+            FacilityCount--;
         }
     }
 }
@@ -910,7 +910,7 @@ void RemovePlacementNode(TPlacementNode *Placement)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2243 */
-void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
+void RemoveLodgingReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node, *Previous;
     uint8_t Found;
@@ -943,7 +943,7 @@ void RemoveFirstRegionChildReference(TRegionChildReference **Head, TRegionChildN
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d233c */
-void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
+void RemoveFacilityReference(TRegionChildReference **Head, TRegionChildNode *ChildNode)
 {
     TRegionChildReference *Node, *Previous;
     uint8_t Found;
@@ -976,29 +976,29 @@ void RemoveSecondRegionChildReference(TRegionChildReference **Head, TRegionChild
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2435 */
-void FreeFirstRegionChildList(void)
+void FreeLodgingList(void)
 {
-    while (FirstRegionChildHead != 0) {
+    while (LodgingListHead != 0) {
         TRegionChildNode *Next;
-        Next = FirstRegionChildHead->Next;
-        FreeMem(FirstRegionChildHead, FIRST_REGION_CHILD_NODE_BYTES);
-        FirstRegionChildHead = Next;
+        Next = LodgingListHead->Next;
+        FreeMem(LodgingListHead, LODGING_NODE_BYTES);
+        LodgingListHead = Next;
     }
-    FirstRegionChildCount = 0;
+    LodgingCount = 0;
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2479 */
-void FreeSecondRegionChildList(void)
+void FreeFacilityList(void)
 {
-    while (SecondRegionChildHead != 0) {
+    while (FacilityListHead != 0) {
         TRegionChildNode *Next;
-        Next = SecondRegionChildHead->Next;
-        FreeMem(SecondRegionChildHead, SECOND_REGION_CHILD_NODE_BYTES);
-        SecondRegionChildHead = Next;
+        Next = FacilityListHead->Next;
+        FreeMem(FacilityListHead, FACILITY_NODE_BYTES);
+        FacilityListHead = Next;
     }
-    SecondRegionChildCount = 0;
+    FacilityCount = 0;
 }
 #endif
 
@@ -1018,7 +1018,7 @@ void FreePlacementList(void)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2501 */
-void FreeFirstRegionChildReferences(TRegionChildReference **Head)
+void FreeLodgingReferences(TRegionChildReference **Head)
 {
     while (*Head != 0) {
         TRegionChildReference *Next;
@@ -1031,7 +1031,7 @@ void FreeFirstRegionChildReferences(TRegionChildReference **Head)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2549 */
-void FreeSecondRegionChildReferences(TRegionChildReference **Head)
+void FreeFacilityReferences(TRegionChildReference **Head)
 {
     while (*Head != 0) {
         TRegionChildReference *Next;
@@ -1104,8 +1104,8 @@ uint16_t CreateRegion(void)
     _AX = 0;
     With->PalmAndFootprintCount = _AX;
     With->LandTileCount = 1;
-    ResetFirstRegionChildReferences(&With->FirstChildReferences);
-    ResetSecondRegionChildReferences(&With->SecondChildReferences);
+    ResetLodgingReferences(&With->LodgingReferences);
+    ResetFacilityReferences(&With->FacilityReferences);
     With->TileCountBalancePercent = 50;
     With->CompositePercent = 50;
     With->WeightedMeanPercent = 50;
@@ -1147,8 +1147,8 @@ uint16_t MergeRegions(uint16_t TargetId, uint16_t SourceId)
     With->SecondaryRegionCount = With->SecondaryRegionCount + Source->SecondaryRegionCount;
     With->PalmAndFootprintCount = With->PalmAndFootprintCount + Source->PalmAndFootprintCount;
     With->LandTileCount = With->LandTileCount + Source->LandTileCount;
-    AppendFirstRegionChildReferences(&With->FirstChildReferences, Source->FirstChildReferences);
-    AppendSecondRegionChildReferences(&With->SecondChildReferences, Source->SecondChildReferences);
+    AppendLodgingReferences(&With->LodgingReferences, Source->LodgingReferences);
+    AppendFacilityReferences(&With->FacilityReferences, Source->FacilityReferences);
     With->TileCountBalancePercent = 50;
     With->CompositePercent = 50;
     With->WeightedMeanPercent = 50;
@@ -1233,8 +1233,8 @@ void InitializeRegionList(void)
         _AX = 0;
         With->PalmAndFootprintCount = _AX;
         With->LandTileCount = 0;
-        ResetFirstRegionChildReferences(&With->FirstChildReferences);
-        ResetSecondRegionChildReferences(&With->SecondChildReferences);
+        ResetLodgingReferences(&With->LodgingReferences);
+        ResetFacilityReferences(&With->FacilityReferences);
         With->TileCountBalancePercent = 50;
         With->CompositePercent = 50;
         With->WeightedMeanPercent = 50;
@@ -1254,8 +1254,8 @@ void FreeRegionList(void)
     while (RegionHead != 0) {
         TRegionState *Next;
         Next = RegionHead->Next;
-        FreeFirstRegionChildReferences(&RegionHead->FirstChildReferences);
-        FreeSecondRegionChildReferences(&RegionHead->SecondChildReferences);
+        FreeLodgingReferences(&RegionHead->LodgingReferences);
+        FreeFacilityReferences(&RegionHead->FacilityReferences);
         FreeMem(RegionHead, sizeof(TRegionState));
         RegionHead = Next;
     }
@@ -1266,37 +1266,37 @@ void FreeRegionList(void)
 /* ADDRESS: MAIN 0x000d2d49 */
 void NEAR RebuildRegionChildReferences(void)
 {
-    TRegionChildNode *FirstChild, *SecondChild;
+    TRegionChildNode *LodgingNode, *FacilityNode;
     TRegionState *Parent;
-    for (FirstChild = FirstRegionChildHead; FirstChild != 0; FirstChild = FirstChild->Next) {
-        Parent = FindRegionById(GetRegionIdAtCell(FirstChild->X, FirstChild->Y));
-        PrependFirstRegionChildReference(&Parent->FirstChildReferences, FirstChild);
+    for (LodgingNode = LodgingListHead; LodgingNode != 0; LodgingNode = LodgingNode->Next) {
+        Parent = FindRegionById(GetRegionIdAtCell(LodgingNode->X, LodgingNode->Y));
+        PrependLodgingReference(&Parent->LodgingReferences, LodgingNode);
     }
-    for (SecondChild = SecondRegionChildHead; SecondChild != 0; SecondChild = SecondChild->Next) {
-        Parent = FindRegionById(GetRegionIdAtCell(SecondChild->X, SecondChild->Y));
-        PrependSecondRegionChildReference(&Parent->SecondChildReferences, SecondChild);
+    for (FacilityNode = FacilityListHead; FacilityNode != 0; FacilityNode = FacilityNode->Next) {
+        Parent = FindRegionById(GetRegionIdAtCell(FacilityNode->X, FacilityNode->Y));
+        PrependFacilityReference(&Parent->FacilityReferences, FacilityNode);
     }
 }
 #endif
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2e05 */
-void NEAR ReadFirstRegionChildren(void *StateFile)
+void NEAR ReadLodgingNodes(void *StateFile)
 {
     uint16_t NodeIndex;
     TRegionChildNode *Node, *Current;
     uint16_t Last;
-    FreeFirstRegionChildList();
-    BlockRead(StateFile, &FirstRegionChildCount, 2, 0);
-    if (FirstRegionChildCount > 0) {
-        *(void *NEAR *)&FirstRegionChildHead = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
-        BlockRead(StateFile, FirstRegionChildHead, FIRST_REGION_CHILD_NODE_BYTES, 0);
+    FreeLodgingList();
+    BlockRead(StateFile, &LodgingCount, 2, 0);
+    if (LodgingCount > 0) {
+        *(void *NEAR *)&LodgingListHead = GetMem(LODGING_NODE_BYTES);
+        BlockRead(StateFile, LodgingListHead, LODGING_NODE_BYTES, 0);
     }
-    Current = FirstRegionChildHead;
-    Last = FirstRegionChildCount;
+    Current = LodgingListHead;
+    Last = LodgingCount;
     for (NodeIndex = 2; NodeIndex <= Last; NodeIndex++) {
-        Node = GetMem(FIRST_REGION_CHILD_NODE_BYTES);
-        BlockRead(StateFile, Node, FIRST_REGION_CHILD_NODE_BYTES, 0);
+        Node = GetMem(LODGING_NODE_BYTES);
+        BlockRead(StateFile, Node, LODGING_NODE_BYTES, 0);
         Current->Next = Node;
         Current = Node;
     }
@@ -1305,22 +1305,22 @@ void NEAR ReadFirstRegionChildren(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2ebc */
-void NEAR ReadSecondRegionChildren(void *StateFile)
+void NEAR ReadFacilityNodes(void *StateFile)
 {
     uint16_t NodeIndex;
     TRegionChildNode *Node, *Current;
     uint16_t Last;
-    FreeSecondRegionChildList();
-    BlockRead(StateFile, &SecondRegionChildCount, 2, 0);
-    if (SecondRegionChildCount > 0) {
-        *(void *NEAR *)&SecondRegionChildHead = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
-        BlockRead(StateFile, SecondRegionChildHead, SECOND_REGION_CHILD_NODE_BYTES, 0);
+    FreeFacilityList();
+    BlockRead(StateFile, &FacilityCount, 2, 0);
+    if (FacilityCount > 0) {
+        *(void *NEAR *)&FacilityListHead = GetMem(FACILITY_NODE_BYTES);
+        BlockRead(StateFile, FacilityListHead, FACILITY_NODE_BYTES, 0);
     }
-    Current = SecondRegionChildHead;
-    Last = SecondRegionChildCount;
+    Current = FacilityListHead;
+    Last = FacilityCount;
     for (NodeIndex = 2; NodeIndex <= Last; NodeIndex++) {
-        Node = GetMem(SECOND_REGION_CHILD_NODE_BYTES);
-        BlockRead(StateFile, Node, SECOND_REGION_CHILD_NODE_BYTES, 0);
+        Node = GetMem(FACILITY_NODE_BYTES);
+        BlockRead(StateFile, Node, FACILITY_NODE_BYTES, 0);
         Current->Next = Node;
         Current = Node;
     }
@@ -1329,16 +1329,16 @@ void NEAR ReadSecondRegionChildren(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2f73 */
-void NEAR WriteFirstRegionChildren(void *StateFile)
+void NEAR WriteLodgingNodes(void *StateFile)
 {
     uint16_t NodeIndex;
     TRegionChildNode *Current;
     uint16_t Last;
-    Current = FirstRegionChildHead;
-    BlockWrite(StateFile, &FirstRegionChildCount, 2, 0);
-    Last = FirstRegionChildCount;
+    Current = LodgingListHead;
+    BlockWrite(StateFile, &LodgingCount, 2, 0);
+    Last = LodgingCount;
     for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
-        BlockWrite(StateFile, Current, FIRST_REGION_CHILD_NODE_BYTES, 0);
+        BlockWrite(StateFile, Current, LODGING_NODE_BYTES, 0);
         Current = Current->Next;
     }
 }
@@ -1346,16 +1346,16 @@ void NEAR WriteFirstRegionChildren(void *StateFile)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000d2fe1 */
-void NEAR WriteSecondRegionChildren(void *StateFile)
+void NEAR WriteFacilityNodes(void *StateFile)
 {
     uint16_t NodeIndex;
     TRegionChildNode *Current;
     uint16_t Last;
-    Current = SecondRegionChildHead;
-    BlockWrite(StateFile, &SecondRegionChildCount, 2, 0);
-    Last = SecondRegionChildCount;
+    Current = FacilityListHead;
+    BlockWrite(StateFile, &FacilityCount, 2, 0);
+    Last = FacilityCount;
     for (NodeIndex = 1; NodeIndex <= Last; NodeIndex++) {
-        BlockWrite(StateFile, Current, SECOND_REGION_CHILD_NODE_BYTES, 0);
+        BlockWrite(StateFile, Current, FACILITY_NODE_BYTES, 0);
         Current = Current->Next;
     }
 }
@@ -1409,16 +1409,16 @@ void NEAR ReadRegionNodes(void *StateFile)
     if (HighestRegionId > 0) {
         *(void *NEAR *)&RegionHead = GetMem(sizeof(TRegionState));
         BlockRead(StateFile, RegionHead, sizeof(TRegionState), 0);
-        ResetFirstRegionChildReferences(&RegionHead->FirstChildReferences);
-        ResetSecondRegionChildReferences(&RegionHead->SecondChildReferences);
+        ResetLodgingReferences(&RegionHead->LodgingReferences);
+        ResetFacilityReferences(&RegionHead->FacilityReferences);
     }
     Current = RegionHead;
     Last = HighestRegionId;
     for (NodeIndex = 2; NodeIndex <= Last; NodeIndex++) {
         Node = GetMem(sizeof(TRegionState));
         BlockRead(StateFile, Node, sizeof(TRegionState), 0);
-        ResetFirstRegionChildReferences(&Node->FirstChildReferences);
-        ResetSecondRegionChildReferences(&Node->SecondChildReferences);
+        ResetLodgingReferences(&Node->LodgingReferences);
+        ResetFacilityReferences(&Node->FacilityReferences);
         Current->Next = Node;
         Current = Node;
     }
@@ -1448,8 +1448,8 @@ void NEAR WriteRegionNodes(void *StateFile)
 void ReadRegionState(void *StateFile)
 {
     ReadRegionNodes(StateFile);
-    ReadFirstRegionChildren(StateFile);
-    ReadSecondRegionChildren(StateFile);
+    ReadLodgingNodes(StateFile);
+    ReadFacilityNodes(StateFile);
     ReadPlacementNodes(StateFile);
     RebuildRegionChildReferences();
 }
@@ -1460,8 +1460,8 @@ void ReadRegionState(void *StateFile)
 void WriteRegionState(void *StateFile)
 {
     WriteRegionNodes(StateFile);
-    WriteFirstRegionChildren(StateFile);
-    WriteSecondRegionChildren(StateFile);
+    WriteLodgingNodes(StateFile);
+    WriteFacilityNodes(StateFile);
     WritePlacementNodes(StateFile);
 }
 #endif

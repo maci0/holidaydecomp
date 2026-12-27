@@ -322,8 +322,8 @@ end;
 procedure CountNodes(Company: Byte; out Placements, Damaged, FullCond: Integer);
 var
   PNode: SCHLUSS.PPlacementNode;
-  FNode: SCHLUSS.PFirstRegionChildNode;
-  SNode: SCHLUSS.PSecondRegionChildNode;
+  FNode: SCHLUSS.PLodgingNode;
+  SNode: SCHLUSS.PFacilityNode;
 begin
   Placements := 0;
   Damaged := 0;
@@ -338,7 +338,7 @@ begin
         Inc(Placements);
     PNode := PNode^.Next;
   end;
-  FNode := SCHLUSS.PFirstRegionChildNode(MAP.FirstRegionChildHeadOffset);
+  FNode := SCHLUSS.PLodgingNode(MAP.LodgingHeadOffset);
   while FNode <> nil do
   begin
     with FNode^ do
@@ -347,7 +347,7 @@ begin
         if Condition >= FullConditionThreshold then Inc(FullCond) else Inc(Damaged);
     FNode := FNode^.Next;
   end;
-  SNode := SCHLUSS.PSecondRegionChildNode(MAP.SecondRegionChildHeadOffset);
+  SNode := SCHLUSS.PFacilityNode(MAP.FacilityHeadOffset);
   while SNode <> nil do
   begin
     with SNode^ do

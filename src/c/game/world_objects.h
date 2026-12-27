@@ -8,7 +8,7 @@
 /* WORLDOBJ.TGlobalStatisticsView. */
 typedef struct TGlobalStatisticsView {
     uint16_t ClassNineOrTenRegionCount;
-    TRegionStatistics FirstBoard, SecondBoard;
+    TRegionStatistics CapacityBoard, GuestBoard;
     uint8_t WaveValue;
 } TGlobalStatisticsView;
 

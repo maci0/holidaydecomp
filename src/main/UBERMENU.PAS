@@ -230,10 +230,10 @@ type
 var
   Colors: TMenuRowColorView absolute SCHLUSS.Data3200;
   UnusedFrameWord: Integer;
-  FirstChild, SecondChild: PMenuEntryView;
+  LodgingNode, FacilityNode: PMenuEntryView;
   Count, Index: Integer;
-  FirstChildHead: PMenuEntryView absolute FirstRegionChildHeadOffset;
-  SecondChildHead: PMenuEntryView absolute SecondRegionChildHeadOffset;
+  LodgingHead: PMenuEntryView absolute LodgingHeadOffset;
+  FacilityHead: PMenuEntryView absolute FacilityHeadOffset;
 begin
   UnusedFrameWord := 0;
 {$IFDEF PLUS}
@@ -248,35 +248,35 @@ begin
   case MenuMode of
     0, 1:
       begin
-        FirstChild := FirstChildHead;
+        LodgingNode := LodgingHead;
         Count := 0;
-        while FirstChild <> nil do
+        while LodgingNode <> nil do
         begin
-          with FirstChild^ do
+          with LodgingNode^ do
             if (Count <= 500) and
               (TileOwnerIdMap^[TileX, TileY] = ActiveCompany) and
               (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
             begin
-              Entries^[Count] := FirstChild;
+              Entries^[Count] := LodgingNode;
               Inc(Count);
             end;
-          FirstChild := FirstChild^.Next;
+          LodgingNode := LodgingNode^.Next;
         end;
       end;
   else
-    SecondChild := SecondChildHead;
+    FacilityNode := FacilityHead;
     Count := 0;
-    while SecondChild <> nil do
+    while FacilityNode <> nil do
     begin
-      with SecondChild^ do
+      with FacilityNode^ do
         if (Count <= 500) and
           (TileOwnerIdMap^[TileX, TileY] = ActiveCompany) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
         begin
-          Entries^[Count] := SecondChild;
+          Entries^[Count] := FacilityNode;
           Inc(Count);
         end;
-      SecondChild := SecondChild^.Next;
+      FacilityNode := FacilityNode^.Next;
     end;
   end;
   Limit := Count - 1;

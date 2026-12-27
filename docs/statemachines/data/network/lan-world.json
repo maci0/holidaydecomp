@@ -228,8 +228,8 @@
       "event": "lists-ready",
       "calls": [
         "FreeRegionList",
-        "FreeFirstRegionChildList",
-        "FreeSecondRegionChildList",
+        "FreeLodgingList",
+        "FreeFacilityList",
         "FreePlacementList"
       ]
     },

@@ -140,8 +140,8 @@ type
 
   PRegionLink = ^PRegionState;
   PPlacementLink = ^PPlacementNode;
-  PFirstRegionChildNodeLink = ^PFirstRegionChildNode;
-  PSecondRegionChildNodeLink = ^PSecondRegionChildNode;
+  PLodgingNodeLink = ^PLodgingNode;
+  PFacilityNodeLink = ^PFacilityNode;
 
 const
   { LANCODE knows these layouts only by their sizes. }
@@ -164,8 +164,8 @@ var
   HiddenTiles: array[0..MaxHiddenTiles - 1] of THiddenTile; { no figures of the host are shown there for a while }
   HiddenCount: Integer;
   PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
-  FirstHead: PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
+  FirstHead: PLodgingNode absolute MAP.LodgingHeadOffset;
+  SecondHead: PFacilityNode absolute MAP.FacilityHeadOffset;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
@@ -311,8 +311,8 @@ var
   Calendar: PCalendarState;
   Finance: TGeldmenuform;
   Placement: PPlacementNode;
-  First: PFirstRegionChildNode;
-  Second: PSecondRegionChildNode;
+  First: PLodgingNode;
+  Second: PFacilityNode;
   Region: PRegionState;
   List: TLanList;
   Counts: TLanCounts;
@@ -352,8 +352,8 @@ begin
   CaptureRules(Header.Rules);
   for I := 1 to 2 do Header.LanNames[I] := DATEN.LanNames[I];
   Header.PlacementCount := PlacementNodeCount;
-  Header.FirstCount := FirstRegionChildCount;
-  Header.SecondCount := SecondRegionChildCount;
+  Header.FirstCount := LodgingCount;
+  Header.SecondCount := FacilityCount;
   Header.RegionCount := HighestRegionId;
   Move(Header.PlacementCount, Counts, SizeOf(Counts));
   World.Header := @Header;
@@ -423,8 +423,8 @@ end;
 procedure RemoveBuiltChoices;
 var
   Placement: PPlacementNode;
-  First: PFirstRegionChildNode;
-  Second: PSecondRegionChildNode;
+  First: PLodgingNode;
+  Second: PFacilityNode;
   Menu: BAUMENU.TBaumenue;
   Before: Integer;
 
@@ -769,13 +769,13 @@ var
   SameKeys, NewRegions: Boolean;
   Finance: TGeldmenuform;
   Placement, Placements: PPlacementNode;
-  First, FirstList: PFirstRegionChildNode;
-  Second, SecondList: PSecondRegionChildNode;
+  First, FirstList: PLodgingNode;
+  Second, SecondList: PFacilityNode;
   Region, Regions: PRegionState;
   RegionLink: PRegionLink;
   PlacementLink: PPlacementLink;
-  FirstLink: PFirstRegionChildNodeLink;
-  SecondLink: PSecondRegionChildNodeLink;
+  FirstLink: PLodgingNodeLink;
+  SecondLink: PFacilityNodeLink;
   PlacementData: ^TPlacements;
   FirstData, SecondData: ^TBuildings;
   RegionData: ^TRegions;
@@ -783,7 +783,7 @@ var
   I, X, Y, Kind, ClassId, Width, Height, CellOffset, OriginX, OriginY: Integer;
   ChangedCount, Series, Sample: Integer;
 
-  procedure FillFirst(var Node: TFirstRegionChildNode; const BuildingData: TBuilding);
+  procedure FillFirst(var Node: TLodgingNode; const BuildingData: TBuilding);
   begin
     Node.UnsignedX := BuildingData.X;
     Node.UnsignedY := BuildingData.Y;
@@ -796,7 +796,7 @@ var
     Node.ValueRatioScore := BuildingData.ValueScore;
   end;
 
-  procedure FillSecond(var Node: TSecondRegionChildNode; const BuildingData: TBuilding);
+  procedure FillSecond(var Node: TFacilityNode; const BuildingData: TBuilding);
   begin
     Node.UnsignedX := BuildingData.X;
     Node.UnsignedY := BuildingData.Y;
@@ -1052,7 +1052,7 @@ begin
       for I := 0 to Integer(Header^.FirstCount) - 1 do
       begin
         New(First);
-        FillChar(First^, SizeOf(TFirstRegionChildNode), 0);
+        FillChar(First^, SizeOf(TLodgingNode), 0);
         FirstLink^ := First;
         FirstLink := @First^.Next;
         FillFirst(First^, FirstData^[I]);
@@ -1061,7 +1061,7 @@ begin
       for I := 0 to Integer(Header^.SecondCount) - 1 do
       begin
         New(Second);
-        FillChar(Second^, SizeOf(TSecondRegionChildNode), 0);
+        FillChar(Second^, SizeOf(TFacilityNode), 0);
         SecondLink^ := Second;
         SecondLink := @Second^.Next;
         FillSecond(Second^, SecondData^[I]);
@@ -1077,8 +1077,8 @@ begin
       end;
 
       FreeRegionList;
-      FreeFirstRegionChildList;
-      FreeSecondRegionChildList;
+      FreeLodgingList;
+      FreeFacilityList;
       FreePlacementList;
       RegionHead := Regions;
       FirstHead := FirstList;
@@ -1089,8 +1089,8 @@ begin
       SecondList := nil;
       Placements := nil;
       HighestRegionId := Header^.RegionCount;
-      FirstRegionChildCount := Header^.FirstCount;
-      SecondRegionChildCount := Header^.SecondCount;
+      LodgingCount := Header^.FirstCount;
+      FacilityCount := Header^.SecondCount;
       PlacementNodeCount := Header^.PlacementCount;
     finally
       while Placements <> nil do

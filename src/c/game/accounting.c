@@ -37,13 +37,13 @@ uint8_t NEAR IsActorNewlyBankrupt(uint8_t ActorIndex)
 int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
 {
     AccountingTotal = 0;
-    SecondChildAccountingCursor = SecondRegionChildHead;
-    while (SecondChildAccountingCursor != 0) {
-        const TAccountingCategoryNode *With; /* with SecondChildAccountingCursor^ */
-        With = SecondChildAccountingCursor;
+    FacilityAccountingCursor = FacilityListHead;
+    while (FacilityAccountingCursor != 0) {
+        const TAccountingCategoryNode *With; /* with FacilityAccountingCursor^ */
+        With = FacilityAccountingCursor;
         if (With->Kind == SURF_RENTAL_TILE_KIND && TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
             AccountingTotal = AccountingTotal + With->AllocatedQuantity;
-        SecondChildAccountingCursor = ((TAccountingCategoryNode *)SecondChildAccountingCursor)->Next;
+        FacilityAccountingCursor = ((TAccountingCategoryNode *)FacilityAccountingCursor)->Next;
     }
     return AccountingTotal;
 }
@@ -54,13 +54,13 @@ int32_t NEAR SumActorSurfRentalQuantity(uint8_t ActorIndex)
 int32_t NEAR SumActorCampingSiteGuests(uint8_t ActorIndex)
 {
     AccountingTotal = 0;
-    FirstChildAccountingCursor = FirstRegionChildHead;
-    while (FirstChildAccountingCursor != 0) {
+    LodgingAccountingCursor = LodgingListHead;
+    while (LodgingAccountingCursor != 0) {
         const TAccountingLodgingNode *With;
-        With = FirstChildAccountingCursor;
+        With = LodgingAccountingCursor;
         if (With->Kind == CAMPING_SITE_TILE_KIND && TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
             AccountingTotal = With->OccupiedGuests + AccountingTotal;
-        FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next;
+        LodgingAccountingCursor = ((TAccountingLodgingNode *)LodgingAccountingCursor)->Next;
     }
     return AccountingTotal;
 }
@@ -71,13 +71,13 @@ int32_t NEAR SumActorCampingSiteGuests(uint8_t ActorIndex)
 int32_t NEAR SumActorGuestsAboveFee320(uint8_t ActorIndex)
 {
     AccountingTotal = 0;
-    FirstChildAccountingCursor = FirstRegionChildHead;
-    while (FirstChildAccountingCursor != 0) {
-        const TAccountingLodgingNode *With; /* with FirstChildAccountingCursor^ */
-        With = FirstChildAccountingCursor;
+    LodgingAccountingCursor = LodgingListHead;
+    while (LodgingAccountingCursor != 0) {
+        const TAccountingLodgingNode *With; /* with LodgingAccountingCursor^ */
+        With = LodgingAccountingCursor;
         if (TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex && With->Fee > 320)
             AccountingTotal = With->OccupiedGuests + AccountingTotal;
-        FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next;
+        LodgingAccountingCursor = ((TAccountingLodgingNode *)LodgingAccountingCursor)->Next;
     }
     return AccountingTotal;
 }
@@ -125,14 +125,14 @@ uint8_t NEAR HasNineScenario11Objects(uint8_t ActorIndex)
 {
     int QualifyingObjects;
     QualifyingObjects = 0;
-    SecondChildAccountingCursor = SecondRegionChildHead;
-    while (SecondChildAccountingCursor != 0) {
+    FacilityAccountingCursor = FacilityListHead;
+    while (FacilityAccountingCursor != 0) {
         const TAccountingCategoryNode *With;
-        With = SecondChildAccountingCursor;
+        With = FacilityAccountingCursor;
         if (IN_SET(Scenario11Objects, With->Kind) && With->CapacityPercent >= 80 &&
             TileOwnerIdMap[With->TileX][With->TileY] == ActorIndex)
             QualifyingObjects++;
-        SecondChildAccountingCursor = ((TAccountingCategoryNode *)SecondChildAccountingCursor)->Next;
+        FacilityAccountingCursor = ((TAccountingCategoryNode *)FacilityAccountingCursor)->Next;
     }
     return QualifyingObjects >= 9;
 }
@@ -152,14 +152,14 @@ uint8_t NEAR AllRegionsMeetScenario13Threshold(void)
     for (RegionIndex = 0; RegionIndex <= 3000; RegionIndex++) {
         RegionGuestTotals[RegionIndex] = 0;
     }
-    FirstChildAccountingCursor = FirstRegionChildHead;
-    while (FirstChildAccountingCursor != 0) {
-        With.Cell = FirstChildAccountingCursor;
+    LodgingAccountingCursor = LodgingListHead;
+    while (LodgingAccountingCursor != 0) {
+        With.Cell = LodgingAccountingCursor;
         if (TileOwnerIdMap[With.Cell->TileX][With.Cell->TileY] == PLAYER) {
             CellRegionId = GetRegionIdAtCell(With.Cell->TileX, With.Cell->TileY);
             RegionGuestTotals[CellRegionId] = With.Cell->OccupiedGuests + RegionGuestTotals[CellRegionId];
         }
-        FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next;
+        LodgingAccountingCursor = ((TAccountingLodgingNode *)LodgingAccountingCursor)->Next;
     }
     AllRegionsMeetThreshold = 1;
     RegionAccountingCursor = RegionHead;
@@ -471,13 +471,13 @@ int32_t NEAR ComputeBuildingCurrentValue(TObject Node)
             AccountingTotal = Value + AccountingTotal;                                                                 \
         Cursor = Cursor->Next;                                                                                         \
     }
-#define FIRST_CHILD (*(TRegionChildNode * NEAR *)&FirstChildAccountingCursor)
-#define SECOND_CHILD (*(TRegionChildNode * NEAR *)&SecondChildAccountingCursor)
+#define LODGING_NODE (*(TRegionChildNode * NEAR *)&LodgingAccountingCursor)
+#define FACILITY_NODE (*(TRegionChildNode * NEAR *)&FacilityAccountingCursor)
 int32_t ComputeActorPropertyValue(uint8_t ActorIndex)
 {
     AccountingTotal = 0;
-    SUM_OWNED_NODES(FIRST_CHILD, FirstRegionChildHead, ComputeBuildingCurrentValue(FirstChildAccountingCursor))
-    SUM_OWNED_NODES(SECOND_CHILD, SecondRegionChildHead, ComputeBuildingCurrentValue(SecondChildAccountingCursor))
+    SUM_OWNED_NODES(LODGING_NODE, LodgingListHead, ComputeBuildingCurrentValue(LodgingAccountingCursor))
+    SUM_OWNED_NODES(FACILITY_NODE, FacilityListHead, ComputeBuildingCurrentValue(FacilityAccountingCursor))
     PlacementValueCursor = PlacementHead;
     while (PlacementValueCursor != 0) {
         const TPlacementNode *With; /* with PlacementValueCursor^ */
@@ -561,7 +561,7 @@ void NEAR UpdateRegionCompositeScores(TRegionState *RegionState)
     TRegionStatisticsRow WeightedScore, Capacity;
     int BandIndex;
     TRegionState *With;                      /* with RegionState^ */
-    const TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
+    const TAccountingCategoryNode *WithNode; /* with FacilityReferenceCursor^.Child^ */
     if (RegionState != 0) {
         With = RegionState;
         if (With->LandTileCount > 0) {
@@ -576,9 +576,9 @@ void NEAR UpdateRegionCompositeScores(TRegionState *RegionState)
             WeightedScore.Bands[BandIndex] = 0;
             Capacity.Bands[BandIndex] = 0;
         }
-        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
-             SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+        for (FacilityReferenceCursor = With->FacilityReferences; FacilityReferenceCursor != 0;
+             FacilityReferenceCursor = FacilityReferenceCursor->Next) {
+            WithNode = (TAccountingCategoryNode *)FacilityReferenceCursor->Child;
             switch ((ClassCategories + 1)[PlacementRules[WithNode->Kind].ClassID]) {
                 case 1:
                     WeightedScore.Bands[WithNode->ValueBand] =
@@ -653,8 +653,8 @@ void NEAR UpdateRegionCompositeScores(TRegionState *RegionState)
 void NEAR AdjustOriginActorsNearClearRegionRoadTile(uint16_t ActorKind)
 {
     int TargetY, TargetX, ActiveActorCount;
-    const TOriginActorAllocationView *With; /* with SecondChildAccountingCursor^ */
-    With = SecondChildAccountingCursor;
+    const TOriginActorAllocationView *With; /* with FacilityAccountingCursor^ */
+    With = FacilityAccountingCursor;
     ActiveActorCount = PrimaryActorTileStateMap[With->OriginTileX][With->OriginTileY];
     if (ActiveActorCount == 255)
         ActiveActorCount = 0;
@@ -674,8 +674,8 @@ void NEAR AdjustOriginActorsNearClearRegionRoadTile(uint16_t ActorKind)
 void NEAR AdjustOriginActorsNearClearFlatWaterTile(uint16_t ActorKind)
 {
     int TargetY, TargetX, ActiveActorCount;
-    const TOriginActorAllocationView *With; /* with SecondChildAccountingCursor^ */
-    With = SecondChildAccountingCursor;
+    const TOriginActorAllocationView *With; /* with FacilityAccountingCursor^ */
+    With = FacilityAccountingCursor;
     ActiveActorCount = PrimaryActorTileStateMap[With->OriginTileX][With->OriginTileY];
     if (ActiveActorCount == 255)
         ActiveActorCount = 0;
@@ -773,8 +773,8 @@ uint8_t NEAR FindClearGroundAroundFootprint(int AnchorY, int AnchorX, int32_t *P
 void NEAR AddTouristTileNearNode(void)
 {
     int32_t NewTilePosition;
-    TTouristTileStorageView *With; /* with FirstChildAccountingCursor^ */
-    With = FirstChildAccountingCursor;
+    TTouristTileStorageView *With; /* with LodgingAccountingCursor^ */
+    With = LodgingAccountingCursor;
     if (FindClearGroundAroundFootprint(With->AnchorTileY, With->AnchorTileX, &NewTilePosition)) {
         PlaceTouristTile(HIGH_WORD(NewTilePosition), LOW_WORD(NewTilePosition),
                          TileOwnerIdMap[With->AnchorTileX][With->AnchorTileY]);
@@ -789,7 +789,7 @@ void NEAR AddTouristTileNearNode(void)
 void NEAR RemoveLastStoredTouristTile(void)
 {
     TTouristTileStorageView *Node;
-    Node = FirstChildAccountingCursor;
+    Node = LodgingAccountingCursor;
     ClearTouristTileAtPosition(Node->TilePositions[Node->TileCount]);
     Node->TileCount--;
 }
@@ -801,7 +801,7 @@ void NEAR RandomizeStoredTouristTileVariant(void)
 {
     TTouristTileStorageView *Node;
     const TPoint *Tile;
-    Node = FirstChildAccountingCursor;
+    Node = LodgingAccountingCursor;
     Tile = (TPoint *)&Node->TilePositions[Random(Node->TileCount) + 1];
     TileVisualVariantMap[Tile->X][Tile->Y] = Random(Footprints[TOURIST_TILE_KIND].VariantCount);
     RedrawMapRect(Tile->X, Tile->Y, 1, 1);
@@ -812,8 +812,8 @@ void NEAR RandomizeStoredTouristTileVariant(void)
 /* ADDRESS: MAIN 0x00011aea */
 void NEAR AdjustStoredTouristTileCount(uint8_t TargetCount)
 {
-    const TTouristTileStorageView *With; /* with FirstChildAccountingCursor^ */
-    With = FirstChildAccountingCursor;
+    const TTouristTileStorageView *With; /* with LodgingAccountingCursor^ */
+    With = LodgingAccountingCursor;
     if (With->TileCount < TargetCount)
         AddTouristTileNearNode();
     else if (With->TileCount > TargetCount)
@@ -841,9 +841,9 @@ void NEAR AdjustStoredTouristTileCount(uint8_t TargetCount)
 /* ADDRESS: MAIN 0x00011b4b */
 void UpdateLodgingNodeTouristTiles(void)
 {
-    for (FirstChildAccountingCursor = FirstRegionChildHeadOffset; FirstChildAccountingCursor != 0;
-         FirstChildAccountingCursor = ((TAccountingLodgingNode *)FirstChildAccountingCursor)->Next) {
-        const TAccountingLodgingNode *With = FirstChildAccountingCursor;
+    for (LodgingAccountingCursor = LodgingHeadOffset; LodgingAccountingCursor != 0;
+         LodgingAccountingCursor = ((TAccountingLodgingNode *)LodgingAccountingCursor)->Next) {
+        const TAccountingLodgingNode *With = LodgingAccountingCursor;
         if (Random(30) == 0) {
             switch (With->OccupiedGuests) {
                 case 0 ... 2:
@@ -949,7 +949,7 @@ static void ChargeCompanies(void)
 static void SumLodgingCapacity(void)
 {
     TRegionState *With;                       /* with RegionAccountingCursor^ */
-    const TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    const TAccountingLodgingNode *WithNode; /* with LodgingReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
@@ -957,9 +957,9 @@ static void SumLodgingCapacity(void)
         for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
             With->Boards[0].Bands[AccountingLoopIndex] = 0;
         }
-        for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
-             FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
+        for (LodgingReferenceCursor = With->LodgingReferences; LodgingReferenceCursor != 0;
+             LodgingReferenceCursor = LodgingReferenceCursor->Next) {
+            WithNode = (TAccountingLodgingNode *)LodgingReferenceCursor->Child;
             With->Boards[0].Bands[QuantizeBaseValueBand(WithNode->Fee)] =
                 CAPACITY(WithNode) + With->Boards[0].Bands[QuantizeBaseValueBand(WithNode->Fee)];
         }
@@ -1016,13 +1016,13 @@ static void RateLodgingValues(void)
 static void RequestLodging(void)
 {
     TRegionState *With;                 /* with RegionAccountingCursor^ */
-    TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    TAccountingLodgingNode *WithNode; /* with LodgingReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
-        for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
-             FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
+        for (LodgingReferenceCursor = With->LodgingReferences; LodgingReferenceCursor != 0;
+             LodgingReferenceCursor = LodgingReferenceCursor->Next) {
+            WithNode = (TAccountingLodgingNode *)LodgingReferenceCursor->Child;
             FirstWeightedScore =
                 OWNER_SCORES(ApplyWeightedScoreFactor(
                                  ApplyWeightedScoreFactor(NEUTRAL_PERCENT, (uint32_t)With->CompositePercent, 3),
@@ -1041,13 +1041,13 @@ static void RequestLodging(void)
 static void SumRequests(void)
 {
     TRegionState *Unused;
-    const TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    const TAccountingLodgingNode *WithNode; /* with LodgingReferenceCursor^.Child^ */
     (void)Unused;
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
-        for (FirstChildReferenceCursor = RegionAccountingCursor->FirstChildReferences; FirstChildReferenceCursor != 0;
-             FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
+        for (LodgingReferenceCursor = RegionAccountingCursor->LodgingReferences; LodgingReferenceCursor != 0;
+             LodgingReferenceCursor = LodgingReferenceCursor->Next) {
+            WithNode = (TAccountingLodgingNode *)LodgingReferenceCursor->Child;
             RegionAccountingCursor->RequestedTotal =
                 RegionAccountingCursor->RequestedTotal + WithNode->RequestedQuantity;
         }
@@ -1068,14 +1068,14 @@ static void LimitRequests(void)
 static void AllocateLodging(void)
 {
     TRegionState *With;                 /* with RegionAccountingCursor^ */
-    TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    TAccountingLodgingNode *WithNode; /* with LodgingReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
-        FirstChildReferenceCursor = With->FirstChildReferences;
+        LodgingReferenceCursor = With->LodgingReferences;
         AccountingRemainder = 0;
-        for (; FirstChildReferenceCursor != 0; FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
+        for (; LodgingReferenceCursor != 0; LodgingReferenceCursor = LodgingReferenceCursor->Next) {
+            WithNode = (TAccountingLodgingNode *)LodgingReferenceCursor->Child;
             if (With->AllowedTotal < With->RequestedTotal) {
                 if (With->RequestedTotal > 0) {
                     AccountingTotal = WithNode->RequestedQuantity * RegionAccountingCursor->AllowedTotal;
@@ -1187,16 +1187,16 @@ static void SettleLodging(void)
 static void CountGuestsByBand(void)
 {
     TRegionState *With;                       /* with RegionAccountingCursor^ */
-    const TAccountingLodgingNode *WithNode; /* with FirstChildReferenceCursor^.Child^ */
+    const TAccountingLodgingNode *WithNode; /* with LodgingReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
         for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
             With->Boards[1].Bands[AccountingLoopIndex] = 0;
         }
-        for (FirstChildReferenceCursor = With->FirstChildReferences; FirstChildReferenceCursor != 0;
-             FirstChildReferenceCursor = FirstChildReferenceCursor->Next) {
-            WithNode = (TAccountingLodgingNode *)FirstChildReferenceCursor->Child;
+        for (LodgingReferenceCursor = With->LodgingReferences; LodgingReferenceCursor != 0;
+             LodgingReferenceCursor = LodgingReferenceCursor->Next) {
+            WithNode = (TAccountingLodgingNode *)LodgingReferenceCursor->Child;
             AccountingValueBandIndex = QuantizeBaseValueBand(WithNode->Fee);
             RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] =
                 RegionAccountingCursor->Boards[1].Bands[AccountingValueBandIndex] + WithNode->OccupiedGuests;
@@ -1222,10 +1222,10 @@ static void SumGuests(void)
 static void SumGlobalGuests(void)
 {
     union {
-        TRegionStatistics *WithBoard; /* with GlobalStatistics^.SecondBoard */
+        TRegionStatistics *WithBoard; /* with GlobalStatistics^.GuestBoard */
         TRegionState *WithRegion;     /* with RegionAccountingCursor^ */
     } Shared;
-    Shared.WithBoard = &GlobalStatistics->SecondBoard;
+    Shared.WithBoard = &GlobalStatistics->GuestBoard;
     Shared.WithBoard->Total = 0;
     for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
         Shared.WithBoard->Bands[AccountingLoopIndex] = 0;
@@ -1233,10 +1233,10 @@ static void SumGlobalGuests(void)
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         Shared.WithRegion = RegionAccountingCursor;
-        GlobalStatistics->SecondBoard.Total = GlobalStatistics->SecondBoard.Total + Shared.WithRegion->Boards[1].Total;
+        GlobalStatistics->GuestBoard.Total = GlobalStatistics->GuestBoard.Total + Shared.WithRegion->Boards[1].Total;
         for (AccountingLoopIndex = 0; AccountingLoopIndex <= BAND_COUNT - 1; AccountingLoopIndex++) {
-            GlobalStatistics->SecondBoard.Bands[AccountingLoopIndex] =
-                GlobalStatistics->SecondBoard.Bands[AccountingLoopIndex] +
+            GlobalStatistics->GuestBoard.Bands[AccountingLoopIndex] =
+                GlobalStatistics->GuestBoard.Bands[AccountingLoopIndex] +
                 Shared.WithRegion->Boards[1].Bands[AccountingLoopIndex];
         }
     }
@@ -1303,14 +1303,14 @@ static void RateCategoryValues(void)
 static void SumCategoryCapacity(void)
 {
     TRegionState *With;                      /* with RegionAccountingCursor^ */
-    const TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
+    const TAccountingCategoryNode *WithNode; /* with FacilityReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
         ClearAccountingBoardTail(&With->Boards[0]);
-        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
-             SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+        for (FacilityReferenceCursor = With->FacilityReferences; FacilityReferenceCursor != 0;
+             FacilityReferenceCursor = FacilityReferenceCursor->Next) {
+            WithNode = (TAccountingCategoryNode *)FacilityReferenceCursor->Child;
             if (NODE_CLASS(WithNode) == 1)
                 With->Boards[0].CategoryRows[GetTileStatisticsCategory(WithNode->Kind)].Bands[WithNode->ValueBand] =
                     CAPACITY(WithNode) +
@@ -1333,13 +1333,13 @@ static void SumCategoryCapacity(void)
 static void RequestCategories(void)
 {
     TRegionState *With;                /* with RegionAccountingCursor^ */
-    TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
+    TAccountingCategoryNode *WithNode; /* with FacilityReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
-        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
-             SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+        for (FacilityReferenceCursor = With->FacilityReferences; FacilityReferenceCursor != 0;
+             FacilityReferenceCursor = FacilityReferenceCursor->Next) {
+            WithNode = (TAccountingCategoryNode *)FacilityReferenceCursor->Child;
             if (NODE_CLASS(WithNode) == 1) {
                 FirstWeightedScore = OWNER_SCORES(
                     APPLY_SCORE(
@@ -1388,13 +1388,13 @@ static void ClearCategoryRequests(void)
 static void SumCategoryRequests(void)
 {
     TRegionState *With;                      /* with RegionAccountingCursor^ */
-    const TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
+    const TAccountingCategoryNode *WithNode; /* with FacilityReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
-        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
-             SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+        for (FacilityReferenceCursor = With->FacilityReferences; FacilityReferenceCursor != 0;
+             FacilityReferenceCursor = FacilityReferenceCursor->Next) {
+            WithNode = (TAccountingCategoryNode *)FacilityReferenceCursor->Child;
             AccountingCategoryIndex = GetTileStatisticsCategory(WithNode->Kind);
             switch (NODE_CLASS(WithNode)) {
                 case 1:
@@ -1460,7 +1460,7 @@ static void AllowCategoryRequests(void)
 static void AllocateCategories(void)
 {
     TRegionState *With;                /* with RegionAccountingCursor^ */
-    TAccountingCategoryNode *WithNode; /* with SecondChildReferenceCursor^.Child^ */
+    TAccountingCategoryNode *WithNode; /* with FacilityReferenceCursor^.Child^ */
     for (RegionAccountingCursor = RegionHead; RegionAccountingCursor != 0;
          RegionAccountingCursor = RegionAccountingCursor->Next) {
         With = RegionAccountingCursor;
@@ -1472,9 +1472,9 @@ static void AllocateCategories(void)
         for (AccountingCategoryIndex = 3; AccountingCategoryIndex <= 9; AccountingCategoryIndex++) {
             CategoryRemainders[AccountingCategoryIndex] = 0;
         }
-        for (SecondChildReferenceCursor = With->SecondChildReferences; SecondChildReferenceCursor != 0;
-             SecondChildReferenceCursor = SecondChildReferenceCursor->Next) {
-            WithNode = (TAccountingCategoryNode *)SecondChildReferenceCursor->Child;
+        for (FacilityReferenceCursor = With->FacilityReferences; FacilityReferenceCursor != 0;
+             FacilityReferenceCursor = FacilityReferenceCursor->Next) {
+            WithNode = (TAccountingCategoryNode *)FacilityReferenceCursor->Child;
             if (!IN_SET(ResetAmountBuildingKinds, WithNode->Kind) &&
                 !IN_SET(RevenueRateCappedBuildingKinds, WithNode->Kind)) {
                 AccountingCategoryIndex = GetTileStatisticsCategory(WithNode->Kind);
@@ -1544,7 +1544,7 @@ static void RateCategoryCapacity(void)
 /* phase 72 */
 static void RateCategoryTiles(void)
 {
-    TAccountingCategoryNode *With; /* with SecondChildAccountingCursor^ */
+    TAccountingCategoryNode *With; /* with FacilityAccountingCursor^ */
     for (CategoryCursor = CategoryHead; CategoryCursor != 0; CategoryCursor = CategoryCursor->Next) {
         With = CategoryCursor;
         AccountingTileRating = With->CapacityPercent;
@@ -1624,7 +1624,7 @@ static void SumActorCapacity(void)
     TActorStatusTable *With; /* with ActorStatusPtr^ */
     union {
         TAccountingCategoryNode
-            *WithNode; /* with FirstChildAccountingCursor^, then with SecondChildAccountingCursor^ */
+            *WithNode; /* with LodgingAccountingCursor^, then with FacilityAccountingCursor^ */
         struct {
             int Unused, Last;
         } Actors;
@@ -1651,7 +1651,7 @@ static void SumActorCapacity(void)
 static void AverageValueRatios(void)
 {
     union {
-        TAccountingCategoryNode *With; /* with SecondChildAccountingCursor^ */
+        TAccountingCategoryNode *With; /* with FacilityAccountingCursor^ */
         struct {
             int Unused, Last;
         } Actors;
@@ -1973,15 +1973,15 @@ void NEAR RunAccountingPhase(uint16_t Phase)
 void NEAR RunAnnualAccountingRollover(void)
 {
     uint16_t Unused;
-    TRegionChildNode *With; /* with FinanceMenuFormPtr^, then with FirstChildCursor^ and SecondChildCursor^ */
+    TRegionChildNode *With; /* with FinanceMenuFormPtr^, then with LodgingCursor^ and FacilityCursor^ */
     (void)Unused;
     With = (TRegionChildNode *)FinanceMenuFormPtr;
     RollFinanceAccountValues((TFinanceWindowState *)With);
     if (GameFeatureFlags[FEATURE_AUTO_FINANCE_DISPLAY] != 0)
         OpenFinanceView(1, (TFinanceWindowState *)With);
-    for (FirstChildAccountingCursor = FirstRegionChildHead; FirstChildAccountingCursor != 0;
-         FirstChildAccountingCursor = ((TRegionChildNode *)FirstChildAccountingCursor)->Next) {
-        With = FirstChildAccountingCursor;
+    for (LodgingAccountingCursor = LodgingListHead; LodgingAccountingCursor != 0;
+         LodgingAccountingCursor = ((TRegionChildNode *)LodgingAccountingCursor)->Next) {
+        With = LodgingAccountingCursor;
         if (OWNER_PERIOD > 0 && GetCalendarYear(GameCalendar) % OWNER_PERIOD == 0) {
             if (TILE_OWNER == PLAYER) {
                 AdjustActorBalance(-REPAIR_COST, TILE_OWNER);
@@ -1990,9 +1990,9 @@ void NEAR RunAnnualAccountingRollover(void)
             With->Condition = FULL_BUILDING_CONDITION;
         }
     }
-    for (SecondChildAccountingCursor = SecondRegionChildHead; SecondChildAccountingCursor != 0;
-         SecondChildAccountingCursor = ((TRegionChildNode *)SecondChildAccountingCursor)->Next) {
-        With = SecondChildAccountingCursor;
+    for (FacilityAccountingCursor = FacilityListHead; FacilityAccountingCursor != 0;
+         FacilityAccountingCursor = ((TRegionChildNode *)FacilityAccountingCursor)->Next) {
+        With = FacilityAccountingCursor;
         if (OWNER_PERIOD > 0 && GetCalendarYear(GameCalendar) % OWNER_PERIOD == 0) {
             if (TILE_OWNER == PLAYER) {
                 AdjustActorBalance(-REPAIR_COST, TILE_OWNER);

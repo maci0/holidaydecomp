@@ -1288,16 +1288,16 @@ end;
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 var
   BestPercent: Integer;
-  FirstChildHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  SecondChildHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
-  FirstChild: SCHLUSS.PFirstRegionChildNode;
-  SecondChild: SCHLUSS.PSecondRegionChildNode;
+  LodgingHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
+  FacilityHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
+  LodgingNode: SCHLUSS.PLodgingNode;
+  FacilityNode: SCHLUSS.PFacilityNode;
 begin
   BestPercent := 100;
-  FirstChild := FirstChildHead;
-  while FirstChild <> nil do
+  LodgingNode := LodgingHead;
+  while LodgingNode <> nil do
   begin
-    with FirstChild^ do
+    with LodgingNode^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
         if ByteBuildingPrices^[Kind].MaintenanceCost > OccupiedGuests * Fee then
           if OccupiedGuests * 100 div BytePlacementRules^[Kind].Capacity < BestPercent then
@@ -1305,12 +1305,12 @@ begin
             LongInt(SelectedCoord) := PackedPosition;
             BestPercent := OccupiedGuests * 100 div BytePlacementRules^[Kind].Capacity;
           end;
-    FirstChild := FirstChild^.Next;
+    LodgingNode := LodgingNode^.Next;
   end;
-  SecondChild := SecondChildHead;
-  while SecondChild <> nil do
+  FacilityNode := FacilityHead;
+  while FacilityNode <> nil do
   begin
-    with SecondChild^ do
+    with FacilityNode^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
         if ByteBuildingPrices^[Kind].MaintenanceCost > AllocatedPercent * Price div 100 then
           if AllocatedPercent < BestPercent then
@@ -1319,7 +1319,7 @@ begin
               LongInt(SelectedCoord) := PackedPosition;
               BestPercent := AllocatedPercent;
             end;
-    SecondChild := SecondChild^.Next;
+    FacilityNode := FacilityNode^.Next;
   end;
   FindLowestEligibleBuildingPercent := BestPercent < 100;
 end;

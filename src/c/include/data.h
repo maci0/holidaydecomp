@@ -148,10 +148,10 @@ extern int32_t NEAR CategoryBandRemainders[3][10];           /* MAP */
 extern int32_t NEAR CategoryRemainders[];                    /* MAP, from category 3 */
 extern int32_t NEAR OwnerLedger[12][8];                      /* ABRECHNE.TAccountingLedgerView, owners from 1 */
 extern struct TPlacementNode *NEAR PlacementValueCursor;
-extern void *NEAR FirstChildAccountingCursor; /* node type depends on the reader */
-extern struct TRegionChildReference *NEAR FirstChildReferenceCursor;
-extern struct TRegionChildReference *NEAR SecondChildReferenceCursor;
-extern void *NEAR SecondChildAccountingCursor;
+extern void *NEAR LodgingAccountingCursor; /* node type depends on the reader */
+extern struct TRegionChildReference *NEAR LodgingReferenceCursor;
+extern struct TRegionChildReference *NEAR FacilityReferenceCursor;
+extern void *NEAR FacilityAccountingCursor;
 extern uint8_t NEAR MusicDirectory[]; /* MAP.MusicDirectoryView.Directory: string */
 extern uint8_t NEAR BitmapDirectory[];
 #define CREATE_BITMAP(Bitmap) Bitmap = TBitmap__Create(NEW_INSTANCE, TBitmap_VMT)
@@ -740,14 +740,14 @@ extern uint8_t NEAR StockInitializedBuildingKinds[32]; /* DATEN, sets of buildin
 extern uint8_t NEAR ResetAmountBuildingKinds[32];
 extern uint8_t NEAR RevenueRateCappedBuildingKinds[32];    /* StockInitializedBuildingKinds */
 extern struct TRegionState *NEAR RegionHead;               /* MAP.RegionHeadOffset */
-extern struct TRegionChildNode *NEAR FirstRegionChildHead; /* MAP.FirstRegionChildHeadOffset */
-extern void *NEAR FirstRegionChildHeadOffset;
-extern struct TRegionChildNode *NEAR SecondRegionChildHead; /* MAP.SecondRegionChildHeadOffset */
-extern void *NEAR SecondRegionChildHeadOffset;
+extern struct TRegionChildNode *NEAR LodgingListHead; /* MAP.LodgingHeadOffset */
+extern void *NEAR LodgingHeadOffset;
+extern struct TRegionChildNode *NEAR FacilityListHead; /* MAP.FacilityHeadOffset */
+extern void *NEAR FacilityHeadOffset;
 extern uint16_t NEAR PlacementCount;
 extern uint16_t NEAR PlacementNodeCount;
-extern uint16_t NEAR FirstRegionChildCount;
-extern uint16_t NEAR SecondRegionChildCount;
+extern uint16_t NEAR LodgingCount;
+extern uint16_t NEAR FacilityCount;
 extern TObject NEAR GlobalStatisticsState;
 /* MAP.TActorStatusTable: per actor, 1..8. */
 typedef struct {

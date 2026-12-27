@@ -35,7 +35,7 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
         } Row;
         struct {
             uint8_t Unused[252], Text[256];
-            TSecondRegionChild *With;
+            TFacilityNode *With;
         } Rate;
     } T;
     ValueText[0] = 0;
@@ -113,10 +113,10 @@ void DrawInfoBoxTextRow(int8_t RowIndex, TInfoBoxState *Info)
                        APPEND_NUMBER(CAPACITY), T.Row.Text));
             break;
         case 8:
-            FORMAT(FormatScaledInteger, ((TFirstRegionChild *)Info->Building)->Fee / 4);
+            FORMAT(FormatScaledInteger, ((TLodgingNode *)Info->Building)->Fee / 4);
             break;
         case 9: /* with Info.Building^ */
-            T.Rate.With = (TSecondRegionChild *)Info->Building;
+            T.Rate.With = (TFacilityNode *)Info->Building;
             SET_VALUE(
                 (FormatScaledHundredths(T.Rate.Text, T.Rate.With->Price * 100 / 30 /
                                                          PlacementRules[T.Rate.With->Node.StructureKind].Capacity),
@@ -232,14 +232,14 @@ void DrawInfoGroupFooter(int8_t Group, TInfoBoxState *Info)
     switch (Group) {
         case 1: {
             uint8_t Text[256];
-            DRAW_FOOTER(Text, FormatScaledInteger, ((TFirstRegionChild *)Info->Building)->Fee / 4);
+            DRAW_FOOTER(Text, FormatScaledInteger, ((TLodgingNode *)Info->Building)->Fee / 4);
         } break;
         case 2: {
             struct {
                 uint8_t Text[256];
-                const TSecondRegionChild *With; /* with Info.Building^ */
+                const TFacilityNode *With; /* with Info.Building^ */
             } Shared;                           /* its place in the frame is that of the other Text */
-            Shared.With = (TSecondRegionChild *)Info->Building;
+            Shared.With = (TFacilityNode *)Info->Building;
             DRAW_FOOTER(Shared.Text, FormatScaledHundredths,
                         Shared.With->Price * 100 / 30 / PlacementRules[Shared.With->Node.StructureKind].Capacity);
         } break;
@@ -715,15 +715,15 @@ uint8_t NEAR PointInInfoBoxButton(int X, int Y, int8_t ButtonIndex)
 
 #ifdef SPLICE
 /* ADDRESS: MAIN 0x000724d6 */
-#define FEE_BUILDING ((TFirstRegionChild *)State->Building)
-#define WITH_PRICE ((TSecondRegionChild *)With)
+#define FEE_BUILDING ((TLodgingNode *)State->Building)
+#define WITH_PRICE ((TFacilityNode *)With)
 #define EARNS_FEE() (ClassCategories[PlacementRules[State->Building[0]].ClassID + 1] == 0)
 #define PRICES_BY_KIND BuildingPrices[State->Kind]
 #define PUT_UP_FOR_AUCTION(Amount) ArmTimedEvent(BUILDING_AUCTION_EVENT, 1, 0, Amount, 0, With->Node.Y, With->Node.X)
 void DispatchInfoBoxAction(int8_t Action, TInfoBoxState *State)
 {
     uint8_t Unused[8];
-    TFirstRegionChild *With;
+    TLodgingNode *With;
     (void)Unused;
     switch (Action) {
         case 0:

@@ -158,7 +158,7 @@ end;
 { ADDRESS: MAIN 0x00140026 }
 procedure ReplaceBuildingFootprintKind(OriginY, OriginX: Word; Kind: Byte);
 var
-  Node: SCHLUSS.PSecondRegionChildNode;
+  Node: SCHLUSS.PFacilityNode;
   TileX, TileY: Byte;
   Region: SCHLUSS.PRegionState;
   ActorIndex: Integer;
@@ -174,7 +174,7 @@ begin
         if Slots^[ActorIndex].Kind in [MAP.MissHolidayActorKind] then
           ANIM.RemoveActorSlot(ActorIndex);
   end;
-  Node := SCHLUSS.PSecondRegionChildNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
+  Node := SCHLUSS.PFacilityNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
   for TileX := Byte(OriginX) to Byte(Word(UnsignedFootprints^[Kind].Width) + OriginX - 1) do
     for TileY := Byte(OriginY) to Byte(Word(UnsignedFootprints^[Kind].Height) + OriginY - 1) do
       StructureTileKindMap^[TileX, TileY] := Kind;

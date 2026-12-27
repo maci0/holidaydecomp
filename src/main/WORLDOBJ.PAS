@@ -71,8 +71,8 @@ var
   LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  FirstHead: SCHLUSS.PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  SecondHead: SCHLUSS.PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
+  FirstHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
+  SecondHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
 
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
@@ -80,8 +80,8 @@ const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
 var
-  LodgingNode: SCHLUSS.PFirstRegionChildNode;
-  ClassOneOrTwoNode: SCHLUSS.PSecondRegionChildNode;
+  LodgingNode: SCHLUSS.PLodgingNode;
+  FacilityNode: SCHLUSS.PFacilityNode;
 begin
   LodgingNode := FirstHead;
   while LodgingNode <> nil do
@@ -93,13 +93,13 @@ begin
           EREIGN.SpawnActorsForTileKind(PackedPosition);
     LodgingNode := LodgingNode^.Next;
   end;
-  ClassOneOrTwoNode := SecondHead;
-  while ClassOneOrTwoNode <> nil do
+  FacilityNode := SecondHead;
+  while FacilityNode <> nil do
   begin
-    with ClassOneOrTwoNode^ do
+    with FacilityNode^ do
       if LongInt(FramePhase) = (LongInt(TileX) * LongInt(TileY)) mod SpawnPhaseCount then
         if AllocatedPercent > Random(ChancePercentRange) then EREIGN.SpawnActorsForTileKind(PackedPosition);
-    ClassOneOrTwoNode := ClassOneOrTwoNode^.Next;
+    FacilityNode := FacilityNode^.Next;
   end;
 end;
 
@@ -283,8 +283,8 @@ begin
   GetMem(GlobalStatisticsSlot.State, SizeOf(DATEN.TGlobalStatistics));
   with GlobalStatisticsSlot.State^ do
   begin
-    DATEN.ClearRegionStatistics(@FirstBoard);
-    DATEN.ClearRegionStatistics(@SecondBoard);
+    DATEN.ClearRegionStatistics(@CapacityBoard);
+    DATEN.ClearRegionStatistics(@GuestBoard);
     ClassNineOrTenRegionCount := 0;
     WaveValue := ComputeCompositeSineWave(0);
   end;
@@ -451,36 +451,36 @@ begin
     case DATEN.ClassCategories[SmallInt(Rules^[Kind].ClassID)] of
       0:
         begin
-          SCHLUSS.AddFirstRegionChild(TileX, TileY, Kind);
+          SCHLUSS.AddLodgingNode(TileX, TileY, Kind);
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            FirstBoard.Groups[-1].Total :=
-              FirstBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
+            CapacityBoard.Groups[-1].Total :=
+              CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
         end;
       1:
         begin
-          SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
+          SCHLUSS.AddFacilityNode(TileX, TileY, Kind);
           with Region^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
+            CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
         end;
       2:
         begin
-          SCHLUSS.AddSecondRegionChild(TileX, TileY, Kind);
+          SCHLUSS.AddFacilityNode(TileX, TileY, Kind);
           with Region^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
+            CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
         end;
     end;
@@ -527,36 +527,36 @@ begin
     case DATEN.ClassCategories[SmallInt(Rules^[Kind].ClassID)] of
       0:
         begin
-          SCHLUSS.RemoveFirstRegionChildAtTile(TileX, TileY);
+          SCHLUSS.RemoveLodgingNodeAtTile(TileX, TileY);
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            FirstBoard.Groups[-1].Total :=
-              FirstBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
+            CapacityBoard.Groups[-1].Total :=
+              CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
         end;
       1:
         begin
-          SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
+          SCHLUSS.RemoveFacilityNodeAtTile(TileX, TileY);
           with Region^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
-              FirstBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
+            CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
+              CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
         end;
       2:
         begin
-          SCHLUSS.RemoveSecondRegionChildAtTile(TileX, TileY);
+          SCHLUSS.RemoveFacilityNodeAtTile(TileX, TileY);
           with Region^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
           with GlobalStatisticsSlot.State^ do
-            FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
-              FirstBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
+            CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
+              CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
         end;
     end;
@@ -604,8 +604,8 @@ end;
 { ADDRESS: MAIN 0x000f169a }
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 var
-  LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
-  ClassOneOrTwoHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.LodgingHeadOffset;
+  FacilityHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FacilityHeadOffset;
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
@@ -635,7 +635,7 @@ begin
       end;
     1, 2:
       begin
-        Current := ClassOneOrTwoHead;
+        Current := FacilityHead;
         while (Current <> nil) and not Found do
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
@@ -652,8 +652,8 @@ end;
 procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 var
-  FirstChild: SCHLUSS.PFirstRegionChildNode;
-  SecondChild: SCHLUSS.PSecondRegionChildNode;
+  LodgingNode: SCHLUSS.PLodgingNode;
+  FacilityNode: SCHLUSS.PFacilityNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF WIN32}
@@ -667,37 +667,37 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        FirstChild := FirstHead;
-        while (FirstChild <> nil) and not Found do
+        LodgingNode := FirstHead;
+        while (LodgingNode <> nil) and not Found do
         begin
-          if (FirstChild^.UnsignedX = Point.X) and (FirstChild^.UnsignedY = Point.Y) then
+          if (LodgingNode^.UnsignedX = Point.X) and (LodgingNode^.UnsignedY = Point.Y) then
           begin
-            ConditionValue := FirstChild^.Condition;
-            TotalValue := FirstChild^.Fee * LongInt(FirstChild^.OccupiedGuests);
-            UnitValue := FirstChild^.Fee;
-            CountOrPercent := FirstChild^.OccupiedGuests;
-            DistanceValue := FirstChild^.DistanceLookupValue;
-            ValueScore := FirstChild^.ValueRatioScore;
+            ConditionValue := LodgingNode^.Condition;
+            TotalValue := LodgingNode^.Fee * LongInt(LodgingNode^.OccupiedGuests);
+            UnitValue := LodgingNode^.Fee;
+            CountOrPercent := LodgingNode^.OccupiedGuests;
+            DistanceValue := LodgingNode^.DistanceLookupValue;
+            ValueScore := LodgingNode^.ValueRatioScore;
             Found := True;
           end;
-          FirstChild := FirstChild^.Next;
+          LodgingNode := LodgingNode^.Next;
         end;
       end;
     1, 2:
       begin
-        SecondChild := SecondHead;
-        while (SecondChild <> nil) and not Found do
+        FacilityNode := SecondHead;
+        while (FacilityNode <> nil) and not Found do
         begin
-          if (SecondChild^.UnsignedX = Point.X) and (SecondChild^.UnsignedY = Point.Y) then
+          if (FacilityNode^.UnsignedX = Point.X) and (FacilityNode^.UnsignedY = Point.Y) then
           begin
-            ConditionValue := SecondChild^.Condition;
-            TotalValue := (SecondChild^.Price * LongInt(SecondChild^.AllocatedPercent)) div 100;
-            UnitValue := SecondChild^.Price;
-            CountOrPercent := SecondChild^.AllocatedPercent;
-            DistanceValue := SecondChild^.DistanceLookupValue;
+            ConditionValue := FacilityNode^.Condition;
+            TotalValue := (FacilityNode^.Price * LongInt(FacilityNode^.AllocatedPercent)) div 100;
+            UnitValue := FacilityNode^.Price;
+            CountOrPercent := FacilityNode^.AllocatedPercent;
+            DistanceValue := FacilityNode^.DistanceLookupValue;
             Found := True;
           end;
-          SecondChild := SecondChild^.Next;
+          FacilityNode := FacilityNode^.Next;
         end;
       end;
   end;
@@ -740,8 +740,8 @@ end;
 { ADDRESS: MAIN 0x000f1a66 }
 procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; DistanceLookupValue: Byte);
 var
-  FirstChild: SCHLUSS.PFirstRegionChildNode;
-  SecondChild: SCHLUSS.PSecondRegionChildNode;
+  LodgingNode: SCHLUSS.PLodgingNode;
+  FacilityNode: SCHLUSS.PFacilityNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF WIN32}
@@ -754,28 +754,28 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        FirstChild := FirstHead;
-        while (FirstChild <> nil) and not Found do
+        LodgingNode := FirstHead;
+        while (LodgingNode <> nil) and not Found do
         begin
-          if (FirstChild^.UnsignedX = Point.X) and (FirstChild^.UnsignedY = Point.Y) then
+          if (LodgingNode^.UnsignedX = Point.X) and (LodgingNode^.UnsignedY = Point.Y) then
           begin
-            FirstChild^.DistanceLookupValue := DistanceLookupValue;
+            LodgingNode^.DistanceLookupValue := DistanceLookupValue;
             Found := True;
           end;
-          FirstChild := FirstChild^.Next;
+          LodgingNode := LodgingNode^.Next;
         end;
       end;
     1, 2:
       begin
-        SecondChild := SecondHead;
-        while (SecondChild <> nil) and not Found do
+        FacilityNode := SecondHead;
+        while (FacilityNode <> nil) and not Found do
         begin
-          if (SecondChild^.UnsignedX = Point.X) and (SecondChild^.UnsignedY = Point.Y) then
+          if (FacilityNode^.UnsignedX = Point.X) and (FacilityNode^.UnsignedY = Point.Y) then
           begin
-            SecondChild^.DistanceLookupValue := DistanceLookupValue;
+            FacilityNode^.DistanceLookupValue := DistanceLookupValue;
             Found := True;
           end;
-          SecondChild := SecondChild^.Next;
+          FacilityNode := FacilityNode^.Next;
         end;
       end;
   end;
@@ -1009,7 +1009,7 @@ type
     TouristTileCount: Byte;
   end;
 var
-  Head: PTouristTileNode absolute MAP.FirstRegionChildHeadOffset;
+  Head: PTouristTileNode absolute MAP.LodgingHeadOffset;
   Current: PTouristTileNode;
   TileIndex: Byte;
 begin
@@ -1351,8 +1351,8 @@ begin
   end;
   RandomizeSineWaveDivisors;
   SCHLUSS.ResetPlacementList;
-  SCHLUSS.ResetFirstRegionChildList;
-  SCHLUSS.ResetSecondRegionChildList;
+  SCHLUSS.ResetLodgingList;
+  SCHLUSS.ResetFacilityList;
   SCHLUSS.InitializeRegionList;
   AllocateGlobalStatisticsState;
   AllocateActorStatusTable;
@@ -1365,8 +1365,8 @@ begin
   FreeGlobalStatisticsState;
   FreeRegionList;
   FreePlacementList;
-  FreeFirstRegionChildList;
-  FreeSecondRegionChildList;
+  FreeLodgingList;
+  FreeFacilityList;
 end;
 
 { ADDRESS: MAIN 0x000f33e5 }

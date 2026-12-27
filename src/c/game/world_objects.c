@@ -24,25 +24,25 @@
 /* ADDRESS: MAIN 0x000f0002 */
 void TriggerPhaseScheduledNodeEvents(int FramePhase)
 {
-    TFirstRegionChild *FirstChild;
-    TSecondRegionChild *SecondChild;
-    FirstChild = (TFirstRegionChild *)FirstRegionChildHead;
-    while (FirstChild != 0) {
-        const TFirstRegionChild *With; /* with FirstChild^ */
-        With = FirstChild;
+    TLodgingNode *LodgingNode;
+    TFacilityNode *FacilityNode;
+    LodgingNode = (TLodgingNode *)LodgingListHead;
+    while (LodgingNode != 0) {
+        const TLodgingNode *With; /* with LodgingNode^ */
+        With = LodgingNode;
         if (FramePhase == ((int)With->Node.X + (int32_t)(int)With->Node.Y) % 30)
             if (Random(100) < (int32_t)With->OccupiedGuests * 100 / PlacementRules[With->Node.StructureKind].Capacity)
                 SpawnActorsForTileKind(POINT_BITS(With->Node.X));
-        FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
+        LodgingNode = (TLodgingNode *)LodgingNode->Node.Next;
     }
-    SecondChild = (TSecondRegionChild *)SecondRegionChildHead;
-    while (SecondChild != 0) {
-        const TSecondRegionChild *With; /* with SecondChild^ */
-        With = SecondChild;
+    FacilityNode = (TFacilityNode *)FacilityListHead;
+    while (FacilityNode != 0) {
+        const TFacilityNode *With; /* with FacilityNode^ */
+        With = FacilityNode;
         if (FramePhase == (int)With->Node.X * (int32_t)(int)With->Node.Y % 30)
             if (With->AllocatedPercent > Random(100))
                 SpawnActorsForTileKind(POINT_BITS(With->Node.X));
-        SecondChild = (TSecondRegionChild *)SecondChild->Node.Next;
+        FacilityNode = (TFacilityNode *)FacilityNode->Node.Next;
     }
 }
 #endif
@@ -239,8 +239,8 @@ void NEAR AllocateGlobalStatisticsState(void)
     (void)Unused;
     *(void *NEAR *)&GlobalStatistics = GetMem(sizeof(TGlobalStatisticsView));
     With = GlobalStatistics;
-    ClearRegionStatistics(&With->FirstBoard);
-    ClearRegionStatistics(&With->SecondBoard);
+    ClearRegionStatistics(&With->CapacityBoard);
+    ClearRegionStatistics(&With->GuestBoard);
     With->ClassNineOrTenRegionCount = 0;
     With->WaveValue = ComputeCompositeSineWave(0);
 }
@@ -390,7 +390,7 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
         }
         switch ((ClassCategories + 1)[PlacementRules[Kind].ClassID]) {
             case 0:
-                AddFirstRegionChild(TileX, TileY, Kind);
+                AddLodgingNode(TileX, TileY, Kind);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
@@ -399,11 +399,11 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.Total = With->FirstBoard.Total + PlacementRules[Kind].Capacity;
+                    With->CapacityBoard.Total = With->CapacityBoard.Total + PlacementRules[Kind].Capacity;
                 }
                 break;
             case 1:
-                AddSecondRegionChild(TileX, TileY, Kind);
+                AddFacilityNode(TileX, TileY, Kind);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
@@ -414,13 +414,13 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total =
+                    With->CapacityBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total =
                         PlacementRules[Kind].Capacity +
-                        With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total;
+                        With->CapacityBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total;
                 }
                 break;
             case 2:
-                AddSecondRegionChild(TileX, TileY, Kind);
+                AddFacilityNode(TileX, TileY, Kind);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
@@ -431,9 +431,9 @@ void NEAR AddTileToRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t Kind)
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
+                    With->CapacityBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
                         PlacementRules[Kind].Capacity +
-                        With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3];
+                        With->CapacityBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3];
                 }
                 break;
         }
@@ -480,7 +480,7 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
         }
         switch ((ClassCategories + 1)[PlacementRules[Kind].ClassID]) {
             case 0:
-                RemoveFirstRegionChildAtTile(TileX, TileY);
+                RemoveLodgingNodeAtTile(TileX, TileY);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
@@ -489,11 +489,11 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.Total = With->FirstBoard.Total - PlacementRules[Kind].Capacity;
+                    With->CapacityBoard.Total = With->CapacityBoard.Total - PlacementRules[Kind].Capacity;
                 }
                 break;
             case 1:
-                RemoveSecondRegionChildAtTile(TileX, TileY);
+                RemoveFacilityNodeAtTile(TileX, TileY);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
@@ -504,13 +504,13 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total =
-                        With->FirstBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total -
+                    With->CapacityBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total =
+                        With->CapacityBoard.CategoryRows[GetTileStatisticsCategory(Kind)].Total -
                         PlacementRules[Kind].Capacity;
                 }
                 break;
             case 2:
-                RemoveSecondRegionChildAtTile(TileX, TileY);
+                RemoveFacilityNodeAtTile(TileX, TileY);
                 {
                     TRegionState *With; /* with Region^ */
                     With = Region;
@@ -521,8 +521,8 @@ void NEAR SubtractTileFromRegionStatistics(uint8_t TileX, uint8_t TileY, uint8_t
                 {
                     TGlobalStatisticsView *With; /* with GlobalStatistics^ */
                     With = GlobalStatistics;
-                    With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
-                        With->FirstBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] -
+                    With->CapacityBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] =
+                        With->CapacityBoard.CategoryValues[GetTileStatisticsCategory(Kind) - 3] -
                         PlacementRules[Kind].Capacity;
                 }
                 break;
@@ -580,7 +580,7 @@ TRegionChildNode *FindClassifiedNodeAtPoint(int TileY, int TileX)
     NormalizeMapPoint(MAKE_LONG(TileX, TileY), &Point);
     switch ((ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID]) {
         case 0:
-            Current = FirstRegionChildHead;
+            Current = LodgingListHead;
             while (Current != 0 && Found == 0) {
                 if (Current->X == Point.X && Current->Y == Point.Y) {
                     Result = Current;
@@ -591,7 +591,7 @@ TRegionChildNode *FindClassifiedNodeAtPoint(int TileY, int TileX)
             break;
         case 1:
         case 2:
-            Current = SecondRegionChildHead;
+            Current = FacilityListHead;
             while (Current != 0 && Found == 0) {
                 if (Current->X == Point.X && Current->Y == Point.Y) {
                     Result = Current;
@@ -610,8 +610,8 @@ TRegionChildNode *FindClassifiedNodeAtPoint(int TileY, int TileX)
 void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *ConditionValue, int32_t *TotalValue, int32_t *UnitValue,
                                int *CountOrPercent, uint8_t *DistanceValue, uint8_t *ValueScore)
 {
-    TFirstRegionChild *FirstChild;
-    TSecondRegionChild *SecondChild;
+    TLodgingNode *LodgingNode;
+    TFacilityNode *FacilityNode;
     uint8_t Found;
     TPoint Point;
     Found = 0;
@@ -619,33 +619,33 @@ void QueryClassifiedNodeValues(int TileY, int TileX, uint8_t *ConditionValue, in
     *CountOrPercent = 0;
     switch ((ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID]) {
         case 0:
-            FirstChild = (TFirstRegionChild *)FirstRegionChildHead;
-            while (FirstChild != 0 && Found == 0) {
-                if (FirstChild->Node.X == Point.X && FirstChild->Node.Y == Point.Y) {
-                    *ConditionValue = FirstChild->Node.Condition;
-                    *TotalValue = FirstChild->Fee * FirstChild->OccupiedGuests;
-                    *UnitValue = FirstChild->Fee;
-                    *CountOrPercent = FirstChild->OccupiedGuests;
-                    *DistanceValue = FirstChild->Node.DistanceLookupValue;
-                    *ValueScore = FirstChild->ValueRatioScore;
+            LodgingNode = (TLodgingNode *)LodgingListHead;
+            while (LodgingNode != 0 && Found == 0) {
+                if (LodgingNode->Node.X == Point.X && LodgingNode->Node.Y == Point.Y) {
+                    *ConditionValue = LodgingNode->Node.Condition;
+                    *TotalValue = LodgingNode->Fee * LodgingNode->OccupiedGuests;
+                    *UnitValue = LodgingNode->Fee;
+                    *CountOrPercent = LodgingNode->OccupiedGuests;
+                    *DistanceValue = LodgingNode->Node.DistanceLookupValue;
+                    *ValueScore = LodgingNode->ValueRatioScore;
                     Found = 1;
                 }
-                FirstChild = (TFirstRegionChild *)FirstChild->Node.Next;
+                LodgingNode = (TLodgingNode *)LodgingNode->Node.Next;
             }
             break;
         case 1:
         case 2:
-            SecondChild = (TSecondRegionChild *)SecondRegionChildHead;
-            while (SecondChild != 0 && Found == 0) {
-                if (SecondChild->Node.X == Point.X && SecondChild->Node.Y == Point.Y) {
-                    *ConditionValue = SecondChild->Node.Condition;
-                    *TotalValue = SecondChild->Price * (uint16_t)SecondChild->AllocatedPercent / 100;
-                    *UnitValue = SecondChild->Price;
-                    *CountOrPercent = SecondChild->AllocatedPercent;
-                    *DistanceValue = SecondChild->Node.DistanceLookupValue;
+            FacilityNode = (TFacilityNode *)FacilityListHead;
+            while (FacilityNode != 0 && Found == 0) {
+                if (FacilityNode->Node.X == Point.X && FacilityNode->Node.Y == Point.Y) {
+                    *ConditionValue = FacilityNode->Node.Condition;
+                    *TotalValue = FacilityNode->Price * (uint16_t)FacilityNode->AllocatedPercent / 100;
+                    *UnitValue = FacilityNode->Price;
+                    *CountOrPercent = FacilityNode->AllocatedPercent;
+                    *DistanceValue = FacilityNode->Node.DistanceLookupValue;
                     Found = 1;
                 }
-                SecondChild = (TSecondRegionChild *)SecondChild->Node.Next;
+                FacilityNode = (TFacilityNode *)FacilityNode->Node.Next;
             }
             break;
     }
@@ -687,31 +687,31 @@ TPlacementNode *FindPlacementContainingPoint(int TileY, int TileX)
 /* ADDRESS: MAIN 0x000f1a66 */
 void NEAR SetClassifiedNodeDistanceLookupAtPoint(int TileY, int TileX, uint8_t DistanceLookupValue)
 {
-    TRegionChildNode *FirstChild, *SecondChild;
+    TRegionChildNode *LodgingNode, *FacilityNode;
     uint8_t Found;
     TPoint Point;
     Found = 0;
     NormalizeMapPoint(MAKE_LONG(TileX, TileY), &Point);
     switch ((ClassCategories + 1)[PlacementRules[StructureTileKindMap[Point.X][Point.Y]].ClassID]) {
         case 0:
-            FirstChild = FirstRegionChildHead;
-            while (FirstChild != 0 && Found == 0) {
-                if (FirstChild->X == Point.X && FirstChild->Y == Point.Y) {
-                    FirstChild->DistanceLookupValue = DistanceLookupValue;
+            LodgingNode = LodgingListHead;
+            while (LodgingNode != 0 && Found == 0) {
+                if (LodgingNode->X == Point.X && LodgingNode->Y == Point.Y) {
+                    LodgingNode->DistanceLookupValue = DistanceLookupValue;
                     Found = 1;
                 }
-                FirstChild = FirstChild->Next;
+                LodgingNode = LodgingNode->Next;
             }
             break;
         case 1:
         case 2:
-            SecondChild = SecondRegionChildHead;
-            while (SecondChild != 0 && Found == 0) {
-                if (SecondChild->X == Point.X && SecondChild->Y == Point.Y) {
-                    SecondChild->DistanceLookupValue = DistanceLookupValue;
+            FacilityNode = FacilityListHead;
+            while (FacilityNode != 0 && Found == 0) {
+                if (FacilityNode->X == Point.X && FacilityNode->Y == Point.Y) {
+                    FacilityNode->DistanceLookupValue = DistanceLookupValue;
                     Found = 1;
                 }
-                SecondChild = SecondChild->Next;
+                FacilityNode = FacilityNode->Next;
             }
             break;
     }
@@ -924,7 +924,7 @@ void NEAR ClearStoredNodeTouristTiles(uint16_t TileY, uint16_t TileX)
     switch (PlacementRules[StructureTileKindMap[TileX][TileY]].ClassID) {
         case 0:
         case 1:
-            Current = FirstRegionChildHeadOffset;
+            Current = LodgingHeadOffset;
             while (Current != 0) {
                 With = Current;
                 if (With->AnchorTileX == TileX && With->AnchorTileY == TileY) {
@@ -1207,8 +1207,8 @@ void InitializeFinanceAndRegionState(void)
     }
     RandomizeSineWaveDivisors();
     ResetPlacementList();
-    ResetFirstRegionChildList();
-    ResetSecondRegionChildList();
+    ResetLodgingList();
+    ResetFacilityList();
     InitializeRegionList();
     AllocateGlobalStatisticsState();
     AllocateActorStatusTable();
@@ -1223,8 +1223,8 @@ void ReleaseRegionAndActorState(void)
     FreeGlobalStatisticsState();
     FreeRegionList();
     FreePlacementList();
-    FreeFirstRegionChildList();
-    FreeSecondRegionChildList();
+    FreeLodgingList();
+    FreeFacilityList();
 }
 #endif
 

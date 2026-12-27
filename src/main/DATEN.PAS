@@ -232,7 +232,7 @@ type
   PRegionStatistics = ^TRegionStatistics;
   TGlobalStatistics = packed record
     ClassNineOrTenRegionCount: Word;
-    FirstBoard, SecondBoard: TRegionStatistics;
+    CapacityBoard, GuestBoard: TRegionStatistics;
     WaveValue: Byte;
   end;
   PGlobalStatistics = ^TGlobalStatistics;

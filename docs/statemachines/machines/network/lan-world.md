@@ -76,7 +76,7 @@ stateDiagram-v2
 | 8 | Grid | automatic | `GridValid` | Lists | Continue to lists after the grid checks pass. |  |  | [`LANWORLD.PAS:963`](../../../../src/plus/lan/LANWORLD.PAS#L963) |
 | 9 | Lists | automatic | `!ListsValid` | Rejected | Return failure when the lists validation phase rejects the snapshot. | returns `False` |  | [`LANWORLD.PAS:973`](../../../../src/plus/lan/LANWORLD.PAS#L973) |
 | 10 | Lists | automatic | `ListsValid` | Allocate | Continue to allocate after the lists checks pass. |  |  | [`LANWORLD.PAS:1030`](../../../../src/plus/lan/LANWORLD.PAS#L1030) |
-| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeFirstRegionChildList` `FreeSecondRegionChildList` `FreePlacementList` | [`LANWORLD.PAS:1079`](../../../../src/plus/lan/LANWORLD.PAS#L1079) |
+| 11 | Allocate | lists-ready |  | Install | Free the current lists and transfer ownership from the completed temporary lists. |  | `FreeRegionList` `FreeLodgingList` `FreeFacilityList` `FreePlacementList` | [`LANWORLD.PAS:1079`](../../../../src/plus/lan/LANWORLD.PAS#L1079) |
 | 12 | Install | install-world |  | Applied | Install the changed tiles, game fields and finance, then clear the rejection reason. | returns `True` | `ApplyLanFinanceAccounts` | [`LANWORLD.PAS:1121`](../../../../src/plus/lan/LANWORLD.PAS#L1121) |
 
 ## Events

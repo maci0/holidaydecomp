@@ -37,18 +37,18 @@ type
       True: (SignedX, SignedY: SmallInt);
   end;
 const
-  FirstRegionChildNodeBytes = 44;
-  SecondRegionChildNodeBytes = 27;
+  LodgingNodeBytes = 44;
+  FacilityNodeBytes = 27;
   PlacementNodeBytes = 13;
 type
   TRegionTilePoint = packed record
     TileX, TileY: SmallInt;
   end;
-  PFirstRegionChildNode = ^TFirstRegionChildNode;
-  TFirstRegionChildNode = packed record
+  PLodgingNode = ^TLodgingNode;
+  TLodgingNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
-      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PFirstRegionChildNode;
+      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PLodgingNode;
           RequestedQuantity: LongInt;
           OccupiedGuests: SmallInt;
           Fee: LongInt;
@@ -57,7 +57,7 @@ type
           TileCount: Byte);
       1: (UnsignedX, UnsignedY: Word;
           ConditionUnsigned: Byte;
-          NextUnsigned: PFirstRegionChildNode;
+          NextUnsigned: PLodgingNode;
           RequestedQuantityUnsigned: LongInt;
           UnsignedOccupiedGuests: Word;
           FeeUnsigned: LongInt;
@@ -65,11 +65,11 @@ type
           TileCoordinates: array[1..5] of TRegionTilePoint);
       2: (PackedPosition: LongInt);
   end;
-  PSecondRegionChildNode = ^TSecondRegionChildNode;
-  TSecondRegionChildNode = packed record
+  PFacilityNode = ^TFacilityNode;
+  TFacilityNode = packed record
     Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
     case Byte of
-      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PSecondRegionChildNode;
+      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PFacilityNode;
           AllocatedQuantity, RequestedQuantity: LongInt;
           ValueBand, AllocatedPercent: Byte;
           Price: LongInt;
@@ -89,16 +89,16 @@ type
       True: (PackedPosition: LongInt);
   end;
 const
-  FirstRegionChildNodeSizeCheck = 1 div Ord(SizeOf(TFirstRegionChildNode) = FirstRegionChildNodeBytes);
-  SecondRegionChildNodeSizeCheck = 1 div Ord(SizeOf(TSecondRegionChildNode) = SecondRegionChildNodeBytes);
+  LodgingNodeSizeCheck = 1 div Ord(SizeOf(TLodgingNode) = LodgingNodeBytes);
+  FacilityNodeSizeCheck = 1 div Ord(SizeOf(TFacilityNode) = FacilityNodeBytes);
   PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
 type
   PRegionChildReference = ^TRegionChildReference;
   TRegionChildReference = packed record
     case Byte of
       0: (Child: PRegionChildCoordinatesView; Next: PRegionChildReference);
-      1: (FirstChild: PFirstRegionChildNode);
-      2: (SecondChild: PSecondRegionChildNode);
+      1: (LodgingNode: PLodgingNode);
+      2: (FacilityNode: PFacilityNode);
   end;
   PRegionState = ^TRegionState;
   TRegionState = packed record
@@ -115,36 +115,36 @@ type
           DemandBoard: DATEN.TRegionStatistics;
           AllocatedDemandBoard: DATEN.TRegionStatistics;
           LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
-          FirstChildReferences: PRegionChildReference;
-          SecondChildReferences: PRegionChildReference;
+          LodgingReferences: PRegionChildReference;
+          FacilityReferences: PRegionChildReference;
           Next: PRegionState);
       True:
         (Boards: array[0..3] of DATEN.TRegionStatistics);
   end;
 const
   RegionStateSizeCheck = 1 div Ord(SizeOf(TRegionState) = 868);
-procedure ResetFirstRegionChildList;
-procedure ResetSecondRegionChildList;
+procedure ResetLodgingList;
+procedure ResetFacilityList;
 procedure ResetPlacementList;
-procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);
-procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
-procedure AddFirstRegionChild(CellX, CellY, StructureKind: Byte);
-procedure AddSecondRegionChild(CellX, CellY, StructureKind: Byte);
+procedure ResetLodgingReferences(var Head: PRegionChildReference);
+procedure ResetFacilityReferences(var Head: PRegionChildReference);
+procedure AddLodgingNode(CellX, CellY, StructureKind: Byte);
+procedure AddFacilityNode(CellX, CellY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
-procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
-procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
-procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
-procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
-procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
-procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
+procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure AppendLodgingReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
+procedure AppendFacilityReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
+procedure RemoveLodgingNodeAtTile(TileX, TileY: Byte);
+procedure RemoveFacilityNodeAtTile(TileX, TileY: Byte);
 procedure RemovePlacementNode(Placement: Pointer);
-procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
-procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
-procedure FreeFirstRegionChildList;
-procedure FreeSecondRegionChildList;
+procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure FreeLodgingList;
+procedure FreeFacilityList;
 procedure FreePlacementList;
-procedure FreeFirstRegionChildReferences(var Head: PRegionChildReference);
-procedure FreeSecondRegionChildReferences(var Head: PRegionChildReference);
+procedure FreeLodgingReferences(var Head: PRegionChildReference);
+procedure FreeFacilityReferences(var Head: PRegionChildReference);
 function FindRegionById(RegionId: Word): PRegionState;
 function CreateRegion: Word;
 function MergeRegions(TargetId, SourceId: Word): Word;
@@ -203,8 +203,8 @@ var
   Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
   PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
-  FirstChildCoordsHead: PRegionChildCoordinatesView absolute MAP.FirstRegionChildHeadOffset;
-  SecondChildCoordsHead: PRegionChildCoordinatesView absolute MAP.SecondRegionChildHeadOffset;
+  LodgingCoordsHead: PRegionChildCoordinatesView absolute MAP.LodgingHeadOffset;
+  FacilityCoordsHead: PRegionChildCoordinatesView absolute MAP.FacilityHeadOffset;
 
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
@@ -941,21 +941,21 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19ac }
-procedure ResetFirstRegionChildList;
+procedure ResetLodgingList;
 var
-  Head: Pointer absolute MAP.FirstRegionChildHeadOffset;
+  Head: Pointer absolute MAP.LodgingHeadOffset;
 begin
   Head := nil;
-  MAP.FirstRegionChildCount := 0;
+  MAP.LodgingCount := 0;
 end;
 
 { ADDRESS: MAIN 0x000d19be }
-procedure ResetSecondRegionChildList;
+procedure ResetFacilityList;
 var
-  Head: Pointer absolute MAP.SecondRegionChildHeadOffset;
+  Head: Pointer absolute MAP.FacilityHeadOffset;
 begin
   Head := nil;
-  MAP.SecondRegionChildCount := 0;
+  MAP.FacilityCount := 0;
 end;
 
 { ADDRESS: MAIN 0x000d19d0 }
@@ -968,25 +968,25 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d19e2 }
-procedure ResetFirstRegionChildReferences(var Head: PRegionChildReference);
+procedure ResetLodgingReferences(var Head: PRegionChildReference);
 begin
   Head := nil;
 end;
 
 { ADDRESS: MAIN 0x000d19f5 }
-procedure ResetSecondRegionChildReferences(var Head: PRegionChildReference);
+procedure ResetFacilityReferences(var Head: PRegionChildReference);
 begin
   Head := nil;
 end;
 
 { ADDRESS: MAIN 0x000d1a08 }
-procedure AddFirstRegionChild(CellX, CellY, StructureKind: Byte);
+procedure AddLodgingNode(CellX, CellY, StructureKind: Byte);
 var
-  Head: PFirstRegionChildNode absolute MAP.FirstRegionChildHeadOffset;
-  Node: PFirstRegionChildNode;
+  Head: PLodgingNode absolute MAP.LodgingHeadOffset;
+  Node: PLodgingNode;
   Parent: PRegionState;
 begin
-  GetMem(Node, SizeOf(TFirstRegionChildNode));
+  GetMem(Node, SizeOf(TLodgingNode));
   with Node^ do
   begin
     TileX := CellX;
@@ -1006,19 +1006,19 @@ begin
     Next := Head;
   end;
   Head := Node;
-  Inc(MAP.FirstRegionChildCount);
+  Inc(MAP.LodgingCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.TileX, Head^.TileY));
-  PrependFirstRegionChildReference(Parent^.FirstChildReferences, PRegionChildCoordinatesView(Head));
+  PrependLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(Head));
 end;
 
 { ADDRESS: MAIN 0x000d1b3e }
-procedure AddSecondRegionChild(CellX, CellY, StructureKind: Byte);
+procedure AddFacilityNode(CellX, CellY, StructureKind: Byte);
 var
-  Head: PSecondRegionChildNode absolute MAP.SecondRegionChildHeadOffset;
-  Node: PSecondRegionChildNode;
+  Head: PFacilityNode absolute MAP.FacilityHeadOffset;
+  Node: PFacilityNode;
   Parent: PRegionState;
 begin
-  GetMem(Node, SizeOf(TSecondRegionChildNode));
+  GetMem(Node, SizeOf(TFacilityNode));
   with Node^ do
   begin
     Kind := StructureKind;
@@ -1039,9 +1039,9 @@ begin
     ValueRatioScore := 0;
   end;
   Head := Node;
-  Inc(MAP.SecondRegionChildCount);
+  Inc(MAP.FacilityCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.TileX, Head^.TileY));
-  PrependSecondRegionChildReference(Parent^.SecondChildReferences, PRegionChildCoordinatesView(Head));
+  PrependFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(Head));
 end;
 
 { ADDRESS: MAIN 0x000d1c7d }
@@ -1067,7 +1067,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d05 }
-procedure PrependFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
 begin
@@ -1081,7 +1081,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1d55 }
-procedure PrependSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
 begin
@@ -1095,7 +1095,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1da5 }
-procedure AppendFirstRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
+procedure AppendLodgingReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
   Tail: PRegionChildReference;
 begin
@@ -1111,7 +1111,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e09 }
-procedure AppendSecondRegionChildReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
+procedure AppendFacilityReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
   Tail: PRegionChildReference;
 begin
@@ -1127,28 +1127,28 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d1e6d }
-procedure RemoveFirstRegionChildAtTile(TileX, TileY: Byte);
+procedure RemoveLodgingNodeAtTile(TileX, TileY: Byte);
 var
   Current, Prev: PRegionChildCoordinatesView;
   Found: Boolean;
   Parent: PRegionState;
 begin
-  if FirstChildCoordsHead = nil then Exit;
-  Current := FirstChildCoordsHead;
-  Prev := FirstChildCoordsHead;
+  if LodgingCoordsHead = nil then Exit;
+  Current := LodgingCoordsHead;
+  Prev := LodgingCoordsHead;
   Found := False;
-  if (TileX = FirstChildCoordsHead^.X) and (TileY = FirstChildCoordsHead^.Y) then
+  if (TileX = LodgingCoordsHead^.X) and (TileY = LodgingCoordsHead^.Y) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChildCoordsHead^.X, FirstChildCoordsHead^.Y));
-    RemoveFirstRegionChildReference(Parent^.FirstChildReferences, FirstChildCoordsHead);
-    FirstChildCoordsHead := FirstChildCoordsHead^.Next;
-    FreeMem(Current, FirstRegionChildNodeBytes);
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(LodgingCoordsHead^.X, LodgingCoordsHead^.Y));
+    RemoveLodgingReference(Parent^.LodgingReferences, LodgingCoordsHead);
+    LodgingCoordsHead := LodgingCoordsHead^.Next;
+    FreeMem(Current, LodgingNodeBytes);
     Found := True;
-    Dec(MAP.FirstRegionChildCount);
+    Dec(MAP.LodgingCount);
   end
   else
   begin
-    Current := FirstChildCoordsHead^.Next;
+    Current := LodgingCoordsHead^.Next;
     while (Current <> nil) and not Found do
       if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
@@ -1160,37 +1160,37 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      RemoveFirstRegionChildReference(Parent^.FirstChildReferences, Current);
+      RemoveLodgingReference(Parent^.LodgingReferences, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, FirstRegionChildNodeBytes);
-      Dec(MAP.FirstRegionChildCount);
+      FreeMem(Current, LodgingNodeBytes);
+      Dec(MAP.LodgingCount);
     end;
   end;
 end;
 
 { ADDRESS: MAIN 0x000d1fe0 }
-procedure RemoveSecondRegionChildAtTile(TileX, TileY: Byte);
+procedure RemoveFacilityNodeAtTile(TileX, TileY: Byte);
 var
   Current, Prev: PRegionChildCoordinatesView;
   Found: Boolean;
   Parent: PRegionState;
 begin
-  if SecondChildCoordsHead = nil then Exit;
-  Current := SecondChildCoordsHead;
-  Prev := SecondChildCoordsHead;
+  if FacilityCoordsHead = nil then Exit;
+  Current := FacilityCoordsHead;
+  Prev := FacilityCoordsHead;
   Found := False;
-  if (TileX = SecondChildCoordsHead^.X) and (TileY = SecondChildCoordsHead^.Y) then
+  if (TileX = FacilityCoordsHead^.X) and (TileY = FacilityCoordsHead^.Y) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChildCoordsHead^.X, SecondChildCoordsHead^.Y));
-    RemoveSecondRegionChildReference(Parent^.SecondChildReferences, SecondChildCoordsHead);
-    SecondChildCoordsHead := SecondChildCoordsHead^.Next;
-    FreeMem(Current, SecondRegionChildNodeBytes);
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(FacilityCoordsHead^.X, FacilityCoordsHead^.Y));
+    RemoveFacilityReference(Parent^.FacilityReferences, FacilityCoordsHead);
+    FacilityCoordsHead := FacilityCoordsHead^.Next;
+    FreeMem(Current, FacilityNodeBytes);
     Found := True;
-    Dec(MAP.SecondRegionChildCount);
+    Dec(MAP.FacilityCount);
   end
   else
   begin
-    Current := SecondChildCoordsHead^.Next;
+    Current := FacilityCoordsHead^.Next;
     while (Current <> nil) and not Found do
       if (TileX = Current^.X) and (TileY = Current^.Y) then
         Found := True
@@ -1202,10 +1202,10 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      RemoveSecondRegionChildReference(Parent^.SecondChildReferences, Current);
+      RemoveFacilityReference(Parent^.FacilityReferences, Current);
       Prev^.Next := Current^.Next;
-      FreeMem(Current, SecondRegionChildNodeBytes);
-      Dec(MAP.SecondRegionChildCount);
+      FreeMem(Current, FacilityNodeBytes);
+      Dec(MAP.FacilityCount);
     end;
   end;
 end;
@@ -1250,7 +1250,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2243 }
-procedure RemoveFirstRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1288,7 +1288,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d233c }
-procedure RemoveSecondRegionChildReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1326,31 +1326,31 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2435 }
-procedure FreeFirstRegionChildList;
+procedure FreeLodgingList;
 var
   Next: PRegionChildCoordinatesView;
 begin
-  while FirstChildCoordsHead <> nil do
+  while LodgingCoordsHead <> nil do
   begin
-    Next := FirstChildCoordsHead^.Next;
-    FreeMem(FirstChildCoordsHead, FirstRegionChildNodeBytes);
-    FirstChildCoordsHead := Next;
+    Next := LodgingCoordsHead^.Next;
+    FreeMem(LodgingCoordsHead, LodgingNodeBytes);
+    LodgingCoordsHead := Next;
   end;
-  MAP.FirstRegionChildCount := 0;
+  MAP.LodgingCount := 0;
 end;
 
 { ADDRESS: MAIN 0x000d2479 }
-procedure FreeSecondRegionChildList;
+procedure FreeFacilityList;
 var
   Next: PRegionChildCoordinatesView;
 begin
-  while SecondChildCoordsHead <> nil do
+  while FacilityCoordsHead <> nil do
   begin
-    Next := SecondChildCoordsHead^.Next;
-    FreeMem(SecondChildCoordsHead, SecondRegionChildNodeBytes);
-    SecondChildCoordsHead := Next;
+    Next := FacilityCoordsHead^.Next;
+    FreeMem(FacilityCoordsHead, FacilityNodeBytes);
+    FacilityCoordsHead := Next;
   end;
-  MAP.SecondRegionChildCount := 0;
+  MAP.FacilityCount := 0;
 end;
 
 { ADDRESS: MAIN 0x000d24bd }
@@ -1368,7 +1368,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2501 }
-procedure FreeFirstRegionChildReferences(var Head: PRegionChildReference);
+procedure FreeLodgingReferences(var Head: PRegionChildReference);
 var
   Next: PRegionChildReference;
 begin
@@ -1381,7 +1381,7 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2549 }
-procedure FreeSecondRegionChildReferences(var Head: PRegionChildReference);
+procedure FreeFacilityReferences(var Head: PRegionChildReference);
 var
   Next: PRegionChildReference;
 begin
@@ -1455,8 +1455,8 @@ begin
     SecondaryRegionCount := 0;
     PalmAndFootprintCount := 0;
     LandTileCount := 1;
-    ResetFirstRegionChildReferences(FirstChildReferences);
-    ResetSecondRegionChildReferences(SecondChildReferences);
+    ResetLodgingReferences(LodgingReferences);
+    ResetFacilityReferences(FacilityReferences);
     TileCountBalancePercent := 50;
     CompositePercent := 50;
     WeightedMeanPercent := 50;
@@ -1496,8 +1496,8 @@ begin
       SecondaryRegionCount := SecondaryRegionCount + SourceRegion^.SecondaryRegionCount;
       PalmAndFootprintCount := PalmAndFootprintCount + SourceRegion^.PalmAndFootprintCount;
       LandTileCount := LandTileCount + SourceRegion^.LandTileCount;
-      AppendFirstRegionChildReferences(FirstChildReferences, SourceRegion^.FirstChildReferences);
-      AppendSecondRegionChildReferences(SecondChildReferences, SourceRegion^.SecondChildReferences);
+      AppendLodgingReferences(LodgingReferences, SourceRegion^.LodgingReferences);
+      AppendFacilityReferences(FacilityReferences, SourceRegion^.FacilityReferences);
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
@@ -1582,8 +1582,8 @@ begin
       SecondaryRegionCount := 0;
       PalmAndFootprintCount := 0;
       LandTileCount := 0;
-      ResetFirstRegionChildReferences(FirstChildReferences);
-      ResetSecondRegionChildReferences(SecondChildReferences);
+      ResetLodgingReferences(LodgingReferences);
+      ResetFacilityReferences(FacilityReferences);
       TileCountBalancePercent := 50;
       CompositePercent := 50;
       WeightedMeanPercent := 50;
@@ -1605,8 +1605,8 @@ begin
   while RegionHead <> nil do
   begin
     Next := RegionHead^.Next;
-    FreeFirstRegionChildReferences(RegionHead^.FirstChildReferences);
-    FreeSecondRegionChildReferences(RegionHead^.SecondChildReferences);
+    FreeLodgingReferences(RegionHead^.LodgingReferences);
+    FreeFacilityReferences(RegionHead^.FacilityReferences);
     FreeMem(RegionHead, SizeOf(TRegionState));
     RegionHead := Next;
   end;
@@ -1616,44 +1616,44 @@ end;
 { ADDRESS: MAIN 0x000d2d49 }
 procedure RebuildRegionChildReferences;
 var
-  FirstChild, SecondChild: PRegionChildCoordinatesView;
+  LodgingNode, FacilityNode: PRegionChildCoordinatesView;
   Parent: PRegionState;
 begin
-  FirstChild := FirstChildCoordsHead;
-  while FirstChild <> nil do
+  LodgingNode := LodgingCoordsHead;
+  while LodgingNode <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(FirstChild^.SignedX, FirstChild^.SignedY));
-    PrependFirstRegionChildReference(Parent^.FirstChildReferences, FirstChild);
-    FirstChild := FirstChild^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(LodgingNode^.SignedX, LodgingNode^.SignedY));
+    PrependLodgingReference(Parent^.LodgingReferences, LodgingNode);
+    LodgingNode := LodgingNode^.Next;
   end;
-  SecondChild := SecondChildCoordsHead;
-  while SecondChild <> nil do
+  FacilityNode := FacilityCoordsHead;
+  while FacilityNode <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(SecondChild^.SignedX, SecondChild^.SignedY));
-    PrependSecondRegionChildReference(Parent^.SecondChildReferences, SecondChild);
-    SecondChild := SecondChild^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(FacilityNode^.SignedX, FacilityNode^.SignedY));
+    PrependFacilityReference(Parent^.FacilityReferences, FacilityNode);
+    FacilityNode := FacilityNode^.Next;
   end;
 end;
 
 { ADDRESS: MAIN 0x000d2e05 }
-procedure ReadFirstRegionChildren(var StateFile: file);
+procedure ReadLodgingNodes(var StateFile: file);
 var
   NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
 begin
   {$I-}
-  FreeFirstRegionChildList;
-  BlockRead(StateFile, MAP.FirstRegionChildCount, 2);
-  if MAP.FirstRegionChildCount > 0 then
+  FreeLodgingList;
+  BlockRead(StateFile, MAP.LodgingCount, 2);
+  if MAP.LodgingCount > 0 then
   begin
-    GetMem(FirstChildCoordsHead, FirstRegionChildNodeBytes);
-    BlockRead(StateFile, FirstChildCoordsHead^, FirstRegionChildNodeBytes);
+    GetMem(LodgingCoordsHead, LodgingNodeBytes);
+    BlockRead(StateFile, LodgingCoordsHead^, LodgingNodeBytes);
   end;
-  Current := FirstChildCoordsHead;
-  for NodeIndex := 2 to MAP.FirstRegionChildCount do
+  Current := LodgingCoordsHead;
+  for NodeIndex := 2 to MAP.LodgingCount do
   begin
-    GetMem(Node, FirstRegionChildNodeBytes);
-    BlockRead(StateFile, Node^, FirstRegionChildNodeBytes);
+    GetMem(Node, LodgingNodeBytes);
+    BlockRead(StateFile, Node^, LodgingNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1661,24 +1661,24 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2ebc }
-procedure ReadSecondRegionChildren(var StateFile: file);
+procedure ReadFacilityNodes(var StateFile: file);
 var
   NodeIndex: Word;
   Node, Current: PRegionChildCoordinatesView;
 begin
   {$I-}
-  FreeSecondRegionChildList;
-  BlockRead(StateFile, MAP.SecondRegionChildCount, 2);
-  if MAP.SecondRegionChildCount > 0 then
+  FreeFacilityList;
+  BlockRead(StateFile, MAP.FacilityCount, 2);
+  if MAP.FacilityCount > 0 then
   begin
-    GetMem(SecondChildCoordsHead, SecondRegionChildNodeBytes);
-    BlockRead(StateFile, SecondChildCoordsHead^, SecondRegionChildNodeBytes);
+    GetMem(FacilityCoordsHead, FacilityNodeBytes);
+    BlockRead(StateFile, FacilityCoordsHead^, FacilityNodeBytes);
   end;
-  Current := SecondChildCoordsHead;
-  for NodeIndex := 2 to MAP.SecondRegionChildCount do
+  Current := FacilityCoordsHead;
+  for NodeIndex := 2 to MAP.FacilityCount do
   begin
-    GetMem(Node, SecondRegionChildNodeBytes);
-    BlockRead(StateFile, Node^, SecondRegionChildNodeBytes);
+    GetMem(Node, FacilityNodeBytes);
+    BlockRead(StateFile, Node^, FacilityNodeBytes);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1686,34 +1686,34 @@ begin
 end;
 
 { ADDRESS: MAIN 0x000d2f73 }
-procedure WriteFirstRegionChildren(var StateFile: file);
+procedure WriteLodgingNodes(var StateFile: file);
 var
   NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
 begin
   {$I-}
-  Current := FirstChildCoordsHead;
-  BlockWrite(StateFile, MAP.FirstRegionChildCount, 2);
-  for NodeIndex := 1 to MAP.FirstRegionChildCount do
+  Current := LodgingCoordsHead;
+  BlockWrite(StateFile, MAP.LodgingCount, 2);
+  for NodeIndex := 1 to MAP.LodgingCount do
   begin
-    BlockWrite(StateFile, Current^, FirstRegionChildNodeBytes);
+    BlockWrite(StateFile, Current^, LodgingNodeBytes);
     Current := Current^.Next;
   end;
   {$I+}
 end;
 
 { ADDRESS: MAIN 0x000d2fe1 }
-procedure WriteSecondRegionChildren(var StateFile: file);
+procedure WriteFacilityNodes(var StateFile: file);
 var
   NodeIndex: Word;
   Current: PRegionChildCoordinatesView;
 begin
   {$I-}
-  Current := SecondChildCoordsHead;
-  BlockWrite(StateFile, MAP.SecondRegionChildCount, 2);
-  for NodeIndex := 1 to MAP.SecondRegionChildCount do
+  Current := FacilityCoordsHead;
+  BlockWrite(StateFile, MAP.FacilityCount, 2);
+  for NodeIndex := 1 to MAP.FacilityCount do
   begin
-    BlockWrite(StateFile, Current^, SecondRegionChildNodeBytes);
+    BlockWrite(StateFile, Current^, FacilityNodeBytes);
     Current := Current^.Next;
   end;
   {$I+}
@@ -1768,16 +1768,16 @@ begin
   begin
     GetMem(RegionHead, SizeOf(TRegionState));
     BlockRead(StateFile, RegionHead^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(RegionHead^.FirstChildReferences);
-    ResetSecondRegionChildReferences(RegionHead^.SecondChildReferences);
+    ResetLodgingReferences(RegionHead^.LodgingReferences);
+    ResetFacilityReferences(RegionHead^.FacilityReferences);
   end;
   Current := RegionHead;
   for NodeIndex := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
     BlockRead(StateFile, Node^, SizeOf(TRegionState));
-    ResetFirstRegionChildReferences(Node^.FirstChildReferences);
-    ResetSecondRegionChildReferences(Node^.SecondChildReferences);
+    ResetLodgingReferences(Node^.LodgingReferences);
+    ResetFacilityReferences(Node^.FacilityReferences);
     Current^.Next := Node;
     Current := Node;
   end;
@@ -1807,8 +1807,8 @@ end;
 procedure ReadRegionState(var StateFile: file);
 begin
   ReadRegionNodes(StateFile);
-  ReadFirstRegionChildren(StateFile);
-  ReadSecondRegionChildren(StateFile);
+  ReadLodgingNodes(StateFile);
+  ReadFacilityNodes(StateFile);
   ReadPlacementNodes(StateFile);
   RebuildRegionChildReferences;
 end;
@@ -1817,8 +1817,8 @@ end;
 procedure WriteRegionState(var StateFile: file);
 begin
   WriteRegionNodes(StateFile);
-  WriteFirstRegionChildren(StateFile);
-  WriteSecondRegionChildren(StateFile);
+  WriteLodgingNodes(StateFile);
+  WriteFacilityNodes(StateFile);
   WritePlacementNodes(StateFile);
 end;
 end.
