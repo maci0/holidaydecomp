@@ -130,7 +130,7 @@
     },
     {
       "to": "hidden",
-      "src": "DATMENU.PAS:1093",
+      "src": "DATMENU.PAS:1095",
       "doc": "Destroy the list, free the background and restore enabled states.",
       "from": "visible",
       "event": "hide",

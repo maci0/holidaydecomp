@@ -198,7 +198,7 @@
         "START.ShowStartWindow"
       ],
       "doc": "The setup screen opens in free-game mode; InitializeStartWindow clears the scenario flag.",
-      "src": "START.PAS:1432"
+      "src": "START.PAS:1433"
     },
     {
       "from": "free-game",
@@ -343,11 +343,11 @@
         "Application.Terminate"
       ],
       "doc": "Alt+F4 on the start form also terminates, from either mode.",
-      "src": "START.PAS:1622"
+      "src": "START.PAS:1623"
     }
   ],
   "notes": [
-    "Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1530); German retail handles only toggles 1 to 6.",
+    "Retail: English builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1531); German retail handles only toggles 1 to 6.",
     "Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:522-546) and Start calls InitializeLanCompanies; those paths are not modelled.",
     "TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:354, START.PAS:1014).",
     "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254)."

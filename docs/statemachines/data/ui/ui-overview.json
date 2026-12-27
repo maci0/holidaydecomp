@@ -262,7 +262,7 @@
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:101",
+      "src": "CREDIT.PAS:102",
       "event": "visit-bitmap-button"
     },
     {
@@ -332,7 +332,7 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1679",
+      "src": "SCHIRM.PAS:1680",
       "event": "visit-main-shortcuts"
     },
     {

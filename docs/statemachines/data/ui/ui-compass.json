@@ -134,7 +134,7 @@
       "from": "collapsed",
       "to": "expanded",
       "doc": "Draw the current facing selection and restore compass panel height.",
-      "src": "KOMPASS.PAS:199",
+      "src": "KOMPASS.PAS:200",
       "event": "expand-compass",
       "actions": [
         "selectedFacing = facing"
@@ -169,7 +169,7 @@
       "from": "expanded",
       "to": "expanded",
       "doc": "Rebuild selection from the current DATEN.MapFacing and refresh the compass image.",
-      "src": "KOMPASS.PAS:218",
+      "src": "KOMPASS.PAS:219",
       "event": "refresh-facing",
       "actions": [
         "selectedFacing = facing"
