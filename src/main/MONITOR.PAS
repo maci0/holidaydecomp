@@ -1356,6 +1356,7 @@ begin
 {$ENDIF}
 {$IFDEF PLUS}
   end;
+  MAP.LanIslandSeedMode := 0;
   try
 {$ENDIF}
   STATEIO.ReadCoreGameState(StateFile);

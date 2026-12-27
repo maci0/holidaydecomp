@@ -364,6 +364,11 @@ begin
   World.Coarse := PChar(CoarseMapValues);
   World.Regions := PChar(TileRegionIdHalfMap);
   World.Growths := Growths;
+  World.IslandSeed.Mode := MAP.LanIslandSeedMode;
+  World.IslandSeed.PalmChance := MAP.LanIslandPalmChance;
+  World.IslandSeed.TerrainSeed := MAP.LanIslandTerrainSeed;
+  World.IslandSeed.PalmSeed := MAP.LanIslandPalmSeed;
+  Move(MAP.LanIslandParams, World.IslandSeed.Params, SizeOf(World.IslandSeed.Params));
   for List := Low(List) to High(List) do
   begin
     if Length(Lists[List]) <= Counts[List] * LanRecordBytes[List] then
@@ -501,8 +506,25 @@ begin
   Count := MinInt32(View.TileY + Reach, LastMapTileIndex) - First + 1;
   Grids := LiveGrids;
   for Grid := Low(Grid) to Pred(lgRating) do
-    for X := FirstX to LastX do
-      if SameBytes(Known.Grids[Grid] + X * LanSide + First, Grids[Grid] + X * LanSide + First, Count) < Count then Exit;
+    if Grid in [lgStructure, lgVariant] then
+    begin
+      { Passive palm growth is predicted via GrowthSeed and waits for the regular group sync. }
+      for X := FirstX to LastX do
+      begin
+        Cell := X * LanSide + First;
+        while SameBytes(Known.Grids[Grid] + Cell, Grids[Grid] + Cell, X * LanSide + First + Count - Cell) <
+          X * LanSide + First + Count - Cell do
+        begin
+          Inc(Cell, SameBytes(Known.Grids[Grid] + Cell, Grids[Grid] + Cell, X * LanSide + First + Count - Cell));
+          if not ((Ord(Known.Grids[lgStructure][Cell]) in [MAP.EmptyStructureTileKind, MAP.PalmTreeTileKind]) and
+            (Ord(Grids[lgStructure][Cell]) in [MAP.EmptyStructureTileKind, MAP.PalmTreeTileKind])) then Exit;
+          Inc(Cell);
+        end;
+      end;
+    end
+    else
+      for X := FirstX to LastX do
+        if SameBytes(Known.Grids[Grid] + X * LanSide + First, Grids[Grid] + X * LanSide + First, Count) < Count then Exit;
   if View.Ratings then
     for X := FirstX to LastX do
     begin

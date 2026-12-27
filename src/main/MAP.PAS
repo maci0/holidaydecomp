@@ -533,6 +533,14 @@ procedure InitializeMapTerrain;
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 procedure InitializeMapDataGrids;
 procedure ReleaseMapDataGrids;
+{$IFDEF PLUS}
+var
+  LanIslandSeedMode: Byte;
+  LanIslandPalmChance: Byte;
+  LanIslandTerrainSeed: LongInt;
+  LanIslandPalmSeed: LongInt;
+  LanIslandParams: array[0..5] of SmallInt;
+{$ENDIF}
 type
   TPointerInputState = packed record
     MouseX, MouseY, PreviousMouseX, PreviousMouseY: SmallInt;
@@ -3281,6 +3289,9 @@ end;
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
+{$IFDEF PLUS}
+  LanIslandSeedMode := 0;
+{$ENDIF}
   if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or
     (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
   begin
@@ -3295,6 +3306,34 @@ begin
     WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(5);
     GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
+{$IFDEF PLUS}
+    LanIslandTerrainSeed := RandSeed;
+    case TerrainGeneratorMode of
+      TerrainGeneratorClosedPath:
+        begin
+          LanIslandSeedMode := 1;
+          LanIslandParams[0] := Workspace.SignedPrimaryPolygonCount^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[1] := Workspace.PrimaryPolygonJitter^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[2] := Workspace.SignedPrimaryPolygonRadius^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[3] := Workspace.SignedSecondaryPolygonCount^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[4] := Workspace.SecondaryPolygonJitter^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[5] := Workspace.SignedSecondaryPolygonRadius^[TerrainPresetRow, TerrainPresetColumn];
+        end;
+      TerrainGeneratorScattered:
+        begin
+          LanIslandSeedMode := 2;
+          LanIslandParams[0] := Workspace.ScatterRadius^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[1] := Workspace.ScatterOdds^[TerrainPresetRow, TerrainPresetColumn];
+        end;
+      TerrainGeneratorCentral:
+        begin
+          LanIslandSeedMode := 3;
+          LanIslandParams[0] := Workspace.CentralRadius^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[1] := Workspace.CentralOdds^[TerrainPresetRow, TerrainPresetColumn];
+          LanIslandParams[2] := Workspace.OffsetCentralOdds^[TerrainPresetRow, TerrainPresetColumn];
+        end;
+    end;
+{$ENDIF}
     case TerrainGeneratorMode of
       TerrainGeneratorClosedPath: GenerateClosedPathTerrain;
       TerrainGeneratorScattered: GenerateScatteredTerrain(20);
@@ -3307,6 +3346,10 @@ begin
     WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(32);
     UpdateAllTerrainSlopes;
     WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(48);
+{$IFDEF PLUS}
+    LanIslandPalmSeed := RandSeed;
+    LanIslandPalmChance := DATEN.InitialPalmTreeChance;
+{$ENDIF}
     PopulateTerrainVariantsAndPalmTrees;
     WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(51);
     GenerateRivers(GeneratedRiverCount);

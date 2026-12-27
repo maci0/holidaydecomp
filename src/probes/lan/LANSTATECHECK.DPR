@@ -277,7 +277,7 @@ procedure CheckCoder;
 var
   Round, I, Steps, Growths: Integer;
   World, Before, Body: AnsiString;
-  Sender, Receiver, Mirror: TLanCoder;
+  Sender, Receiver, Mirror, FastMirror: TLanCoder;
   Ticks: array[1..LongestGroup] of ^TTickedFigures;
   Figures: TLanFigures;
   Tick: TLanTick;
@@ -287,6 +287,7 @@ begin
   Sender := TLanCoder.Create;
   Receiver := TLanCoder.Create;
   Mirror := TLanCoder.Create;
+  FastMirror := TLanCoder.Create;
   FillChar(None, SizeOf(None), 0);
   for I := 1 to LongestGroup do New(Ticks[I]);
   try
@@ -322,11 +323,13 @@ begin
       begin
         for I := 1 to Random(4) do Receiver.Foresee;
         for I := 1 to Random(4) do Mirror.Foresee;
+        for I := 1 to Random(4) do FastMirror.Foresee;
       end;
       Mirror.StartDecoding(Body);
       while Mirror.CodeTick(nil, Tick) do;
       Mirror.CodeReport(Got, None, nil);
       Mirror.FinishDecoding;
+      FastMirror.CopyForesightFrom(Sender);
 
       Receiver.StartDecoding(Body);
       for I := 1 to Steps do
@@ -345,8 +348,11 @@ begin
       Require(SameLanFigures(Receiver.Figures^, Figures), 'The last figures arrive');
       Receiver.Foresee;
       Mirror.Foresee;
+      FastMirror.Foresee;
       Require(SameLanFigures(Receiver.Figures^, Mirror.Figures^) and (Receiver.ForeseenDays = Mirror.ForeseenDays),
         'Both foresee the same');
+      Require(SameLanFigures(Receiver.Figures^, FastMirror.Figures^) and (Receiver.ForeseenDays = FastMirror.ForeseenDays),
+        'CopyForesightFrom foresees the same');
       if Report.HasWorld then
       begin
         Require((Receiver.CopyWorld = World) and (Receiver.World.Growths = Growths), 'The world arrives');
@@ -375,6 +381,7 @@ begin
     end;
   finally
     for I := 1 to LongestGroup do Dispose(Ticks[I]);
+    FastMirror.Free;
     Mirror.Free;
     Receiver.Free;
     Sender.Free;

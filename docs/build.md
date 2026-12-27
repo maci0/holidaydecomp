@@ -142,7 +142,7 @@ Two companies share a calendar with separate land, buildings, balances, loans an
 
 Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ, because it draws and places buildings itself.
 
-Guest's `WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN007`). Hosts and the launcher lobby reject mismatched tags. Bump the tag (and sync `HELLO` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
+Guest's `WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN008`). Hosts and the launcher lobby reject mismatched tags. Bump the tag (and sync `HELLO` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
 
 If the guest disconnects, the host continues and the guest can rejoin; the host lets in the address it accepted before without asking.
 
