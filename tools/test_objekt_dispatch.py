@@ -76,10 +76,10 @@ class ObjektDispatchTest(unittest.TestCase):
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
         aliases = [next(line for line in data.splitlines()
                         if line.startswith("  ActorProcessingOptions: "))]
-        anim_types = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
+        anim_types = re.search(r"(?ms)^  TSignedActorSlotView = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
         anim_consts_start = animation.index("  QuadSpawnOffsets: array[0..3, 104..107]")
         anim_consts = animation[anim_consts_start:animation.index("\n\nvar\n  UnsignedMotionRows:", anim_consts_start)]
-        (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + anim_types
+        (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + anim_types
                                        + "\nimplementation\nend.\n")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nuses ANIM;\nconst\n" + "\n".join(constants)
                                           + "\n  MapFacing: ShortInt = 0;\n" + anim_consts

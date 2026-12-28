@@ -8,15 +8,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Controls, SysUtils, UIBASE;
 
 type
-  TMapImageReceiver = packed record
-    OpaqueHead: array[0..0] of Byte;
-  end;
-  PMapImageReceiver = ^TMapImageReceiver;
-  TAnimationMapWindowView = packed record
-    FormAndLeadingImages: array[0..VclFormBytes + 7] of Byte;
-    MapImage: PMapImageReceiver;
-  end;
-  PAnimationMapWindowView = ^TAnimationMapWindowView;
   TSignedActorSlotView = packed record
     TileX, TileY, PixelOffsetX, PixelOffsetY: SmallInt;
     KindSpecificSelector: Word;
@@ -288,9 +279,9 @@ implementation
 
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANWORLD, LANSOUND, MAPRENDER, PLUSVIEW, FRAMES, {$ENDIF}
-  WinProcs, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
+  WinProcs, DUMMY, BACKGROU, DATEN, SCHIRM, GFX, DARSTELL, WAVEFX, SCHLUSS, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, EREIGN, OBJEKT, SOUND,
+uses WinProcs, BACKGROU, DUMMY, DATEN, SCHIRM, GFX, DARSTELL, SCHLUSS, EREIGN, OBJEKT, SOUND,
   WAVEFX, MAP;
 {$ENDIF}
 
@@ -1363,7 +1354,7 @@ begin
   end;
 {$ENDIF}
   MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
-  MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+  MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
 end;
 {$ENDIF}
 
@@ -1379,11 +1370,11 @@ begin
   if not MAPRENDER.MapReady then
   begin
     MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
-    MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+    MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
   end;
 {$ELSE}
   MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
-  MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+  MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
 {$ENDIF}
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;
@@ -1588,10 +1579,10 @@ begin
     MAP.MainMapCanvasHandle := MAPRENDER.FrameDC;
   end
   else
-    MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+    MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
 {$ELSE}
   GFX.CacheBitmapCanvasHandles;
-  MAP.MainMapCanvasHandle := TImage(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage).Canvas.Handle;
+  MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
 {$ENDIF}
   case DATEN.MapFacing of
     0:
@@ -1976,7 +1967,7 @@ begin
     end;
   end
   else
-    GFX.DrawBitmapText(PAnimationMapWindowView(MAP.MainScreenFormPtr)^.MapImage, GFX.FontTitle, Draw.ClipX, Draw.ClipY,
+    GFX.DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild, GFX.FontTitle, Draw.ClipX, Draw.ClipY,
       100, 0, TextAlignLeft, GFX.FormatScaledInteger(Slots^[SpriteOrActorIndex].KindSpecificValue) +
         ' ' + MAP.SharedTextPointers.CurrencyTextPtr^);
 end;
@@ -2921,7 +2912,7 @@ begin
       if ((SmallInt(ActiveMapToolMode) <= MapToolSabotage) and (SmallInt(ActiveMapToolMode) >= MapToolDemolish)) or
         (ActiveMapToolMode = MapToolRaiseTerrain) or (ActiveMapToolMode = MapToolLowerTerrain) then
         RenderMapToolPreview;
-      TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
+      SCHIRM.THauptschirm(MainScreenFormPtr).Hauptbild.Refresh;
       if ((SmallInt(ActiveMapToolMode) <= MapToolSabotage) and (SmallInt(ActiveMapToolMode) >= MapToolDemolish)) or
         (ActiveMapToolMode = MapToolRaiseTerrain) or (ActiveMapToolMode = MapToolLowerTerrain) then
         RestoreObjectBackgroundRects;
@@ -2932,7 +2923,7 @@ begin
     end;
   end
   else
-    TImage(PAnimationMapWindowView(MainScreenFormPtr)^.MapImage).Refresh;
+    SCHIRM.THauptschirm(MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
 {$F-}

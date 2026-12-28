@@ -208,13 +208,12 @@ type
 implementation
 
 {$IFDEF EXPANDED}
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}{$IFDEF WIN32}BACKGROU, {$ENDIF}
-  WINPROCS, WINTYPES, SESSION, MODEBAR, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX,
-  DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
+uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
+  WINPROCS, WINTYPES, BACKGROU, SESSION, MODEBAR, HELP, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN,
+  PAUSE, GFX, DATMENU, WAVEFX, HIGHSCOR, SCHLUSS, CREDIT, ANIM, SOUND, MAP;
 {$ELSE}
-uses {$IFDEF WIN32}BACKGROU, {$ENDIF}
-  WinProcs, WinTypes, MODEBAR, BAUMENU, MIDIPLAY, SCHIRM, ENDE, GFX, DATMENU, HIGHSCOR, SCHLUSS, CREDIT, WASNUN,
-  PAUSE, HELP, ANIM, SOUND, WAVEFX, MAP;
+uses WinProcs, WinTypes, BACKGROU, MODEBAR, BAUMENU, MIDIPLAY, SCHIRM, ENDE, GFX, DATMENU,
+  HIGHSCOR, SCHLUSS, CREDIT, WASNUN, PAUSE, HELP, ANIM, SOUND, WAVEFX, MAP;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000c0151 }
@@ -344,14 +343,8 @@ end;
 { ADDRESS: ERWEITERT 0x000c02b7 }
 { ADDRESS: MAIN 0x000c02b7 }
 procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
-type
-  PBackgroundMusicPlayerView = ^TBackgroundMusicPlayerView;
-  TBackgroundMusicPlayerView = packed record
-    FormFieldsAndLeadingControls: array[1..VclFormBytes + 12] of Byte;
-    Player: TMediaPlayer;
-  end;
 var
-  Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
+  Music: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;
 begin
   if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
@@ -370,21 +363,21 @@ begin
 {$IFDEF WIN32}
       BACKGROU.CloseOpenMidiPlayer;
 {$ELSE}
-      Music^.Player.Stop;
-      Music^.Player.Eject;
-      Music^.Player.Close;
+      Music.MusikMediaPlayer.Stop;
+      Music.MusikMediaPlayer.Eject;
+      Music.MusikMediaPlayer.Close;
 {$ENDIF}
     end;
     SelectedTrack := TrackNumber - 1;
-    Music^.Player.FileName := MAP.MusicDirectoryView.Directory + SCHLUSS.MidiPlaylistNames[TrackNumber - 1];
+    Music.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + SCHLUSS.MidiPlaylistNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
 {$IFDEF WIN32}
       if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
       TOptionenform(MAP.OptionsFormPtr).MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;
 {$ELSE}
-      Music^.Player.Open;
-      Music^.Player.Play;
+      Music.MusikMediaPlayer.Open;
+      Music.MusikMediaPlayer.Play;
 {$ENDIF}
     end;
   end

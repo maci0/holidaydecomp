@@ -111,15 +111,6 @@ type
   TStartGreenToggle = object(DATEN.TToggleCallbacks)
     procedure Activate; virtual;
   end;
-  { What MAP.BackgroundFormPtr points at: +0x184 holds the startup TTimer. Types only, no allocation. }
-  PBackgroundFormView = ^TBackgroundFormView;
-  TBackgroundFormView = packed record
-    FormAndLeadingControls: array[1..VclFormBytes + 8] of Byte;
-    StartupTimer: Pointer;                        { 0x184 }
-    MusicPlayerAndFilmPanel: array[0..7] of Byte;
-    LoadMapFlag: Byte;
-    ScenarioModeFlag: Boolean;
-  end;
 {$IFDEF PLUS}
 const
   MaxCompanies = 8;
@@ -244,13 +235,13 @@ implementation
 
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, Dialogs, MONITOR, {$ENDIF}
-  GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
+  BACKGROU, GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
-uses GFX, GAMELOAD, INFOBOXU, KOMPASS, LADEN, MAP;
+uses BACKGROU, GFX, GAMELOAD, INFOBOXU, KOMPASS, LADEN, MAP;
 {$ENDIF}
 
 var
-  BackgroundWindow: PBackgroundFormView absolute MAP.BackgroundFormPtr;
+  BackgroundWindow: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;
   StartForm: TStartform absolute MAP.StartFormPtr;
 
 { ADDRESS: ENGLISH 0x000b014d }
@@ -355,11 +346,11 @@ begin
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
   TForm(MAP.StartFormPtr).Hide;
-  TTimer(BackgroundWindow^.StartupTimer).Tag := DATEN.StartupStageFinishStartMenu;
-  BackgroundWindow^.LoadMapFlag := 0;
-  BackgroundWindow^.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
-  TTimer(BackgroundWindow^.StartupTimer).Interval := 1;
-  TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
+  BackgroundWindow.Timer1.Tag := DATEN.StartupStageFinishStartMenu;
+  BackgroundWindow.LoadMapFlag := 0;
+  BackgroundWindow.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
+  BackgroundWindow.Timer1.Interval := 1;
+  BackgroundWindow.Timer1.Enabled := True;
 end;
 
 { ADDRESS: ENGLISH 0x000b02b0 }
@@ -1062,9 +1053,9 @@ end;
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
   Hide;
-  TTimer(BackgroundWindow^.StartupTimer).Tag := DATEN.StartupStageGenerateCustomMap;
-  TTimer(BackgroundWindow^.StartupTimer).Interval := 1;
-  TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
+  BackgroundWindow.Timer1.Tag := DATEN.StartupStageGenerateCustomMap;
+  BackgroundWindow.Timer1.Interval := 1;
+  BackgroundWindow.Timer1.Enabled := True;
 end;
 
 { ADDRESS: ENGLISH 0x000b2791 }

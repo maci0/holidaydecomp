@@ -9,11 +9,9 @@ uses WinTypes, ExtCtrls, Graphics;
 
 const
 {$IFDEF WIN32}
-  VclFormBytes = 752;
   { Four wider coordinates and a four-byte virtual method table pointer. }
   ControlExtraBytes = 10;
 {$ELSE}
-  VclFormBytes = 380;
   ControlExtraBytes = 0;
 {$ENDIF}
   ControlButtonBytes = 278 + ControlExtraBytes;
@@ -151,7 +149,7 @@ procedure ReadSavedPoint(var Stream: file; var Point: TPoint);
 
 implementation
 
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}WinProcs{$IFDEF WIN32}, Forms, SysUtils{$ENDIF};
+uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}WinProcs;
 
 {$IFDEF WIN32}
 { Save files store signed 16-bit coordinates. Keep the caller's pending I/O error. }
@@ -1047,9 +1045,4 @@ begin
     Insert(Char(CharacterCode), Text, Cursor);
   end;
 end;
-{$IFDEF WIN32}
-initialization
-  if TForm.InstanceSize <> VclFormBytes then
-    raise Exception.Create('Unsupported Win32 VCL form layout');
-{$ENDIF}
 end.

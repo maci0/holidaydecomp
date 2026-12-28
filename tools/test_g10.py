@@ -69,7 +69,7 @@ def _probe_text(segment, text):
         used = {word.lower() for word in re.findall(r'\w+', with_unit_declarations(text, unit, *chosen))}
         grown = [n for n in names if n.lower() in used]
         if grown == chosen:
-            return with_unit_declarations(text, unit, *chosen).replace('UIBASE.VclFormBytes', '380')
+            return with_unit_declarations(text, unit, *chosen)
         chosen = grown
 
 
@@ -186,7 +186,7 @@ def source_types(unit, *names):
         if re.search(r'\b(record|class|object)\b', match.group()) and not match.group().rstrip().endswith('end;'):
             end = text.index('\n  end;\n', end) + len('\n  end;\n')
         parts.append(text[match.start():end])
-    return ''.join(parts).replace('UIBASE.VclFormBytes', '380')
+    return ''.join(parts)
 
 
 def add_types(source, declarations):
