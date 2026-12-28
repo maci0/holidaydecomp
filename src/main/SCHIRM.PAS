@@ -1281,19 +1281,11 @@ end;
 { ADDRESS: ERWEITERT 0x00041e9b }
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
-type
-  TTimerHints = packed record
-    case Byte of
-      0: (Prefix26: array[0..37] of Byte; Overview: array[0..255] of Byte);
-      1: (Prefix27: array[0..38] of Byte; Money: array[0..255] of Byte);
-      2: (Prefix3C: array[0..59] of Byte; Main: array[0..255] of Byte);
-  end;
 var
   UnusedFrameWord: Word;
   FinanceItem, OverviewItem, MainMenuItem: ShortInt;
   CursorPos: TPoint;
   Found: Boolean;
-  Hints: TTimerHints absolute Data1600;
   StatusTicks: SmallInt absolute DATEN.StatusMessageTicksBytes;
   FramePhase: SmallInt absolute DATEN.ScheduledEventPhaseBytes;
 {$IFDEF PLUS}
@@ -1331,7 +1323,7 @@ begin
             HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
               Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} + MenuImage.Left + Left,
               Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} + Top + MenuImage.Top,
-              Hints.Money[FinanceItem]);
+              FinanceHintIds[FinanceItem]);
             SetFocus;
             Found := True;
             Break;
@@ -1353,7 +1345,7 @@ begin
                  Menubild.Left + Left,
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} +
                  Top + Menubild.Top,
-              Hints.Overview[OverviewItem]);
+              OverviewHintIds[OverviewItem]);
             SetFocus;
             Found := True;
             Break;
@@ -1382,7 +1374,7 @@ begin
 {$ELSE}
             DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left + Left, Top + 59,
 {$ENDIF}
-            Hints.Main[MainMenuItem]);
+            MainModeHintIds[MainMenuItem]);
           SetFocus;
           Found := True;
         end;

@@ -83,6 +83,10 @@ type
   end;
   PInfoBoxRegionView = ^TInfoBoxRegionView;
 
+const
+  InfoBoxModeByBuildingClass: array[-1..11] of ShortInt = (
+    13, 1, 0, 2, 3, 4, 5, 6, 11, 7, 8, 9, 10);
+
 {$IFDEF PLUS}
 procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
 {$ENDIF}
@@ -794,9 +798,7 @@ begin
       end
       else
       begin
-        { The rule and mode tables are indexed unchecked, as in the native code; their extents are not recovered. }
-        DisplayMode := SCHIRM.InfoBoxModeLookup.ByBuildingClass[
-          PlacementRules^[Kind].ClassID];
+        DisplayMode := InfoBoxModeByBuildingClass[PlacementRules^[Kind].ClassID];
         if Kind <> ConstructionSiteTileKind then
         begin
 {$IFDEF PLUS}

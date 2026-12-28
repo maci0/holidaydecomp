@@ -151,7 +151,6 @@ COMPILER_CONTROL_TYPES = {
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
     0x328E: ('FinanceModeNameIndices', 'array[0..5] of ShortInt', 6),
-    0x174C: ('CalendarMonthLengths', 'array[0..3, 1..12] of Byte', 48),
     0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
     0x0070: ('OwnerColorState', 'DATEN.TOwnerColorState', 12),
     0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
@@ -764,7 +763,7 @@ def chunks(image) -> list[tuple[int, bytes]]:
     found = []
     offset = 0
     while offset < len(data):
-        size = 8 * CHUNK if offset == 0x1600 else CHUNK
+        size = 9 * CHUNK if offset == 0x1400 else CHUNK
         found.append((offset, data[offset:offset + size]))
         offset += size
     return found
@@ -888,7 +887,20 @@ SPLITS = {
               (0x12AA, 32, "SlopeAndDisplayStorage", None),
               (0x134A, 32, "ClassSlotsAndTerrainKindStorage", None),
               (0x136A, 32, "AdjacentTerrainKindSetStorage", None)],
-    0x1600: [(0x1812, 190, "FileEndMenuBoundsBytes", None),
+    0x1400: [(0x1400, 0x172, "Data1400", None),
+             (0x1572, 190, "MainControlLayoutRows", None),
+             (0x1630, 6, "FinanceHintIds", None),
+             (0x1636, 6, "OverviewHintIds", None),
+             (0x163C, 24, "MainModeHintIds", None),
+             (0x1654, 56, "AuctionRegions", None),
+             (0x168C, 28, "AuctionStageSpritePositions", None),
+             (0x16A8, 16, "AuctionSideSpritePositions", None),
+             (0x16B8, 120, "SabotageControlBounds", None),
+             (0x1730, 10, "SabotageKeyboardOrder", None),
+             (0x173A, 10, "SabotageRowToItem", None),
+             (0x174C, 48, "CalendarMonthLengths", None),
+             (0x177C, 14, "InfoBoxModeByBuildingClass", None),
+             (0x1812, 190, "FileEndMenuBoundsBytes", None),
              (0x18D0, 170, "EndMenuBoundsContinuation", None),
              (0x197A, 36, "MouseTable7", None),
              (0x199E, 180, "NewsCategoryByMessageKind", None),
@@ -937,7 +949,6 @@ NAMED_DATA_PIECES = {
     0x14CA: "BuildMenuCycleKeyBytes",
     0x14E6: "ModeActivationButtonIndexBytes",
     0x14F8: "ModeDeactivationButtonIndexBytes",
-    0x1572: "MainControlLayoutRowBytes",
     0x18D0: "EndMenuBoundsContinuationBytes",
     0x25D6: "SavedGameMarkerText",
     0x328E: "FinanceModeAndTaxCycleBytes",
@@ -1063,8 +1074,6 @@ def _data_layout(image):
         assert covered >= address + size, (name, address, size)
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
-    owner1600 = next(owner for start, _, owner in owners if start == 0x1600)
-    aliases.append(f"  Data1600: array[0..511] of Byte absolute {owner1600};")
     aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
     aliases.append('  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;')
     aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;')
@@ -1090,7 +1099,7 @@ def _data_layout(image):
         "  method pointers. Chunks 0 and 13 carry named pieces (MapFacingStorage/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
+        'interface\n\nuses DUMMY, SCHIRM, ENDE, AUKTION, SABOTAGE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN,\n  PAUSE, HELP, INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;\n"
@@ -1146,6 +1155,9 @@ def distributed_data(image):
     owner_starts = [(address, parent.split('.')[0])
                     for address, (parent, _) in COMPILER_CONTROL_TYPES.items()]
     owner_starts.extend((
+        (0x1654, 'AUKTION'),
+        (0x16B8, 'SABOTAGE'),
+        (0x177C, 'INFOBOXU'),
         (0x199E, 'MONITOR'),
         (0x1A8A, 'DARSTELL'),
     ))
@@ -1227,14 +1239,6 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
         if unit == 'DATEN':
             text += ('\nconst\n  ComputerOpponentCountIndex = 0;\n'
                      '  LastConfiguredActorIndex = 1;\n')
-        if unit == 'SCHIRM':
-            text += (
-                '\ntype\n  TInfoBoxModeLookup = packed record\n'
-                '    Prefix: array[0..$17C] of Byte;\n'
-                '    ByBuildingClass: array[0..0] of ShortInt;\n'
-                '  end;\n'
-            )
-            views.append('  InfoBoxModeLookup: TInfoBoxModeLookup absolute Data1600;')
         if unit == 'START':
             # The six English additions follow scenario six in native VMT order.
             declarations = []
@@ -1290,19 +1294,6 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                 '  TerrainSlopeHeightViewSizeCheck = 1 div Ord(SizeOf(TTerrainSlopeHeightView) = 46);\n'
                 'var\n'
                 '  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;\n'
-            )
-        if unit == 'SCHIRM':
-            text += (
-                '\n'
-                'type\n'
-                '  TMainControlLayoutRow = packed record\n'
-                '    HideControl, Left, Top, Width, Height: SmallInt;\n'
-                '  end;\n'
-                '  TMainControlLayoutRows = array[0..10] of TMainControlLayoutRow;\n'
-                'const\n'
-                '  MainControlLayoutSizeCheck = 1 div Ord(SizeOf(TMainControlLayoutRows) = 110);\n'
-                'var\n'
-                '  MainControlLayoutRows: TMainControlLayoutRows absolute MainControlLayoutRowBytes;\n'
             )
         includes[unit + '.INC'] = text
     return includes

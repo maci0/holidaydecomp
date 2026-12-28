@@ -5,11 +5,10 @@ unit SPANDATA;
 interface
 
 implementation
-uses SysUtils, SCHIRM, GFX, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
+uses SysUtils, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
 
 const
   ChunkBlockBytes = 512;
-  Data1600SplitOffset = $14C;
   Data3200BaseOffset = $3200;
   FinanceModeAndTaxCycleOffset = $328E;
   Data3200L017COffset = $337C;
@@ -70,11 +69,6 @@ initialization
     DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), 0);
   CopyChunk(DATEN.PadData1200_00CA_L0000, SizeOf(DATEN.PadData1200_00CA_L0000),
     DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), SizeOf(DATEN.MapImageHeightAndMenuBytes));
-
-  CopyChunk(SCHIRM.PadData1600_0000_L0000, SizeOf(SCHIRM.PadData1600_0000_L0000),
-    SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), 0);
-  CopyChunk(GFX.PadData1600_0000_L014C, SizeOf(GFX.PadData1600_0000_L014C),
-    SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), Data1600SplitOffset);
 
   CopyAnimationChunks(SCHLUSS.Data3200, SizeOf(SCHLUSS.Data3200), Data3200BaseOffset);
   CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), Data3600BaseOffset);
