@@ -40,7 +40,7 @@ class BaumenuDetailsTest(unittest.TestCase):
             + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
-                    for name in ("SelectedConstructionKindStorage", "SelectedConstructionKindWord", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
+                    for name in ("SelectedConstructionKindWord", "SelectedConstructionKindByte", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
         name_types = re.search(r"(?ms)^  TBuildingNameRows =.*?^  PBuildingCategoryNameRows = \^TBuildingCategoryNameRows;", maps)
         self.assertIsNotNone(name_types)
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + name_types[0] +
@@ -55,7 +55,7 @@ class BaumenuDetailsTest(unittest.TestCase):
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,GFX;begin\n"
-                           "Inspect(MAP.SelectedConstructionKindStorage,MAP.SelectedConstructionKindStorage[1],\n"
+                           "Inspect(MAP.SelectedConstructionKindWord,MAP.SelectedConstructionKindByte,\n"
                            "  MAP.BuildingLongNamesPtr,MAP.BuildingPricesPtr,MAP.BuildingAttributesPtr,MAP.BuildingCategoryNamesPtr);\n"
                            "ProbeForm.DrawSelectedBuildingDetails;KeepFormat;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
@@ -70,7 +70,7 @@ class BaumenuDetailsTest(unittest.TestCase):
         ins = list(decompile.engine().disasm(segment.data[caller.offset:sites[0]], caller.offset))
         owners = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-6:]
         self.assertEqual(len(owners), 6)
-        self.assertEqual(owners[1] - owners[0], 1)
+        self.assertEqual(owners[1] - owners[0], 0)
         candidates = []
         for f in functions:
             code = segment.data[f.offset:f.offset + f.size]

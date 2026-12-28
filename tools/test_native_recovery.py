@@ -739,8 +739,8 @@ def _linked_symbols():
 # Native DS cells and their canonical storage owners; record interiors are views.
 _LINKED_DATA = {
     0x6338: ('NewsVolume', 0), 0x633A: ('NewsVolume', 2),
-    **{0x6EF2 + offset: ('EndingMusicStateView', 8 + offset) for offset in range(7)},
-    0x6EFA: ('EndingMusicStateView', 16),
+    **{0x6EF2 + offset: ('MusicTrackEnabledFlags', offset) for offset in range(7)},
+    0x6EFA: ('SelectedMusicTrack', 0),
     0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadOffset', 2),
     0x6514: ('EconomyModelState', 0x1E),
@@ -787,14 +787,14 @@ _LINKED_DATA = {
     0x007C: ('MapFacing', 0),
     0x64BE: ('LocaleMode', 0), 0x6330: ('MidiVolumePercent', 0), 0x6332: ('MidiVolumePercent', 2),
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
-    0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClockStorage', 0), 0x653C: ('EventClockStorage', 2),
+    0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClock', 0), 0x653C: ('EventClock', 2),
     0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
     0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('LatestNewsSlotIndex', 0),
     0x6676: ('NewsPlaybackStartTick', 0), 0x6678: ('NewsPlaybackStartTick', 2),
     0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('ContextHintFormPtr', 0),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
-    0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
+    0x6058: ('SelectedConstructionKindWord', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('GraphicResources', 6), 0x54E6: ('GroundNumberTablePtr', 0),
     0x54EA: ('TerrainPositionTables', 0), 0x54EE: ('TerrainPositionTables', 4), 0x54F6: ('BuildingPositionsPtr', 0),
     0x5FC0: ('PalmAtlasDC', 0), 0x5FC2: ('HouseAtlasDC', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
@@ -871,7 +871,7 @@ _LINKED_DATA = {
     0x6600: ('FileMenuState', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
     0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
-    0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
+    0x6EEA: ('HighScoreCaptionsPtr', 0), 0x6EEC: ('HighScoreCaptionsPtr', 2), 0x6EEE: ('EndingFormPtr', 0),
     0x602A: ('LeftScrollPressedBitmap', 0), 0x602E: ('RightScrollPressedBitmap', 0),
     0x6036: ('AdditionalBitmapSlots', 4), 0x603E: ('AdditionalBitmapSlots', 12),
     **{address: ('SharedBitmapSlots', address - 0x5FE4) for address in
@@ -4303,14 +4303,14 @@ class NativeRecoveryTest(unittest.TestCase):
             (0x6338, 'NewsVolume'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'SavedOnlyWord1'),
             (0x5536, 'IsometricGrid'), (0x5FB2, 'SavedOnlyWord2'), (0x5FB4, 'SavedOnlyWord3'),
             (0x5FB6, 'SavedOnlyWord4'), (0x5FB8, 'SavedOnlyWord5'), (0x5FBA, 'SavedOnlyWord6'), (0x5FBC, 'SavedOnlyWord7'),
-            (0x604C, 'SavedMapPointBits'), (0x6050, 'SavedOnlyCell'), (0x6054, 'HoldMouseHistory'),
+            (0x604C, 'SavedMapPoint'), (0x6050, 'SavedOnlyCell'), (0x6054, 'HoldMouseHistory'),
             (0x605E, 'SavedOnlyWord8'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
             (0x6066, 'SavedOnlyWord9'), (0x6068, 'SavedOnlyWord10'), (0x606A, 'SavedOnlyWord11'),
             (0x606C, 'SavedOnlyWord12'), (0x606E, 'SavedOnlyWord13'), (0x6070, 'SavedOnlyWord14'),
             (0x6072, 'SavedOnlyWord15'), (0x6074, 'SavedOnlyWord16'), (0x6078, 'SavedOnlyWord17'),
             (0x607A, 'SavedOnlyWord18'), (0x607C, 'SavedOnlyWord19'), (0x607E, 'SavedOnlyWord20'),
-            (0x6082, 'SavedOnlyWord21'), (0x6086, 'RenderedTileImageHeightStorage'), (0x6088, 'RenderedObjectSheet'),
-            (0x608A, 'RenderedTilePaintedStorage'), (0x608C, 'SavedOnlyWord22'), (0x608E, 'SavedOnlyWord23'),
+            (0x6082, 'SavedOnlyWord21'), (0x6086, 'RenderedTileImageHeight'), (0x6088, 'RenderedObjectSheet'),
+            (0x608A, 'RenderedTilePainted'), (0x608C, 'SavedOnlyWord22'), (0x608E, 'SavedOnlyWord23'),
             (0x6090, 'SavedOnlySpan'), (0x6344, 'DragPreviewStartX'), (0x6348, 'DragPreviewEnd'), (0x634C, 'DragPreviewActiveFlag'))})
         native_targets = decompile.internal_call_address_targets(native)
         actual_targets = decompile.internal_call_address_targets(rebuilt)
@@ -4370,7 +4370,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('ContextHintFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
-                    0x65C0: ('SabotageFormPtr', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
+                    0x65C0: ('SabotageFormPtr', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingFormPtr', 0),
                     0x6FB4: ('MenuFormPtr', 0), 0x723A: ('OverviewMapFormPtr', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
@@ -5287,7 +5287,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        owner, slot = symbols['EndingMusicStateView']
+        owner, slot = symbols['HighScoreCaptionsPtr']
         self.assertEqual(owner, data_owner)
         self.assertEqual(symbols['EndingFormPtr'], (data_owner, slot + 4))
         for offset, count in ((0x0180, 2), (0x01B3, 1), (0x01DF, 2), (0x0201, 1),
@@ -5306,7 +5306,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
-        data_owner, slot = symbols['EndingMusicStateView']
+        data_owner, slot = symbols['HighScoreCaptionsPtr']
         self.assertEqual(data_owner, rebuilt.data_segment().index)
         self.assertEqual(slot, symbols['SelectedHighScoreCategory'][1] + 2)
         self.assertEqual(symbols['FinanceMenuFormPtr'][1], slot + 26)
@@ -6982,7 +6982,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
                          0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuState', 16),
                          0x6604: ('FileMenuState', 4), 0x6606: ('FileMenuState', 6), 0x661E: ('EndMenuResources', 8),
-                         0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('FileMenuState', 0),
+                         0x6EEE: ('EndingFormPtr', 0), 0x6600: ('FileMenuState', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('SharedButtonBitmaps', 4 * i) for i in range(9)})
@@ -8235,13 +8235,13 @@ class NativeRecoveryTest(unittest.TestCase):
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         offsets = {0x6EF2: 8, 0x6EFA: 16}
         self.assertEqual({ins.disp for ins in reference if ins.disp >= 0x6EF0}, set(offsets))
-        self.assertEqual(symbols['EndingMusicStateView'][0], data_owner)
-        base = symbols['EndingMusicStateView'][1]
+        self.assertEqual(symbols['HighScoreCaptionsPtr'][0], data_owner)
+        base = symbols['HighScoreCaptionsPtr'][1]
         for name, offset in (('MusicTrackEnabledFlags', 8), ('SelectedMusicTrack', 16),
                              ('SavedMusicPosition', 18), ('ScaledMidiVolume', 22)):
             self.assertEqual(symbols[name], (data_owner, base + offset))
-        self.assertEqual([ins.disp for ins in actual if ins.disp >= symbols['EndingMusicStateView'][1]],
-                         [symbols['EndingMusicStateView'][1] + offsets[ins.disp] for ins in reference if ins.disp in offsets])
+        self.assertEqual([ins.disp for ins in actual if ins.disp >= base],
+                         [base + offsets[ins.disp] for ins in reference if ins.disp in offsets])
         # The options state loader must read the same flag cells as the helpers.
         from collections import Counter
         owner, entry = symbols['OPTIONEN.TOptionenform.ShowOptionsWindow']
@@ -8250,7 +8250,7 @@ class NativeRecoveryTest(unittest.TestCase):
         reference = list(decompile.engine().disasm(native.segments[12].at(0x0789, native_size), 0))
         actual = list(decompile.engine().disasm(rebuilt.segments[owner].at(entry, size), 0))
         wanted = Counter(ins.disp - 0x6EEA for ins in reference if 0x6EF2 <= ins.disp <= 0x6EFA)
-        base = symbols['EndingMusicStateView'][1]
+        base = symbols['HighScoreCaptionsPtr'][1]
         observed = Counter(ins.disp - base for ins in actual if base + 8 <= ins.disp <= base + 16)
         self.assertEqual(set(wanted), set(range(8, 15)) | {16})
         self.assertEqual(observed, wanted)

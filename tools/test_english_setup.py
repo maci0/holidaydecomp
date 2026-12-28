@@ -22,7 +22,7 @@ CAPTURES = (
     (0x52E0, "MAP.ScenarioDirectory"), (0x5372, "MAP.SoundDirectory"),
     (0x5098, "MAP.MusicDirectory"), (0x5528, "MAP.SpeechDirectoryPaths[0]"),
     (0x512A, "MAP.BitmapDirectory"), (0x51BC, "MAP.MovieDirectory"),
-    (0x62, "DATEN.GameFeatureFlags[2]"), (0x5700, "MAP.GraphicResources.LowQualitySound"), (0x627C, "MAP.SelectedConstructionKindStorage"),
+    (0x62, "DATEN.GameFeatureFlags[2]"), (0x5700, "MAP.GraphicResources.LowQualitySound"), (0x627C, "MAP.SelectedConstructionKindWord"),
 )
 
 

@@ -875,15 +875,13 @@ var
   WindowDragOffset: Pointer;
 {$ENDIF}
   ModeButtonCanvasHandle: HDC;
-  SavedMapPointBits: Pointer;
-  SavedMapPoint: TIsometricGridPoint absolute SavedMapPointBits;
+  SavedMapPoint: TIsometricGridPoint;
   SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
   UnusedAfterMouseHistory: Byte;
   ActiveMapToolMode: Word;
-  SelectedConstructionKindStorage: array[0..1] of Byte;
-  SelectedConstructionKindWord: Word absolute SelectedConstructionKindStorage;
-  SelectedConstructionKindByte: Byte absolute SelectedConstructionKindStorage;
+  SelectedConstructionKindWord: Word;
+  SelectedConstructionKindByte: Byte absolute SelectedConstructionKindWord;
   HoveredTileX: Word;
   HoveredTileY: Word;
   HoveredTilePosition: LongInt absolute HoveredTileX;
@@ -908,9 +906,9 @@ var
   ProjectedSlopeKind: Byte;
   SavedOnlyWord21: Word;
   ElevationPixelOffset: Word;
-  RenderedTileImageHeightStorage: Word;
+  RenderedTileImageHeight: SmallInt;
   RenderedObjectSheet: Word;
-  RenderedTilePaintedStorage: Word;
+  RenderedTilePainted: Byte;
   SavedOnlyWord22: Word;
   SavedOnlyWord23: Word;
   SavedOnlySpan: array[0..670] of Byte;
@@ -944,7 +942,7 @@ var
   ModeButtonStates: array[0..23] of Byte;
   MainScreenFormPtr: Pointer;
   TimedEventTablePtr: PTimedEventRows;
-  EventClockStorage: LongInt;
+  EventClock: LongInt;
   SavedOnlyEventWord: Word;
   SavedMainWindowPosition: TSavedWindowPosition;
   AuctionDecisions: TAuctionDecisionView;
@@ -1055,12 +1053,6 @@ var
   SelectedMusicTrack: Integer;
   SavedMusicPosition: LongInt;
   ScaledMidiVolume: LongInt;
-  { Compatibility view spanning caption, ending-form and music storage. }
-{$IFDEF EXPANDED}
-  EndingMusicStateView: array[0..25] of Byte absolute AdditionalHighScoreCaptionsPtr;
-{$ELSE}
-  EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
-{$ENDIF}
   FinanceMenuFormPtr: Pointer;
   PlacementHeadOffset, RegionHeadOffset, LodgingHeadOffset, FacilityHeadOffset: Pointer;
   PlacementNodeCount: Word;

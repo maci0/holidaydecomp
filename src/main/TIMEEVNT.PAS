@@ -45,12 +45,12 @@ begin
 {$IFDEF PLUS}
   if LanMatch then Exit;
 {$ENDIF}
-  Inc(MAP.EventClockStorage);
+  Inc(MAP.EventClock);
   for EventIndex := 0 to MAP.TimedEventCount - 1 do
     if MAP.TimedEventTablePtr^[EventIndex].ElapsedTicks = 0 then
     begin
-      if (MAP.TimedEventTablePtr^[EventIndex].FirstStartTick <= MAP.EventClockStorage) and
-        (MAP.TimedEventTablePtr^[EventIndex].LastStartTick >= MAP.EventClockStorage) then
+      if (MAP.TimedEventTablePtr^[EventIndex].FirstStartTick <= MAP.EventClock) and
+        (MAP.TimedEventTablePtr^[EventIndex].LastStartTick >= MAP.EventClock) then
         if DUMMY.RandomRollBelowThreshold(MAP.TimedEventTablePtr^[EventIndex].StartThreshold) = True then
         begin
           MAP.TimedEventTablePtr^[EventIndex].StartThreshold := 0;
@@ -243,7 +243,7 @@ var
   RowText: string;
 begin
   {$I-}
-  MAP.EventClockStorage := 0;
+  MAP.EventClock := 0;
   GetMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
   AssignFile(EventFile, MAP.GameDataDirectory + 'ereignis.dat');
   Reset(EventFile);
@@ -297,7 +297,7 @@ procedure ReadTimedEventsState(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
-  BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
+  BlockRead(StateFile, MAP.EventClock, SizeOf(MAP.EventClock));
   BlockRead(StateFile, MAP.SavedOnlyEventWord, SizeOf(MAP.SavedOnlyEventWord));
   BlockRead(StateFile, MAP.SavedMainWindowPosition, SizeOf(MAP.SavedMainWindowPosition));
   {$I+}
@@ -310,7 +310,7 @@ procedure WriteTimedEventsState(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
-  BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
+  BlockWrite(StateFile, MAP.EventClock, SizeOf(MAP.EventClock));
   BlockWrite(StateFile, MAP.SavedOnlyEventWord, SizeOf(MAP.SavedOnlyEventWord));
   BlockWrite(StateFile, MAP.SavedMainWindowPosition, SizeOf(MAP.SavedMainWindowPosition));
   {$I+}

@@ -583,7 +583,7 @@ var
 {$IFNDEF PLUS}
   SourceDC, DestinationDC: HDC;
 {$ENDIF}
-  SelectedKind: SmallInt absolute MAP.SelectedConstructionKindStorage;
+  SelectedKind: SmallInt absolute MAP.SelectedConstructionKindWord;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
 {$IFDEF PLUS}

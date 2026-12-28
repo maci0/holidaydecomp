@@ -117,11 +117,11 @@ begin
   BlockWrite(StateFile, WindowDragCursor, 4);
   BlockWrite(StateFile, WindowDragOffset, 4);
 {$ENDIF}
-  BlockWrite(StateFile, SavedMapPointBits, 4);
+  BlockWrite(StateFile, SavedMapPoint, 4);
   BlockWrite(StateFile, SavedOnlyCell, 4);
   BlockWrite(StateFile, HoldMouseHistory, 1);
   BlockWrite(StateFile, ActiveMapToolMode, 2);
-  BlockWrite(StateFile, SelectedConstructionKindStorage, 2);
+  BlockWrite(StateFile, SelectedConstructionKindWord, 2);
   BlockWrite(StateFile, HoveredTilePosition, 4);
   BlockWrite(StateFile, SavedOnlyWord8, 2);
   BlockWrite(StateFile, ProjectedPixelX, 2);
@@ -143,9 +143,9 @@ begin
   BlockWrite(StateFile, ProjectedSlopeKind, 1);
   BlockWrite(StateFile, SavedOnlyWord21, 1);
   BlockWrite(StateFile, ElevationPixelOffset, 2);
-  BlockWrite(StateFile, RenderedTileImageHeightStorage, 2);
+  BlockWrite(StateFile, RenderedTileImageHeight, 2);
   BlockWrite(StateFile, RenderedObjectSheet, 2);
-  BlockWrite(StateFile, RenderedTilePaintedStorage, 1);
+  BlockWrite(StateFile, RenderedTilePainted, 1);
   BlockWrite(StateFile, SavedOnlyWord22, 2);
   BlockWrite(StateFile, SavedOnlyWord23, 2);
   BlockWrite(StateFile, SavedOnlySpan, SizeOf(SavedOnlySpan));
@@ -242,11 +242,11 @@ begin
   BlockRead(StateFile, MAP.WindowDragCursor, 4);
   BlockRead(StateFile, MAP.WindowDragOffset, 4);
 {$ENDIF}
-  BlockRead(StateFile, MAP.SavedMapPointBits, 4);
+  BlockRead(StateFile, MAP.SavedMapPoint, 4);
   BlockRead(StateFile, MAP.SavedOnlyCell, 4);
   BlockRead(StateFile, MAP.HoldMouseHistory, 1);
   BlockRead(StateFile, MAP.ActiveMapToolMode, 2);
-  BlockRead(StateFile, MAP.SelectedConstructionKindStorage, 2);
+  BlockRead(StateFile, MAP.SelectedConstructionKindWord, 2);
   BlockRead(StateFile, MAP.HoveredTilePosition, 4);
   BlockRead(StateFile, MAP.SavedOnlyWord8, 2);
   BlockRead(StateFile, MAP.ProjectedPixelX, 2);
@@ -268,9 +268,9 @@ begin
   BlockRead(StateFile, MAP.ProjectedSlopeKind, 1);
   BlockRead(StateFile, MAP.SavedOnlyWord21, 1);
   BlockRead(StateFile, MAP.ElevationPixelOffset, 2);
-  BlockRead(StateFile, MAP.RenderedTileImageHeightStorage, 2);
+  BlockRead(StateFile, MAP.RenderedTileImageHeight, 2);
   BlockRead(StateFile, MAP.RenderedObjectSheet, 2);
-  BlockRead(StateFile, MAP.RenderedTilePaintedStorage, 1);
+  BlockRead(StateFile, MAP.RenderedTilePainted, 1);
   BlockRead(StateFile, MAP.SavedOnlyWord22, 2);
   BlockRead(StateFile, MAP.SavedOnlyWord23, 2);
   BlockRead(StateFile, MAP.SavedOnlySpan, SizeOf(MAP.SavedOnlySpan));

@@ -425,7 +425,7 @@ begin
 {$ENDIF}
     end;
   MAP.NewsCenterOnEvent := Ord(CenterOnEvent);
-  Queue^[MAP.SelectedNewsIndex].Stamp := MAP.EventClockStorage;
+  Queue^[MAP.SelectedNewsIndex].Stamp := MAP.EventClock;
   Queue^[MAP.SelectedNewsIndex].FirstNameIndex := FirstNameIndex;
   Queue^[MAP.SelectedNewsIndex].SecondNameIndex := SecondNameIndex;
   Queue^[MAP.SelectedNewsIndex].FirstAmount := FirstAmount;
