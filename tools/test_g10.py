@@ -115,9 +115,9 @@ def add_accounting_probe_types(source):
 
 def add_tourist_tile_probe_types(source):
     gfx = (ROOT / 'src/main/GFX.PAS').read_text()
-    schluss = (ROOT / 'src/main/SCHLUSS.PAS').read_text()
+    uibase = (ROOT / 'src/main/UIBASE.PAS').read_text()
     footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
-    nodes = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =', schluss, re.S).group()
+    nodes = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =', uibase, re.S).group()
     nodes = nodes.rsplit('  PPlacementNode =', 1)[0]
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
     text = text.replace('GFX.PFootprintViews', 'PFootprintViews').replace('SCHLUSS.', '')
@@ -203,13 +203,12 @@ ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlac
                                source_types('ABRECHNE', 'TAccountingKind', 'TAccountingKinds', 'PAccountingKinds',
                                             'TBuildingBasePrices', 'PBuildingBasePrices')
                                ).replace('GFX.', '')
-REGION_TYPES = 'type\n' + (source_types('DATEN', 'TRegionStatisticsRow', 'TRegionStatistics') +
-                           source_types('SCHLUSS', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
-                                        'TRegionTilePoint', 'PLodgingNode', 'TLodgingNode',
-                                        'PFacilityNode', 'TFacilityNode', 'PPlacementNode',
-                                        'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
-                                        'PRegionState', 'TRegionState')
-                           ).replace('DATEN.', '')
+REGION_TYPES = 'type\n' + source_types('UIBASE', 'TRegionStatisticsRow', 'TRegionStatistics',
+                                       'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
+                                       'TRegionTilePoint', 'PLodgingNode', 'TLodgingNode',
+                                       'PFacilityNode', 'TFacilityNode', 'PPlacementNode',
+                                       'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
+                                       'PRegionState', 'TRegionState')
 MENU_ENTRY_TYPES = 'type\n' + source_types('UBERMENU', 'PMenuEntryView', 'TMenuEntryView', 'TMenuEntryTable',
                                            'PMenuEntryTable', 'TMenuTextLines', 'PMenuTextLines')
 # Field view of the menu form: each control object becomes its equal-size stub
@@ -222,29 +221,6 @@ MENU_FORM_USES = 'uses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'
 
 def add_accounting_aliases(source):
     text = source.read_text()
-    aliases = [
-        ('RegionHeadOffset', 'PRegionState', '  RegionHead: PRegionState absolute RegionHeadOffset;\n'),
-        ('RegionAccountingCursor', 'PRegionState', '  RegionCursor: PRegionState absolute RegionAccountingCursor;\n'),
-        ('LodgingHeadOffset', 'PLodgingNode', '  LodgingHead: PLodgingNode absolute LodgingHeadOffset;\n'),
-        ('LodgingAccountingCursor', 'PLodgingNode', '  LodgingCursor: PLodgingNode absolute LodgingAccountingCursor;\n'),
-        ('FacilityHeadOffset', 'PFacilityNode', '  FacilityHead: PFacilityNode absolute FacilityHeadOffset;\n'),
-        ('FacilityAccountingCursor', 'PFacilityNode', '  FacilityCursor: PFacilityNode absolute FacilityAccountingCursor;\n'),
-        ('PlacementHeadOffset', 'PPlacementNode', '  PlacementHead: PPlacementNode absolute PlacementHeadOffset;\n'),
-        ('PlacementValueCursor', 'PPlacementNode', '  PlacementCursor: PPlacementNode absolute PlacementValueCursor;\n'),
-        ('LodgingHeadOffset', 'PRegionChildCoordinatesView',
-         '  LodgingCoordsHead: PRegionChildCoordinatesView absolute LodgingHeadOffset;\n'),
-        ('LodgingAccountingCursor', 'PRegionChildCoordinatesView',
-         '  LodgingCoordsCursor: PRegionChildCoordinatesView absolute LodgingAccountingCursor;\n'),
-        ('FacilityHeadOffset', 'PRegionChildCoordinatesView',
-         '  FacilityCoordsHead: PRegionChildCoordinatesView absolute FacilityHeadOffset;\n'),
-        ('FacilityAccountingCursor', 'PRegionChildCoordinatesView',
-         '  FacilityCoordsCursor: PRegionChildCoordinatesView absolute FacilityAccountingCursor;\n'),
-        ('LodgingReferenceCursor', 'PRegionChildReference',
-         '  LodgingReference: PRegionChildReference absolute LodgingReferenceCursor;\n'),
-        ('FacilityReferenceCursor', 'PRegionChildReference',
-         '  FacilityReference: PRegionChildReference absolute FacilityReferenceCursor;\n'),
-        ('GameCalendar', 'PCalendarState', '  Calendar: PCalendarState absolute GameCalendar;\n'),
-    ]
     impl_pos = text.index('\nimplementation\n')
     var_pos = text.find('\nvar ', impl_pos)
     if var_pos == -1:
@@ -253,12 +229,39 @@ def add_accounting_aliases(source):
         ends = [p for p in (text.find('\nprocedure ', var_pos), text.find('\nfunction ', var_pos),
                             text.find('\n{$F', var_pos)) if p != -1]
         end_pos = min(ends)
-        extra = ''.join(decl for sym, typ, decl in aliases
-                        if re.search(rf'\b{sym}\b', text[var_pos:end_pos])
-                        and re.search(rf'\b{typ}\b', text[:end_pos])
-                        and decl.strip() not in text)
-        if extra:
-            source.write_text(text[:end_pos] + '\n' + extra + text[end_pos:])
+        prefix, body, suffix = text[:var_pos], text[var_pos:end_pos], text[end_pos:]
+        typed_patterns = [
+            (r'PlacementHeadOffset\s*,\s*PlacementHeadSelector\s*,\s*Anchor\s*:\s*Word;',
+             'PPlacementNode', 'PlacementHeadOffset:PPlacementNode;Anchor:Word;'),
+            (r'PlacementHeadOffset\s*,\s*PlacementHeadSelector\s*,\s*RegionHeadOffset\s*,\s*RegionHeadSelector\s*:\s*Word;',
+             'PPlacementNode', 'PlacementHeadOffset:PPlacementNode;RegionHeadOffset:PRegionState;'),
+            (r'PlacementHeadOffset\s*,\s*PlacementHeadSelector\s*,\s*RegionHeadOffset\s*,\s*RegionHeadSelector\s*:\s*Word;',
+             'PRegionState', 'PlacementHeadOffset:Pointer;RegionHeadOffset:PRegionState;'),
+            (r'LodgingHeadOffset\s*,\s*LodgingHeadSelector\s*:\s*Word;', 'PLodgingNode', 'LodgingHeadOffset:PLodgingNode;'),
+            (r'FacilityHeadOffset\s*,\s*FacilityHeadSelector\s*,\s*Anchor\s*,\s*Marker\s*:\s*Word;',
+             'PFacilityNode', 'FacilityHeadOffset:PFacilityNode;Anchor,Marker:Word;'),
+            (r'FacilityHeadOffset\s*,\s*FacilityHeadSelector\s*:\s*Word;', 'PFacilityNode', 'FacilityHeadOffset:PFacilityNode;'),
+            (r'LodgingHeadOffset\s*,\s*LodgingHeadSelector\s*,\s*FacilityHeadOffset\s*,\s*FacilityHeadSelector\s*:\s*Word;',
+             'PLodgingNode', 'LodgingHeadOffset:PLodgingNode;FacilityHeadOffset:PFacilityNode;'),
+            (r'RegionHeadOffset\s*:\s*(?:array\[0\.\.3\]\s*of\s*Byte|Pointer);', 'PRegionState', 'RegionHeadOffset:PRegionState;'),
+            (r'LodgingHeadOffset\s*:\s*(?:array\[0\.\.3\]\s*of\s*Byte|Pointer);', 'PLodgingNode', 'LodgingHeadOffset:PLodgingNode;'),
+            (r'FacilityHeadOffset\s*:\s*(?:array\[0\.\.3\]\s*of\s*Byte|Pointer);', 'PFacilityNode', 'FacilityHeadOffset:PFacilityNode;'),
+            (r'PlacementHeadOffset\s*:\s*(?:array\[0\.\.3\]\s*of\s*Byte|Pointer);', 'PPlacementNode', 'PlacementHeadOffset:PPlacementNode;'),
+            (r'RegionAccountingCursor\s*:\s*Pointer;', 'PRegionState', 'RegionAccountingCursor:PRegionState;'),
+            (r'LodgingAccountingCursor\s*:\s*Pointer;', 'PLodgingNode', 'LodgingAccountingCursor:PLodgingNode;'),
+            (r'FacilityAccountingCursor\s*:\s*Pointer;', 'PFacilityNode', 'FacilityAccountingCursor:PFacilityNode;'),
+            (r'PlacementValueCursor\s*:\s*Pointer;', 'PPlacementNode', 'PlacementValueCursor:PPlacementNode;'),
+            (r'LodgingReferenceCursor\s*:\s*Pointer;', 'PRegionChildReference', 'LodgingReferenceCursor:PRegionChildReference;'),
+            (r'FacilityReferenceCursor\s*:\s*Pointer;', 'PRegionChildReference', 'FacilityReferenceCursor:PRegionChildReference;'),
+            (r'GlobalStatisticsPtr\s*:\s*Pointer;', 'PGlobalStatistics', 'GlobalStatisticsPtr:PGlobalStatistics;'),
+        ]
+        for pattern, typ, new in typed_patterns:
+            if re.search(rf'\b{typ}\b', prefix):
+                body = re.sub(pattern, new, body)
+        if (re.search(r'\bGameCalendar\b', body) and re.search(r'\bPCalendarState\b', prefix)
+                and 'Calendar: PCalendarState absolute GameCalendar;' not in body):
+            body += '\n  Calendar: PCalendarState absolute GameCalendar;\n'
+        source.write_text(prefix + body + suffix)
 
 
 def add_region_types(source):
@@ -596,8 +599,7 @@ class LaneBodiesTest(unittest.TestCase):
                           'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
                           'Gap4A8A:array[0..$A67]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
                           'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;InfoBoxFormPtr:Pointer;\n'
-                          'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'
-                          'PlacementHead:PPlacementNode absolute PlacementHeadOffset;\n'
+                          'Gap6600:array[0..$907]of Byte;PlacementHeadOffset:PPlacementNode;Anchor:Word;\n'
                           'Calendar:PCalendarState absolute GameCalendar;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
                           'procedure TInfobox2.HideInfoBox;begin end;\nprocedure CompleteTimedPlacement(P:Pointer);begin end;\n'
@@ -607,7 +609,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '\nprocedure Run;begin DispatchAccountingTick;Anchor:=Ofs(ModuleHandleWord);end;\nend.\n')
         add_accounting_probe_types(source)
         placement = re.search(r'  PPlacementNode =.*?\n  end;',
-                              (ROOT / 'src/main/SCHLUSS.PAS').read_text(), re.S).group()
+                              (ROOT / 'src/main/UIBASE.PAS').read_text(), re.S).group()
         footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;',
                               (ROOT / 'src/main/GFX.PAS').read_text(), re.S).group()
         probe_source = source.read_text().replace('SCHLUSS.PPlacementNode', 'PPlacementNode')
@@ -876,7 +878,7 @@ class LaneBodiesTest(unittest.TestCase):
             fixture = fixture.replace(prefix,'')
         source = ROOT/'.scratch/g10-accounting-phases-test.pas'
         source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses Forms;\ntype\n' +
-                          source_types('DATEN', 'TRegionStatisticsRow', 'TRegionStatistics',
+                          source_types('UIBASE', 'TRegionStatisticsRow', 'TRegionStatistics',
                                        'PRegionStatistics', 'TGlobalStatistics', 'PGlobalStatistics') +
                           '  TAccountingBandRow = TRegionStatisticsRow;\n'
                           '  TAccountingBoard = TRegionStatistics;\n'
@@ -897,11 +899,11 @@ class LaneBodiesTest(unittest.TestCase):
         event_types += '\n  TTimedEventRows = array[0..40] of TTimedEventRow;\n  PTimedEventRows = ^TTimedEventRows;\n'
         footprint_type = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx_source, re.S).group()
         rule_types = re.search(r'  TPlacementBaseScore = packed record\n.*?  PBuildingPriceTable = \^TBuildingPriceTable;', gfx_source, re.S).group()
-        accounting_types = source_types('SCHLUSS', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
+        accounting_types = source_types('UIBASE', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
                                         'TRegionTilePoint', 'PLodgingNode', 'TLodgingNode',
                                         'PFacilityNode', 'TFacilityNode', 'PPlacementNode',
                                         'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
-                                        'PRegionState', 'TRegionState').replace('DATEN.', '')
+                                        'PRegionState', 'TRegionState')
         probe_types = (actor_types + '\n' + event_types + footprint_type + '\n' + rule_types + '\n' + accounting_types +
             '  PAccountingKinds = ^TPlacementTileRuleTable;\n'
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
@@ -2074,12 +2076,12 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
                                  (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group()
         accounting_types = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =',
-                                     (ROOT / 'src/main/SCHLUSS.PAS').read_text(), re.S).group()
+                                     (ROOT / 'src/main/UIBASE.PAS').read_text(), re.S).group()
         accounting_types = accounting_types.rsplit('  PPlacementNode =', 1)[0]
         region_stats = re.search(r'  TRegionStatisticsRow =.*?  PRegionStatistics =',
-                                 (ROOT / 'src/main/DATEN.PAS').read_text(), re.S).group()
+                                 (ROOT / 'src/main/UIBASE.PAS').read_text(), re.S).group()
         region_stats = region_stats.rsplit('  PRegionStatistics =', 1)[0]
-        region_state = source_types('SCHLUSS', 'PRegionState', 'TRegionState').replace('DATEN.', '')
+        region_state = source_types('UIBASE', 'PRegionState', 'TRegionState')
         region_state = '  PRegionChildReference = Pointer;\n' + region_state
         probe_source = source.read_text().replace('MAP.TActorStatusTable', 'TActorStatusTable').replace(
             'ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;').replace(

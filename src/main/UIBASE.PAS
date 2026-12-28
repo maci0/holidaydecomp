@@ -28,6 +28,116 @@ type
     OriginX, OriginY, CurrentX, CurrentY, SavedHeight: Integer;
     Latched: Byte;
   end;
+  TRegionStatisticsRow = packed record
+    Total: LongInt;
+    Bands: array[0..9] of LongInt;
+  end;
+  PRegionStatisticsRow = ^TRegionStatisticsRow;
+  TRegionStatistics = packed record
+    case Boolean of
+      False: (Total: LongInt; Bands: array[0..9] of LongInt;
+        CategoryRows: array[0..2] of TRegionStatisticsRow; CategoryValues: array[3..9] of LongInt);
+      True: (Groups: array[-1..2] of TRegionStatisticsRow; Details: array[3..9] of LongInt);
+  end;
+  PRegionStatistics = ^TRegionStatistics;
+  TGlobalStatistics = packed record
+    ClassNineOrTenRegionCount: Word;
+    CapacityBoard, GuestBoard: TRegionStatistics;
+    WaveValue: Byte;
+  end;
+  PGlobalStatistics = ^TGlobalStatistics;
+  PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
+  TRegionChildCoordinatesView = packed record
+    StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    case Boolean of
+      False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
+      True: (SignedX, SignedY: SmallInt);
+  end;
+  TRegionTilePoint = packed record
+    TileX, TileY: SmallInt;
+  end;
+  PLodgingNode = ^TLodgingNode;
+  TLodgingNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    case Byte of
+      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PLodgingNode;
+          RequestedQuantity: LongInt;
+          OccupiedGuests: SmallInt;
+          Fee: LongInt;
+          ValueRatioScore: Byte;
+          TilePositions: array[1..5] of LongInt;
+          TileCount: Byte);
+      1: (UnsignedX, UnsignedY: Word;
+          ConditionUnsigned: Byte;
+          NextUnsigned: PLodgingNode;
+          RequestedQuantityUnsigned: LongInt;
+          UnsignedOccupiedGuests: Word;
+          FeeUnsigned: LongInt;
+          ValueRatioScoreUnsigned: Byte;
+          TileCoordinates: array[1..5] of TRegionTilePoint);
+      2: (PackedPosition: LongInt);
+  end;
+  PFacilityNode = ^TFacilityNode;
+  TFacilityNode = packed record
+    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    case Byte of
+      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PFacilityNode;
+          AllocatedQuantity, RequestedQuantity: LongInt;
+          ValueBand, AllocatedPercent: Byte;
+          Price: LongInt;
+          ValueRatioScore: Byte);
+      1: (UnsignedX, UnsignedY: Word);
+      2: (PackedPosition: LongInt);
+  end;
+  PPlacementNode = ^TPlacementNode;
+  TPlacementNode = packed record
+    UnreadPrefixByte: Byte;
+    case Boolean of
+      False:
+        (CellX, CellY: SmallInt;
+          case Boolean of
+            False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
+            True: (SignedTicksRemaining: SmallInt; ReservedKind: Byte; SignedCategoryIndex: ShortInt));
+      True: (PackedPosition: LongInt);
+  end;
+  PRegionChildReference = ^TRegionChildReference;
+  TRegionChildReference = packed record
+    case Byte of
+      0: (Child: PRegionChildCoordinatesView; Next: PRegionChildReference);
+      1: (LodgingNode: PLodgingNode);
+      2: (FacilityNode: PFacilityNode);
+  end;
+  PRegionState = ^TRegionState;
+  TRegionState = packed record
+    RegionId: SmallInt;
+    ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
+    BandCompositePercents: array[0..9] of Byte;
+    WeightedMeanPercent: Byte;
+    BandScoreInputs: array[0..9] of Byte;
+    RequestedTotal, AllowedTotal: LongInt;
+    case Boolean of
+      False:
+        (CapacityBoard: TRegionStatistics;
+          GuestBoard: TRegionStatistics;
+          DemandBoard: TRegionStatistics;
+          AllocatedDemandBoard: TRegionStatistics;
+          LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
+          LodgingReferences: PRegionChildReference;
+          FacilityReferences: PRegionChildReference;
+          Next: PRegionState);
+      True:
+        (Boards: array[0..3] of TRegionStatistics);
+  end;
+const
+  LodgingNodeBytes = 44;
+  FacilityNodeBytes = 27;
+  PlacementNodeBytes = 13;
+  GlobalStatisticsSizeCheck = 1 div Ord(SizeOf(TGlobalStatistics) = 411);
+  LodgingNodeSizeCheck = 1 div Ord(SizeOf(TLodgingNode) = LodgingNodeBytes);
+  FacilityNodeSizeCheck = 1 div Ord(SizeOf(TFacilityNode) = FacilityNodeBytes);
+  PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
+  RegionStateSizeCheck = 1 div Ord(SizeOf(TRegionState) = 868);
+type
   PBitmapReference = ^TBitmap;
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object

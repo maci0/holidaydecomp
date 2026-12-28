@@ -90,7 +90,7 @@ class SchlussResetTest(unittest.TestCase):
     def test_stored_slots_use_the_native_coordinate_pair(self):
         import decompile
         native = decompile.Image(ROOT / "original/holiday.exe")
-        source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
+        source = (ROOT / "src/main/UIBASE.PAS").read_text()
         self.assertIn("TileCoordinates: array[1..5] of TRegionTilePoint);", source)
         first = next(decompile.engine().disasm(native.segments[15].at(0x2704, 4), 0x2704))
         second = next(decompile.engine().disasm(native.segments[15].at(0x2708, 4), 0x2708))

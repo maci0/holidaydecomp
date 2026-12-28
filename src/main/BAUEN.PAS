@@ -1345,13 +1345,11 @@ end;
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 var
   BestPercent: Integer;
-  LodgingHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
-  FacilityHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
   LodgingNode: SCHLUSS.PLodgingNode;
   FacilityNode: SCHLUSS.PFacilityNode;
 begin
   BestPercent := 100;
-  LodgingNode := LodgingHead;
+  LodgingNode := MAP.LodgingHeadOffset;
   while LodgingNode <> nil do
   begin
     with LodgingNode^ do
@@ -1364,7 +1362,7 @@ begin
           end;
     LodgingNode := LodgingNode^.Next;
   end;
-  FacilityNode := FacilityHead;
+  FacilityNode := MAP.FacilityHeadOffset;
   while FacilityNode <> nil do
   begin
     with FacilityNode^ do

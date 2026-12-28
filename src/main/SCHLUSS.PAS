@@ -25,100 +25,23 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
-  TRegionChildCoordinatesView = packed record
-    StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Boolean of
-      False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
-      True: (SignedX, SignedY: SmallInt);
-  end;
+  PRegionChildCoordinatesView = UIBASE.PRegionChildCoordinatesView;
+  TRegionChildCoordinatesView = UIBASE.TRegionChildCoordinatesView;
+  TRegionTilePoint = UIBASE.TRegionTilePoint;
+  PLodgingNode = UIBASE.PLodgingNode;
+  TLodgingNode = UIBASE.TLodgingNode;
+  PFacilityNode = UIBASE.PFacilityNode;
+  TFacilityNode = UIBASE.TFacilityNode;
+  PPlacementNode = UIBASE.PPlacementNode;
+  TPlacementNode = UIBASE.TPlacementNode;
+  PRegionChildReference = UIBASE.PRegionChildReference;
+  TRegionChildReference = UIBASE.TRegionChildReference;
+  PRegionState = UIBASE.PRegionState;
+  TRegionState = UIBASE.TRegionState;
 const
-  LodgingNodeBytes = 44;
-  FacilityNodeBytes = 27;
-  PlacementNodeBytes = 13;
-type
-  TRegionTilePoint = packed record
-    TileX, TileY: SmallInt;
-  end;
-  PLodgingNode = ^TLodgingNode;
-  TLodgingNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Byte of
-      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PLodgingNode;
-          RequestedQuantity: LongInt;
-          OccupiedGuests: SmallInt;
-          Fee: LongInt;
-          ValueRatioScore: Byte;
-          TilePositions: array[1..5] of LongInt;
-          TileCount: Byte);
-      1: (UnsignedX, UnsignedY: Word;
-          ConditionUnsigned: Byte;
-          NextUnsigned: PLodgingNode;
-          RequestedQuantityUnsigned: LongInt;
-          UnsignedOccupiedGuests: Word;
-          FeeUnsigned: LongInt;
-          ValueRatioScoreUnsigned: Byte;
-          TileCoordinates: array[1..5] of TRegionTilePoint);
-      2: (PackedPosition: LongInt);
-  end;
-  PFacilityNode = ^TFacilityNode;
-  TFacilityNode = packed record
-    Kind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Byte of
-      0: (TileX, TileY: SmallInt; Condition: Byte; Next: PFacilityNode;
-          AllocatedQuantity, RequestedQuantity: LongInt;
-          ValueBand, AllocatedPercent: Byte;
-          Price: LongInt;
-          ValueRatioScore: Byte);
-      1: (UnsignedX, UnsignedY: Word);
-      2: (PackedPosition: LongInt);
-  end;
-  PPlacementNode = ^TPlacementNode;
-  TPlacementNode = packed record
-    UnreadPrefixByte: Byte;
-    case Boolean of
-      False:
-        (CellX, CellY: SmallInt;
-          case Boolean of
-            False: (TicksRemaining: Word; Kind, CategoryIndex: Byte; Next: PPlacementNode);
-            True: (SignedTicksRemaining: SmallInt; ReservedKind: Byte; SignedCategoryIndex: ShortInt));
-      True: (PackedPosition: LongInt);
-  end;
-const
-  LodgingNodeSizeCheck = 1 div Ord(SizeOf(TLodgingNode) = LodgingNodeBytes);
-  FacilityNodeSizeCheck = 1 div Ord(SizeOf(TFacilityNode) = FacilityNodeBytes);
-  PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
-type
-  PRegionChildReference = ^TRegionChildReference;
-  TRegionChildReference = packed record
-    case Byte of
-      0: (Child: PRegionChildCoordinatesView; Next: PRegionChildReference);
-      1: (LodgingNode: PLodgingNode);
-      2: (FacilityNode: PFacilityNode);
-  end;
-  PRegionState = ^TRegionState;
-  TRegionState = packed record
-    RegionId: SmallInt;
-    ClassNineOrTenTileCount, TileCountBalancePercent, CompositePercent: Byte;
-    BandCompositePercents: array[0..9] of Byte;
-    WeightedMeanPercent: Byte;
-    BandScoreInputs: array[0..9] of Byte;
-    RequestedTotal, AllowedTotal: LongInt;
-    case Boolean of
-      False:
-        (CapacityBoard: DATEN.TRegionStatistics;
-          GuestBoard: DATEN.TRegionStatistics;
-          DemandBoard: DATEN.TRegionStatistics;
-          AllocatedDemandBoard: DATEN.TRegionStatistics;
-          LandTileCount, PalmAndFootprintCount, SecondaryRegionCount: Word;
-          LodgingReferences: PRegionChildReference;
-          FacilityReferences: PRegionChildReference;
-          Next: PRegionState);
-      True:
-        (Boards: array[0..3] of DATEN.TRegionStatistics);
-  end;
-const
-  RegionStateSizeCheck = 1 div Ord(SizeOf(TRegionState) = 868);
+  LodgingNodeBytes = UIBASE.LodgingNodeBytes;
+  FacilityNodeBytes = UIBASE.FacilityNodeBytes;
+  PlacementNodeBytes = UIBASE.PlacementNodeBytes;
 procedure ResetLodgingList;
 procedure ResetFacilityList;
 procedure ResetPlacementList;
@@ -196,10 +119,6 @@ uses ABRECHNE, BAUMENU, MIDIPLAY, SCHIRM, ENDE, GFX, GAMELOAD, DATMENU, MONITOR,
 
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
-  RegionHead: PRegionState absolute MAP.RegionHeadOffset;
-  PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
-  LodgingCoordsHead: PRegionChildCoordinatesView absolute MAP.LodgingHeadOffset;
-  FacilityCoordsHead: PRegionChildCoordinatesView absolute MAP.FacilityHeadOffset;
 
 { ADDRESS: ENGLISH 0x000e0180 }
 { ADDRESS: ERWEITERT 0x000e0180 }
@@ -1019,7 +938,6 @@ end;
 { ADDRESS: MAIN 0x000d1a08 }
 procedure AddLodgingNode(CellX, CellY, StructureKind: Byte);
 var
-  Head: PLodgingNode absolute MAP.LodgingHeadOffset;
   Node: PLodgingNode;
   Parent: PRegionState;
 begin
@@ -1040,12 +958,12 @@ begin
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
-    Next := Head;
+    Next := MAP.LodgingHeadOffset;
   end;
-  Head := Node;
+  MAP.LodgingHeadOffset := Node;
   Inc(MAP.LodgingCount);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.TileX, Head^.TileY));
-  PrependLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(Head));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.LodgingHeadOffset^.TileX, MAP.LodgingHeadOffset^.TileY));
+  PrependLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(MAP.LodgingHeadOffset));
 end;
 
 { ADDRESS: ENGLISH 0x000e1ef8 }
@@ -1053,7 +971,6 @@ end;
 { ADDRESS: MAIN 0x000d1b3e }
 procedure AddFacilityNode(CellX, CellY, StructureKind: Byte);
 var
-  Head: PFacilityNode absolute MAP.FacilityHeadOffset;
   Node: PFacilityNode;
   Parent: PRegionState;
 begin
@@ -1068,7 +985,7 @@ begin
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
     Condition := MAP.FullBuildingCondition;
-    Next := Head;
+    Next := MAP.FacilityHeadOffset;
     WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
     AllocatedQuantity := 0;
     RequestedQuantity := 0;
@@ -1077,10 +994,10 @@ begin
     Price := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
     ValueRatioScore := 0;
   end;
-  Head := Node;
+  MAP.FacilityHeadOffset := Node;
   Inc(MAP.FacilityCount);
-  Parent := FindRegionById(GFX.GetRegionIdAtCell(Head^.TileX, Head^.TileY));
-  PrependFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(Head));
+  Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.FacilityHeadOffset^.TileX, MAP.FacilityHeadOffset^.TileY));
+  PrependFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(MAP.FacilityHeadOffset));
 end;
 
 { ADDRESS: ENGLISH 0x000e2037 }
@@ -1101,9 +1018,9 @@ begin
       TicksRemaining := Word(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
-    Next := PlacementHead;
+    Next := MAP.PlacementHeadOffset;
   end;
-  PlacementHead := Node;
+  MAP.PlacementHeadOffset := Node;
   Inc(MAP.PlacementNodeCount);
 end;
 
@@ -1180,28 +1097,28 @@ end;
 { ADDRESS: MAIN 0x000d1e6d }
 procedure RemoveLodgingNodeAtTile(TileX, TileY: Byte);
 var
-  Current, Prev: PRegionChildCoordinatesView;
+  Current, Prev: PLodgingNode;
   Found: Boolean;
   Parent: PRegionState;
 begin
-  if LodgingCoordsHead = nil then Exit;
-  Current := LodgingCoordsHead;
-  Prev := LodgingCoordsHead;
+  if MAP.LodgingHeadOffset = nil then Exit;
+  Current := MAP.LodgingHeadOffset;
+  Prev := MAP.LodgingHeadOffset;
   Found := False;
-  if (TileX = LodgingCoordsHead^.X) and (TileY = LodgingCoordsHead^.Y) then
+  if (TileX = MAP.LodgingHeadOffset^.UnsignedX) and (TileY = MAP.LodgingHeadOffset^.UnsignedY) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(LodgingCoordsHead^.X, LodgingCoordsHead^.Y));
-    RemoveLodgingReference(Parent^.LodgingReferences, LodgingCoordsHead);
-    LodgingCoordsHead := LodgingCoordsHead^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.LodgingHeadOffset^.UnsignedX, MAP.LodgingHeadOffset^.UnsignedY));
+    RemoveLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(MAP.LodgingHeadOffset));
+    MAP.LodgingHeadOffset := MAP.LodgingHeadOffset^.Next;
     FreeMem(Current, LodgingNodeBytes);
     Found := True;
     Dec(MAP.LodgingCount);
   end
   else
   begin
-    Current := LodgingCoordsHead^.Next;
+    Current := MAP.LodgingHeadOffset^.Next;
     while (Current <> nil) and not Found do
-      if (TileX = Current^.X) and (TileY = Current^.Y) then
+      if (TileX = Current^.UnsignedX) and (TileY = Current^.UnsignedY) then
         Found := True
       else
       begin
@@ -1210,8 +1127,8 @@ begin
       end;
     if Found then
     begin
-      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      RemoveLodgingReference(Parent^.LodgingReferences, Current);
+      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.UnsignedX, Current^.UnsignedY));
+      RemoveLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(Current));
       Prev^.Next := Current^.Next;
       FreeMem(Current, LodgingNodeBytes);
       Dec(MAP.LodgingCount);
@@ -1224,28 +1141,28 @@ end;
 { ADDRESS: MAIN 0x000d1fe0 }
 procedure RemoveFacilityNodeAtTile(TileX, TileY: Byte);
 var
-  Current, Prev: PRegionChildCoordinatesView;
+  Current, Prev: PFacilityNode;
   Found: Boolean;
   Parent: PRegionState;
 begin
-  if FacilityCoordsHead = nil then Exit;
-  Current := FacilityCoordsHead;
-  Prev := FacilityCoordsHead;
+  if MAP.FacilityHeadOffset = nil then Exit;
+  Current := MAP.FacilityHeadOffset;
+  Prev := MAP.FacilityHeadOffset;
   Found := False;
-  if (TileX = FacilityCoordsHead^.X) and (TileY = FacilityCoordsHead^.Y) then
+  if (TileX = MAP.FacilityHeadOffset^.UnsignedX) and (TileY = MAP.FacilityHeadOffset^.UnsignedY) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(FacilityCoordsHead^.X, FacilityCoordsHead^.Y));
-    RemoveFacilityReference(Parent^.FacilityReferences, FacilityCoordsHead);
-    FacilityCoordsHead := FacilityCoordsHead^.Next;
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.FacilityHeadOffset^.UnsignedX, MAP.FacilityHeadOffset^.UnsignedY));
+    RemoveFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(MAP.FacilityHeadOffset));
+    MAP.FacilityHeadOffset := MAP.FacilityHeadOffset^.Next;
     FreeMem(Current, FacilityNodeBytes);
     Found := True;
     Dec(MAP.FacilityCount);
   end
   else
   begin
-    Current := FacilityCoordsHead^.Next;
+    Current := MAP.FacilityHeadOffset^.Next;
     while (Current <> nil) and not Found do
-      if (TileX = Current^.X) and (TileY = Current^.Y) then
+      if (TileX = Current^.UnsignedX) and (TileY = Current^.UnsignedY) then
         Found := True
       else
       begin
@@ -1254,8 +1171,8 @@ begin
       end;
     if Found then
     begin
-      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.X, Current^.Y));
-      RemoveFacilityReference(Parent^.FacilityReferences, Current);
+      Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.UnsignedX, Current^.UnsignedY));
+      RemoveFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(Current));
       Prev^.Next := Current^.Next;
       FreeMem(Current, FacilityNodeBytes);
       Dec(MAP.FacilityCount);
@@ -1271,21 +1188,21 @@ var
   Current, Prev: PPlacementNode;
   Found: Boolean;
 begin
-  if PlacementHead <> nil then
+  if MAP.PlacementHeadOffset <> nil then
   begin
-    Current := PlacementHead;
-    Prev := PlacementHead;
+    Current := MAP.PlacementHeadOffset;
+    Prev := MAP.PlacementHeadOffset;
     Found := False;
-    if PlacementHead = PPlacementNode(Placement) then
+    if MAP.PlacementHeadOffset = PPlacementNode(Placement) then
     begin
-      PlacementHead := PlacementHead^.Next;
+      MAP.PlacementHeadOffset := MAP.PlacementHeadOffset^.Next;
       FreeMem(Current, PlacementNodeBytes);
       Found := True;
       Dec(MAP.PlacementNodeCount);
     end
     else
     begin
-      Current := PlacementHead^.Next;
+      Current := MAP.PlacementHeadOffset^.Next;
       while (Current <> nil) and not Found do
         if Current = PPlacementNode(Placement) then
           Found := True
@@ -1389,13 +1306,13 @@ end;
 { ADDRESS: MAIN 0x000d2435 }
 procedure FreeLodgingList;
 var
-  Next: PRegionChildCoordinatesView;
+  Next: PLodgingNode;
 begin
-  while LodgingCoordsHead <> nil do
+  while MAP.LodgingHeadOffset <> nil do
   begin
-    Next := LodgingCoordsHead^.Next;
-    FreeMem(LodgingCoordsHead, LodgingNodeBytes);
-    LodgingCoordsHead := Next;
+    Next := MAP.LodgingHeadOffset^.Next;
+    FreeMem(MAP.LodgingHeadOffset, LodgingNodeBytes);
+    MAP.LodgingHeadOffset := Next;
   end;
   MAP.LodgingCount := 0;
 end;
@@ -1405,13 +1322,13 @@ end;
 { ADDRESS: MAIN 0x000d2479 }
 procedure FreeFacilityList;
 var
-  Next: PRegionChildCoordinatesView;
+  Next: PFacilityNode;
 begin
-  while FacilityCoordsHead <> nil do
+  while MAP.FacilityHeadOffset <> nil do
   begin
-    Next := FacilityCoordsHead^.Next;
-    FreeMem(FacilityCoordsHead, FacilityNodeBytes);
-    FacilityCoordsHead := Next;
+    Next := MAP.FacilityHeadOffset^.Next;
+    FreeMem(MAP.FacilityHeadOffset, FacilityNodeBytes);
+    MAP.FacilityHeadOffset := Next;
   end;
   MAP.FacilityCount := 0;
 end;
@@ -1423,11 +1340,11 @@ procedure FreePlacementList;
 var
   Next: PPlacementNode;
 begin
-  while PlacementHead <> nil do
+  while MAP.PlacementHeadOffset <> nil do
   begin
-    Next := PlacementHead^.Next;
-    FreeMem(PlacementHead, PlacementNodeBytes);
-    PlacementHead := Next;
+    Next := MAP.PlacementHeadOffset^.Next;
+    FreeMem(MAP.PlacementHeadOffset, PlacementNodeBytes);
+    MAP.PlacementHeadOffset := Next;
   end;
   MAP.PlacementNodeCount := 0;
 end;
@@ -1471,7 +1388,7 @@ var
   Found: Boolean;
 begin
   Found := False;
-  Current := RegionHead;
+  Current := MAP.RegionHeadOffset;
   while not Found and (Current <> nil) do
     if LongInt(Current^.RegionId) = LongInt(RegionId) then
       Found := True
@@ -1515,9 +1432,9 @@ var
 begin
   Inc(MAP.HighestRegionId);
   GetMem(Node, SizeOf(TRegionState));
-  Node^.Next := RegionHead;
-  RegionHead := Node;
-  with RegionHead^ do
+  Node^.Next := MAP.RegionHeadOffset;
+  MAP.RegionHeadOffset := Node;
+  with MAP.RegionHeadOffset^ do
   begin
     RegionId := MAP.HighestRegionId;
     ClassNineOrTenTileCount := 0;
@@ -1603,28 +1520,28 @@ var
 begin
   if MAP.HighestRegionId = RegionId then
   begin
-    Node := RegionHead^.Next;
-    FreeMem(RegionHead, SizeOf(TRegionState));
-    RegionHead := Node;
+    Node := MAP.RegionHeadOffset^.Next;
+    FreeMem(MAP.RegionHeadOffset, SizeOf(TRegionState));
+    MAP.RegionHeadOffset := Node;
   end
   else
   begin
     if RegionId + 1 = MAP.HighestRegionId then
     begin
-      Node := RegionHead^.Next;
-      RegionHead^.Next := Node^.Next;
+      Node := MAP.RegionHeadOffset^.Next;
+      MAP.RegionHeadOffset^.Next := Node^.Next;
       FreeMem(Node, SizeOf(TRegionState));
-      RegionHead^.RegionId := RegionId;
+      MAP.RegionHeadOffset^.RegionId := RegionId;
     end
     else
     begin
       Prev := FindRegionById(RegionId + 1);
       Node := Prev^.Next;
       Next := Node^.Next;
-      NewHead := RegionHead^.Next;
-      Prev^.Next := RegionHead;
-      RegionHead^.Next := Next;
-      RegionHead := NewHead;
+      NewHead := MAP.RegionHeadOffset^.Next;
+      Prev^.Next := MAP.RegionHeadOffset;
+      MAP.RegionHeadOffset^.Next := Next;
+      MAP.RegionHeadOffset := NewHead;
       FreeMem(Node, SizeOf(TRegionState));
       Prev^.Next^.RegionId := RegionId;
     end;
@@ -1644,13 +1561,13 @@ var
   RegionIndex, BandIndex: Integer;
   Node: PRegionState;
 begin
-  RegionHead := nil;
+  MAP.RegionHeadOffset := nil;
   for RegionIndex := 1 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
-    Node^.Next := RegionHead;
-    RegionHead := Node;
-    with RegionHead^ do
+    Node^.Next := MAP.RegionHeadOffset;
+    MAP.RegionHeadOffset := Node;
+    with MAP.RegionHeadOffset^ do
     begin
       RegionId := RegionIndex;
       ClassNineOrTenTileCount := 0;
@@ -1685,13 +1602,13 @@ procedure FreeRegionList;
 var
   Next: PRegionState;
 begin
-  while RegionHead <> nil do
+  while MAP.RegionHeadOffset <> nil do
   begin
-    Next := RegionHead^.Next;
-    FreeLodgingReferences(RegionHead^.LodgingReferences);
-    FreeFacilityReferences(RegionHead^.FacilityReferences);
-    FreeMem(RegionHead, SizeOf(TRegionState));
-    RegionHead := Next;
+    Next := MAP.RegionHeadOffset^.Next;
+    FreeLodgingReferences(MAP.RegionHeadOffset^.LodgingReferences);
+    FreeFacilityReferences(MAP.RegionHeadOffset^.FacilityReferences);
+    FreeMem(MAP.RegionHeadOffset, SizeOf(TRegionState));
+    MAP.RegionHeadOffset := Next;
   end;
 end;
 
@@ -1701,21 +1618,22 @@ end;
 { ADDRESS: MAIN 0x000d2d49 }
 procedure RebuildRegionChildReferences;
 var
-  LodgingNode, FacilityNode: PRegionChildCoordinatesView;
+  LodgingNode: PLodgingNode;
+  FacilityNode: PFacilityNode;
   Parent: PRegionState;
 begin
-  LodgingNode := LodgingCoordsHead;
+  LodgingNode := MAP.LodgingHeadOffset;
   while LodgingNode <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(LodgingNode^.SignedX, LodgingNode^.SignedY));
-    PrependLodgingReference(Parent^.LodgingReferences, LodgingNode);
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(LodgingNode^.TileX, LodgingNode^.TileY));
+    PrependLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(LodgingNode));
     LodgingNode := LodgingNode^.Next;
   end;
-  FacilityNode := FacilityCoordsHead;
+  FacilityNode := MAP.FacilityHeadOffset;
   while FacilityNode <> nil do
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(FacilityNode^.SignedX, FacilityNode^.SignedY));
-    PrependFacilityReference(Parent^.FacilityReferences, FacilityNode);
+    Parent := FindRegionById(GFX.GetRegionIdAtCell(FacilityNode^.TileX, FacilityNode^.TileY));
+    PrependFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(FacilityNode));
     FacilityNode := FacilityNode^.Next;
   end;
 end;
@@ -1726,17 +1644,17 @@ end;
 procedure ReadLodgingNodes(var StateFile: file);
 var
   NodeIndex: Word;
-  Node, Current: PRegionChildCoordinatesView;
+  Node, Current: PLodgingNode;
 begin
   {$I-}
   FreeLodgingList;
   BlockRead(StateFile, MAP.LodgingCount, 2);
   if MAP.LodgingCount > 0 then
   begin
-    GetMem(LodgingCoordsHead, LodgingNodeBytes);
-    BlockRead(StateFile, LodgingCoordsHead^, LodgingNodeBytes);
+    GetMem(MAP.LodgingHeadOffset, LodgingNodeBytes);
+    BlockRead(StateFile, MAP.LodgingHeadOffset^, LodgingNodeBytes);
   end;
-  Current := LodgingCoordsHead;
+  Current := MAP.LodgingHeadOffset;
   for NodeIndex := 2 to MAP.LodgingCount do
   begin
     GetMem(Node, LodgingNodeBytes);
@@ -1753,17 +1671,17 @@ end;
 procedure ReadFacilityNodes(var StateFile: file);
 var
   NodeIndex: Word;
-  Node, Current: PRegionChildCoordinatesView;
+  Node, Current: PFacilityNode;
 begin
   {$I-}
   FreeFacilityList;
   BlockRead(StateFile, MAP.FacilityCount, 2);
   if MAP.FacilityCount > 0 then
   begin
-    GetMem(FacilityCoordsHead, FacilityNodeBytes);
-    BlockRead(StateFile, FacilityCoordsHead^, FacilityNodeBytes);
+    GetMem(MAP.FacilityHeadOffset, FacilityNodeBytes);
+    BlockRead(StateFile, MAP.FacilityHeadOffset^, FacilityNodeBytes);
   end;
-  Current := FacilityCoordsHead;
+  Current := MAP.FacilityHeadOffset;
   for NodeIndex := 2 to MAP.FacilityCount do
   begin
     GetMem(Node, FacilityNodeBytes);
@@ -1780,10 +1698,10 @@ end;
 procedure WriteLodgingNodes(var StateFile: file);
 var
   NodeIndex: Word;
-  Current: PRegionChildCoordinatesView;
+  Current: PLodgingNode;
 begin
   {$I-}
-  Current := LodgingCoordsHead;
+  Current := MAP.LodgingHeadOffset;
   BlockWrite(StateFile, MAP.LodgingCount, 2);
   for NodeIndex := 1 to MAP.LodgingCount do
   begin
@@ -1799,10 +1717,10 @@ end;
 procedure WriteFacilityNodes(var StateFile: file);
 var
   NodeIndex: Word;
-  Current: PRegionChildCoordinatesView;
+  Current: PFacilityNode;
 begin
   {$I-}
-  Current := FacilityCoordsHead;
+  Current := MAP.FacilityHeadOffset;
   BlockWrite(StateFile, MAP.FacilityCount, 2);
   for NodeIndex := 1 to MAP.FacilityCount do
   begin
@@ -1827,8 +1745,8 @@ begin
   begin
     GetMem(Node, PlacementNodeBytes);
     BlockRead(StateFile, Node^, PlacementNodeBytes);
-    Node^.Next := PlacementHead;
-    PlacementHead := Node;
+    Node^.Next := MAP.PlacementHeadOffset;
+    MAP.PlacementHeadOffset := Node;
   end;
   {$I+}
 end;
@@ -1842,7 +1760,7 @@ var
   Current: PPlacementNode;
 begin
   {$I-}
-  Current := PlacementHead;
+  Current := MAP.PlacementHeadOffset;
   BlockWrite(StateFile, MAP.PlacementNodeCount, 2);
   for NodeIndex := 1 to MAP.PlacementNodeCount do
   begin
@@ -1865,12 +1783,12 @@ begin
   BlockRead(StateFile, MAP.HighestRegionId, 2);
   if MAP.HighestRegionId > 0 then
   begin
-    GetMem(RegionHead, SizeOf(TRegionState));
-    BlockRead(StateFile, RegionHead^, SizeOf(TRegionState));
-    ResetLodgingReferences(RegionHead^.LodgingReferences);
-    ResetFacilityReferences(RegionHead^.FacilityReferences);
+    GetMem(MAP.RegionHeadOffset, SizeOf(TRegionState));
+    BlockRead(StateFile, MAP.RegionHeadOffset^, SizeOf(TRegionState));
+    ResetLodgingReferences(MAP.RegionHeadOffset^.LodgingReferences);
+    ResetFacilityReferences(MAP.RegionHeadOffset^.FacilityReferences);
   end;
-  Current := RegionHead;
+  Current := MAP.RegionHeadOffset;
   for NodeIndex := 2 to MAP.HighestRegionId do
   begin
     GetMem(Node, SizeOf(TRegionState));
@@ -1894,7 +1812,7 @@ var
 begin
   {$I-}
   BlockWrite(StateFile, MAP.HighestRegionId, 2);
-  Current := RegionHead;
+  Current := MAP.RegionHeadOffset;
   for NodeIndex := 1 to MAP.HighestRegionId do
   begin
     BlockWrite(StateFile, Current^, SizeOf(TRegionState));

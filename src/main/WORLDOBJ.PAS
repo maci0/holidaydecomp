@@ -45,14 +45,12 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 implementation
 
 uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}{$IFDEF EXPANDED}SESSION, {$ENDIF}
-  DATEN, MODEBAR, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
+  DATEN, MODEBAR, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2, UIBASE;
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  LodgingHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
-  FacilityHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
 
 { ADDRESS: ENGLISH 0x00100002 }
 { ADDRESS: ERWEITERT 0x00100002 }
@@ -65,7 +63,7 @@ var
   LodgingNode: SCHLUSS.PLodgingNode;
   FacilityNode: SCHLUSS.PFacilityNode;
 begin
-  LodgingNode := LodgingHead;
+  LodgingNode := MAP.LodgingHeadOffset;
   while LodgingNode <> nil do
   begin
     with LodgingNode^ do
@@ -75,7 +73,7 @@ begin
           EREIGN.SpawnActorsForTileKind(PackedPosition);
     LodgingNode := LodgingNode^.Next;
   end;
-  FacilityNode := FacilityHead;
+  FacilityNode := MAP.FacilityHeadOffset;
   while FacilityNode <> nil do
   begin
     with FacilityNode^ do
@@ -156,9 +154,6 @@ begin
       end;
   end;
 end;
-
-var
-  GlobalStatistics: DATEN.PGlobalStatistics absolute MAP.GlobalStatisticsPtr;
 
 { ADDRESS: ENGLISH 0x00100466 }
 { ADDRESS: ERWEITERT 0x00100466 }
@@ -293,8 +288,8 @@ procedure AllocateGlobalStatisticsState;
 var
   UnusedFrameWord: Word;
 begin
-  GetMem(GlobalStatistics, SizeOf(DATEN.TGlobalStatistics));
-  with GlobalStatistics^ do
+  GetMem(MAP.GlobalStatisticsPtr, SizeOf(DATEN.TGlobalStatistics));
+  with MAP.GlobalStatisticsPtr^ do
   begin
     DATEN.ClearRegionStatistics(@CapacityBoard);
     DATEN.ClearRegionStatistics(@GuestBoard);
@@ -308,7 +303,7 @@ end;
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 begin
-  FreeMem(GlobalStatistics, SizeOf(DATEN.TGlobalStatistics));
+  FreeMem(MAP.GlobalStatisticsPtr, SizeOf(DATEN.TGlobalStatistics));
 end;
 
 { ADDRESS: ENGLISH 0x00100918 }
@@ -480,7 +475,7 @@ begin
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
         end;
@@ -491,7 +486,7 @@ begin
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
@@ -503,7 +498,7 @@ begin
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
@@ -513,14 +508,14 @@ begin
       MAP.AirportBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             if Region^.ClassNineOrTenTileCount = 1 then
               Inc(ClassNineOrTenRegionCount);
         end;
       MAP.HarborBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             if Region^.ClassNineOrTenTileCount = 1 then
               Inc(ClassNineOrTenRegionCount);
         end;
@@ -558,7 +553,7 @@ begin
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
         end;
@@ -569,7 +564,7 @@ begin
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
@@ -581,7 +576,7 @@ begin
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
@@ -591,14 +586,14 @@ begin
       MAP.AirportBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             if Region^.ClassNineOrTenTileCount = 0 then
               Dec(ClassNineOrTenRegionCount);
         end;
       MAP.HarborBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
-          with GlobalStatistics^ do
+          with MAP.GlobalStatisticsPtr^ do
             if Region^.ClassNineOrTenTileCount = 0 then
               Dec(ClassNineOrTenRegionCount);
         end;
@@ -637,8 +632,6 @@ end;
 { ADDRESS: MAIN 0x000f169a }
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 var
-  LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.LodgingHeadOffset;
-  FacilityHead: SCHLUSS.PRegionChildCoordinatesView absolute MAP.FacilityHeadOffset;
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
@@ -656,7 +649,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        Current := LodgingHead;
+        Current := SCHLUSS.PRegionChildCoordinatesView(MAP.LodgingHeadOffset);
         while (Current <> nil) and not Found do
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
@@ -668,7 +661,7 @@ begin
       end;
     1, 2:
       begin
-        Current := FacilityHead;
+        Current := SCHLUSS.PRegionChildCoordinatesView(MAP.FacilityHeadOffset);
         while (Current <> nil) and not Found do
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
@@ -702,7 +695,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        LodgingNode := LodgingHead;
+        LodgingNode := MAP.LodgingHeadOffset;
         while (LodgingNode <> nil) and not Found do
         begin
           if (LodgingNode^.UnsignedX = Point.X) and (LodgingNode^.UnsignedY = Point.Y) then
@@ -720,7 +713,7 @@ begin
       end;
     1, 2:
       begin
-        FacilityNode := FacilityHead;
+        FacilityNode := MAP.FacilityHeadOffset;
         while (FacilityNode <> nil) and not Found do
         begin
           if (FacilityNode^.UnsignedX = Point.X) and (FacilityNode^.UnsignedY = Point.Y) then
@@ -748,7 +741,6 @@ end;
 { ADDRESS: MAIN 0x000f1995 }
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 var
-  Head: SCHLUSS.PPlacementNode absolute MAP.PlacementHeadOffset;
   Current: SCHLUSS.PPlacementNode;
   UnusedFrameWordA, UnusedFrameWordB: Word;
   Found: Boolean;
@@ -757,7 +749,7 @@ begin
   if MAP.StructureTileKindMap^[TileX, TileY] = MAP.ConstructionSiteTileKind then
   begin
     Found := False;
-    Current := Head;
+    Current := MAP.PlacementHeadOffset;
     while (Current <> nil) and not Found do
     begin
       with Current^ do
@@ -793,7 +785,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        LodgingNode := LodgingHead;
+        LodgingNode := MAP.LodgingHeadOffset;
         while (LodgingNode <> nil) and not Found do
         begin
           if (LodgingNode^.UnsignedX = Point.X) and (LodgingNode^.UnsignedY = Point.Y) then
@@ -806,7 +798,7 @@ begin
       end;
     1, 2:
       begin
-        FacilityNode := FacilityHead;
+        FacilityNode := MAP.FacilityHeadOffset;
         while (FacilityNode <> nil) and not Found do
         begin
           if (FacilityNode^.UnsignedX = Point.X) and (FacilityNode^.UnsignedY = Point.Y) then
@@ -1058,7 +1050,7 @@ begin
   case Rules^[MAP.StructureTileKindMap^[TargetX, TargetY]].ClassID of
     0, 1:
       begin
-        Current := LodgingHead;
+        Current := MAP.LodgingHeadOffset;
         while Current <> nil do
           with Current^ do
             if (UnsignedX = TargetX) and (UnsignedY = TargetY) then
@@ -1427,7 +1419,7 @@ end;
 procedure WriteFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, GlobalStatistics^, SizeOf(DATEN.TGlobalStatistics));
+  BlockWrite(StateFile, MAP.GlobalStatisticsPtr^, SizeOf(DATEN.TGlobalStatistics));
   BlockWrite(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockWrite(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));
@@ -1445,7 +1437,7 @@ end;
 procedure ReadFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, GlobalStatistics^, SizeOf(DATEN.TGlobalStatistics));
+  BlockRead(StateFile, MAP.GlobalStatisticsPtr^, SizeOf(DATEN.TGlobalStatistics));
   BlockRead(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockRead(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
   BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));

@@ -220,27 +220,12 @@ type
     function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
   end;
-  TRegionStatisticsRow = packed record
-    Total: LongInt;
-    Bands: array[0..9] of LongInt;
-  end;
-  PRegionStatisticsRow = ^TRegionStatisticsRow;
-  TRegionStatistics = packed record
-    case Boolean of
-      False: (Total: LongInt; Bands: array[0..9] of LongInt;
-        CategoryRows: array[0..2] of TRegionStatisticsRow; CategoryValues: array[3..9] of LongInt);
-      True: (Groups: array[-1..2] of TRegionStatisticsRow; Details: array[3..9] of LongInt);
-  end;
-  PRegionStatistics = ^TRegionStatistics;
-  TGlobalStatistics = packed record
-    ClassNineOrTenRegionCount: Word;
-    CapacityBoard, GuestBoard: TRegionStatistics;
-    WaveValue: Byte;
-  end;
-  PGlobalStatistics = ^TGlobalStatistics;
-const
-  GlobalStatisticsSizeCheck = 1 div Ord(SizeOf(TGlobalStatistics) = 411);
-type
+  TRegionStatisticsRow = UIBASE.TRegionStatisticsRow;
+  PRegionStatisticsRow = UIBASE.PRegionStatisticsRow;
+  TRegionStatistics = UIBASE.TRegionStatistics;
+  PRegionStatistics = UIBASE.PRegionStatistics;
+  TGlobalStatistics = UIBASE.TGlobalStatistics;
+  PGlobalStatistics = UIBASE.PGlobalStatistics;
   PWordValue = ^Word;
 function ComputePlayerRatingScore(ActorIndex: Word): LongInt;
 procedure PlacePalmTree(TileY, TileX: Word);

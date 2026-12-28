@@ -25,10 +25,10 @@ implementation
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANGAME, LANSTATE, SOUND, {$ENDIF}
   HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
-  LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
+  LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2, UIBASE;
 {$ELSE}
 uses SESSION, DATEN, MODEBAR, TIMEEVNT, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS,
-  GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2;
+  GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 
 type
@@ -43,20 +43,6 @@ type
   TPackedTilePosition = SCHLUSS.TRegionTilePoint;
 
 var
-  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
-  LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
-  LodgingCursor: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
-  FacilityHead: SCHLUSS.PFacilityNode absolute FacilityHeadOffset;
-  FacilityCursor: SCHLUSS.PFacilityNode absolute FacilityAccountingCursor;
-  PlacementHead: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
-  PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursor;
-  LodgingCoordsHead: SCHLUSS.PRegionChildCoordinatesView absolute LodgingHeadOffset;
-  LodgingCoordsCursor: SCHLUSS.PRegionChildCoordinatesView absolute LodgingAccountingCursor;
-  FacilityCoordsHead: SCHLUSS.PRegionChildCoordinatesView absolute FacilityHeadOffset;
-  FacilityCoordsCursor: SCHLUSS.PRegionChildCoordinatesView absolute FacilityAccountingCursor;
-  LodgingReference: SCHLUSS.PRegionChildReference absolute LodgingReferenceCursor;
-  FacilityReference: SCHLUSS.PRegionChildReference absolute FacilityReferenceCursor;
   Calendar: PCalendarState absolute GameCalendar;
 
 {$F-}
@@ -81,13 +67,13 @@ end;
 function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
 begin
   AccountingTotal := 0;
-  FacilityCursor := FacilityHead;
-  while FacilityCursor <> nil do
+  FacilityAccountingCursor := FacilityHeadOffset;
+  while FacilityAccountingCursor <> nil do
   begin
-    with FacilityCursor^ do
+    with FacilityAccountingCursor^ do
       if (Kind = SurfRentalTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AccountingTotal := AccountingTotal + AllocatedQuantity;
-    FacilityCursor := FacilityCursor^.Next;
+    FacilityAccountingCursor := FacilityAccountingCursor^.Next;
   end;
   SumActorSurfRentalQuantity := AccountingTotal;
 end;
@@ -98,13 +84,13 @@ end;
 function SumActorCampingSiteGuests(ActorIndex: Byte): LongInt;
 begin
   AccountingTotal := 0;
-  LodgingCursor := LodgingHead;
-  while LodgingCursor <> nil do
+  LodgingAccountingCursor := LodgingHeadOffset;
+  while LodgingAccountingCursor <> nil do
   begin
-    with LodgingCursor^ do
+    with LodgingAccountingCursor^ do
       if (Kind = CampingSiteTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AccountingTotal := LongInt(OccupiedGuests) + AccountingTotal;
-    LodgingCursor := LodgingCursor^.Next;
+    LodgingAccountingCursor := LodgingAccountingCursor^.Next;
   end;
   SumActorCampingSiteGuests := AccountingTotal;
 end;
@@ -116,13 +102,13 @@ end;
 function SumActorGuestsAboveFee320(ActorIndex: Byte): LongInt;
 begin
   AccountingTotal := 0;
-  LodgingCursor := LodgingHead;
-  while LodgingCursor <> nil do
+  LodgingAccountingCursor := LodgingHeadOffset;
+  while LodgingAccountingCursor <> nil do
   begin
-    with LodgingCursor^ do
+    with LodgingAccountingCursor^ do
       if (TileOwnerIdMap^[TileX, TileY] = ActorIndex) and (Fee > 320) then
         AccountingTotal := LongInt(OccupiedGuests) + AccountingTotal;
-    LodgingCursor := LodgingCursor^.Next;
+    LodgingAccountingCursor := LodgingAccountingCursor^.Next;
   end;
   SumActorGuestsAboveFee320 := AccountingTotal;
 end;
@@ -136,15 +122,15 @@ var
 begin
   WeightedSum := 0;
   TotalWeight := 0;
-  RegionCursor := RegionHead;
-  while RegionCursor <> nil do
+  RegionAccountingCursor := RegionHeadOffset;
+  while RegionAccountingCursor <> nil do
   begin
-    with RegionCursor^ do
+    with RegionAccountingCursor^ do
     begin
       WeightedSum := LongInt(CompositePercent) * LandTileCount + WeightedSum;
       TotalWeight := LongInt(LandTileCount) + TotalWeight;
     end;
-    RegionCursor := RegionCursor^.Next;
+    RegionAccountingCursor := RegionAccountingCursor^.Next;
   end;
   ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;
@@ -157,12 +143,12 @@ var
   QualifyingRegions: Integer;
 begin
   QualifyingRegions := 0;
-  RegionCursor := RegionHead;
-  while RegionCursor <> nil do
+  RegionAccountingCursor := RegionHeadOffset;
+  while RegionAccountingCursor <> nil do
   begin
-    with RegionCursor^ do
+    with RegionAccountingCursor^ do
       if LandTileCount >= 42 then Inc(QualifyingRegions);
-    RegionCursor := RegionCursor^.Next;
+    RegionAccountingCursor := RegionAccountingCursor^.Next;
   end;
   HasSingleRegionAtThreshold42 := QualifyingRegions = 1;
 end;
@@ -174,14 +160,14 @@ var
   QualifyingObjects: Integer;
 begin
   QualifyingObjects := 0;
-  FacilityCursor := FacilityHead;
-  while FacilityCursor <> nil do
+  FacilityAccountingCursor := FacilityHeadOffset;
+  while FacilityAccountingCursor <> nil do
   begin
-    with FacilityCursor^ do
+    with FacilityAccountingCursor^ do
       if (Kind in DATEN.Scenario11ObjectKinds) and
         (AllocatedPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         Inc(QualifyingObjects);
-    FacilityCursor := FacilityCursor^.Next;
+    FacilityAccountingCursor := FacilityAccountingCursor^.Next;
   end;
   HasNineScenario11Objects := QualifyingObjects >= 9;
 end;
@@ -196,24 +182,24 @@ var
   AllRegionsMeetThreshold: Boolean;
 begin
   for RegionIndex := 0 to 3000 do RegionGuestTotals[RegionIndex] := 0;
-  LodgingCursor := LodgingHead;
-  while LodgingCursor <> nil do
+  LodgingAccountingCursor := LodgingHeadOffset;
+  while LodgingAccountingCursor <> nil do
   begin
-    with LodgingCursor^ do
+    with LodgingAccountingCursor^ do
       if TileOwnerIdMap^[TileX, TileY] = DATEN.ActiveCompany then
       begin
         CellRegionId := GFX.GetRegionIdAtCell(TileX, TileY);
         RegionGuestTotals[CellRegionId] := LongInt(OccupiedGuests) + RegionGuestTotals[CellRegionId];
       end;
-    LodgingCursor := LodgingCursor^.Next;
+    LodgingAccountingCursor := LodgingAccountingCursor^.Next;
   end;
   AllRegionsMeetThreshold := True;
-  RegionCursor := RegionHead;
-  while (RegionCursor <> nil) and AllRegionsMeetThreshold do
+  RegionAccountingCursor := RegionHeadOffset;
+  while (RegionAccountingCursor <> nil) and AllRegionsMeetThreshold do
   begin
-    with RegionCursor^ do
+    with RegionAccountingCursor^ do
       AllRegionsMeetThreshold := RegionGuestTotals[Word(RegionId)] > GuestBoard.Total div 2;
-    RegionCursor := RegionCursor^.Next;
+    RegionAccountingCursor := RegionAccountingCursor^.Next;
   end;
   AllRegionsMeetScenario13Threshold := AllRegionsMeetThreshold;
 end;
@@ -557,29 +543,29 @@ end;
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 begin
   AccountingTotal := 0;
-  LodgingCoordsCursor := LodgingCoordsHead;
-  while LodgingCoordsCursor <> nil do
+  LodgingAccountingCursor := LodgingHeadOffset;
+  while LodgingAccountingCursor <> nil do
   begin
-    with LodgingCoordsCursor^ do
-      if TileOwnerIdMap^[SignedX, SignedY] = ActorIndex then
-        AccountingTotal := ComputeBuildingCurrentValue(LodgingCoordsCursor) + AccountingTotal;
-    LodgingCoordsCursor := LodgingCoordsCursor^.Next;
+    with LodgingAccountingCursor^ do
+      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
+        AccountingTotal := ComputeBuildingCurrentValue(LodgingAccountingCursor) + AccountingTotal;
+    LodgingAccountingCursor := LodgingAccountingCursor^.Next;
   end;
-  FacilityCoordsCursor := FacilityCoordsHead;
-  while FacilityCoordsCursor <> nil do
+  FacilityAccountingCursor := FacilityHeadOffset;
+  while FacilityAccountingCursor <> nil do
   begin
-    with FacilityCoordsCursor^ do
-      if TileOwnerIdMap^[SignedX, SignedY] = ActorIndex then
-        AccountingTotal := ComputeBuildingCurrentValue(FacilityCoordsCursor) + AccountingTotal;
-    FacilityCoordsCursor := FacilityCoordsCursor^.Next;
+    with FacilityAccountingCursor^ do
+      if TileOwnerIdMap^[TileX, TileY] = ActorIndex then
+        AccountingTotal := ComputeBuildingCurrentValue(FacilityAccountingCursor) + AccountingTotal;
+    FacilityAccountingCursor := FacilityAccountingCursor^.Next;
   end;
-  PlacementCursor := PlacementHead;
-  while PlacementCursor <> nil do
+  PlacementValueCursor := PlacementHeadOffset;
+  while PlacementValueCursor <> nil do
   begin
-    with PlacementCursor^ do
+    with PlacementValueCursor^ do
       if TileOwnerIdMap^[CellX, CellY] = ActorIndex then
         AccountingTotal := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + AccountingTotal;
-    PlacementCursor := PlacementCursor^.Next;
+    PlacementValueCursor := PlacementValueCursor^.Next;
   end;
   ComputeActorPropertyValue := AccountingTotal;
 end;
@@ -675,10 +661,10 @@ begin
         WeightedScoreSums.Bands[BandIndex] := 0;
         CapacitySums.Bands[BandIndex] := 0;
       end;
-      FacilityReference := FacilityReferences;
-      while FacilityReference <> nil do
+      FacilityReferenceCursor := FacilityReferences;
+      while FacilityReferenceCursor <> nil do
       begin
-        with SCHLUSS.PFacilityNode(FacilityReference^.Child)^ do
+        with SCHLUSS.PFacilityNode(FacilityReferenceCursor^.Child)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:
               begin
@@ -695,7 +681,7 @@ begin
                 CapacitySums.Total := CapacitySums.Total + PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
-        FacilityReference := FacilityReference^.Next;
+        FacilityReferenceCursor := FacilityReferenceCursor^.Next;
       end;
       if CapacitySums.Total > 0 then
         WeightedMeanPercent := WeightedScoreSums.Total div CapacitySums.Total
@@ -762,7 +748,7 @@ procedure AdjustOriginActorsNearClearRegionRoadTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
 begin
-  with FacilityCursor^ do
+  with FacilityAccountingCursor^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
     if ActiveActorCount = MAP.EmptyActorTileState then
@@ -786,7 +772,7 @@ procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
 begin
-  with FacilityCursor^ do
+  with FacilityAccountingCursor^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
     if ActiveActorCount = MAP.EmptyActorTileState then
@@ -912,7 +898,7 @@ procedure AddTouristTileNearNode;
 var
   NewTilePosition: LongInt;
 begin
-  with LodgingCursor^ do
+  with LodgingAccountingCursor^ do
     if FindClearGroundAroundFootprint(TileY, TileX, NewTilePosition) then
     begin
       PlaceTouristTile(TPackedTilePosition(NewTilePosition).TileY, TPackedTilePosition(NewTilePosition).TileX,
@@ -927,7 +913,7 @@ end;
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredTouristTile;
 begin
-  with LodgingCursor^ do
+  with LodgingAccountingCursor^ do
   begin
     ClearTouristTileAtPosition(TilePositions[TileCount]);
     Dec(TileCount);
@@ -939,7 +925,7 @@ end;
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredTouristTileVariant;
 begin
-  with LodgingCursor^ do
+  with LodgingAccountingCursor^ do
     with TileCoordinates[Random(TileCount) + 1] do
     begin
       TileVisualVariantMap^[TileX, TileY] :=
@@ -953,7 +939,7 @@ end;
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredTouristTileCount(TargetCount: Byte);
 begin
-  with LodgingCursor^ do
+  with LodgingAccountingCursor^ do
     if TileCount < TargetCount then
       AddTouristTileNearNode
     else if TileCount > TargetCount then
@@ -974,10 +960,10 @@ end;
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateLodgingNodeTouristTiles;
 begin
-  LodgingCursor := LodgingHead;
-  while LodgingCursor <> nil do
+  LodgingAccountingCursor := LodgingHeadOffset;
+  while LodgingAccountingCursor <> nil do
   begin
-    with LodgingCursor^ do
+    with LodgingAccountingCursor^ do
       if Random(30) = 0 then
         case OccupiedGuests of
           0..2: AdjustStoredTouristTileCount(0);
@@ -988,7 +974,7 @@ begin
         else
           AdjustStoredTouristTileCount(5);
         end;
-    LodgingCursor := LodgingCursor^.Next;
+    LodgingAccountingCursor := LodgingAccountingCursor^.Next;
   end;
 end;
 
@@ -1005,7 +991,6 @@ var
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
-  GlobalStatistics: DATEN.PGlobalStatistics absolute GlobalStatisticsPtr;
 {$IFDEF WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
   CategoryIndex: ShortInt;
@@ -1085,84 +1070,84 @@ begin
       end;
     6:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
             Boards[0].Total := 0;
             for LoopIndex := 0 to 9 do Boards[0].Bands[LoopIndex] := 0;
-            LodgingReference := LodgingReferences;
-            while LodgingReference <> nil do
+            LodgingReferenceCursor := LodgingReferences;
+            while LodgingReferenceCursor <> nil do
             begin
-              with LodgingReference^.LodgingNode^ do
+              with LodgingReferenceCursor^.LodgingNode^ do
                 Boards[0].Bands[QuantizeBaseValueBand(Fee)] :=
                   Boards[0].Bands[QuantizeBaseValueBand(Fee)] + BuildingRules^[Kind].Capacity;
-              LodgingReference := LodgingReference^.Next;
+              LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
             for LoopIndex := 0 to 9 do Boards[0].Total := Boards[0].Total + Boards[0].Bands[LoopIndex];
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     8:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
           { The "with" is kept: dropping it changes the generated code. }
-          with RegionCursor^ do UpdateRegionCompositeScores(RegionCursor);
-          RegionCursor := RegionCursor^.Next;
+          with RegionAccountingCursor^ do UpdateRegionCompositeScores(RegionAccountingCursor);
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     10:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
             RequestedTotal := 0;
             AllowedTotal := 0;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     12:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             WeightedTargetPercent := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor(BuildingRules^[Kind].BaseScore.Value,
                   NormalizeScorePercent(LongInt(Condition), 0), 0),
                 NormalizeScorePercent(LongInt(DistanceLookupValue), 1), 1),
               NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX, TileY)), 2), 2);
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     14:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do ValueRatioScore := ComputeBaseValueRatioScore(Fee, WeightedTargetPercent);
-          LodgingCursor := LodgingCursor^.Next;
+          with LodgingAccountingCursor^ do ValueRatioScore := ComputeBaseValueRatioScore(Fee, WeightedTargetPercent);
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     16:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
-            LodgingReference := LodgingReferences;
-            while LodgingReference <> nil do
+            LodgingReferenceCursor := LodgingReferences;
+            while LodgingReferenceCursor <> nil do
             begin
-              with LodgingReference^.LodgingNode^ do
+              with LodgingReferenceCursor^.LodgingNode^ do
               begin
                 MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                   ApplyWeightedScoreFactor(
@@ -1171,70 +1156,70 @@ begin
                         LongInt(BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
                     NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
-                  NormalizeScorePercent(LongInt(GlobalStatistics^.WaveValue), 7), 7);
+                  NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 7), 7);
                 MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                       MAP.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
                 RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
                   (BuildingRules^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
               end;
-              LodgingReference := LodgingReference^.Next;
+              LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     18:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
-            LodgingReference := LodgingReferences;
-            while LodgingReference <> nil do
+            LodgingReferenceCursor := LodgingReferences;
+            while LodgingReferenceCursor <> nil do
             begin
-              with LodgingReference^.LodgingNode^ do
-                RegionCursor^.RequestedTotal := RegionCursor^.RequestedTotal + RequestedQuantity;
-              LodgingReference := LodgingReference^.Next;
+              with LodgingReferenceCursor^.LodgingNode^ do
+                RegionAccountingCursor^.RequestedTotal := RegionAccountingCursor^.RequestedTotal + RequestedQuantity;
+              LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     20:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do AllowedTotal := MinInt32(Boards[0].CategoryValues[6], RequestedTotal);
-          RegionCursor := RegionCursor^.Next;
+          with RegionAccountingCursor^ do AllowedTotal := MinInt32(Boards[0].CategoryValues[6], RequestedTotal);
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     22:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
-            LodgingReference := LodgingReferences;
+            LodgingReferenceCursor := LodgingReferences;
             MAP.AccountingRemainder := 0;
-            while LodgingReference <> nil do
+            while LodgingReferenceCursor <> nil do
             begin
-              with LodgingReference^.LodgingNode^ do
+              with LodgingReferenceCursor^.LodgingNode^ do
                 if AllowedTotal < RequestedTotal then
                 begin
                   if RequestedTotal > 0 then
                   begin
-                    MAP.AccountingTotal := RequestedQuantity * RegionCursor^.AllowedTotal;
+                    MAP.AccountingTotal := RequestedQuantity * RegionAccountingCursor^.AllowedTotal;
                     MAP.AccountingRemainder := MAP.AccountingRemainder +
-                      MAP.AccountingTotal mod RegionCursor^.RequestedTotal;
-                    OccupiedGuests := MAP.AccountingTotal div RegionCursor^.RequestedTotal;
-                    if MAP.AccountingRemainder >= RegionCursor^.RequestedTotal then
+                      MAP.AccountingTotal mod RegionAccountingCursor^.RequestedTotal;
+                    OccupiedGuests := MAP.AccountingTotal div RegionAccountingCursor^.RequestedTotal;
+                    if MAP.AccountingRemainder >= RegionAccountingCursor^.RequestedTotal then
                     begin
                       Inc(OccupiedGuests);
-                      MAP.AccountingRemainder := MAP.AccountingRemainder - RegionCursor^.RequestedTotal;
+                      MAP.AccountingRemainder := MAP.AccountingRemainder - RegionAccountingCursor^.RequestedTotal;
                     end;
                     OccupiedGuests := MinInt32(OccupiedGuests, BuildingRules^[Kind].Capacity);
                   end
@@ -1243,59 +1228,59 @@ begin
                 end
                 else
                   OccupiedGuests := RequestedQuantity;
-              LodgingReference := LodgingReference^.Next;
+              LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     24:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
           { The empty test is kept: dropping it changes the generated code. }
-          with LodgingCursor^ do if TileOwnerIdMap^[TileX, TileY] = 1 then;
-          LodgingCursor := LodgingCursor^.Next;
+          with LodgingAccountingCursor^ do if TileOwnerIdMap^[TileX, TileY] = 1 then;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     26:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
               AccountingOwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee
             else
               AccountingOwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee;
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     28:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
               AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
               AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     29: UBERMENU.RefreshMenu;
     30:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
           begin
             MAP.AccountingTileRating := (OccupiedGuests * MaximumPercent) div BuildingRules^[Kind].Capacity;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
@@ -1314,7 +1299,7 @@ begin
                   Footprints^[Kind].Height + TileY - 1);
             end;
           end;
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     32:
@@ -1352,112 +1337,112 @@ begin
       end;
     34:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
             for LoopIndex := 0 to 9 do Boards[1].Bands[LoopIndex] := 0;
-            LodgingReference := LodgingReferences;
-            while LodgingReference <> nil do
+            LodgingReferenceCursor := LodgingReferences;
+            while LodgingReferenceCursor <> nil do
             begin
-              with LodgingReference^.LodgingNode^ do
+              with LodgingReferenceCursor^.LodgingNode^ do
               begin
                 MAP.AccountingValueBandIndex := QuantizeBaseValueBand(Fee);
-                RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] :=
-                  RegionCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] + OccupiedGuests;
+                RegionAccountingCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] :=
+                  RegionAccountingCursor^.Boards[1].Bands[MAP.AccountingValueBandIndex] + OccupiedGuests;
               end;
-              LodgingReference := LodgingReference^.Next;
+              LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     36:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^.Boards[1].Groups[-1] do
+          with RegionAccountingCursor^.Boards[1].Groups[-1] do
           begin
             Total := 0;
             for LoopIndex := 0 to 9 do Total := Total + Bands[LoopIndex];
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     38:
       begin
-        with GlobalStatistics^.GuestBoard.Groups[-1] do
+        with GlobalStatisticsPtr^.GuestBoard.Groups[-1] do
         begin
           Total := 0;
           for LoopIndex := 0 to 9 do Bands[LoopIndex] := 0;
         end;
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
-            GlobalStatistics^.GuestBoard.Total :=
-              GlobalStatistics^.GuestBoard.Total + Boards[1].Total;
+            GlobalStatisticsPtr^.GuestBoard.Total :=
+              GlobalStatisticsPtr^.GuestBoard.Total + Boards[1].Total;
             for LoopIndex := 0 to 9 do
-              GlobalStatistics^.GuestBoard.Bands[LoopIndex] :=
-                GlobalStatistics^.GuestBoard.Bands[LoopIndex] + Boards[1].Bands[LoopIndex];
+              GlobalStatisticsPtr^.GuestBoard.Bands[LoopIndex] :=
+                GlobalStatisticsPtr^.GuestBoard.Bands[LoopIndex] + Boards[1].Bands[LoopIndex];
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     40:
       begin
         for LoopIndex := 1 to 8 do WORLDOBJ.SetActorGuestCount(0, Byte(LoopIndex));
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             WORLDOBJ.SetActorGuestCount(OccupiedGuests + WORLDOBJ.GetActorGuestCount(TileOwnerIdMap^[TileX, TileY]),
               TileOwnerIdMap^[TileX, TileY]);
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     50:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do Boards[2].Groups[-1] := Boards[1].Groups[-1];
-          RegionCursor := RegionCursor^.Next;
+          with RegionAccountingCursor^ do Boards[2].Groups[-1] := Boards[1].Groups[-1];
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     52:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          WORLDOBJ.TransformStatisticsVector(@RegionCursor^.Boards[2]);
-          RegionCursor := RegionCursor^.Next;
+          WORLDOBJ.TransformStatisticsVector(@RegionAccountingCursor^.Boards[2]);
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     54:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             WeightedTargetPercent := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
                 ApplyWeightedScoreFactor(BuildingRules^[Kind].BaseScore.Value,
                   NormalizeScorePercent(LongInt(Condition), 10), 10),
                 NormalizeScorePercent(LongInt(DistanceLookupValue), 11), 11),
               NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX, TileY)), 12), 12);
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     56:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
           begin
             ValueRatioScore :=
               ComputeCategoryValueRatioScore((Price * MaximumPercent) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
@@ -1466,21 +1451,21 @@ begin
               QuantizeCategoryValueBand((Price * MaximumPercent) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
                 ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
           end;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     57:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
             ClearAccountingBoardTail(@Boards[0]);
-            FacilityReference := FacilityReferences;
-            while FacilityReference <> nil do
+            FacilityReferenceCursor := FacilityReferences;
+            while FacilityReferenceCursor <> nil do
             begin
-              with FacilityReference^.FacilityNode^ do
+              with FacilityReferenceCursor^.FacilityNode^ do
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
                   Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] :=
                     Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] +
@@ -1489,27 +1474,27 @@ begin
                   Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
                     Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
                     BuildingRules^[Kind].Capacity;
-              FacilityReference := FacilityReference^.Next;
+              FacilityReferenceCursor := FacilityReferenceCursor^.Next;
             end;
             for CategoryIndex := 0 to 2 do
               for LoopIndex := 0 to 9 do
                 Boards[0].CategoryRows[CategoryIndex].Total := Boards[0].CategoryRows[CategoryIndex].Total +
                   Boards[0].CategoryRows[CategoryIndex].Bands[LoopIndex];
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     58:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
-            FacilityReference := FacilityReferences;
-            while FacilityReference <> nil do
+            FacilityReferenceCursor := FacilityReferences;
+            while FacilityReferenceCursor <> nil do
             begin
-              with FacilityReference^.FacilityNode^ do
+              with FacilityReferenceCursor^.FacilityNode^ do
               begin
                 if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
                   MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
@@ -1525,7 +1510,7 @@ begin
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 16),
                       16),
-                    NormalizeScorePercent(LongInt(GlobalStatistics^.WaveValue), 17), 17)
+                    NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 17), 17)
                 else
                   MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
@@ -1536,43 +1521,43 @@ begin
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20),
                       20),
-                    NormalizeScorePercent(LongInt(GlobalStatistics^.WaveValue), 21), 21);
+                    NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 21), 21);
                 MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                       LongInt(ValueRatioScore), 22), MAP.FirstWeightedScore, 23);
                 RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
                   (BuildingRules^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
               end;
-              FacilityReference := FacilityReference^.Next;
+              FacilityReferenceCursor := FacilityReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     60:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
             ClearAccountingBoardTail(@Boards[2]);
             ClearAccountingBoardTail(@Boards[3]);
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     62:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
-            FacilityReference := FacilityReferences;
-            while FacilityReference <> nil do
+            FacilityReferenceCursor := FacilityReferences;
+            while FacilityReferenceCursor <> nil do
             begin
-              with FacilityReference^.FacilityNode^ do
+              with FacilityReferenceCursor^.FacilityNode^ do
               begin
                 CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                 case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
@@ -1588,18 +1573,18 @@ begin
                       Boards[2].CategoryValues[CategoryIndex] + RequestedQuantity;
                 end;
               end;
-              FacilityReference := FacilityReference^.Next;
+              FacilityReferenceCursor := FacilityReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     64:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
             for CategoryIndex := 0 to 2 do
             begin
               MAP.AccountingRemainder := 0;
@@ -1612,15 +1597,15 @@ begin
                   Boards[3].CategoryRows[CategoryIndex].Bands[LoopIndex];
               end;
             end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     66:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
             for CategoryIndex := 3 to 9 do
               case CategoryIndex of
                 { kept: this label order is the native compare order; sorting the labels changes the generated code. }
@@ -1631,23 +1616,23 @@ begin
                 Boards[3].CategoryValues[CategoryIndex] :=
                   MinInt32(Boards[2].CategoryValues[CategoryIndex], Boards[2].Total);
               end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     68:
       begin
-        RegionCursor := RegionHead;
-        while RegionCursor <> nil do
+        RegionAccountingCursor := RegionHeadOffset;
+        while RegionAccountingCursor <> nil do
         begin
-          with RegionCursor^ do
+          with RegionAccountingCursor^ do
           begin
             for CategoryIndex := 0 to 2 do
               for LoopIndex := 0 to 9 do MAP.CategoryBandRemainders[CategoryIndex, LoopIndex] := 0;
             for CategoryIndex := 3 to 9 do MAP.CategoryRemainders[CategoryIndex] := 0;
-            FacilityReference := FacilityReferences;
-            while FacilityReference <> nil do
+            FacilityReferenceCursor := FacilityReferences;
+            while FacilityReferenceCursor <> nil do
             begin
-              with FacilityReference^.FacilityNode^ do
+              with FacilityReferenceCursor^.FacilityNode^ do
                 if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
                 begin
                   CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
@@ -1695,29 +1680,29 @@ begin
                       end;
                   end;
                 end;
-              FacilityReference := FacilityReference^.Next;
+              FacilityReferenceCursor := FacilityReferenceCursor^.Next;
             end;
           end;
-          RegionCursor := RegionCursor^.Next;
+          RegionAccountingCursor := RegionAccountingCursor^.Next;
         end;
       end;
     70:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             AllocatedPercent := (AllocatedQuantity * MaximumPercent) div BuildingRules^[Kind].Capacity;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     71: UBERMENU.RefreshMenu;
     72:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
           begin
             MAP.AccountingTileRating := AllocatedPercent;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
@@ -1736,15 +1721,15 @@ begin
                   Footprints^[Kind].Height + TileY - 1);
             end;
           end;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     74:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
               AccountingOwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
@@ -1753,22 +1738,22 @@ begin
               AccountingOwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] +
                 (LongInt(AllocatedPercent) * Price + 50) div PercentDivisor;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     76:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
               AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
               AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     78:
@@ -1806,26 +1791,26 @@ begin
       end;
     80:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             if (Condition > 0) and (MAP.EconomyModelState.DecayProbabilities[0] > Random(PercentDivisor)) then
               Dec(Condition);
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     82:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             if (Condition > 0) and
               (MAP.EconomyModelState.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
                 Random(PercentDivisor)) then
               Dec(Condition);
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     88:
@@ -1836,35 +1821,35 @@ begin
           ClassZeroValueTotals[LoopIndex] := 0;
           ClassOneOrTwoValueTotals[LoopIndex] := 0;
         end;
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
               ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingRules^[Kind].Capacity;
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
               ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingRules^[Kind].Capacity;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     90:
       begin
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] := 0;
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX, TileY]] :=
               ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX, TileY]] +
               LongInt(ValueRatioScore) * BuildingRules^[Kind].Capacity;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
           if ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex] > 0 then
@@ -1925,10 +1910,10 @@ begin
       end;
     120:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          case FacilityCursor^.Kind of
+          case FacilityAccountingCursor^.Kind of
             26:
               case Random(2) of
                 0: AdjustOriginActorsNearClearRegionRoadTile(MAP.FirstRoadTrafficActorKind);
@@ -1950,37 +1935,37 @@ begin
                 1: AdjustOriginActorsNearClearFlatWaterTile(MAP.Surfer2ActorKind);
               end;
           end;
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     130:
       begin
-        LodgingCursor := LodgingHead;
-        while LodgingCursor <> nil do
+        LodgingAccountingCursor := LodgingHeadOffset;
+        while LodgingAccountingCursor <> nil do
         begin
-          with LodgingCursor^ do
+          with LodgingAccountingCursor^ do
             if {$IFDEF PLUS}not IsHumanCompany(TileOwnerIdMap^[TileX, TileY]){$ELSE}
               TileOwnerIdMap^[TileX, TileY] <> 1{$ENDIF} then
               if BuildingRules^[Kind].Capacity = OccupiedGuests then
                 Fee := DATEN.StepFeeUp(Fee)
               else if ValueRatioScore < MaximumPercent then
                 Fee := DATEN.StepFeeDown(Fee);
-          LodgingCursor := LodgingCursor^.Next;
+          LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
     132:
       begin
-        FacilityCursor := FacilityHead;
-        while FacilityCursor <> nil do
+        FacilityAccountingCursor := FacilityHeadOffset;
+        while FacilityAccountingCursor <> nil do
         begin
-          with FacilityCursor^ do
+          with FacilityAccountingCursor^ do
             if {$IFDEF PLUS}not IsHumanCompany(TileOwnerIdMap^[TileX, TileY]){$ELSE}
               TileOwnerIdMap^[TileX, TileY] <> 1{$ENDIF} then
               if AllocatedPercent = MaximumPercent then
                 Price := DATEN.StepPriceUp(Price, Kind)
               else if ValueRatioScore < MaximumPercent then
                 Price := DATEN.StepPriceDown(Price);
-          FacilityCursor := FacilityCursor^.Next;
+          FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
     139:
@@ -2008,47 +1993,47 @@ begin
     RollFinanceAccountValues;
     if DATEN.GameFeatureFlags[DATEN.FeatureAutoFinanceDisplay] <> 0 then OpenFinanceView(1);
   end;
-  LodgingCoordsCursor := LodgingCoordsHead;
-  while LodgingCoordsCursor <> nil do
+  LodgingAccountingCursor := LodgingHeadOffset;
+  while LodgingAccountingCursor <> nil do
   begin
-    with LodgingCoordsCursor^ do
-      if (RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
+    with LodgingAccountingCursor^ do
+      if (RenovationPeriodByOwner[TileOwnerIdMap^[TileX, TileY]] > 0) and
         (Integer(Calendar^.GetYear) mod
-          RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
+          RenovationPeriodByOwner[TileOwnerIdMap^[TileX, TileY]] = 0) then
       begin
-        if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
-           {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
+        if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[TileX, TileY])
+           {$ELSE}TileOwnerIdMap^[TileX, TileY] = 1{$ENDIF} then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition),
-            TileOwnerIdMap^[SignedX, SignedY]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind, Condition),
+            TileOwnerIdMap^[TileX, TileY]);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-            -ComputeBuildingRepairCost(StructureKind, Condition)
-            {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
+            -ComputeBuildingRepairCost(Kind, Condition)
+            {$IFDEF PLUS}, TileOwnerIdMap^[TileX, TileY]{$ENDIF});
         end;
         Condition := MAP.FullBuildingCondition;
       end;
-    LodgingCoordsCursor := LodgingCoordsCursor^.Next;
+    LodgingAccountingCursor := LodgingAccountingCursor^.Next;
   end;
-  FacilityCoordsCursor := FacilityCoordsHead;
-  while FacilityCoordsCursor <> nil do
+  FacilityAccountingCursor := FacilityHeadOffset;
+  while FacilityAccountingCursor <> nil do
   begin
-    with FacilityCoordsCursor^ do
-      if (RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
+    with FacilityAccountingCursor^ do
+      if (RenovationPeriodByOwner[TileOwnerIdMap^[TileX, TileY]] > 0) and
         (Integer(Calendar^.GetYear) mod
-          RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
+          RenovationPeriodByOwner[TileOwnerIdMap^[TileX, TileY]] = 0) then
       begin
-        if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[SignedX, SignedY])
-           {$ELSE}TileOwnerIdMap^[SignedX, SignedY] = 1{$ENDIF} then
+        if {$IFDEF PLUS}IsHumanCompany(TileOwnerIdMap^[TileX, TileY])
+           {$ELSE}TileOwnerIdMap^[TileX, TileY] = 1{$ENDIF} then
         begin
-          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(StructureKind, Condition),
-            TileOwnerIdMap^[SignedX, SignedY]);
+          WORLDOBJ.AdjustActorBalance(-ComputeBuildingRepairCost(Kind, Condition),
+            TileOwnerIdMap^[TileX, TileY]);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-            -ComputeBuildingRepairCost(StructureKind, Condition)
-            {$IFDEF PLUS}, TileOwnerIdMap^[SignedX, SignedY]{$ENDIF});
+            -ComputeBuildingRepairCost(Kind, Condition)
+            {$IFDEF PLUS}, TileOwnerIdMap^[TileX, TileY]{$ENDIF});
         end;
         Condition := MAP.FullBuildingCondition;
       end;
-    FacilityCoordsCursor := FacilityCoordsCursor^.Next;
+    FacilityAccountingCursor := FacilityAccountingCursor^.Next;
   end;
   case DATEN.EconomyDifficulty of
     DATEN.EconomyDifficultyEasy: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 100000;
@@ -2077,7 +2062,7 @@ procedure DispatchAccountingTick;
   var
     Current, Following: TTimedPlacementPointerView;
   begin
-    Current.Value := PlacementHead;
+    Current.Value := PlacementHeadOffset;
     while Current.Value <> nil do
     begin
       Following.Value := Current.Value^.Next;
