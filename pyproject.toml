@@ -1,6 +1,6 @@
 [project]
 name = "holidaydecomp"
-version = "0.36.0"
+version = "0.37.0"
 requires-python = ">=3.15"
 dependencies = [
     "pas2bcc==0.10.0",

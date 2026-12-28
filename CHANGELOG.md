@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.37.0
 
 - The German *Erweiterte Version* of October 1997 and the English game on the Japanese disc now also rebuild byte for byte from the same Pascal source (`./build.sh erweitert`, `./build.sh japan`). With the German game of 1996 and the English one of 1997 these are all four known retail executables.
 - The launcher installs from the expanded German CD, too, and asks which edition to install when it finds several CDs: German (1996), German expanded (1997), English (1997) or both languages. `install.sh` and `INSTALL.EXE` have `--edition` and `/edition` for it.
 - New `HOLIDAY32X.EXE`, the German expanded game for Win32. Plus shows all twelve scenarios in German with the files of that CD.
 - Source: `EXPANDED` now selects the code of 1997; `ENGLISH` and `ERWEITERT` only what is special in one edition.
+- LAN: hardened range codec bounds, encoder buffer growth, pre-render actor validation, late-game reconnects past 10,000 palm growth rounds, calendar synchronization, actor prediction constants, cursor cadence, and `LANREAD.EXE` limits (`HILAN010`).
+- Added decompilati.onl progress report generation workflow and README progress badges.
 
 ## 0.36.0
 
