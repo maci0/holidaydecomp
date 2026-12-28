@@ -41,23 +41,6 @@ type
   TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
   PBuildingBasePrices = ^TBuildingBasePrices;
   TPackedTilePosition = SCHLUSS.TRegionTilePoint;
-  TAccountingStateHeaderView = packed record
-    UnusedPrefixWord: Word;
-    Tick: LongInt;
-    DayMark: Word;
-    BaseLower, BaseUpper, BaseTargetRange: LongInt;
-    CategoryLowerTargets, CategoryUpperTargets: array[0..10] of LongInt;
-  end;
-  TAccountingSaveBlock = array[0..383] of Byte;
-{$IFDEF WIN32}
-  TAccountingSaveStorage = packed record
-    Header: TAccountingStateHeaderView;
-    Block: TAccountingSaveBlock;
-  end;
-const
-  AccountingHeaderSizeCheck = 1 div Ord(SizeOf(TAccountingStateHeaderView) = AccountingHeaderBytes);
-  AccountingSaveBlockSizeCheck = 1 div Ord(SizeOf(TAccountingSaveBlock) = AccountingBlockBytes);
-{$ENDIF}
 
 {$F-}
 { ADDRESS: ENGLISH 0x00010002 }
@@ -457,14 +440,12 @@ end;
 { ADDRESS: ERWEITERT 0x00010ad7 }
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
-var
-  TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   InterpolateCategoryTargetValue :=
     (LongInt(Percent) *
-      (TargetBounds.CategoryUpperTargets[CategoryIndex] -
-        TargetBounds.CategoryLowerTargets[CategoryIndex])) div PercentDivisor +
-    TargetBounds.CategoryLowerTargets[CategoryIndex];
+      (AccountingCategoryUpperTargets[CategoryIndex] -
+        AccountingCategoryLowerTargets[CategoryIndex])) div PercentDivisor +
+    AccountingCategoryLowerTargets[CategoryIndex];
 end;
 
 { ADDRESS: ENGLISH 0x00010b44 }
@@ -489,11 +470,9 @@ end;
 { ADDRESS: ERWEITERT 0x00010bf7 }
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
-var
-  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  InterpolateBaseTargetValue := (LongInt(Percent) * TargetParameters.BaseTargetRange) div PercentDivisor +
-    TargetParameters.BaseLower;
+  InterpolateBaseTargetValue := (LongInt(Percent) * AccountingBaseTargetRange) div PercentDivisor +
+    AccountingBaseLower;
 end;
 
 { ADDRESS: ENGLISH 0x00010c31 }
@@ -520,25 +499,21 @@ end;
 { ADDRESS: ERWEITERT 0x00010cd5 }
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
-var
-  TargetBounds: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   { kept: divides by the upper target, then subtracts the lower target; QuantizeBaseValueBand
     divides by the upper-minus-lower range. }
   QuantizeCategoryValueBand := MinInt32(9, MaxInt32(0,
-    ((Value - TargetBounds.CategoryLowerTargets[CategoryIndex]) * 10) div TargetBounds.CategoryUpperTargets[CategoryIndex] -
-      TargetBounds.CategoryLowerTargets[CategoryIndex]));
+    ((Value - AccountingCategoryLowerTargets[CategoryIndex]) * 10) div AccountingCategoryUpperTargets[CategoryIndex] -
+      AccountingCategoryLowerTargets[CategoryIndex]));
 end;
 
 { ADDRESS: ENGLISH 0x00010d4d }
 { ADDRESS: ERWEITERT 0x00010d4d }
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
-var
-  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   QuantizeBaseValueBand :=
-    MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.BaseTargetRange));
+    MinInt32(9, MaxInt32(0, ((Value - AccountingBaseLower) * 10) div AccountingBaseTargetRange));
 end;
 
 { ADDRESS: ENGLISH 0x00010d96 }
@@ -648,14 +623,14 @@ end;
 { ADDRESS: MAIN 0x00010d10 }
 function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
 begin
-  if (AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex] = 0) and
-    (AccountingSaveTailAndBoundStorage.PercentUpper^[BoundsIndex] = MaximumPercent) then
+  if (AccountingPercentLower^[BoundsIndex] = 0) and
+    (AccountingPercentUpper^[BoundsIndex] = MaximumPercent) then
     NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent, Score))
   else
     NormalizeScorePercent := MaxInt32(0, MinInt32(MaximumPercent,
-      ((Score - AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex]) * MaximumPercent) div
-      (AccountingSaveTailAndBoundStorage.PercentUpper^[BoundsIndex] -
-        AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex])));
+      ((Score - AccountingPercentLower^[BoundsIndex]) * MaximumPercent) div
+      (AccountingPercentUpper^[BoundsIndex] -
+        AccountingPercentLower^[BoundsIndex])));
 end;
 
 { ADDRESS: ENGLISH 0x000111b7 }
@@ -666,10 +641,10 @@ begin
   ApplyWeightedScoreFactor :=
     MaxInt32(0,
       MinInt32(MaximumPercent,
-        (((AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex] -
-          AccountingSaveTailAndBoundStorage.WeightNumerators^[WeightIndex]) * Score) +
-          ((AccountingSaveTailAndBoundStorage.WeightNumerators^[WeightIndex] * Score * Factor) div 50)) div
-        AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex]));
+        (((AccountingWeightDenominators^[WeightIndex] -
+          AccountingWeightNumerators^[WeightIndex]) * Score) +
+          ((AccountingWeightNumerators^[WeightIndex] * Score * Factor) div 50)) div
+        AccountingWeightDenominators^[WeightIndex]));
 end;
 
 { ADDRESS: ENGLISH 0x0001126f }
@@ -679,9 +654,9 @@ function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex:
 begin
   BlendTowardTargetScore := MaxInt32(0, MinInt32(MaximumPercent,
     CurrentScore + (((TargetScore - CurrentScore) *
-      AccountingSaveTailAndBoundStorage.WeightNumerators^[WeightIndex] +
-      (AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex] div 2)) div
-      AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex])));
+      AccountingWeightNumerators^[WeightIndex] +
+      (AccountingWeightDenominators^[WeightIndex] div 2)) div
+      AccountingWeightDenominators^[WeightIndex])));
 end;
 
 { ADDRESS: ENGLISH 0x00011305 }
@@ -1052,13 +1027,7 @@ procedure RunAccountingPhase(Phase: Word);
 const
   LedgerOwner = 1;
 {$ENDIF}
-type
-  TAccountingLedgerView = packed record
-    Header: TAccountingStateHeaderView;
-    OwnerLedgerRows: array[0..11, 1..8] of LongInt;
-  end;
 var
-  Ledger: TAccountingLedgerView absolute ProgramAndAccountingStorage;
   RegionCursor: SCHLUSS.PRegionState absolute MAP.RegionAccountingCursor;
   LodgingReference: SCHLUSS.PRegionChildReference absolute MAP.LodgingReferenceCursor;
   FacilityReference: SCHLUSS.PRegionChildReference absolute MAP.FacilityReferenceCursor;
@@ -1091,60 +1060,60 @@ begin
     2:
       for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
       begin
-        Ledger.OwnerLedgerRows[0, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[1, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[2, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[3, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[4, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[5, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[6, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[7, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[8, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[9, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[10, LoopIndex] := 0;
-        Ledger.OwnerLedgerRows[11, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[0, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[1, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[2, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[3, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[4, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[5, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[6, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[7, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[8, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[9, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[10, LoopIndex] := 0;
+        AccountingOwnerLedgerRows[11, LoopIndex] := 0;
       end;
     4:
       begin
-        Ledger.OwnerLedgerRows[8, 1] := ComputeActorCompanyCharge(1);
-        Ledger.OwnerLedgerRows[9, 1] := -ComputeSelectedPropertyValueCharge;
-        Ledger.OwnerLedgerRows[10, 1] := WORLDOBJ.GetActorLoanInterestCharge(1);
+        AccountingOwnerLedgerRows[8, 1] := ComputeActorCompanyCharge(1);
+        AccountingOwnerLedgerRows[9, 1] := -ComputeSelectedPropertyValueCharge;
+        AccountingOwnerLedgerRows[10, 1] := WORLDOBJ.GetActorLoanInterestCharge(1);
         for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
-          Ledger.OwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
-        Ledger.OwnerLedgerRows[9, 1] := Ledger.OwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
+          AccountingOwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
+        AccountingOwnerLedgerRows[9, 1] := AccountingOwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
 {$IFDEF PLUS}
         if HumanCount = 2 then
         begin
-          Ledger.OwnerLedgerRows[8, 2] := ComputeActorCompanyCharge(2);
-          Ledger.OwnerLedgerRows[9, 2] := -MAP.EconomyModelState.Statistics.FixedCharge;
-          Ledger.OwnerLedgerRows[10, 2] := WORLDOBJ.GetActorLoanInterestCharge(2);
+          AccountingOwnerLedgerRows[8, 2] := ComputeActorCompanyCharge(2);
+          AccountingOwnerLedgerRows[9, 2] := -MAP.EconomyModelState.Statistics.FixedCharge;
+          AccountingOwnerLedgerRows[10, 2] := WORLDOBJ.GetActorLoanInterestCharge(2);
         end;
 {$ENDIF}
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
           MAP.AccountingTotal :=
-            -Ledger.OwnerLedgerRows[10, LoopIndex] + Ledger.OwnerLedgerRows[9, LoopIndex] -
-            Ledger.OwnerLedgerRows[8, LoopIndex];
-          Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
+            -AccountingOwnerLedgerRows[10, LoopIndex] + AccountingOwnerLedgerRows[9, LoopIndex] -
+            AccountingOwnerLedgerRows[8, LoopIndex];
+          AccountingOwnerLedgerRows[11, LoopIndex] := AccountingOwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountCompanyCharge,
-            -Ledger.OwnerLedgerRows[8, LedgerOwner], LedgerOwner);
+            -AccountingOwnerLedgerRows[8, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLoanInterest,
-            -Ledger.OwnerLedgerRows[10, LedgerOwner], LedgerOwner);
+            -AccountingOwnerLedgerRows[10, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-            Ledger.OwnerLedgerRows[9, LedgerOwner], LedgerOwner);
+            AccountingOwnerLedgerRows[9, LedgerOwner], LedgerOwner);
         end;
 {$ELSE}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountCompanyCharge,
-          -Ledger.OwnerLedgerRows[8, LedgerOwner]);
+          -AccountingOwnerLedgerRows[8, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLoanInterest,
-          -Ledger.OwnerLedgerRows[10, LedgerOwner]);
+          -AccountingOwnerLedgerRows[10, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-          Ledger.OwnerLedgerRows[9, LedgerOwner]);
+          AccountingOwnerLedgerRows[9, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
@@ -1331,11 +1300,11 @@ begin
         begin
           with LodgingCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
-              Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee
+              AccountingOwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee
             else
-              Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee;
+              AccountingOwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[1, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee;
           LodgingCursor := LodgingCursor^.Next;
         end;
       end;
@@ -1346,11 +1315,11 @@ begin
         begin
           with LodgingCursor^ do
             if BuildingRules^[Kind].ClassID = 0 then
-              Ledger.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
+              AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
-              Ledger.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
+              AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
           LodgingCursor := LodgingCursor^.Next;
         end;
       end;
@@ -1386,32 +1355,32 @@ begin
       begin
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          MAP.AccountingTotal := Ledger.OwnerLedgerRows[0, LoopIndex] - Ledger.OwnerLedgerRows[4, LoopIndex] +
-            Ledger.OwnerLedgerRows[1, LoopIndex] - Ledger.OwnerLedgerRows[5, LoopIndex];
-          Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
+          MAP.AccountingTotal := AccountingOwnerLedgerRows[0, LoopIndex] - AccountingOwnerLedgerRows[4, LoopIndex] +
+            AccountingOwnerLedgerRows[1, LoopIndex] - AccountingOwnerLedgerRows[5, LoopIndex];
+          AccountingOwnerLedgerRows[11, LoopIndex] := AccountingOwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingRevenue,
-            Ledger.OwnerLedgerRows[0, LedgerOwner], LedgerOwner);
+            AccountingOwnerLedgerRows[0, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingMaintenance,
-            -Ledger.OwnerLedgerRows[4, LedgerOwner], LedgerOwner);
+            -AccountingOwnerLedgerRows[4, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingRevenue,
-            Ledger.OwnerLedgerRows[1, LedgerOwner], LedgerOwner);
+            AccountingOwnerLedgerRows[1, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingMaintenance,
-            -Ledger.OwnerLedgerRows[5, LedgerOwner], LedgerOwner);
+            -AccountingOwnerLedgerRows[5, LedgerOwner], LedgerOwner);
         end;
 {$ELSE}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingRevenue,
-          Ledger.OwnerLedgerRows[0, LedgerOwner]);
+          AccountingOwnerLedgerRows[0, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountLodgingMaintenance,
-          -Ledger.OwnerLedgerRows[4, LedgerOwner]);
+          -AccountingOwnerLedgerRows[4, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingRevenue,
-          Ledger.OwnerLedgerRows[1, LedgerOwner]);
+          AccountingOwnerLedgerRows[1, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherLodgingMaintenance,
-          -Ledger.OwnerLedgerRows[5, LedgerOwner]);
+          -AccountingOwnerLedgerRows[5, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
@@ -1811,12 +1780,12 @@ begin
         begin
           with FacilityCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
-              Ledger.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
+              AccountingOwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
                 (LongInt(AllocatedPercent) * Price + 50) div PercentDivisor
             else
-              Ledger.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] +
+              AccountingOwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[3, TileOwnerIdMap^[TileX, TileY]] +
                 (LongInt(AllocatedPercent) * Price + 50) div PercentDivisor;
           FacilityCursor := FacilityCursor^.Next;
         end;
@@ -1828,11 +1797,11 @@ begin
         begin
           with FacilityCursor^ do
             if BuildingRules^[Kind].ClassID = 2 then
-              Ledger.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
+              AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
             else
-              Ledger.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
-                Ledger.OwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
+              AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
+                AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
           FacilityCursor := FacilityCursor^.Next;
         end;
       end;
@@ -1840,32 +1809,32 @@ begin
       begin
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
         begin
-          MAP.AccountingTotal := Ledger.OwnerLedgerRows[2, LoopIndex] - Ledger.OwnerLedgerRows[6, LoopIndex] +
-            Ledger.OwnerLedgerRows[3, LoopIndex] - Ledger.OwnerLedgerRows[7, LoopIndex];
-          Ledger.OwnerLedgerRows[11, LoopIndex] := Ledger.OwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
+          MAP.AccountingTotal := AccountingOwnerLedgerRows[2, LoopIndex] - AccountingOwnerLedgerRows[6, LoopIndex] +
+            AccountingOwnerLedgerRows[3, LoopIndex] - AccountingOwnerLedgerRows[7, LoopIndex];
+          AccountingOwnerLedgerRows[11, LoopIndex] := AccountingOwnerLedgerRows[11, LoopIndex] + MAP.AccountingTotal;
           WORLDOBJ.AdjustActorBalance(MAP.AccountingTotal, Byte(LoopIndex));
         end;
 {$IFDEF PLUS}
         for LedgerOwner := 1 to HumanCount do
         begin
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Revenue,
-            Ledger.OwnerLedgerRows[2, LedgerOwner], LedgerOwner);
+            AccountingOwnerLedgerRows[2, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Maintenance,
-            -Ledger.OwnerLedgerRows[6, LedgerOwner], LedgerOwner);
+            -AccountingOwnerLedgerRows[6, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityRevenue,
-            Ledger.OwnerLedgerRows[3, LedgerOwner], LedgerOwner);
+            AccountingOwnerLedgerRows[3, LedgerOwner], LedgerOwner);
           GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityMaintenance,
-            -Ledger.OwnerLedgerRows[7, LedgerOwner], LedgerOwner);
+            -AccountingOwnerLedgerRows[7, LedgerOwner], LedgerOwner);
         end;
 {$ELSE}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Revenue,
-          Ledger.OwnerLedgerRows[2, LedgerOwner]);
+          AccountingOwnerLedgerRows[2, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountFacilityClass2Maintenance,
-          -Ledger.OwnerLedgerRows[6, LedgerOwner]);
+          -AccountingOwnerLedgerRows[6, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityRevenue,
-          Ledger.OwnerLedgerRows[3, LedgerOwner]);
+          AccountingOwnerLedgerRows[3, LedgerOwner]);
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountOtherFacilityMaintenance,
-          -Ledger.OwnerLedgerRows[7, LedgerOwner]);
+          -AccountingOwnerLedgerRows[7, LedgerOwner]);
 {$ENDIF}
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
@@ -2132,8 +2101,6 @@ end;
 { ADDRESS: ERWEITERT 0x000156da }
 { ADDRESS: MAIN 0x00015307 }
 procedure DispatchAccountingTick;
-var
-  AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 
 {$F-}
   { ADDRESS: ENGLISH 0x000155e0 }
@@ -2173,21 +2140,21 @@ var
 {$F+}
 
 begin
-  if PCalendarState(GameCalendar)^.GetDay <> AccountingClock.DayMark then
+  if PCalendarState(GameCalendar)^.GetDay <> AccountingDayMark then
   begin
     AdvancePlacementCountdowns;
-    AccountingClock.DayMark := PCalendarState(GameCalendar)^.GetDay;
+    AccountingDayMark := PCalendarState(GameCalendar)^.GetDay;
   end
   else
   begin
-    Inc(AccountingClock.Tick);
-    if (AccountingClock.Tick > 12) and (PCalendarState(GameCalendar)^.GetDay = 1) then
+    Inc(AccountingTick);
+    if (AccountingTick > 12) and (PCalendarState(GameCalendar)^.GetDay = 1) then
     begin
-      AccountingClock.Tick := 0;
+      AccountingTick := 0;
       if PCalendarState(GameCalendar)^.GetMonth = 1 then RunAnnualAccountingRollover;
     end;
-    if (PCalendarState(GameCalendar)^.GetMonth = 1) and (AccountingClock.Tick = 5) then CheckScenarioOutcome;
-    RunAccountingPhase(Word(AccountingClock.Tick));
+    if (PCalendarState(GameCalendar)^.GetMonth = 1) and (AccountingTick = 5) then CheckScenarioOutcome;
+    RunAccountingPhase(Word(AccountingTick));
   end;
 end;
 
@@ -2195,28 +2162,21 @@ end;
 { ADDRESS: ERWEITERT 0x00015772 }
 { ADDRESS: MAIN 0x0001539f }
 procedure ReadAccountingStateFromFile(var StateFile: file);
-var
-  StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-{$IFDEF WIN32}
-  SavedState: TAccountingSaveStorage absolute ProgramAndAccountingStorage;
-{$ELSE}
-  SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
-{$ENDIF}
 begin
   {$I-}
   BlockRead(StateFile, DATEN.AccountingScoreBytes[0], 1);
-  BlockRead(StateFile, StateHeader.DayMark, 2);
-  BlockRead(StateFile, StateHeader.Tick, 4);
-  BlockRead(StateFile, StateHeader.BaseLower, 4);
-  BlockRead(StateFile, StateHeader.BaseUpper, 4);
-  BlockRead(StateFile, StateHeader.BaseTargetRange, 4);
-  BlockRead(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
-  BlockRead(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
-  BlockRead(StateFile, {$IFDEF WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
-  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.WeightNumerators^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.WeightDenominators^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.PercentLower^, SizeOf(TAccountingBoundValues));
-  BlockRead(StateFile, AccountingSaveTailAndBoundStorage.PercentUpper^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingDayMark, 2);
+  BlockRead(StateFile, AccountingTick, 4);
+  BlockRead(StateFile, AccountingBaseLower, 4);
+  BlockRead(StateFile, AccountingBaseUpper, 4);
+  BlockRead(StateFile, AccountingBaseTargetRange, 4);
+  BlockRead(StateFile, AccountingCategoryLowerTargets, SizeOf(AccountingCategoryLowerTargets));
+  BlockRead(StateFile, AccountingCategoryUpperTargets, SizeOf(AccountingCategoryUpperTargets));
+  BlockRead(StateFile, AccountingOwnerLedgerRows, SizeOf(AccountingOwnerLedgerRows));
+  BlockRead(StateFile, AccountingWeightNumerators^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingWeightDenominators^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingPercentLower^, SizeOf(TAccountingBoundValues));
+  BlockRead(StateFile, AccountingPercentUpper^, SizeOf(TAccountingBoundValues));
   {$I+}
 end;
 
@@ -2224,28 +2184,21 @@ end;
 { ADDRESS: ERWEITERT 0x00015893 }
 { ADDRESS: MAIN 0x000154c0 }
 procedure WriteAccountingStateToFile(var StateFile: file);
-var
-  StateHeader: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
-{$IFDEF WIN32}
-  SavedState: TAccountingSaveStorage absolute ProgramAndAccountingStorage;
-{$ELSE}
-  SavedBlock: TAccountingSaveBlock absolute AccountingSaveBlockHead;
-{$ENDIF}
 begin
   {$I-}
   BlockWrite(StateFile, DATEN.AccountingScoreBytes[0], 1);
-  BlockWrite(StateFile, StateHeader.DayMark, 2);
-  BlockWrite(StateFile, StateHeader.Tick, 4);
-  BlockWrite(StateFile, StateHeader.BaseLower, 4);
-  BlockWrite(StateFile, StateHeader.BaseUpper, 4);
-  BlockWrite(StateFile, StateHeader.BaseTargetRange, 4);
-  BlockWrite(StateFile, StateHeader.CategoryLowerTargets, SizeOf(StateHeader.CategoryLowerTargets));
-  BlockWrite(StateFile, StateHeader.CategoryUpperTargets, SizeOf(StateHeader.CategoryUpperTargets));
-  BlockWrite(StateFile, {$IFDEF WIN32}SavedState.Block{$ELSE}SavedBlock{$ENDIF}, SizeOf(TAccountingSaveBlock));
-  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.WeightNumerators^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.WeightDenominators^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.PercentLower^, SizeOf(TAccountingBoundValues));
-  BlockWrite(StateFile, AccountingSaveTailAndBoundStorage.PercentUpper^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingDayMark, 2);
+  BlockWrite(StateFile, AccountingTick, 4);
+  BlockWrite(StateFile, AccountingBaseLower, 4);
+  BlockWrite(StateFile, AccountingBaseUpper, 4);
+  BlockWrite(StateFile, AccountingBaseTargetRange, 4);
+  BlockWrite(StateFile, AccountingCategoryLowerTargets, SizeOf(AccountingCategoryLowerTargets));
+  BlockWrite(StateFile, AccountingCategoryUpperTargets, SizeOf(AccountingCategoryUpperTargets));
+  BlockWrite(StateFile, AccountingOwnerLedgerRows, SizeOf(AccountingOwnerLedgerRows));
+  BlockWrite(StateFile, AccountingWeightNumerators^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingWeightDenominators^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingPercentLower^, SizeOf(TAccountingBoundValues));
+  BlockWrite(StateFile, AccountingPercentUpper^, SizeOf(TAccountingBoundValues));
   {$I+}
 end;
 
@@ -2259,7 +2212,6 @@ var
 {$IFDEF WIN32}
   AccountingCategoryIndex: ShortInt;
 {$ENDIF}
-  TargetParameters: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
   {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'abrechne.dat');
@@ -2267,23 +2219,23 @@ begin
   for BoundIndex := 0 to High(TAccountingBoundValues) do
   begin
     ReadLn(DataFile);
-    Read(DataFile, AccountingSaveTailAndBoundStorage.WeightNumerators^[BoundIndex]);
-    Read(DataFile, AccountingSaveTailAndBoundStorage.WeightDenominators^[BoundIndex]);
-    Read(DataFile, AccountingSaveTailAndBoundStorage.PercentLower^[BoundIndex]);
-    ReadLn(DataFile, AccountingSaveTailAndBoundStorage.PercentUpper^[BoundIndex]);
+    Read(DataFile, AccountingWeightNumerators^[BoundIndex]);
+    Read(DataFile, AccountingWeightDenominators^[BoundIndex]);
+    Read(DataFile, AccountingPercentLower^[BoundIndex]);
+    ReadLn(DataFile, AccountingPercentUpper^[BoundIndex]);
   end;
   ReadLn(DataFile);
-  ReadLn(DataFile, TargetParameters.BaseLower);
+  ReadLn(DataFile, AccountingBaseLower);
   ReadLn(DataFile);
-  ReadLn(DataFile, TargetParameters.BaseUpper);
-  TargetParameters.BaseTargetRange := TargetParameters.BaseUpper - TargetParameters.BaseLower;
-  ReadLn(DataFile);
-  for AccountingCategoryIndex := 0 to 9 do
-    Read(DataFile, TargetParameters.CategoryLowerTargets[AccountingCategoryIndex]);
-  ReadLn(DataFile);
+  ReadLn(DataFile, AccountingBaseUpper);
+  AccountingBaseTargetRange := AccountingBaseUpper - AccountingBaseLower;
   ReadLn(DataFile);
   for AccountingCategoryIndex := 0 to 9 do
-    Read(DataFile, TargetParameters.CategoryUpperTargets[AccountingCategoryIndex]);
+    Read(DataFile, AccountingCategoryLowerTargets[AccountingCategoryIndex]);
+  ReadLn(DataFile);
+  ReadLn(DataFile);
+  for AccountingCategoryIndex := 0 to 9 do
+    Read(DataFile, AccountingCategoryUpperTargets[AccountingCategoryIndex]);
   Close(DataFile);
   {$I+}
 end;
@@ -2292,16 +2244,14 @@ end;
 { ADDRESS: ERWEITERT 0x00015baf }
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
-var
-  AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 begin
-  GetMem(AccountingSaveTailAndBoundStorage.WeightNumerators, SizeOf(TAccountingBoundValues));
-  GetMem(AccountingSaveTailAndBoundStorage.WeightDenominators, SizeOf(TAccountingBoundValues));
-  GetMem(AccountingSaveTailAndBoundStorage.PercentLower, SizeOf(TAccountingBoundValues));
-  GetMem(AccountingSaveTailAndBoundStorage.PercentUpper, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingWeightNumerators, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingWeightDenominators, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingPercentLower, SizeOf(TAccountingBoundValues));
+  GetMem(AccountingPercentUpper, SizeOf(TAccountingBoundValues));
   LoadAccountingTablesFromFile;
-  AccountingClock.DayMark := 0;
-  AccountingClock.Tick := 0;
+  AccountingDayMark := 0;
+  AccountingTick := 0;
 end;
 
 { ADDRESS: ENGLISH 0x00015bfd }
@@ -2309,9 +2259,9 @@ end;
 { ADDRESS: MAIN 0x0001582f }
 procedure FreeAccountingTables;
 begin
-  FreeMem(AccountingSaveTailAndBoundStorage.WeightNumerators, SizeOf(TAccountingBoundValues));
-  FreeMem(AccountingSaveTailAndBoundStorage.WeightDenominators, SizeOf(TAccountingBoundValues));
-  FreeMem(AccountingSaveTailAndBoundStorage.PercentLower, SizeOf(TAccountingBoundValues));
-  FreeMem(AccountingSaveTailAndBoundStorage.PercentUpper, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingWeightNumerators, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingWeightDenominators, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingPercentLower, SizeOf(TAccountingBoundValues));
+  FreeMem(AccountingPercentUpper, SizeOf(TAccountingBoundValues));
 end;
 end.

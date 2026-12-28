@@ -32,19 +32,6 @@ var
 {$IFDEF PLUS}
   FormIndex: Integer;
 {$ENDIF}
-{$ELSE}
-type
-  TModuleState = packed record
-    Module: Word;
-  end;
-{ The module word and accounting prefix retain their target-specific storage views. }
-var
-{$IFDEF EXPANDED}
-  ModuleState: TModuleState absolute MAP.ModuleHandleWord;
-  SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
-{$ELSE}
-  ModuleState: TModuleState absolute MAP.ProgramAndAccountingStorage;
-{$ENDIF}
 {$ENDIF}
 begin
 {$IFDEF WIN32}
@@ -65,10 +52,10 @@ begin
   try
 {$ELSE}
 {$IFDEF EXPANDED}
-  SavedErrorMode := SetErrorMode(ErrorModeNoCriticalOrOpenFileBox);
+  MAP.SavedErrorModeWord := SetErrorMode(ErrorModeNoCriticalOrOpenFileBox);
 {$ENDIF}
-  ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
-  if (ModuleState.Module = 0) or (GetModuleUsage(ModuleState.Module) <= 1) then
+  MAP.ModuleHandleWord := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
+  if (MAP.ModuleHandleWord = 0) or (GetModuleUsage(MAP.ModuleHandleWord) <= 1) then
   begin
 {$ENDIF}
 {$IFDEF PLUS}
@@ -113,7 +100,7 @@ begin
     CloseHandle(InstanceLock);
 {$ELSE}
 {$IFDEF EXPANDED}
-    SetErrorMode(SavedErrorMode);
+    SetErrorMode(MAP.SavedErrorModeWord);
 {$ENDIF}
 {$ENDIF}
   end;

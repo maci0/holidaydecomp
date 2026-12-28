@@ -107,13 +107,10 @@ var RegionAccountingCursor:Pointer;
 
 def add_accounting_probe_types(source):
     map_source = (ROOT / 'src/main/MAP.PAS').read_text()
-    accounting_source = (ROOT / 'src/main/ABRECHNE.PAS').read_text()
-    bounds = re.search(r'  TAccountingBoundValues =.*?\n  end;', map_source, re.S).group()
-    header = re.search(r'  TAccountingStateHeaderView =.*?\n  end;', accounting_source, re.S).group()
-    save_block = re.search(r'  TAccountingSaveBlock =[^\n]+', accounting_source).group()
+    bounds = re.search(r'  TAccountingBoundValues =[^\n]+\n  PAccountingBoundValues =[^\n]+', map_source).group()
     text = source.read_text().replace('DATEN.AccountingScoreBytes', 'AccountingScoreBytes')
     source.write_text(text.replace('\nimplementation\n',
-        '\nimplementation\ntype\n' + bounds + '\n' + header + '\n' + save_block + '\n', 1))
+        '\nimplementation\ntype\n' + bounds + '\n', 1))
 
 
 def add_tourist_tile_probe_types(source):
@@ -553,7 +550,8 @@ class LaneBodiesTest(unittest.TestCase):
                           'TInfobox2=class(TForm)\n  private Pad:array[0..101]of Byte;\n'
                           '  public SelectedPoint:TInfoBoxMapPoint;InfoBoxActive:Byte;procedure HideInfoBox;end;\n'
                           'procedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
-                          'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$A03]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
+                          'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
+                          'Gap4A8A:array[0..$A67]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
                           'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;InfoBoxFormPtr:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
@@ -561,7 +559,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '{$F-}\nprocedure RunAccountingPhase(A0:Word);begin end;\n'
                           'procedure RunAnnualAccountingRollover;begin end;\nprocedure CheckScenarioOutcome;begin end;\n'+
                           '{$F+}\n'+body.replace('INFOBOXU.','').replace('WORLDOBJ.','')+
-                          '\nprocedure Run;begin DispatchAccountingTick;Anchor:=Ofs(ProgramAndAccountingStorage);end;\nend.\n')
+                          '\nprocedure Run;begin DispatchAccountingTick;Anchor:=Ofs(ModuleHandleWord);end;\nend.\n')
         add_accounting_probe_types(source)
         placement = re.search(r'  PPlacementNode =.*?\n  end;',
                               (ROOT / 'src/main/SCHLUSS.PAS').read_text(), re.S).group()
@@ -860,14 +858,14 @@ class LaneBodiesTest(unittest.TestCase):
                                         'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
                                         'PRegionState', 'TRegionState').replace('DATEN.', '')
         probe_types = (actor_types + '\n' + event_types + footprint_type + '\n' + rule_types + '\n' + accounting_types +
-            source_types('ABRECHNE', 'TAccountingStateHeaderView') +
             '  PAccountingKinds = ^TPlacementTileRuleTable;\n'
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')
         probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '').replace('SCHLUSS.', '')
         phase_storage = map_source.split('  RegionAccountingCursor:', 1)[1].split('  InstallationDirectory:', 1)[0]
         probe_source = probe_source.replace('ProgramAndAccountingStorage:array[0..717]of Byte;',
-            'ProgramAndAccountingStorage:array[0..507]of Byte;\n  RegionAccountingCursor:' + phase_storage)
+            'ModuleHandleWord:Word;Gap4A84:array[0..105]of Byte;\n'
+            '  AccountingOwnerLedgerRows:array[0..11,1..8]of LongInt;Gap4C6E:array[0..15]of Byte;\n  RegionAccountingCursor:' + phase_storage)
         probe_source = probe_source.replace('ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;')
         probe_source = probe_source.replace('ActorLiquidationEventIndex', '10')
         probe_source = probe_source.replace('TimedEventTableStorage:array[0..3]of Byte;',
@@ -2184,10 +2182,13 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nimplementation\nvar AccountingScoreBytes:array[0..1]of Byte;\n'
                           'Gap004E:array[0..$4A33]of Byte;\n'
-                          'ProgramAndAccountingStorage:array[0..107]of Byte;\n'
-                          'AccountingSaveBlockHead:Word;Gap4AF0:array[0..321]of Byte;\n'
-                          'AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;Anchor:Word;\n' + body.replace('DataVal.','') +
-                          f'\nprocedure Run;var F:File;begin {symbol}(F);Anchor:=Ofs(ProgramAndAccountingStorage);end;\nend.\n')
+                          'ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
+                          'AccountingBaseLower,AccountingBaseUpper,AccountingBaseTargetRange:LongInt;\n'
+                          'AccountingCategoryLowerTargets,AccountingCategoryUpperTargets:array[0..10]of LongInt;\n'
+                          'AccountingOwnerLedgerRows:array[0..11,1..8]of LongInt;\n'
+                          'AccountingWeightNumerators,AccountingWeightDenominators,\n'
+                          'AccountingPercentLower,AccountingPercentUpper:PAccountingBoundValues;Anchor:Word;\n' + body.replace('DataVal.','') +
+                          f'\nprocedure Run;var F:File;begin {symbol}(F);Anchor:=Ofs(ModuleHandleWord);end;\nend.\n')
         add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, f'g10-stream-{offset:04x}-test', 'Run;', '-$S-')
         self.assertTrue(probes)
@@ -2324,7 +2325,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-accounting-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
-                          'var ProgramAndAccountingStorage: array[0..107] of Byte; AccountingSaveBlockHead, Anchor: Word;\n{$F-}\n' + body +
+                          'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
+                          'AccountingBaseLower,AccountingBaseUpper,AccountingBaseTargetRange:LongInt;\n'
+                          'AccountingCategoryLowerTargets,AccountingCategoryUpperTargets:array[0..10]of LongInt;\n'
+                          'AccountingSaveBlockHead, Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := InterpolateBaseTargetValue(1); Anchor := Ofs(AccountingSaveBlockHead); end;\nend.\n')
         add_accounting_probe_types(source)
@@ -2339,7 +2343,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-interpolation-test.pas'
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nimplementation\n'
-                          'var ProgramAndAccountingStorage: array[0..107] of Byte; AccountingSaveBlockHead, Anchor: Word;\n{$F-}\n' + body +
+                          'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
+                          'AccountingBaseLower,AccountingBaseUpper,AccountingBaseTargetRange:LongInt;\n'
+                          'AccountingCategoryLowerTargets,AccountingCategoryUpperTargets:array[0..10]of LongInt;\n'
+                          'AccountingSaveBlockHead, Anchor: Word;\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: LongInt;\n'
                           'begin N := InterpolateCategoryTargetValue(1, 0); Anchor := Ofs(AccountingSaveBlockHead); end;\nend.\n')
         add_accounting_probe_types(source)
@@ -2515,8 +2522,11 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-accounting-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar ProgramAndAccountingStorage:array[0..107]of Byte;\n'
-                          'Gap4AEE:array[0..$143]of Byte;AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;\n'
+                          '\nimplementation\nvar ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
+                          'AccountingBaseLower,AccountingBaseUpper,AccountingBaseTargetRange:LongInt;\n'
+                          'AccountingCategoryLowerTargets,AccountingCategoryUpperTargets:array[0..10]of LongInt;\n'
+                          'Gap4AEE:array[0..383]of Byte;AccountingWeightNumerators,AccountingWeightDenominators,\n'
+                          'AccountingPercentLower,AccountingPercentUpper:PAccountingBoundValues;\n'
                           'Gap4C7E:array[0..$2F]of Byte;AccountingCategoryIndex:ShortInt;Gap4CB0:array[0..$131]of Byte;\n'
                           'GameDataDirectory:string[144];Anchor:Word;\n' +
                           body.replace('MAP.GameDataDirectory', 'GameDataDirectory') + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(AccountingCategoryIndex);end;\nend.\n')
@@ -2735,8 +2745,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-bounds-allocation-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
                           '\nprocedure LoadAccountingTablesFromFile;\nimplementation\n'
-                          'var ProgramAndAccountingStorage:array[0..107]of Byte;Gap4AEE:array[0..$143]of Byte;\n'
-                          'AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;RegionAccountingCursor:Pointer;Anchor:Word;\n'
+                          'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;Gap4A8A:array[0..483]of Byte;\n'
+                          'AccountingWeightNumerators,AccountingWeightDenominators,\n'
+                          'AccountingPercentLower,AccountingPercentUpper:PAccountingBoundValues;RegionAccountingCursor:Pointer;Anchor:Word;\n'
                           'procedure LoadAccountingTablesFromFile;begin end;\n' + body +
                           '\nprocedure Run;begin InitializeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
         add_accounting_probe_types(source)
@@ -2751,7 +2762,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(1, declaration)[1]
         source = ROOT / '.scratch/g10-bounds-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' + declaration +
-                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
+                          '\nimplementation\nvar AccountingWeightNumerators,AccountingWeightDenominators,\n'
+                          'AccountingPercentLower,AccountingPercentUpper:PAccountingBoundValues;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
                           body + '\nprocedure Run;begin FreeAccountingTables;Anchor:=Ofs(RegionAccountingCursor);end;\nend.\n')
         add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-bounds-release-test', 'Run;', '-$S-')
@@ -2783,7 +2795,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / f'.scratch/{tag}.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
-                          '\nimplementation\nvar AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView; RegionAccountingCursor:Pointer;Anchor:Word;\n' +
+                          '\nimplementation\nvar AccountingWeightNumerators,AccountingWeightDenominators,\n'
+                          'AccountingPercentLower,AccountingPercentUpper:PAccountingBoundValues;RegionAccountingCursor:Pointer;Anchor:Word;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run; var N:LongInt;\n' +
                           f'begin N:={call}; Anchor:=Ofs(RegionAccountingCursor); end;\nend.\n')
@@ -3058,7 +3071,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source.parent.mkdir(exist_ok=True)
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\n' +
                           '\n'.join(r[0] for r in helpers) +
-                          '\nimplementation\nvar ProgramAndAccountingStorage: array[0..107] of Byte; AccountingSaveBlockHead, Anchor: Word;\n' +
+                          '\nimplementation\nvar ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
+                          'AccountingBaseLower,AccountingBaseUpper,AccountingBaseTargetRange:LongInt;\n'
+                          'AccountingCategoryLowerTargets,AccountingCategoryUpperTargets:array[0..10]of LongInt;\n'
+                          'AccountingSaveBlockHead, Anchor: Word;\n' +
                           '\n'.join(r[1] for r in helpers) + '\n{$F-}\n' + body +
                           '\n{$F+}\nprocedure Run;\nvar N: Byte;\n'
                           f'begin N := {call}; Anchor := Ofs(AccountingSaveBlockHead); end;\nend.\n')

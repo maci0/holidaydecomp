@@ -625,7 +625,7 @@ class EnglishBindingTest(unittest.TestCase):
             return next(iter(matches))
 
         module_owner, module_word = mapped("ModuleHandleWord")
-        saved_owner, saved_word = mapped("ProgramAndAccountingStorage")
+        saved_owner, saved_word = mapped("SavedErrorModeWord")
         self.assertEqual((module_owner, module_word + 2), (saved_owner, saved_word))
         program_scopes = [(int(segment, 16) - 1, int(offset, 16), int(length, 16))
                           for segment, offset, length, unit in re.findall(

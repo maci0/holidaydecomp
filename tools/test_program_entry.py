@@ -22,8 +22,8 @@ class ProgramEntryTest(unittest.TestCase):
         self.assertEqual(source.count('Application.CreateForm('), len(slots))
         self.assertLess(source.index('Application.CreateForm(THintergrund,'), source.index('STATEIO.LoadAndValidateInstallationPaths;'))
         self.assertLess(source.index('STATEIO.LoadAndValidateInstallationPaths;'), source.index('Application.CreateForm(TAuktionsform,'))
-        self.assertIn('GetModuleUsage(ModuleState.Module) <= 1', source)
-        self.assertIn('absolute MAP.ProgramAndAccountingStorage;', source)
+        self.assertIn('GetModuleUsage(MAP.ModuleHandleWord) <= 1', source)
+        self.assertIn('MAP.ModuleHandleWord := GetModuleHandle(', source)
         self.assertIn('{ ADDRESS: MAIN 0x00000043 }\nprogram HOLIDAY;', source)
 
 

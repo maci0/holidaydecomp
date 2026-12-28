@@ -819,8 +819,8 @@ _LINKED_DATA = {
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
     0x6609: ('FileMenuState', 9),
     0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadOffset', 2),
-    0x4A82: ('ProgramAndAccountingStorage', 0),
-    0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
+    0x4A82: ('ModuleHandleWord', 0),
+    0x4A84: ('AccountingTick', 0), 0x4A86: ('AccountingTick', 2), 0x4A88: ('AccountingDayMark', 0),
     0x6EDC: ('OptionsFormPtr', 0),
     0x4C8A: ('LodgingAccountingCursor', 0),
     0x656E: ('AuctionDecisions', 0x2A), 0x70D6: ('AIInitialRouteFlags', 0),
@@ -1431,7 +1431,7 @@ class NativeRecoveryTest(unittest.TestCase):
             with self.subTest(unit=unit):
                 self.assertEqual(symbols[unit.upper() + '.$CODE'][0], index)
         self.assertEqual(symbols['STATEIO.$CODE'][0], 0)
-        for name, address in (('ProgramAndAccountingStorage', 0x4A82), ('BuildingAttributesPtr', 0x7372),
+        for name, address in (('ModuleHandleWord', 0x4A82), ('BuildingAttributesPtr', 0x7372),
                               ('UnusedTextBuffer', 0x7376), ('ContextHints', 0x737A)):
             with self.subTest(storage=name):
                 self.assertEqual(symbols[name], (data_segment, address))

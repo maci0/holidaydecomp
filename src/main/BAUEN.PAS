@@ -113,7 +113,6 @@ var
   BuildingChoiceRules: PBuildingChoiceRuleTable absolute MAP.AIBuildingRulesTablePtr;
   BuildFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
-  LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
   AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;
@@ -1333,7 +1332,7 @@ end;
 { ADDRESS: MAIN 0x00152a60 }
 procedure BalanceActorLoans(ActorIndex: Byte);
 begin
-  while (GetActorBalance(ActorIndex) < 0) and (LoanRequestFlags[ActorIndex] = 0) do
+  while (GetActorBalance(ActorIndex) < 0) and (MAP.ActorLoanRequestFlags[ActorIndex] = 0) do
     TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActorIndex);
   while (GetActorBalance(ActorIndex) > MAP.FinanceTerms.AILoanStep) and
     (WORLDOBJ.GetActorLoanBalance(ActorIndex) >= MAP.FinanceTerms.AILoanStep) do
@@ -1417,7 +1416,7 @@ begin
       begin
         AIBuildStateText := PlanNextStepText;
         BalanceActorLoans(Actor);
-        if (LoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
+        if (MAP.ActorLoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
           if Random(100) < 1 then
             TaskStates^[Actor] := TaskStateDemolishBuilding

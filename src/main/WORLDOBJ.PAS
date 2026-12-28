@@ -49,7 +49,6 @@ uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}{$IFDEF EXPANDED}SESSION, {$ENDIF}
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
-  LoanRequestFlags: MAP.TLoanRequestFlags absolute MAP.ActorLoanRequestFlags;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
   LodgingHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
@@ -212,7 +211,7 @@ begin
     AdjustActorLoanBalance(Amount, Actor);
   end
   else
-    LoanRequestFlags[Actor] := 1;
+    MAP.ActorLoanRequestFlags[Actor] := 1;
 end;
 
 { ADDRESS: ENGLISH 0x0010061b }
@@ -224,7 +223,7 @@ begin
   begin
     AdjustActorBalance(-Amount, Actor);
     AdjustActorLoanBalance(-Amount, Actor);
-    LoanRequestFlags[Actor] := 0;
+    MAP.ActorLoanRequestFlags[Actor] := 0;
   end;
 end;
 
@@ -1398,7 +1397,7 @@ begin
   for ActorIndex := 1 to 8 do
   begin
     SetActorGuestCount(0, Byte(ActorIndex));
-    LoanRequestFlags[ActorIndex] := 0;
+    MAP.ActorLoanRequestFlags[ActorIndex] := 0;
   end;
   RandomizeSineWaveDivisors;
   SCHLUSS.ResetPlacementList;

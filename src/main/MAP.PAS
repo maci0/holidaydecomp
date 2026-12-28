@@ -80,8 +80,6 @@ const
   LastMidiTrack = 6;
   DefaultMapViewportWidth = 624;
   DefaultMapViewportHeight = 405;
-  AccountingHeaderBytes = 108;
-  AccountingBlockBytes = 384;
   { Locale modes parsed from MODATYP.DAT ('D', 'A', 'E', 'F'). }
   LocaleGerman = 0;
   LocaleAmerican = 1;
@@ -131,10 +129,6 @@ type
   PMapTilePoint = ^TMapTilePoint;
   TAccountingBoundValues = array[0..37] of LongInt;
   PAccountingBoundValues = ^TAccountingBoundValues;
-  TAccountingBoundStorageView = packed record
-    SavedTail: array[0..59] of Byte;
-    WeightNumerators, WeightDenominators, PercentLower, PercentUpper: PAccountingBoundValues;
-  end;
   TMapByteValues = array[0..35000] of Byte;
   PMapByteValues = ^TMapByteValues;
   TTileByteGrid = array[0..LastMapTileIndex, 0..LastMapTileIndex] of Byte;
@@ -763,17 +757,22 @@ const
   UnassignedSpawnOrigin = $FFFF;
 
 var
-{$IFDEF EXPANDED}
   ModuleHandleWord: Word;
+{$IFDEF EXPANDED}
+  SavedErrorModeWord: Word;
 {$ENDIF}
-{$IFDEF WIN32}
-  ProgramAndAccountingStorage: array[0..AccountingHeaderBytes + AccountingBlockBytes - 1] of Byte;
-{$ELSE}
-  ProgramAndAccountingStorage: array[0..AccountingHeaderBytes - 1] of Byte;
-  { The remaining 15 saved values overlap AccountingSaveTailAndBoundStorage. }
-  AccountingSaveBlockHead: array[0..80] of LongInt;
-{$ENDIF}
-  AccountingSaveTailAndBoundStorage: TAccountingBoundStorageView;
+  AccountingTick: LongInt;
+  AccountingDayMark: Word;
+  AccountingBaseLower: LongInt;
+  AccountingBaseUpper: LongInt;
+  AccountingBaseTargetRange: LongInt;
+  AccountingCategoryLowerTargets: array[0..10] of LongInt;
+  AccountingCategoryUpperTargets: array[0..10] of LongInt;
+  AccountingOwnerLedgerRows: array[0..11, 1..8] of LongInt;
+  AccountingWeightNumerators: PAccountingBoundValues;
+  AccountingWeightDenominators: PAccountingBoundValues;
+  AccountingPercentLower: PAccountingBoundValues;
+  AccountingPercentUpper: PAccountingBoundValues;
   RegionAccountingCursor: Pointer;
   LodgingReferenceCursor: Pointer;
   FacilityReferenceCursor: Pointer;
@@ -836,7 +835,7 @@ var
   CoarseMapValues: PCoarseMapValues;
   TileRegionIdHalfMap: PTileWordGrid;
   HighestRegionId: Word;
-  SavedOnlyWord1: array[0..1] of Byte;
+  SavedOnlyWord1: Word;
   ViewportOriginX: Word;
   ViewportOriginXSigned: SmallInt absolute ViewportOriginX;
   ViewportOriginY: Word;
@@ -901,18 +900,18 @@ var
   SavedOnlyWord15: Word;
   SavedOnlyWord16: Word;
   SpriteDescriptorIndex: Word;
-  SavedOnlyWord17: array[0..1] of Byte;
+  SavedOnlyWord17: Word;
   SavedOnlyWord18: Word;
   SavedOnlyWord19: Word;
   SavedOnlyWord20: Word;
   ProjectedCornerHeight: Byte;
   ProjectedSlopeKind: Byte;
-  SavedOnlyWord21: array[0..1] of Byte;
+  SavedOnlyWord21: Word;
   ElevationPixelOffset: Word;
   RenderedTileImageHeightStorage: Word;
   RenderedObjectSheet: Word;
   RenderedTilePaintedStorage: Word;
-  SavedOnlyWord22: array[0..1] of Byte;
+  SavedOnlyWord22: Word;
   SavedOnlyWord23: Word;
   SavedOnlySpan: array[0..670] of Byte;
   UnusedByteAfterSavedOnlySpan: Byte;
@@ -1070,7 +1069,7 @@ var
   UnusedAfterFacilityCount: Word;
   GlobalStatisticsPtr: Pointer;
   ActorStatusPtr: PActorStatusTable;
-  ActorLoanRequestFlags: array[0..7] of Byte;
+  ActorLoanRequestFlags: TLoanRequestFlags;
   ActorLedgerAndWave: TActorLedgerAndWaveView;
   MenuFormPtr: Pointer;
   MenuMode: Word;
