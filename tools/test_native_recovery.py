@@ -758,8 +758,8 @@ _LINKED_DATA = {
     **{0x71F2 + 4 * index: ('MapWorkspacePointers', 4 * index) for index in range(11)},
     **{0x3CF4 + offset: ('TerrainPathPointBounds', offset) for offset in (0, 2, 4, 6, 96, 98, 100, 102)},
     0x5518: ('TileRatingMap', 0), 0x5524: ('CoarseMapValues', 0),
-    0x1202: ('TerrainSlopeTableOffsets', 0), 0x1226: ('SlopeCornerHeightDeltas', 0),
-    0x1228: ('SlopeCornerHeightDeltas', 2), 0x122A: ('SlopeCornerHeightDeltas', 4),
+    0x1202: ('TerrainSlopeTableOffsets', 0), 0x1226: ('SlopeCornerHeightDeltas', 2),
+    0x1228: ('SlopeCornerHeightDeltas', 4), 0x122A: ('SlopeCornerHeightDeltas', 6),
     0x5500: ('TerrainHeightMap', 0), 0x64BA: ('BlockedTileX', 0), 0x64BC: ('BlockedTileY', 0),
     0x64E2: ('TerrainLowerToZeroCost', 0), 0x64E4: ('TerrainLowerToZeroCost', 2),
     0x64E6: ('TerrainLowerAboveZeroCost', 0), 0x64E8: ('TerrainLowerAboveZeroCost', 2),
@@ -849,14 +849,14 @@ _LINKED_DATA = {
     0x65F0: ('InfoBoxTablesStorage', 8),
     0x1358: ('TerrainLikeStructureKinds', 0), 0x1378: ('TerrainDisplayStructureKinds', 0),
     0x1418: ('StockInitializedBuildingKinds', 0), 0x1438: ('ResetAmountBuildingKinds', 0),
-    0x1479: ('Data1400', 0x79), 0x1458: ('ScenarioKindSets', 32),
+    0x1479: ('ActorCountBytes', 1), 0x1458: ('Scenario11ObjectKinds', 0),
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('GameFeatureFlags', 1), 0x0062: ('GameFeatureFlags', 2),
     0x6340: ('WaveOutputStateStorage', 4), 0x6342: ('WaveOutputStateStorage', 6),
     0x3DCE: ('SoundReplayDelays', -2),
-    0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
+    0x14C5: ('BuildMenuCycleKeys', -5), 0x14D1: ('BuildMenuCycleKeys', 7),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
     0x651A: ('ModeButtonStates', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
     0x723C: ('SoundReplayCountdownAnchor', -2),
@@ -2323,7 +2323,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native, actual = _image().data_segment(), _rebuilt_data()
         self.assertEqual(_game_pool_base(actual), 0x40)
         symbols, data_segment = _linked_symbols()
-        for address, size, name in ((0x1202, 36, 'TerrainSlopeTableOffsets'), (0x1226, 152, 'SlopeCornerHeightDeltas'),
+        for address, size, name in ((0x1202, 34, 'TerrainSlopeTableOffsets'), (0x1224, 152, 'SlopeCornerHeightDeltas'),
                                     (0x12BC, 4, 'PackedMapImageDimensions'), (0x12BE, 2, 'MapImageHeightWord'), (0x199E, 180, 'NewsCategoryByMessageKind')):
             with self.subTest(view=name):
                 self.assertEqual(symbols[name], (data_segment, address))
@@ -2890,7 +2890,7 @@ class NativeRecoveryTest(unittest.TestCase):
         actual = rebuilt.segments[owner].at(candidates[0] - 15, 20)
         reference = native.segments[11].at(0x27E6 + 0xB03, 20)
         self.assertEqual(actual[:7], reference[:7])
-        self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['Data1400'][1] + 120)
+        self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['ActorCountBytes'][1])
         self.assertEqual(actual[9:16], reference[9:16])
 
     def test_start_window_controls_preserve_native_constructor_packets(self) -> None:
@@ -2957,9 +2957,9 @@ class NativeRecoveryTest(unittest.TestCase):
                     fields.update((position, position + 1))
                 if ins.disp_size and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:')):
                     self.assertEqual(ins.disp, 0x1478)
-                    self.assertEqual(symbols['Data1400'][0], data_owner)
+                    self.assertEqual(symbols['ActorCountBytes'][0], data_owner)
                     position = ins.address + ins.disp_offset
-                    self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), symbols['Data1400'][1] + 120)
+                    self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), symbols['ActorCountBytes'][1])
                     fields.update((position, position + 1))
                     totals['data'] += 1
             self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
@@ -2989,9 +2989,9 @@ class NativeRecoveryTest(unittest.TestCase):
         calls = decompile.internal_call_address_targets(rebuilt)
         bindings = {0x54FC: ('DisplayWidth', 0), 0x54FE: ('DisplayHeight', 0),
                     0x6ECE: ('StartScenarioModeActive', 0), 0x66CE: ('StartNormalModeCaption', 0),
-                    0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('EconomyDifficultyBytes', 0),
+                    0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('EconomyDifficulty', 0),
                     0x8E: ('TerrainPresetRow', 0), 0x90: ('TerrainPresetColumn', 0), 0x92: ('GeneratedRiverCount', 0),
-                    0x1478: ('Data1400', 120), 0x8A: ('TerrainGeneratorMode', 0)}
+                    0x1478: ('ActorCountBytes', 0), 0x8A: ('TerrainGeneratorMode', 0)}
         fields, data_fields, providers = set(), [], []
         for ins in instructions:
             position, address = None, None
@@ -4365,7 +4365,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(len(instructions), 227)
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
-        bindings = {0x0040: ('GameModuleNameBytes', 0), 0x6456: ('BackgroundFormPtr', 0),
+        bindings = {0x0040: ('GameModuleNameChars', 0), 0x6456: ('BackgroundFormPtr', 0),
                     0x6544: ('AuctionStateStorage', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('WaveMixerHintAndCurrencyStorage', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
@@ -5016,7 +5016,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(actual[:3], bytes.fromhex('5589e5'))
         self.assertEqual(actual[-4:], bytes.fromhex('c9ca0400'))
         self.assertEqual(symbols['MapFacing'], (data_owner, 0x007C))
-        self.assertEqual(symbols['MapOrientationSetFlagBytes'], (data_owner, 0x133E))
+        self.assertEqual(symbols['MapOrientationSetFlag'], (data_owner, 0x133E))
         providers = {(4, offset): _native_symbols()[4, offset]
                      for offset in (0x06F1, 0x0697, 0x0C8B, 0x1413, 0x0BF4, 0x137C)}
         native_calls = decompile.internal_call_address_targets(native)
@@ -5184,7 +5184,7 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         control_owner = symbols['CONTROLS.FindControl'][0]
-        self.assertEqual(symbols['Data1400'], (data_owner, 0x1400))
+        self.assertEqual(symbols['MainControlLayoutRows'], (data_owner, 0x1572))
         self.assertEqual(rebuilt.data_segment().at(0x1572, 110),
                          native.data_segment().at(0x1572, 110))
         near_calls = []
@@ -8324,7 +8324,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 if ins.disp in (5317, 5329):
                     operand = ins.address + ins.disp_offset
                     address = int.from_bytes(actual[operand:operand + 2], 'little')
-                    self.assertEqual(address, _linked_symbols()[0]['Data1400'][1] + ins.disp - 0x1400)
+                    self.assertEqual(address, _linked_symbols()[0]['BuildMenuCycleKeys'][1] + ins.disp - 0x14CA)
                     # Mode indices 9..20 select these complete tables; the biased
                     # operand base alone overlaps the preceding relocated VMT.
                     lookup = {5317: bytes((20, 9, 10, 11, 12, 13, 14, 15, 15, 17, 18, 19)),

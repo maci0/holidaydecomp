@@ -158,7 +158,7 @@
       "from": "closed",
       "to": "options",
       "doc": "Save enabled-window states, hide the hint, pause animations and initialize the options controls.",
-      "src": "OPTIONEN.PAS:650",
+      "src": "OPTIONEN.PAS:648",
       "event": "open-options",
       "calls": [
         "DATEN.SaveAndDisableOtherWindows(10)",
@@ -171,7 +171,7 @@
       "from": "options",
       "to": "closed",
       "doc": "Restore window input, deactivate the options mode and resume animations.",
-      "src": "OPTIONEN.PAS:781",
+      "src": "OPTIONEN.PAS:779",
       "event": "done",
       "calls": [
         "DATEN.RestoreWindowEnabledStates",
@@ -230,7 +230,7 @@
       "from": "options",
       "to": "options",
       "doc": "Set the chosen map overlay, clear the competing toggles and redraw the main map.",
-      "src": "OPTIONEN.PAS:595",
+      "src": "OPTIONEN.PAS:593",
       "event": "ownership-overlay",
       "actions": [
         "ownership = 1",
@@ -246,7 +246,7 @@
       "from": "options",
       "to": "options",
       "doc": "Set the chosen map overlay, clear the competing toggles and redraw the main map.",
-      "src": "OPTIONEN.PAS:611",
+      "src": "OPTIONEN.PAS:609",
       "event": "rating-overlay",
       "actions": [
         "ownership = 0",
@@ -262,7 +262,7 @@
       "from": "options",
       "to": "options",
       "doc": "Set the chosen map overlay, clear the competing toggles and redraw the main map.",
-      "src": "OPTIONEN.PAS:627",
+      "src": "OPTIONEN.PAS:625",
       "event": "no-overlay",
       "actions": [
         "ownership = 0",

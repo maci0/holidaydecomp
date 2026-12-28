@@ -55,7 +55,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Notes |
 | --- | --- | --- | ---: | --- | --- |
-| `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:366) and the AI (BAUEN.PAS:1347). |
+| `amount` | input | int | 100000 | 1.. | Requested step, MAP.FinanceTerms.AILoanStep for both the finance window (GELDMENU.PAS:346) and the AI (BAUEN.PAS:1347). |
 | `loan_limit` | input | int | 1000000 | 0.. | MAP.FinanceTerms.LoanLimit: the largest total loan the bank grants. |
 | `charge_factor` | input | int | 5 | 0.. | MAP.FinanceTerms.LoanChargeFactor used in the interest formula. |
 | `is_ai` | input | bool | 0 |  | The company is a computer opponent (Actor > 1 in retail; not IsHumanCompany in the experimental PLUS build). |
@@ -79,6 +79,6 @@ stateDiagram-v2
 ## Notes
 
 - AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:134); the simulator does not model the saturation.
-- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:151) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:52-54) keeps part of the cash while the loan drops by the full step.
+- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:151) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:51-53) keeps part of the cash while the loan drops by the full step.
 - While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:129), and GetActorBalance reports 100000000 so repayment always passes the cash check.
 - Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor).

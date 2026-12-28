@@ -53,19 +53,19 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Driving | frame | `step_action == 0 \|\| (step_action >= 10 && step_action <= 13)` | Driving | Animate-only frame. |  | `ANIM.UpdateRoadTrafficSpriteOffsets` | [`EREIGN.PAS:1971`](../../../../src/main/EREIGN.PAS#L1971) |
-| 1 | Driving | frame | `step_action == 1 && !lane_ok` | Driving | The road under the vehicle changed: tile layers are cleared and it switches to the matching leave-road state 24..39 at frame 0. | `lost_road = 1` | `ANIM.ClearActorTileLayers` | [`EREIGN.PAS:1979`](../../../../src/main/EREIGN.PAS#L1979) |
-| 2 | Driving | frame | `step_action == 1 && !next_blocked` | Driving | Lane free: the next tile is reserved and the vehicle moves on. |  | `ANIM.ReserveNextActorTileState` | [`EREIGN.PAS:2091`](../../../../src/main/EREIGN.PAS#L2091) |
-| 3 | Driving | frame | `step_action == 1` | Blocked | Next tile taken. |  |  | [`EREIGN.PAS:2092`](../../../../src/main/EREIGN.PAS#L2092) |
-| 4 | Blocked | frame | `next_blocked && patience != 0 && visible && vanish_roll` | Vanished | Honking on screen, the 1 in 100 roll removes the vehicle. | `patience = patience - 1` | `ANIM.PlayActorSoundWithRemovalChance` `ANIM.RemoveActorSlot` | [`EREIGN.PAS:2096`](../../../../src/main/EREIGN.PAS#L2096) |
-| 5 | Blocked | frame | `next_blocked && patience != 0` | Blocked | Still blocked: patience drops and the vehicle honks if visible (sound depends on kind). | `patience = patience - 1` | `ANIM.PlayActorSoundWithRemovalChance` | [`EREIGN.PAS:2094`](../../../../src/main/EREIGN.PAS#L2094) |
-| 6 | Blocked | frame | `next_blocked` | Blocked | Patience exhausted: the vehicle stays silently. |  |  | [`EREIGN.PAS:2092`](../../../../src/main/EREIGN.PAS#L2092) |
-| 7 | Blocked | frame |  | Driving | The tile ahead is free again. |  | `ANIM.ReserveNextActorTileState` | [`EREIGN.PAS:2091`](../../../../src/main/EREIGN.PAS#L2091) |
-| 8 | Driving | frame | `step_action >= 2 && step_action <= 9 && turn_piece` | Turning | Junction action with a road piece that allows the turn. |  | `ANIM.UpdateActorMotionForTerrain` `ANIM.UpdateRoadTrafficSpriteOffsets` | [`EREIGN.PAS:2132`](../../../../src/main/EREIGN.PAS#L2132) |
-| 9 | Driving | frame | `step_action >= 2 && step_action <= 9` | Driving | Junction action without a turn: the vehicle goes straight. |  | `ANIM.UpdateRoadTrafficSpriteOffsets` | [`EREIGN.PAS:2133`](../../../../src/main/EREIGN.PAS#L2133) |
-| 10 | Turning | frame |  | Driving | The turn motion continues as ordinary driving. |  |  | [`EREIGN.PAS:1971`](../../../../src/main/EREIGN.PAS#L1971) |
-| 11 | Driving | frame | `step_action == 255 && lane_ok` | Driving | Segment end on a matching road: the next path state comes from TerrainTransitions and the vehicle moves one tile. | `patience = 0` |  | [`EREIGN.PAS:2203`](../../../../src/main/EREIGN.PAS#L2203) |
-| 12 | Driving | frame | `step_action == 255` | Exploded | Segment end with no matching road ahead (for example a demolished road): explosion and removal. |  | `ANIM.SpawnActorAtPosition` `ANIM.RemoveActorSlot` | [`EREIGN.PAS:2210`](../../../../src/main/EREIGN.PAS#L2210) |
+| 0 | Driving | frame | `step_action == 0 \|\| (step_action >= 10 && step_action <= 13)` | Driving | Animate-only frame. |  | `ANIM.UpdateRoadTrafficSpriteOffsets` | [`EREIGN.PAS:1927`](../../../../src/main/EREIGN.PAS#L1927) |
+| 1 | Driving | frame | `step_action == 1 && !lane_ok` | Driving | The road under the vehicle changed: tile layers are cleared and it switches to the matching leave-road state 24..39 at frame 0. | `lost_road = 1` | `ANIM.ClearActorTileLayers` | [`EREIGN.PAS:1935`](../../../../src/main/EREIGN.PAS#L1935) |
+| 2 | Driving | frame | `step_action == 1 && !next_blocked` | Driving | Lane free: the next tile is reserved and the vehicle moves on. |  | `ANIM.ReserveNextActorTileState` | [`EREIGN.PAS:2047`](../../../../src/main/EREIGN.PAS#L2047) |
+| 3 | Driving | frame | `step_action == 1` | Blocked | Next tile taken. |  |  | [`EREIGN.PAS:2048`](../../../../src/main/EREIGN.PAS#L2048) |
+| 4 | Blocked | frame | `next_blocked && patience != 0 && visible && vanish_roll` | Vanished | Honking on screen, the 1 in 100 roll removes the vehicle. | `patience = patience - 1` | `ANIM.PlayActorSoundWithRemovalChance` `ANIM.RemoveActorSlot` | [`EREIGN.PAS:2052`](../../../../src/main/EREIGN.PAS#L2052) |
+| 5 | Blocked | frame | `next_blocked && patience != 0` | Blocked | Still blocked: patience drops and the vehicle honks if visible (sound depends on kind). | `patience = patience - 1` | `ANIM.PlayActorSoundWithRemovalChance` | [`EREIGN.PAS:2050`](../../../../src/main/EREIGN.PAS#L2050) |
+| 6 | Blocked | frame | `next_blocked` | Blocked | Patience exhausted: the vehicle stays silently. |  |  | [`EREIGN.PAS:2048`](../../../../src/main/EREIGN.PAS#L2048) |
+| 7 | Blocked | frame |  | Driving | The tile ahead is free again. |  | `ANIM.ReserveNextActorTileState` | [`EREIGN.PAS:2047`](../../../../src/main/EREIGN.PAS#L2047) |
+| 8 | Driving | frame | `step_action >= 2 && step_action <= 9 && turn_piece` | Turning | Junction action with a road piece that allows the turn. |  | `ANIM.UpdateActorMotionForTerrain` `ANIM.UpdateRoadTrafficSpriteOffsets` | [`EREIGN.PAS:2088`](../../../../src/main/EREIGN.PAS#L2088) |
+| 9 | Driving | frame | `step_action >= 2 && step_action <= 9` | Driving | Junction action without a turn: the vehicle goes straight. |  | `ANIM.UpdateRoadTrafficSpriteOffsets` | [`EREIGN.PAS:2089`](../../../../src/main/EREIGN.PAS#L2089) |
+| 10 | Turning | frame |  | Driving | The turn motion continues as ordinary driving. |  |  | [`EREIGN.PAS:1927`](../../../../src/main/EREIGN.PAS#L1927) |
+| 11 | Driving | frame | `step_action == 255 && lane_ok` | Driving | Segment end on a matching road: the next path state comes from TerrainTransitions and the vehicle moves one tile. | `patience = 0` |  | [`EREIGN.PAS:2159`](../../../../src/main/EREIGN.PAS#L2159) |
+| 12 | Driving | frame | `step_action == 255` | Exploded | Segment end with no matching road ahead (for example a demolished road): explosion and removal. |  | `ANIM.SpawnActorAtPosition` `ANIM.RemoveActorSlot` | [`EREIGN.PAS:2166`](../../../../src/main/EREIGN.PAS#L2166) |
 
 ## Events
 
@@ -99,7 +99,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2267); the simulator folds them into the segment-end transition.
-- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2324), and only for vehicles on screen, so off-screen jams never clear this way.
-- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1119).
-- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1451).
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2223); the simulator folds them into the segment-end transition.
+- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2436), and only for vehicles on screen, so off-screen jams never clear this way.
+- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1237).
+- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1443).

@@ -8,7 +8,7 @@ The simulator opens with the original game. Switch to Plus, the 32-bit game with
 
 ![Atlas](svg/atlas.svg)
 
-96 machines, 552 states, 1227 transitions. 65 of 65 source files ruled on (100.0%).
+95 machines, 546 states, 1222 transitions. 64 of 64 source files ruled on (100.0%).
 
 Each machine page includes SVG and Mermaid diagrams, transition tables and source references. In the simulator, set inputs and variables, fire events, and watch state changes, outputs and calls.
 
@@ -53,7 +53,7 @@ flowchart LR
 | [media](machines/media/README.md) | 9 | 29 | 94 | [Graphics, sound and presentation](machines/media/media-overview.md) |
 | [network](machines/network/README.md) | 13 | 89 | 155 | [LAN multiplayer](machines/network/network-overview.md) (Plus only) |
 | [objects](machines/objects/README.md) | 11 | 52 | 130 | [Island objects and events](machines/objects/objects-overview.md) |
-| [storage](machines/storage/README.md) | 12 | 67 | 106 | [Files, state and resources](machines/storage/storage-overview.md) |
+| [storage](machines/storage/README.md) | 11 | 61 | 101 | [Files, state and resources](machines/storage/storage-overview.md) |
 | [ui](machines/ui/README.md) | 15 | 67 | 230 | [Interface interaction surfaces](machines/ui/ui-overview.md) |
 | [world](machines/world/README.md) | 13 | 84 | 217 | [World and map](machines/world/world-overview.md) |
 

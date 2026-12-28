@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 export const SRC_ROOT = "src/main";
-export const SRC_ROOTS = ["src/main", "src/win32", "src/plus"] as const;
+export const SRC_ROOTS = ["src/main", "src/plus"] as const;
 
 const SLICE_UNITS = {
   app: "HOLIDAY BACKGROU DUMMY START SESSION MODEBAR PAUSE ENDE SCHLUSS WASNUN",
@@ -12,14 +12,14 @@ const SLICE_UNITS = {
   objects: "ANIM OBJEKT EREIGN WORLDOBJ TIMEEVNT SABOTAGE",
   economy: "ABRECHNE AUKTION GELDMENU",
   media: "DARSTELL GFX MAPRENDER PLUSTEXT PLUSVIEW MIDIPLAY SOUND WAVEFX",
-  storage: "DATEN DATMENU GAMELOAD LADEN MONITOR SPANDATA STATEIO",
+  storage: "DATEN DATMENU GAMELOAD LADEN MONITOR STATEIO",
 };
 const UNIT_SLICES = new Map(
   Object.entries(SLICE_UNITS).flatMap(([slice, units]) =>
     units.split(" ").map((unit) => [unit, slice] as const),
   ),
 );
-const TRACKED_UNIT = /^src\/(?:main|win32|plus(?:\/[^/]+)*)\/([^/]+)\.(PAS|DPR)$/i;
+const TRACKED_UNIT = /^src\/(?:main|plus(?:\/[^/]+)*)\/([^/]+)\.(PAS|DPR)$/i;
 const GENERATED_UNITS = new Set(["DATAVAL", "GRAPHICS", "POOLS", "TABLES"]);
 const CASE = /\bcase\b[^;]*\bof\b/i;
 const STATE_WRITE =
@@ -40,7 +40,6 @@ export function sliceOf(file: string): string {
 
 export function sourcePathOfUnit(unitFile: string): string {
   const upper = unitFile.toUpperCase();
-  if (upper === "SPANDATA.PAS") return `src/win32/${unitFile}`;
   if (upper.startsWith("LAN") && upper.endsWith(".PAS")) return `src/plus/lan/${unitFile}`;
   if (upper === "ACHIEVE.PAS" || upper === "ACHSTORE.PAS") return `src/plus/achievements/${unitFile}`;
   if (/^(?:FRAMES|MAPRENDER|PERFVIEW|PLUSKEYS|PLUSTEXT|PLUSVIEW)\.PAS$/.test(upper)) return `src/plus/${unitFile}`;

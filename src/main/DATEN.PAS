@@ -1047,7 +1047,7 @@ begin
       if (SmallInt(PlacementRules^[TileKind].ClassID) >= 2) and
         (SmallInt(PlacementRules^[TileKind].ClassID) <= MAP.HarborBuildingClassId) then
         GetTileStatisticsCategory :=
-          GFX.ClassSlotIndices[SmallInt(PlacementRules^[TileKind].ClassID)]
+          ClassSlotIndices[SmallInt(PlacementRules^[TileKind].ClassID)]
       else if SmallInt(PlacementRules^[TileKind].ClassID) = MAP.UtilityBuildingClassId then
         case TileKind of
           28: GetTileStatisticsCategory := 9;

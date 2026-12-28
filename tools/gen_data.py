@@ -150,51 +150,16 @@ COMPILER_CONTROL_TYPES = {
 
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
-    0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
     0x0070: ('OwnerColorState', 'DATEN.TOwnerColorState', 12),
-    0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
-    0x0094: ('InitialPalmTreeChance', 'Word', 2),
-    0x0096: ('GameSpeedPeriod', 'LongInt', 4),
-    0x009C: ('UnusedHelpSetting', 'Word', 2),
     0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
-    0x12BC: ('MapImageWidthWord', 'Word', 2),
     0x12BE: ('MapImageHeightWord', 'Word', 2),
-    0x1202: ('TerrainSlopeTableOffsets', 'array[0..35] of Byte', 36),
-    0x1226: ('SlopeCornerHeightDeltas', 'array[0..18] of array[0..3] of Word', 152),
     0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
     0x0086: ("TerrainEventFlags", "DATEN.TTerrainEventFlags", 3),
     0x005A: ("MusicOptionsView", "DATEN.TMusicOptionsState", 2),
-    0x008C: ("EconomyDifficulty", "Word", 2),
-    0x00A0: ("RestoreGameWindowsOnActivate", "Byte", 1),
-    0x0102: ("PlayerNames", "array[0..7] of string[255]", 2048),
-    0x0902: ("TileOwnerDisplayNames", "array[0..8] of string[255]", 2304),
-    0x1478: ("ActorCountBytes", "array[0..1] of Byte", 2),
-    0x147A: ("PlayerNameSelectionStrides", "array[0..9] of Integer", 20),
-    0x1322: ("SelectedMapFileName", "string[12]", 13),
-    0x1330: ("StartMenuEconomyLevelSnapshot", "TOptionWords", 4),
-    0x1320: ("DeferBackgroundShowToTimer", "Byte", 1),
-    0x1334: ("RenovationPeriods", "array[0..7] of Byte", 8),
-    0x133C: ("PlayerRatingPenaltyFlag", "Byte", 1),
-    0x133E: ("MapOrientationSetFlag", "Byte", 1),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),
-    0x13B8: ("PalmGrowthTerrainKinds", "TByteSet", 32),
-    0x13D8: ("BuildRouteSlopeKinds", "TByteSet", 32),
-    0x13F8: ("RestrictedLineTerrainKinds", "TByteSet", 32),
-    0x1358: ("TerrainLikeStructureKinds", "TByteSet", 32),
-    0x1378: ("TerrainDisplayStructureKinds", "TByteSet", 32),
-    0x1438: ("ResetAmountBuildingKinds", "TByteSet", 32),
-    0x1418: ("RevenueRateCappedBuildingKinds", "TByteSet", 32),
-    0x148E: ("WindowGeometryRestoreExclusions", "set of 0..16", 3),
-    0x14E6: ("ModeActivationButtonIndices", "array[6..22] of ShortInt", 17),
-    0x14F8: ("ModeDeactivationButtonIndices", "array[6..22] of ShortInt", 17),
 }
 
-#: Cells whose typed view the reading game unit declares as an `absolute` view.
-#: DataVal only starts a piece at the native offset; the bytes stay in this pool.
-#: Offsets are unique byte-search hits in the original's logical DGROUP.
-UNIT_VIEWS = {
-    0x134C: ("DataVal.ClassSlotIndices", 12),
-}
+UNIT_VIEWS = {}
 
 
 # Native old-object tables share the pool; relocated slots replace copied fixup bytes.
@@ -753,14 +718,7 @@ CONTROL_VMTS = {
 
 def chunks(image) -> list[tuple[int, bytes]]:
     data = image.data_segment().data[:GAME_DATA_END]
-    # Keep complete VMTs together across presentation boundaries.
-    found = []
-    offset = 0
-    while offset < len(data):
-        size = len(data) - offset if offset == 0x1400 else CHUNK
-        found.append((offset, data[offset:offset + size]))
-        offset += size
-    return found
+    return [(0, data)]
 
 
 def _rows(blob) -> str:
@@ -818,13 +776,13 @@ def _decl(name, blob) -> str:
 #: copy-resident spelling paying reference + 0xCE: 27 cells whose reference
 #: addresses run from 0x54 (operand 0x122) through the early block, the two
 #: buffer heads PlayerNamesFirstBytes and TileOwnerNamesFirstBytes with counts 2048 and 2304, 0x12bc, plus
-#: the element spellings, chunk-array views (actor-processing options, EconomyDifficultyBytes,
-#: Data0A00[2], Data1400[120]) and pair aliases over the same bytes, MapFacing
+#: the element spellings, typed constants (actor-processing options, EconomyDifficulty,
+#: TileOwnerDisplayNames[1], ActorCountBytes) and pair aliases over the same bytes, MapFacing
 #: included. 0x54fa stays out of the class: MAP BSS, exact at the reference.
 #: Historical piece names remain, but set views use the logical DS offsets
 #: above; linker displacement must not change which bytes back a view.
 SPLITS = {
-    0x0000: [(0x0040, 12, "GameModuleNameBytes", None),
+    0x0000: [(0x0040, 12, "GameModuleNameChars", None),
              (0x004C, 2, "AccountingScoreBytes", "AccountingScoreInput"),
              (0x004E, 6, "GameSaveVersionBytes", None),
              (0x0054, 2, "ActorProcessingOptionBytes", None),
@@ -838,49 +796,52 @@ SPLITS = {
              (0x0068, 6, "EndingScoreState", None),
              (0x006E, 2, "ScenarioStateFlags", "ScenarioIndex"),
              (0x0070, 12, "EndingFinanceColorState", None),
-             (0x007C, 2, "MapFacingStorage", "MapFacing"),
-             (0x007E, 8, "FacingRotationKeyBytes", None),
-             (0x0086, 2, "TerrainEventFlagBytes", "StormSurgeActive"),
-             (0x0088, 2, "TerrainEventTailStorage", None),
-             (0x008A, 2, "TerrainGeneratorBytes", "TerrainGeneratorMode", "Word"),
-             (0x008C, 2, "EconomyDifficultyBytes", None),
-             (0x008E, 2, "TerrainPresetRowBytes", "TerrainPresetRow", "Word"),
-             (0x0090, 2, "TerrainPresetColumnBytes", "TerrainPresetColumn", "Word"),
-             (0x0092, 2, "GeneratedRiverCountBytes", "GeneratedRiverCount", "Word"),
-             (0x0094, 2, "InitialPalmTreeChanceBytes", None),
-             (0x0096, 2, "GameSpeedPeriodLowBytes", None),
-             (0x0098, 2, "GameSpeedPeriodHighBytes", None),
+             (0x007C, 2, "MapFacing", None),
+             (0x007E, 8, "FacingRotationTables", None),
+             (0x0086, 4, "TerrainEventFlagBytes", "StormSurgeActive"),
+             (0x008A, 2, "TerrainGeneratorMode", None),
+             (0x008C, 2, "EconomyDifficulty", None),
+             (0x008E, 2, "TerrainPresetRow", None),
+             (0x0090, 2, "TerrainPresetColumn", None),
+             (0x0092, 2, "GeneratedRiverCount", None),
+             (0x0094, 2, "InitialPalmTreeChance", None),
+             (0x0096, 4, "GameSpeedPeriod", None),
              (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
-             (0x009C, 2, "UnusedHelpSettingBytes", None),
+             (0x009C, 2, "UnusedHelpSetting", None),
              (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
-             (0x00A0, 2, "WindowActivationRestoreStorage", None),
+             (0x00A0, 2, "RestoreGameWindowsOnActivate", None),
              (0x00A2, 2, "LevelingMinHeightSeedBytes", None),
              (0x00A4, 94, "RenderOptionStorage", None),
-             (0x0102, 254, "PlayerNamesFirstBytes", None)],
-    # G1341's odd-index piece pair is removed: it made DCC insert two zero
-    # bytes at constants index 0x1277, shifting every DGROUP address past it
-    # (measured on the 01:20 image, built[i+2] == ref[i] for 6912/6912 after
-    # that index). An exact landing on odd address 0x1341 needs an odd piece
-    # start and pads around it; the cell stays held.
-    # Prefix cells 0x59/0x5d/0x5f sit at odd indices, so they keep no alias
-    # of their own: read them as MapOverlayFlags[1], NewsCategoryFlags01[1], NewsCategoryFlags23[1]
-    # (piece base + 1, same +0xCE class as LevelingMinHeightSeedBytes). Piece starts stay even.
-    # Round 732: the 032E cells spell by element pass on the piece names
-    # (0x0054/0x0055 = actor-processing options, 0x0057..0x0087 from the pair
-    # bases, 0x0096/0x009A/0x009E = InitialPalmTreeChanceBytes[2]/[6]/[10], 0x00A6 =
-    # RenderOptionStorage[2], 0x12BC = SlopeAndDisplayStorage[18]). PlayerNamesFirstBytes and TileOwnerNamesFirstBytes name the two
-    # BlockWrite buffers that cross chunk seams: 0x0102 spans five pieces
-    # (0x102..0x902), 0x902 spans six (0x902..0x1202), the head is the
-    # spelling target, element pass pending seg0-24's probe.
-    0x0800: [(0x0902, 254, "TileOwnerNamesFirstBytes", None)],
-    0x1000: [(0x1134, 36, "LastOwnerNameMiddleBytes", None),
-             (0x1158, 152, "LastOwnerNameLaterBytes", None),
-             (0x11F0, 2, "LastOwnerNameTailBytes", None)],
-     0x1200: [(0x128A, 32, "SlopeCornerDeltaMiddleBytes", None),
-              (0x12AA, 32, "SlopeAndDisplayStorage", None),
-              (0x134A, 32, "ClassSlotsAndTerrainKindStorage", None),
-              (0x136A, 32, "AdjacentTerrainKindSetStorage", None)],
-    0x1400: [(0x1400, 0x172, "Data1400", None),
+             (0x0102, 2048, "PlayerNames", None),
+             (0x0902, 2304, "TileOwnerDisplayNames", None),
+             (0x1202, 34, "TerrainSlopeTableOffsets", None),
+             (0x1224, 152, "SlopeCornerHeightDeltas", None),
+             (0x12BC, 2, "MapImageWidthWord", None),
+             (0x12BE, 94, "ModeBarGeometry", None),
+             (0x131C, 4, "UnusedModeBarTailWords", None),
+             (0x1320, 2, "DeferBackgroundShowToTimer", None),
+             (0x1322, 14, "SelectedMapFileName", None),
+             (0x1330, 4, "StartMenuEconomyLevelSnapshot", None),
+             (0x1334, 8, "RenovationPeriods", None),
+             (0x133C, 2, "PlayerRatingPenaltyFlag", None),
+             (0x133E, 2, "MapOrientationSetFlag", None),
+             (0x1340, 12, "ClassCategoriesStorage", None),
+             (0x134C, 12, "ClassSlotIndices", None),
+             (0x1358, 32, "TerrainLikeStructureKinds", None),
+             (0x1378, 32, "TerrainDisplayStructureKinds", None),
+             (0x1398, 32, "UnusedTerrainKindSet", None),
+             (0x13B8, 32, "PalmGrowthTerrainKinds", None),
+             (0x13D8, 32, "BuildRouteSlopeKinds", None),
+             (0x13F8, 32, "RestrictedLineTerrainKinds", None),
+             (0x1418, 32, "RevenueRateCappedBuildingKinds", None),
+             (0x1438, 32, "ResetAmountBuildingKinds", None),
+             (0x1458, 32, "Scenario11ObjectKinds", None),
+             (0x1478, 2, "ActorCountBytes", None),
+             (0x147A, 20, "PlayerNameSelectionStrides", None),
+             (0x148E, 4, "WindowGeometryRestoreExclusions", None),
+             (0x14CA, 28, "BuildMenuCycleKeys", None),
+             (0x14E6, 18, "ModeActivationButtonIndices", None),
+             (0x14F8, 18, "ModeDeactivationButtonIndices", None),
              (0x1572, 190, "MainControlLayoutRows", None),
              (0x1630, 6, "FinanceHintIds", None),
              (0x1636, 6, "OverviewHintIds", None),
@@ -943,45 +904,7 @@ SPLITS = {
 }
 
 
-NAMED_DATA_PIECES = {
-    0x0060: "GameFeatureFlagHeadBytes",
-    0x0062: "GameFeatureFlagTailBytes",
-    0x0070: "EndingAndBalanceFlagBytes",
-    0x0072: "FinanceSelectionFlagBytes",
-    0x0074: "PlayerColorOrderBytes",
-    0x0800: "PlayerNamesTailBytes",
-    0x1000: "TileOwnerNamesLateBytes",
-    0x11F2: "LastOwnerNameEndBytes",
-    0x1200: "LastOwnerNameFinalBytes",
-    0x1202: "TerrainSlopeTableOffsetBytes",
-    0x1226: "SlopeCornerDeltaHeadBytes",
-    0x12AA: "SlopeCornerDeltaTailBytes",
-    0x12BC: "MapImageWidthBytes",
-    0x12BE: "MapImageHeightAndMenuBytes",
-    0x1320: "DeferBackgroundShowToTimerBytes",
-    0x1322: "SelectedMapFileNameBytes",
-    0x1330: "StartMenuEconomyLevelSnapshotBytes",
-    0x1334: "RenovationPeriodBytes",
-    0x133C: "PlayerRatingPenaltyFlagBytes",
-    0x133E: "MapOrientationSetFlagBytes",
-    0x1340: "ClassCategoryHeadBytes",
-    0x134A: "ClassCategoryTailBytes",
-    0x134C: "ClassSlotIndexBytes",
-    0x1358: "TerrainLikeKindSetHeadBytes",
-    0x136A: "TerrainLikeKindSetTailBytes",
-    0x1378: "TerrainDisplayKindSetHeadBytes",
-    0x13B8: "PalmGrowthTerrainKindBytes",
-    0x13D8: "BuildRouteSlopeKindBytes",
-    0x13F8: "RestrictedLineTerrainKindHeadBytes",
-    0x1418: "RevenueRateCappedBuildingKindBytes",
-    0x1438: "ScenarioKindSetBytes",
-    0x1478: "ActorCountStorage",
-    0x147A: "PlayerNameSelectionStrideBytes",
-    0x148E: "WindowGeometryRestoreExclusionBytes",
-    0x14CA: "BuildMenuCycleKeyBytes",
-    0x14E6: "ModeActivationButtonIndexBytes",
-    0x14F8: "ModeDeactivationButtonIndexBytes",
-}
+NAMED_DATA_PIECES = {}
 
 
 def _data_layout(image):
@@ -1098,19 +1021,11 @@ def _data_layout(image):
         assert covered >= address + size, (name, address, size)
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
-    aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
-    aliases.append('  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;')
-    aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;')
-    aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;')
-    for address, (name, _, _) in LOGICAL_VIEWS.items():
-        if name == "ResetAmountBuildingKinds":
-            scenario_owner = next(owner for start, _, owner in owners if start == address)
-            aliases.append("  ScenarioKindSets: packed record ResetAmount, Scenario11Objects: TByteSet; end"
-                           f" absolute {scenario_owner};")
+    aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;')
     aliases.append("  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end"
                    " absolute ActorProcessingOptionBytes;")
     aliases.append("  StockInitializedBuildingKinds: TByteSet absolute RevenueRateCappedBuildingKinds;")
-    aliases.append("  PackedMapImageDimensions: LongInt absolute MapImageWidthBytes;")
+    aliases.append("  PackedMapImageDimensions: LongInt absolute MapImageWidthWord;")
     cells = {owner for _, _, owner in owners}
     for address, (view, size) in UNIT_VIEWS.items():
         assert NAMED_DATA_PIECES[address] in cells and address + size <= GAME_DATA_END, (view, address)

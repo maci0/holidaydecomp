@@ -75,8 +75,8 @@ class LogicalSegmentsTest(unittest.TestCase):
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {}):
             untyped, untyped_size = gen_data.unit_source(image)
         self.assertEqual(size, untyped_size)
-        self.assertIn("ScenarioKindSets:", source)
-        self.assertNotIn("ScenarioKindSets:", untyped)
+        self.assertIn("ClassCategories:", source)
+        self.assertNotIn("ClassCategories:", untyped)
         def pool(text):
             constants = text.split("const\n", 1)[1].split("\nvar\n", 1)[0]
             return _constant_bytes(constants)
@@ -84,9 +84,9 @@ class LogicalSegmentsTest(unittest.TestCase):
         game = logical[gen_data.GAME_DATA_START:gen_data.GAME_DATA_END]
         self.assertEqual(pool(source), game)
         self.assertEqual(pool(untyped), game)
-        self.assertIn("RestoreGameWindowsOnActivate: Byte absolute WindowActivationRestoreStorage;", source)
-        self.assertIn("PadData1200_00CA: array[0..127] of Byte absolute PadData1200_00CA_L0000;", source)
-        self.assertIn("RenovationPeriods: array[0..7] of Byte absolute RenovationPeriodBytes;", source)
+        self.assertIn("MapImageHeightWord: Word absolute ModeBarGeometry;", source)
+        self.assertIn("OwnerColorState: DATEN.TOwnerColorState absolute EndingFinanceColorState;", source)
+        self.assertIn("GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;", source)
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {19074: ("Bad", "Word", 2)}):
             with self.assertRaises(AssertionError):
                 gen_data.unit_source(image)
@@ -118,7 +118,7 @@ class LogicalSegmentsTest(unittest.TestCase):
             self.assertEqual(definitions.count(name), 1, name)
             self.assertIn(name + ':', includes[mapping[name] + '.INC'])
         self.assertEqual(mapping['GameModuleNameChars'], 'DATEN')
-        self.assertEqual(mapping['ClassSlotIndices'], 'GFX')
+        self.assertEqual(mapping['ClassSlotIndices'], 'DATEN')
         self.assertEqual(mapping['TByteSet'], 'UIBASE')
 
     @unittest.skipUnless(ORIGINAL.is_file() and ENGLISH.is_file(), "both local references required")

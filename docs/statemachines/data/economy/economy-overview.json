@@ -104,7 +104,7 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1420"
+      "src": "SCHIRM.PAS:1412"
     },
     {
       "from": "accounting-tick",
@@ -118,14 +118,14 @@
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:296"
+      "src": "AUKTION.PAS:302"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:231"
+      "src": "AUKTION.PAS:237"
     },
     {
       "from": "idle",
@@ -139,7 +139,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1433"
+      "src": "GELDMENU.PAS:1410"
     },
     {
       "from": "idle",
@@ -153,7 +153,7 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1272"
+      "src": "GELDMENU.PAS:1252"
     }
   ],
   "notes": [

@@ -276,14 +276,14 @@
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1209",
+      "src": "INFOBOXU.PAS:1211",
       "event": "visit-building-overview"
     },
     {
       "from": "main-map",
       "to": "options",
       "doc": "Open Options and acquire control of other windows.",
-      "src": "OPTIONEN.PAS:650",
+      "src": "OPTIONEN.PAS:648",
       "event": "visit-options"
     },
     {
@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1788",
+      "src": "SCHIRM.PAS:1780",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1311",
+      "src": "SCHIRM.PAS:1303",
       "event": "visit-main-animation-timer"
     }
   ],

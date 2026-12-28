@@ -78,7 +78,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Kind is in DATEN.ScenarioKindSets.Scenario11Objects: completion raises the owner's rating."
+      "doc": "Kind is in DATEN.Scenario11ObjectKinds: completion raises the owner's rating."
     },
     {
       "name": "rating",

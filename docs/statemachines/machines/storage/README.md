@@ -4,11 +4,11 @@ Generated. Do not edit.
 
 [Atlas](../../README.md) · [Coverage](../../coverage.md)
 
-12 machines, 67 states, 106 transitions. 7 of 7 source files ruled on.
+11 machines, 61 states, 101 transitions. 6 of 6 source files ruled on.
 
 ## Hierarchy
 
-- [Files, state and resources](storage-overview.md) (dispatcher, level 1, 12 states)
+- [Files, state and resources](storage-overview.md) (dispatcher, level 1, 11 states)
   - [Core game records](core-state-stream.md) (protocol, level 2, 4 states)
   - [Experimental LAN save replacement](lan-save-replacement.md) (Plus only) (protocol, level 2, 6 states)
   - [Experimental LAN save restore](lan-save-restore.md) (Plus only) (protocol, level 2, 7 states)
@@ -19,7 +19,6 @@ Generated. Do not edit.
   - [Shared game resource lifecycle](game-resources.md) (lifecycle, level 2, 6 states)
   - [Startup map loader](startup-map-loader.md) (fsm, level 2, 3 states)
   - [Terrain map export](terrain-export.md) (sequence, level 2, 5 states)
-  - [Win32 data span initialization](win32-data-spans.md) (Plus only) (sequence, level 2, 5 states)
 
 ## All machines
 
@@ -28,7 +27,7 @@ Generated. Do not edit.
 | [Core game records](core-state-stream.md) | protocol | 2 | 4 | 6 | source | The core snapshot traverses options, terrain and actor grids, then viewport, render and scenario fields. |
 | [Experimental LAN save replacement](lan-save-replacement.md) (Plus only) | protocol | 2 | 6 | 9 | source | The multiplayer saver validates the destination, writes a temporary file in the same directory and replaces the destination after the write. |
 | [Experimental LAN save restore](lan-save-restore.md) (Plus only) | protocol | 2 | 7 | 8 | source | The multiplayer loader checks the LAN save before reading game data, then restores the saved multiplayer turn and active finance account. |
-| [Files, state and resources](storage-overview.md) | dispatcher | 1 | 12 | 11 | source | Storage entry points cover startup selection, the in-game File dialog, binary state streams, and resource allocation. |
+| [Files, state and resources](storage-overview.md) | dispatcher | 1 | 11 | 10 | source | Storage entry points cover startup selection, the in-game File dialog, binary state streams, and resource allocation. |
 | [In-game file menu](file-menu.md) | fsm | 2 | 2 | 10 | source | The file menu suspends the other windows and routes save and load commands through filename focus and row selection. |
 | [News monitor queue and playback](news-monitor-playback.md) | fsm | 2 | 7 | 26 | source | New stories enter the rolling news queue. Category options determine automatic presentation, and the monitor switches from narration or a timed wait to video or closure. |
 | [Retail game save stream](retail-save-stream.md) | protocol | 2 | 5 | 8 | source | The retail reader and writer traverse a fixed sequence of subsystem records after the six-byte prefix. |
@@ -36,4 +35,3 @@ Generated. Do not edit.
 | [Shared game resource lifecycle](game-resources.md) | lifecycle | 2 | 6 | 7 | source | The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order. |
 | [Startup map loader](startup-map-loader.md) | fsm | 2 | 3 | 4 | source | The startup picker scans map basenames and defers a valid selection to the background startup timer. |
 | [Terrain map export](terrain-export.md) | sequence | 2 | 5 | 4 | source | Terrain export writes a distinct map envelope around the terrain snapshot. |
-| [Win32 data span initialization](win32-data-spans.md) (Plus only) | sequence | 2 | 5 | 4 | source | The Win32 initialization rebuilds selected cross-chunk data tables and checks adjacency where the original layout is still used directly. |

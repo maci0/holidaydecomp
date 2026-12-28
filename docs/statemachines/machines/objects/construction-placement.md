@@ -68,7 +68,7 @@ stateDiagram-v2
 | `is_active_company` | input | bool | 1 |  | Actor = ActiveCompany: the investment is booked in the finance window and a floating cost indicator appears. |
 | `removes_choice` | input | bool | 0 |  | BuildChoiceExclusionCode = 1 for this kind: a one-off building whose menu entry disappears after the player places it. |
 | `special_kind` | input | bool | 0 |  | Kind in 111..124: completion queues a special building event (SOUND.QueueBuildingSpecialEvent). |
-| `scenario11_object` | input | bool | 0 |  | Kind is in DATEN.ScenarioKindSets.Scenario11Objects: completion raises the owner's rating. |
+| `scenario11_object` | input | bool | 0 |  | Kind is in DATEN.Scenario11ObjectKinds: completion raises the owner's rating. |
 | `rating` | output | int | 50 | 0..100 | MAP.ActorStatusPtr^.Ratings[Owner], capped at 100. |
 | `menu_mode` | output | int | 0 |  | MAP.MainMenuItemIndex; set to 22 after a one-off building is placed. |
 

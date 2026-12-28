@@ -88,11 +88,11 @@ stateDiagram-v2
 | 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:610`](../../../../src/plus/lan/LANGAME.PAS#L610) |
 | 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:636`](../../../../src/plus/lan/LANGAME.PAS#L636) |
 | 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:373`](../../../../src/main/ABRECHNE.PAS#L373) |
-| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1388`](../../../../src/main/MONITOR.PAS#L1388) |
+| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1397`](../../../../src/main/MONITOR.PAS#L1397) |
 | 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:473`](../../../../src/plus/lan/LANGAME.PAS#L473) |
 | 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:185`](../../../../src/plus/lan/LANCURS.PAS#L185) |
-| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:998`](../../../../src/plus/FRAMES.PAS#L998) |
-| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:234`](../../../../src/main/WAVEFX.PAS#L234) |
+| 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:988`](../../../../src/plus/FRAMES.PAS#L988) |
+| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:233`](../../../../src/main/WAVEFX.PAS#L233) |
 
 ## Events
 

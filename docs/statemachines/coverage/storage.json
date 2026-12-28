@@ -29,12 +29,6 @@
     "machine": "retail-save-stream"
   },
   {
-    "file": "src/win32/SPANDATA.PAS",
-    "verdict": "machine",
-    "reason": "The HD Win32 initialization builds data spans and checks direct backing adjacency.",
-    "machine": "win32-data-spans"
-  },
-  {
     "file": "src/main/STATEIO.PAS",
     "verdict": "machine",
     "reason": "Owns fixed core read and write traversal and the terrain snapshot payload.",

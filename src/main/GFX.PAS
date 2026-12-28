@@ -139,7 +139,6 @@ type
   TSignedMapPoint = packed record
     X, Y: SmallInt;
   end;
-  TClassSlotIndices = array[0..11] of ShortInt;
 
 function GetMappedCategoryName(ClassID: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
@@ -413,7 +412,8 @@ function GetMappedCategoryName(ClassID: Byte): string;
 begin
   if (ClassID >= 2) and (ClassID <> 7) and (ClassID <= MAP.UtilityBuildingClassId) then
     if ClassID <= MAP.HarborBuildingClassId then
-      GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[ClassSlotIndices[ClassID]]
+      GetMappedCategoryName :=
+        INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[DATEN.ClassSlotIndices[ClassID]]
     else
       GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[7];
 end;

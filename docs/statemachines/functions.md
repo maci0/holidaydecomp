@@ -47,7 +47,6 @@ Game functions cited as the source of a machine.
 | `CaptureWorld` | [Guest world validation and install](machines/network/lan-world.md) (Plus only) | source |
 | `Carry` | [Guest world commands](machines/network/lan-command.md) (Plus only) | source |
 | `ChargeAndAttemptSabotage` | [Paid sabotage attempt](machines/world/sabotage-attempt.md) | source |
-| `CheckAdjacent` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (Plus only) | source |
 | `CheckLanSave` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `CheckLanSave` | [LAN save envelope](machines/network/lan-save-check.md) (Plus only) | source |
 | `CheckSaveName` | [Experimental LAN save replacement](machines/storage/lan-save-replacement.md) (Plus only) | source |
@@ -62,9 +61,6 @@ Game functions cited as the source of a machine.
 | `ComputeActorPropertyValue` | [Rival bankruptcy and wealth milestones](machines/economy/rival-bankruptcy-watch.md) | source |
 | `ComputeBuildingRepairCost` | [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) | source |
 | `Connected` | [LAN peer connection](machines/network/lan-peer.md) (Plus only) | source |
-| `CopyAnimationChunks` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (Plus only) | source |
-| `CopyChunk` | [Files, state and resources](machines/storage/storage-overview.md) | source |
-| `CopyChunk` | [Win32 data span initialization](machines/storage/win32-data-spans.md) (Plus only) | source |
 | `DeactivateMappedModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateModeAndSelectDefault` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |
 | `DeactivateModeButton` | [Main screen mode button bar](machines/app/app-mode-button-bar.md) | source |

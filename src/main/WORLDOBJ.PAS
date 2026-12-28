@@ -947,7 +947,7 @@ begin
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
     if Kind in [MAP.TennisArenaIdleTileKind..MAP.LastMissHolidayActiveTileKind] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
-    else if Kind in DATEN.ScenarioKindSets.Scenario11Objects then
+    else if Kind in DATEN.Scenario11ObjectKinds then
       MAP.ActorStatusPtr^.Ratings[Owner] := Byte(GFX.MinInt32(100, LongInt(MAP.ActorStatusPtr^.Ratings[Owner] + 30)));
   end;
   SCHLUSS.RemovePlacementNode(PlacementPtr);

@@ -59,18 +59,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | game-over |  | Outcome movie | The outcome movie and its music start. | `exit_mode = 0`<br>`film_playing = 1`<br>`music_active = 1` | `SCHIRM.PauseMainAnimationTimer` `StopMusicPlayback` `MONITOR.CloseNewsMonitor` `DATEN.SaveAndDisableOtherWindows` `InitializeEndingWindow` | [`SCHLUSS.PAS:748`](../../../../src/main/SCHLUSS.PAS#L748) |
-| 1 | Hidden | quit |  | Farewell movie | The player quit from the exit menu; the farewell movie plays. | `exit_mode = 1`<br>`film_playing = 1` | `SCHIRM.PauseMainAnimationTimer` `MONITOR.CloseNewsMonitor` `InitializeEndingWindow` `PlayQuitMovie` | [`SCHLUSS.PAS:738`](../../../../src/main/SCHLUSS.PAS#L738) |
-| 2 | Outcome movie | music-end |  | Outcome movie | The outcome music ended and endeloop.mid loops in its place. |  |  | [`SCHLUSS.PAS:951`](../../../../src/main/SCHLUSS.PAS#L951) |
-| 3 | Outcome movie | movie-end | `film_playing && exit_mode == 0` | Score summary | The outcome movie ended and the score summary appears. | `film_playing = 0` | `FinishEndingMovie` `ShowEndingSummary` | [`SCHLUSS.PAS:917`](../../../../src/main/SCHLUSS.PAS#L917) |
-| 4 | Outcome movie | skip | `film_playing && exit_mode == 0` | Score summary | The player skipped the outcome movie. | `film_playing = 0` | `FinishEndingMovie` `ShowEndingSummary` | [`SCHLUSS.PAS:968`](../../../../src/main/SCHLUSS.PAS#L968) |
-| 5 | Score summary | music-end |  | Score summary | Ending music keeps looping on the summary. |  |  | [`SCHLUSS.PAS:951`](../../../../src/main/SCHLUSS.PAS#L951) |
-| 6 | Score summary | resume | `won` | Back on the island | After a win the player may keep building the island. | `music_active = 0` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` `StartMusicPlayback` | [`SCHLUSS.PAS:214`](../../../../src/main/SCHLUSS.PAS#L214) |
-| 7 | Score summary | scores |  | High score window | The high score table opens. |  | `HIGHSCOR.ShowHighScoreWindow` | [`SCHLUSS.PAS:228`](../../../../src/main/SCHLUSS.PAS#L228) |
-| 8 | Score summary | start-menu |  | Back to start menu | The player starts over from the start menu. | `music_active = 0` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:246`](../../../../src/main/SCHLUSS.PAS#L246) |
-| 9 | Score summary | quit-button |  | Farewell movie | The quit or close button hides the summary and plays the farewell movie. | `exit_mode = 1`<br>`film_playing = 1` | `PlayQuitMovie` | [`SCHLUSS.PAS:237`](../../../../src/main/SCHLUSS.PAS#L237) |
-| 10 | Farewell movie | movie-end | `film_playing && exit_mode == 1` | Program ended | The farewell movie ended; retail closes everything and halts. | `film_playing = 0`<br>`music_active = 0` | `FinishEndingMovie` `CloseEndingWindow` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:932`](../../../../src/main/SCHLUSS.PAS#L932) |
-| 11 | Farewell movie | skip | `film_playing && exit_mode == 1` | Program ended | Skipping the farewell movie also ends the program. | `film_playing = 0`<br>`music_active = 0` | `FinishEndingMovie` `Halt` | [`SCHLUSS.PAS:976`](../../../../src/main/SCHLUSS.PAS#L976) |
+| 0 | Hidden | game-over |  | Outcome movie | The outcome movie and its music start. | `exit_mode = 0`<br>`film_playing = 1`<br>`music_active = 1` | `SCHIRM.PauseMainAnimationTimer` `StopMusicPlayback` `MONITOR.CloseNewsMonitor` `DATEN.SaveAndDisableOtherWindows` `InitializeEndingWindow` | [`SCHLUSS.PAS:744`](../../../../src/main/SCHLUSS.PAS#L744) |
+| 1 | Hidden | quit |  | Farewell movie | The player quit from the exit menu; the farewell movie plays. | `exit_mode = 1`<br>`film_playing = 1` | `SCHIRM.PauseMainAnimationTimer` `MONITOR.CloseNewsMonitor` `InitializeEndingWindow` `PlayQuitMovie` | [`SCHLUSS.PAS:734`](../../../../src/main/SCHLUSS.PAS#L734) |
+| 2 | Outcome movie | music-end |  | Outcome movie | The outcome music ended and endeloop.mid loops in its place. |  |  | [`SCHLUSS.PAS:947`](../../../../src/main/SCHLUSS.PAS#L947) |
+| 3 | Outcome movie | movie-end | `film_playing && exit_mode == 0` | Score summary | The outcome movie ended and the score summary appears. | `film_playing = 0` | `FinishEndingMovie` `ShowEndingSummary` | [`SCHLUSS.PAS:913`](../../../../src/main/SCHLUSS.PAS#L913) |
+| 4 | Outcome movie | skip | `film_playing && exit_mode == 0` | Score summary | The player skipped the outcome movie. | `film_playing = 0` | `FinishEndingMovie` `ShowEndingSummary` | [`SCHLUSS.PAS:964`](../../../../src/main/SCHLUSS.PAS#L964) |
+| 5 | Score summary | music-end |  | Score summary | Ending music keeps looping on the summary. |  |  | [`SCHLUSS.PAS:947`](../../../../src/main/SCHLUSS.PAS#L947) |
+| 6 | Score summary | resume | `won` | Back on the island | After a win the player may keep building the island. | `music_active = 0` | `CloseEndingWindow` `SCHIRM.ResumeMainAnimationTimer` `StartMusicPlayback` | [`SCHLUSS.PAS:210`](../../../../src/main/SCHLUSS.PAS#L210) |
+| 7 | Score summary | scores |  | High score window | The high score table opens. |  | `HIGHSCOR.ShowHighScoreWindow` | [`SCHLUSS.PAS:224`](../../../../src/main/SCHLUSS.PAS#L224) |
+| 8 | Score summary | start-menu |  | Back to start menu | The player starts over from the start menu. | `music_active = 0` | `CloseEndingWindow` `DATEN.ReturnToStartMenu` | [`SCHLUSS.PAS:242`](../../../../src/main/SCHLUSS.PAS#L242) |
+| 9 | Score summary | quit-button |  | Farewell movie | The quit or close button hides the summary and plays the farewell movie. | `exit_mode = 1`<br>`film_playing = 1` | `PlayQuitMovie` | [`SCHLUSS.PAS:233`](../../../../src/main/SCHLUSS.PAS#L233) |
+| 10 | Farewell movie | movie-end | `film_playing && exit_mode == 1` | Program ended | The farewell movie ended; retail closes everything and halts. | `film_playing = 0`<br>`music_active = 0` | `FinishEndingMovie` `CloseEndingWindow` `ReleaseGameSession` `Halt` | [`SCHLUSS.PAS:928`](../../../../src/main/SCHLUSS.PAS#L928) |
+| 11 | Farewell movie | skip | `film_playing && exit_mode == 1` | Program ended | Skipping the farewell movie also ends the program. | `film_playing = 0`<br>`music_active = 0` | `FinishEndingMovie` `Halt` | [`SCHLUSS.PAS:972`](../../../../src/main/SCHLUSS.PAS#L972) |
 
 ## Events
 
@@ -116,7 +116,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the 1997 builds (SCHLUSS.PAS:787-792). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:715-717).
-- Experimental: WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:923). WIN32 uses AVIPlaybackFinished in Timer1Timer.
+- Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the 1997 builds (SCHLUSS.PAS:783-788). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:711-713).
+- Experimental: WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:919). WIN32 uses AVIPlaybackFinished in Timer1Timer.
 - High score window closing is handled in HIGHSCOR.PAS, outside this slice, so high-scores has no modelled exit.
 - SCHLUSS.PAS also holds the region, child and placement linked lists (CreateRegion, MergeRegions, AddPlacementNode and their save/load). Those are data structures with no state variable and are not part of this machine.

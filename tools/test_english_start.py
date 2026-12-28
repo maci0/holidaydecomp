@@ -41,10 +41,10 @@ def _fixture():
                             "Ofs(MAP.StartScenarioModeActive)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",
                             "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.StartNormalModeCaption)",
                             "Ofs(MAP.StartScenarioModeCaption)"]
-    init_expressions = ["Ofs(DATEN.EconomyDifficultyBytes)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
-                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.Data1400[120])", "Ofs(DATEN.TerrainGeneratorMode)",
+    init_expressions = ["Ofs(DATEN.EconomyDifficulty)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
+                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.ActorCountBytes)", "Ofs(DATEN.TerrainGeneratorMode)",
                         "Ofs(MAP.SharedButtonBitmaps[0])", "Ofs(MAP.SharedButtonBitmaps[1])", "Ofs(Application)",
-                        "Ofs(DATEN.Data0A00[2])"]
+                        "Ofs(DATEN.TileOwnerDisplayNames[1])"]
     init_captures = "\n".join(f" InitCaptured[{index}]:={expression};" for index, expression in enumerate(init_expressions))
     vmt_captures = "\n".join(f" VmtCaptured[{index}]:=Ofs(START.{name});" for index, name in enumerate(ALL_START_VMTS))
     control_captures = "\n".join(f" ControlCaptured[{index}]:={expression};"

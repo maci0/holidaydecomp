@@ -193,7 +193,7 @@ begin
   while CategoryCursor <> nil do
   begin
     with CategoryCursor^ do
-      if (Kind in DATEN.ScenarioKindSets.Scenario11Objects) and
+      if (Kind in DATEN.Scenario11ObjectKinds) and
         (AllocatedPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         Inc(QualifyingObjects);
     CategoryCursor := CategoryCursor^.Next;

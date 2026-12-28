@@ -61,12 +61,12 @@ stateDiagram-v2
 | 3 | Company bank loan | done |  | Island unchanged | Company bank loan finished its step. |  |  | [`WORLDOBJ.PAS:209`](../../../../src/main/WORLDOBJ.PAS#L209) |
 | 4 | Island unchanged | to-construction-placement |  | Construction site to finished building | Enter Construction site to finished building. |  |  | [`WORLDOBJ.PAS:862`](../../../../src/main/WORLDOBJ.PAS#L862) |
 | 5 | Construction site to finished building | done |  | Island unchanged | Construction site to finished building finished its step. |  |  | [`WORLDOBJ.PAS:862`](../../../../src/main/WORLDOBJ.PAS#L862) |
-| 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:364`](../../../../src/main/SABOTAGE.PAS#L364) |
-| 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:364`](../../../../src/main/SABOTAGE.PAS#L364) |
+| 6 | Island unchanged | to-sabotage-window |  | Sabotage window (TSabowin) | Enter Sabotage window (TSabowin). |  |  | [`SABOTAGE.PAS:383`](../../../../src/main/SABOTAGE.PAS#L383) |
+| 7 | Sabotage window (TSabowin) | done |  | Island unchanged | Sabotage window (TSabowin) finished its step. |  |  | [`SABOTAGE.PAS:383`](../../../../src/main/SABOTAGE.PAS#L383) |
 | 8 | Island unchanged | to-map-tool-dispatch |  | Map click tool dispatch (German build) | Enter Map click tool dispatch. |  |  | [`MAPTOOLS.PAS:215`](../../../../src/main/MAPTOOLS.PAS#L215) |
 | 9 | Map click tool dispatch (German build) | done |  | Island unchanged | Map click tool dispatch finished its step. |  |  | [`MAPTOOLS.PAS:215`](../../../../src/main/MAPTOOLS.PAS#L215) |
-| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:230`](../../../../src/main/ANIM.PAS#L230) |
-| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:230`](../../../../src/main/ANIM.PAS#L230) |
+| 10 | Island unchanged | to-actor-slot-lifecycle |  | Animated actor slot | Enter Animated actor slot. |  |  | [`ANIM.PAS:365`](../../../../src/main/ANIM.PAS#L365) |
+| 11 | Animated actor slot | done |  | Island unchanged | Animated actor slot finished its step. |  |  | [`ANIM.PAS:365`](../../../../src/main/ANIM.PAS#L365) |
 
 ## Events
 

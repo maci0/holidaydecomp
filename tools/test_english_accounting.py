@@ -18,7 +18,7 @@ ROOT = next(path for path in Path(__file__).resolve().parents
             if (path / "rebrew-project.toml").is_file())
 REFERENCE = ROOT / "original/holiday_en.exe"
 DATA_VIEWS = {
-    0x006E: "DATEN.ScenarioStateFlags", 0x1438: "DATEN.ScenarioKindSets", 0x1458: "DATEN.ScenarioKindSets.Scenario11Objects",
+    0x006E: "DATEN.ScenarioStateFlags", 0x1438: "DATEN.ResetAmountBuildingKinds", 0x1458: "DATEN.Scenario11ObjectKinds",
     0x4E10: "MAP.RegionAccountingCursor", 0x4E1C: "MAP.LodgingAccountingCursor", 0x4E20: "MAP.FacilityAccountingCursor",
     0x4E28: "MAP.AccountingTotal", 0x5730: "MAP.TerrainSlopeKindMap",
     0x5738: "MAP.TileOwnerIdMap", 0x574C: "MAP.TileRegionIdHalfMap",
@@ -73,8 +73,8 @@ def _fixture():
         program = work / "ACCOUNT.DPR"
         program.write_text("""program Account; {$F+}
 uses ABRECHNE,DATEN,MAP,GFX,GELDMENU,Forms;
-const KindSetViewSize=1 div Ord(SizeOf(DATEN.ScenarioKindSets)=64);
- ScenarioSetSize=1 div Ord(SizeOf(DATEN.ScenarioKindSets.Scenario11Objects)=32);
+const KindSetViewSize=1 div Ord(SizeOf(DATEN.ResetAmountBuildingKinds)=32);
+ ScenarioSetSize=1 div Ord(SizeOf(DATEN.Scenario11ObjectKinds)=32);
 type TKindSet=set of Byte;
 var Captured:array[0..""" + str(len(names) - 1) + """]of Word;
  LeftValue,RightValue:LongInt;Kind:Byte;Kinds:TKindSet;Matched:Boolean;

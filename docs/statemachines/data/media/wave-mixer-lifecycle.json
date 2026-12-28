@@ -205,7 +205,7 @@
     {
       "to": "uninitialized",
       "doc": "Skip initialization with wave device support disabled.",
-      "src": "WAVEFX.PAS:191",
+      "src": "WAVEFX.PAS:190",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "!feature"

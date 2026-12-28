@@ -10,7 +10,7 @@ Storage entry points cover startup selection, the in-game File dialog, binary st
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| dispatcher | 1 (Slice overview) | 12 | 11 |  |
+| dispatcher | 1 (Slice overview) | 11 | 10 |  |
 
 ![Files, state and resources](../../svg/storage/storage-overview.svg)
 
@@ -28,7 +28,6 @@ stateDiagram-v2
     state "Experimental LAN restore" as s8
     state "Game resources" as s9
     state "Saved window table" as s10
-    state "Win32 data spans" as s11
     [*] --> s0
     s0 --> s1: file-menu
     s0 --> s2: startup-map-loader
@@ -40,7 +39,6 @@ stateDiagram-v2
     s0 --> s8: lan-save-restore
     s0 --> s9: game-resources
     s0 --> s10: window-state-restore
-    s0 --> s11: win32-data-spans
 ```
 
 ## States
@@ -58,23 +56,21 @@ stateDiagram-v2
 | Experimental LAN restore |  | normal | Inspect the multiplayer save restore path. | [Experimental LAN save restore](lan-save-restore.md) (Plus only) |
 | Game resources |  | normal | Inspect loading and releasing the English game resources. | [Shared game resource lifecycle](game-resources.md) |
 | Saved window table |  | normal | Inspect the German window state table restore. | [Saved window table restore](window-state-restore.md) |
-| Win32 data spans |  | normal | Inspect the HD Win32 data reconstruction. | [Win32 data span initialization](win32-data-spans.md) (Plus only) |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Storage entry points | file-menu |  | In-game File dialog | Open the in-game File dialog. |  |  | [`DATMENU.PAS:1087`](../../../../src/main/DATMENU.PAS#L1087) |
+| 0 | Storage entry points | file-menu |  | In-game File dialog | Open the in-game File dialog. |  |  | [`DATMENU.PAS:1086`](../../../../src/main/DATMENU.PAS#L1086) |
 | 1 | Storage entry points | startup-map-loader |  | Startup map picker | Open the picker from startup. |  |  | [`LADEN.PAS:311`](../../../../src/main/LADEN.PAS#L311) |
-| 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1513`](../../../../src/main/MONITOR.PAS#L1513) |
-| 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:830`](../../../../src/main/MONITOR.PAS#L830) |
-| 4 | Storage entry points | terrain-export |  | Terrain export | Inspect the terrain export record sequence. |  |  | [`MONITOR.PAS:1652`](../../../../src/main/MONITOR.PAS#L1652) |
+| 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1522`](../../../../src/main/MONITOR.PAS#L1522) |
+| 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:839`](../../../../src/main/MONITOR.PAS#L839) |
+| 4 | Storage entry points | terrain-export |  | Terrain export | Inspect the terrain export record sequence. |  |  | [`MONITOR.PAS:1653`](../../../../src/main/MONITOR.PAS#L1653) |
 | 5 | Storage entry points | core-state-stream |  | Core game stream | Inspect the core record traversal inside full-game persistence. |  |  | [`STATEIO.PAS:176`](../../../../src/main/STATEIO.PAS#L176) |
-| 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1590`](../../../../src/main/MONITOR.PAS#L1590) |
-| 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1386`](../../../../src/main/MONITOR.PAS#L1386) |
+| 6 | Storage entry points | lan-save-replacement |  | Experimental LAN save | Inspect the multiplayer save replacement path. |  |  | [`MONITOR.PAS:1599`](../../../../src/main/MONITOR.PAS#L1599) |
+| 7 | Storage entry points | lan-save-restore |  | Experimental LAN restore | Inspect the multiplayer save restore path. |  |  | [`MONITOR.PAS:1395`](../../../../src/main/MONITOR.PAS#L1395) |
 | 8 | Storage entry points | game-resources |  | Game resources | Inspect loading and releasing the English game resources. |  |  | [`GAMELOAD.PAS:318`](../../../../src/main/GAMELOAD.PAS#L318) |
 | 9 | Storage entry points | window-state-restore |  | Saved window table | Inspect the shared window state table restore. |  |  | [`SESSION.PAS:241`](../../../../src/main/SESSION.PAS#L241) |
-| 10 | Storage entry points | win32-data-spans |  | Win32 data spans | Inspect the HD Win32 data reconstruction. |  |  | [`SPANDATA.PAS:76`](../../../../src/win32/SPANDATA.PAS#L76) |
 
 ## Events
 
@@ -90,7 +86,6 @@ stateDiagram-v2
 | `lan-save-restore` | Experimental LAN restore | Inspect the multiplayer save restore path. |
 | `game-resources` | Game resources | Inspect loading and releasing the English game resources. |
 | `window-state-restore` | Saved window table | Inspect the German window state table restore. |
-| `win32-data-spans` | Win32 data spans | Inspect the HD Win32 data reconstruction. |
 
 ## Sources
 
@@ -106,7 +101,6 @@ stateDiagram-v2
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
 | `LoadGameResources` | Object Pascal source |  | [`GAMELOAD.PAS`](../../../../src/main/GAMELOAD.PAS) |
 | `RestoreWindowStates` | Object Pascal source |  | [`SESSION.PAS`](../../../../src/main/SESSION.PAS) |
-| `CopyChunk` | Object Pascal source |  | [`SPANDATA.PAS`](../../../../src/win32/SPANDATA.PAS) |
 
 ## Sub-machines
 
@@ -120,7 +114,6 @@ stateDiagram-v2
 - [Shared game resource lifecycle](game-resources.md) · The shared GAMELOAD resource unit allocates storage, loads content and initialization tables, then releases the session and shared resources in order.
 - [Startup map loader](startup-map-loader.md) · The startup picker scans map basenames and defers a valid selection to the background startup timer.
 - [Terrain map export](terrain-export.md) · Terrain export writes a distinct map envelope around the terrain snapshot.
-- [Win32 data span initialization](win32-data-spans.md) (Plus only) · The Win32 initialization rebuilds selected cross-chunk data tables and checks adjacency where the original layout is still used directly.
 
 ## Notes
 

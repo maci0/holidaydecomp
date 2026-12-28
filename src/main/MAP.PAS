@@ -2529,11 +2529,11 @@ begin
     for TileX := FirstTileX to LastTileX + 1 do
     begin
       SlopeKind := 0;
-      while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] =
+      while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind, 1] =
             TerrainHeightMap^[TileX, TileY - 1]) and
-          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind, 2] =
             TerrainHeightMap^[TileX - 1, TileY - 1]) and
-          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
+          (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind, 3] =
             TerrainHeightMap^[TileX - 1, TileY])) and
         (SlopeKind <= LastSupportedSlopeKind) do
         Inc(SlopeKind);
@@ -2567,11 +2567,11 @@ begin
       else
       begin
         SlopeKind := 0;
-        while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][0] =
+        while not ((TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind, 1] =
               TerrainHeightMap^[TileX, TileY - 1]) and
-            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][1] =
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind, 2] =
               TerrainHeightMap^[TileX - 1, TileY - 1]) and
-            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind][2] =
+            (TerrainHeightMap^[TileX, TileY] + SlopeCornerHeightDeltas[SlopeKind, 3] =
               TerrainHeightMap^[TileX - 1, TileY])) and
           (SlopeKind <= LastSupportedSlopeKind) do
           Inc(SlopeKind);

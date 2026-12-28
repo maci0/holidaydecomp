@@ -13,7 +13,7 @@ original_exe = "original/holiday.exe"
 status_file = "status.json"
 build_script = "build.sh"
 entry_dpr = "HOLIDAY.DPR"
-excluded_units = ["DATAVAL", "SPANDATA"]
+excluded_units = ["DATAVAL"]
 
 [targets.main]
 status_key = "measurement"

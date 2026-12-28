@@ -51,8 +51,7 @@ function srcLink(src: string): HTMLElement {
   if (!m) return h("code", {}, src);
   const upper = m[1].toUpperCase();
   let dir = "src/main/";
-  if (upper === "SPANDATA.PAS") dir = "src/win32/";
-  else if (upper.startsWith("LAN") && upper.endsWith(".PAS")) dir = "src/plus/lan/";
+  if (upper.startsWith("LAN") && upper.endsWith(".PAS")) dir = "src/plus/lan/";
   else if (upper === "ACHIEVE.PAS" || upper === "ACHSTORE.PAS") dir = "src/plus/achievements/";
   else if (/^(?:FRAMES|MAPRENDER|PERFVIEW|PLUSKEYS|PLUSTEXT|PLUSVIEW)\.PAS$/.test(upper)) dir = "src/plus/";
   return h(

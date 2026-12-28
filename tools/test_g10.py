@@ -12,7 +12,7 @@ import gen_rebrew_functions
 import decompile
 import byte_match
 import pascal_source
-from native_test_data import flat_data_references, flat_data_source, with_unit_declarations
+from native_test_data import flat_data_references, with_unit_declarations
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -633,14 +633,13 @@ class LaneBodiesTest(unittest.TestCase):
         self.assertEqual((len(original),len(raw)),(70,199))
         self.assertEqual(native.segments[34].data[0xA02:0xA0A],b'\x07Holiday')
         self.assertEqual(native.segments[34].data[0x71],0)
-        data = flat_data_source()
-        def initialized(name):
-            # Typed views split a pool constant into ordered NAME_Lxxxx pieces.
-            pieces = re.findall(r'\b'+name+r'(?:_L[0-9A-F]{4})?: array\[[^\]]+\] of Byte = \(\s*(.*?)\);',data,re.S)
-            self.assertTrue(pieces)
-            return bytes(int(x,16) for piece in pieces for x in re.findall(r'\$([0-9A-Fa-f]{2})',piece))
-        self.assertEqual(initialized('Data0A00')[2:10],b'\x07Holiday')
-        self.assertEqual(initialized('EndingAndBalanceFlagBytes')[1],0)
+        daten_inc = (ROOT / 'src/data/DATEN.INC').read_text(encoding='latin1')
+        owner_names = re.findall(r"'([^']*)'", re.search(
+            r'TileOwnerDisplayNames:\s*array\[0\.\.8\] of string\[255\] = \((.*?)\);', daten_inc, re.S).group(1))
+        self.assertEqual(owner_names[1], 'Holiday')
+        ending_flags = [int(v) for v in re.findall(r'\d+', re.search(
+            r'EndingFinanceColorState:\s*array\[0\.\.11\] of Byte = \((.*?)\);', daten_inc, re.S).group(1))]
+        self.assertEqual(ending_flags[1], 0)
         body = routine(1, 'procedure CheckScenarioOutcome;')[1]
         fixture = body
         for prefix in ('DataVal.','MAP.','DATEN.','GFX.','HIGHSCOR.','SCHLUSS.'):
@@ -739,14 +738,10 @@ class LaneBodiesTest(unittest.TestCase):
         starts = (0,25,50,88,113,138,176,201,226,264,289,314,339,364,389,414,439,464,489,514,539,577,615)
         self.assertEqual([struct.unpack_from('<hh',logical,0x12C0+i*4) for i in range(23)],
                          [(x,x+24) for x in starts])
-        declarations = flat_data_source()
-        def data_bytes(name):
-            # Typed views split a pool constant into ordered NAME_Lxxxx pieces.
-            pieces = re.findall(r'\b'+name+r'(?:_L[0-9A-F]{4})?: array\[[^\]]+\] of Byte = \(\s*(.*?)\);',declarations,re.S)
-            self.assertTrue(pieces)
-            return bytes(int(x,16) for piece in pieces for x in re.findall(r'\$([0-9A-Fa-f]{2})',piece))
-        self.assertEqual((data_bytes('SlopeCornerDeltaTailBytes') + data_bytes('MapImageWidthBytes') +
-                          data_bytes('MapImageHeightAndMenuBytes') + data_bytes('PadData1200_00CA'))[22:114],logical[0x12C0:0x131C])
+        daten_inc = (ROOT / 'src/data/DATEN.INC').read_text(encoding='latin1')
+        bounds_block = re.search(r'ModeBarGeometry:\s*UIBASE\.TModeBarGeometry = \((.*?)\);', daten_inc, re.S).group(1)
+        pairs = [(int(left), int(right)) for left, right in re.findall(r'\(Left:\s*(\d+);\s*Right:\s*(\d+)\)', bounds_block)]
+        self.assertEqual(pairs, [(x, x + 24) for x in starts])
         declaration = f'procedure {name}(Index: ShortInt);'
         body = routine(10, declaration)[1]
         source = ROOT/f'.scratch/g10-button-{offset:04x}-test.pas'
@@ -2903,7 +2898,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
     def test_gated_total_preserves_flag_and_signed_division(self):
         native = decompile.Image(ROOT / 'original/holiday.exe')
         declaration = 'function ComputeSelectedPropertyValueCharge: LongInt;'
-        body = routine(1, declaration)[1].replace('DATEN.', '')
+        body = routine(1, declaration)[1].replace('DataVal.', '').replace('DATEN.', '')
         source = ROOT / '.scratch/g10-gated-total-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nconst FinanceAutoCompensationFlag=2;\nprocedure Run;\n' + declaration +
                           '\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nimplementation\n'

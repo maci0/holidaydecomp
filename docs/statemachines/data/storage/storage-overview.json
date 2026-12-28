@@ -56,11 +56,6 @@
       "file": "src/main/SESSION.PAS",
       "function": "RestoreWindowStates",
       "basis": "source"
-    },
-    {
-      "file": "src/win32/SPANDATA.PAS",
-      "function": "CopyChunk",
-      "basis": "source"
     }
   ],
   "variables": [],
@@ -114,11 +109,6 @@
       "id": "window-state-restore",
       "label": "Saved window table",
       "doc": "Inspect the German window state table restore."
-    },
-    {
-      "id": "win32-data-spans",
-      "label": "Win32 data spans",
-      "doc": "Inspect the HD Win32 data reconstruction."
     }
   ],
   "initial": "idle",
@@ -187,18 +177,12 @@
       "label": "Saved window table",
       "doc": "Inspect the German window state table restore.",
       "machine": "window-state-restore"
-    },
-    {
-      "id": "win32-data-spans",
-      "label": "Win32 data spans",
-      "doc": "Inspect the HD Win32 data reconstruction.",
-      "machine": "win32-data-spans"
     }
   ],
   "transitions": [
     {
       "to": "file-menu",
-      "src": "DATMENU.PAS:1087",
+      "src": "DATMENU.PAS:1086",
       "doc": "Open the in-game File dialog.",
       "from": "idle",
       "event": "file-menu"
@@ -212,21 +196,21 @@
     },
     {
       "to": "retail-save-stream",
-      "src": "MONITOR.PAS:1513",
+      "src": "MONITOR.PAS:1522",
       "doc": "Inspect the retail full-game save and load record sequence.",
       "from": "idle",
       "event": "retail-save-stream"
     },
     {
       "to": "news-monitor-playback",
-      "src": "MONITOR.PAS:830",
+      "src": "MONITOR.PAS:839",
       "doc": "Inspect news history, speech timing and video playback.",
       "from": "idle",
       "event": "news-monitor-playback"
     },
     {
       "to": "terrain-export",
-      "src": "MONITOR.PAS:1652",
+      "src": "MONITOR.PAS:1653",
       "doc": "Inspect the terrain export record sequence.",
       "from": "idle",
       "event": "terrain-export"
@@ -240,14 +224,14 @@
     },
     {
       "to": "lan-save-replacement",
-      "src": "MONITOR.PAS:1590",
+      "src": "MONITOR.PAS:1599",
       "doc": "Inspect the multiplayer save replacement path.",
       "from": "idle",
       "event": "lan-save-replacement"
     },
     {
       "to": "lan-save-restore",
-      "src": "MONITOR.PAS:1386",
+      "src": "MONITOR.PAS:1395",
       "doc": "Inspect the multiplayer save restore path.",
       "from": "idle",
       "event": "lan-save-restore"
@@ -265,13 +249,6 @@
       "doc": "Inspect the shared window state table restore.",
       "from": "idle",
       "event": "window-state-restore"
-    },
-    {
-      "to": "win32-data-spans",
-      "src": "SPANDATA.PAS:76",
-      "doc": "Inspect the HD Win32 data reconstruction.",
-      "from": "idle",
-      "event": "win32-data-spans"
     }
   ],
   "notes": [

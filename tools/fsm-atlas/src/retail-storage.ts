@@ -3,7 +3,6 @@ import type { Machine } from "./schema";
 const modOnly = new Set([
   "lan-save-replacement",
   "lan-save-restore",
-  "win32-data-spans",
 ]);
 
 export function retail(m: Machine): Machine | null {
@@ -18,7 +17,6 @@ export function retail(m: Machine): Machine | null {
       );
       m.sources = m.sources.filter(
         (source) =>
-          source.file !== "src/win32/SPANDATA.PAS" &&
           !(source.file === "src/main/MONITOR.PAS" &&
             (source.function === "SaveLanGame" || source.function === "LoadSavedGame")),
       );

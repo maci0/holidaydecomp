@@ -71,7 +71,7 @@ With all four references in `original/`, `make win32` builds the four experiment
 
 `HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German, 1996), `HOLIDAY32X.EXE` (German, 1997) and `HOLIDAY32E.EXE` (English) are Win32 ports of the retail editions using the original Classic data shape, forms and icon, with no options or HD fixes; they fill the desktop and open windows at original size. [Mission replays](#mission-replays) compare them against retail.
 
-Win32 builds require `i686-w64-mingw32-windres` and either Docker image `rebrew/borland:5.6-win32` (default, override via `BORLAND_IMAGE`) or Wine with a local Delphi 6 SDK (`BIN/DCC32.EXE`, `LIB/Obj`) at `DELPHI32`. Tracked forms compile as Win32 resources. `SPANDATA` (Win32-only) assembles multi-chunk retail tables into single arrays at startup. (An earlier Free Pascal 3.2.2 attempt stopped at Delphi 1 `Forms`.)
+Win32 builds require `i686-w64-mingw32-windres` and either Docker image `rebrew/borland:5.6-win32` (default, override via `BORLAND_IMAGE`) or Wine with a local Delphi 6 SDK (`BIN/DCC32.EXE`, `LIB/Obj`) at `DELPHI32`. Tracked forms compile as Win32 resources. (An earlier Free Pascal 3.2.2 attempt stopped at Delphi 1 `Forms`.)
 
 `HOLIDAYPLUS.EXE` loads [original German media](install.md#assemble-a-german-plus-directory) with `/de` (six scenarios from the 1996 CD, twelve from the expanded one) and English media with `/en`.
 
@@ -114,7 +114,7 @@ wine HOLIDAYPLUS.EXE /en /size=1600x1000 /scale=2 /skipintro
 
 Win32 uses its own VCL controls/resources, replaces segmented pointers, widens window/bitmap handles, and preserves 16-bit saved-record fields. Gameplay and saves remain under test.
 
-Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one constant, `src/win32/SPANDATA.PAS` assembles multi-chunk tables at startup, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks all three; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
+Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one contiguous typed constant, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks these invariants; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
 
 Every Plus window, file dialog and message belongs to the main window or to the window that asks, before a game to the start picture (`PLUSVIEW.FindOwner`, called for each new window), so it stays above it. None is always on top: Wine brings a window to the front only if no visible one comes before it, and the collapsed hint, compass and building details count as visible. Windows open below the row of icons if there is room. Space closes finances, the island overview and the building menu, where the original puts the main window in front of them.
 

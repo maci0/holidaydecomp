@@ -48,12 +48,12 @@ class BaumenuPickerTest(unittest.TestCase):
             'end.\n')
         data = flat_data_source()
         constants = []
-        for name in ("RenderOptionStorage", "MapFacingStorage"):
+        for name in ("RenderOptionStorage",):
             declaration_match = re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)
             assert declaration_match is not None
             constants.append(declaration_match[0])
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
-                                          + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\nimplementation\nend.\n")
+                                          + "\n  MapFacing: ShortInt = 0;\nimplementation\nend.\n")
         daten = (ROOT / "src/data/DATEN.INC").read_text()
         heights = daten[daten.index("  TTerrainSlopeHeightTable ="):daten.index("const\n  TerrainSlopeHeightViewSizeCheck")]
         (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses DataVal;\ntype\n" + heights
@@ -80,7 +80,7 @@ class BaumenuPickerTest(unittest.TestCase):
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")
-        arguments = ["MAP." + name for name in names] + ["DataVal.MapFacingStorage", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]
+        arguments = ["MAP." + name for name in names] + ["DataVal.MapFacing", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal,DARSTELL;\n"
                            "procedure Inspect(var " + ",".join("A" + str(i) for i in range(17)) + ");far;begin end;\n"

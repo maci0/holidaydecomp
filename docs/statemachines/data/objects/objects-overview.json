@@ -158,14 +158,14 @@
       "to": "sabotage-window",
       "event": "to-sabotage-window",
       "doc": "Enter Sabotage window (TSabowin).",
-      "src": "SABOTAGE.PAS:364"
+      "src": "SABOTAGE.PAS:383"
     },
     {
       "from": "sabotage-window",
       "to": "idle",
       "event": "done",
       "doc": "Sabotage window (TSabowin) finished its step.",
-      "src": "SABOTAGE.PAS:364"
+      "src": "SABOTAGE.PAS:383"
     },
     {
       "from": "idle",
@@ -186,14 +186,14 @@
       "to": "actor-slot-lifecycle",
       "event": "to-actor-slot-lifecycle",
       "doc": "Enter Animated actor slot.",
-      "src": "ANIM.PAS:230"
+      "src": "ANIM.PAS:365"
     },
     {
       "from": "actor-slot-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Animated actor slot finished its step.",
-      "src": "ANIM.PAS:230"
+      "src": "ANIM.PAS:365"
     }
   ],
   "notes": [

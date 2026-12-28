@@ -180,14 +180,14 @@
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1412",
+      "src": "SCHIRM.PAS:1404",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1412",
+      "src": "SCHIRM.PAS:1404",
       "from": "world"
     },
     {
@@ -222,14 +222,14 @@
       "to": "media",
       "event": "explore-media",
       "doc": "Follow map redraws, animated objects and the rules for playing sound effects.",
-      "src": "WAVEFX.PAS:250",
+      "src": "WAVEFX.PAS:249",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WAVEFX.PAS:250",
+      "src": "WAVEFX.PAS:249",
       "from": "media"
     },
     {

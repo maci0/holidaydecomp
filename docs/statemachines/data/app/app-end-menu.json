@@ -42,23 +42,23 @@
     { "id": "closed", "label": "Closed, game resumes", "kind": "final", "doc": "The menu hid, bitmaps were freed, windows re-enabled and the animation timer resumed." }
   ],
   "transitions": [
-    { "from": "hidden", "to": "idle", "event": "open", "calls": ["PauseMainAnimationTimer", "DATEN.SaveAndDisableOtherWindows"], "doc": "Opening the menu pauses the island.", "src": "ENDE.PAS:335" },
-    { "from": "idle", "to": "cancel-held", "event": "down-cancel", "actions": ["pressed = 1"], "calls": ["DrawPressedEndMenuButton", "PlaySoundEffect"], "doc": "Cancel button goes down with sound 8.", "src": "ENDE.PAS:205" },
-    { "from": "idle", "to": "quit-held", "event": "down-quit", "actions": ["pressed = 7"], "calls": ["DrawPressedEndMenuButton", "PlaySoundEffect"], "doc": "Quit button goes down with sound 8.", "src": "ENDE.PAS:219" },
-    { "from": "idle", "to": "dragging", "event": "down-title", "actions": ["pressed = 2"], "doc": "Title bar grabbed; the cursor offset is stored and the window collapses to 16 pixels.", "src": "ENDE.PAS:226" },
-    { "from": "dragging", "to": "dragging", "event": "drag", "doc": "The window follows the cursor within the screen.", "src": "ENDE.PAS:244" },
-    { "from": "dragging", "to": "idle", "event": "up", "actions": ["pressed = 0"], "doc": "Releasing restores the full height.", "src": "ENDE.PAS:299" },
-    { "from": "cancel-held", "to": "closed", "event": "up", "guard": "release_inside", "actions": ["pressed = 0"], "calls": ["RestoreReleasedEndMenuButton", "ResumeMainAnimationTimer"], "doc": "Released on the cancel button: the menu hides and the game continues.", "src": "ENDE.PAS:263" },
-    { "from": "cancel-held", "to": "idle", "event": "up", "guard": "!release_inside", "actions": ["pressed = 0"], "doc": "Released elsewhere: the button pops up and nothing happens.", "src": "ENDE.PAS:260" },
-    { "from": "quit-held", "to": "quitting", "event": "up", "guard": "release_inside", "actions": ["pressed = 0", "quit_in_progress = 1"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "Released on quit: the island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:288" },
-    { "from": "quit-held", "to": "idle", "event": "up", "guard": "!release_inside", "actions": ["pressed = 0"], "doc": "Released elsewhere: quit is not triggered.", "src": "ENDE.PAS:280" },
-    { "from": "idle", "to": "closed", "event": "key-cancel", "guard": "!quit_in_progress", "calls": ["ResumeMainAnimationTimer"], "doc": "Space or Escape closes the menu and resumes the game.", "src": "ENDE.PAS:391" },
-    { "from": "idle", "to": "quitting", "event": "key-enter", "actions": ["quit_in_progress = 1"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "Return quits directly, saving Last.map first.", "src": "ENDE.PAS:399" },
-    { "from": "quitting", "to": "closed", "event": "movie-returned", "actions": ["quit_in_progress = 0"], "doc": "ShowQuitMovie returns while the movie plays; the flag is cleared. The program itself ends later in FinishEndingMovie.", "src": "ENDE.PAS:292" }
+    { "from": "hidden", "to": "idle", "event": "open", "calls": ["PauseMainAnimationTimer", "DATEN.SaveAndDisableOtherWindows"], "doc": "Opening the menu pauses the island.", "src": "ENDE.PAS:320" },
+    { "from": "idle", "to": "cancel-held", "event": "down-cancel", "actions": ["pressed = 1"], "calls": ["DrawPressedEndMenuButton", "PlaySoundEffect"], "doc": "Cancel button goes down with sound 8.", "src": "ENDE.PAS:190" },
+    { "from": "idle", "to": "quit-held", "event": "down-quit", "actions": ["pressed = 7"], "calls": ["DrawPressedEndMenuButton", "PlaySoundEffect"], "doc": "Quit button goes down with sound 8.", "src": "ENDE.PAS:204" },
+    { "from": "idle", "to": "dragging", "event": "down-title", "actions": ["pressed = 2"], "doc": "Title bar grabbed; the cursor offset is stored and the window collapses to 16 pixels.", "src": "ENDE.PAS:211" },
+    { "from": "dragging", "to": "dragging", "event": "drag", "doc": "The window follows the cursor within the screen.", "src": "ENDE.PAS:229" },
+    { "from": "dragging", "to": "idle", "event": "up", "actions": ["pressed = 0"], "doc": "Releasing restores the full height.", "src": "ENDE.PAS:284" },
+    { "from": "cancel-held", "to": "closed", "event": "up", "guard": "release_inside", "actions": ["pressed = 0"], "calls": ["RestoreReleasedEndMenuButton", "ResumeMainAnimationTimer"], "doc": "Released on the cancel button: the menu hides and the game continues.", "src": "ENDE.PAS:248" },
+    { "from": "cancel-held", "to": "idle", "event": "up", "guard": "!release_inside", "actions": ["pressed = 0"], "doc": "Released elsewhere: the button pops up and nothing happens.", "src": "ENDE.PAS:245" },
+    { "from": "quit-held", "to": "quitting", "event": "up", "guard": "release_inside", "actions": ["pressed = 0", "quit_in_progress = 1"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "Released on quit: the island is saved to Last.map and the farewell movie starts.", "src": "ENDE.PAS:273" },
+    { "from": "quit-held", "to": "idle", "event": "up", "guard": "!release_inside", "actions": ["pressed = 0"], "doc": "Released elsewhere: quit is not triggered.", "src": "ENDE.PAS:265" },
+    { "from": "idle", "to": "closed", "event": "key-cancel", "guard": "!quit_in_progress", "calls": ["ResumeMainAnimationTimer"], "doc": "Space or Escape closes the menu and resumes the game.", "src": "ENDE.PAS:370" },
+    { "from": "idle", "to": "quitting", "event": "key-enter", "actions": ["quit_in_progress = 1"], "calls": ["SaveGameToFile", "SCHLUSS.ShowQuitMovie"], "doc": "Return quits directly, saving Last.map first.", "src": "ENDE.PAS:378" },
+    { "from": "quitting", "to": "closed", "event": "movie-returned", "actions": ["quit_in_progress = 0"], "doc": "ShowQuitMovie returns while the movie plays; the flag is cleared. The program itself ends later in FinishEndingMovie.", "src": "ENDE.PAS:277" }
   ],
   "notes": [
-    "Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:210, ENDE.PAS:269); the model folds both into down-cancel.",
-    "FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:376); it runs on every Hide, including the quit path.",
-    "The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:230, ENDE.PAS:297)."
+    "Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:195, ENDE.PAS:254); the model folds both into down-cancel.",
+    "FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:355); it runs on every Hide, including the quit path.",
+    "The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:215, ENDE.PAS:282)."
   ]
 }

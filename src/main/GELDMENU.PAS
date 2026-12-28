@@ -1257,9 +1257,6 @@ end;
 { ADDRESS: MAIN 0x000e270f }
 procedure TGeldmenuform.DrawFinanceAccountValues;
 const
-{$IFNDEF WIN32}
-  RenovationStorageSizeCheck = 1 div Ord(SizeOf(DATEN.PadData1200_00CA) = 128);
-{$ENDIF}
   AdvertisingCaptionSizeCheck = 1 div Ord(SizeOf(MAP.TAdvertisingCaptions) = 168);
   RenovationCaptionSizeCheck = 1 div Ord(SizeOf(MAP.TRenovationCaptions) = 126);
 var

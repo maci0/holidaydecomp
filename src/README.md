@@ -5,7 +5,6 @@ All editions build `main/HOLIDAY.DPR`. `EXPANDED` selects the code of 1997, `ENG
 | Directory | Ownership |
 | --- | --- |
 | `main/` | Shared game program and reconstructed retail Pascal units, ordered for the native compiler |
-| `win32/` | Win32 data-span support unit (`SPANDATA.PAS`) shared by 32-bit Classic and Plus |
 | `plus/` | Plus-only units (`PLUSVIEW`, `PLUSKEYS`, `PLUSTEXT`, `FRAMES`, `PERFVIEW`, plus `lan/` and `achievements/`) |
 | `forms/` | Canonical form model with overrides per edition |
 | `forms/main/`, `forms/english/`, `forms/erweitert/`, `forms/japan/` | Generated text snapshots |
