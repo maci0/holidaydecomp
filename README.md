@@ -42,11 +42,11 @@ All versions build from [one Pascal source tree](src/main).
 
 ## Status
 
-Both retail executables match completely. The graphs show function-by-function verification ([measurement](docs/measurement.md#status-graphs), [STATUS.md](STATUS.md)). Naming and annotations remain in progress.
+Both retail executables rebuild byte for byte. The graphs also show the German game's functions one by one: the only one without a match of its own is a span Rebrew cannot extract, and the file match covers its bytes ([measurement](docs/measurement.md#status-graphs), [STATUS.md](STATUS.md)). Naming and annotations remain in progress.
 
-![Code accounting, function verdicts and packaged-file equality for the German and English targets](assets/reconstruction-status.svg)
+![Both rebuilt retail files are identical to the originals; function matches and origin of the code for the German one](assets/reconstruction-status.svg)
 
-![Address-ordered function map of verdicts per target](assets/function-map.svg)
+![Address-ordered map of the German game's functions and their verdicts](assets/function-map.svg)
 
 ## Build
 

@@ -436,7 +436,8 @@
         "covered_bytes": 43643
       }
     ],
-    "accounted_text_bytes": 407191,
+    "matched_text_bytes": 407112,
+    "library_text_bytes": 178211,
     "total_text_bytes": 601310
   },
   "english_measurement": {
@@ -639,7 +640,8 @@
         "covered_bytes": 43899
       }
     ],
-    "accounted_text_bytes": 61977,
+    "matched_text_bytes": 61146,
+    "library_text_bytes": 178154,
     "total_text_bytes": 616896
   }
 }

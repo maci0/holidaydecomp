@@ -6,6 +6,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import unit_names
@@ -39,6 +40,15 @@ def source_hash() -> str:
     for path in sorted(paths):
         digest.update(path.relative_to(ROOT).as_posix().encode() + b"\0" + path.read_bytes())
     return digest.hexdigest()
+
+
+def library_text_bytes(link_map: Path) -> int:
+    """Code bytes of the units in DCC's map that have no source here: the Delphi library."""
+    units = {path.stem.upper() for path in source_paths()}
+    segments = re.findall(r"^ \w{4}:\w{4}\s+(\w+)H\s+(\S+)\s+CODE\s*$", link_map.read_text("latin-1"), re.M)
+    if not units <= {name.upper() for _, name in segments}:
+        raise SystemExit(f"{link_map} lacks some source units; rebuild it")
+    return sum(int(size, 16) for size, name in segments if name.upper() not in units)
 
 
 def report(measure: bool = False) -> dict:
@@ -85,7 +95,8 @@ def report(measure: bool = False) -> dict:
             "rebuilt_sha256": hashlib.sha256(rebuilt.data).hexdigest(),
             "segments": [{"index": index, "bytes": size, "covered_bytes": count}
                          for index, size, count in segments],
-            "accounted_text_bytes": accounting["accounted_text_bytes"],
+            "matched_text_bytes": accounting["matched_bytes"],
+            "library_text_bytes": library_text_bytes((ROOT / raw).with_suffix(".MAP")),
             "total_text_bytes": accounting["total_text_bytes"],
         }
 

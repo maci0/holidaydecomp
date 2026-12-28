@@ -20,7 +20,12 @@ The receipt records same-offset bytes and complete-file equality separately from
 
 ## Status graphs
 
-`make status-graphics` renders the README graphs from Rebrew's status and [status.json](../status.json) (`make check` fails if stale). Raw-file rows reflect complete-file equality, separate from function verdicts. Main's 37 non-EXACT functions are 36 library-derived procedures plus one span Rebrew cannot extract. Because the English inventory includes unreviewed discovery heads, only the 157 procedures with English address comments carry verdicts.
+`make status-graphics` renders the README graphs from Rebrew's verdicts and [status.json](../status.json) (`make check` fails if stale).
+
+- **File match**: complete-file equality of the packaged image, separate from function verdicts.
+- **Function matches**: main's own functions. Its 36 library-derived procedures are left out. The one function without a match is a span Rebrew cannot extract.
+- **Code by origin**: `make status-measure` counts as library every unit in DCC's link map that has no source here. The rest is mostly class tables and text constants between functions.
+- **English** has only the file match: its inventory includes unreviewed discovery heads, and only the 157 procedures with English address comments carry verdicts.
 
 ## Procedure regions and far calls
 
