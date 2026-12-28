@@ -621,28 +621,31 @@ type
   TAuctionDecisionView = packed record
     FormPtr: Pointer;
     Bidder: SmallInt;
-    InitialBidAmount: LongInt;
-    BidLimits: array[1..8] of LongInt;
-    Selector: Word;
-    WorkBitmapPtr, AuctionBackgroundBitmapPtr, TitleStripWorkBitmapPtr,
-      AuctionPanelBitmapPtr, ButtonStripWorkBitmapPtr: Graphics.TBitmap;
-    WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: HDC;
-    BlitSourceDC: HDC;
-    AuctionAnimationBitmapPtr: Graphics.TBitmap;
-    AnimationBitmapDC: HDC;
-    BidderSeat: Word;
-    SavedOnlyByte, PressedRegion: Byte;
-    TitleCollapsed, UnusedAfterTitleCollapsed: Byte;
-    LastBidAmount: LongInt;
-    Phase: SmallInt;
-    Ticks, Limit, TickStamp: LongInt;
-    Active: Boolean;
-    UnusedAfterActive: Byte;
-    TextsPtr: Pointer;
-    StageSpriteFrame, SideSpriteFrame: Word;
-    StageSpriteAnimating, SideSpriteAnimating: Boolean;
-    SelectedSabotageItem: ShortInt;
-    UnusedAfterSelectedSabotageItem: Byte;
+    case Byte of
+      0: (InitialBidAmount: LongInt;
+          BidLimits: array[1..8] of LongInt;
+          Selector: Word;
+          WorkBitmapPtr, AuctionBackgroundBitmapPtr, TitleStripWorkBitmapPtr,
+            AuctionPanelBitmapPtr, ButtonStripWorkBitmapPtr: Graphics.TBitmap;
+          WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: HDC;
+          BlitSourceDC: HDC;
+          AuctionAnimationBitmapPtr: Graphics.TBitmap;
+          AnimationBitmapDC: HDC;
+          BidderSeat: Word;
+          SavedOnlyByte, PressedRegion: Byte;
+          TitleCollapsed, UnusedAfterTitleCollapsed: Byte;
+          LastBidAmount: LongInt;
+          Phase: SmallInt;
+          Ticks, Limit, TickStamp: LongInt;
+          Active: Boolean;
+          UnusedAfterActive: Byte;
+          TextsPtr: PAuctionCaptions;
+          StageSpriteFrame, SideSpriteFrame: Word;
+          StageSpriteAnimating, SideSpriteAnimating: Boolean;
+          SelectedSabotageItem: ShortInt;
+          UnusedAfterSelectedSabotageItem: Byte);
+      1: (Amounts: array[0..8] of LongInt;
+          SignedSelector: SmallInt);
   end;
   TWaveOutputStateView = packed record
     UnusedPrefix: array[0..3] of Byte;

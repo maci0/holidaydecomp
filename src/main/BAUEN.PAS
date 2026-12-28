@@ -1428,11 +1428,12 @@ end;
 { ADDRESS: MAIN 0x0015302e }
 procedure StepNextActorTask;
 var
-  UnusedFrameWord: Word;
-  UnusedLowByte: Byte absolute UnusedFrameWord;
+  UnusedFrameWord: packed record
+    LowByte, HighByte: Byte;
+  end;
 begin
   AIBuildStateText := 'Gar nix';
-  UnusedLowByte := 0;
+  UnusedFrameWord.LowByte := 0;
   Inc(MAP.AIConstruction.TaskIteration);
   if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > 0 then
     AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2

@@ -394,6 +394,11 @@ type
   PMenuEntryTable = ^TMenuEntryTable;
   TMenuTextLines = array[0..10] of string[255];
   PMenuTextLines = ^TMenuTextLines;
+const
+  AuctionCaptionCount = 12;
+type
+  TAuctionCaptions = array[0..AuctionCaptionCount - 1] of string[30];
+  PAuctionCaptions = ^TAuctionCaptions;
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
   TRiverRotations = array[0..3, 0..39] of Byte;
   TRoadRotations = array[0..3, 0..44] of Byte;

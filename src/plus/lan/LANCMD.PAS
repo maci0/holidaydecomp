@@ -130,7 +130,6 @@ var
   Point: TSignedMapPoint;
   Operation: AnsiChar;
   Argument: Byte;
-  Selection: TAuctionStateView absolute MAP.AuctionDecisions;
 begin
   Argument := 0;
   case MAP.ActiveMapToolMode of
@@ -156,7 +155,7 @@ begin
     MapToolSabotage:
       begin
         Operation := OpSabotage;
-        Argument := Selection.SelectedSabotageItem;
+        Argument := MAP.AuctionDecisions.SelectedSabotageItem;
         MAPCURS.ReadCursorMapCell(Point);
       end;
     else Exit;
@@ -179,10 +178,8 @@ begin
 end;
 
 procedure QueueBuildingAction(Action: Byte; Position: LongInt);
-var
-  Point: TSignedMapPoint absolute Position;
 begin
-  QueueCommand(OpBuildingAction, Action, Point.X, Point.Y, 0, 0);
+  QueueCommand(OpBuildingAction, Action, TSignedMapPoint(Position).X, TSignedMapPoint(Position).Y, 0, 0);
 end;
 
 procedure ShowTileCommandStatus(Status: Word);
