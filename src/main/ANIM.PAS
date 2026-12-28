@@ -1273,7 +1273,7 @@ end;
 procedure RecordActorSortEntry(ActorIndex: Word);
 begin
   VisibleActorsPtr^[VisibleActorCount].ActorIndex := ActorIndex;
-  VisibleActorsPtr^[VisibleActorCount].Key := MAP.SpriteBackgroundScratch.ScreenY;
+  VisibleActorsPtr^[VisibleActorCount].Key := MAP.SpriteRenderState.ScreenY;
 end;
 
 { ADDRESS: ENGLISH 0x001230ba }
@@ -1378,13 +1378,13 @@ begin
 {$ENDIF}
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;
-  MAP.SpriteBackgroundScratch.ClipHeight :=
+  MAP.SpriteRenderState.BackgroundHeight :=
     SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
-  MAP.SpriteBackgroundScratch.ClipWidth :=
+  MAP.SpriteRenderState.BackgroundWidth :=
     SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
-  MAP.SpriteBackgroundScratch.ClipSourceX :=
+  MAP.SpriteRenderState.BackgroundSourceX :=
     SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceX;
-  MAP.SpriteBackgroundScratch.ClipSourceY :=
+  MAP.SpriteRenderState.BackgroundSourceY :=
     SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
   case MAP.Slots^[ActorIndex].Kind of
     MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
@@ -1405,34 +1405,34 @@ begin
     if ActorIndex = 0 then
       MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
   end;
-  ProjectActorToScreenCoords(MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, ActorIndex);
+  ProjectActorToScreenCoords(MAP.SpriteRenderState.ScreenX, MAP.SpriteRenderState.ScreenY, ActorIndex);
   MAP.Slots^[ActorIndex].UnusedSlotFlag := 0;
-  MAP.Slots^[ActorIndex].ScreenLeft := MAP.SpriteBackgroundScratch.ScreenX;
-  MAP.Slots^[ActorIndex].ScreenTop := MAP.SpriteBackgroundScratch.ScreenY;
-  MAP.Slots^[ActorIndex].ScreenWidth := MAP.SpriteBackgroundScratch.ClipWidth;
-  MAP.Slots^[ActorIndex].ScreenHeight := MAP.SpriteBackgroundScratch.ClipHeight;
+  MAP.Slots^[ActorIndex].ScreenLeft := MAP.SpriteRenderState.ScreenX;
+  MAP.Slots^[ActorIndex].ScreenTop := MAP.SpriteRenderState.ScreenY;
+  MAP.Slots^[ActorIndex].ScreenWidth := MAP.SpriteRenderState.BackgroundWidth;
+  MAP.Slots^[ActorIndex].ScreenHeight := MAP.SpriteRenderState.BackgroundHeight;
 {$IFDEF PLUS}
   if not MAPRENDER.MapReady then
     PLUSVIEW.MapSurfaceBlt(
-      MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
-      MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
-      MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
+      MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteRenderState.ScreenX,
+      MAP.SpriteRenderState.ScreenY, MAP.SpriteRenderState.BackgroundWidth, MAP.SpriteRenderState.BackgroundHeight,
+      MAP.MainMapCanvasHandle, MAP.SpriteRenderState.ScreenX, MAP.SpriteRenderState.ScreenY, SRCCOPY);
 {$ELSE}
   WinProcs.BitBlt(
-    MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteBackgroundScratch.ScreenX,
-    MAP.SpriteBackgroundScratch.ScreenY, MAP.SpriteBackgroundScratch.ClipWidth, MAP.SpriteBackgroundScratch.ClipHeight,
-    MAP.MainMapCanvasHandle, MAP.SpriteBackgroundScratch.ScreenX, MAP.SpriteBackgroundScratch.ScreenY, SRCCOPY);
+    MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteRenderState.ScreenX,
+    MAP.SpriteRenderState.ScreenY, MAP.SpriteRenderState.BackgroundWidth, MAP.SpriteRenderState.BackgroundHeight,
+    MAP.MainMapCanvasHandle, MAP.SpriteRenderState.ScreenX, MAP.SpriteRenderState.ScreenY, SRCCOPY);
 {$ENDIF}
   if (MAP.Slots^[ActorIndex].Kind = MAP.Airplane1ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.Airplane2ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.Airplane3ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.HelicopterActorKind) then
-    MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 2000;
+    MAP.SpriteRenderState.ScreenY := MAP.SpriteRenderState.ScreenY + 2000;
   if (MAP.Slots^[ActorIndex].Kind = MAP.AirplaneShadow1ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.AirplaneShadow2ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.AirplaneShadow3ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.HelicopterShadowActorKind) then
-    MAP.SpriteBackgroundScratch.ScreenY := MAP.SpriteBackgroundScratch.ScreenY + 1000;
+    MAP.SpriteRenderState.ScreenY := MAP.SpriteRenderState.ScreenY + 1000;
   if Integer(ActorIndex) > LastReservedActorSlot then
     RecordActorSortEntry(ActorIndex);
 end;
@@ -1559,7 +1559,7 @@ var
   ProjectedColumn: SmallInt absolute MAP.ProjectedTileColumn;
   ProjectedRow: SmallInt absolute MAP.ProjectedTileRow;
   Frame: Byte;
-  Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
+  Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderState;
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionTables;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;

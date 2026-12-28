@@ -597,16 +597,15 @@ type
     UnusedBeforeKind: array[0..3] of Byte;
     Kind: Byte;
     UnusedAfterKind: Byte;
-    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: SmallInt;
-    UnusedBeforeClipPosition: array[0..1] of Byte;
-    ClipX, ClipY: SmallInt;
-  end;
-  TSpriteBackgroundScratchView = packed record
-    Prefix: array[0..39] of Byte;
-    ClipHeight, ClipWidth, ClipSourceX, ClipSourceY: Word;
-    SkippedBeforeScreen: array[0..5] of Byte;
-    ScreenX, ScreenY: SmallInt;
-    UnusedTail: array[0..1] of Byte;
+    case Boolean of
+      False: (ClipHeight, ClipWidth, ClipSourceX, ClipSourceY, ClipMaskX, ClipMaskY: SmallInt;
+        UnusedBeforeClipPosition: array[0..1] of Byte;
+        ClipX, ClipY: SmallInt;
+        UnusedTail: array[0..1] of Byte);
+      True: (BackgroundHeight, BackgroundWidth, BackgroundSourceX, BackgroundSourceY: Word;
+        BackgroundMaskX, BackgroundMaskY: SmallInt;
+        UnusedBeforeScreenPosition: array[0..1] of Byte;
+        ScreenX, ScreenY: SmallInt);
   end;
   TBitmapCanvasHandles = packed record
     case Byte of
@@ -754,13 +753,12 @@ const
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70 + (SizeOf(HDC) - SizeOf(Word)));
-  SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 58);
+  SpriteRenderStateSizeCheck = 1 div Ord(SizeOf(TSpriteRenderStateView) = 60);
   WindowUiStateSizeCheck = 1 div Ord(SizeOf(TWindowUiStateView) = 96);
   BitmapCanvasHandlesSizeCheck = 1 div Ord(SizeOf(TBitmapCanvasHandles) = 18 * SizeOf(HDC));
   EndMenuResourceStateSizeCheck = 1 div Ord(SizeOf(TEndMenuResourceState) = 10);
   ConstructionCostsSizeCheck = 1 div Ord(SizeOf(TConstructionCosts) = 8);
   EconomyModelStateSizeCheck = 1 div Ord(SizeOf(TEconomyModelStateView) = 32);
-  SpriteBackgroundScratchSizeCheck = 1 div Ord(SizeOf(TSpriteBackgroundScratchView) = 60);
   AdditionalBitmapStorageSizeCheck = 1 div Ord(SizeOf(TAdditionalBitmapSlots) = 16);
   UnassignedSpawnOrigin = $FFFF;
 
@@ -1093,8 +1091,7 @@ var
   ProjectedTileColumn: Word;
   VisibleActorCount: SmallInt;
   VisibleActorsPtr: PActorSortEntries;
-  SpriteRenderScratchStorage: array[0..59] of Byte;
-  SpriteBackgroundScratch: TSpriteBackgroundScratchView absolute SpriteRenderScratchStorage;
+  SpriteRenderState: TSpriteRenderStateView;
   SpawnOriginPosition: LongInt;
   SpawnOriginLowWord: Word absolute SpawnOriginPosition;
   PointerInput: TPointerInputState;

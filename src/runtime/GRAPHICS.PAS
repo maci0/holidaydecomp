@@ -2455,7 +2455,9 @@ type
     procedure AddHandle(Handle: Word);
   end;
 var
-  UnknownHandleCache1, UnknownHandleCache2, UnknownHandleCache3: THandleCache;
+  { Borland's shipped Delphi 1.0 GRAPHICS.DCU constructs these three caches in
+    unit init and never references them in any of its 328 code blocks. }
+  UnreferencedHandleCache1, UnreferencedHandleCache2, UnreferencedHandleCache3: THandleCache;
   IconHandleCache: THandleCache;
   MetafileFormatText, IconFormatText, BitmapFormatText: string[15];
 
@@ -3960,9 +3962,9 @@ begin
   PenManager := TResourceManager.Create(SizeOf(TPenData));
   BrushManager := TResourceManager.Create(SizeOf(TBrushData));
   BitmapCanvasList := TList.Create;
-  UnknownHandleCache1 := THandleCache.Create;
-  UnknownHandleCache2 := THandleCache.Create;
-  UnknownHandleCache3 := THandleCache.Create;
+  UnreferencedHandleCache1 := THandleCache.Create;
+  UnreferencedHandleCache2 := THandleCache.Create;
+  UnreferencedHandleCache3 := THandleCache.Create;
   IconHandleCache := THandleCache.Create;
   IconHandleCache.AddHandle(StockIcon);
   CanvasList := TList.Create;

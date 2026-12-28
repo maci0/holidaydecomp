@@ -1054,8 +1054,8 @@ const
 {$ENDIF}
 type
   TAccountingLedgerView = packed record
-    Prefix: array[0..103] of Byte;
-    OwnerLedgerRows: array[0..11, 0..7] of LongInt;
+    Header: TAccountingStateHeaderView;
+    OwnerLedgerRows: array[0..11, 1..8] of LongInt;
   end;
 var
   Ledger: TAccountingLedgerView absolute ProgramAndAccountingStorage;
