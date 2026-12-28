@@ -1974,7 +1974,6 @@ kbd {
 .teaser {
   background: var(--lagoon);
 }
-.teaser .wrap,
 .tail {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -1982,13 +1981,26 @@ kbd {
   align-items: start;
   padding-block: 64px;
 }
+.teaser .wrap {
+  display: grid;
+  gap: 24px;
+  padding-block: clamp(32px, 6vw, 72px);
+}
+.postcard {
+  display: grid;
+  align-items: start;
+  gap: 20px 56px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+.teaser .controls {
+  align-items: center;
+}
 .teaser h2 {
   font-size: clamp(3rem, 1.8rem + 4.6vw, 6rem);
   line-height: 0.86;
 }
 .teaser p {
   max-width: 60ch;
-  margin-bottom: 22px;
   font-size: 1.125rem;
 }
 .tail h2 {
@@ -2467,7 +2479,7 @@ kbd {
     width: 84px;
     height: 84px;
   }
-  .teaser .wrap,
+  .postcard,
   .tail {
     grid-template-columns: 1fr;
     gap: 14px;

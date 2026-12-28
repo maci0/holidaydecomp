@@ -235,9 +235,22 @@ export function renderHome(ctx: HomeContext): () => void {
 
   // ---------- below the picture ----------
   const first = FIRST.filter(([id]) => byId.has(id)).slice(0, 8);
-  const teaser =
-    curiosities.find((c) => c.machine === "ui-main-shortcuts") ??
-    curiosities[0];
+  const postcards = curiosities.filter((c) => byId.has(c.machine));
+  let postcardIndex = Math.max(
+    0,
+    postcards.findIndex((c) => c.machine === "ui-main-shortcuts"),
+  );
+  const postcardTitle = h("h2", {});
+  const postcardText = h("p", {});
+  const postcardLink = h("a", { class: "btn solid big" }, "Run this machine");
+  const showPostcard = (): void => {
+    const postcard = postcards[postcardIndex];
+    postcardTitle.textContent = postcard.title;
+    postcardText.textContent = postcard.text;
+    postcardLink.setAttribute("href", `#/m/${postcard.machine}`);
+  };
+  if (postcards.length) showPostcard();
+
   const total = (pick: (e: Entry) => number): number =>
     index.reduce((a, e) => a + pick(e), 0);
   const content: Child[] = [
@@ -313,31 +326,51 @@ export function renderHome(ctx: HomeContext): () => void {
         h("small", {}, "Open the graph"),
       ),
     ),
-    teaser
+    postcards.length
       ? h(
           "section",
           { class: "teaser" },
           h(
             "div",
             { class: "wrap" },
-            h("h2", {}, teaser.title),
             h(
               "div",
-              {},
-              h("p", {}, teaser.text),
+              {
+                class: "postcard",
+                "aria-live": "polite",
+                "aria-atomic": "true",
+              },
+              postcardTitle,
+              postcardText,
+            ),
+            h(
+              "div",
+              { class: "controls" },
+              postcardLink,
+              postcards.length > 1
+                ? h(
+                    "button",
+                    {
+                      class: "btn big",
+                      type: "button",
+                      onclick: () => {
+                        postcardIndex =
+                          (postcardIndex +
+                            1 +
+                            Math.floor(
+                              Math.random() * (postcards.length - 1),
+                            )) %
+                          postcards.length;
+                        showPostcard();
+                      },
+                    },
+                    "Surprise me",
+                  )
+                : null,
               h(
-                "div",
-                { class: "controls" },
-                h(
-                  "a",
-                  { class: "btn solid big", href: `#/m/${teaser.machine}` },
-                  "Try the shortcut",
-                ),
-                h(
-                  "a",
-                  { class: "btn big", href: "#/curiosities" },
-                  `See all ${curiosities.length} curiosities`,
-                ),
+                "a",
+                { href: "#/curiosities" },
+                `See all ${curiosities.length} curiosities`,
               ),
             ),
           ),
