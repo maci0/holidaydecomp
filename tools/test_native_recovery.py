@@ -859,7 +859,7 @@ _LINKED_DATA = {
     0x14C5: ('BuildMenuCycleKeys', -5), 0x14D1: ('BuildMenuCycleKeys', 7),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
     0x651A: ('ModeButtonStates', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),
-    0x723C: ('SoundReplayCountdownAnchor', -2),
+    0x723C: ('SoundReplayCountdowns', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('CompactActorFrameTablePtr', 0), 0x6FC8: ('CompactActorFrameTablePtr', 2), 0x6FD8: ('Slots', 2),
     0x6FE6: ('ActorSpriteHalfWidth', 0), 0x6FE8: ('SpriteHalfHeight', 0),
@@ -880,9 +880,9 @@ _LINKED_DATA = {
     0x6FFE: ('VisibleActorCount', 0),
     0x6FCC: ('InitialEffectTileTravelCount', 0), 0x7040: ('SpawnOriginPosition', 0), 0x7042: ('SpawnOriginPosition', 2),
     0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
-    0x728E: ('WaveMixerStorage', 72), 0x7290: ('WaveMixerStorage', 74),
-    0x733A: ('WaveMixerStorage', 244), 0x733C: ('WaveMixerStorage', 246),
-    0x733E: ('WaveMixerStorage', 248), 0x7340: ('WaveMixerStorage', 250),
+    0x728E: ('WaveEffectHandles', -4), 0x7290: ('WaveEffectHandles', -2),
+    0x733A: ('WaveMixSession', 0), 0x733C: ('WaveMixerActive', 0),
+    0x733E: ('WaveStereoVolume', 0), 0x7340: ('WaveStereoVolume', 2),
 }
 
 
@@ -2590,7 +2590,7 @@ class NativeRecoveryTest(unittest.TestCase):
         original_targets = decompile.internal_call_address_targets(native)
         targets = decompile.internal_call_address_targets(rebuilt)
         data = {0x54F2: ('TileRenderDefinitionsPtr', 0), 0x5514: ('TileOwnerIdMap', 0),
-                0x6F20: ('GlobalStatisticsSlotStorage', 2), 0x7372: ('BuildingAttributesPtr', 0)}
+                0x6F20: ('GlobalStatisticsPtr', 0), 0x7372: ('BuildingAttributesPtr', 0)}
         for start, size in ((0x0EDA, 884), (0x124E, 907)):
             with self.subTest(start=hex(start)):
                 reference = native.segments[15].at(start, size)
@@ -4370,7 +4370,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('ContextHintFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
-                    0x65C0: ('SabotageWindowStorage', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
+                    0x65C0: ('SabotageFormPtr', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
                     0x6FB4: ('MenuFormPtr', 0), 0x723A: ('OverviewMapFormPtr', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
@@ -6986,7 +6986,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('SharedButtonBitmaps', 4 * i) for i in range(9)})
-        bindings[0x6EDA] = ('MapFileCacheStorage', 6)
+        bindings[0x6EDA] = ('MapFileCacheLoaded', 0)
         bindings[0x6612] = ('EndFormPtr', 0)
         bindings[0x6ED2] = ('LoadGameFormPtr', 2)
         bindings.update({0x66CA + offset: ('StartScenarioDescriptions', offset - 516)

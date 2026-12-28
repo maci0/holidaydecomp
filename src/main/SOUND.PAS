@@ -38,9 +38,6 @@ type
     X: Word;
     Y: Word;
   end;
-  { 42 is MAP.SoundEffectCount; MAP is not visible in this interface. }
-  TSoundReplayCountdownTable = array[1..42] of Word;
-  PSoundReplayCountdownTable = ^TSoundReplayCountdownTable;
   TSoundReplayDelayTable = array[1..42] of Word;
   TSoundEffectLoadedTable = array[1..42] of Boolean;
   TOverviewOutlineGeometryTable = array[0..3, 0..9] of SmallInt;
@@ -61,14 +58,6 @@ type
     NotifyWindow: Word;
     Flags: LongInt;
     Loops: Word;
-  end;
-  TWaveMixerPlaybackView = packed record
-    ReplayCountdownTail: array[5..40] of Word;
-    Waves: array[0..42] of LongInt; { Waves[0] overlaps countdowns 41..42; 1..MAP.SoundEffectCount used }
-    MixSession: Word;
-    Active: Boolean;
-    UnusedAfterActive: Byte;
-    StereoVolume: LongInt;
   end;
 procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);

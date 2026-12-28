@@ -54,12 +54,6 @@ type
   end;
   TSabotageDetailLabels = array[0..1] of string[20];
   PSabotageDetailLabels = ^TSabotageDetailLabels;
-  TSabotageWindowView = packed record
-    Form: Pointer;
-    BackgroundBitmap, PreviewBitmap, PressedButtonBitmap: Graphics.TBitmap;
-    PressedControlIndex, UnusedAfterPressedControlIndex: Byte;
-    DetailLabels: PSabotageDetailLabels;
-  end;
   TSabotageListEntry = packed record
     Name: string[20];
     ImageName: string[12];

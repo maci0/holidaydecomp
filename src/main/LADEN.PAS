@@ -14,11 +14,6 @@ type
     Text: string[255];
     Next: PMapFileNameNode;
   end;
-  TMapFileNameCache = packed record
-    Head: PMapFileNameNode;
-    Count: Integer;
-    Loaded: Boolean;
-  end;
   TMapFileNameRows = array[1..255] of string[255];
   PMapFileNameRows = ^TMapFileNameRows;
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
@@ -153,12 +148,7 @@ begin
 end;
 
 var
-{$IFDEF WIN32}
-  { The wider cache would overlap the options form pointer. }
-  MapFileCache: TMapFileNameCache;
-{$ELSE}
-  MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheStorage;
-{$ENDIF}
+  MapFileCacheHead: PMapFileNameNode absolute MAP.MapFileCacheHead;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000829da }
@@ -168,11 +158,11 @@ procedure ClearMapFileList;
 var
   FollowingNode: PMapFileNameNode;
 begin
-  while MapFileCache.Head <> nil do
+  while MapFileCacheHead <> nil do
   begin
-    FollowingNode := MapFileCache.Head^.Next;
-    FreeMem(MapFileCache.Head, SizeOf(TMapFileNameNode));
-    MapFileCache.Head := FollowingNode;
+    FollowingNode := MapFileCacheHead^.Next;
+    FreeMem(MapFileCacheHead, SizeOf(TMapFileNameNode));
+    MapFileCacheHead := FollowingNode;
   end;
 end;
 
@@ -184,9 +174,9 @@ var
   FileNameNode: PMapFileNameNode;
 begin
   GetMem(FileNameNode, SizeOf(TMapFileNameNode));
-  FileNameNode^.Next := MapFileCache.Head;
+  FileNameNode^.Next := MapFileCacheHead;
   FileNameNode^.Text := FileName;
-  MapFileCache.Head := FileNameNode;
+  MapFileCacheHead := FileNameNode;
 end;
 
 { ADDRESS: ENGLISH 0x00082a8c }
@@ -200,7 +190,7 @@ var
   Node: PMapFileNameNode;
 begin
   NodeIndex := 0;
-  Node := MapFileCache.Head;
+  Node := MapFileCacheHead;
   while (NodeIndex < FileIndex) and (Node <> nil) do
   begin
     Inc(NodeIndex);
@@ -234,7 +224,7 @@ begin
       Inc(MapFileCount);
     end;
   end;
-  MapFileCache.Count := MapFileCount;
+  MAP.MapFileCacheCount := MapFileCount;
 end;
 {$F+}
 
@@ -245,16 +235,16 @@ procedure TLadenForm.PopulateMapLoaderList;
 var
   RowIndex: Integer;
 begin
-  if not MapFileCache.Loaded then
+  if not MAP.MapFileCacheLoaded then
   begin
     ScanMapFiles;
-    MapFileCache.Loaded := True;
+    MAP.MapFileCacheLoaded := True;
   end;
   with MapList do
   begin
-    for RowIndex := 1 to MapFileCache.Count do
+    for RowIndex := 1 to MAP.MapFileCacheCount do
       PMapFileNameRows(Items)^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
-    ItemCount := MapFileCache.Count;
+    ItemCount := MAP.MapFileCacheCount;
     FirstVisibleIndex := 1;
   end;
 end;
@@ -301,7 +291,7 @@ begin
   PNativeLoaderUpButton(@UpButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp],
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed], '', GFX.FontBody, 57, 25, 28, 17);
-  MapFileCache.Loaded := False;
+  MAP.MapFileCacheLoaded := False;
   PopulateMapLoaderList;
   Height := 210;
   Width := 146;

@@ -235,10 +235,6 @@ type
     WaveValue: Byte;
   end;
   PGlobalStatistics = ^TGlobalStatistics;
-  TGlobalStatisticsSlot = packed record
-    UnusedPrefixWord: Word;
-    State: PGlobalStatistics;
-  end;
 const
   GlobalStatisticsSizeCheck = 1 div Ord(SizeOf(TGlobalStatistics) = 411);
 type

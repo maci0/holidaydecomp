@@ -1894,21 +1894,17 @@ end;
 { ADDRESS: ERWEITERT 0x00135293 }
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
-type
-  TSoundReplayCountdownView = packed record TicksRemaining: array[1..MAP.SoundEffectCount] of SmallInt; end;
 const
   FirstUpdatedActorSlot = MAP.LastReservedActorSlot + 1;
   EndOfFrameSequence = 255;
-  SoundCountdownViewSizeCheck = 1 div Ord(SizeOf(TSoundReplayCountdownView) = 84);
   EventActorSlotsSizeCheck = 1 div Ord(SizeOf(MAP.TActorStates) = 64040);
   ByteAnimationFrameTableSizeCheck = 1 div Ord(SizeOf(MAP.TByteAnimationFrameTable) = 7520);
   TerrainTransitionsSizeCheck = 1 div Ord(SizeOf(MAP.TTerrainTransitions) = 404);
 var
   Index, RoadPieceIndex, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;
-  SoundReplayCountdowns: TSoundReplayCountdownView absolute MAP.SoundReplayCountdownAnchor;
 begin
   for Index := 1 to SoundEffectCount do
-    if SoundReplayCountdowns.TicksRemaining[Index] > 0 then Dec(SoundReplayCountdowns.TicksRemaining[Index]);
+    if MAP.SoundReplayCountdowns[Index] > 0 then Dec(MAP.SoundReplayCountdowns[Index]);
   for Index := FirstUpdatedActorSlot to LastActorSlotIndex do
   begin
     OBJEKT.AdvanceActorSlotState(Index);

@@ -950,8 +950,12 @@ var
   SavedMainWindowPosition: TSavedWindowPosition;
   AuctionDecisions: TAuctionDecisionView;
   SabotageActionsPtr: Pointer;
-  SabotageWindowStorage: array[0..21] of Byte;
-  SabotageFormPtr: Pointer absolute SabotageWindowStorage;
+  SabotageFormPtr: Pointer;
+  SabotageBackgroundBitmap: Pointer;
+  SabotagePreviewBitmap: Pointer;
+  SabotagePressedButtonBitmap: Pointer;
+  SabotagePressedControlIndex: Byte;
+  SabotageDetailLabelsPtr: Pointer;
   GameCalendar: Pointer;
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
@@ -1033,7 +1037,9 @@ var
 {$ENDIF}
   StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
-  MapFileCacheStorage: array[0..7] of Byte;
+  MapFileCacheHead: Pointer;
+  MapFileCacheCount: SmallInt;
+  MapFileCacheLoaded: Boolean;
   OptionsFormPtr: Pointer;
   HighscoreFormPtr: Pointer;
   HighScoreTablePtr: Pointer;
@@ -1061,7 +1067,8 @@ var
   PlacementNodeCount: Word;
   LodgingCount: Word;
   FacilityCount: Word;
-  GlobalStatisticsSlotStorage: array[0..5] of Byte;
+  UnusedAfterFacilityCount: Word;
+  GlobalStatisticsPtr: Pointer;
   ActorStatusPtr: PActorStatusTable;
   ActorLoanRequestFlags: array[0..7] of Byte;
   ActorLedgerAndWave: TActorLedgerAndWaveView;
@@ -1120,10 +1127,11 @@ var
   AIBuildStateText: string[255];
   MapWorkspacePointers: array[0..17] of Pointer;
   OverviewMapFormPtr: Pointer;
-  SoundReplayCountdownAnchor: TMapTilePoint;
-  { Countdown slots 3..4 following SoundReplayCountdownAnchor (1..2). }
-  SoundReplayCountdown34: TMapTilePoint;
-  WaveMixerStorage: array[0..251] of Byte;
+  SoundReplayCountdowns: array[1..SoundEffectCount] of SmallInt;
+  WaveEffectHandles: array[1..SoundEffectCount] of LongInt;
+  WaveMixSession: Word;
+  WaveMixerActive: Boolean;
+  WaveStereoVolume: LongInt;
   ContextHintFormPtr: Pointer;
   CurrencyFactor: LongInt;
   StatusMessagesPtr: Pointer;

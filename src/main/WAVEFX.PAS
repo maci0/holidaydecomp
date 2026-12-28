@@ -36,9 +36,6 @@ function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsL
   external 'WAVEMIX' index 5;
 function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 6;
 
-var
-  WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerStorage;
-
 { ADDRESS: ENGLISH 0x00083128 }
 { ADDRESS: ERWEITERT 0x00083128 }
 { ADDRESS: MAIN 0x00142453 }
@@ -49,10 +46,10 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
-    WaveMixer.StereoVolume :=
+    MAP.WaveStereoVolume :=
       MAP.WaveEffectsVolume * VolumePercentToWordScale +
       (MAP.WaveEffectsVolume * VolumePercentToWordScale) * StereoVolumeHighWordScale;
-    WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
+    WaveResult := waveOutSetVolume(0, MAP.WaveStereoVolume);
   end;
 end;
 
@@ -66,10 +63,10 @@ var
 begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
-    WaveMixer.StereoVolume :=
+    MAP.WaveStereoVolume :=
       MAP.NewsVolume * VolumePercentToWordScale +
       (MAP.NewsVolume * VolumePercentToWordScale) * StereoVolumeHighWordScale;
-    WaveResult := waveOutSetVolume(0, WaveMixer.StereoVolume);
+    WaveResult := waveOutSetVolume(0, MAP.WaveStereoVolume);
   end;
 end;
 
@@ -79,11 +76,11 @@ end;
 procedure DeactivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    WaveMixer.Active then
+    MAP.WaveMixerActive then
   begin
-    WaveMixFlushChannel(WaveMixer.MixSession, 0, 0, WaveMixAll);
-    WaveMixer.Active :=
-      WaveMixActivate(WaveMixer.MixSession, 0) <> 0;
+    WaveMixFlushChannel(MAP.WaveMixSession, 0, 0, WaveMixAll);
+    MAP.WaveMixerActive :=
+      WaveMixActivate(MAP.WaveMixSession, 0) <> 0;
   end;
 end;
 
@@ -93,9 +90,9 @@ end;
 procedure ActivateWaveMixer;
 begin
   if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    not WaveMixer.Active then
-    WaveMixer.Active :=
-      WaveMixActivate(WaveMixer.MixSession, 1) = 0;
+    not MAP.WaveMixerActive then
+    MAP.WaveMixerActive :=
+      WaveMixActivate(MAP.WaveMixSession, 1) = 0;
 end;
 
 { ADDRESS: ENGLISH 0x0008324c }
@@ -108,13 +105,13 @@ begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
-    if WaveMixer.MixSession = 0 then Exit;
-    WaveMixCloseChannel(WaveMixer.MixSession, 0, 0, WaveMixAll);
+    if MAP.WaveMixSession = 0 then Exit;
+    WaveMixCloseChannel(MAP.WaveMixSession, 0, 0, WaveMixAll);
     for WaveIndex := 1 to MAP.SoundEffectCount do
-      if WaveMixer.Waves[WaveIndex] <> 0 then
-        WaveMixFreeWave(WaveMixer.MixSession,
-          WaveMixer.Waves[WaveIndex]);
-    WaveMixCloseSession(WaveMixer.MixSession);
+      if MAP.WaveEffectHandles[WaveIndex] <> 0 then
+        WaveMixFreeWave(MAP.WaveMixSession,
+          MAP.WaveEffectHandles[WaveIndex]);
+    WaveMixCloseSession(MAP.WaveMixSession);
   end;
 end;
 
@@ -189,35 +186,35 @@ var
 begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
-    WaveResult := waveOutGetVolume(0, @WaveMixer.StereoVolume);
-    MAP.WaveEffectsVolume := (WaveMixer.StereoVolume and LowWordMask) div VolumePercentToWordScale;
+    WaveResult := waveOutGetVolume(0, @MAP.WaveStereoVolume);
+    MAP.WaveEffectsVolume := (MAP.WaveStereoVolume and LowWordMask) div VolumePercentToWordScale;
     MAP.NewsVolume := MAP.WaveEffectsVolume;
     MAP.WaveOutputState.SavedOutputVolume := MAP.WaveEffectsVolume;
     MAP.MidiVolumePercent := MAP.WaveEffectsVolume;
     { kept: the code below overwrites both stores before any read; dropping them changes the generated code. }
-    FillChar(WaveMixer.Waves[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
-    WaveMixer.MixSession := 0;
+    FillChar(MAP.WaveEffectHandles[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
+    MAP.WaveMixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);
     if WaveMixGetInfo(@Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
     Config.Size := SizeOf(TWaveMixConfigBuffer);
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
-    WaveMixer.MixSession := WaveMixConfigureInit(@Config);
+    MAP.WaveMixSession := WaveMixConfigureInit(@Config);
     for WaveIndex := 1 to MAP.SoundEffectCount do
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
-      WaveMixer.Waves[WaveIndex] := WaveMixOpenWave(WaveMixer.MixSession, @FileName[0], 0, 0, WaveMixFile);
-      SoundLoadedFlags[WaveIndex] := WaveMixer.Waves[WaveIndex] <> 0;
-      PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[WaveIndex] := 0;
+      MAP.WaveEffectHandles[WaveIndex] := WaveMixOpenWave(MAP.WaveMixSession, @FileName[0], 0, 0, WaveMixFile);
+      SoundLoadedFlags[WaveIndex] := MAP.WaveEffectHandles[WaveIndex] <> 0;
+      MAP.SoundReplayCountdowns[WaveIndex] := 0;
     end;
-    Error := WaveMixOpenChannel(WaveMixer.MixSession, 0, 0, WaveMixOpenAll);
+    Error := WaveMixOpenChannel(MAP.WaveMixSession, 0, 0, WaveMixOpenAll);
     if Error <> 0 then
     begin
       MessageBeep(DefaultMessageBeep);
       MessageBeep(DefaultMessageBeep);
     end;
-    WaveMixer.Active := False;
+    MAP.WaveMixerActive := False;
     ActivateWaveMixer;
   end;
 end;
@@ -237,18 +234,17 @@ begin
   begin
     if EffectIndex = MAP.SoundEffect3Alias then EffectIndex := SoundHorn;
     if EffectIndex = MAP.SoundEffect2Alias then EffectIndex := SoundChikli;
-    if PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] = 0 then
+    if MAP.SoundReplayCountdowns[EffectIndex] = 0 then
     begin
       Playback.Size := SizeOf(TWaveMixPlayParams);
-      Playback.MixSession := WaveMixer.MixSession;
+      Playback.MixSession := MAP.WaveMixSession;
       Playback.NotifyWindow := 0;
       Playback.Flags := WaveMixUseLruChannel;
       Playback.Loops := 0;
       Playback.Channel := 0;
-      Playback.Wave := WaveMixer.Waves[EffectIndex];
+      Playback.Wave := MAP.WaveEffectHandles[EffectIndex];
       WaveMixPlay(Playback);
-      PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] :=
-        SoundReplayDelays[EffectIndex];
+      MAP.SoundReplayCountdowns[EffectIndex] := SoundReplayDelays[EffectIndex];
     end;
   end;
 end;

@@ -132,8 +132,8 @@ var
   Effect: Integer;
 begin
   for Effect := 1 to SoundEffectCount do
-    if PSoundReplayCountdownTable(@SoundReplayCountdownAnchor)^[Effect] > 0 then
-      Dec(PSoundReplayCountdownTable(@SoundReplayCountdownAnchor)^[Effect]);
+    if MAP.SoundReplayCountdowns[Effect] > 0 then
+      Dec(MAP.SoundReplayCountdowns[Effect]);
 end;
 
 end.

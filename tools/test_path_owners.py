@@ -32,10 +32,10 @@ type TDirectoryPath=string[144]; PDirectoryPath=^TDirectoryPath;
 var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:string;
  MapsView,ScenarioView,SoundView:PDirectoryPath;
  ViewCaptured:array[0..18] of Word;
- BitmapCaptured:array[0..19]of Word;
+ BitmapCaptured:array[0..27]of Word;
  CompleteBitmapCaptured:array[0..71]of Word;
  TextCaptured:array[0..13]of Word;
- AuctionCaptured:array[0..27]of Word;
+ AuctionCaptured:array[0..29]of Word;
  SetupCaptured:array[0..15]of Word;
  ResourceCaptured:array[0..19]of Word;
  GridCaptured:array[0..17]of Word;
@@ -118,20 +118,22 @@ begin
  AuctionCaptured[11]:=SizeOf(MAP.AuctionDecisions.Selector);
  AuctionCaptured[12]:=Ofs(MAP.AuctionDecisions.SelectedSabotageItem);
  AuctionCaptured[13]:=SizeOf(MAP.AuctionDecisions.SelectedSabotageItem);
- AuctionCaptured[14]:=Ofs(MAP.SabotageWindowStorage);
- AuctionCaptured[15]:=SizeOf(MAP.SabotageWindowStorage);
- AuctionCaptured[16]:=Ofs(MAP.GameCalendar);
- AuctionCaptured[17]:=SizeOf(MAP.GameCalendar);
- AuctionCaptured[18]:=Ofs(MAP.SavedOnlyEventWord);
- AuctionCaptured[19]:=SizeOf(MAP.SavedOnlyEventWord);
- AuctionCaptured[20]:=Ofs(MAP.SavedMainWindowPosition);
- AuctionCaptured[21]:=SizeOf(MAP.SavedMainWindowPosition);
- AuctionCaptured[22]:=Ofs(MAP.SavedMainWindowPosition.Left);
- AuctionCaptured[23]:=SizeOf(MAP.SavedMainWindowPosition.Left);
- AuctionCaptured[24]:=Ofs(MAP.SavedMainWindowPosition.Top);
- AuctionCaptured[25]:=SizeOf(MAP.SavedMainWindowPosition.Top);
- AuctionCaptured[26]:=Ofs(MAP.AuctionDecisions.FormPtr);
- AuctionCaptured[27]:=SizeOf(MAP.AuctionDecisions.FormPtr);
+ AuctionCaptured[14]:=Ofs(MAP.SabotageFormPtr);
+ AuctionCaptured[15]:=SizeOf(MAP.SabotageFormPtr);
+ AuctionCaptured[16]:=Ofs(MAP.SabotageDetailLabelsPtr);
+ AuctionCaptured[17]:=SizeOf(MAP.SabotageDetailLabelsPtr);
+ AuctionCaptured[18]:=Ofs(MAP.GameCalendar);
+ AuctionCaptured[19]:=SizeOf(MAP.GameCalendar);
+ AuctionCaptured[20]:=Ofs(MAP.SavedOnlyEventWord);
+ AuctionCaptured[21]:=SizeOf(MAP.SavedOnlyEventWord);
+ AuctionCaptured[22]:=Ofs(MAP.SavedMainWindowPosition);
+ AuctionCaptured[23]:=SizeOf(MAP.SavedMainWindowPosition);
+ AuctionCaptured[24]:=Ofs(MAP.SavedMainWindowPosition.Left);
+ AuctionCaptured[25]:=SizeOf(MAP.SavedMainWindowPosition.Left);
+ AuctionCaptured[26]:=Ofs(MAP.SavedMainWindowPosition.Top);
+ AuctionCaptured[27]:=SizeOf(MAP.SavedMainWindowPosition.Top);
+ AuctionCaptured[28]:=Ofs(MAP.AuctionDecisions.FormPtr);
+ AuctionCaptured[29]:=SizeOf(MAP.AuctionDecisions.FormPtr);
 end;
 procedure CaptureBitmapSlots;
 begin
@@ -149,12 +151,20 @@ begin
  BitmapCaptured[11]:=SizeOf(MAP.SharedBitmapSlots.UpPressedBitmap);
  BitmapCaptured[12]:=Ofs(MAP.SharedBitmapSlots.DownPressedBitmap);
  BitmapCaptured[13]:=SizeOf(MAP.SharedBitmapSlots.DownPressedBitmap);
- BitmapCaptured[14]:=Ofs(MAP.WaveMixerStorage);
- BitmapCaptured[15]:=SizeOf(MAP.WaveMixerStorage);
- BitmapCaptured[16]:=Ofs(MAP.ContextHintFormPtr);
- BitmapCaptured[17]:=SizeOf(MAP.ContextHintFormPtr);
- BitmapCaptured[18]:=Ofs(MAP.CurrencyFactor);
- BitmapCaptured[19]:=SizeOf(MAP.CurrencyFactor);
+ BitmapCaptured[14]:=Ofs(MAP.SoundReplayCountdowns);
+ BitmapCaptured[15]:=SizeOf(MAP.SoundReplayCountdowns);
+ BitmapCaptured[16]:=Ofs(MAP.WaveEffectHandles);
+ BitmapCaptured[17]:=SizeOf(MAP.WaveEffectHandles);
+ BitmapCaptured[18]:=Ofs(MAP.WaveMixSession);
+ BitmapCaptured[19]:=SizeOf(MAP.WaveMixSession);
+ BitmapCaptured[20]:=Ofs(MAP.WaveMixerActive);
+ BitmapCaptured[21]:=SizeOf(MAP.WaveMixerActive);
+ BitmapCaptured[22]:=Ofs(MAP.WaveStereoVolume);
+ BitmapCaptured[23]:=SizeOf(MAP.WaveStereoVolume);
+ BitmapCaptured[24]:=Ofs(MAP.ContextHintFormPtr);
+ BitmapCaptured[25]:=SizeOf(MAP.ContextHintFormPtr);
+ BitmapCaptured[26]:=Ofs(MAP.CurrencyFactor);
+ BitmapCaptured[27]:=SizeOf(MAP.CurrencyFactor);
 end;
 procedure CaptureBindings;
 begin
@@ -455,14 +465,15 @@ class PathOwnerTest(unittest.TestCase):
                 self.assertEqual(instructions[-1].address + instructions[-1].size, end)
                 values = [i.operands[-1].imm for i in instructions
                           if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
-                self.assertEqual(len(values), 20)
+                self.assertEqual(len(values), 28)
                 scroll_base, hint_base = values[0], values[14]
                 self.assertEqual(values[::2], [
                     scroll_base, scroll_base, scroll_base + 0x32, scroll_base + 0x36,
                     scroll_base + 0x3A, scroll_base + 0x3E, scroll_base + 0x42,
-                    hint_base, hint_base + 0xFC, hint_base + 0x100,
+                    hint_base, hint_base + 0x54, hint_base + 0xFC, hint_base + 0xFE,
+                    hint_base + 0x100, hint_base + 0x104, hint_base + 0x108,
                 ])
-                self.assertEqual(values[1::2], [70, 70, 4, 4, 4, 4, 4, 252, 4, 4])
+                self.assertEqual(values[1::2], [70, 70, 4, 4, 4, 4, 4, 84, 168, 2, 1, 4, 4, 4])
 
     def test_all_bitmap_bank_fields_keep_native_offsets_and_widths(self):
         from capstone.x86 import X86_OP_IMM
@@ -523,12 +534,13 @@ class PathOwnerTest(unittest.TestCase):
                 instructions = decompile.engine().disasm(image.segments[segment - 1].data[entry:end], entry)
                 values = [i.operands[-1].imm for i in instructions
                           if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
-                self.assertEqual(len(values), 28)
+                self.assertEqual(len(values), 30)
                 mode, auction, sabotage = values[0], values[2], values[14]
                 self.assertEqual(values[::2], [mode, auction, auction, auction + 10, auction + 38,
-                                               auction + 42, auction + 118, sabotage, sabotage + 22,
-                                               auction - 6, auction - 4, auction - 4, auction - 2, auction])
-                self.assertEqual(values[1::2], [24, 120, 120, 4, 4, 2, 1, 22, 4, 2, 4, 2, 2, 4])
+                                               auction + 42, auction + 118, sabotage, sabotage + 18,
+                                               sabotage + 22, auction - 6, auction - 4, auction - 4,
+                                               auction - 2, auction])
+                self.assertEqual(values[1::2], [24, 120, 120, 4, 4, 2, 1, 4, 4, 4, 2, 4, 2, 2, 4])
 
     def test_setup_views_keep_storage_extents_and_string_capacities(self):
         from capstone.x86 import X86_OP_IMM

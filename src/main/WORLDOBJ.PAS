@@ -159,7 +159,7 @@ begin
 end;
 
 var
-  GlobalStatisticsSlot: DATEN.TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
+  GlobalStatistics: DATEN.PGlobalStatistics absolute MAP.GlobalStatisticsPtr;
 
 { ADDRESS: ENGLISH 0x00100466 }
 { ADDRESS: ERWEITERT 0x00100466 }
@@ -294,8 +294,8 @@ procedure AllocateGlobalStatisticsState;
 var
   UnusedFrameWord: Word;
 begin
-  GetMem(GlobalStatisticsSlot.State, SizeOf(DATEN.TGlobalStatistics));
-  with GlobalStatisticsSlot.State^ do
+  GetMem(GlobalStatistics, SizeOf(DATEN.TGlobalStatistics));
+  with GlobalStatistics^ do
   begin
     DATEN.ClearRegionStatistics(@CapacityBoard);
     DATEN.ClearRegionStatistics(@GuestBoard);
@@ -309,7 +309,7 @@ end;
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 begin
-  FreeMem(GlobalStatisticsSlot.State, SizeOf(DATEN.TGlobalStatistics));
+  FreeMem(GlobalStatistics, SizeOf(DATEN.TGlobalStatistics));
 end;
 
 { ADDRESS: ENGLISH 0x00100918 }
@@ -481,7 +481,7 @@ begin
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
         end;
@@ -492,7 +492,7 @@ begin
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
               LongInt(Rules^[Kind].Capacity);
@@ -504,7 +504,7 @@ begin
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
               LongInt(Rules^[Kind].Capacity);
@@ -514,14 +514,14 @@ begin
       MAP.AirportBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             if Region^.ClassNineOrTenTileCount = 1 then
               Inc(ClassNineOrTenRegionCount);
         end;
       MAP.HarborBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             if Region^.ClassNineOrTenTileCount = 1 then
               Inc(ClassNineOrTenRegionCount);
         end;
@@ -559,7 +559,7 @@ begin
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             CapacityBoard.Groups[-1].Total :=
               CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
         end;
@@ -570,7 +570,7 @@ begin
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
               LongInt(Rules^[Kind].Capacity);
@@ -582,7 +582,7 @@ begin
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
               LongInt(Rules^[Kind].Capacity);
@@ -592,14 +592,14 @@ begin
       MAP.AirportBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             if Region^.ClassNineOrTenTileCount = 0 then
               Dec(ClassNineOrTenRegionCount);
         end;
       MAP.HarborBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
-          with GlobalStatisticsSlot.State^ do
+          with GlobalStatistics^ do
             if Region^.ClassNineOrTenTileCount = 0 then
               Dec(ClassNineOrTenRegionCount);
         end;
@@ -1428,7 +1428,7 @@ end;
 procedure WriteFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, GlobalStatisticsSlot.State^, SizeOf(DATEN.TGlobalStatistics));
+  BlockWrite(StateFile, GlobalStatistics^, SizeOf(DATEN.TGlobalStatistics));
   BlockWrite(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockWrite(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));
@@ -1446,7 +1446,7 @@ end;
 procedure ReadFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, GlobalStatisticsSlot.State^, SizeOf(DATEN.TGlobalStatistics));
+  BlockRead(StateFile, GlobalStatistics^, SizeOf(DATEN.TGlobalStatistics));
   BlockRead(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockRead(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
   BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));

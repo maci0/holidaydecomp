@@ -1070,7 +1070,7 @@ var
   RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
   LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
   FacilityHead: SCHLUSS.PFacilityNode absolute FacilityHeadOffset;
-  GlobalAccountingSlot: DATEN.TGlobalStatisticsSlot absolute GlobalStatisticsSlotStorage;
+  GlobalStatistics: DATEN.PGlobalStatistics absolute GlobalStatisticsPtr;
 {$IFDEF WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
   CategoryIndex: ShortInt;
@@ -1236,7 +1236,7 @@ begin
                         LongInt(BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
                     NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
-                  NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 7), 7);
+                  NormalizeScorePercent(LongInt(GlobalStatistics^.WaveValue), 7), 7);
                 MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                       MAP.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
@@ -1453,7 +1453,7 @@ begin
       end;
     38:
       begin
-        with GlobalAccountingSlot.State^.GuestBoard.Groups[-1] do
+        with GlobalStatistics^.GuestBoard.Groups[-1] do
         begin
           Total := 0;
           for LoopIndex := 0 to 9 do Bands[LoopIndex] := 0;
@@ -1463,11 +1463,11 @@ begin
         begin
           with RegionCursor^ do
           begin
-            GlobalAccountingSlot.State^.GuestBoard.Total :=
-              GlobalAccountingSlot.State^.GuestBoard.Total + Boards[1].Total;
+            GlobalStatistics^.GuestBoard.Total :=
+              GlobalStatistics^.GuestBoard.Total + Boards[1].Total;
             for LoopIndex := 0 to 9 do
-              GlobalAccountingSlot.State^.GuestBoard.Bands[LoopIndex] :=
-                GlobalAccountingSlot.State^.GuestBoard.Bands[LoopIndex] + Boards[1].Bands[LoopIndex];
+              GlobalStatistics^.GuestBoard.Bands[LoopIndex] :=
+                GlobalStatistics^.GuestBoard.Bands[LoopIndex] + Boards[1].Bands[LoopIndex];
           end;
           RegionCursor := RegionCursor^.Next;
         end;
@@ -1590,7 +1590,7 @@ begin
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 16),
                       16),
-                    NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 17), 17)
+                    NormalizeScorePercent(LongInt(GlobalStatistics^.WaveValue), 17), 17)
                 else
                   MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
@@ -1601,7 +1601,7 @@ begin
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20),
                       20),
-                    NormalizeScorePercent(LongInt(GlobalAccountingSlot.State^.WaveValue), 21), 21);
+                    NormalizeScorePercent(LongInt(GlobalStatistics^.WaveValue), 21), 21);
                 MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                       LongInt(ValueRatioScore), 22), MAP.FirstWeightedScore, 23);

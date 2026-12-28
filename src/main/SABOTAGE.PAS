@@ -75,8 +75,11 @@ const
   SabotageAllowedKindFieldWidth = 5;
 
 var
-  SabotageWindowState: TSabotageWindowView absolute MAP.SabotageWindowStorage;
-  SaboForm: TSabowin absolute MAP.SabotageWindowStorage;
+  SaboForm: TSabowin absolute MAP.SabotageFormPtr;
+  SabotageBackgroundBitmap: Graphics.TBitmap absolute MAP.SabotageBackgroundBitmap;
+  SabotagePreviewBitmap: Graphics.TBitmap absolute MAP.SabotagePreviewBitmap;
+  SabotagePressedButtonBitmap: Graphics.TBitmap absolute MAP.SabotagePressedButtonBitmap;
+  SabotageDetailLabels: PSabotageDetailLabels absolute MAP.SabotageDetailLabelsPtr;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
   SabotageActions: PSabotageListEntries absolute MAP.SabotageActionsPtr;
 
@@ -144,7 +147,7 @@ begin
 {$ENDIF}
   case ControlIndex of
     SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
-    SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotageWindowState.PressedButtonBitmap.Canvas.Handle;
+    SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotagePressedButtonBitmap.Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, SabotageControlBounds[ControlIndex].Left,
     SabotageControlBounds[ControlIndex].Top,
@@ -162,32 +165,32 @@ end;
 { ADDRESS: MAIN 0x00052d67 }
 procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  SabotageWindowState.PressedControlIndex := SabotageNoPressedControl;
+  MAP.SabotagePressedControlIndex := SabotageNoPressedControl;
   if Button <> mbLeft then Exit;
   if PointInSabotageControl(X, Y, SabotageCloseRegion) then
   begin
-    SabotageWindowState.PressedControlIndex := SabotageCloseRegion;
+    MAP.SabotagePressedControlIndex := SabotageCloseRegion;
     Malbuttonpressed(SabotageCloseRegion);
     Saboimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
   else if PointInSabotageControl(X, Y, SabotageCancelRegion) then
   begin
-    SabotageWindowState.PressedControlIndex := SabotageCancelRegion;
+    MAP.SabotagePressedControlIndex := SabotageCancelRegion;
     Malbuttonpressed(SabotageCancelRegion);
     Saboimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
   else if PointInSabotageControl(X, Y, SabotageApplyRegion) then
   begin
-    SabotageWindowState.PressedControlIndex := SabotageApplyRegion;
+    MAP.SabotagePressedControlIndex := SabotageApplyRegion;
     Malbuttonpressed(SabotageApplyRegion);
     Saboimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end
   else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
-    SabotageWindowState.PressedControlIndex := SabotageTitleRegion;
+    MAP.SabotagePressedControlIndex := SabotageTitleRegion;
     GetCursorPos(DragOffset);
     DragOffset.X := DragOffset.X - SaboForm.Left;
     DragOffset.Y := DragOffset.Y - SaboForm.Top;
@@ -195,7 +198,7 @@ begin
   end
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
   begin
-    SabotageWindowState.PressedControlIndex := SabotageListRegion;
+    MAP.SabotagePressedControlIndex := SabotageListRegion;
     if (Y - SabotageControlBounds[SabotageListRegion].Top) div SabotageListRowHeight <= SabotageActionCount - 1 then
     begin
       MAP.AuctionDecisions.SelectedSabotageItem :=
@@ -214,7 +217,7 @@ procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y:
 var
   CursorPoint: TPoint absolute MAP.WindowDragCursor;
 begin
-  if (SabotageWindowState.PressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then
+  if (MAP.SabotagePressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then
   begin
     GetCursorPos(CursorPoint);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
@@ -230,7 +233,7 @@ end;
 procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if Button <> mbLeft then Exit;
-  if SabotageWindowState.PressedControlIndex = SabotageCloseRegion then
+  if MAP.SabotagePressedControlIndex = SabotageCloseRegion then
   begin
     Malbuttonunpressed(SabotageCloseRegion);
     Saboimage.Refresh;
@@ -243,7 +246,7 @@ begin
       MAP.ActiveMapToolMode := MapToolPointer;
     end;
   end
-  else if SabotageWindowState.PressedControlIndex = SabotageCancelRegion then
+  else if MAP.SabotagePressedControlIndex = SabotageCancelRegion then
   begin
     Malbuttonunpressed(SabotageCancelRegion);
     Saboimage.Refresh;
@@ -256,7 +259,7 @@ begin
       MAP.ActiveMapToolMode := MapToolPointer;
     end;
   end
-  else if SabotageWindowState.PressedControlIndex = SabotageApplyRegion then
+  else if MAP.SabotagePressedControlIndex = SabotageApplyRegion then
   begin
     Malbuttonunpressed(SabotageApplyRegion);
     Saboimage.Refresh;
@@ -265,7 +268,7 @@ begin
     MAP.SabotageTargetSelectionFlag := 1;
     if PointInSabotageControl(X, Y, SabotageApplyRegion) then SaboForm.Hide;
   end
-  else if SabotageWindowState.PressedControlIndex = SabotageTitleRegion then
+  else if MAP.SabotagePressedControlIndex = SabotageTitleRegion then
 {$IFDEF PLUS}
     SaboForm.ClientHeight := (SabotageControlBounds[SabotageWindowRegion].Bottom) * UIScale;
 {$ELSE}
@@ -322,7 +325,7 @@ begin
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 4 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    SabotageWindowState.DetailLabels^[0]);
+    SabotageDetailLabels^[0]);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 3 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
@@ -332,17 +335,17 @@ begin
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 2 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    SabotageWindowState.DetailLabels^[1]);
+    SabotageDetailLabels^[1]);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Bottom - SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     GFX.FormatScaledInteger(SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].Cost) + ' ' +
       MAP.SharedTextPointers.CurrencyTextPtr^);
-  SabotageWindowState.PreviewBitmap := Graphics.TBitmap.Create;
-  SabotageWindowState.PreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
+  SabotagePreviewBitmap := Graphics.TBitmap.Create;
+  SabotagePreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].ImageName);
-  SourceDC := SabotageWindowState.PreviewBitmap.Canvas.Handle;
+  SourceDC := SabotagePreviewBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
 {$ELSE}
@@ -353,7 +356,7 @@ begin
     SabotageControlBounds[SabotagePreviewRegion].Right - SabotageControlBounds[SabotagePreviewRegion].Left,
     SabotageControlBounds[SabotagePreviewRegion].Bottom - SabotageControlBounds[SabotagePreviewRegion].Top,
     SourceDC, 0, 0, SRCCOPY);
-  SabotageWindowState.PreviewBitmap.Free;
+  SabotagePreviewBitmap.Free;
   SaboForm.Saboimage.Refresh;
 end;
 
@@ -364,7 +367,7 @@ procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
+  SourceDC := SabotageBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
 {$ELSE}
@@ -388,11 +391,11 @@ begin
   SaboForm.Saboimage.ClientHeight := SabotageControlBounds[SabotageWindowRegion].Bottom;
   SaboForm.ClientWidth := SabotageControlBounds[SabotageWindowRegion].Right;
   SaboForm.ClientHeight := SabotageControlBounds[SabotageWindowRegion].Bottom;
-  SabotageWindowState.BackgroundBitmap := Graphics.TBitmap.Create;
-  SabotageWindowState.BackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
-  SabotageWindowState.PressedButtonBitmap := Graphics.TBitmap.Create;
-  SabotageWindowState.PressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
-  SourceDC := SabotageWindowState.BackgroundBitmap.Canvas.Handle;
+  SabotageBackgroundBitmap := Graphics.TBitmap.Create;
+  SabotageBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
+  SabotagePressedButtonBitmap := Graphics.TBitmap.Create;
+  SabotagePressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
+  SourceDC := SabotageBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
 {$ELSE}
@@ -420,8 +423,8 @@ end;
 procedure TSabowin.FormHide(Sender: TObject);
 begin
   PlaySoundEffect(SoundWindowClose);
-  SabotageWindowState.BackgroundBitmap.Free;
-  SabotageWindowState.PressedButtonBitmap.Free;
+  SabotageBackgroundBitmap.Free;
+  SabotagePressedButtonBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x00060d21 }
@@ -441,13 +444,13 @@ begin
   GetMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
   GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   GetMem(SabotageActions, SizeOf(TSabotageListEntries));
-  GetMem(SabotageWindowState.DetailLabels, SizeOf(TSabotageDetailLabels));
+  GetMem(SabotageDetailLabels, SizeOf(TSabotageDetailLabels));
   Assign(DataFile, MAP.TextDirectory + 'sabotage.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
-  SabotageWindowState.DetailLabels^[0] := Line;
+  SabotageDetailLabels^[0] := Line;
   ReadLn(DataFile, Line);
-  SabotageWindowState.DetailLabels^[1] := Line;
+  SabotageDetailLabels^[1] := Line;
   for ActionIndex := 0 to SabotageActionCount - 1 do
     if not Eof(DataFile) then
     begin
@@ -488,7 +491,7 @@ begin
   FreeMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
   FreeMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   FreeMem(SabotageActions, SizeOf(TSabotageListEntries));
-  FreeMem(SabotageWindowState.DetailLabels, SizeOf(TSabotageDetailLabels));
+  FreeMem(SabotageDetailLabels, SizeOf(TSabotageDetailLabels));
 end;
 
 { ADDRESS: ENGLISH 0x0006104e }
