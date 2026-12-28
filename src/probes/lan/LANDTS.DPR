@@ -533,49 +533,49 @@ end;
 procedure CheckOutcomes(var Rng: TRng; Step: Integer; var Stats: TSimStats);
 var
   Year: Word;
-  W1, W2, Rival, Loan, P1, P2: LongInt;
-  V, C: Byte;
+  FirstWorth, SecondWorth, Rival, Loan, FirstPrevTotal, SecondPrevTotal: LongInt;
+  VersusOutcome, CoopOutcome: Byte;
 begin
   case Step mod 6 of
-    0: begin Year := 2055; W1 := 100; W2 := -50; Rival := 900; Loan := 100; P1 := -1; P2 := -1; end;
-    1: begin Year := 2055; W1 := 50; W2 := -150; Rival := 200; Loan := 100; P1 := 0; P2 := -1; end;
-    2: begin Year := 2055; W1 := -150; W2 := 50; Rival := 200; Loan := 100; P1 := -1; P2 := 0; end;
-    3: begin Year := 2055; W1 := -150; W2 := -150; Rival := -50; Loan := 100; P1 := -1; P2 := -1; end;
-    4: begin Year := 2056; W1 := RngRange(Rng, 200) - 50; W2 := RngRange(Rng, 200) - 50; Rival := 80; Loan := 100; P1 := 0; P2 := 0; end;
+    0: begin Year := 2055; FirstWorth := 100; SecondWorth := -50; Rival := 900; Loan := 100; FirstPrevTotal := -1; SecondPrevTotal := -1; end;
+    1: begin Year := 2055; FirstWorth := 50; SecondWorth := -150; Rival := 200; Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := -1; end;
+    2: begin Year := 2055; FirstWorth := -150; SecondWorth := 50; Rival := 200; Loan := 100; FirstPrevTotal := -1; SecondPrevTotal := 0; end;
+    3: begin Year := 2055; FirstWorth := -150; SecondWorth := -150; Rival := -50; Loan := 100; FirstPrevTotal := -1; SecondPrevTotal := -1; end;
+    4: begin Year := 2056; FirstWorth := RngRange(Rng, 200) - 50; SecondWorth := RngRange(Rng, 200) - 50; Rival := 80; Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := 0; end;
   else
-    begin Year := 2056 + RngRange(Rng, 5); W1 := 50; W2 := 50; Rival := 50; Loan := 100; P1 := 0; P2 := 0; end;
+    begin Year := 2056 + RngRange(Rng, 5); FirstWorth := 50; SecondWorth := 50; Rival := 50; Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := 0; end;
   end;
-  V := DecideLanOutcome(Year, W1, W2, Loan, P1, P2);
-  C := DecideCoopOutcome(Year, W1, Rival, Loan, P1);
+  VersusOutcome := DecideLanOutcome(Year, FirstWorth, SecondWorth, Loan, FirstPrevTotal, SecondPrevTotal);
+  CoopOutcome := DecideCoopOutcome(Year, FirstWorth, Rival, Loan, FirstPrevTotal);
   case Step mod 6 of
     0:
       begin
-        Require(V = LanInProgress, 'DecideLanOutcome early year should be in progress');
-        Require(C = LanInProgress, 'DecideCoopOutcome early year should be in progress');
+        Require(VersusOutcome = LanInProgress, 'DecideLanOutcome early year should be in progress');
+        Require(CoopOutcome = LanInProgress, 'DecideCoopOutcome early year should be in progress');
       end;
-    1: Require(V = LanHostWon, 'DecideLanOutcome guest bankruptcy should award host');
-    2: Require(V = LanGuestWon, 'DecideLanOutcome host bankruptcy should award guest');
+    1: Require(VersusOutcome = LanHostWon, 'DecideLanOutcome guest bankruptcy should award host');
+    2: Require(VersusOutcome = LanGuestWon, 'DecideLanOutcome host bankruptcy should award guest');
     3:
       begin
-        Require(V = LanDraw, 'DecideLanOutcome dual bankruptcy should draw');
-        Require(C = LanCoopLost, 'DecideCoopOutcome bankruptcy should lose');
+        Require(VersusOutcome = LanDraw, 'DecideLanOutcome dual bankruptcy should draw');
+        Require(CoopOutcome = LanCoopLost, 'DecideCoopOutcome bankruptcy should lose');
       end;
     4:
       begin
-        if W1 > W2 then Require(V = LanHostWon, 'DecideLanOutcome deadline host win')
-        else if W2 > W1 then Require(V = LanGuestWon, 'DecideLanOutcome deadline guest win')
-        else Require(V = LanDraw, 'DecideLanOutcome deadline draw');
-        if W1 >= Rival then Require(C = LanCoopWon, 'DecideCoopOutcome deadline win')
-        else Require(C = LanCoopLost, 'DecideCoopOutcome deadline loss');
+        if FirstWorth > SecondWorth then Require(VersusOutcome = LanHostWon, 'DecideLanOutcome deadline host win')
+        else if SecondWorth > FirstWorth then Require(VersusOutcome = LanGuestWon, 'DecideLanOutcome deadline guest win')
+        else Require(VersusOutcome = LanDraw, 'DecideLanOutcome deadline draw');
+        if FirstWorth >= Rival then Require(CoopOutcome = LanCoopWon, 'DecideCoopOutcome deadline win')
+        else Require(CoopOutcome = LanCoopLost, 'DecideCoopOutcome deadline loss');
       end;
     5:
       begin
-        Require(V = LanDraw, 'DecideLanOutcome tie at deadline should draw');
-        Require(C = LanCoopWon, 'DecideCoopOutcome tie with rival should win');
+        Require(VersusOutcome = LanDraw, 'DecideLanOutcome tie at deadline should draw');
+        Require(CoopOutcome = LanCoopWon, 'DecideCoopOutcome tie with rival should win');
       end;
   end;
-  HashByte(Stats.Digest, V);
-  HashByte(Stats.Digest, C);
+  HashByte(Stats.Digest, VersusOutcome);
+  HashByte(Stats.Digest, CoopOutcome);
   Inc(Stats.OutcomeChecks);
 end;
 
