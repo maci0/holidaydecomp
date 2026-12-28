@@ -275,13 +275,13 @@ var
   SavedInput: MAP.TPointerInputState;
   SavedDrag: Byte;
   SavedSlots: MAP.TActorStates;
-  SavedPreview: array[1..SizeOf(MAP.ToolPreviewStorage)] of Byte;
+  SavedPreview: array[1..SizeOf(MAP.ToolPreviewState)] of Byte;
 begin
   if Length(Actions) = 0 then Exit;
   SavedInput := MAP.PointerInput;
   SavedDrag := MAP.DragPreviewActiveFlag;
   SavedSlots := MAP.Slots^;
-  Move(MAP.ToolPreviewStorage, SavedPreview, SizeOf(SavedPreview));
+  Move(MAP.ToolPreviewState, SavedPreview, SizeOf(SavedPreview));
   LanActsForGuest := True;
   try
     for I := 0 to High(Actions) do
@@ -297,7 +297,7 @@ begin
     MAP.PointerInput := SavedInput;
     MAP.DragPreviewActiveFlag := SavedDrag;
     MAP.Slots^ := SavedSlots;
-    Move(SavedPreview, MAP.ToolPreviewStorage, SizeOf(SavedPreview));
+    Move(SavedPreview, MAP.ToolPreviewState, SizeOf(SavedPreview));
   end;
   GELDMENU.SelectLanFinanceCompany;
 end;

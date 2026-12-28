@@ -817,7 +817,7 @@ _LINKED_DATA = {
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
-    0x6609: ('FileMenuStorage', 9),
+    0x6609: ('FileMenuState', 9),
     0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadOffset', 2),
     0x4A82: ('ProgramAndAccountingStorage', 0),
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
@@ -868,7 +868,7 @@ _LINKED_DATA = {
     0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
     0x6FEE: ('SpawnedWhaleCount', 0), 0x6FF0: ('SpawnedSharkCount', 0),
     0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
-    0x6600: ('FileMenuStorage', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
+    0x6600: ('FileMenuState', 0), 0x65FC: ('InfoBoxFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0),
     0x6EE8: ('SelectedHighScoreCategory', 0), 0x6EE2: ('HighscoreFormPtr', 2),
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
     0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
@@ -4366,7 +4366,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
         bindings = {0x0040: ('GameModuleNameChars', 0), 0x6456: ('BackgroundFormPtr', 0),
-                    0x6544: ('AuctionDecisions', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
+                    0x6544: ('AuctionDecisions', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuState', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('ContextHintFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
@@ -5519,10 +5519,10 @@ class NativeRecoveryTest(unittest.TestCase):
         symbols, data_owner = _linked_symbols()
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
-        for symbol in ('HoveredTileX', 'HoveredTileY', 'PreviewOriginStorage'):
+        for symbol in ('HoveredTileX', 'HoveredTileY', 'PreviewOrigin'):
             self.assertEqual(symbols[symbol][0], data_owner)
         absolute_words = {symbols['HoveredTileX'][1]: 0x605A, symbols['HoveredTileY'][1]: 0x605C,
-                          symbols['PreviewOriginStorage'][1]: 0x6FF6, symbols['PreviewOriginStorage'][1] + 2: 0x6FF8}
+                          symbols['PreviewOrigin'][1]: 0x6FF6, symbols['PreviewOrigin'][1] + 2: 0x6FF8}
         for identity, name, count, push_count in (((6, 0x154C), 'NormalizeMapPoint', 51, 4),
                                                  ((19, 0x00EF), 'GetNearestMapCorner', 8, 2),
                                                  ((6, 0x1FC2), 'IsValidPackedMapPoint', 14, 2)):
@@ -6980,9 +6980,9 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x50BC: ('MapDirectory', 0), 0x4F06: ('MusicDirectory', 0),
                          0x646C: ('WindowUiState', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
-                         0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuStorage', 16),
-                         0x6604: ('FileMenuStorage', 4), 0x6606: ('FileMenuStorage', 6), 0x661E: ('EndMenuResources', 8),
-                         0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('FileMenuStorage', 0),
+                         0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuState', 16),
+                         0x6604: ('FileMenuState', 4), 0x6606: ('FileMenuState', 6), 0x661E: ('EndMenuResources', 8),
+                         0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('FileMenuState', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('SharedButtonBitmaps', 4 * i) for i in range(9)})
@@ -7003,10 +7003,10 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEnd', 0), 0x634A: ('DragPreviewEnd', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('ConstructionCosts', 4), 0x64F0: ('ConstructionCosts', 6),
-                         0x65BA: ('AuctionDecisions', 0x76), 0x6FCE: ('ToolPreviewStorage', 0),
-                         0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
-                         0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),
-                         0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInput', 10)})
+                         0x65BA: ('AuctionDecisions', 0x76), 0x6FCE: ('ToolPreviewState', 0),
+                         0x6FD0: ('ToolPreviewState', 2), 0x6FD2: ('ToolPreviewState', 4), 0x6FD4: ('ToolPreviewState', 6),
+                         0x6FF2: ('PreviewKind', 0), 0x6FF6: ('PreviewOrigin', 0),
+                         0x6FF8: ('PreviewOrigin', 2), 0x704E: ('PointerInput', 10)})
         bindings.update({0x66CE: ('StartNormalModeCaption', 0), 0x67CE: ('StartScenarioModeCaption', 0),
                          0x6ECE: ('StartScenarioModeActive', 0)})
         form_owner = symbols['ENDE.TEndeform.RestoreReleasedEndMenuButton'][0]
@@ -7536,7 +7536,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for image, calls, targets, global_slot in (
                 (native, native_calls, {(8, 0x0E03): 'save', (8, 0x0F27): 'load'}, 0x6600),
                 (rebuilt, actual_calls, {symbols['DATMENU.TDateimenue.ActivateFileMenuSave']: 'save',
-                                         symbols['DATMENU.TDateimenue.LoadSelectedFileMenuGame']: 'load'}, symbols['FileMenuStorage'][1])):
+                                         symbols['DATMENU.TDateimenue.LoadSelectedFileMenuGame']: 'load'}, symbols['FileMenuState'][1])):
             receivers = collections.Counter()
             for (owner, site), target in calls.items():
                 if target not in targets:

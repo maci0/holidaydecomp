@@ -148,12 +148,12 @@ const
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
-  Playback: TSharedNewsPlayback absolute MAP.NewsPlaybackStateBytes;
+  Playback: TSharedNewsPlayback absolute MAP.NewsAnimationCanvasHandle;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  ButtonStripHandle: TNewsCanvasHandle absolute MAP.NewsButtonStripCanvasHandleStorage;
+  ButtonStripHandle: TNewsCanvasHandle absolute MAP.NewsButtonStripCanvasHandle;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
-  Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
+  Handles: TSharedMonitorHandles absolute MAP.NewsSourceCanvasHandle;
+  PressedRegion: Byte absolute MAP.NewsPressedRegion;
   WindowBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
   ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
@@ -351,7 +351,7 @@ end;
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(NewsIndex: Word);
 var
-  Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtrStorage;
+  Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
   Handles.Back := WindowBackground.Canvas.Handle;
@@ -569,7 +569,7 @@ begin
     DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 1;
     MAP.NewsAutoPlaybackActive := 0;
     ActivateModeButton(ModeButtonNewsMonitor);
-    MAP.NewsSpeechStartStateBytes[0] := 0;
+    MAP.NewsSpeechStarted := 0;
     Playback.Phase := NewsPlaybackIdle;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
@@ -838,7 +838,7 @@ var
 begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
-    if (WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000) and (MAP.NewsSpeechStartStateBytes[0] = 0) then
+    if (WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000) and (MAP.NewsSpeechStarted = 0) then
       if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
       begin
         if MAP.NewsSpeechOpen = 1 then
@@ -847,8 +847,8 @@ begin
           ApplyNewsVolume(NewsVolumeWords.High, NewsVolumeWords.Low);
           TV.MediaPlayer2.Play;
         end;
-        MAP.NewsSpeechStartStateBytes[0] := 1;
-        MAP.NewsSpeechStartStateBytes[1] := 0;
+        MAP.NewsSpeechStarted := 1;
+        MAP.NewsSpeechStateByte := 0;
       end;
 {$IFDEF PLUS}
     Handles.Back := LogicalCanvas(TV.tvimage).Handle;
@@ -857,7 +857,7 @@ begin
 {$ENDIF}
     Playback.SpriteCanvasHandle := PresenterAnimation.Canvas.Handle;
     if MAP.NewsSpeechOpen = 1 then
-      if MAP.NewsSpeechStartStateBytes[0] <> 0 then
+      if MAP.NewsSpeechStarted <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
         begin
           WinProcs.BitBlt(Handles.Back, 242, 117, 40, 16, Playback.SpriteCanvasHandle, Random(5) * 40, 0, SRCCOPY);
@@ -1055,7 +1055,7 @@ begin
   BlockWrite(StateFile, MAP.NewsWindowLeft, 4);
 {$ENDIF}
   BlockWrite(StateFile, MAP.NewsCenterOnEvent, 1);
-  BlockWrite(StateFile, MAP.NewsPressedRegionStorage[0], 1);
+  BlockWrite(StateFile, MAP.NewsPressedRegion, 1);
   BlockWrite(StateFile, MAP.NewsMonitorCloseRequested, 1);
   BlockWrite(StateFile, MAP.NewsMonitorInputReady, 1);
   {$I+}
@@ -1079,7 +1079,7 @@ begin
   BlockRead(StateFile, MAP.NewsWindowLeft, 4);
 {$ENDIF}
   BlockRead(StateFile, MAP.NewsCenterOnEvent, 1);
-  BlockRead(StateFile, MAP.NewsPressedRegionStorage[0], 1);
+  BlockRead(StateFile, MAP.NewsPressedRegion, 1);
   BlockRead(StateFile, MAP.NewsMonitorCloseRequested, 1);
   BlockRead(StateFile, MAP.NewsMonitorInputReady, 1);
   {$I+}

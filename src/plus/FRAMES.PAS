@@ -647,7 +647,7 @@ var
   CurMouse: TPoint;
   SavedFrame: Byte;
   SavedSlot0: TActorRuntimeStateView;
-  SavedPreview: array[1..SizeOf(MAP.ToolPreviewStorage)] of Byte;
+  SavedPreview: array[1..SizeOf(MAP.ToolPreviewState)] of Byte;
   NewCount, I: Integer;
   NewSprites: array[0..MaxToolSprites - 1] of TToolSpriteEntry;
   Spr: PRleSprite;
@@ -690,7 +690,7 @@ begin
     Exit;
 
   SavedSlot0 := Slots^[0];
-  Move(MAP.ToolPreviewStorage, SavedPreview, SizeOf(SavedPreview));
+  Move(MAP.ToolPreviewState, SavedPreview, SizeOf(SavedPreview));
   SavedFrame := MAP.ToolPreviewState.AnimationFrame;
   try
     { Restore pre-increment AnimationFrame so UpdateMapToolPreview uses the current tick's frame. }
@@ -706,7 +706,7 @@ begin
       AddSlot(0);
   finally
     Slots^[0] := SavedSlot0;
-    Move(SavedPreview, MAP.ToolPreviewStorage, SizeOf(SavedPreview));
+    Move(SavedPreview, MAP.ToolPreviewState, SizeOf(SavedPreview));
   end;
 
   LastToolMouse := CurMouse;

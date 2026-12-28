@@ -48,8 +48,8 @@ var
   StartX: SmallInt absolute MAP.DragPreviewStartX;
   StartY: SmallInt absolute MAP.DragPreviewStartY;
   Endpoint: GFX.TSignedMapPoint absolute MAP.DragPreviewEnd;
-  Origin: GFX.TSignedMapPoint absolute MAP.PreviewOriginStorage;
-  PreviewKind: Word absolute MAP.PreviewKindStorage;
+  Origin: GFX.TSignedMapPoint absolute MAP.PreviewOrigin;
+  PreviewKind: Word absolute MAP.PreviewKind;
 begin
   if (MAP.ActiveMapToolMode = MapToolConstructionLine) and (MAP.DragPreviewActiveFlag = 1) then
   begin

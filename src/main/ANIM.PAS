@@ -286,7 +286,6 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, SCHIRM, GFX, DARSTELL, SCHLUSS, EREIGN, O
 {$ENDIF}
 
 var
-  PreviewKind: Word absolute PreviewKindStorage;
   SignedSlots: PSignedActorSlots absolute MAP.Slots;
   SpriteMetrics: PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
   CoordinateFrameBanks: PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
