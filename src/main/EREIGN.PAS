@@ -362,7 +362,7 @@ begin
               MAP.SabotageRunwaySoap:
                 if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
                     DATEN.TerrainLikeStructureKinds) and
-                  (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
+                  (MAP.BuildingAttributesPtr^[
                       MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y]].ClassID =
                     MAP.AirportBuildingClassId) then
                   PreviewInvalid := False;

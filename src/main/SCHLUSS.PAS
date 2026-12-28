@@ -948,10 +948,10 @@ begin
     TileY := CellY;
     Condition := MAP.FullBuildingCondition;
     Kind := StructureKind;
-    Fee := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
+    Fee := MAP.BuildingPricesPtr^[Kind].RevenueRate;
     ValueRatioScore := 80;
     TileCount := 0;
-    WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
+    WeightedTargetPercent := MAP.BuildingAttributesPtr^[Kind].BaseScore.LowByte;
     UnsignedOccupiedGuests := 0;
     RequestedQuantity := 0;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[SmallInt
@@ -986,12 +986,12 @@ begin
         GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
     Condition := MAP.FullBuildingCondition;
     Next := MAP.FacilityHeadOffset;
-    WeightedTargetPercent := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[Kind].BaseScore.LowByte;
+    WeightedTargetPercent := MAP.BuildingAttributesPtr^[Kind].BaseScore.LowByte;
     AllocatedQuantity := 0;
     RequestedQuantity := 0;
     ValueBand := 0;
     AllocatedPercent := 0;
-    Price := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate;
+    Price := MAP.BuildingPricesPtr^[Kind].RevenueRate;
     ValueRatioScore := 0;
   end;
   MAP.FacilityHeadOffset := Node;
@@ -1015,7 +1015,7 @@ begin
     if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] <> 0 then
       TicksRemaining := 1
     else
-      TicksRemaining := Word(GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[StructureKind].InitialCountdown);
+      TicksRemaining := Word(MAP.BuildingAttributesPtr^[StructureKind].InitialCountdown);
     Kind := StructureKind;
     CategoryIndex := PlacementCategoryIndex;
     Next := MAP.PlacementHeadOffset;

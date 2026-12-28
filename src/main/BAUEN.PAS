@@ -629,7 +629,7 @@ var
           if GetCoarseMapValue(SiteX, SiteY) < 180 then
             MeetsActorBuildSiteRules := False;
       end;
-      case SmallInt(MAP.BuildingAttributesPtr^[BuildingKind].ClassID) of
+      case MAP.BuildingAttributesPtr^[BuildingKind].ClassID of
         { kept: this label order is the native compare order; sorting the labels changes the generated code. }
         MAP.UtilityBuildingClassId, MAP.AirportBuildingClassId:
           if HasNearbyOwnedClass01Tile then

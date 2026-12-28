@@ -385,7 +385,7 @@ begin
     ResultCode := MAP.StatusOutsideMap
   else
   begin
-    Cost := PBuildingPriceTable(MAP.BuildingPricesPtr)^[BuildingKind].BasePrice;
+    Cost := MAP.BuildingPricesPtr^[BuildingKind].BasePrice;
     if (GetActorBalance(Actor) < Cost) and (Actor = ActiveCompany) then
       ResultCode := MAP.StatusPlayerCannotAfford
     else
@@ -958,8 +958,8 @@ var
 begin
   Kind := StructureTileKindMap^[TSignedMapPoint(Position).X, TSignedMapPoint(Position).Y];
   CellOffset := TileVisualVariantMap^[TSignedMapPoint(Position).X, TSignedMapPoint(Position).Y] mod
-    PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].VariantSpan;
-  FootprintWidth := PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width;
+    TileRenderDefinitionsPtr^[Kind].VariantSpan;
+  FootprintWidth := TileRenderDefinitionsPtr^[Kind].Width;
   Point.X := TSignedMapPoint(Position).X - (CellOffset mod FootprintWidth);
   Point.Y := TSignedMapPoint(Position).Y - (CellOffset div FootprintWidth);
 end;

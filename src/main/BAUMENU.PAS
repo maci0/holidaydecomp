@@ -770,20 +770,20 @@ begin
     MAP.BuildingLongNamesPtr^[MAP.SelectedConstructionKindWord]);
   DrawBuildMenuControlText(BuildCtrlPriceValue, TextAlignRight, GFX.FontBody,
     GFX.FormatScaledInteger(
-      GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].BasePrice));
+      MAP.BuildingPricesPtr^[MAP.SelectedConstructionKindWord].BasePrice));
   DrawBuildMenuControlText(BuildCtrlBuildTimeValue, TextAlignRight, GFX.FontBody,
     IntToStr(
-      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].BuildTime));
+      MAP.BuildingAttributesPtr^[MAP.SelectedConstructionKindWord].BuildTime));
   DrawBuildMenuControlText(BuildCtrlCategoryValue, TextAlignLeft, GFX.FontBody,
     MAP.BuildingCategoryNamesPtr^[
-      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Category]);
+      MAP.BuildingAttributesPtr^[MAP.SelectedConstructionKindWord].Category]);
   DrawBuildMenuControlText(BuildCtrlMaintenanceValue, TextAlignRight, GFX.FontBody, GFX.FormatScaledInteger(
-    GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].MaintenanceCost));
+    MAP.BuildingPricesPtr^[MAP.SelectedConstructionKindWord].MaintenanceCost));
   DrawBuildMenuControlText(BuildCtrlRevenueValue, TextAlignRight, GFX.FontBody, GFX.FormatScaledInteger(
-    GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[MAP.SelectedConstructionKindWord].RevenueRate));
+    MAP.BuildingPricesPtr^[MAP.SelectedConstructionKindWord].RevenueRate));
   DrawBuildMenuControlText(BuildCtrlCapacityValue, TextAlignRight, GFX.FontBody,
     IntToStr(
-      GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[MAP.SelectedConstructionKindWord].Capacity));
+      MAP.BuildingAttributesPtr^[MAP.SelectedConstructionKindWord].Capacity));
   DrawBuildingPreviewBackground;
   DrawBuildingPreview;
   if CanRotateChoice <> 0 then RestoreBuildRotationButton;
@@ -1135,7 +1135,7 @@ procedure TBaumenue.AddBuildMenuChoice(BuildingKind: Byte);
 var
   Mode: Integer;
 begin
-  Mode := DATEN.ClassToBuildMenuMode[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
+  Mode := DATEN.ClassToBuildMenuMode[MAP.BuildingAttributesPtr^[BuildingKind].ClassID];
   if ChoiceCounts^[Mode] < 20 then
   begin
     ChoiceVariants^[Mode, ChoiceCounts^[Mode], 0] := BuildingKind;
@@ -1178,7 +1178,7 @@ var
   Mode, FoundIndex, ChoiceIndex: Integer;
 begin
   FoundIndex := NotFound;
-  Mode := DATEN.ClassToBuildMenuMode[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
+  Mode := DATEN.ClassToBuildMenuMode[MAP.BuildingAttributesPtr^[BuildingKind].ClassID];
   for ChoiceIndex := 0 to Integer(ChoiceCounts^[Mode]) - 1 do
     if (BuildingKind = ChoiceVariants^[Mode, ChoiceIndex, 0]) or
       (BuildingKind = ChoiceVariants^[Mode, ChoiceIndex, 1]) or

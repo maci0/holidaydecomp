@@ -554,8 +554,8 @@ begin
     begin
       GFX.NormalizeMapPoint(MAP.NewsQueuePtr^[NewsIndex].EventPoint, Base);
       StructureKind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
-      for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1 do
-        for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1 do
+      for OffsetX := 0 to MAP.TileRenderDefinitionsPtr^[StructureKind].Width - 1 do
+        for OffsetY := 0 to MAP.TileRenderDefinitionsPtr^[StructureKind].Height - 1 do
         begin
           FootprintTile.X := Integer(Base.X) + OffsetX;
           FootprintTile.Y := Integer(Base.Y) + OffsetY;

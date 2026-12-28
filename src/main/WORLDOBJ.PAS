@@ -458,7 +458,7 @@ begin
   if RegionId <> 0 then
   begin
     Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
-    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
+    case MAP.BuildingAttributesPtr^[Kind].ClassID of
       6:
         Region^.PalmAndFootprintCount :=
           Region^.PalmAndFootprintCount + LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
@@ -466,7 +466,7 @@ begin
       Region^.SecondaryRegionCount :=
         Region^.SecondaryRegionCount + LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
     end;
-    case DATEN.ClassCategories[SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID)] of
+    case DATEN.ClassCategories[MAP.BuildingAttributesPtr^[Kind].ClassID] of
       0:
         begin
           SCHLUSS.AddLodgingNode(TileX, TileY, Kind);
@@ -502,7 +502,7 @@ begin
               LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
     end;
-    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
+    case MAP.BuildingAttributesPtr^[Kind].ClassID of
       MAP.AirportBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
@@ -536,7 +536,7 @@ begin
   if RegionId <> 0 then
   begin
     Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
-    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
+    case MAP.BuildingAttributesPtr^[Kind].ClassID of
       6:
         Region^.PalmAndFootprintCount :=
           Region^.PalmAndFootprintCount - LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
@@ -544,7 +544,7 @@ begin
       Region^.SecondaryRegionCount :=
         Region^.SecondaryRegionCount - LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
     end;
-    case DATEN.ClassCategories[SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID)] of
+    case DATEN.ClassCategories[MAP.BuildingAttributesPtr^[Kind].ClassID] of
       0:
         begin
           SCHLUSS.RemoveLodgingNodeAtTile(TileX, TileY);
@@ -580,7 +580,7 @@ begin
               LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
     end;
-    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
+    case MAP.BuildingAttributesPtr^[Kind].ClassID of
       MAP.AirportBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
@@ -858,7 +858,7 @@ begin
   if Actor = ActiveCompany then
   begin
     FinanceMenuForm.AddFinanceAccountValue(FinanceAccountInvestments,
-      -GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice);
+      -MAP.BuildingPricesPtr^[Kind].BasePrice);
     FinanceMenuForm.RefreshFinanceTotalsIfVisible;
     ANIM.SpawnFloatingValueIndicator(Position, Amount);
   end;
@@ -1133,7 +1133,7 @@ begin
         end
         else
         begin
-          Cost := GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice div 20;
+          Cost := MAP.BuildingPricesPtr^[Kind].BasePrice div 20;
           if (GetActorBalance(Actor) < Cost) and (Actor = ActiveCompany) then
             GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
           else
@@ -1184,7 +1184,7 @@ begin
               MAP.TileRatingMap^[ScanX, ScanY] := 0;
               ANIM.ClearToolPreviewActorSlots(ScanY, ScanX);
             end;
-          Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
+          Cost := (-MAP.BuildingPricesPtr^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
             LongInt(MAP.BuildingAttributesPtr^[Kind].InitialCountdown);
           AdjustActorBalance(-Cost, Actor);
           if Actor = ActiveCompany then

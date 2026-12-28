@@ -201,7 +201,7 @@ begin
         ValueText := BuildingLongNamesPtr^[Kind]
       else
 {$ENDIF}
-      case Integer(MAP.BuildingAttributesPtr^[Kind].ClassID) of
+      case MAP.BuildingAttributesPtr^[Kind].ClassID of
         0, 1, 2:
           ValueText := BuildingLongNamesPtr^[Kind] + '   ' +
             IntToStr(SCHLUSS.PLodgingNode(Building)^.WeightedTargetPercent) + '_*';

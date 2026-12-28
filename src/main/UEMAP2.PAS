@@ -454,7 +454,7 @@ begin
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetStructureReliefAtlasY :=
-      (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].ClassID shl 1) + 2
+      (BuildingAttributesPtr^[StructureTileKindMap^[CellX, CellY]].ClassID shl 1) + 2
   else if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
     GetStructureReliefAtlasY := MinInt32((TerrainHeightMap^[CellX, CellY] - 3) * 2, 36)
   else
@@ -503,7 +503,7 @@ begin
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
     GetStructureSlopeAtlasY :=
-      (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].ClassID shl 1) + 2
+      (BuildingAttributesPtr^[StructureTileKindMap^[CellX, CellY]].ClassID shl 1) + 2
   else
     GetStructureSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;
@@ -563,7 +563,7 @@ begin
   end;
   if not (StructureTileKindMap^[CellX, CellY] in TerrainDisplayStructureKinds) then
   begin
-    if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[CellX, CellY]].ClassID = 6 then
+    if BuildingAttributesPtr^[StructureTileKindMap^[CellX, CellY]].ClassID = 6 then
       GetStructureClassesAtlasY := 32
     else
       GetStructureClassesAtlasY := 34;

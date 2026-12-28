@@ -712,14 +712,14 @@ begin
     SteppedPrice := Price + 10240
   else
     SteppedPrice := GFX.MinInt32(1000000, Price + 40960);
-  case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
+  case MAP.BuildingAttributesPtr^[Kind].ClassID of
     MAP.AirportBuildingClassId, MAP.HarborBuildingClassId, MAP.UtilityBuildingClassId:
-      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
+      SteppedPrice := GFX.MinInt32(SteppedPrice, MAP.BuildingPricesPtr^[Kind].RevenueRate);
   else
     if Kind in RevenueRateCappedBuildingKinds then
-      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate)
+      SteppedPrice := GFX.MinInt32(SteppedPrice, MAP.BuildingPricesPtr^[Kind].RevenueRate)
     else
-      SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate * 3);
+      SteppedPrice := GFX.MinInt32(SteppedPrice, MAP.BuildingPricesPtr^[Kind].RevenueRate * 3);
   end;
   StepPriceUp := SteppedPrice;
 end;
@@ -1008,13 +1008,13 @@ end;
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 begin
-  case ClassCategories[SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID)] of
+  case ClassCategories[MAP.BuildingAttributesPtr^[TileKind].ClassID] of
     1..2:
-      if (SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID) >= 2) and
-        (SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID) <= MAP.HarborBuildingClassId) then
+      if (MAP.BuildingAttributesPtr^[TileKind].ClassID >= 2) and
+        (MAP.BuildingAttributesPtr^[TileKind].ClassID <= MAP.HarborBuildingClassId) then
         GetTileStatisticsCategory :=
-          ClassSlotIndices[SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID)]
-      else if SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID) = MAP.UtilityBuildingClassId then
+          ClassSlotIndices[MAP.BuildingAttributesPtr^[TileKind].ClassID]
+      else if MAP.BuildingAttributesPtr^[TileKind].ClassID = MAP.UtilityBuildingClassId then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
           MAP.PowerPlantTileKind: GetTileStatisticsCategory := 7;

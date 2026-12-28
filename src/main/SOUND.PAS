@@ -143,9 +143,9 @@ begin
     with Node^ do
     begin
       Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(UnsignedX, UnsignedY)));
-      AllocatedQuantity := GFX.MinInt32(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity,
+      AllocatedQuantity := GFX.MinInt32(BuildingAttributesPtr^[Kind].Capacity,
         Region^.GuestBoard.Total);
-      AllocatedPercent := AllocatedQuantity * 100 div GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].Capacity;
+      AllocatedPercent := AllocatedQuantity * 100 div BuildingAttributesPtr^[Kind].Capacity;
     end
   else if Kind in DATEN.ResetAmountBuildingKinds then
     with Node^ do
@@ -431,7 +431,7 @@ begin
         begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
             EventCompensationAmount := EventCompensationAmount +
-              GFX.PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+              BuildingPricesPtr^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
           WORLDOBJ.DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
@@ -487,7 +487,7 @@ begin
     begin
       if TileOwnerIdMap^[TileX, TileY] = 1 then
         EventCompensationAmount := EventCompensationAmount +
-          PBuildingPriceTable(BuildingPricesPtr)^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
+          BuildingPricesPtr^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
       DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
     end;
@@ -686,7 +686,7 @@ begin
                   Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
                   with Node^ do
                     TicksRemaining := TicksRemaining +
-                      Word(GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Kind].InitialCountdown);
+                      Word(BuildingAttributesPtr^[Kind].InitialCountdown);
                 end
                 else
                   Delay := 0;
@@ -953,7 +953,7 @@ begin
       MAP.SabotageRunwaySoap:
         if not (StructureTileKindMap^[X, Y] in DATEN.TerrainLikeStructureKinds) then
         begin
-          if GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[StructureTileKindMap^[X, Y]].ClassID =
+          if BuildingAttributesPtr^[StructureTileKindMap^[X, Y]].ClassID =
             MAP.AirportBuildingClassId then
           begin
             GFX.NormalizeMapPoint(PackedTile, Coord);
