@@ -823,7 +823,7 @@ _LINKED_DATA = {
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
     0x6EDC: ('OptionsFormPtr', 0),
     0x4C8A: ('LodgingAccountingCursor', 0),
-    0x656E: ('AuctionStateStorage', 0x2A), 0x70D6: ('AIInitialRouteFlags', 0),
+    0x656E: ('AuctionDecisions', 0x2A), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('FinanceTerms', 8), 0x64CC: ('FinanceTerms', 10),
     0x64CE: ('FinanceTerms', 12), 0x64D0: ('FinanceTerms', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
@@ -842,7 +842,7 @@ _LINKED_DATA = {
     0x6FBA: ('MenuTextTablePtr', 0), 0x6FBC: ('MenuTextTablePtr', 2), 0x7352: ('SharedTextPointers', 4),
     0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
-    0x6536: ('TimedEventTablePtr', 0), 0x6548: ('AuctionStateStorage', 4),
+    0x6536: ('TimedEventTablePtr', 0), 0x6548: ('AuctionDecisions', 4),
     0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('SharedTextPointers', 0),
     0x65E8: ('InfoBoxTables', 0), 0x65F8: ('InfoBoxTables', 16),
@@ -4366,7 +4366,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
         bindings = {0x0040: ('GameModuleNameChars', 0), 0x6456: ('BackgroundFormPtr', 0),
-                    0x6544: ('AuctionStateStorage', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
+                    0x6544: ('AuctionDecisions', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
                     0x7342: ('ContextHintFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
@@ -7003,7 +7003,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEnd', 0), 0x634A: ('DragPreviewEnd', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('ConstructionCosts', 4), 0x64F0: ('ConstructionCosts', 6),
-                         0x65BA: ('AuctionStateStorage', 0x76), 0x6FCE: ('ToolPreviewStorage', 0),
+                         0x65BA: ('AuctionDecisions', 0x76), 0x6FCE: ('ToolPreviewStorage', 0),
                          0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
                          0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),
                          0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInput', 10)})

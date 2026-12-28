@@ -480,12 +480,6 @@ type
     CellX: Byte;
     CellY: Byte;
   end;
-  TBackgroundStartupModeView = packed record
-    FormAndLeadingControls: array[0..VclFormBytes + 19] of Byte;
-    LoadMapFlag: Byte;
-    ScenarioModeFlag: Byte;
-  end;
-  PBackgroundStartupModeView = ^TBackgroundStartupModeView;
   TActorSortEntry = packed record
     ActorIndex: Word;
     UnusedWord: Word;
@@ -652,12 +646,29 @@ type
   end;
   TAuctionDecisionView = packed record
     FormPtr: Pointer;
-    SkippedBeforeBidLimits: array[0..5] of Byte;
+    Bidder: SmallInt;
+    InitialBidAmount: LongInt;
     BidLimits: array[1..8] of LongInt;
     Selector: Word;
-    SkippedBeforeSabotageItem: array[0..73 + 7 * (SizeOf(HDC) - SizeOf(Word))] of Byte;
+    WorkBitmapPtr, AuctionBackgroundBitmapPtr, TitleStripWorkBitmapPtr,
+      AuctionPanelBitmapPtr, ButtonStripWorkBitmapPtr: Pointer;
+    WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: HDC;
+    BlitSourceDC: HDC;
+    AuctionAnimationBitmapPtr: Pointer;
+    AnimationBitmapDC: HDC;
+    BidderSeat: Word;
+    SavedOnlyByte, PressedRegion: Byte;
+    TitleCollapsed, UnusedAfterTitleCollapsed: Byte;
+    LastBidAmount: LongInt;
+    Phase: SmallInt;
+    Ticks, Limit, TickStamp: LongInt;
+    Active: Boolean;
+    UnusedAfterActive: Byte;
+    TextsPtr: Pointer;
+    StageSpriteFrame, SideSpriteFrame: Word;
+    StageSpriteAnimating, SideSpriteAnimating: Boolean;
     SelectedSabotageItem: ShortInt;
-    SkippedTailByte: Byte;
+    UnusedAfterSelectedSabotageItem: Byte;
   end;
   TWaveOutputStateView = packed record
     UnusedPrefix: array[0..3] of Byte;
@@ -986,8 +997,7 @@ var
   EventClockStorage: LongInt;
   SavedOnlyEventWord: Word;
   SavedMainWindowPosition: TSavedWindowPosition;
-  AuctionStateStorage: array[0..SizeOf(TAuctionDecisionView) - 1] of Byte;
-  AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
+  AuctionDecisions: TAuctionDecisionView;
   SabotageActionsPtr: Pointer;
   SabotageWindowStorage: array[0..21] of Byte;
   SabotageFormPtr: Pointer absolute SabotageWindowStorage;
@@ -1181,9 +1191,9 @@ var
 implementation
 
 {$IFDEF EXPANDED}
-uses HELP, DATEN, WASNUN, PAUSE, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, ANIM, OBJEKT, UEMAP2;
+uses BACKGROU, HELP, DATEN, WASNUN, PAUSE, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, ANIM, OBJEKT, UEMAP2;
 {$ELSE}
-uses DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
+uses BACKGROU, DATEN, GFX, DATMENU, DARSTELL, HIGHSCOR, WORLDOBJ, WASNUN, PAUSE, HELP, ANIM, OBJEKT, UEMAP2;
 {$ENDIF}
 
 const
@@ -3349,8 +3359,8 @@ begin
   LanIslandSeedMode := 0;
   LanSeaTicks := 0;
 {$ENDIF}
-  if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or
-    (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
+  if (BACKGROU.THintergrund(BackgroundFormPtr).LoadMapFlag <> 0) or
+    (Byte(BACKGROU.THintergrund(BackgroundFormPtr).ScenarioModeFlag) <> 0) then
   begin
     WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).ShowProgressMessage(3);
     ResetMapLayers;

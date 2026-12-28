@@ -28,7 +28,7 @@ type
     Timer1: TTimer;
     MusikMediaPlayer: TMediaPlayer;
     FilmPanel: TPanel;
-  private
+  public
     LoadMapFlag: Byte;
     ScenarioModeFlag: Boolean;
   published

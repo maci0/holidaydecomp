@@ -66,11 +66,11 @@ implementation
 
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
-  WINPROCS, WINTYPES, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU,
-  SOUND, MAP;
+  WINPROCS, WINTYPES, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, WAVEFX, OPTIONEN, SCHLUSS, WORLDOBJ,
+  UBERMENU, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
-  MAP;
+uses WinProcs, WinTypes, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ,
+  UBERMENU, SOUND, MAP;
 {$ENDIF}
 
 var
@@ -263,21 +263,15 @@ end;
 { ADDRESS: ERWEITERT 0x00082c14 }
 { ADDRESS: MAIN 0x00073a95 }
 procedure TLadenForm.QueueSelectedMapLoad;
-type
-  TMapLoaderLoadTimer = packed record
-    FormAndLeadingControls: array[1..VclFormBytes + 8] of Byte;
-    Timer: TTimer;
-  end;
-  PMapLoaderLoadTimer = ^TMapLoaderLoadTimer;
 begin
   DATEN.SelectedMapFileName :=
     PMapFileNameRows(MapList.Items)^[MapList.SelectedIndex] + '.map';
   TForm(MAP.StartFormPtr).Hide;
-  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Tag := DATEN.StartupStageFinishStartMenu;
-  MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag := 1;
-  MAP.PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag := 0;
-  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Interval := 1;
-  PMapLoaderLoadTimer(BackgroundFormPtr)^.Timer.Enabled := True;
+  BACKGROU.THintergrund(BackgroundFormPtr).Timer1.Tag := DATEN.StartupStageFinishStartMenu;
+  BACKGROU.THintergrund(BackgroundFormPtr).LoadMapFlag := 1;
+  BACKGROU.THintergrund(BackgroundFormPtr).ScenarioModeFlag := False;
+  BACKGROU.THintergrund(BackgroundFormPtr).Timer1.Interval := 1;
+  BACKGROU.THintergrund(BackgroundFormPtr).Timer1.Enabled := True;
   CloseMapLoader;
 end;
 

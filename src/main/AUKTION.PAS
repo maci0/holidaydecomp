@@ -140,7 +140,7 @@ const
   AuctionImageHeight = 235;
   AuctionPanelHeight = 65;
 var
-  Auction: TAuctionStateView absolute MAP.AuctionStateStorage;
+  Auction: TAuctionStateView absolute MAP.AuctionDecisions;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 {$F-}

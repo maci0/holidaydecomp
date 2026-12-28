@@ -18,17 +18,6 @@ type
   TMainMinimizeButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  { The background form's startup timer Tag is cleared across Application.ProcessMessages, then restored. }
-  TBackgroundStartupTimerView = packed record
-    SkippedBeforeStartupTimer: array[0..387] of Byte;
-    StartupTimer: Pointer;
-  end;
-  PBackgroundStartupTimerView = ^TBackgroundStartupTimerView;
-  TStartupTimerTagView = packed record
-    SkippedBeforeTag: array[0..11] of Byte;
-    Tag: Pointer;
-  end;
-  PStartupTimerTagView = ^TStartupTimerTagView;
   TMapPanAnchor = packed record
     case Byte of
       0: (Bits: LongInt);
@@ -145,12 +134,12 @@ implementation
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANGAME, LANCMD, LANCURS, LANPLAY, LANSOUND, LANWORLD, MAPRENDER, PLUSVIEW, FRAMES,
   PLUSKEYS, LANCHAT, PERFVIEW, {$ENDIF}
-  WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
+  WinProcs, BACKGROU, {$IFNDEF WIN32}WinTypes, {$ENDIF}
   SESSION, MODEBAR, HELP, ABRECHNE, MIDIPLAY, BAUMENU, MAPCURS, MAPTOOLS, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN,
   HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 {$ELSE}
-uses WinProcs, {$IFDEF WIN32}BACKGROU, {$ELSE}WinTypes, {$ENDIF}
+uses WinProcs, BACKGROU, {$IFNDEF WIN32}WinTypes, {$ENDIF}
   ABRECHNE, MODEBAR, TIMEEVNT, BAUMENU, MIDIPLAY, MAPCURS, ENDE, AUKTION, SABOTAGE, MAPTOOLS, GFX, INFOBOXU, DATMENU,
   KOMPASS, MONITOR, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN,
   PAUSE, HELP, ANIM, EREIGN, SOUND, MAP, UEMAP2;
@@ -160,9 +149,6 @@ var
   MainScreenForm: THauptschirm absolute MAP.MainScreenFormPtr;
   OverviewMapForm: TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
-{$IFNDEF WIN32}
-  BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
-{$ENDIF}
 
 { ADDRESS: ENGLISH 0x00040456 }
 { ADDRESS: ERWEITERT 0x00040456 }
@@ -1644,16 +1630,16 @@ end;
 procedure THauptschirm.FormShow(Sender: TObject);
 {$IFNDEF WIN32}
 var
-  SavedTag: Pointer;
+  SavedTag: LongInt;
 {$ENDIF}
 begin
 {$IFDEF WIN32}
   ProcessStartupMessages;
 {$ELSE}
-  SavedTag := PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag;
-  PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := nil;
+  SavedTag := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := 0;
   Application.ProcessMessages;
-  PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := SavedTag;
+  BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := SavedTag;
 {$ENDIF}
   DARSTELL.RenderFullMapView;
 end;
@@ -1768,17 +1754,17 @@ var
   procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
 {$IFNDEF WIN32}
   var
-    SavedTag: Pointer;
+    SavedTag: LongInt;
 {$ENDIF}
   begin
     MAP.MainMenuItemIndex := ModeIndex;
 {$IFDEF WIN32}
     ProcessStartupMessages;
 {$ELSE}
-    SavedTag := PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag;
-    PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := nil;
+    SavedTag := BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag;
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := 0;
     Application.ProcessMessages;
-    PStartupTimerTagView(BackgroundStartup^.StartupTimer)^.Tag := SavedTag;
+    BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := SavedTag;
 {$ENDIF}
     ToggleSelectedModeButton;
   end;

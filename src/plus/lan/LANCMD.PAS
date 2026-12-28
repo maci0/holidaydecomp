@@ -130,7 +130,7 @@ var
   Point: TSignedMapPoint;
   Operation: AnsiChar;
   Argument: Byte;
-  Selection: TAuctionStateView absolute MAP.AuctionStateStorage;
+  Selection: TAuctionStateView absolute MAP.AuctionDecisions;
 begin
   Argument := 0;
   case MAP.ActiveMapToolMode of

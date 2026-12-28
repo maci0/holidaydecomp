@@ -106,8 +106,8 @@ procedure CaptureAuctionSlots;
 begin
  AuctionCaptured[0]:=Ofs(MAP.ModeButtonStates);
  AuctionCaptured[1]:=SizeOf(MAP.ModeButtonStates);
- AuctionCaptured[2]:=Ofs(MAP.AuctionStateStorage);
- AuctionCaptured[3]:=SizeOf(MAP.AuctionStateStorage);
+ AuctionCaptured[2]:=Ofs(MAP.AuctionDecisions);
+ AuctionCaptured[3]:=SizeOf(MAP.AuctionDecisions);
  AuctionCaptured[4]:=Ofs(MAP.AuctionDecisions);
  AuctionCaptured[5]:=SizeOf(MAP.AuctionDecisions);
  AuctionCaptured[6]:=Ofs(MAP.AuctionDecisions.BidLimits[1]);

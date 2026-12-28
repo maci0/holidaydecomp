@@ -54,8 +54,8 @@ function TMenuButtonStub.MouseUp(X, Y: Integer; Control: Pointer): Boolean; begi
 # Unit-level constants and types that probes of a segment's routines declare locally.
 PROBE_UNIT_DECLARATIONS = {
     1: ('ABRECHNE', ('MaximumPercent', 'PercentDivisor')),
-    10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference', 'TMainModeImageView',
-                      'PMainModeImageView', 'TRiverRotationRows', 'TRoadRotationRows',
+    10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference',
+                      'TRiverRotationRows', 'TRoadRotationRows',
                       'TRatingMarkRectangleWords', 'TOwnerMarkRectangleWords')),
 }
 
@@ -749,7 +749,7 @@ class LaneBodiesTest(unittest.TestCase):
                           (ROOT / 'src/main/MAP.PAS').read_text(), re.S).group(0)
         mode_types = re.search(r'TModeButtonBounds = packed record.*?TModeBarGeometry = packed record.*?end;',
                                (ROOT / 'src/data/UIBASE.INC').read_text(), re.S).group(0)
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\nconst AllModeButtons=23;\ntype '+slots+'\n'+mode_types+'\nvar Gap12AA:array[0..19]of Byte;\nModeBarGeometry:TModeBarGeometry;\nGap131C:array[0..$4CC5]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nModeButtonCanvasStorage:array[0..1]of Byte;\nModeButtonCanvasHandle:Word absolute ModeButtonCanvasStorage;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+body.replace('MAP.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,ExtCtrls,Graphics,Forms,WinProcs;\nprocedure Run;\nimplementation\nconst AllModeButtons=23;\ntype THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\n'+slots+'\n'+mode_types+'\nvar Gap12AA:array[0..19]of Byte;\nModeBarGeometry:TModeBarGeometry;\nGap131C:array[0..$4CC5]of Byte;\nMainMapCanvasHandle:Word;\nSharedBitmapStorage:array[0..69]of Byte;\nSharedBitmapSlots:TSharedBitmapSlots absolute SharedBitmapStorage;\nGap602A:array[0..31]of Byte;\nModeButtonCanvasStorage:array[0..1]of Byte;\nModeButtonCanvasHandle:Word absolute ModeButtonCanvasStorage;\nGap604C:array[0..$4E5]of Byte;\nMainScreenFormPtr:Pointer;\nAnchor:Word;\n'+re.sub(r'\b(?:MAP|DataVal|SCHIRM)\.', '', body)+
                           f'\nprocedure Run;begin {name}(0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,f'g10-button-{offset:04x}-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
@@ -1011,7 +1011,7 @@ class LaneBodiesTest(unittest.TestCase):
         source.write_text(r"""unit BMATCHU;
 {$F+}
 interface
-uses WinTypes,ExtCtrls,Graphics,WinProcs;
+uses WinTypes,ExtCtrls,Graphics,Forms,WinProcs;
 type
   PCharPointerSlot = ^PChar;
   TTileKindView = packed record
@@ -1097,12 +1097,13 @@ function GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight
 function MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;
 function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;
 {$F-}
-"""+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN)\.', '', body)+
+"""+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN|SCHIRM)\.', '', body)+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         add_types(source, RENDER_TABLE_TYPES + 'type\n' +
+                  '  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\n' +
                   source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
                                'PAllocatedBuildingSpritePositions') +
-                  source_types('DARSTELL', 'TMainMapImageView', 'PMainMapImageView',
+                  source_types('DARSTELL',
                                'PRiverRotations', 'PRoadRotations',
                                'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
@@ -1351,7 +1352,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_imports = parse_imports(native.native.path)
         body = routine(10, 'procedure ScrollMapView(X,Y:Integer);')[1]
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,WinProcs;\nprocedure Run;\nimplementation\ntype\n'+source_types('DARSTELL', 'TMainMapImageView', 'PMainMapImageView')+'var Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayPrefix:array[0..17]of Byte;\n MapImageWidthWord:Word;MapImageHeightWord:Word;\n SlopeAndDisplayTail:array[0..9]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+re.sub(r'\b(?:DataVal|DATEN)\.', '', body)+
+        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,Forms,WinProcs;\nprocedure Run;\nimplementation\ntype\n  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayPrefix:array[0..17]of Byte;\n MapImageWidthWord:Word;MapImageHeightWord:Word;\n SlopeAndDisplayTail:array[0..9]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+re.sub(r'\b(?:DataVal|DATEN|SCHIRM)\.', '', body)+
                           '\nprocedure Run;begin ScrollMapView(1,0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
         self.assertTrue(probes)

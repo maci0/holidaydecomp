@@ -109,23 +109,11 @@ procedure ReadRenderState(var StateFile: file);
 
 implementation
 
-uses WinProcs, {$IFDEF PLUS}FRAMES, MAPRENDER, PLUSVIEW, {$ENDIF}DATEN, GFX, KOMPASS, START, MAP, UIBASE;
+uses WinProcs, {$IFDEF PLUS}FRAMES, MAPRENDER, PLUSVIEW, {$ENDIF}SCHIRM, DATEN, GFX, KOMPASS, START, MAP, UIBASE;
 
 const
   LastViewportColumn = 19;
   LastRotationIndex = 3;
-
-type
-  TMainModeImageView = packed record
-    Prefix: array[0..UIBASE.VclFormBytes + 3] of Byte;
-    ButtonImage: TImage;
-  end;
-  PMainModeImageView = ^TMainModeImageView;
-  TMainMapImageView = packed record
-    FormAndLeadingImages: array[0..UIBASE.VclFormBytes + 7] of Byte;
-    Image: TImage;
-  end;
-  PMainMapImageView = ^TMainMapImageView;
 
 {$IFDEF PLUS}
 const
@@ -226,7 +214,7 @@ end;
 procedure DrawActiveModeButton(ButtonIndex: ShortInt);
 begin
   MAP.ModeButtonCanvasHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
-  MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
+  MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Canvas.Handle;
   WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, 25, 25,
     MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);
 end;
@@ -239,13 +227,13 @@ begin
   if ButtonIndex = AllModeButtons then
   begin
     MAP.ModeButtonCanvasHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
-    MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
+    MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, 0, 0, 640, 25, MAP.ModeButtonCanvasHandle, 0, 0, SRCCOPY);
   end
   else
   begin
     MAP.ModeButtonCanvasHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
-    MAP.MainMapCanvasHandle := PMainModeImageView(MAP.MainScreenFormPtr)^.ButtonImage.Canvas.Handle;
+    MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, 25, 25,
       MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);
   end;
@@ -258,7 +246,7 @@ procedure ScrollMapView(X, Y: Integer);
 var
   MapImageWidth: SmallInt absolute DATEN.MapImageWidthWord;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
-  MainMapWindow: PMainMapImageView absolute MainScreenFormPtr;
+  MainMapWindow: SCHIRM.THauptschirm absolute MainScreenFormPtr;
 {$IFDEF PLUS}
   Across, Down, Pixels: Integer;
 {$ENDIF}
@@ -281,7 +269,7 @@ begin
   begin
     { Even shifts preserve the alternating column origins and the actor-free backing bitmap. }
     if MAPRENDER.MapReady then MainMapCanvasHandle := MAPRENDER.BackingDC
-    else MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+    else MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
     Pixels := Abs(Across) * 32;
     if Across > 0 then
     begin
@@ -307,7 +295,7 @@ begin
       0:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X > 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - X * 32, MapImageHeight,
@@ -323,7 +311,7 @@ begin
         end
         else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y > 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, MapImageHeight - Y * 16,
@@ -342,7 +330,7 @@ begin
       1:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y > 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - Y * 32, MapImageHeight,
@@ -358,7 +346,7 @@ begin
         end
         else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, X * 16 + MapImageHeight,
@@ -377,7 +365,7 @@ begin
       2:
         if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X * 32 + MapImageWidth, MapImageHeight,
@@ -393,7 +381,7 @@ begin
         end
         else if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, Y * 16 + MapImageHeight,
@@ -412,7 +400,7 @@ begin
       3:
         if (X = 0) and (Y <> 0) and (Abs(Y) < 23) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y < 0 then
           begin
             WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y * 32 + MapImageWidth, MapImageHeight,
@@ -428,7 +416,7 @@ begin
         end
         else if (Y = 0) and (X <> 0) and (Abs(X) < 18) then
         begin
-          MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+          MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X > 0 then
             RenderFullMapView
           else
@@ -695,7 +683,7 @@ var
   ImageTop: SmallInt absolute ElevationPixelOffset;
   ImageHeight: SmallInt absolute RenderedTileImageHeightStorage;
   TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
-  MainMapWindow: PMainMapImageView absolute MainScreenFormPtr;
+  MainMapWindow: SCHIRM.THauptschirm absolute MainScreenFormPtr;
 begin
 {$IFDEF WIN32}
   { Win32 globals need not occupy consecutive addresses. }
@@ -722,10 +710,10 @@ begin
   MapRedrawn := True;
   FRAMES.DrawSoon;
   if MAPRENDER.MapReady then MainMapCanvasHandle := MAPRENDER.BackingDC
-  else MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+  else MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
 {$ELSE}
   CacheBitmapCanvasHandles;
-  MainMapCanvasHandle := MainMapWindow^.Image.Canvas.Handle;
+  MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
 {$ENDIF}
   if Shift < 0 then
     R.LimitY := (-Shift) * 16
