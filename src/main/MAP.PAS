@@ -520,12 +520,7 @@ type
     ShiftBits, UnusedAfterShiftBits: Byte;
     DragStartTerrainKind, DragStartSlopeKind: Byte;
   end;
-  TAIConstructionView = packed record
-    CandidatePoints, SearchSeedPoints: Pointer;
-    RouteStartPoints, RouteStartDirections: Pointer;
-    ConstructionActorWordTables: array[0..3] of Pointer;
-    TaskIteration: LongInt;
-  end;
+  TAIConstructionView = UIBASE.TAIConstructionPointers;
   TConstructionCosts = packed record
     DemolitionPerTile, LinePlacementPerTile: LongInt;
   end;
@@ -550,16 +545,8 @@ type
     UnusedBeforeCategoryCosts: Byte;
     CategoryCapacities: PAICategoryCapacityTable;
   end;
-  TAIQueueView = packed record
-    FootprintRouteQueues, RouteCandidateQueues, BuildingChoiceBuckets: Pointer;
-  end;
-  TInfoBoxTablePointers = packed record
-    GroupLayouts: Pointer;
-    Buttons: Pointer;
-    GroupButtonMasks: Pointer;
-    ModeGroupMasks: Pointer;
-    CategoryNames: Pointer;
-  end;
+  TAIQueueView = UIBASE.TAIQueuePointers;
+  TInfoBoxTablePointers = UIBASE.TInfoBoxTableView;
 const
   PointerInputStateSizeCheck = 1 div Ord(SizeOf(TPointerInputState) = 12);
   AIConstructionViewSizeCheck = 1 div Ord(SizeOf(TAIConstructionView) = 36);
@@ -943,13 +930,13 @@ var
   SabotagePreviewBitmap: Graphics.TBitmap;
   SabotagePressedButtonBitmap: Graphics.TBitmap;
   SabotagePressedControlIndex: Byte;
-  SabotageDetailLabelsPtr: Pointer;
+  SabotageDetailLabelsPtr: PSabotageDetailLabels;
   GameCalendar: Pointer;
-  FontGlyphColumns: Pointer;
-  FontGlyphAdvances: Pointer;
+  FontGlyphColumns: PByteBuffer;
+  FontGlyphAdvances: PByteBuffer;
   FontBitmap: Graphics.TBitmap;
   FontCanvasHandle: HDC;
-  InfoBoxTables: TInfoBoxTablePointers;
+  InfoBoxTables: TInfoBoxTableView;
   InfoBoxFormPtr: Pointer;
   FileMenuState: TFileMenuStorageView;
   EndFormPtr: Pointer;
@@ -1024,19 +1011,19 @@ var
 {$ENDIF}
   StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
-  MapFileCacheHead: Pointer;
+  MapFileCacheHead: PMapFileNameNode;
   MapFileCacheCount: SmallInt;
   MapFileCacheLoaded: Boolean;
   OptionsFormPtr: Pointer;
   HighscoreFormPtr: Pointer;
-  HighScoreTablePtr: Pointer;
+  HighScoreTablePtr: PHighScoreTable;
 {$IFDEF EXPANDED}
-  LegacyHighScoreTablePtr: Pointer;
+  LegacyHighScoreTablePtr: PLegacyHighScoreTable;
 {$ENDIF}
   SelectedHighScoreCategory: Byte;
-  HighScoreCaptionsPtr: Pointer;
+  HighScoreCaptionsPtr: PScoreCaptionRows;
 {$IFDEF EXPANDED}
-  AdditionalHighScoreCaptionsPtr: Pointer;
+  AdditionalHighScoreCaptionsPtr: PAdditionalHighScoreCaptions;
 {$ENDIF}
   EndingFormPtr: Pointer;
   MusicTrackEnabledFlags: array[0..6] of Byte;
@@ -1097,16 +1084,16 @@ var
   AILevelingPhases: array[1..8] of Word;
   AITargetHeights: array[1..8] of Byte;
   AISampledTileOwners: array[1..8] of Byte;
-  AIConstruction: TAIConstructionView;
-  AIBuildStateTablePtr: Pointer;
-  AITaskStateTablePtr: Pointer;
-  AIChosenCategoryTablePtr: Pointer;
-  AIBuildBeforeCoverageFlags: Pointer;
-  AIInitialRouteFlags: Pointer;
-  AIChosenBuildingTablePtr: Pointer;
-  AIBuildStepStateTablePtr: Pointer;
-  AIQueues: TAIQueueView;
-  AIBuildingRulesTablePtr: Pointer;
+  AIConstruction: TAIConstructionPointers;
+  AIBuildStateTablePtr: PActorByteTable;
+  AITaskStateTablePtr: PActorByteTable;
+  AIChosenCategoryTablePtr: PActorByteTable;
+  AIBuildBeforeCoverageFlags: PActorByteTable;
+  AIInitialRouteFlags: PActorByteTable;
+  AIChosenBuildingTablePtr: PActorByteTable;
+  AIBuildStepStateTablePtr: PActorBuildStepCounters;
+  AIQueues: TAIQueuePointers;
+  AIBuildingRulesTablePtr: PBuildingChoiceRuleTable;
   AIBuildStateText: string[255];
   MapWorkspacePointers: array[0..17] of Pointer;
   OverviewMapFormPtr: Pointer;

@@ -26,26 +26,20 @@ type
     procedure Activate; virtual;
     function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
   end;
-  THighScoreEntry = packed record
-    EntryLabelText, RecordedDateText: string[20];
-    RatingScore: LongInt;
-    NetWorthText: string[20];
-  end;
+  THighScoreEntry = UIBASE.THighScoreEntry;
 {$IFDEF EXPANDED}
-  TLegacyHighScoreTable = array[0..9, 0..6] of THighScoreEntry;
-  PLegacyHighScoreTable = ^TLegacyHighScoreTable;
-  TAdditionalHighScoreCaptions = array[0..5] of string;
-  PAdditionalHighScoreCaptions = ^TAdditionalHighScoreCaptions;
-  THighScoreTable = array[0..9, 0..13] of THighScoreEntry;
-{$ELSE}
-  THighScoreTable = array[0..9, 0..6] of THighScoreEntry;
+  TLegacyHighScoreTable = UIBASE.TLegacyHighScoreTable;
+  PLegacyHighScoreTable = UIBASE.PLegacyHighScoreTable;
+  TAdditionalHighScoreCaptions = UIBASE.TAdditionalHighScoreCaptions;
+  PAdditionalHighScoreCaptions = UIBASE.PAdditionalHighScoreCaptions;
 {$ENDIF}
-  PHighScoreTable = ^THighScoreTable;
+  THighScoreTable = UIBASE.THighScoreTable;
+  PHighScoreTable = UIBASE.PHighScoreTable;
   TProgressMessage = string;
   TProgressMessageTable = array[0..3] of TProgressMessage;
   PProgressMessageTable = ^TProgressMessageTable;
-  TScoreCaptionRows = array[0..15] of string;
-  PScoreCaptionRows = ^TScoreCaptionRows;
+  TScoreCaptionRows = UIBASE.TScoreCaptionRows;
+  PScoreCaptionRows = UIBASE.PScoreCaptionRows;
   TFileListUpButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;

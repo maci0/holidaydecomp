@@ -52,8 +52,6 @@ type
     SelectedSabotageItem: ShortInt;
     UnusedAfterSelectedSabotageItem: Byte;
   end;
-  TSabotageDetailLabels = array[0..1] of string[20];
-  PSabotageDetailLabels = ^TSabotageDetailLabels;
   TAuktionsform = class(TForm)
     AuktionsImage: TImage;
     Timer1: TTimer;

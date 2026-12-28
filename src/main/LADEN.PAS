@@ -9,11 +9,8 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
-  PMapFileNameNode = ^TMapFileNameNode;
-  TMapFileNameNode = packed record
-    Text: string[255];
-    Next: PMapFileNameNode;
-  end;
+  PMapFileNameNode = UIBASE.PMapFileNameNode;
+  TMapFileNameNode = UIBASE.TMapFileNameNode;
   TMapFileNameRows = array[1..255] of string[255];
   PMapFileNameRows = ^TMapFileNameRows;
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
@@ -147,9 +144,6 @@ begin
     LoadForm.QueueSelectedMapLoad;
 end;
 
-var
-  MapFileCacheHead: PMapFileNameNode absolute MAP.MapFileCacheHead;
-
 {$F-}
 { ADDRESS: ENGLISH 0x000829da }
 { ADDRESS: ERWEITERT 0x000829da }
@@ -158,11 +152,11 @@ procedure ClearMapFileList;
 var
   FollowingNode: PMapFileNameNode;
 begin
-  while MapFileCacheHead <> nil do
+  while MAP.MapFileCacheHead <> nil do
   begin
-    FollowingNode := MapFileCacheHead^.Next;
-    FreeMem(MapFileCacheHead, SizeOf(TMapFileNameNode));
-    MapFileCacheHead := FollowingNode;
+    FollowingNode := MAP.MapFileCacheHead^.Next;
+    FreeMem(MAP.MapFileCacheHead, SizeOf(TMapFileNameNode));
+    MAP.MapFileCacheHead := FollowingNode;
   end;
 end;
 
@@ -174,9 +168,9 @@ var
   FileNameNode: PMapFileNameNode;
 begin
   GetMem(FileNameNode, SizeOf(TMapFileNameNode));
-  FileNameNode^.Next := MapFileCacheHead;
+  FileNameNode^.Next := MAP.MapFileCacheHead;
   FileNameNode^.Text := FileName;
-  MapFileCacheHead := FileNameNode;
+  MAP.MapFileCacheHead := FileNameNode;
 end;
 
 { ADDRESS: ENGLISH 0x00082a8c }
@@ -190,7 +184,7 @@ var
   Node: PMapFileNameNode;
 begin
   NodeIndex := 0;
-  Node := MapFileCacheHead;
+  Node := MAP.MapFileCacheHead;
   while (NodeIndex < FileIndex) and (Node <> nil) do
   begin
     Inc(NodeIndex);

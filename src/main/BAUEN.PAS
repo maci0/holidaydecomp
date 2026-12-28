@@ -7,23 +7,6 @@ interface
 
 uses GFX;
 
-type
-  TBuildCoordinate = GFX.TSignedMapPoint;
-  TActorByteTable = array[2..384] of Byte;
-  PActorByteTable = ^TActorByteTable;
-  TBuildStepCounters = packed record
-    UnreadPrefix: array[0..1] of Byte;
-    SeedAttempts: Byte;
-    UnreadAfterSeedAttempts: Byte;
-    ConstructionAttempts: Byte;
-    UnreadBeforeIslandFailures: array[0..2] of Byte;
-    IslandSearchFailures: Byte;
-    UnreadBeforeRoadSearchAttempts: Byte;
-    RoadPointSearchAttempts: Byte;
-    UnreadSuffix: Byte;
-  end;
-  TActorBuildStepCounters = array[2..257] of TBuildStepCounters;
-  PActorBuildStepCounters = ^TActorBuildStepCounters;
 procedure InitializeActorBuildSeeds;
 {$IFDEF EXPANDED}
 procedure SetScenario10BuildingChoiceCount;
@@ -75,54 +58,22 @@ const
   TaskStateDemolishBuilding = 5;
 
 type
-  TPlayerCoordinateQueues = array[2..8] of GFX.TCoordinateQueue;
-  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
-  TConstructionChoices = array[0..12, 0..40] of Byte;
-  PConstructionChoices = ^TConstructionChoices;
   TConstructionActorBytes = array[2..8] of Byte;
   TConstructionActorWords = array[2..8] of Word;
-  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
-  PConstructionActorPoints = ^TConstructionActorPoints;
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
-  TBuildingChoiceRuleView = packed record
-    RequiredBaseScore, AllowedClass1, AllowedClass2, AllowedBuilding1, AllowedBuilding2,
-      AllowedBuilding3, AllowedBuilding4: Byte;
-  end;
-  TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
-  PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
-  TAIConstructionPointers = packed record
-    CandidatePoints, SearchSeedPoints, RouteStartPoints: PConstructionActorPoints;
-    RouteStartDirections: PActorByteTable;
-    ConstructionActorWordTables: array[0..3] of Pointer;
-    TaskIteration: LongInt;
-  end;
-  TAIQueuePointers = packed record
-    FootprintRouteQueues, RouteCandidateQueues: PPlayerCoordinateQueues;
-    BuildingChoiceBuckets: PConstructionChoices;
-  end;
 
 var
-  BuildStates: PActorByteTable absolute MAP.AIBuildStateTablePtr;
-  TaskStates: PActorByteTable absolute MAP.AITaskStateTablePtr;
-  ChosenCategories: PActorByteTable absolute MAP.AIChosenCategoryTablePtr;
-  BuildBeforeCoverageFlags: PActorByteTable absolute MAP.AIBuildBeforeCoverageFlags;
-  InitialRouteFlags: PActorByteTable absolute MAP.AIInitialRouteFlags;
-  ChosenBuildings: PActorByteTable absolute MAP.AIChosenBuildingTablePtr;
-  BuildStepCounters: PActorBuildStepCounters absolute MAP.AIBuildStepStateTablePtr;
-  BuildingChoiceRules: PBuildingChoiceRuleTable absolute MAP.AIBuildingRulesTablePtr;
   BuildFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
-  AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
-  AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;
 
 {$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00160002 }
 { ADDRESS: ERWEITERT 0x00160002 }
 procedure SetScenario10BuildingChoiceCount;
 begin
-  AIQueuePtrs.BuildingChoiceBuckets^[10, 0] := 7;
+  MAP.AIQueues.BuildingChoiceBuckets^[10, 0] := 7;
 end;
 {$ENDIF}
 
@@ -153,17 +104,17 @@ var
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    InitialRouteFlags^[Actor] := 0;
-    BuildStates^[Actor] := BuildStateChooseCategory;
-    BuildBeforeCoverageFlags^[Actor] := 0;
+    MAP.AIInitialRouteFlags^[Actor] := 0;
+    MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseCategory;
+    MAP.AIBuildBeforeCoverageFlags^[Actor] := 0;
 {$IFDEF WIN32}
-    FindFirstOwnedTile(Actor, AIConstructionPtrs.CandidatePoints^[Actor]);
+    FindFirstOwnedTile(Actor, MAP.AIConstruction.CandidatePoints^[Actor]);
 {$ELSE}
     for TileX := 1 to MAP.LastMapTileIndex do
       for TileY := 1 to MAP.LastMapTileIndex do
         if TileOwnerIdMap^[TileX, TileY] = Actor then
         begin
-          AIConstructionPtrs.CandidatePoints^[Actor] := TileCoord;
+          MAP.AIConstruction.CandidatePoints^[Actor] := TileCoord;
           { Aliased stores preserve the native early exit from both for loops. }
           TileCoord.X := MAP.LastMapTileIndex;
           TileCoord.Y := MAP.LastMapTileIndex;
@@ -177,7 +128,7 @@ begin
       if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
         (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
         (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) and (Random(3) = 1) then
-        AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+        AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
           TileY, TileX, Random(4));
     end;
 end;
@@ -226,7 +177,7 @@ begin
     end
     else if MAP.AuctionDecisions.Selector <> MAP.NewsActorLiquidationAuction then
     begin
-      if InitialRouteFlags^[ActorIndex] <> 0 then
+      if MAP.AIInitialRouteFlags^[ActorIndex] <> 0 then
         BidLimit := 0
       else
         BidLimit := ComputeRandomizedBidBudget;
@@ -267,23 +218,23 @@ end;
 function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;
 begin
   MatchesBuildingChoiceRule :=
-    ((BuildingChoiceRules^[RuleIndex].RequiredBaseScore = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].RequiredBaseScore =
+    ((MAP.AIBuildingRulesTablePtr^[RuleIndex].RequiredBaseScore = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].RequiredBaseScore =
         Word(BytePlacementRules^[BuildingKind].BaseScore.Value))) and
-    ((BuildingChoiceRules^[RuleIndex].AllowedClass1 = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].AllowedClass1 =
+    ((MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass1 = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass1 =
         BytePlacementRules^[BuildingKind].ClassID) or
-      (BuildingChoiceRules^[RuleIndex].AllowedClass2 = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].AllowedClass2 =
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass2 = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass2 =
         BytePlacementRules^[BuildingKind].ClassID)) and
-    ((BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding1 = BuildingKind) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding2 = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding2 = BuildingKind) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding3 = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding3 = BuildingKind) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding4 = UnusedBuildingRuleValue) or
-      (BuildingChoiceRules^[RuleIndex].AllowedBuilding4 = BuildingKind));
+    ((MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding1 = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding1 = BuildingKind) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding2 = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding2 = BuildingKind) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding3 = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding3 = BuildingKind) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding4 = UnusedBuildingRuleValue) or
+      (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding4 = BuildingKind));
 end;
 {$F+}
 
@@ -389,7 +340,7 @@ var
   ChoiceSelected, CandidateFound: Boolean;
   Attempts: Integer;
 begin
-  CategoryIndex := ChosenCategories^[Actor];
+  CategoryIndex := MAP.AIChosenCategoryTablePtr^[Actor];
   ChoiceSelected := False;
   { kept: each while loop below runs once, since its body sets CandidateFound; plain statements change the generated code. }
   case CategoryIndex of
@@ -399,9 +350,9 @@ begin
         Attempts := 1;
         while not CandidateFound and (Attempts <= 100) do
         begin
-          ChosenBuildings^[Actor] :=
-            AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex,
-              Random(AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+          MAP.AIChosenBuildingTablePtr^[Actor] :=
+            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
+              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -413,9 +364,9 @@ begin
         Attempts := 1;
         while not CandidateFound and (Attempts <= 100) do
         begin
-          ChosenBuildings^[Actor] :=
-            AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex,
-              Random(AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+          MAP.AIChosenBuildingTablePtr^[Actor] :=
+            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
+              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -427,9 +378,9 @@ begin
         Attempts := 1;
         while not CandidateFound and (Attempts <= 100) do
         begin
-          ChosenBuildings^[Actor] :=
-            AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex,
-              Random(AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+          MAP.AIChosenBuildingTablePtr^[Actor] :=
+            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
+              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -437,9 +388,9 @@ begin
       end;
     1, 2, 3:
       begin
-        ChosenBuildings^[Actor] :=
-          AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex,
-            Random(AIQueuePtrs.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+        MAP.AIChosenBuildingTablePtr^[Actor] :=
+          MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
+            Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
         ChoiceSelected := True;
       end;
   end;
@@ -462,18 +413,18 @@ var
     TrySelectActorBuildCategory := False;
     if MAP.EconomyModelState.CategoryCapacities^[Actor, CategoryIndex] + RegionValue <= Threshold then
     begin
-      ChosenCategories^[Actor] := Byte(CategoryIndex);
+      MAP.AIChosenCategoryTablePtr^[Actor] := Byte(CategoryIndex);
       TrySelectActorBuildCategory := True;
     end;
   end;
 begin
-  CandidateCoord := AIConstructionPtrs.CandidatePoints^[Actor];
+  CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
   RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   if RegionId = 0 then
     ChooseActorBuildCategory := False
-  else if BuildBeforeCoverageFlags^[Actor] <> 0 then
+  else if MAP.AIBuildBeforeCoverageFlags^[Actor] <> 0 then
   begin
-    ChosenCategories^[Actor] := 0;
+    MAP.AIChosenCategoryTablePtr^[Actor] := 0;
     ChooseActorBuildCategory := True;
   end
   else
@@ -502,7 +453,7 @@ begin
         CapacityBoard.CategoryRows[2].Total + Random(40), CapacityBoard.Total * 3 div 5, 9) then
         if not TrySelectActorBuildCategory(
           CapacityBoard.CategoryRows[0].Total + Random(40), CapacityBoard.Total * 3 div 5, 8) then
-          ChosenCategories^[Actor] := 10;
+          MAP.AIChosenCategoryTablePtr^[Actor] := 10;
     end;
   end;
 end;
@@ -574,7 +525,7 @@ begin
     CandidateX := MinInt32(MAP.LastMapTileIndex, MaxInt32(0, Random(5) + (CandidateX - 1 - 1)));
     CandidateY := MinInt32(MAP.LastMapTileIndex, MaxInt32(0, Random(5) + (CandidateY - 1 - 1)));
     if LongInt(SmallInt(GetRegionIdAtCell(CandidateX, CandidateY))) = LongInt(SeedRegionId) then
-      if BuildBeforeCoverageFlags^[Actor] <> 0 then
+      if MAP.AIBuildBeforeCoverageFlags^[Actor] <> 0 then
       begin
         SeedFound := True;
         SeedCoord.X := CandidateX;
@@ -677,7 +628,7 @@ var
     begin
       MeetsActorBuildSiteRules := True;
       { kept: a one-label case; an if test changes the generated code. }
-      case ChosenCategories^[Actor] of
+      case MAP.AIChosenCategoryTablePtr^[Actor] of
         10:
           if GetCoarseMapValue(SiteX, SiteY) < 180 then
             MeetsActorBuildSiteRules := False;
@@ -693,7 +644,7 @@ var
     IsValidActorBuildSite := False;
     if LongInt(SmallInt(GetRegionIdAtCell(SiteX, SiteY))) = LongInt(SeedRegionId) then
       if IsBuildFootprintTerrainClear then
-        if BuildBeforeCoverageFlags^[Actor] <> 0 then
+        if MAP.AIBuildBeforeCoverageFlags^[Actor] <> 0 then
           IsValidActorBuildSite := True
         else if HasActorRoadCoverage(Actor, SiteX, SiteY,
           Byte(BuildFootprints^[BuildingKind].Width),
@@ -702,7 +653,7 @@ var
             IsValidActorBuildSite := True;
   end;
 begin
-  BuildingKind := ChosenBuildings^[Actor];
+  BuildingKind := MAP.AIChosenBuildingTablePtr^[Actor];
   Attempts := 0;
   SiteFound := False;
   SeedX := SearchCoord.X;
@@ -734,10 +685,10 @@ var
   SearchSeed: TBuildCoordinate;
   SeedFound: Boolean;
 begin
-  SearchSeed := AIConstructionPtrs.CandidatePoints^[ActorIndex];
+  SearchSeed := MAP.AIConstruction.CandidatePoints^[ActorIndex];
   SeedFound := FindActorBuildSeedInRegion(ActorIndex, SearchSeed);
   if SeedFound then
-    AIConstructionPtrs.SearchSeedPoints^[ActorIndex] := SearchSeed;
+    MAP.AIConstruction.SearchSeedPoints^[ActorIndex] := SearchSeed;
   PrepareActorBuildSearchSeed := SeedFound;
 end;
 
@@ -749,10 +700,10 @@ var
   BuildSite: TBuildCoordinate;
   SiteFound: Boolean;
 begin
-  BuildSite := AIConstructionPtrs.SearchSeedPoints^[ActorIndex];
+  BuildSite := MAP.AIConstruction.SearchSeedPoints^[ActorIndex];
   SiteFound := FindActorBuildSiteNearSeed(ActorIndex, BuildSite);
   if SiteFound then
-    AIConstructionPtrs.CandidatePoints^[ActorIndex] := BuildSite;
+    MAP.AIConstruction.CandidatePoints^[ActorIndex] := BuildSite;
   FindActorBuildingPlacement := SiteFound;
 end;
 
@@ -763,7 +714,7 @@ procedure QueueBuildRouteStartsAroundFootprint(BuildingKind: Byte; FootprintOrig
 var
   FootprintMaxY, FootprintMaxX, TileY, TileX: Integer;
 begin
-  GFX.ClearCoordinateQueue(AIQueuePtrs.FootprintRouteQueues^[Actor]);
+  GFX.ClearCoordinateQueue(MAP.AIQueues.FootprintRouteQueues^[Actor]);
   FootprintMaxX := BuildFootprints^[BuildingKind].Width + FootprintOrigin.X - 1;
   FootprintMaxY := BuildFootprints^[BuildingKind].Height + FootprintOrigin.Y - 1;
   for TileX := FootprintOrigin.X - 2 to FootprintMaxX + 2 do
@@ -771,13 +722,13 @@ begin
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
         (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
       begin
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.FootprintRouteQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor],
           TileY, TileX, 0);
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.FootprintRouteQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor],
           TileY, TileX, 1);
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.FootprintRouteQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor],
           TileY, TileX, 2);
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.FootprintRouteQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor],
           TileY, TileX, 3);
       end;
 end;
@@ -791,19 +742,19 @@ var
   PlacementResult: Word;
 begin
   PlacementResult :=
-    GFX.ValidateTilePlacement(AIConstructionPtrs.CandidatePoints^[Actor].X,
-      AIConstructionPtrs.CandidatePoints^[Actor].Y,
-      ChosenBuildings^[Actor], Actor, ConstructionCost);
+    GFX.ValidateTilePlacement(MAP.AIConstruction.CandidatePoints^[Actor].X,
+      MAP.AIConstruction.CandidatePoints^[Actor].Y,
+      MAP.AIChosenBuildingTablePtr^[Actor], Actor, ConstructionCost);
   if PlacementResult = MAP.StatusPlayerCannotAfford then
     PlacementResult := MAP.StatusSuccess;
   if PlacementResult = MAP.StatusSuccess then
   begin
-    WORLDOBJ.PlaceConstruction(LongInt(AIConstructionPtrs.CandidatePoints^[Actor]),
-      ChosenBuildings^[Actor], Actor,
-      ChosenCategories^[Actor], ConstructionCost);
-    if (InitialRouteFlags^[Actor] <> 0) and (ChosenCategories^[Actor] = 0) then
-      QueueBuildRouteStartsAroundFootprint(ChosenBuildings^[Actor],
-        AIConstructionPtrs.CandidatePoints^[Actor], Actor);
+    WORLDOBJ.PlaceConstruction(LongInt(MAP.AIConstruction.CandidatePoints^[Actor]),
+      MAP.AIChosenBuildingTablePtr^[Actor], Actor,
+      MAP.AIChosenCategoryTablePtr^[Actor], ConstructionCost);
+    if (MAP.AIInitialRouteFlags^[Actor] <> 0) and (MAP.AIChosenCategoryTablePtr^[Actor] = 0) then
+      QueueBuildRouteStartsAroundFootprint(MAP.AIChosenBuildingTablePtr^[Actor],
+        MAP.AIConstruction.CandidatePoints^[Actor], Actor);
   end;
   TryActorConstruction := PlacementResult;
 end;
@@ -827,8 +778,8 @@ var
 begin
   if MAP.AILevelingPhases[Actor] = SelectLevelHeight then
   begin
-    FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
-    BuildingKind := ChosenBuildings^[Actor];
+    FootprintOrigin := MAP.AIConstruction.CandidatePoints^[Actor];
+    BuildingKind := MAP.AIChosenBuildingTablePtr^[Actor];
     LowestHeight := Byte(DATEN.LevelingMinHeightSeed);
     HighestHeight := 0;
     for TileX := FootprintOrigin.X - 1 to
@@ -859,8 +810,8 @@ begin
   else if MAP.AILevelingPhases[Actor] = LevelFootprint then
   begin
     Cost := 0;
-    FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
-    BuildingKind := ChosenBuildings^[Actor];
+    FootprintOrigin := MAP.AIConstruction.CandidatePoints^[Actor];
+    BuildingKind := MAP.AIChosenBuildingTablePtr^[Actor];
     TileHandled := False;
     LevelingResult := MAP.StatusSuccess;
     ColumnAttempt := 1;
@@ -913,8 +864,8 @@ var
   StartCoord, EndCoord, PlacedEndCoord: TBuildCoordinate;
   RouteDirection: Byte;
 begin
-  StartCoord := AIConstructionPtrs.RouteStartPoints^[Actor];
-  RouteDirection := AIConstructionPtrs.RouteStartDirections^[Actor];
+  StartCoord := MAP.AIConstruction.RouteStartPoints^[Actor];
+  RouteDirection := MAP.AIConstruction.RouteStartDirections^[Actor];
   EndCoord := StartCoord;
   if not TryOffsetBuildCoordinate(EndCoord, 5, RouteDirection) then
     RouteExtended := False
@@ -926,39 +877,39 @@ begin
     begin
       EndCoord.X := PlacedEndCoord.X;
       EndCoord.Y := PlacedEndCoord.Y;
-      AIConstructionPtrs.CandidatePoints^[Actor] := EndCoord;
-      if InitialRouteFlags^[Actor] <> 0 then
+      MAP.AIConstruction.CandidatePoints^[Actor] := EndCoord;
+      if MAP.AIInitialRouteFlags^[Actor] <> 0 then
       begin
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
           StartCoord.Y, StartCoord.X, (Integer(RouteDirection) + 2) mod 4);
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
           EndCoord.Y, EndCoord.X, RouteDirection);
         if GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y) then
         begin
-          GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+          GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
             EndCoord.Y, EndCoord.X, (Integer(RouteDirection) + 1) mod 4);
-          GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+          GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
             EndCoord.Y, EndCoord.X, (Integer(RouteDirection) + 3) mod 4);
         end;
         if GFX.GetMaxCellHeight(StartCoord.X, StartCoord.Y) = GFX.GetMinCellHeight(StartCoord.X, StartCoord.Y) then
         begin
-          GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+          GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
             StartCoord.Y, StartCoord.X, (Integer(RouteDirection) + 1) mod 4);
-          GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+          GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
             StartCoord.Y, StartCoord.X, (Integer(RouteDirection) + 3) mod 4);
         end;
       end
       else
       begin
-        GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+        GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
           EndCoord.Y, EndCoord.X, RouteDirection);
         if ((GFX.AbsDifference32(EndCoord.X, StartCoord.X) >= 2) or
             (GFX.AbsDifference32(EndCoord.Y, StartCoord.Y) >= 2)) and
           (GFX.GetMaxCellHeight(EndCoord.X, EndCoord.Y) = GFX.GetMinCellHeight(EndCoord.X, EndCoord.Y)) then
         begin
-          GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+          GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
             EndCoord.Y, EndCoord.X, (Integer(RouteDirection) + 1) mod 4);
-          GFX.AppendCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor],
+          GFX.AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
             EndCoord.Y, EndCoord.X, (Integer(RouteDirection) + 3) mod 4);
         end;
       end;
@@ -977,16 +928,16 @@ type
 var
   QueueCount, QueueIndex: Byte;
 begin
-  if InitialRouteFlags^[Actor] <> 0 then
+  if MAP.AIInitialRouteFlags^[Actor] <> 0 then
   begin
-    QueueCount := GFX.GetCoordinateQueueCount(AIQueuePtrs.FootprintRouteQueues^[Actor]);
+    QueueCount := GFX.GetCoordinateQueueCount(MAP.AIQueues.FootprintRouteQueues^[Actor]);
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
-      AIConstructionPtrs.RouteStartDirections^[Actor] :=
-        GFX.GetCoordinateQueueEntry(AIQueuePtrs.FootprintRouteQueues^[Actor], QueueIndex,
+      MAP.AIConstruction.RouteStartDirections^[Actor] :=
+        GFX.GetCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor], QueueIndex,
           PRouteStartMapPoints(MAP.AIConstruction.RouteStartPoints)^[Actor]);
-      GFX.RemoveCoordinateQueueEntry(AIQueuePtrs.FootprintRouteQueues^[Actor], QueueIndex);
+      GFX.RemoveCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor], QueueIndex);
       SelectQueuedRouteStart := True;
     end
     else
@@ -994,14 +945,14 @@ begin
   end
   else
   begin
-    QueueCount := GFX.GetCoordinateQueueCount(AIQueuePtrs.RouteCandidateQueues^[Actor]);
+    QueueCount := GFX.GetCoordinateQueueCount(MAP.AIQueues.RouteCandidateQueues^[Actor]);
     if QueueCount > 0 then
     begin
       QueueIndex := Random(QueueCount) + 1;
-      AIConstructionPtrs.RouteStartDirections^[Actor] :=
-        GFX.GetCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor], QueueIndex,
+      MAP.AIConstruction.RouteStartDirections^[Actor] :=
+        GFX.GetCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor], QueueIndex,
           PRouteStartMapPoints(MAP.AIConstruction.RouteStartPoints)^[Actor]);
-      GFX.RemoveCoordinateQueueEntry(AIQueuePtrs.RouteCandidateQueues^[Actor], QueueIndex);
+      GFX.RemoveCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor], QueueIndex);
       SelectQueuedRouteStart := True;
     end
     else
@@ -1025,9 +976,9 @@ begin
   while (Attempts <= 10) and not PositionFound and not QueueEmpty do
     if SelectQueuedRouteStart(Actor) then
     begin
-      RouteCoord := AIConstructionPtrs.RouteStartPoints^[Actor];
-      RouteDirection := AIConstructionPtrs.RouteStartDirections^[Actor];
-      if InitialRouteFlags^[Actor] <> 0 then
+      RouteCoord := MAP.AIConstruction.RouteStartPoints^[Actor];
+      RouteDirection := MAP.AIConstruction.RouteStartDirections^[Actor];
+      if MAP.AIInitialRouteFlags^[Actor] <> 0 then
         MAP.TryLevelTerrainEdge(RouteCoord.Y, RouteCoord.X, RouteDirection, Actor);
       if TryOffsetBuildCoordinate(RouteCoord, 1, RouteDirection) then
       begin
@@ -1072,7 +1023,7 @@ var
   CandidateRegion: SCHLUSS.PRegionState;
   RegionId: Word;
 begin
-  CandidateCoord := AIConstructionPtrs.CandidatePoints^[Actor];
+  CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
   Attempts := 0;
   RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   CandidateRegion := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
@@ -1093,7 +1044,7 @@ begin
   else
   begin
     FindActorStartingIsland := True;
-    AIConstructionPtrs.CandidatePoints^[Actor] := CandidateCoord;
+    MAP.AIConstruction.CandidatePoints^[Actor] := CandidateCoord;
   end;
 end;
 
@@ -1109,7 +1060,7 @@ var
   Attempts: Word;
   InitialRegion: SCHLUSS.PRegionState;
 begin
-  CandidateCoord := AIConstructionPtrs.CandidatePoints^[Actor];
+  CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
   InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
   InitialRegion := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(InitialRegionId));
 {$IFDEF PLUS}
@@ -1137,7 +1088,7 @@ begin
   else
   begin
     FindDifferentIslandForActor := True;
-    AIConstructionPtrs.CandidatePoints^[Actor] := CandidateCoord;
+    MAP.AIConstruction.CandidatePoints^[Actor] := CandidateCoord;
   end;
 end;
 
@@ -1162,17 +1113,17 @@ var
   ConstructionResult: Integer;
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
-  case ShortInt(BuildStates^[Actor]) of
+  case ShortInt(MAP.AIBuildStateTablePtr^[Actor]) of
     BuildStateIdle: AIBuildStateText := IdleText;
     BuildStateFindStartingIsland:
       begin
         AIBuildStateText := FindStartingIslandText;
         if FindActorStartingIsland(Actor) then
         begin
-          BuildStates^[Actor] := BuildStateChooseBuilding;
-          ChosenCategories^[Actor] := 0;
-          BuildBeforeCoverageFlags^[Actor] := 1;
-          InitialRouteFlags^[Actor] := 1;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseBuilding;
+          MAP.AIChosenCategoryTablePtr^[Actor] := 0;
+          MAP.AIBuildBeforeCoverageFlags^[Actor] := 1;
+          MAP.AIInitialRouteFlags^[Actor] := 1;
         end;
       end;
     BuildStateChangeIsland:
@@ -1180,22 +1131,22 @@ begin
         AIBuildStateText := ChangeIslandText;
         if FindDifferentIslandForActor(Actor) then
         begin
-          BuildStepCounters^[Actor].IslandSearchFailures := 0;
-          BuildStates^[Actor] := BuildStateChooseBuilding;
-          ChosenCategories^[Actor] := 0;
-          BuildBeforeCoverageFlags^[Actor] := 1;
-          InitialRouteFlags^[Actor] := 1;
+          MAP.AIBuildStepStateTablePtr^[Actor].IslandSearchFailures := 0;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseBuilding;
+          MAP.AIChosenCategoryTablePtr^[Actor] := 0;
+          MAP.AIBuildBeforeCoverageFlags^[Actor] := 1;
+          MAP.AIInitialRouteFlags^[Actor] := 1;
         end
         else
         begin
-          Inc(BuildStepCounters^[Actor].IslandSearchFailures);
-          if BuildStepCounters^[Actor].IslandSearchFailures >= 100 then
+          Inc(MAP.AIBuildStepStateTablePtr^[Actor].IslandSearchFailures);
+          if MAP.AIBuildStepStateTablePtr^[Actor].IslandSearchFailures >= 100 then
           begin
-            BuildStepCounters^[Actor].IslandSearchFailures := 0;
-            BuildStates^[Actor] := BuildStateChooseBuilding;
-            ChosenCategories^[Actor] := 0;
-            BuildBeforeCoverageFlags^[Actor] := 1;
-            InitialRouteFlags^[Actor] := 1;
+            MAP.AIBuildStepStateTablePtr^[Actor].IslandSearchFailures := 0;
+            MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseBuilding;
+            MAP.AIChosenCategoryTablePtr^[Actor] := 0;
+            MAP.AIBuildBeforeCoverageFlags^[Actor] := 1;
+            MAP.AIInitialRouteFlags^[Actor] := 1;
           end;
         end;
       end;
@@ -1203,88 +1154,88 @@ begin
       begin
         AIBuildStateText := ChooseCategoryText;
         ChooseActorBuildCategory(Actor);
-        BuildStates^[Actor] := BuildStateChooseBuilding;
+        MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseBuilding;
       end;
     BuildStateChooseBuilding:
       begin
         AIBuildStateText := ChooseBuildingText;
         if SelectActorBuildingChoice(Actor) then
         begin
-          BuildStates^[Actor] := BuildStateFindBuildSeed;
-          BuildStepCounters^[Actor].SeedAttempts := 0;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindBuildSeed;
+          MAP.AIBuildStepStateTablePtr^[Actor].SeedAttempts := 0;
         end
         else
         begin
-          BuildStates^[Actor] := BuildStateChooseCategory;
-          TaskStates^[Actor] := TaskStateWait;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseCategory;
+          MAP.AITaskStateTablePtr^[Actor] := TaskStateWait;
         end;
       end;
     BuildStateFindBuildSeed:
       begin
         AIBuildStateText := FindBuildSeedText;
-        Inc(BuildStepCounters^[Actor].SeedAttempts);
-        if BuildStepCounters^[Actor].SeedAttempts > MinInt32(8,
-            BuildFootprints^[ChosenBuildings^[Actor]].VariantSpan)
+        Inc(MAP.AIBuildStepStateTablePtr^[Actor].SeedAttempts);
+        if MAP.AIBuildStepStateTablePtr^[Actor].SeedAttempts > MinInt32(8,
+            BuildFootprints^[MAP.AIChosenBuildingTablePtr^[Actor]].VariantSpan)
           * 4 then
         begin
-          BuildStates^[Actor] := BuildStateFindRoadStart;
-          if TaskStates^[Actor] <> TaskStateBuildAssigned then
-            TaskStates^[Actor] := TaskStatePlanNextStep;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindRoadStart;
+          if MAP.AITaskStateTablePtr^[Actor] <> TaskStateBuildAssigned then
+            MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
         end
         else if PrepareActorBuildSearchSeed(Actor) then
-          BuildStates^[Actor] := BuildStateFindBuildSite;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindBuildSite;
       end;
     BuildStateFindBuildSite:
       begin
         AIBuildStateText := FindBuildSiteText;
         if FindActorBuildingPlacement(Actor) then
         begin
-          BuildStates^[Actor] := BuildStateBuild;
-          BuildStepCounters^[Actor].ConstructionAttempts := 0;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateBuild;
+          MAP.AIBuildStepStateTablePtr^[Actor].ConstructionAttempts := 0;
         end
         else
-          BuildStates^[Actor] := BuildStateFindBuildSeed;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindBuildSeed;
       end;
     BuildStateBuild:
       begin
         AIBuildStateText := BuildText;
-        Inc(BuildStepCounters^[Actor].ConstructionAttempts);
+        Inc(MAP.AIBuildStepStateTablePtr^[Actor].ConstructionAttempts);
         ConstructionResult := TryActorConstruction(Actor);
         if ConstructionResult = MAP.StatusSuccess then
         begin
-          if BuildBeforeCoverageFlags^[Actor] <> 0 then
+          if MAP.AIBuildBeforeCoverageFlags^[Actor] <> 0 then
           begin
-            TaskStates^[Actor] := TaskStatePlanNextStep;
-            BuildStates^[Actor] := BuildStateFindRoadStart;
-            BuildBeforeCoverageFlags^[Actor] := 0;
+            MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
+            MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindRoadStart;
+            MAP.AIBuildBeforeCoverageFlags^[Actor] := 0;
           end
           else
           begin
-            BuildStates^[Actor] := BuildStateChooseCategory;
-            TaskStates^[Actor] := TaskStatePlanNextStep;
+            MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseCategory;
+            MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
           end;
         end
-        else if BuildStepCounters^[Actor].ConstructionAttempts > 1 then
-          BuildStates^[Actor] := BuildStateFindBuildSeed
+        else if MAP.AIBuildStepStateTablePtr^[Actor].ConstructionAttempts > 1 then
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindBuildSeed
         else
           case ConstructionResult of
-            MAP.StatusLevelGroundRequired: BuildStates^[Actor] := BuildStateLevelBuildSite;
-            MAP.StatusTerrainTooUneven: BuildStates^[Actor] := BuildStateEqualizeBuildHeight;
+            MAP.StatusLevelGroundRequired: MAP.AIBuildStateTablePtr^[Actor] := BuildStateLevelBuildSite;
+            MAP.StatusTerrainTooUneven: MAP.AIBuildStateTablePtr^[Actor] := BuildStateEqualizeBuildHeight;
           else
-            BuildStates^[Actor] := BuildStateFindBuildSeed;
+            MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindBuildSeed;
           end;
       end;
     BuildStateLevelBuildSite:
       begin
         AIBuildStateText := LevelBuildSiteText;
         if StepActorFootprintLeveling(Actor) then
-          BuildStates^[Actor] := BuildStateBuild;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateBuild;
       end;
     BuildStateEqualizeBuildHeight:
       begin
         AIBuildStateText := EqualizeBuildHeightText;
         if StepActorFootprintLeveling(Actor) then
-          BuildStates^[Actor] := BuildStateBuild;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateBuild;
       end;
     BuildStateBuildRoad:
       begin
@@ -1292,36 +1243,36 @@ begin
         if DragPreviewActiveFlag = 0 then
           if ExtendActorBuildRoute(Actor) then
           begin
-            if TaskStates^[Actor] <> TaskStateBuildAssigned then
+            if MAP.AITaskStateTablePtr^[Actor] <> TaskStateBuildAssigned then
             begin
-              TaskStates^[Actor] := TaskStatePlanNextStep;
-              BuildStates^[Actor] := BuildStateChooseCategory;
+              MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
+              MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseCategory;
             end
             else
             begin
-              BuildStates^[Actor] := BuildStateFindBuildSeed;
-              BuildStepCounters^[Actor].SeedAttempts := 0;
+              MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindBuildSeed;
+              MAP.AIBuildStepStateTablePtr^[Actor].SeedAttempts := 0;
             end;
-            BuildStepCounters^[Actor].RoadPointSearchAttempts := 0;
-            if InitialRouteFlags^[Actor] <> 0 then
-              InitialRouteFlags^[Actor] := 0;
+            MAP.AIBuildStepStateTablePtr^[Actor].RoadPointSearchAttempts := 0;
+            if MAP.AIInitialRouteFlags^[Actor] <> 0 then
+              MAP.AIInitialRouteFlags^[Actor] := 0;
           end
           else
-            BuildStates^[Actor] := BuildStateFindRoadStart;
+            MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindRoadStart;
       end;
     BuildStateFindRoadStart:
       begin
         AIBuildStateText := FindRoadStartText;
-        Inc(BuildStepCounters^[Actor].RoadPointSearchAttempts);
-        if BuildStepCounters^[Actor].RoadPointSearchAttempts <= 20 then
+        Inc(MAP.AIBuildStepStateTablePtr^[Actor].RoadPointSearchAttempts);
+        if MAP.AIBuildStepStateTablePtr^[Actor].RoadPointSearchAttempts <= 20 then
         begin
           if TryFindActorRoadBuildPoint(Actor) then
-            BuildStates^[Actor] := BuildStateBuildRoad;
+            MAP.AIBuildStateTablePtr^[Actor] := BuildStateBuildRoad;
         end
         else
         begin
-          BuildStepCounters^[Actor].RoadPointSearchAttempts := 0;
-          BuildStates^[Actor] := BuildStateChangeIsland;
+          MAP.AIBuildStepStateTablePtr^[Actor].RoadPointSearchAttempts := 0;
+          MAP.AIBuildStateTablePtr^[Actor] := BuildStateChangeIsland;
         end;
       end;
   end;
@@ -1385,9 +1336,9 @@ end;
 { ADDRESS: MAIN 0x00152cc1 }
 procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 begin
-  TaskStates^[ActorIndex] := TaskStateBuildAssigned;
-  ChosenBuildings^[ActorIndex] := BuildingKind;
-  BuildStates^[ActorIndex] := BuildStateFindBuildSeed;
+  MAP.AITaskStateTablePtr^[ActorIndex] := TaskStateBuildAssigned;
+  MAP.AIChosenBuildingTablePtr^[ActorIndex] := BuildingKind;
+  MAP.AIBuildStateTablePtr^[ActorIndex] := BuildStateFindBuildSeed;
 end;
 
 {$F-}
@@ -1407,7 +1358,7 @@ var
   BuildingKind: Byte;
 begin
   if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then Exit;
-  case ShortInt(TaskStates^[Actor]) of
+  case ShortInt(MAP.AITaskStateTablePtr^[Actor]) of
     TaskStateBuild: AdvanceActorBuildingState(Actor);
     TaskStateBuildAssigned: AdvanceActorBuildingState(Actor);
     TaskStatePlanNextStep:
@@ -1417,14 +1368,14 @@ begin
         if (MAP.ActorLoanRequestFlags[Actor] <> 0) and (GetActorBalance(Actor) < 0) then
         begin
           if Random(100) < 1 then
-            TaskStates^[Actor] := TaskStateDemolishBuilding
+            MAP.AITaskStateTablePtr^[Actor] := TaskStateDemolishBuilding
           else
-            TaskStates^[Actor] := TaskStateWait;
+            MAP.AITaskStateTablePtr^[Actor] := TaskStateWait;
         end
         else if Random(1000) >= 1 then
-          TaskStates^[Actor] := TaskStateBuild
+          MAP.AITaskStateTablePtr^[Actor] := TaskStateBuild
         else
-          TaskStates^[Actor] := TaskStateDemolishBuilding;
+          MAP.AITaskStateTablePtr^[Actor] := TaskStateDemolishBuilding;
       end;
     TaskStateDemolishBuilding:
       begin
@@ -1455,10 +1406,10 @@ begin
               DemolishTileOrBuilding(Pointer(DemolitionTarget), Actor);
               ClearToolPreviewActorSlots(DemolitionTarget.Y, DemolitionTarget.X);
             end;
-            TaskStates^[Actor] := TaskStatePlanNextStep;
+            MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
           end
           else
-            TaskStates^[Actor] := TaskStateWait;
+            MAP.AITaskStateTablePtr^[Actor] := TaskStateWait;
         end;
       end;
     TaskStateWait:
@@ -1468,7 +1419,7 @@ begin
         if AIWaitTicks[Actor] > 10 then
         begin
           AIWaitTicks[Actor] := 0;
-          TaskStates^[Actor] := TaskStatePlanNextStep;
+          MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
         end;
       end;
     TaskStateSellBuilding: AIBuildStateText := SellBuildingText;
@@ -1523,8 +1474,8 @@ begin
   BlockWrite(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    GFX.WriteCoordinateQueue(StateFile, AIQueuePtrs.FootprintRouteQueues^[Actor]);
-    GFX.WriteCoordinateQueue(StateFile, AIQueuePtrs.RouteCandidateQueues^[Actor]);
+    GFX.WriteCoordinateQueue(StateFile, MAP.AIQueues.FootprintRouteQueues^[Actor]);
+    GFX.WriteCoordinateQueue(StateFile, MAP.AIQueues.RouteCandidateQueues^[Actor]);
   end;
   BlockWrite(StateFile, MAP.AIQueues.BuildingChoiceBuckets^, SizeOf(TConstructionChoices));
   BlockWrite(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
@@ -1563,8 +1514,8 @@ begin
   BlockRead(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    GFX.ReadCoordinateQueue(StateFile, AIQueuePtrs.FootprintRouteQueues^[Actor]);
-    GFX.ReadCoordinateQueue(StateFile, AIQueuePtrs.RouteCandidateQueues^[Actor]);
+    GFX.ReadCoordinateQueue(StateFile, MAP.AIQueues.FootprintRouteQueues^[Actor]);
+    GFX.ReadCoordinateQueue(StateFile, MAP.AIQueues.RouteCandidateQueues^[Actor]);
   end;
   BlockRead(StateFile, MAP.AIQueues.BuildingChoiceBuckets^, SizeOf(TConstructionChoices));
   BlockRead(StateFile, AIBuildingRulesTablePtr^, SizeOf(TBuildingRuleRows));
@@ -1591,10 +1542,10 @@ begin
     MAP.AILevelingPhases[Actor] := 0;
     MAP.AITargetHeights[Actor] := 0;
     MAP.AISampledTileOwners[Actor] := 0;
-    AIConstructionPtrs.CandidatePoints^[Actor].X := Random(200) + 25;
-    AIConstructionPtrs.CandidatePoints^[Actor].Y := Random(200) + 25;
-    AIConstructionPtrs.SearchSeedPoints^[Actor] :=
-      AIConstructionPtrs.CandidatePoints^[Actor];
+    MAP.AIConstruction.CandidatePoints^[Actor].X := Random(200) + 25;
+    MAP.AIConstruction.CandidatePoints^[Actor].Y := Random(200) + 25;
+    MAP.AIConstruction.SearchSeedPoints^[Actor] :=
+      MAP.AIConstruction.CandidatePoints^[Actor];
     PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[0])^[Actor] := Random(7);
     PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[1])^[Actor] := 1;
     PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[2])^[Actor] := Random(2) + 7;
@@ -1608,10 +1559,10 @@ begin
       MAP.EconomyModelState.CategoryCapacities^[Actor, CategoryIndex] := 0;
     PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
     PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
-    GFX.ClearCoordinateQueue(AIQueuePtrs.RouteCandidateQueues^[Actor]);
-    GFX.ClearCoordinateQueue(AIQueuePtrs.FootprintRouteQueues^[Actor]);
-    AIConstructionPtrs.RouteStartPoints^[Actor] :=
-      AIConstructionPtrs.CandidatePoints^[Actor];
+    GFX.ClearCoordinateQueue(MAP.AIQueues.RouteCandidateQueues^[Actor]);
+    GFX.ClearCoordinateQueue(MAP.AIQueues.FootprintRouteQueues^[Actor]);
+    MAP.AIConstruction.RouteStartPoints^[Actor] :=
+      MAP.AIConstruction.CandidatePoints^[Actor];
     PConstructionActorBytes(MAP.AIConstruction.RouteStartDirections)^[Actor] := 0;
     for StepByteIndex := 4 to 11 do
       PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, StepByteIndex] := 0;
@@ -1678,8 +1629,8 @@ begin
   GetMem(AIBuildingRulesTablePtr, SizeOf(TBuildingRuleRows));
   for Actor := 2 to 8 do
   begin
-    GFX.InitializeCoordinateQueue(AIQueuePtrs.RouteCandidateQueues^[Actor]);
-    GFX.InitializeCoordinateQueue(AIQueuePtrs.FootprintRouteQueues^[Actor]);
+    GFX.InitializeCoordinateQueue(MAP.AIQueues.RouteCandidateQueues^[Actor]);
+    GFX.InitializeCoordinateQueue(MAP.AIQueues.FootprintRouteQueues^[Actor]);
   end;
   LoadActorBuildingRules;
   for RuleIndex := 0 to 10 do
@@ -1690,9 +1641,9 @@ begin
         (BytePlacementRules^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
         Inc(ChoiceCount);
-        AIQueuePtrs.BuildingChoiceBuckets^[RuleIndex, ChoiceCount] := BuildingKind;
+        MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex, ChoiceCount] := BuildingKind;
       end;
-    AIQueuePtrs.BuildingChoiceBuckets^[RuleIndex, 0] := ChoiceCount;
+    MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex, 0] := ChoiceCount;
   end;
   ResetActorBuildStates;
 end;
@@ -1706,8 +1657,8 @@ var
 begin
   for Actor := 2 to 8 do
   begin
-    GFX.ReleaseCoordinateQueue(AIQueuePtrs.RouteCandidateQueues^[Actor]);
-    GFX.ReleaseCoordinateQueue(AIQueuePtrs.FootprintRouteQueues^[Actor]);
+    GFX.ReleaseCoordinateQueue(MAP.AIQueues.RouteCandidateQueues^[Actor]);
+    GFX.ReleaseCoordinateQueue(MAP.AIQueues.FootprintRouteQueues^[Actor]);
   end;
   FreeMem(MAP.AIConstruction.ConstructionActorWordTables[0], SizeOf(TConstructionActorWords));
   FreeMem(MAP.AIConstruction.ConstructionActorWordTables[1], SizeOf(TConstructionActorWords));

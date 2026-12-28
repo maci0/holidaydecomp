@@ -18,7 +18,7 @@ procedure ReadCursorState(var StateFile: file);
 implementation
 
 uses {$IFDEF PLUS}MAPRENDER, PLUSVIEW, {$ENDIF}
-  Controls, WinProcs, WinTypes, DATEN, SCHIRM, GFX, DARSTELL, MAP;
+  Controls, WinProcs, WinTypes, DATEN, SCHIRM, GFX, DARSTELL, MAP, UIBASE;
 
 { ADDRESS: ENGLISH 0x0003362e }
 { ADDRESS: ERWEITERT 0x0003362e }

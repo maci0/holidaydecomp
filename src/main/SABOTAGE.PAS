@@ -54,10 +54,10 @@ implementation
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, SESSION, MODEBAR, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
-  WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
+  WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, DATEN, MODEBAR, BAUMENU, SCHIRM, ENDE, MAPTOOLS, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
-  GELDMENU, WORLDOBJ, ANIM, SOUND, WAVEFX, BAUEN, MAP;
+  GELDMENU, WORLDOBJ, ANIM, SOUND, WAVEFX, BAUEN, MAP, UIBASE;
 {$ENDIF}
 
 const
@@ -76,7 +76,6 @@ const
 
 var
   SaboForm: TSabowin absolute MAP.SabotageFormPtr;
-  SabotageDetailLabels: PSabotageDetailLabels absolute MAP.SabotageDetailLabelsPtr;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000601d9 }
@@ -318,7 +317,7 @@ begin
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 4 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    SabotageDetailLabels^[0]);
+    MAP.SabotageDetailLabelsPtr^[0]);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 3 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
@@ -328,7 +327,7 @@ begin
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 2 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    SabotageDetailLabels^[1]);
+    MAP.SabotageDetailLabelsPtr^[1]);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Bottom - SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
@@ -437,13 +436,13 @@ begin
   GetMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
   GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   GetMem(MAP.SabotageActionsPtr, SizeOf(MAP.TSabotageActions));
-  GetMem(SabotageDetailLabels, SizeOf(TSabotageDetailLabels));
+  GetMem(MAP.SabotageDetailLabelsPtr, SizeOf(TSabotageDetailLabels));
   Assign(DataFile, MAP.TextDirectory + 'sabotage.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
-  SabotageDetailLabels^[0] := Line;
+  MAP.SabotageDetailLabelsPtr^[0] := Line;
   ReadLn(DataFile, Line);
-  SabotageDetailLabels^[1] := Line;
+  MAP.SabotageDetailLabelsPtr^[1] := Line;
   for ActionIndex := 0 to SabotageActionCount - 1 do
     if not Eof(DataFile) then
     begin
@@ -484,7 +483,7 @@ begin
   FreeMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
   FreeMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
   FreeMem(MAP.SabotageActionsPtr, SizeOf(MAP.TSabotageActions));
-  FreeMem(SabotageDetailLabels, SizeOf(TSabotageDetailLabels));
+  FreeMem(MAP.SabotageDetailLabelsPtr, SizeOf(TSabotageDetailLabels));
 end;
 
 { ADDRESS: ENGLISH 0x0006104e }

@@ -116,12 +116,6 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
 
 var
   HighscoreForm: Thighscoreform absolute MAP.HighscoreFormPtr;
-  HighScores: PHighScoreTable absolute MAP.HighScoreTablePtr;
-  ScoreCaptions: PScoreCaptionRows absolute MAP.HighScoreCaptionsPtr;
-{$IFDEF EXPANDED}
-  LegacyHighScores: PLegacyHighScoreTable absolute MAP.LegacyHighScoreTablePtr;
-  AdditionalScoreCaptions: PAdditionalHighScoreCaptions absolute MAP.AdditionalHighScoreCaptionsPtr;
-{$ENDIF}
 
 { ADDRESS: ENGLISH 0x000d0109 }
 { ADDRESS: ERWEITERT 0x000d0109 }
@@ -140,25 +134,25 @@ begin
 {$ENDIF}
     for Pass := 0 to 9 do
       for RowIndex := 0 to 8 do
-        if HighScores^[RowIndex, CategoryIndex].RatingScore <
-          HighScores^[RowIndex + 1, CategoryIndex].RatingScore then
+        if MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].RatingScore <
+          MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].RatingScore then
         begin
-          SwapScore := HighScores^[RowIndex, CategoryIndex].RatingScore;
-          HighScores^[RowIndex, CategoryIndex].RatingScore :=
-            HighScores^[RowIndex + 1, CategoryIndex].RatingScore;
-          HighScores^[RowIndex + 1, CategoryIndex].RatingScore := SwapScore;
-          SwapText := HighScores^[RowIndex, CategoryIndex].EntryLabelText;
-          HighScores^[RowIndex, CategoryIndex].EntryLabelText :=
-            HighScores^[RowIndex + 1, CategoryIndex].EntryLabelText;
-          HighScores^[RowIndex + 1, CategoryIndex].EntryLabelText := SwapText;
-          SwapText := HighScores^[RowIndex, CategoryIndex].NetWorthText;
-          HighScores^[RowIndex, CategoryIndex].NetWorthText :=
-            HighScores^[RowIndex + 1, CategoryIndex].NetWorthText;
-          HighScores^[RowIndex + 1, CategoryIndex].NetWorthText := SwapText;
-          SwapText := HighScores^[RowIndex, CategoryIndex].RecordedDateText;
-          HighScores^[RowIndex, CategoryIndex].RecordedDateText :=
-            HighScores^[RowIndex + 1, CategoryIndex].RecordedDateText;
-          HighScores^[RowIndex + 1, CategoryIndex].RecordedDateText := SwapText;
+          SwapScore := MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].RatingScore;
+          MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].RatingScore :=
+            MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].RatingScore;
+          MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].RatingScore := SwapScore;
+          SwapText := MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].EntryLabelText;
+          MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].EntryLabelText :=
+            MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].EntryLabelText;
+          MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].EntryLabelText := SwapText;
+          SwapText := MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].NetWorthText;
+          MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].NetWorthText :=
+            MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].NetWorthText;
+          MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].NetWorthText := SwapText;
+          SwapText := MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].RecordedDateText;
+          MAP.HighScoreTablePtr^[RowIndex, CategoryIndex].RecordedDateText :=
+            MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].RecordedDateText;
+          MAP.HighScoreTablePtr^[RowIndex + 1, CategoryIndex].RecordedDateText := SwapText;
         end;
   HighscoreForm.WriteHighScoreFiles;
 end;
@@ -202,10 +196,10 @@ end;
 procedure Thighscoreform.RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt);
 begin
   SelectedHighScoreCategory := DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag];
-  HighScores^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
-  HighScores^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
-  HighScores^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;
-  HighScores^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
+  MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
+  MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
+  MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;
+  MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].NetWorthText := NetWorthText;
   SortAndSaveHighScoreTables;
 end;
 
@@ -218,10 +212,10 @@ var
 begin
   for RowIndex := 0 to 9 do
   begin
-    HighScores^[RowIndex, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
-    HighScores^[RowIndex, ShortInt(SelectedHighScoreCategory)].EntryLabelText := '';
-    HighScores^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
-    HighScores^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
+    MAP.HighScoreTablePtr^[RowIndex, ShortInt(SelectedHighScoreCategory)].RatingScore := 0;
+    MAP.HighScoreTablePtr^[RowIndex, ShortInt(SelectedHighScoreCategory)].EntryLabelText := '';
+    MAP.HighScoreTablePtr^[RowIndex, ShortInt(SelectedHighScoreCategory)].RecordedDateText := '';
+    MAP.HighScoreTablePtr^[RowIndex, ShortInt(SelectedHighScoreCategory)].NetWorthText := '';
   end;
   HighscoreForm.WriteHighScoreFiles;
   HighscoreForm.RedrawHighScoreRows;
@@ -249,13 +243,13 @@ begin
     else
       GFX.DrawBitmapText(Bild, GFX.FontBody, 0, RowIndex * 16 + 48, 128, 0, TextAlignCenter, '...');
     GFX.DrawBitmapText(Bild, GFX.FontBody, 128, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
-      HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
+      MAP.HighScoreTablePtr^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].EntryLabelText);
     GFX.DrawBitmapText(Bild, GFX.FontBody, 256, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
-      HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
+      MAP.HighScoreTablePtr^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RecordedDateText);
     GFX.DrawBitmapText(Bild, GFX.FontBody, 384, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
-      IntToStr(HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
+      IntToStr(MAP.HighScoreTablePtr^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].RatingScore));
     GFX.DrawBitmapText(Bild, GFX.FontBody, 512, RowIndex * 16 + 48, 128, 0, TextAlignCenter,
-      HighScores^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
+      MAP.HighScoreTablePtr^[RowIndex, ShortInt(MAP.SelectedHighScoreCategory)].NetWorthText);
   end;
 end;
 
@@ -606,22 +600,22 @@ begin
   System.Assign(ScoreFile, MAP.SoundDirectory + 'highscor.wav');
   Reset(ScoreFile, 1);
 {$IFDEF EXPANDED}
-  BlockRead(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
+  BlockRead(ScoreFile, MAP.LegacyHighScoreTablePtr^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
-  BlockRead(ScoreFile, HighScores^, SizeOf(THighScoreTable));
+  BlockRead(ScoreFile, MAP.HighScoreTablePtr^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   System.Close(ScoreFile);
 {$IFDEF EXPANDED}
   for RowIndex := 0 to 9 do
   begin
-    HighScores^[RowIndex, 0] := LegacyHighScores^[RowIndex, 0];
-    HighScores^[RowIndex, 1] := LegacyHighScores^[RowIndex, 1];
-    HighScores^[RowIndex, 2] := LegacyHighScores^[RowIndex, 2];
-    HighScores^[RowIndex, 3] := LegacyHighScores^[RowIndex, 3];
-    HighScores^[RowIndex, 4] := LegacyHighScores^[RowIndex, 4];
-    HighScores^[RowIndex, 5] := LegacyHighScores^[RowIndex, 5];
-    HighScores^[RowIndex, 6] := LegacyHighScores^[RowIndex, 6];
+    MAP.HighScoreTablePtr^[RowIndex, 0] := MAP.LegacyHighScoreTablePtr^[RowIndex, 0];
+    MAP.HighScoreTablePtr^[RowIndex, 1] := MAP.LegacyHighScoreTablePtr^[RowIndex, 1];
+    MAP.HighScoreTablePtr^[RowIndex, 2] := MAP.LegacyHighScoreTablePtr^[RowIndex, 2];
+    MAP.HighScoreTablePtr^[RowIndex, 3] := MAP.LegacyHighScoreTablePtr^[RowIndex, 3];
+    MAP.HighScoreTablePtr^[RowIndex, 4] := MAP.LegacyHighScoreTablePtr^[RowIndex, 4];
+    MAP.HighScoreTablePtr^[RowIndex, 5] := MAP.LegacyHighScoreTablePtr^[RowIndex, 5];
+    MAP.HighScoreTablePtr^[RowIndex, 6] := MAP.LegacyHighScoreTablePtr^[RowIndex, 6];
   end;
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
@@ -629,17 +623,17 @@ begin
   begin
     System.Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
     Reset(ScoreFile, 1);
-    BlockRead(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
+    BlockRead(ScoreFile, MAP.LegacyHighScoreTablePtr^, SizeOf(TLegacyHighScoreTable));
     IoStatus := IOResult;
     System.Close(ScoreFile);
     for RowIndex := 0 to 9 do
     begin
-      HighScores^[RowIndex, 8] := LegacyHighScores^[RowIndex, 1];
-      HighScores^[RowIndex, 9] := LegacyHighScores^[RowIndex, 2];
-      HighScores^[RowIndex, 10] := LegacyHighScores^[RowIndex, 3];
-      HighScores^[RowIndex, 11] := LegacyHighScores^[RowIndex, 4];
-      HighScores^[RowIndex, 12] := LegacyHighScores^[RowIndex, 5];
-      HighScores^[RowIndex, 13] := LegacyHighScores^[RowIndex, 6];
+      MAP.HighScoreTablePtr^[RowIndex, 8] := MAP.LegacyHighScoreTablePtr^[RowIndex, 1];
+      MAP.HighScoreTablePtr^[RowIndex, 9] := MAP.LegacyHighScoreTablePtr^[RowIndex, 2];
+      MAP.HighScoreTablePtr^[RowIndex, 10] := MAP.LegacyHighScoreTablePtr^[RowIndex, 3];
+      MAP.HighScoreTablePtr^[RowIndex, 11] := MAP.LegacyHighScoreTablePtr^[RowIndex, 4];
+      MAP.HighScoreTablePtr^[RowIndex, 12] := MAP.LegacyHighScoreTablePtr^[RowIndex, 5];
+      MAP.HighScoreTablePtr^[RowIndex, 13] := MAP.LegacyHighScoreTablePtr^[RowIndex, 6];
     end;
   end;
 {$ENDIF}
@@ -666,21 +660,21 @@ begin
 {$IFDEF EXPANDED}
   for RowIndex := 0 to 9 do
   begin
-    LegacyHighScores^[RowIndex, 0] := HighScores^[RowIndex, 0];
-    LegacyHighScores^[RowIndex, 1] := HighScores^[RowIndex, 1];
-    LegacyHighScores^[RowIndex, 2] := HighScores^[RowIndex, 2];
-    LegacyHighScores^[RowIndex, 3] := HighScores^[RowIndex, 3];
-    LegacyHighScores^[RowIndex, 4] := HighScores^[RowIndex, 4];
-    LegacyHighScores^[RowIndex, 5] := HighScores^[RowIndex, 5];
-    LegacyHighScores^[RowIndex, 6] := HighScores^[RowIndex, 6];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 0] := MAP.HighScoreTablePtr^[RowIndex, 0];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 1] := MAP.HighScoreTablePtr^[RowIndex, 1];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 2] := MAP.HighScoreTablePtr^[RowIndex, 2];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 3] := MAP.HighScoreTablePtr^[RowIndex, 3];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 4] := MAP.HighScoreTablePtr^[RowIndex, 4];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 5] := MAP.HighScoreTablePtr^[RowIndex, 5];
+    MAP.LegacyHighScoreTablePtr^[RowIndex, 6] := MAP.HighScoreTablePtr^[RowIndex, 6];
   end;
 {$ENDIF}
   System.Assign(ScoreFile, MAP.SoundDirectory + 'highscor.wav');
   Rewrite(ScoreFile, 1);
 {$IFDEF EXPANDED}
-  BlockWrite(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
+  BlockWrite(ScoreFile, MAP.LegacyHighScoreTablePtr^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
-  BlockWrite(ScoreFile, HighScores^, SizeOf(THighScoreTable));
+  BlockWrite(ScoreFile, MAP.HighScoreTablePtr^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   System.Close(ScoreFile);
@@ -691,16 +685,16 @@ begin
   begin
     for RowIndex := 0 to 9 do
     begin
-      LegacyHighScores^[RowIndex, 1] := HighScores^[RowIndex, 8];
-      LegacyHighScores^[RowIndex, 2] := HighScores^[RowIndex, 9];
-      LegacyHighScores^[RowIndex, 3] := HighScores^[RowIndex, 10];
-      LegacyHighScores^[RowIndex, 4] := HighScores^[RowIndex, 11];
-      LegacyHighScores^[RowIndex, 5] := HighScores^[RowIndex, 12];
-      LegacyHighScores^[RowIndex, 6] := HighScores^[RowIndex, 13];
+      MAP.LegacyHighScoreTablePtr^[RowIndex, 1] := MAP.HighScoreTablePtr^[RowIndex, 8];
+      MAP.LegacyHighScoreTablePtr^[RowIndex, 2] := MAP.HighScoreTablePtr^[RowIndex, 9];
+      MAP.LegacyHighScoreTablePtr^[RowIndex, 3] := MAP.HighScoreTablePtr^[RowIndex, 10];
+      MAP.LegacyHighScoreTablePtr^[RowIndex, 4] := MAP.HighScoreTablePtr^[RowIndex, 11];
+      MAP.LegacyHighScoreTablePtr^[RowIndex, 5] := MAP.HighScoreTablePtr^[RowIndex, 12];
+      MAP.LegacyHighScoreTablePtr^[RowIndex, 6] := MAP.HighScoreTablePtr^[RowIndex, 13];
     end;
     System.Assign(ScoreFile, MAP.UpgradeDirectoryPath + 'highsco2.wav');
     Rewrite(ScoreFile, 1);
-    BlockWrite(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
+    BlockWrite(ScoreFile, MAP.LegacyHighScoreTablePtr^, SizeOf(TLegacyHighScoreTable));
     IoStatus := IOResult;
     System.Close(ScoreFile);
   end;
@@ -745,20 +739,20 @@ begin
   end;
 {$ENDIF}
   GFX.DrawBitmapText(Bild, GFX.FontTitle, 16, 0, MAP.DefaultMapViewportWidth, 0, TextAlignCenter,
-    ScoreCaptions^[0]);
+    MAP.HighScoreCaptionsPtr^[0]);
   GFX.DrawBitmapText(Bild, GFX.FontBody, 0,
     {$IFDEF PLUS}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}{$IFDEF EXPANDED}214{$ELSE}220{$ENDIF}{$ENDIF},
-    640, 0, TextAlignCenter, ScoreCaptions^[3]);
+    640, 0, TextAlignCenter, MAP.HighScoreCaptionsPtr^[3]);
   GFX.DrawBitmapText(Bild, GFX.FontAlert, 0, 32, 128, 0, TextAlignCenter,
-    ScoreCaptions^[11]);
+    MAP.HighScoreCaptionsPtr^[11]);
   GFX.DrawBitmapText(Bild, GFX.FontAlert, 128, 32, 128, 0, TextAlignCenter,
-    ScoreCaptions^[12]);
+    MAP.HighScoreCaptionsPtr^[12]);
   GFX.DrawBitmapText(Bild, GFX.FontAlert, 256, 32, 128, 0, TextAlignCenter,
-    ScoreCaptions^[13]);
+    MAP.HighScoreCaptionsPtr^[13]);
   GFX.DrawBitmapText(Bild, GFX.FontAlert, 384, 32, 128, 0, TextAlignCenter,
-    ScoreCaptions^[14]);
+    MAP.HighScoreCaptionsPtr^[14]);
   GFX.DrawBitmapText(Bild, GFX.FontAlert, 512, 32, 128, 0, TextAlignCenter,
-    ScoreCaptions^[15]);
+    MAP.HighScoreCaptionsPtr^[15]);
   RedrawHighScoreRows;
   Bild.Refresh;
   TForm(MAP.HighscoreFormPtr).Show;
@@ -779,37 +773,37 @@ begin
   System.Assign(CaptionFile, MAP.TextDirectory + 'highscor.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[0] := Line;
+  MAP.HighScoreCaptionsPtr^[0] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[1] := Line;
+  MAP.HighScoreCaptionsPtr^[1] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[2] := Line;
+  MAP.HighScoreCaptionsPtr^[2] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[3] := Line;
+  MAP.HighScoreCaptionsPtr^[3] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[4] := Line;
+  MAP.HighScoreCaptionsPtr^[4] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[5] := Line;
+  MAP.HighScoreCaptionsPtr^[5] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[6] := Line;
+  MAP.HighScoreCaptionsPtr^[6] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[7] := Line;
+  MAP.HighScoreCaptionsPtr^[7] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[8] := Line;
+  MAP.HighScoreCaptionsPtr^[8] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[9] := Line;
+  MAP.HighScoreCaptionsPtr^[9] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[10] := Line;
+  MAP.HighScoreCaptionsPtr^[10] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[11] := Line;
+  MAP.HighScoreCaptionsPtr^[11] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[12] := Line;
+  MAP.HighScoreCaptionsPtr^[12] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[13] := Line;
+  MAP.HighScoreCaptionsPtr^[13] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[14] := Line;
+  MAP.HighScoreCaptionsPtr^[14] := Line;
   ReadLn(CaptionFile, Line);
-  ScoreCaptions^[15] := Line;
+  MAP.HighScoreCaptionsPtr^[15] := Line;
   IoStatus := IOResult;
   System.Close(CaptionFile);
 {$IFDEF EXPANDED}
@@ -820,17 +814,17 @@ begin
     System.Assign(CaptionFile, MAP.UpgradeDirectoryPath + 'highsco2.txt');
     Reset(CaptionFile);
     ReadLn(CaptionFile, Line);
-    AdditionalScoreCaptions^[0] := Line;
+    MAP.AdditionalHighScoreCaptionsPtr^[0] := Line;
     ReadLn(CaptionFile, Line);
-    AdditionalScoreCaptions^[1] := Line;
+    MAP.AdditionalHighScoreCaptionsPtr^[1] := Line;
     ReadLn(CaptionFile, Line);
-    AdditionalScoreCaptions^[2] := Line;
+    MAP.AdditionalHighScoreCaptionsPtr^[2] := Line;
     ReadLn(CaptionFile, Line);
-    AdditionalScoreCaptions^[3] := Line;
+    MAP.AdditionalHighScoreCaptionsPtr^[3] := Line;
     ReadLn(CaptionFile, Line);
-    AdditionalScoreCaptions^[4] := Line;
+    MAP.AdditionalHighScoreCaptionsPtr^[4] := Line;
     ReadLn(CaptionFile, Line);
-    AdditionalScoreCaptions^[5] := Line;
+    MAP.AdditionalHighScoreCaptionsPtr^[5] := Line;
     IoStatus := IOResult;
     System.Close(CaptionFile);
   end;
@@ -891,104 +885,104 @@ begin
 {$ENDIF}
   PNativeHighScoreCloseButton(@CloseButton)^.Initialize(
     @ActionButtonBitmap, @PressedActionButtonBitmap,
-    ScoreCaptions^[1], GFX.FontBody, 528, 265, 100, 20);
+    MAP.HighScoreCaptionsPtr^[1], GFX.FontBody, 528, 265, 100, 20);
   PNativeHighScoreBackButton(@BackButton)^.Initialize(
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   PNativeHighScoreClearButton(@ClearButton)^.Initialize(
     @ActionButtonBitmap, @PressedActionButtonBitmap,
-    ScoreCaptions^[2], GFX.FontBody, 421, 265, 100, 20);
+    MAP.HighScoreCaptionsPtr^[2], GFX.FontBody, 421, 265, 100, 20);
 {$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
+    MAP.HighScoreCaptionsPtr^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
+    MAP.HighScoreCaptionsPtr^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
+    MAP.HighScoreCaptionsPtr^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
+    MAP.HighScoreCaptionsPtr^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
+    MAP.HighScoreCaptionsPtr^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
+    MAP.HighScoreCaptionsPtr^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
+    MAP.HighScoreCaptionsPtr^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
   end
   else
 {$ENDIF}
   begin
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 230, 126, 13);
+    MAP.HighScoreCaptionsPtr^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 230, 126, 13);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 247, 126, 13);
+    MAP.HighScoreCaptionsPtr^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 247, 126, 13);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 264, 126, 13);
+    MAP.HighScoreCaptionsPtr^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 264, 126, 13);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 281, 126, 13);
+    MAP.HighScoreCaptionsPtr^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 3, 281, 126, 13);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 230, 126, 13);
+    MAP.HighScoreCaptionsPtr^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 230, 126, 13);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 247, 126, 13);
+    MAP.HighScoreCaptionsPtr^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 247, 126, 13);
   PNativeHighScoreCategory8Toggle(@Category8Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[0], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 264, 126, 13);
+    MAP.AdditionalHighScoreCaptionsPtr^[0], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 264, 126, 13);
   PNativeHighScoreCategory9Toggle(@Category9Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[1], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 281, 126, 13);
+    MAP.AdditionalHighScoreCaptionsPtr^[1], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 129, 281, 126, 13);
   PNativeHighScoreCategory10Toggle(@Category10Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[2], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 230, 126, 13);
+    MAP.AdditionalHighScoreCaptionsPtr^[2], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 230, 126, 13);
   PNativeHighScoreCategory11Toggle(@Category11Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[3], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 247, 126, 13);
+    MAP.AdditionalHighScoreCaptionsPtr^[3], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 247, 126, 13);
   PNativeHighScoreCategory12Toggle(@Category12Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 264, 126, 13);
+    MAP.AdditionalHighScoreCaptionsPtr^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 264, 126, 13);
   PNativeHighScoreCategory13Toggle(@Category13Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    AdditionalScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 281, 126, 13);
+    MAP.AdditionalHighScoreCaptionsPtr^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 265, 281, 126, 13);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 421, 230, 126, 13);
+    MAP.HighScoreCaptionsPtr^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 421, 230, 126, 13);
   end;
 {$ELSE}
   PNativeHighScoreCategory1Toggle(@Category1Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
+    MAP.HighScoreCaptionsPtr^[4], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 237, 160, 16);
   PNativeHighScoreCategory2Toggle(@Category2Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
+    MAP.HighScoreCaptionsPtr^[5], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 257, 160, 16);
   PNativeHighScoreCategory3Toggle(@Category3Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
+    MAP.HighScoreCaptionsPtr^[6], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 8, 277, 160, 16);
   PNativeHighScoreCategory4Toggle(@Category4Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
+    MAP.HighScoreCaptionsPtr^[7], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 237, 160, 16);
   PNativeHighScoreCategory5Toggle(@Category5Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
+    MAP.HighScoreCaptionsPtr^[8], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 257, 160, 16);
   PNativeHighScoreCategory6Toggle(@Category6Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
+    MAP.HighScoreCaptionsPtr^[9], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 192, 277, 160, 16);
   PNativeHighScoreCategory0Toggle(@Category0Toggle)^.Initialize(
     @CategoryToggleBitmap, @SelectedCategoryToggleBitmap,
-    ScoreCaptions^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
+    MAP.HighScoreCaptionsPtr^[10], GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight, 392, 237, 160, 16);
 {$ENDIF}
   Height := 300;
   Width := 640;

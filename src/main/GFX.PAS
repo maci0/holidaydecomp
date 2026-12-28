@@ -21,14 +21,9 @@ const
 {$ENDIF}
 
 type
-  TByteBuffer = array[0..255] of Byte;
-  PByteBuffer = ^TByteBuffer;
-
-  TCoordinateQueue = packed record
-    Values: PByteBuffer;
-    XCoordinates: PByteBuffer;
-    YCoordinates: PByteBuffer;
-  end;
+  TByteBuffer = UIBASE.TByteBuffer;
+  PByteBuffer = UIBASE.PByteBuffer;
+  TCoordinateQueue = UIBASE.TCoordinateQueue;
   TMonthName = string[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
@@ -136,9 +131,7 @@ type
     procedure WriteDate(var Stream: file);
     procedure ReadDate(var Stream: file);
   end;
-  TSignedMapPoint = packed record
-    X, Y: SmallInt;
-  end;
+  TSignedMapPoint = UIBASE.TBuildCoordinate;
 
 function GetMappedCategoryName(ClassID: Byte): string;
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
@@ -236,8 +229,6 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, TIMEEVNT, BAUMENU, 
 {$ENDIF}
 
 var
-  GlyphAdvances: PByteBuffer absolute MAP.FontGlyphAdvances;
-  GlyphColumns: PByteBuffer absolute MAP.FontGlyphColumns;
   PlacementRules: PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
   Footprints: PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
@@ -1526,7 +1517,7 @@ begin
     begin
       while Length(Text) > CharacterIndex do
       begin
-        while (GlyphAdvances^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
+        while (MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])] + WidthOrCursorX <= Width) and
           (Length(Text) > CharacterIndex) do
         begin
           if Text[CharacterIndex] = ' ' then
@@ -1535,7 +1526,7 @@ begin
             SavedWidthOrLineCount := WidthOrCursorX;
             NoWordBreak := 0;
           end;
-          WidthOrCursorX := WidthOrCursorX + GlyphAdvances^[Ord(Text[CharacterIndex])];
+          WidthOrCursorX := WidthOrCursorX + MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])];
           Inc(CharacterIndex);
         end;
         if (Length(Text) <= CharacterIndex) and (LineIndex = 0) then
@@ -1544,7 +1535,7 @@ begin
           FitsFirstLine := 0;
         if (Length(Text) > BreakOrLineIndex) and (Text[CharacterIndex] <> ' ') and
           (Length(Text) > CharacterIndex) and
-          (GlyphAdvances^[Ord(Text[CharacterIndex])] + WidthOrCursorX > Width) then
+          (MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])] + WidthOrCursorX > Width) then
         begin
           CharacterIndex := BreakOrLineIndex;
           WidthOrCursorX := SavedWidthOrLineCount;
@@ -1569,10 +1560,10 @@ begin
             case TextAlignment of
               TextAlignCenter:
                 Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-                  GlyphAdvances^[Ord(Text[CharacterIndex])]) div 2;
+                  MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])]) div 2;
               TextAlignRight:
                 Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-                  GlyphAdvances^[Ord(Text[CharacterIndex])];
+                  MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])];
             else
               Lines[LineIndex].OffsetX := 0;
             end
@@ -1580,10 +1571,10 @@ begin
             case TextAlignment of
               TextAlignCenter:
                 Lines[LineIndex].OffsetX := (Width - WidthOrCursorX -
-                  GlyphAdvances^[Ord(Text[CharacterIndex])]) div 2;
+                  MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])]) div 2;
               TextAlignRight:
                 Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-                  GlyphAdvances^[Ord(Text[CharacterIndex])];
+                  MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])];
             else
               Lines[LineIndex].OffsetX := 0;
             end
@@ -1592,7 +1583,7 @@ begin
               TextAlignCenter: Lines[LineIndex].OffsetX := (Width - WidthOrCursorX) div 2;
               TextAlignRight:
                 Lines[LineIndex].OffsetX := Width - WidthOrCursorX -
-                  GlyphAdvances^[Ord(Text[CharacterIndex])];
+                  MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])];
             else
               Lines[LineIndex].OffsetX := 0;
             end;
@@ -1606,9 +1597,9 @@ begin
       LineIndex := 1;
       case TextAlignment of
         TextAlignCenter:
-          Lines[LineIndex].OffsetX := (Width - GlyphAdvances^[Ord(Text[1])]) div 2;
+          Lines[LineIndex].OffsetX := (Width - MAP.FontGlyphAdvances^[Ord(Text[1])]) div 2;
         TextAlignRight:
-          Lines[LineIndex].OffsetX := Width - GlyphAdvances^[Ord(Text[1])];
+          Lines[LineIndex].OffsetX := Width - MAP.FontGlyphAdvances^[Ord(Text[1])];
       else
         Lines[LineIndex].OffsetX := 0;
       end;
@@ -1620,10 +1611,10 @@ begin
       for CharacterIndex := Lines[LineIndex - 1].EndIndex + 1 to Lines[LineIndex].EndIndex do
       begin
         WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-          GlyphColumns^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
+          MAP.FontGlyphColumns^[Ord(Text[CharacterIndex])] * 12, 0, SRCAND);
         WinProcs.BitBlt(TargetCanvasHandle, WidthOrCursorX, Top, 12, 14, MAP.FontCanvasHandle,
-          GlyphColumns^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
-        WidthOrCursorX := WidthOrCursorX + GlyphAdvances^[Ord(Text[CharacterIndex])];
+          MAP.FontGlyphColumns^[Ord(Text[CharacterIndex])] * 12, FontIndex * 14, SRCINVERT);
+        WidthOrCursorX := WidthOrCursorX + MAP.FontGlyphAdvances^[Ord(Text[CharacterIndex])];
       end;
       Inc(LineIndex);
       Top := Top + 14;
@@ -1660,7 +1651,7 @@ begin
       Halt(0);
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
-      GlyphColumns^[LineIndex * GlyphsPerLine + GlyphInLine] :=
+      MAP.FontGlyphColumns^[LineIndex * GlyphsPerLine + GlyphInLine] :=
         Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
       Delete(MetricLine, 1, MetricFieldWidth);
     end;
@@ -1676,7 +1667,7 @@ begin
       Halt(0);
     for GlyphInLine := 0 to GlyphsPerLine - 1 do
     begin
-      GlyphAdvances^[LineIndex * GlyphsPerLine + GlyphInLine] :=
+      MAP.FontGlyphAdvances^[LineIndex * GlyphsPerLine + GlyphInLine] :=
         Byte(StrToInt(Copy(MetricLine, 1, MetricFieldWidth)));
       Delete(MetricLine, 1, MetricFieldWidth);
     end;
@@ -1698,7 +1689,7 @@ begin
   LoadFontMetrics;
 {$IFDEF PLUS}
   LoadOutlineInks(MAP.FontBitmap.Canvas.Handle,
-    GlyphColumns^[Ord('H')]);
+    MAP.FontGlyphColumns^[Ord('H')]);
 {$ENDIF}
 end;
 

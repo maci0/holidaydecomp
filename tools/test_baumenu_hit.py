@@ -145,7 +145,9 @@ class BaumenuHitTest(unittest.TestCase):
         state += "\n" + name_types[0]
         sound_consts = "\n".join(line for line in map_source.splitlines()
                                  if re.match(r"  (?:Sound\w+|StereoVolumeHighWordScale|VolumePercentToWordScale|LastMidiTrack|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+) = ", line))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts + "\ntype PByteValue=^Byte;\n"
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts
+                                      + "\ntype PByteValue=^Byte;PHighScoreTable=Pointer;PLegacyHighScoreTable=Pointer;\n"
+                                      + "  PScoreCaptionRows=Pointer;PAdditionalHighScoreCaptions=Pointer;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()

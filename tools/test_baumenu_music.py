@@ -41,7 +41,7 @@ class BaumenuMusicTest(unittest.TestCase):
         names = ("HighScoreCaptionsPtr", "EndingFormPtr", "MusicTrackEnabledFlags", "SelectedMusicTrack",
                  "SavedMusicPosition", "ScaledMidiVolume", "MusicDirectory", "BackgroundFormPtr")
         declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype PScoreCaptionRows=Pointer;\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
         form = background[start:background.index("\n  public", start)] + "\nend;\n"

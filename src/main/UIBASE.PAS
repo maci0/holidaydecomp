@@ -138,6 +138,109 @@ const
   PlacementNodeSizeCheck = 1 div Ord(SizeOf(TPlacementNode) = PlacementNodeBytes);
   RegionStateSizeCheck = 1 div Ord(SizeOf(TRegionState) = 868);
 type
+  TByteBuffer = array[0..255] of Byte;
+  PByteBuffer = ^TByteBuffer;
+  TCoordinateQueue = packed record
+    Values: PByteBuffer;
+    XCoordinates: PByteBuffer;
+    YCoordinates: PByteBuffer;
+  end;
+  THighScoreEntry = packed record
+    EntryLabelText, RecordedDateText: string[20];
+    RatingScore: LongInt;
+    NetWorthText: string[20];
+  end;
+{$IFDEF EXPANDED}
+  TLegacyHighScoreTable = array[0..9, 0..6] of THighScoreEntry;
+  PLegacyHighScoreTable = ^TLegacyHighScoreTable;
+  TAdditionalHighScoreCaptions = array[0..5] of string;
+  PAdditionalHighScoreCaptions = ^TAdditionalHighScoreCaptions;
+  THighScoreTable = array[0..9, 0..13] of THighScoreEntry;
+{$ELSE}
+  THighScoreTable = array[0..9, 0..6] of THighScoreEntry;
+{$ENDIF}
+  PHighScoreTable = ^THighScoreTable;
+  TScoreCaptionRows = array[0..15] of string;
+  PScoreCaptionRows = ^TScoreCaptionRows;
+  PMapFileNameNode = ^TMapFileNameNode;
+  TMapFileNameNode = packed record
+    Text: string[255];
+    Next: PMapFileNameNode;
+  end;
+  TSabotageDetailLabels = array[0..1] of string[20];
+  PSabotageDetailLabels = ^TSabotageDetailLabels;
+  TInfoBoxButton = packed record
+    Left, Width, Height: Integer;
+    Text: string[30];
+    ReleasedBitmapIndex, PressedBitmapIndex: ShortInt;
+    Visible, Pressed: Byte;
+    Top: Integer;
+  end;
+  TInfoBoxButtonTable = array[0..8] of TInfoBoxButton;
+  PInfoBoxButtonTable = ^TInfoBoxButtonTable;
+  TInfoGroupLayout = packed record
+    MinimumWindowWidth, HeightAdvance: Integer;
+    HasHeader: Byte;
+    Text: string[50];
+    HeaderLeft, HeaderWidth: Integer;
+    HasFooter: Byte;
+    FooterLeft, FooterWidth: Integer;
+  end;
+  TInfoGroupLayouts = array[0..7] of TInfoGroupLayout;
+  PInfoGroupLayouts = ^TInfoGroupLayouts;
+  TInfoBoxCategoryTable = array[0..10] of string[25];
+  PInfoBoxCategoryTable = ^TInfoBoxCategoryTable;
+  TInfoBoxGroupButtonMaskTable = array[0..7, 0..8] of Byte;
+  PInfoBoxGroupButtonFlags = ^TInfoBoxGroupButtonMaskTable;
+  TInfoBoxModeGroupMaskTable = array[0..14, 0..7] of Byte;
+  PInfoBoxModeGroupFlags = ^TInfoBoxModeGroupMaskTable;
+  TInfoBoxTableView = packed record
+    GroupLayouts: PInfoGroupLayouts;
+    Buttons: PInfoBoxButtonTable;
+    GroupButtonMasks: PInfoBoxGroupButtonFlags;
+    ModeGroupMasks: PInfoBoxModeGroupFlags;
+    CategoryNames: PInfoBoxCategoryTable;
+  end;
+  TBuildCoordinate = packed record
+    X, Y: SmallInt;
+  end;
+  TActorByteTable = array[2..384] of Byte;
+  PActorByteTable = ^TActorByteTable;
+  TBuildStepCounters = packed record
+    UnreadPrefix: array[0..1] of Byte;
+    SeedAttempts: Byte;
+    UnreadAfterSeedAttempts: Byte;
+    ConstructionAttempts: Byte;
+    UnreadBeforeIslandFailures: array[0..2] of Byte;
+    IslandSearchFailures: Byte;
+    UnreadBeforeRoadSearchAttempts: Byte;
+    RoadPointSearchAttempts: Byte;
+    UnreadSuffix: Byte;
+  end;
+  TActorBuildStepCounters = array[2..257] of TBuildStepCounters;
+  PActorBuildStepCounters = ^TActorBuildStepCounters;
+  TPlayerCoordinateQueues = array[2..8] of TCoordinateQueue;
+  PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
+  TConstructionChoices = array[0..12, 0..40] of Byte;
+  PConstructionChoices = ^TConstructionChoices;
+  TConstructionActorPoints = array[2..8] of TBuildCoordinate;
+  PConstructionActorPoints = ^TConstructionActorPoints;
+  TBuildingChoiceRuleView = packed record
+    RequiredBaseScore, AllowedClass1, AllowedClass2, AllowedBuilding1, AllowedBuilding2,
+      AllowedBuilding3, AllowedBuilding4: Byte;
+  end;
+  TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
+  PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
+  TAIConstructionPointers = packed record
+    CandidatePoints, SearchSeedPoints, RouteStartPoints: PConstructionActorPoints;
+    RouteStartDirections: PActorByteTable;
+    ConstructionActorWordTables: array[0..3] of Pointer;
+    TaskIteration: LongInt;
+  end;
+  TAIQueuePointers = packed record
+    FootprintRouteQueues, RouteCandidateQueues: PPlayerCoordinateQueues;
+    BuildingChoiceBuckets: PConstructionChoices;
+  end;
   PBitmapReference = ^TBitmap;
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object
