@@ -157,6 +157,12 @@ type
   end;
   TTerrainTransitions = array[0..100] of TTerrainTransition;
   PTerrainTransitions = ^TTerrainTransitions;
+  TActorTilePosition = packed record
+    case Byte of
+      0: (X, Y: SmallInt);
+      1: (Value: LongInt);
+      2: (Raw: Pointer);
+  end;
   TActorRuntimeStateView = packed record
     case Byte of
       0: (TileX, TileY: Word; PixelOffsetX, PixelOffsetY: SmallInt; KindSpecificSelector, SpriteIndex: Word;
@@ -170,6 +176,13 @@ type
       2: (SpawnTargetPrefix: array[0..29] of Byte; SpawnTargetPosition: LongInt);
       3: (SpawnOriginPrefix: array[0..33] of Byte; SpawnOriginPosition: LongInt);
       4: (LayerPrefix: array[0..23] of Byte; LayerValue: Byte);
+      5: (SignedTileX, SignedTileY, SignedPixelOffsetX, SignedPixelOffsetY, SignedSelector, SignedSpriteIndex: SmallInt;
+        SignedScreenPrefix: array[0..11] of Byte;
+        SignedState: SmallInt;
+        SignedValue: LongInt;
+        TargetPoint, OriginPoint: TActorTilePosition;
+        ElevationPixels: SmallInt);
+      6: (PositionPoint: TActorTilePosition);
   end;
   TActorStates = array[0..LastActorSlotIndex] of TActorRuntimeStateView;
   PActorStates = ^TActorStates;

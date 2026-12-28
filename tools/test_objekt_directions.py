@@ -30,8 +30,8 @@ class ObjektDirectionsTest(unittest.TestCase):
             start = source.index(prefix, source.index("\nimplementation\n"))
             body += "\n" + source[start:source.index("\nend;", start) + 5]
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        start = maps.index("  TActorRuntimeStateView = packed record")
-        record = maps[start:maps.index("\n  end;", start) + 7]
+        start = maps.index("  TActorTilePosition = packed record")
+        record = maps[start:maps.index("\n  TActorStates =", start)]
         animation = (ROOT / "src/main/ANIM.PAS").read_text()
         delta_type = next(line for line in animation.splitlines() if "TAnimationDirectionDelta =" in line)
         deltas_start = animation.index("  MotionDeltas: array[0..15] of TAnimationDirectionDelta = (")

@@ -61,20 +61,22 @@ class ObjektDispatchTest(unittest.TestCase):
             'WAVEFX.PlaySoundEffect(0);R:=Random(5);end;\n'
             'end.\n')
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        start = maps.index("  TActorRuntimeStateView = packed record")
-        slot_type = maps[start:maps.index("\n  end;", start) + 7]
+        start = maps.index("  TActorTilePosition = packed record")
+        slot_type = maps[start:maps.index("\n  TActorStates =", start)]
         names = ("Slots", "SpawnedWhaleCount", "SpawnedSharkCount", "PrimaryActorTileStateMap", "CompactActorFrameTablePtr", "ActorRouteMask", "ActorCoordinateFrameTablePtr")
         variables = ["Slots:PActorStates;" if name == "Slots" else next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                      for name in names]
         sound_consts = "\n".join(line for line in maps.splitlines()
                                  if re.match(r"  (?:Sound\w+|EmptyActorTileState) = \d+;", line))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n" + slot_type
+        uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
+        anim_frame_types = uibase[uibase.index("  TAnimationSpriteMetrics ="):uibase.index("\nconst\n  SabotageEventSlotCount")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n" + anim_frame_types + "\n" + slot_type
                                       + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
-        anim_types = re.search(r"(?ms)^  TSignedActorSlotView = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
+        anim_types = re.search(r"(?ms)^  TAnimationDirectionDelta = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
         anim_consts_start = animation.index("  QuadSpawnOffsets: array[0..3, 104..107]")
         anim_consts = animation[anim_consts_start:animation.index("\n\nvar\n  UnsignedMotionRows:", anim_consts_start)]
-        (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + anim_types
+        (work / "ANIM.PAS").write_text("unit ANIM;interface\nuses MAP;\ntype\n" + anim_types.replace("UIBASE.", "MAP.")
                                        + "\nimplementation\nend.\n")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nuses ANIM;\nconst\n"
                                           "  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end =\n"

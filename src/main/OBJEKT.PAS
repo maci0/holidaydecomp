@@ -661,68 +661,53 @@ procedure AdvanceActorSlotState(ActorIndex: Word);
 type
   { Native reserves BP-6 without reading or writing it. }
   TActorStepProbeFrame = packed record Reserved: Word; ProbeTileX, ProbeTileY: SmallInt; end;
-  TActorTilePair = packed record X, Y: SmallInt; end;
-  TActorStateDispatchSlot = packed record
-    TileX, TileY, PixelOffsetX, PixelOffsetY, Direction, SpriteIndex: SmallInt;
-    ScreenLeft, ScreenTop, ScreenWidth, ScreenHeight: Word;
-    UnusedSlotFlag, SkipOcclusionAndTileCleanup, Visible, Kind: Byte;
-    KindSpecificCounter: SmallInt;
-    KindSpecificLimit: LongInt;
-    case Byte of
-      0: (KindSpecificFirstWord, KindSpecificSecondWord, KindSpecificThirdWord,
-          KindSpecificFourthWord, KindSpecificTailWord: SmallInt);
-      1: (Target, Origin: TActorTilePair; Tail: SmallInt);
-  end;
-  TActorStateDispatchSlots = array[0..MAP.LastActorSlotIndex] of TActorStateDispatchSlot;
-  PActorStateDispatchSlots = ^TActorStateDispatchSlots;
 {$IFDEF WIN32}
 const
   ActorStrideCheck = 1 div Ord(SizeOf(TActorStateDispatchSlot) = SizeOf(MAP.TActorRuntimeStateView));
 {$ENDIF}
 var
   Frame: TActorStepProbeFrame;
-  Actors: PActorStateDispatchSlots absolute MAP.Slots;
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
-    case Actors^[ActorIndex].Kind of
+    case Slots^[ActorIndex].Kind of
       MAP.TennisActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              ANIM.TennisSpriteCycleOffsets[(Actors^[ActorIndex].KindSpecificCounter +
-                  Actors^[ActorIndex].TileX +
-                  Actors^[ActorIndex].TileY) mod 10] + 24;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              ANIM.TennisSpriteCycleOffsets[(Slots^[ActorIndex].SignedState +
+                  Slots^[ActorIndex].SignedTileX +
+                  Slots^[ActorIndex].SignedTileY) mod 10] + 24;
         end;
       MAP.WhaleActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
             RemoveActorSlot(ActorIndex);
             Dec(SpawnedWhaleCount);
-            PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-              Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
+            PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+              Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
           end
           else
           begin
-            Actors^[ActorIndex].SpriteIndex :=
-              ANIM.TennisSpriteCycleOffsets[Actors^[ActorIndex].KindSpecificCounter mod 28 + 22] + 24;
-            if Actors^[ActorIndex].KindSpecificCounter mod 28 = 0 then
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              ANIM.TennisSpriteCycleOffsets[Slots^[ActorIndex].SignedState mod 28 + 22] + 24;
+            if Slots^[ActorIndex].SignedState mod 28 = 0 then
             begin
 {$IFDEF PLUS}
               { In a LAN game one player's view must not lead the whales of both. }
-              Frame.ProbeTileX := Actors^[ActorIndex].TileX +
+              Frame.ProbeTileX := Slots^[ActorIndex].SignedTileX +
                 ActorProbeRotationSteps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 0];
-              Frame.ProbeTileY := Actors^[ActorIndex].TileY +
+              Frame.ProbeTileY := Slots^[ActorIndex].SignedTileY +
                 ActorProbeRotationSteps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 1];
 {$ELSE}
-              Frame.ProbeTileX := Actors^[ActorIndex].TileX + ActorProbeRotationSteps[DATEN.MapFacing, 0];
-              Frame.ProbeTileY := Actors^[ActorIndex].TileY + ActorProbeRotationSteps[DATEN.MapFacing, 1];
+              Frame.ProbeTileX := Slots^[ActorIndex].SignedTileX + ActorProbeRotationSteps[DATEN.MapFacing, 0];
+              Frame.ProbeTileY := Slots^[ActorIndex].SignedTileY + ActorProbeRotationSteps[DATEN.MapFacing, 1];
 {$ENDIF}
               if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < MAP.LastMapTileIndex) and (Frame.ProbeTileY > 0) and
                 (Frame.ProbeTileY < MAP.LastMapTileIndex) then
@@ -733,225 +718,225 @@ begin
                 begin
                   if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                     PlaySoundEffect(SoundWhale);
-                  PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
-                  Actors^[ActorIndex].TileY := Frame.ProbeTileY;
-                  Actors^[ActorIndex].TileX := Frame.ProbeTileX;
-                  PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := MAP.WhaleActorKind;
+                  PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                    Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
+                  Slots^[ActorIndex].SignedTileY := Frame.ProbeTileY;
+                  Slots^[ActorIndex].SignedTileX := Frame.ProbeTileX;
+                  PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                    Slots^[ActorIndex].SignedTileY] := MAP.WhaleActorKind;
                 end
                 else
                 begin
                   Dec(SpawnedWhaleCount);
                   RemoveActorSlot(ActorIndex);
-                  PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
+                  PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                    Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
                 end;
               end
               else
               begin
                 Dec(SpawnedWhaleCount);
                 RemoveActorSlot(ActorIndex);
-                PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                  Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
+                PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                  Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
               end;
             end;
           end;
         end;
       MAP.PowerPlantActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
           begin
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 227;
-            if Actors^[ActorIndex].KindSpecificCounter = 7 then
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 227;
+            if Slots^[ActorIndex].SignedState = 7 then
             begin
-              Actors^[ActorIndex].PixelOffsetX := -11;
-              Actors^[ActorIndex].PixelOffsetY := -13;
+              Slots^[ActorIndex].PixelOffsetX := -11;
+              Slots^[ActorIndex].PixelOffsetY := -13;
             end;
           end;
         end;
       MAP.SewagePlantActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter div 2 + 239;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState div 2 + 239;
         end;
       MAP.SharkActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
             RemoveActorSlot(ActorIndex);
             Dec(SpawnedSharkCount);
-            PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-              Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
+            PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+              Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
           end
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              ANIM.TennisSpriteCycleOffsets[(Actors^[ActorIndex].KindSpecificCounter +
-                  Actors^[ActorIndex].TileX +
-                  Actors^[ActorIndex].TileY) mod 12 + 10] + 24;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              ANIM.TennisSpriteCycleOffsets[(Slots^[ActorIndex].SignedState +
+                  Slots^[ActorIndex].SignedTileX +
+                  Slots^[ActorIndex].SignedTileY) mod 12 + 10] + 24;
         end;
       MAP.ElephantActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 259;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 259;
         end;
       MAP.LionActorKind:
         begin
           if (IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0) and
-            (Actors^[ActorIndex].KindSpecificCounter = 0) then
+            (Slots^[ActorIndex].SignedState = 0) then
             PlaySoundEffect(SoundLion);
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 267;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 267;
         end;
       30:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 275;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 275;
         end;
       31:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 283;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 283;
         end;
       MAP.ConstructionSiteActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 339;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 339;
         end;
       39:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter div 2 + 359;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState div 2 + 359;
         end;
       40:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 8 + 364;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 8 + 364;
         end;
       41:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 372;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 372;
         end;
       MAP.Surfer1ActorKind, MAP.Surfer2ActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificLimit);
-          if Actors^[ActorIndex].KindSpecificLimit > 15 then
+          Inc(Slots^[ActorIndex].KindSpecificValue);
+          if Slots^[ActorIndex].KindSpecificValue > 15 then
           begin
-            Actors^[ActorIndex].KindSpecificLimit := 0;
-            PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-              Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
-            Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
-              ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X;
-            Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
-              ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y;
-            PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                Actors^[ActorIndex].TileY] :=
-              Actors^[ActorIndex].Kind;
+            Slots^[ActorIndex].KindSpecificValue := 0;
+            PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+              Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
+            Slots^[ActorIndex].SignedTileX := Slots^[ActorIndex].SignedTileX +
+              ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X;
+            Slots^[ActorIndex].SignedTileY := Slots^[ActorIndex].SignedTileY +
+              ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].Y;
+            PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                Slots^[ActorIndex].SignedTileY] :=
+              Slots^[ActorIndex].Kind;
           end;
-          if (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
-                Integer(Actors^[ActorIndex].KindSpecificLimit)].X = 31) and
-            (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
-                Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
+          if (CompactActorFrameTablePtr^[Slots^[ActorIndex].SignedSelector,
+                Integer(Slots^[ActorIndex].KindSpecificValue)].X = 31) and
+            (CompactActorFrameTablePtr^[Slots^[ActorIndex].SignedSelector,
+                Integer(Slots^[ActorIndex].KindSpecificValue)].Y = 15) then
           begin
             MAP.ActorRouteMask := 0;
-            if Actors^[ActorIndex].TileX >
-              Actors^[ActorIndex].KindSpecificFirstWord then
+            if Slots^[ActorIndex].SignedTileX >
+              Slots^[ActorIndex].TargetPoint.X then
               MAP.ActorRouteMask := MAP.ActorRouteMask + 1;
-            if Actors^[ActorIndex].TileX <
-              Actors^[ActorIndex].KindSpecificFirstWord then
+            if Slots^[ActorIndex].SignedTileX <
+              Slots^[ActorIndex].TargetPoint.X then
               MAP.ActorRouteMask := MAP.ActorRouteMask + 2;
-            if Actors^[ActorIndex].TileY >
-              Actors^[ActorIndex].KindSpecificSecondWord then
+            if Slots^[ActorIndex].SignedTileY >
+              Slots^[ActorIndex].TargetPoint.Y then
               MAP.ActorRouteMask := MAP.ActorRouteMask + 4;
-            if Actors^[ActorIndex].TileY <
-              Actors^[ActorIndex].KindSpecificSecondWord then
+            if Slots^[ActorIndex].SignedTileY <
+              Slots^[ActorIndex].TargetPoint.Y then
               MAP.ActorRouteMask := MAP.ActorRouteMask + 8;
             if ANIM.DirectionToMotion[MAP.ActorRouteMask] = NoRouteDirection then
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
             else
             begin
-              Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[MAP.ActorRouteMask];
-              Actors^[ActorIndex].KindSpecificLimit :=
-                ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
+              Slots^[ActorIndex].SignedSelector := ANIM.DirectionToMotion[MAP.ActorRouteMask];
+              Slots^[ActorIndex].KindSpecificValue :=
+                ActorDirectionStepLimits[Slots^[ActorIndex].SignedSelector];
             end;
-            if CanActorStepToClearTile(Actors^[ActorIndex].Direction, ActorIndex) = 0 then
+            if CanActorStepToClearTile(Slots^[ActorIndex].SignedSelector, ActorIndex) = 0 then
             begin
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
               MAP.ActorRouteMask := 0;
-              if Actors^[ActorIndex].TileX >
-                Actors^[ActorIndex].KindSpecificFirstWord then
+              if Slots^[ActorIndex].SignedTileX >
+                Slots^[ActorIndex].TargetPoint.X then
                 MAP.ActorRouteMask := MAP.ActorRouteMask + 1;
-              if Actors^[ActorIndex].TileX <
-                Actors^[ActorIndex].KindSpecificFirstWord then
+              if Slots^[ActorIndex].SignedTileX <
+                Slots^[ActorIndex].TargetPoint.X then
                 MAP.ActorRouteMask := MAP.ActorRouteMask + 2;
-              if Actors^[ActorIndex].TileY >
-                Actors^[ActorIndex].KindSpecificSecondWord then
+              if Slots^[ActorIndex].SignedTileY >
+                Slots^[ActorIndex].TargetPoint.Y then
                 MAP.ActorRouteMask := MAP.ActorRouteMask + 4;
-              if Actors^[ActorIndex].TileY <
-                Actors^[ActorIndex].KindSpecificSecondWord then
+              if Slots^[ActorIndex].SignedTileY <
+                Slots^[ActorIndex].TargetPoint.Y then
                 MAP.ActorRouteMask := MAP.ActorRouteMask + 8;
               if ANIM.DirectionToMotion[MAP.ActorRouteMask] = NoRouteDirection then
                 ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
               else
               begin
-                Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[MAP.ActorRouteMask];
-                Actors^[ActorIndex].KindSpecificLimit :=
-                  ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
+                Slots^[ActorIndex].SignedSelector := ANIM.DirectionToMotion[MAP.ActorRouteMask];
+                Slots^[ActorIndex].KindSpecificValue :=
+                  ActorDirectionStepLimits[Slots^[ActorIndex].SignedSelector];
               end;
-              if CanActorStepToClearTile(Actors^[ActorIndex].Direction, ActorIndex) = 0 then
+              if CanActorStepToClearTile(Slots^[ActorIndex].SignedSelector, ActorIndex) = 0 then
                 RemoveActorSlot(ActorIndex);
             end;
           end;
@@ -959,92 +944,92 @@ begin
         end;
       MAP.HarborShip1ActorKind, MAP.HarborShip2ActorKind, MAP.HarborShip3ActorKind:
         begin
-          if Actors^[ActorIndex].KindSpecificCounter = 0 then
+          if Slots^[ActorIndex].SignedState = 0 then
           begin
-            Inc(Actors^[ActorIndex].KindSpecificLimit);
-            if Actors^[ActorIndex].KindSpecificLimit > 15 then
+            Inc(Slots^[ActorIndex].KindSpecificValue);
+            if Slots^[ActorIndex].KindSpecificValue > 15 then
             begin
-              Actors^[ActorIndex].KindSpecificLimit := 0;
-              PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
-              Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
-                ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X;
-              Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
-                ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y;
-              PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                  Actors^[ActorIndex].TileY] :=
-                Actors^[ActorIndex].Kind;
+              Slots^[ActorIndex].KindSpecificValue := 0;
+              PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
+              Slots^[ActorIndex].SignedTileX := Slots^[ActorIndex].SignedTileX +
+                ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X;
+              Slots^[ActorIndex].SignedTileY := Slots^[ActorIndex].SignedTileY +
+                ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].Y;
+              PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                  Slots^[ActorIndex].SignedTileY] :=
+                Slots^[ActorIndex].Kind;
             end;
-            if (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
-                  Integer(Actors^[ActorIndex].KindSpecificLimit)].X = 31) and
-              (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
-                  Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
+            if (CompactActorFrameTablePtr^[Slots^[ActorIndex].SignedSelector,
+                  Integer(Slots^[ActorIndex].KindSpecificValue)].X = 31) and
+              (CompactActorFrameTablePtr^[Slots^[ActorIndex].SignedSelector,
+                  Integer(Slots^[ActorIndex].KindSpecificValue)].Y = 15) then
             begin
-              if Actors^[ActorIndex].KindSpecificTailWord = 0 then
+              if Slots^[ActorIndex].ElevationPixels = 0 then
               begin
                 MAP.ActorRouteMask := 0;
-                if Actors^[ActorIndex].TileX >
-                  Actors^[ActorIndex].KindSpecificFirstWord then
+                if Slots^[ActorIndex].SignedTileX >
+                  Slots^[ActorIndex].TargetPoint.X then
                   MAP.ActorRouteMask := MAP.ActorRouteMask + 1;
-                if Actors^[ActorIndex].TileX <
-                  Actors^[ActorIndex].KindSpecificFirstWord then
+                if Slots^[ActorIndex].SignedTileX <
+                  Slots^[ActorIndex].TargetPoint.X then
                   MAP.ActorRouteMask := MAP.ActorRouteMask + 2;
-                if Actors^[ActorIndex].TileY >
-                  Actors^[ActorIndex].KindSpecificSecondWord then
+                if Slots^[ActorIndex].SignedTileY >
+                  Slots^[ActorIndex].TargetPoint.Y then
                   MAP.ActorRouteMask := MAP.ActorRouteMask + 4;
-                if Actors^[ActorIndex].TileY <
-                  Actors^[ActorIndex].KindSpecificSecondWord then
+                if Slots^[ActorIndex].SignedTileY <
+                  Slots^[ActorIndex].TargetPoint.Y then
                   MAP.ActorRouteMask := MAP.ActorRouteMask + 8;
                 if ANIM.DirectionToMotion[MAP.ActorRouteMask] = NoRouteDirection then
                 begin
-                  if (Actors^[ActorIndex].TileX =
-                      Actors^[ActorIndex].KindSpecificFirstWord) and
-                    (Actors^[ActorIndex].TileY =
-                      Actors^[ActorIndex].KindSpecificSecondWord) then
+                  if (Slots^[ActorIndex].SignedTileX =
+                      Slots^[ActorIndex].TargetPoint.X) and
+                    (Slots^[ActorIndex].SignedTileY =
+                      Slots^[ActorIndex].TargetPoint.Y) then
                   begin
-                    Actors^[ActorIndex].Target := Actors^[ActorIndex].Origin;
-                    Actors^[ActorIndex].KindSpecificCounter := 100;
-                    Actors^[ActorIndex].Direction := ResolveAdjacentHarborHeading(ActorIndex);
+                    Slots^[ActorIndex].TargetPoint := Slots^[ActorIndex].OriginPoint;
+                    Slots^[ActorIndex].SignedState := 100;
+                    Slots^[ActorIndex].SignedSelector := ResolveAdjacentHarborHeading(ActorIndex);
                     if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                       PlaySoundEffect(SoundFoghorn);
                   end;
-                  if (Actors^[ActorIndex].TileX =
-                      Actors^[ActorIndex].KindSpecificThirdWord) and
-                    (Actors^[ActorIndex].TileY =
-                      Actors^[ActorIndex].KindSpecificFourthWord) then
+                  if (Slots^[ActorIndex].SignedTileX =
+                      Slots^[ActorIndex].OriginPoint.X) and
+                    (Slots^[ActorIndex].SignedTileY =
+                      Slots^[ActorIndex].OriginPoint.Y) then
                     RemoveActorSlot(ActorIndex);
                 end
                 else
                 begin
-                  Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[MAP.ActorRouteMask];
-                  Actors^[ActorIndex].KindSpecificLimit :=
-                    ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
+                  Slots^[ActorIndex].SignedSelector := ANIM.DirectionToMotion[MAP.ActorRouteMask];
+                  Slots^[ActorIndex].KindSpecificValue :=
+                    ActorDirectionStepLimits[Slots^[ActorIndex].SignedSelector];
                 end;
-                if IsActorDirectionBlocked(Actors^[ActorIndex].Direction, ActorIndex) = 1 then
+                if IsActorDirectionBlocked(Slots^[ActorIndex].SignedSelector, ActorIndex) = 1 then
                   ChooseActorDetourOrRemove(ActorIndex);
               end
-              else if IsActorDirectionTerrainBlocked(Actors^[ActorIndex].Direction,
+              else if IsActorDirectionTerrainBlocked(Slots^[ActorIndex].SignedSelector,
                 ActorIndex) = 1 then
                 RemoveActorSlot(ActorIndex)
-              else if (Actors^[ActorIndex].TileX +
-                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X > 0) and
-                (Actors^[ActorIndex].TileX +
-                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X <
+              else if (Slots^[ActorIndex].SignedTileX +
+                  ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X > 0) and
+                (Slots^[ActorIndex].SignedTileX +
+                  ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X <
                   MAP.LastMapTileIndex) and
-                (Actors^[ActorIndex].TileY +
-                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y > 0) and
-                (Actors^[ActorIndex].TileY +
-                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y <
+                (Slots^[ActorIndex].SignedTileY +
+                  ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].Y > 0) and
+                (Slots^[ActorIndex].SignedTileY +
+                  ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].Y <
                   MAP.LastMapTileIndex) then
               begin
-                PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                  Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
-                PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX +
-                      ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X,
-                    Actors^[ActorIndex].TileY +
-                      ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y] :=
-                  Actors^[ActorIndex].Kind;
-                Dec(Actors^[ActorIndex].KindSpecificTailWord);
+                PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                  Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
+                PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX +
+                      ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X,
+                    Slots^[ActorIndex].SignedTileY +
+                      ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].Y] :=
+                  Slots^[ActorIndex].Kind;
+                Dec(Slots^[ActorIndex].ElevationPixels);
               end
               else
                 RemoveActorSlot(ActorIndex);
@@ -1052,98 +1037,98 @@ begin
           end
           else
           begin
-            Dec(Actors^[ActorIndex].KindSpecificCounter);
+            Dec(Slots^[ActorIndex].SignedState);
             { kept: the 34, 35, 36 arm already fixes Kind; dropping the test changes the generated code. }
-            if Actors^[ActorIndex].Kind in [MAP.HarborShip1ActorKind..MAP.HarborShip3ActorKind] then
+            if Slots^[ActorIndex].Kind in [MAP.HarborShip1ActorKind..MAP.HarborShip3ActorKind] then
               UpdateHarborActorSpriteOffsets(ActorIndex);
           end;
-          if Actors^[ActorIndex].Kind in [MAP.HarborShip1ActorKind..MAP.HarborShip3ActorKind] then
+          if Slots^[ActorIndex].Kind in [MAP.HarborShip1ActorKind..MAP.HarborShip3ActorKind] then
             UpdateHarborActorSpriteOffsets(ActorIndex);
         end;
       MAP.HelicopterActorKind:
         begin
-          case Actors^[ActorIndex].KindSpecificFirstWord of
+          case Slots^[ActorIndex].TargetPoint.X of
             3:
               begin
-                Dec(Actors^[ActorIndex].KindSpecificCounter);
-                if Actors^[ActorIndex].KindSpecificCounter = 0 then
-                  Actors^[ActorIndex].KindSpecificFirstWord := 0;
+                Dec(Slots^[ActorIndex].SignedState);
+                if Slots^[ActorIndex].SignedState = 0 then
+                  Slots^[ActorIndex].TargetPoint.X := 0;
               end;
             4:
               begin
-                Dec(Actors^[ActorIndex].KindSpecificCounter);
-                if Actors^[ActorIndex].KindSpecificCounter = 0 then
+                Dec(Slots^[ActorIndex].SignedState);
+                if Slots^[ActorIndex].SignedState = 0 then
                 begin
                   RemoveActorSlot(ActorIndex);
-                  PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
-                    Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
+                  PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
+                    Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
                 end;
               end;
             0:
               begin
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundHelicopter);
-                if Actors^[ActorIndex].KindSpecificTailWord < MAP.AirActorCruiseElevation then
-                  Actors^[ActorIndex].KindSpecificTailWord :=
-                    Actors^[ActorIndex].KindSpecificTailWord + 3
+                if Slots^[ActorIndex].ElevationPixels < MAP.AirActorCruiseElevation then
+                  Slots^[ActorIndex].ElevationPixels :=
+                    Slots^[ActorIndex].ElevationPixels + 3
                 else
                 begin
-                  Actors^[ActorIndex].KindSpecificFirstWord := 2;
-                  Actors^[ActorIndex].KindSpecificSecondWord := 8;
-                  Actors^[ActorIndex].KindSpecificFourthWord := 0;
-                  Actors^[ActorIndex].KindSpecificCounter := Random(5) + 3;
-                  Actors^[ActorIndex].KindSpecificThirdWord :=
-                    Actors^[ActorIndex].KindSpecificCounter;
+                  Slots^[ActorIndex].TargetPoint.X := 2;
+                  Slots^[ActorIndex].TargetPoint.Y := 8;
+                  Slots^[ActorIndex].OriginPoint.Y := 0;
+                  Slots^[ActorIndex].SignedState := Random(5) + 3;
+                  Slots^[ActorIndex].OriginPoint.X :=
+                    Slots^[ActorIndex].SignedState;
                 end;
               end;
             1:
-              if Actors^[ActorIndex].KindSpecificTailWord > 0 then
+              if Slots^[ActorIndex].ElevationPixels > 0 then
               begin
-                Actors^[ActorIndex].KindSpecificTailWord :=
-                  Actors^[ActorIndex].KindSpecificTailWord - 3;
-                if Actors^[ActorIndex].KindSpecificTailWord <= 0 then
+                Slots^[ActorIndex].ElevationPixels :=
+                  Slots^[ActorIndex].ElevationPixels - 3;
+                if Slots^[ActorIndex].ElevationPixels <= 0 then
                 begin
-                  Actors^[ActorIndex].KindSpecificTailWord := 0;
-                  Actors^[ActorIndex].KindSpecificFirstWord := 4;
-                  Actors^[ActorIndex].KindSpecificCounter := 20;
+                  Slots^[ActorIndex].ElevationPixels := 0;
+                  Slots^[ActorIndex].TargetPoint.X := 4;
+                  Slots^[ActorIndex].SignedState := 20;
                 end;
               end;
             2:
               begin
-                Inc(Actors^[ActorIndex].KindSpecificLimit);
-                if Actors^[ActorIndex].KindSpecificLimit >
-                  ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Direction].LastFrame then
+                Inc(Slots^[ActorIndex].KindSpecificValue);
+                if Slots^[ActorIndex].KindSpecificValue >
+                  ANIM.CoordinateFrameRanges[Slots^[ActorIndex].SignedSelector].LastFrame then
                 begin
-                  Actors^[ActorIndex].KindSpecificLimit := 0;
-                  Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
-                    ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X;
-                  Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
-                    ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y;
-                  Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileX :=
-                    Actors^[ActorIndex].TileX;
-                  Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileY :=
-                    Actors^[ActorIndex].TileY;
+                  Slots^[ActorIndex].KindSpecificValue := 0;
+                  Slots^[ActorIndex].SignedTileX := Slots^[ActorIndex].SignedTileX +
+                    ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X;
+                  Slots^[ActorIndex].SignedTileY := Slots^[ActorIndex].SignedTileY +
+                    ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].Y;
+                  Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SignedTileX :=
+                    Slots^[ActorIndex].SignedTileX;
+                  Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SignedTileY :=
+                    Slots^[ActorIndex].SignedTileY;
                 end;
                 if (ActorCoordinateFrameTablePtr^[
-                      Actors^[ActorIndex].Direction,
-                      Integer(Actors^[ActorIndex].KindSpecificLimit)].X = 31) and
+                      Slots^[ActorIndex].SignedSelector,
+                      Integer(Slots^[ActorIndex].KindSpecificValue)].X = 31) and
                   (ActorCoordinateFrameTablePtr^[
-                      Actors^[ActorIndex].Direction,
-                      Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
+                      Slots^[ActorIndex].SignedSelector,
+                      Integer(Slots^[ActorIndex].KindSpecificValue)].Y = 15) then
                 begin
-                  Inc(Actors^[ActorIndex].KindSpecificFourthWord);
-                  if Actors^[ActorIndex].KindSpecificFourthWord =
-                    Actors^[ActorIndex].KindSpecificThirdWord then
+                  Inc(Slots^[ActorIndex].OriginPoint.Y);
+                  if Slots^[ActorIndex].OriginPoint.Y =
+                    Slots^[ActorIndex].OriginPoint.X then
                   begin
-                    Actors^[ActorIndex].KindSpecificFourthWord := 0;
-                    Actors^[ActorIndex].Direction :=
-                      AdjustOctantDirectionOnce(Actors^[ActorIndex].Direction + 1);
-                    Dec(Actors^[ActorIndex].KindSpecificSecondWord);
-                    if Actors^[ActorIndex].KindSpecificSecondWord = 0 then
-                      Actors^[ActorIndex].KindSpecificFirstWord := 1;
+                    Slots^[ActorIndex].OriginPoint.Y := 0;
+                    Slots^[ActorIndex].SignedSelector :=
+                      AdjustOctantDirectionOnce(Slots^[ActorIndex].SignedSelector + 1);
+                    Dec(Slots^[ActorIndex].TargetPoint.Y);
+                    if Slots^[ActorIndex].TargetPoint.Y = 0 then
+                      Slots^[ActorIndex].TargetPoint.X := 1;
                   end;
-                  Actors^[ActorIndex].KindSpecificLimit :=
-                    ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Direction].InitialFrame;
+                  Slots^[ActorIndex].KindSpecificValue :=
+                    ANIM.CoordinateFrameRanges[Slots^[ActorIndex].SignedSelector].InitialFrame;
                 end;
               end;
           end;
@@ -1151,447 +1136,447 @@ begin
         end;
       48:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 432;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 432;
         end;
       49:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 438;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 438;
         end;
       50:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 447;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 447;
         end;
       51:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 454;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 454;
         end;
       52:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
           begin
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 461;
-            if Actors^[ActorIndex].KindSpecificCounter = 6 then
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 461;
+            if Slots^[ActorIndex].SignedState = 6 then
             begin
-              Actors^[ActorIndex].PixelOffsetX := 8;
-              Actors^[ActorIndex].PixelOffsetY := 3;
+              Slots^[ActorIndex].PixelOffsetX := 8;
+              Slots^[ActorIndex].PixelOffsetY := 3;
             end;
           end;
         end;
       53:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
-            Dec(Actors^[ActorIndex].KindSpecificSecondWord);
+            Dec(Slots^[ActorIndex].TargetPoint.Y);
             UpdateActorNegativeYOffsets(ActorIndex);
-            if Actors^[ActorIndex].KindSpecificSecondWord = 0 then
+            if Slots^[ActorIndex].TargetPoint.Y = 0 then
             begin
-              Dec(Actors^[ActorIndex].TileY);
-              Dec(Actors^[ActorIndex].KindSpecificFirstWord);
-              Actors^[ActorIndex].KindSpecificSecondWord := 4;
+              Dec(Slots^[ActorIndex].SignedTileY);
+              Dec(Slots^[ActorIndex].TargetPoint.X);
+              Slots^[ActorIndex].TargetPoint.Y := 4;
             end;
-            if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
-            Actors^[ActorIndex].KindSpecificCounter := 1;
+            if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
+            Slots^[ActorIndex].SignedState := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 53] +
-            Actors^[ActorIndex].KindSpecificCounter;
+          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 53] +
+            Slots^[ActorIndex].SignedState;
         end;
       54:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
-            Dec(Actors^[ActorIndex].KindSpecificSecondWord);
+            Dec(Slots^[ActorIndex].TargetPoint.Y);
             UpdateActorNegativeXOffsets(ActorIndex);
-            if Actors^[ActorIndex].KindSpecificSecondWord = 0 then
+            if Slots^[ActorIndex].TargetPoint.Y = 0 then
             begin
-              Dec(Actors^[ActorIndex].TileX);
-              Dec(Actors^[ActorIndex].KindSpecificFirstWord);
-              Actors^[ActorIndex].KindSpecificSecondWord := 4;
+              Dec(Slots^[ActorIndex].SignedTileX);
+              Dec(Slots^[ActorIndex].TargetPoint.X);
+              Slots^[ActorIndex].TargetPoint.Y := 4;
             end;
-            if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
-            Actors^[ActorIndex].KindSpecificCounter := 1;
+            if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
+            Slots^[ActorIndex].SignedState := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 54] +
-            Actors^[ActorIndex].KindSpecificCounter;
+          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 54] +
+            Slots^[ActorIndex].SignedState;
         end;
       55:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
-            Dec(Actors^[ActorIndex].KindSpecificSecondWord);
+            Dec(Slots^[ActorIndex].TargetPoint.Y);
             UpdateActorTwoStepNegativeYOffsets(ActorIndex);
-            if Actors^[ActorIndex].KindSpecificSecondWord = 0 then
+            if Slots^[ActorIndex].TargetPoint.Y = 0 then
             begin
-              Dec(Actors^[ActorIndex].TileY);
-              Dec(Actors^[ActorIndex].KindSpecificFirstWord);
-              Actors^[ActorIndex].KindSpecificSecondWord := 2;
+              Dec(Slots^[ActorIndex].SignedTileY);
+              Dec(Slots^[ActorIndex].TargetPoint.X);
+              Slots^[ActorIndex].TargetPoint.Y := 2;
             end;
-            if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
-            Actors^[ActorIndex].KindSpecificCounter := 1;
+            if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
+            Slots^[ActorIndex].SignedState := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 55] +
-            Actors^[ActorIndex].KindSpecificCounter;
+          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 55] +
+            Slots^[ActorIndex].SignedState;
         end;
       56:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
-            Dec(Actors^[ActorIndex].KindSpecificSecondWord);
+            Dec(Slots^[ActorIndex].TargetPoint.Y);
             UpdateActorTwoStepNegativeXOffsets(ActorIndex);
-            if Actors^[ActorIndex].KindSpecificSecondWord = 0 then
+            if Slots^[ActorIndex].TargetPoint.Y = 0 then
             begin
-              Dec(Actors^[ActorIndex].TileX);
-              Dec(Actors^[ActorIndex].KindSpecificFirstWord);
-              Actors^[ActorIndex].KindSpecificSecondWord := 2;
+              Dec(Slots^[ActorIndex].SignedTileX);
+              Dec(Slots^[ActorIndex].TargetPoint.X);
+              Slots^[ActorIndex].TargetPoint.Y := 2;
             end;
-            if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
-            Actors^[ActorIndex].KindSpecificCounter := 1;
+            if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
+            Slots^[ActorIndex].SignedState := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 56] +
-            Actors^[ActorIndex].KindSpecificCounter;
+          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 56] +
+            Slots^[ActorIndex].SignedState;
         end;
       57:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
-            Dec(Actors^[ActorIndex].TileY);
-            Dec(Actors^[ActorIndex].KindSpecificFirstWord);
-            if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
-            Actors^[ActorIndex].KindSpecificCounter := 1;
+            Dec(Slots^[ActorIndex].SignedTileY);
+            Dec(Slots^[ActorIndex].TargetPoint.X);
+            if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
+            Slots^[ActorIndex].SignedState := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 57] +
-            Actors^[ActorIndex].KindSpecificCounter;
+          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 57] +
+            Slots^[ActorIndex].SignedState;
         end;
       58:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
           begin
-            Dec(Actors^[ActorIndex].TileX);
-            Dec(Actors^[ActorIndex].KindSpecificFirstWord);
-            if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
-            Actors^[ActorIndex].KindSpecificCounter := 1;
+            Dec(Slots^[ActorIndex].SignedTileX);
+            Dec(Slots^[ActorIndex].TargetPoint.X);
+            if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
+            Slots^[ActorIndex].SignedState := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 58] +
-            Actors^[ActorIndex].KindSpecificCounter;
+          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 58] +
+            Slots^[ActorIndex].SignedState;
         end;
       MAP.DiscoActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 2 + 502;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 2 + 502;
         end;
       60:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter div 2 + 504;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState div 2 + 504;
         end;
       61:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter div 2 + 514;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState div 2 + 514;
         end;
       62:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter div 2 + 524;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState div 2 + 524;
         end;
       63:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 533;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 533;
         end;
       64:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter div 2 + 543;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState div 2 + 543;
         end;
       MAP.MissHolidayActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 553;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 553;
         end;
       66:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 563;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 563;
         end;
       67:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 573;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 573;
         end;
       68:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 583;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 583;
         end;
       69:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 593;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 593;
         end;
       MAP.FirstGolfActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter = 9 then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState = 9 then
             if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
               PlaySoundEffect(SoundGolfHoleInOne);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 603;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 603;
         end;
       MAP.FirstGolfActorKind + 1:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter = 9 then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState = 9 then
             if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
               PlaySoundEffect(SoundGolfHoleInOne);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 613;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 613;
         end;
       MAP.FirstGolfActorKind + 2:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter = 9 then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState = 9 then
             if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
               PlaySoundEffect(SoundGolfHoleInOne);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 623;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 623;
         end;
       MAP.FirstGolfActorKind + 3:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter = 9 then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState = 9 then
             if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
               PlaySoundEffect(SoundGolfHoleInOne);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 633;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 633;
         end;
       MAP.FirstGolfActorKind + 4:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter = 9 then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState = 9 then
             if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
               PlaySoundEffect(SoundGolfHoleInOne);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 643;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 643;
         end;
       MAP.LastGolfActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter = 9 then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState = 9 then
             if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
               PlaySoundEffect(SoundGolfHoleInOne);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter + 653;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState + 653;
         end;
       MAP.FirstTennisEventActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 663;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 663;
         end;
       MAP.FirstTennisEventActorKind + 1:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 673;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 673;
         end;
       MAP.FirstTennisEventActorKind + 2:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 663;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 663;
         end;
       MAP.LastTennisEventActorKind:
         begin
-          Inc(Actors^[ActorIndex].KindSpecificCounter);
-          if Actors^[ActorIndex].KindSpecificCounter >=
-            Actors^[ActorIndex].KindSpecificLimit then
+          Inc(Slots^[ActorIndex].SignedState);
+          if Slots^[ActorIndex].SignedState >=
+            Slots^[ActorIndex].KindSpecificValue then
             RemoveActorSlot(ActorIndex)
           else
-            Actors^[ActorIndex].SpriteIndex :=
-              Actors^[ActorIndex].KindSpecificCounter mod 10 + 663;
+            Slots^[ActorIndex].SignedSpriteIndex :=
+              Slots^[ActorIndex].SignedState mod 10 + 663;
         end;
     end;
-  case Actors^[ActorIndex].Kind of
+  case Slots^[ActorIndex].Kind of
     MAP.ShortTileHighlightActorKind:
       begin
-        Inc(Actors^[ActorIndex].KindSpecificCounter);
-        if Actors^[ActorIndex].KindSpecificCounter >=
-          Actors^[ActorIndex].KindSpecificLimit then
+        Inc(Slots^[ActorIndex].SignedState);
+        if Slots^[ActorIndex].SignedState >=
+          Slots^[ActorIndex].KindSpecificValue then
           RemoveActorSlot(ActorIndex);
       end;
     MAP.LongTileHighlightActorKind:
       begin
-        Inc(Actors^[ActorIndex].KindSpecificCounter);
-        if Actors^[ActorIndex].KindSpecificCounter >=
-          Actors^[ActorIndex].KindSpecificLimit then
+        Inc(Slots^[ActorIndex].SignedState);
+        if Slots^[ActorIndex].SignedState >=
+          Slots^[ActorIndex].KindSpecificValue then
           RemoveActorSlot(ActorIndex);
       end;
     MAP.ExplosionActorKind:
       begin
-        Inc(Actors^[ActorIndex].KindSpecificCounter);
-        if Actors^[ActorIndex].KindSpecificCounter >=
-          Actors^[ActorIndex].KindSpecificLimit then
+        Inc(Slots^[ActorIndex].SignedState);
+        if Slots^[ActorIndex].SignedState >=
+          Slots^[ActorIndex].KindSpecificValue then
           RemoveActorSlot(ActorIndex)
         else
-          Actors^[ActorIndex].SpriteIndex :=
-            Actors^[ActorIndex].KindSpecificCounter + 219;
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            Slots^[ActorIndex].SignedState + 219;
       end;
     MAP.DemolitionActorKind:
       begin
-        Inc(Actors^[ActorIndex].KindSpecificCounter);
-        if Actors^[ActorIndex].KindSpecificCounter >=
-          Actors^[ActorIndex].KindSpecificLimit then
+        Inc(Slots^[ActorIndex].SignedState);
+        if Slots^[ActorIndex].SignedState >=
+          Slots^[ActorIndex].KindSpecificValue then
           RemoveActorSlot(ActorIndex)
         else
-          Actors^[ActorIndex].SpriteIndex :=
-            Actors^[ActorIndex].KindSpecificCounter + 331;
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            Slots^[ActorIndex].SignedState + 331;
       end;
     MAP.FloatingValueActorKind:
       begin
-        Dec(Actors^[ActorIndex].PixelOffsetY);
-        if Actors^[ActorIndex].PixelOffsetY = 0 then RemoveActorSlot(ActorIndex);
+        Dec(Slots^[ActorIndex].PixelOffsetY);
+        if Slots^[ActorIndex].PixelOffsetY = 0 then RemoveActorSlot(ActorIndex);
       end;
     MAP.OilSpill1ActorKind, MAP.OilSpill2ActorKind, MAP.OilSpill3ActorKind:
       begin
-        Inc(Actors^[ActorIndex].KindSpecificCounter);
-        if Actors^[ActorIndex].KindSpecificCounter >=
-          Actors^[ActorIndex].KindSpecificLimit then
-          Actors^[ActorIndex].KindSpecificCounter := 0;
-        Actors^[ActorIndex].SpriteIndex :=
-          (Actors^[ActorIndex].Kind - MAP.OilSpill1ActorKind) * 3 + 399 +
-          Actors^[ActorIndex].KindSpecificCounter div 10;
+        Inc(Slots^[ActorIndex].SignedState);
+        if Slots^[ActorIndex].SignedState >=
+          Slots^[ActorIndex].KindSpecificValue then
+          Slots^[ActorIndex].SignedState := 0;
+        Slots^[ActorIndex].SignedSpriteIndex :=
+          (Slots^[ActorIndex].Kind - MAP.OilSpill1ActorKind) * 3 + 399 +
+          Slots^[ActorIndex].SignedState div 10;
       end;
   end;
 end;

@@ -24,8 +24,8 @@ class ObjektSelectorTest(unittest.TestCase):
             start = source.index(prefix, source.index("\nimplementation\n"))
             bodies.append(source[start:source.index("\nend;", start) + 5])
         maps = (ROOT / "src/main/MAP.PAS").read_text()
-        start = maps.index("  TActorRuntimeStateView = packed record")
-        record = maps[start:maps.index("\n  end;", start) + 7]
+        start = maps.index("  TActorTilePosition = packed record")
+        record = maps[start:maps.index("\n  TActorStates =", start)]
         work = ROOT / ".scratch/objekt-selector-test"
         work.mkdir(parents=True, exist_ok=True)
         # Isolated probe reads only MapCornerCoordinates, never VMTs.
