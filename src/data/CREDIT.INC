@@ -8,4 +8,3 @@ type
 
 var
   CreditCloseButtonVMT: UIBASE.TControlVMT7 absolute CreditCloseButtonVMTAnchor;
-  BytesCreditCloseButtonVMT: array[0..35] of Byte absolute CreditCloseButtonVMTAnchor;

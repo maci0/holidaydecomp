@@ -35,14 +35,8 @@ const
 
 var
   MenuScrollVMT: UIBASE.TControlVMT8 absolute MenuScrollVMTAnchor;
-  BytesMenuScrollVMT: array[0..39] of Byte absolute MenuScrollVMTAnchor;
   MenuRepairButtonVMT: UIBASE.TControlVMT7 absolute MenuRepairButtonVMTAnchor;
-  BytesMenuRepairButtonVMT: array[0..35] of Byte absolute MenuRepairButtonVMTAnchor;
   MenuLocateButtonVMT: UIBASE.TControlVMT7 absolute MenuLocateButtonVMTAnchor;
-  BytesMenuLocateButtonVMT: array[0..35] of Byte absolute MenuLocateButtonVMTAnchor;
   MenuDecreaseButtonVMT: UIBASE.TControlVMT7 absolute MenuDecreaseButtonVMTAnchor;
-  BytesMenuDecreaseButtonVMT: array[0..35] of Byte absolute MenuDecreaseButtonVMTAnchor;
   MenuIncreaseButtonVMT: UIBASE.TControlVMT7 absolute MenuIncreaseButtonVMTAnchor;
-  BytesMenuIncreaseButtonVMT: array[0..35] of Byte absolute MenuIncreaseButtonVMTAnchor;
   MenuCloseButtonVMT: UIBASE.TControlVMT7 absolute MenuCloseButtonVMTAnchor;
-  BytesMenuCloseButtonVMT: array[0..35] of Byte absolute MenuCloseButtonVMTAnchor;

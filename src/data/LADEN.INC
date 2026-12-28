@@ -28,12 +28,7 @@ type
 
 var
   LoaderMapListVMT: UIBASE.TControlVMT7 absolute LoaderMapListVMTAnchor;
-  BytesLoaderMapListVMT: array[0..35] of Byte absolute LoaderMapListVMTAnchor;
   LoaderUpButtonVMT: UIBASE.TControlVMT7 absolute LoaderUpButtonVMTAnchor;
-  BytesLoaderUpButtonVMT: array[0..35] of Byte absolute LoaderUpButtonVMTAnchor;
   LoaderDownButtonVMT: UIBASE.TControlVMT7 absolute LoaderDownButtonVMTAnchor;
-  BytesLoaderDownButtonVMT: array[0..35] of Byte absolute LoaderDownButtonVMTAnchor;
   LoaderCancelButtonVMT: UIBASE.TControlVMT7 absolute LoaderCancelButtonVMTAnchor;
-  BytesLoaderCancelButtonVMT: array[0..35] of Byte absolute LoaderCancelButtonVMTAnchor;
   LoaderLoadButtonVMT: UIBASE.TControlVMT7 absolute LoaderLoadButtonVMTAnchor;
-  BytesLoaderLoadButtonVMT: array[0..35] of Byte absolute LoaderLoadButtonVMTAnchor;

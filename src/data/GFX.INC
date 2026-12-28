@@ -14,4 +14,3 @@ const
 
 var
   CalendarStateVMT: UIBASE.TControlVMT0 absolute CalendarStateVMTAnchor;
-  BytesCalendarStateVMT: array[0..7] of Byte absolute CalendarStateVMTAnchor;

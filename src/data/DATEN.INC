@@ -133,9 +133,7 @@ var
   StatusMessageTicks: Word absolute StatusMessageTicksBytes;
   ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
-  BytesLabelVMT2: array[0..27] of Byte absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;
-  BytesStartTextInputVMT: array[0..27] of Byte absolute StartTextInputVMTAnchor;
   LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   MapImageHeightWord: Word absolute ModeBarGeometry;
   TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;

@@ -85,23 +85,14 @@ type
 
 var
   ScoreCloseButtonVMT: UIBASE.TControlVMT7 absolute ScoreCloseButtonVMTAnchor;
-  BytesScoreCloseButtonVMT: array[0..35] of Byte absolute ScoreCloseButtonVMTAnchor;
   ScoreBackButtonVMT: UIBASE.TControlVMT7 absolute ScoreBackButtonVMTAnchor;
-  BytesScoreBackButtonVMT: array[0..35] of Byte absolute ScoreBackButtonVMTAnchor;
   ScoreClearButtonVMT: UIBASE.TControlVMT7 absolute ScoreClearButtonVMTAnchor;
-  BytesScoreClearButtonVMT: array[0..35] of Byte absolute ScoreClearButtonVMTAnchor;
   ScoreCategory1VMT: UIBASE.TControlVMT6 absolute ScoreCategory1VMTAnchor;
-  BytesScoreCategory1VMT: array[0..31] of Byte absolute ScoreCategory1VMTAnchor;
   ScoreCategory2VMT: UIBASE.TControlVMT6 absolute ScoreCategory2VMTAnchor;
-  BytesScoreCategory2VMT: array[0..31] of Byte absolute ScoreCategory2VMTAnchor;
   ScoreCategory3VMT: UIBASE.TControlVMT6 absolute ScoreCategory3VMTAnchor;
-  BytesScoreCategory3VMT: array[0..31] of Byte absolute ScoreCategory3VMTAnchor;
   ScoreCategory4VMT: UIBASE.TControlVMT6 absolute ScoreCategory4VMTAnchor;
-  BytesScoreCategory4VMT: array[0..31] of Byte absolute ScoreCategory4VMTAnchor;
   ScoreCategory5VMT: UIBASE.TControlVMT6 absolute ScoreCategory5VMTAnchor;
-  BytesScoreCategory5VMT: array[0..31] of Byte absolute ScoreCategory5VMTAnchor;
   ScoreCategory6VMT: UIBASE.TControlVMT6 absolute ScoreCategory6VMTAnchor;
-  BytesScoreCategory6VMT: array[0..31] of Byte absolute ScoreCategory6VMTAnchor;
 {$IFDEF EXPANDED}
   ScoreCategory8VMT: UIBASE.TControlVMT6 absolute ScoreCategory8VMTAnchor;
   ScoreCategory9VMT: UIBASE.TControlVMT6 absolute ScoreCategory9VMTAnchor;
@@ -111,4 +102,3 @@ var
   ScoreCategory13VMT: UIBASE.TControlVMT6 absolute ScoreCategory13VMTAnchor;
 {$ENDIF}
   ScoreCategory0VMT: UIBASE.TControlVMT6 absolute ScoreCategory0VMTAnchor;
-  BytesScoreCategory0VMT: array[0..31] of Byte absolute ScoreCategory0VMTAnchor;

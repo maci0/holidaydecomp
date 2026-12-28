@@ -38,12 +38,7 @@ const
 
 var
   EndingResumeButtonVMT: UIBASE.TControlVMT7 absolute EndingResumeButtonVMTAnchor;
-  BytesEndingResumeButtonVMT: array[0..35] of Byte absolute EndingResumeButtonVMTAnchor;
   EndingScoresButtonVMT: UIBASE.TControlVMT7 absolute EndingScoresButtonVMTAnchor;
-  BytesEndingScoresButtonVMT: array[0..35] of Byte absolute EndingScoresButtonVMTAnchor;
   EndingQuitButtonVMT: UIBASE.TControlVMT7 absolute EndingQuitButtonVMTAnchor;
-  BytesEndingQuitButtonVMT: array[0..35] of Byte absolute EndingQuitButtonVMTAnchor;
   EndingStartMenuButtonVMT: UIBASE.TControlVMT7 absolute EndingStartMenuButtonVMTAnchor;
-  BytesEndingStartMenuButtonVMT: array[0..35] of Byte absolute EndingStartMenuButtonVMTAnchor;
   EndingCloseButtonVMT: UIBASE.TControlVMT7 absolute EndingCloseButtonVMTAnchor;
-  BytesEndingCloseButtonVMT: array[0..35] of Byte absolute EndingCloseButtonVMTAnchor;

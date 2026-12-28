@@ -40,4 +40,3 @@ type
 
 var
   ProgressPercentIndicatorVMT: TControlVMT5 absolute ProgressPercentIndicatorVMTAnchor;
-  BytesProgressPercentIndicatorVMT: array[0..27] of Byte absolute ProgressPercentIndicatorVMTAnchor;

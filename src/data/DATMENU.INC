@@ -59,10 +59,6 @@ const
 
 var
   FileListVMT: UIBASE.TControlVMT7 absolute FileListVMTAnchor;
-  BytesFileListVMT: array[0..35] of Byte absolute FileListVMTAnchor;
   FileListUpButtonVMT: UIBASE.TControlVMT7 absolute FileListUpButtonVMTAnchor;
-  BytesFileListUpButtonVMT: array[0..35] of Byte absolute FileListUpButtonVMTAnchor;
   FileListDownButtonVMT: UIBASE.TControlVMT7 absolute FileListDownButtonVMTAnchor;
-  BytesFileListDownButtonVMT: array[0..35] of Byte absolute FileListDownButtonVMTAnchor;
   FileNameInputVMT: UIBASE.TControlVMT5 absolute FileNameInputVMTAnchor;
-  BytesFileNameInputVMT: array[0..27] of Byte absolute FileNameInputVMTAnchor;

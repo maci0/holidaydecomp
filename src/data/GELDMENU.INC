@@ -21,6 +21,4 @@ const
 
 var
   FinanceMenuButtonVMT: UIBASE.TControlVMT7 absolute FinanceMenuButtonVMTAnchor;
-  BytesFinanceMenuButtonVMT: array[0..35] of Byte absolute FinanceMenuButtonVMTAnchor;
   FinanceValueToggleVMT: UIBASE.TControlVMT6 absolute FinanceValueToggleVMTAnchor;
-  BytesFinanceValueToggleVMT: array[0..31] of Byte absolute FinanceValueToggleVMTAnchor;

@@ -49,8 +49,5 @@ const
 
 var
   MainCompassToggleVMT: UIBASE.TControlVMT6 absolute MainCompassToggleVMTAnchor;
-  BytesMainCompassToggleVMT: array[0..31] of Byte absolute MainCompassToggleVMTAnchor;
   MainCloseButtonVMT: UIBASE.TControlVMT7 absolute MainCloseButtonVMTAnchor;
-  BytesMainCloseButtonVMT: array[0..35] of Byte absolute MainCloseButtonVMTAnchor;
   MainMinimizeButtonVMT: UIBASE.TControlVMT7 absolute MainMinimizeButtonVMTAnchor;
-  BytesMainMinimizeButtonVMT: array[0..35] of Byte absolute MainMinimizeButtonVMTAnchor;
