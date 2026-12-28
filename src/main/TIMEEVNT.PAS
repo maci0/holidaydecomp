@@ -1,7 +1,8 @@
 unit TIMEEVNT;
 {$F+}
 interface
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, SecondNamePair, Amount, SecondaryAmount: LongInt;
+  PositionY, PositionX: Word);
 procedure AdvanceTimedEvents;
 procedure LoadTimedEventsFromFile(FilePath: string);
 procedure AllocateAndLoadTimedEvents;
@@ -25,7 +26,8 @@ uses MPlayer, Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUME
 { ADDRESS: ENGLISH 0x00050002 }
 { ADDRESS: ERWEITERT 0x00050002 }
 { ADDRESS: MAIN 0x00023006 }
-procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
+procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, SecondNamePair, Amount, SecondaryAmount: LongInt;
+  PositionY, PositionX: Word);
 begin
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].StartThreshold := ArmedStartThreshold;
   MAP.TimedEventTablePtr^[ShortInt(EventIndex)].Amount := Amount;

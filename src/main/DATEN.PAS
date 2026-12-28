@@ -242,9 +242,9 @@ const
   GlobalStatisticsSizeCheck = 1 div Ord(SizeOf(TGlobalStatistics) = 411);
 type
   PWordValue = ^Word;
-function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
+function ComputePlayerRatingScore(ActorIndex: Word): LongInt;
 procedure PlacePalmTree(TileY, TileX: Word);
-procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
+procedure PlaceTouristTile(TileY, TileX: Word; OwnerIndex: Byte);
 procedure ClearTouristTileAtPosition(Position: LongInt);
 procedure UpdatePalmTreeGrowth;
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
@@ -328,7 +328,7 @@ end;
 { ADDRESS: ENGLISH 0x00021e06 }
 { ADDRESS: ERWEITERT 0x00021e18 }
 { ADDRESS: MAIN 0x00020faa }
-function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
+function ComputePlayerRatingScore(ActorIndex: Word): LongInt;
 var
   Score: LongInt;
 begin
@@ -368,7 +368,7 @@ end;
 { ADDRESS: ENGLISH 0x00022029 }
 { ADDRESS: ERWEITERT 0x0002203b }
 { ADDRESS: MAIN 0x000211cd }
-procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
+procedure PlaceTouristTile(TileY, TileX: Word; OwnerIndex: Byte);
 begin
   MAP.StructureTileKindMap^[TileX, TileY] := MAP.TouristTileKind;
   MAP.TileVisualVariantMap^[TileX, TileY] :=

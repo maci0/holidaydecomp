@@ -2,7 +2,7 @@ unit WAVEFX;
 {$F+}
 interface
 procedure SetWaveOutputVolume(Volume: LongInt);
-procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
+procedure ApplyNewsVolume(Volume: LongInt);
 procedure DeactivateWaveMixer;
 procedure ActivateWaveMixer;
 procedure ShutdownWaveMixer;
@@ -56,11 +56,12 @@ end;
 { ADDRESS: ENGLISH 0x00083191 }
 { ADDRESS: ERWEITERT 0x00083191 }
 { ADDRESS: MAIN 0x001424bc }
-procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
+procedure ApplyNewsVolume(Volume: LongInt);
 var
   WaveResult: Word;
   UnusedFrameLong: LongInt;
 begin
+  { Volume is unread in the native body, which reads MAP.NewsVolume directly. }
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
     MAP.WaveStereoVolume :=

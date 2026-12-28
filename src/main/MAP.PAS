@@ -2882,7 +2882,7 @@ end;
 { ADDRESS: ENGLISH 0x0017459a }
 { ADDRESS: ERWEITERT 0x0017459a }
 { ADDRESS: MAIN 0x0016459a }
-function FlattenRiverSourcePair(SourceCell, AdjacentCell: TMapTilePoint; UnusedDirection: Byte): Word;
+function FlattenRiverSourcePair(SourceCell, AdjacentCell: TMapTilePoint; Direction: Byte): Word;
 var
   SharedHeight: Byte;
   EditResult: Word;

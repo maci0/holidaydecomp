@@ -43,7 +43,7 @@ type
   end;
 
 procedure RefreshMenu;
-procedure DrawMenuRows(UnusedMode: Word);
+procedure DrawMenuRows(SelectedMode: Word);
 function CanExtendConstructionDragLine(TileX, TileY: Integer): Boolean;
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
@@ -236,7 +236,7 @@ end;
 { ADDRESS: ENGLISH 0x001102d9 }
 { ADDRESS: ERWEITERT 0x001102d9 }
 { ADDRESS: MAIN 0x001002d9 }
-procedure DrawMenuRows(UnusedMode: Word);
+procedure DrawMenuRows(SelectedMode: Word);
 var
   UnusedFrameWord: Integer;
   LodgingNode, FacilityNode: PMenuEntryView;

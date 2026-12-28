@@ -240,7 +240,7 @@ procedure CollectAndSortVisibleActors;
 procedure RenderSortedVisibleActors;
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
-function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
+function HasActorSpawnConflict(TileY, TileX, Kind, ExcludeActorIndex: Word): Boolean;
 function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 function GetRotatedSlopeKind(TileX, TileY: Word): Byte;
 function GetViewCornerHeightOrZero(TileX, TileY: Word): Byte;
@@ -257,7 +257,7 @@ procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
 procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
 procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
-procedure ClearToolPreviewActorSlots(UnusedFirst, UnusedSecond: Word);
+procedure ClearToolPreviewActorSlots(TileY, TileX: Word);
 procedure ClearToolPreviewActors;
 procedure UpdateHarborActorSpriteOffsets(ActorIndex: Word);
 procedure UpdateSurfChampionshipSpriteOffsets(ActorIndex: Word);
@@ -1974,7 +1974,7 @@ end;
 { ADDRESS: ENGLISH 0x00124ae2 }
 { ADDRESS: ERWEITERT 0x00124ae2 }
 { ADDRESS: MAIN 0x00114ae2 }
-function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
+function HasActorSpawnConflict(TileY, TileX, Kind, ExcludeActorIndex: Word): Boolean;
 var
   ActorIndex: Integer;
 begin
@@ -2517,7 +2517,7 @@ end;
 { ADDRESS: ENGLISH 0x00126c5a }
 { ADDRESS: ERWEITERT 0x00126c5a }
 { ADDRESS: MAIN 0x00116c5a }
-procedure ClearToolPreviewActorSlots(UnusedFirst, UnusedSecond: Word);
+procedure ClearToolPreviewActorSlots(TileY, TileX: Word);
 var
   SlotIndex: Word;
 begin

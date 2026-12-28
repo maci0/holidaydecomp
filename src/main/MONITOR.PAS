@@ -828,10 +828,6 @@ end;
 { ADDRESS: ERWEITERT 0x00091b3e }
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
-type
-  TNewsVolumeWords = packed record Low, High: Word; end;
-var
-  NewsVolumeWords: TNewsVolumeWords absolute MAP.NewsVolume;
 begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
@@ -841,7 +837,7 @@ begin
         if MAP.NewsSpeechOpen = 1 then
         begin
           DeactivateWaveMixer;
-          ApplyNewsVolume(NewsVolumeWords.High, NewsVolumeWords.Low);
+          ApplyNewsVolume(MAP.NewsVolume);
           TV.MediaPlayer2.Play;
         end;
         MAP.NewsSpeechStarted := 1;

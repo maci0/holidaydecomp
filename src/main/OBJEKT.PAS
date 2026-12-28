@@ -6,7 +6,7 @@ unit OBJEKT;
 interface
 
 function GetNearestMapCorner(Position: LongInt): LongInt;
-function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
+function IsActorNavigationTileClear(TileY, TileX, ActorIndex: Word): Boolean;
 procedure ChooseRandomActorTargetOrRemove(SearchWidth: Integer; ActorIndex: Word; LastAttempt: Integer);
 procedure UpdateActorNegativeYOffsets(ActorIndex: Word);
 procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
@@ -115,7 +115,7 @@ end;
 { ADDRESS: ENGLISH 0x001401c0 }
 { ADDRESS: ERWEITERT 0x001401c0 }
 { ADDRESS: MAIN 0x001301c0 }
-function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
+function IsActorNavigationTileClear(TileY, TileX, ActorIndex: Word): Boolean;
 begin
   if (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) and
     (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) and
@@ -242,7 +242,7 @@ end;
 { ADDRESS: ENGLISH 0x001404ca }
 { ADDRESS: ERWEITERT 0x001404ca }
 { ADDRESS: MAIN 0x001304ca }
-function IsOutsideInnerMapBounds(UnusedActorIndex, TileX, TileY: Integer): Boolean;
+function IsOutsideInnerMapBounds(ActorIndex, TileX, TileY: Integer): Boolean;
 begin
   if (TileX > 0) and (TileX < MAP.LastMapTileIndex) and (TileY > 0) and (TileY < MAP.LastMapTileIndex) then
     IsOutsideInnerMapBounds := False
