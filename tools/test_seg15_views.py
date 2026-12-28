@@ -12,14 +12,14 @@ class Seg15ViewTest(unittest.TestCase):
         text = (ROOT / "src/main/WORLDOBJ.PAS").read_text()
         implementation = text.split("\nimplementation\n", 1)[1]
         owner = (ROOT / "src/main/MAP.PAS").read_text()
-        backing = int(re.search(r"ActorLedgerAndWaveStorage: array\[0\.\.(\d+)\]", owner)[1]) + 1
+        backing = int(re.search(r"ActorLedgerAndWaveSizeCheck = 1 div Ord\(SizeOf\(TActorLedgerAndWaveView\) = (\d+)\);", owner)[1])
         ledger_match = re.search(
             r"TActorLedgerAndWaveView = packed record\s+"
             r"Balances, LoanBalances, LoanCharges, GuestCounts: array\[(\d+)\.\.(\d+)\] of LongInt;",
             owner,
         )
         self.assertIsNotNone(ledger_match)
-        self.assertIn("ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;", owner)
+        self.assertIn("ActorLedgerAndWave: TActorLedgerAndWaveView;", owner)
         lower, upper = int(ledger_match[1]), int(ledger_match[2])
         self.assertEqual((lower, upper), (1, 8))
         span = (upper - lower + 1) * 4

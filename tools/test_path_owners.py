@@ -89,12 +89,12 @@ begin
  SetupCaptured[1]:=SizeOf(MAP.InstallationDirectoryStorage);
  SetupCaptured[2]:=Ofs(MAP.InstallationDirectory);
  SetupCaptured[3]:=SizeOf(MAP.InstallationDirectory);
- SetupCaptured[4]:=Ofs(MAP.WaveOutputStateStorage);
- SetupCaptured[5]:=SizeOf(MAP.WaveOutputStateStorage);
+ SetupCaptured[4]:=Ofs(MAP.WaveOutputState);
+ SetupCaptured[5]:=SizeOf(MAP.WaveOutputState);
  SetupCaptured[6]:=Ofs(MAP.WaveOutputState.SavedOutputVolume);
  SetupCaptured[7]:=SizeOf(MAP.WaveOutputState.SavedOutputVolume);
- SetupCaptured[8]:=Ofs(MAP.PlayerSetupSnapshotStorage);
- SetupCaptured[9]:=SizeOf(MAP.PlayerSetupSnapshotStorage);
+ SetupCaptured[8]:=Ofs(MAP.PlayerSetupSnapshot);
+ SetupCaptured[9]:=SizeOf(MAP.PlayerSetupSnapshot);
  SetupCaptured[10]:=Ofs(MAP.PlayerSetupSnapshot);
  SetupCaptured[11]:=SizeOf(MAP.PlayerSetupSnapshot);
  SetupCaptured[12]:=Ofs(MAP.PlayerSetupSnapshot.PlayerColorOrder);
@@ -135,8 +135,8 @@ begin
 end;
 procedure CaptureBitmapSlots;
 begin
- BitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
- BitmapCaptured[1]:=SizeOf(MAP.SharedBitmapStorage);
+ BitmapCaptured[0]:=Ofs(MAP.SharedBitmapSlots);
+ BitmapCaptured[1]:=SizeOf(MAP.SharedBitmapSlots);
  BitmapCaptured[2]:=Ofs(MAP.SharedBitmapSlots);
  BitmapCaptured[3]:=SizeOf(MAP.SharedBitmapSlots);
  BitmapCaptured[4]:=Ofs(MAP.SharedBitmapSlots.ThumbBitmap);
@@ -177,8 +177,8 @@ begin
 end;
 procedure CaptureCompleteBitmapSlots;
 begin
- CompleteBitmapCaptured[0]:=Ofs(MAP.SharedBitmapStorage);
- CompleteBitmapCaptured[1]:=SizeOf(MAP.SharedBitmapStorage);
+ CompleteBitmapCaptured[0]:=Ofs(MAP.SharedBitmapSlots);
+ CompleteBitmapCaptured[1]:=SizeOf(MAP.SharedBitmapSlots);
  CompleteBitmapCaptured[2]:=Ofs(MAP.SharedBitmapSlots);
  CompleteBitmapCaptured[3]:=SizeOf(MAP.SharedBitmapSlots);
  CompleteBitmapCaptured[4]:=Ofs(MAP.SharedBitmapSlots.BackgroundCanvasDC);
@@ -217,8 +217,8 @@ begin
  CompleteBitmapCaptured[37]:=SizeOf(MAP.SharedBitmapSlots.UpPressedBitmap);
  CompleteBitmapCaptured[38]:=Ofs(MAP.SharedBitmapSlots.DownPressedBitmap);
  CompleteBitmapCaptured[39]:=SizeOf(MAP.SharedBitmapSlots.DownPressedBitmap);
- CompleteBitmapCaptured[40]:=Ofs(MAP.AdditionalBitmapStorage);
- CompleteBitmapCaptured[41]:=SizeOf(MAP.AdditionalBitmapStorage);
+ CompleteBitmapCaptured[40]:=Ofs(MAP.AdditionalBitmapSlots);
+ CompleteBitmapCaptured[41]:=SizeOf(MAP.AdditionalBitmapSlots);
  CompleteBitmapCaptured[42]:=Ofs(MAP.AdditionalBitmapSlots);
  CompleteBitmapCaptured[43]:=SizeOf(MAP.AdditionalBitmapSlots);
  CompleteBitmapCaptured[44]:=Ofs(MAP.AdditionalBitmapSlots.UnusedPrefix);
@@ -239,8 +239,8 @@ begin
  CompleteBitmapCaptured[59]:=SizeOf(MAP.BitmapCanvases.FlightCanvas);
  CompleteBitmapCaptured[60]:=Ofs(MAP.BitmapCanvases.MainCanvas);
  CompleteBitmapCaptured[61]:=SizeOf(MAP.BitmapCanvases.MainCanvas);
- CompleteBitmapCaptured[62]:=Ofs(MAP.EndMenuResourceStorage);
- CompleteBitmapCaptured[63]:=SizeOf(MAP.EndMenuResourceStorage);
+ CompleteBitmapCaptured[62]:=Ofs(MAP.EndMenuResources);
+ CompleteBitmapCaptured[63]:=SizeOf(MAP.EndMenuResources);
  CompleteBitmapCaptured[64]:=Ofs(MAP.EndMenuResources);
  CompleteBitmapCaptured[65]:=SizeOf(MAP.EndMenuResources);
  CompleteBitmapCaptured[66]:=Ofs(MAP.EndMenuResources.BackgroundBitmapPtr);
@@ -266,7 +266,7 @@ begin
  ViewCaptured[11]:=Ofs(MAP.BitmapPathTail);
  ViewCaptured[12]:=Ofs(MAP.MovieDirectoryView.Directory);
  ViewCaptured[13]:=SizeOf(MAP.MovieDirectoryView.Directory);
- ViewCaptured[14]:=Ofs(MAP.WindowUiStateStorage);
+ ViewCaptured[14]:=Ofs(MAP.WindowUiState);
  ViewCaptured[15]:=Ofs(MAP.WindowUiState.References[0]);
  ViewCaptured[16]:=Ofs(MAP.WindowUiState.References[16]);
  ViewCaptured[17]:=SizeOf(MAP.WindowUiState.References);
@@ -322,8 +322,8 @@ begin
 end;
 procedure CaptureSharedTextSlots;
 begin
- TextCaptured[0]:=Ofs(MAP.SharedTextPointerStorage);
- TextCaptured[1]:=SizeOf(MAP.SharedTextPointerStorage);
+ TextCaptured[0]:=Ofs(MAP.SharedTextPointers);
+ TextCaptured[1]:=SizeOf(MAP.SharedTextPointers);
  TextCaptured[2]:=Ofs(MAP.SharedTextPointers);
  TextCaptured[3]:=SizeOf(MAP.SharedTextPointers);
  TextCaptured[4]:=Ofs(MAP.SharedTextPointers.CommonCaptionsPtr);

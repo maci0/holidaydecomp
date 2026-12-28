@@ -743,13 +743,13 @@ _LINKED_DATA = {
     0x6EFA: ('EndingMusicStateView', 16),
     0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadOffset', 2),
-    0x6514: ('EconomyModelStorage', 0x1E),
+    0x6514: ('EconomyModelState', 0x1E),
     **{0x70A2 + offset: ('AIConstruction', offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
         (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'AIBuildBeforeCoverageFlags'),
         (0x70D6, 'AIInitialRouteFlags'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
         (0x70EE, 'AIBuildingRulesTablePtr')) for offset in (0, 2)},
-    **{0x70E2 + offset: ('AIQueueAndChoiceStorage', offset) for offset in range(0, 12, 2)},
+    **{0x70E2 + offset: ('AIQueues', offset) for offset in range(0, 12, 2)},
     0x66CA: ('StartFormPtr', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
     0x70A2: ('AIConstruction', 0), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
@@ -785,7 +785,7 @@ _LINKED_DATA = {
     0x6666: ('NewsButtonStripBitmap', 0), 0x6668: ('NewsButtonStripBitmap', 2),
     0x666C: ('NewsAnimationBitmap', 0), 0x666E: ('NewsAnimationBitmap', 2),
     0x007C: ('MapFacing', 0),
-    0x64BE: ('LocaleModeStorage', 0), 0x6330: ('MidiVolumePercent', 0), 0x6332: ('MidiVolumePercent', 2),
+    0x64BE: ('LocaleMode', 0), 0x6330: ('MidiVolumePercent', 0), 0x6332: ('MidiVolumePercent', 2),
     0x6456: ('BackgroundFormPtr', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x65D6: ('GameCalendar', 0),
     0x6620: ('CompassFormPtr', 0), 0x653A: ('EventClockStorage', 0), 0x653C: ('EventClockStorage', 2),
     0x6628: ('MonitorFormPtr', 0), 0x662D: ('NewsSpeechOpen', 0), 0x662E: ('NewsCenterOnEvent', 0),
@@ -813,7 +813,7 @@ _LINKED_DATA = {
     0x7050: ('EventCompensationAmount', 0), 0x7052: ('EventCompensationAmount', 2), 0x7054: ('EventCompensationEnabled', 0),
     0x705A: ('SabotageEventSlotsPtr', 0), 0x705C: ('SabotageEventSlotsPtr', 2),
     0x7056: ('OilSpillCenterX', 0), 0x7058: ('OilSpillCenterY', 0),
-    0x705E: ('BuildingEventSlotsPtr', 0), 0x6512: ('EconomyModelStorage', 0x1C),
+    0x705E: ('BuildingEventSlotsPtr', 0), 0x6512: ('EconomyModelState', 0x1C),
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
@@ -824,29 +824,29 @@ _LINKED_DATA = {
     0x6EDC: ('OptionsFormPtr', 0),
     0x4C8A: ('LodgingAccountingCursor', 0),
     0x656E: ('AuctionStateStorage', 0x2A), 0x70D6: ('AIInitialRouteFlags', 0),
-    0x64CA: ('FinanceParametersStorage', 8), 0x64CC: ('FinanceParametersStorage', 10),
-    0x64CE: ('FinanceParametersStorage', 12), 0x64D0: ('FinanceParametersStorage', 14),
+    0x64CA: ('FinanceTerms', 8), 0x64CC: ('FinanceTerms', 10),
+    0x64CE: ('FinanceTerms', 12), 0x64D0: ('FinanceTerms', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
     0x4C8E: ('FacilityAccountingCursor', 0),
     0x6FB4: ('MenuFormPtr', 0), 0x6FB8: ('MenuMode', 0),
     0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesPtr', 0), 0x6FC2: ('MenuEntriesPtr', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
-    0x6006: ('SharedBitmapStorage', 0x22), 0x600A: ('SharedBitmapStorage', 0x26),
+    0x6006: ('SharedBitmapSlots', 0x22), 0x600A: ('SharedBitmapSlots', 0x26),
     0x6F10: ('LodgingHeadOffset', 0), 0x6F12: ('LodgingHeadOffset', 2),
     0x6F14: ('FacilityHeadOffset', 0), 0x6F16: ('FacilityHeadOffset', 2),
     0x6F18: ('PlacementNodeCount', 0), 0x6F1A: ('LodgingCount', 0), 0x6F1C: ('FacilityCount', 0),
     0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
     0x337C: ('MenuRowColors', 0),
     0x3C2E: ('CardinalDirectionDeltas', 0), 0x3C30: ('CardinalDirectionDeltas', 2),
-    0x6F2C: ('ActorLedgerAndWaveStorage', -4), 0x6F2E: ('ActorLedgerAndWaveStorage', -2),
-    0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
-    0x6FBA: ('MenuTextTablePtr', 0), 0x6FBC: ('MenuTextTablePtr', 2), 0x7352: ('SharedTextPointerStorage', 4),
+    0x6F2C: ('ActorLedgerAndWave', -4), 0x6F2E: ('ActorLedgerAndWave', -2),
+    0x6F30: ('ActorLedgerAndWave', 0), 0x6F32: ('ActorLedgerAndWave', 2),
+    0x6FBA: ('MenuTextTablePtr', 0), 0x6FBC: ('MenuTextTablePtr', 2), 0x7352: ('SharedTextPointers', 4),
     0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
-    0x6536: ('TimedEventTableStorage', 0), 0x6548: ('AuctionStateStorage', 4),
+    0x6536: ('TimedEventTablePtr', 0), 0x6548: ('AuctionStateStorage', 4),
     0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
-    0x734E: ('SharedTextPointerStorage', 0),
-    0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
-    0x65F0: ('InfoBoxTablesStorage', 8),
+    0x734E: ('SharedTextPointers', 0),
+    0x65E8: ('InfoBoxTables', 0), 0x65F8: ('InfoBoxTables', 16),
+    0x65F0: ('InfoBoxTables', 8),
     0x1358: ('TerrainLikeStructureKinds', 0), 0x1378: ('TerrainDisplayStructureKinds', 0),
     0x1418: ('StockInitializedBuildingKinds', 0), 0x1438: ('ResetAmountBuildingKinds', 0),
     0x1479: ('ActorCountBytes', 1), 0x1458: ('Scenario11ObjectKinds', 0),
@@ -854,7 +854,7 @@ _LINKED_DATA = {
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('GameFeatureFlags', 1), 0x0062: ('GameFeatureFlags', 2),
-    0x6340: ('WaveOutputStateStorage', 4), 0x6342: ('WaveOutputStateStorage', 6),
+    0x6340: ('WaveOutputState', 4), 0x6342: ('WaveOutputState', 6),
     0x3DCE: ('SoundReplayDelays', -2),
     0x14C5: ('BuildMenuCycleKeys', -5), 0x14D1: ('BuildMenuCycleKeys', 7),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
@@ -862,9 +862,9 @@ _LINKED_DATA = {
     0x723C: ('SoundReplayCountdownAnchor', -2),
     0x551E: ('PrimaryActorTileStateMap', 2), 0x5520: ('SecondaryActorTileStateMap', 0), 0x5522: ('SecondaryActorTileStateMap', 2),
     0x6FC6: ('CompactActorFrameTablePtr', 0), 0x6FC8: ('CompactActorFrameTablePtr', 2), 0x6FD8: ('Slots', 2),
-    0x6FE6: ('ActorSpriteHalfWidth', 0), 0x6FE8: ('SpriteHalfHeightStorage', 0),
+    0x6FE6: ('ActorSpriteHalfWidth', 0), 0x6FE8: ('SpriteHalfHeight', 0),
     0x6FDA: ('ActorFrameTable', 0), 0x6FDC: ('ActorFrameTable', 2),
-    0x6FDE: ('TransitionRowsStorage', 0), 0x6FE0: ('TransitionRowsStorage', 2),
+    0x6FDE: ('TerrainTransitionsPtr', 0), 0x6FE0: ('TerrainTransitionsPtr', 2),
     0x6FE2: ('ActorCoordinateFrameTablePtr', 0), 0x6FE4: ('ActorCoordinateFrameTablePtr', 2), 0x6FEC: ('ActorSpriteMetricsTablePtr', 2),
     0x6FEE: ('SpawnedWhaleCount', 0), 0x6FF0: ('SpawnedSharkCount', 0),
     0x7000: ('VisibleActorsPtr', 0), 0x7002: ('VisibleActorsPtr', 2),
@@ -873,8 +873,8 @@ _LINKED_DATA = {
     0x65D8: ('GameCalendar', 2), 0x6EE4: ('HighScoreTablePtr', 0), 0x6EE6: ('HighScoreTablePtr', 2),
     0x6EEA: ('EndingMusicStateView', 0), 0x6EEC: ('EndingMusicStateView', 2), 0x6EEE: ('EndingMusicStateView', 4),
     0x602A: ('LeftScrollPressedBitmap', 0), 0x602E: ('RightScrollPressedBitmap', 0),
-    0x6036: ('AdditionalBitmapStorage', 4), 0x603E: ('AdditionalBitmapStorage', 12),
-    **{address: ('SharedBitmapStorage', address - 0x5FE4) for address in
+    0x6036: ('AdditionalBitmapSlots', 4), 0x603E: ('AdditionalBitmapSlots', 12),
+    **{address: ('SharedBitmapSlots', address - 0x5FE4) for address in
        (0x5FE6, 0x5FEA, 0x5FEE, 0x5FF2, 0x5FF6, 0x5FFA, 0x5FFE,
         0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
     0x6FFE: ('VisibleActorCount', 0),
@@ -1786,7 +1786,7 @@ class NativeRecoveryTest(unittest.TestCase):
         game = {0x0E13: 'TInfobox2.LoadInfoBoxData', 0x17F3: 'TInfobox2.InitializeInfoBoxEntryBitmaps'}
         units = {29: 'CONTROLS', 30: 'FORMS', 33: 'SYSTEM'}
         excluded, data_addresses, direct_calls = set(), set(), 0
-        self.assertEqual(symbols['InfoBoxTablesStorage'][0], data_owner)
+        self.assertEqual(symbols['InfoBoxTables'][0], data_owner)
         for ins in instructions:
             if ins.address < 0x28C:
                 continue
@@ -1802,7 +1802,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertIn(ins.disp, range(0x65E8, 0x65FC, 2))
                 position = ins.address + ins.disp_offset
                 self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'),
-                                 symbols['InfoBoxTablesStorage'][1] + ins.disp - 0x65E8)
+                                 symbols['InfoBoxTables'][1] + ins.disp - 0x65E8)
                 excluded.update((position, position + 1))
                 data_addresses.add(ins.disp)
         self.assertEqual(direct_calls, 16)
@@ -4223,13 +4223,13 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = dict(_LINKED_DATA)
         bindings.update({0x4F06: ('MusicDirectoryStorage', 0x7A), 0x502A: ('BitmapPathTail', 0x8E),
                          0x50BC: ('MapScenarioSoundPathStorage', 0x2C), 0x514E: ('MapScenarioSoundPathStorage', 0xBE),
-                         0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('PlayerSetupSnapshotStorage', 0),
-                         0x6356: ('PlayerSetupSnapshotStorage', 8), 0x6624: ('DummyFormPtr', 0),
+                         0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('PlayerSetupSnapshot', 0),
+                         0x6356: ('PlayerSetupSnapshot', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
-                         0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
+                         0x6F30: ('ActorLedgerAndWave', 0), 0x6F32: ('ActorLedgerAndWave', 2),
                          0x7230: ('MapWorkspacePointers', 62), 0x74CC: ('Application', 2)})
         bindings.update({0x54B8 + offset: ('SharedButtonBitmaps', offset) for offset in range(0, 36, 2)})
-        bindings.update({0x64C2 + offset: ('FinanceParametersStorage', offset) for offset in range(16, 24, 2)})
+        bindings.update({0x64C2 + offset: ('FinanceTerms', offset) for offset in range(16, 24, 2)})
         native_calls = decompile.internal_call_address_targets(native)
         actual_calls = decompile.internal_call_address_targets(rebuilt)
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
@@ -6978,10 +6978,10 @@ class NativeRecoveryTest(unittest.TestCase):
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(rebuilt)
         bindings = dict(_LINKED_DATA)
         bindings.update({0x50BC: ('MapScenarioSoundPathStorage', 0x2C), 0x4F06: ('MusicDirectoryStorage', 0x7A),
-                         0x646C: ('WindowUiStateStorage', 0x12), 0x74CC: ('Application', 2),
+                         0x646C: ('WindowUiState', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
                          0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuStorage', 16),
-                         0x6604: ('FileMenuStorage', 4), 0x6606: ('FileMenuStorage', 6), 0x661E: ('EndMenuResourceStorage', 8),
+                         0x6604: ('FileMenuStorage', 4), 0x6606: ('FileMenuStorage', 6), 0x661E: ('EndMenuResources', 8),
                          0x6EEE: ('EndingMusicStateView', 4), 0x6600: ('FileMenuStorage', 0),
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
@@ -6994,19 +6994,19 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
                          0x65D8: ('GameCalendar', 2), 0x722E: ('MapWorkspacePointers', 60)})
         bindings[0x13F8] = ('RestrictedLineTerrainKinds', 0)
-        bindings.update({0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
-                         0x65F0: ('InfoBoxTablesStorage', 8), 0x134C: ('ClassSlotIndices', 0)})
+        bindings.update({0x65E8: ('InfoBoxTables', 0), 0x65F8: ('InfoBoxTables', 16),
+                         0x65F0: ('InfoBoxTables', 8), 0x134C: ('ClassSlotIndices', 0)})
         bindings.update({0x65: ('GameOptionSaveBytes', 0x11), 0x86: ('TerrainEventFlags', 0),
                          0x87: ('TerrainEventFlags', 1), 0x88: ('TerrainEventFlags', 2),
                          0x6540: ('SavedMainWindowPosition', 0), 0x6542: ('SavedMainWindowPosition', 2)})
         bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotations', 0), 0x1A9E: ('SixColumnFrameRotations', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEnd', 0), 0x634A: ('DragPreviewEnd', 2), 0x634C: ('DragPreviewActiveFlag', 0),
-                         0x64EE: ('DemolitionAndLineCostStorage', 4), 0x64F0: ('DemolitionAndLineCostStorage', 6),
+                         0x64EE: ('ConstructionCosts', 4), 0x64F0: ('ConstructionCosts', 6),
                          0x65BA: ('AuctionStateStorage', 0x76), 0x6FCE: ('ToolPreviewStorage', 0),
                          0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
                          0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),
-                         0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInputStorage', 10)})
+                         0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInput', 10)})
         bindings.update({0x66CE: ('StartNormalModeCaption', 0), 0x67CE: ('StartScenarioModeCaption', 0),
                          0x6ECE: ('StartScenarioModeActive', 0)})
         form_owner = symbols['ENDE.TEndeform.RestoreReleasedEndMenuButton'][0]

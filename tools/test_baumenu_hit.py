@@ -126,8 +126,8 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n".join(music_bodies + text_forwards + cursors + cursor_file_bodies + menu_file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("HoldMouseHistory", "UnusedAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInputStorage", "PointerInput", "BackgroundFormPtr",
-                                     "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumePercent", "BuildingAttributesPtr", "SharedTextPointerStorage", "SharedTextPointers", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
+                        for name in ("HoldMouseHistory", "UnusedAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindStorage", "PointerInput", "BackgroundFormPtr",
+                                     "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumePercent", "BuildingAttributesPtr", "SharedTextPointers", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
@@ -199,8 +199,8 @@ class BaumenuHitTest(unittest.TestCase):
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"
                            "InspectBitmapStorage(MAP.MapScenarioSoundPathStorage,MAP.SharedButtonBitmaps[0],\n"
-                           "  MAP.SharedButtonBitmaps[1],MAP.GraphicResourceStorage,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4]);\n"
-                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointerStorage,MAP.SharedTextPointerStorage[4],\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
+                           "  MAP.SharedButtonBitmaps[1],MAP.GraphicResourceStorage,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr);\n"
+                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr,\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
                            "  MAP.UnusedAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
                            "GetMem(P,SizeOf(TBuildMenuHitTable));\nProbeForm.ControlBounds:=P;\nProbeForm.LayoutIndex:=2;\n"
