@@ -34,19 +34,17 @@ def _fixture():
         source = (work / "UBERMENU.PAS").read_text()
         (work / "MENUPROB.DPR").write_text("""program MenuProbe;
 uses Forms,Controls,ExtCtrls,Graphics,SysUtils,WinProcs,WinTypes,UBERMENU,MAP,DATEN,UIBASE;
-var Window:Tumenuform;Key:Word;Slots:array[0..8]of Word;
+var Window:Tumenuform;Key:Word;Slots:array[0..6]of Word;
  Control:TControl;Form:TForm;LastX,LastY:Byte;NewlyOwnedTileCount:LongInt;
 procedure CaptureBindings;
 begin
- Slots[0]:=Ofs(MAP.MenuWindowOffset);
+ Slots[0]:=Ofs(MAP.MenuFormPtr);
  Slots[1]:=Ofs(MAP.MenuMode);
  Slots[2]:=Ofs(MAP.MenuSelectedIndex);
  Slots[3]:=Ofs(MAP.MenuLastEntryIndex);
  Slots[4]:=Ofs(MAP.DisplayWidth);
  Slots[5]:=Ofs(MAP.DisplayHeight);
- Slots[6]:=Ofs(MAP.MenuWindowSelector);
- Slots[7]:=SizeOf(MAP.MenuWindowOffset);
- Slots[8]:=SizeOf(MAP.MenuWindowSelector);
+ Slots[6]:=SizeOf(MAP.MenuFormPtr);
 end;
 procedure ProbeWindowOperations;
 var I:Integer;
@@ -125,9 +123,8 @@ class EnglishUbermenuTest(unittest.TestCase):
         owner, capture = instructions("CaptureBindings")
         values = [i.operands[-1].imm for i in capture
                   if i.mnemonic == "mov" and i.operands[-1].type == X86_OP_IMM]
-        self.assertEqual(len(values), 9)
-        self.assertEqual(values[6], values[0] + 2)
-        self.assertEqual(values[7:], [2, 2])
+        self.assertEqual(len(values), 7)
+        self.assertEqual(values[6], 4)
         bindings = dict(zip((0x77E0, 0x77E4, 0x77EA, 0x77F0, 0x5720, 0x5722), values[:6], strict=True))
         owner, operations = instructions("ProbeWindowOperations")
         probe_calls = [calls[owner, i.address] for i in operations if i.mnemonic == "lcall"]

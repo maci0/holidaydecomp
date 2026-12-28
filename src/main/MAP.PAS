@@ -912,13 +912,11 @@ var
   AdditionalBitmapSlots: TAdditionalBitmapSlots absolute AdditionalBitmapStorage;
 {$IFDEF WIN32}
   WindowDragCursor, WindowDragOffset: Windows.TPoint;
-  ModeButtonCanvasHandle: Windows.HDC;
 {$ELSE}
   WindowDragCursor: Pointer;
   WindowDragOffset: Pointer;
-  ModeButtonCanvasStorage: array[0..1] of Byte;
-  ModeButtonCanvasHandle: Word absolute ModeButtonCanvasStorage;
 {$ENDIF}
+  ModeButtonCanvasHandle: HDC;
   SavedMapPointBits: Pointer;
   SavedMapPoint: TIsometricGridPoint absolute SavedMapPointBits;
   SavedOnlyCell: Pointer;
@@ -1110,18 +1108,7 @@ var
   EndingMusicStateView: array[0..25] of Byte absolute HighScoreCaptionsPtr;
 {$ENDIF}
   FinanceMenuFormPtr: Pointer;
-{$IFDEF WIN32}
   PlacementHeadOffset, RegionHeadOffset, LodgingHeadOffset, FacilityHeadOffset: Pointer;
-{$ELSE}
-  PlacementHeadOffset: Word;
-  PlacementHeadSelector: Word;
-  RegionHeadOffset: Word;
-  RegionHeadSelector: Word;
-  LodgingHeadOffset: Word;
-  LodgingHeadSelector: Word;
-  FacilityHeadOffset: Word;
-  FacilityHeadSelector: Word;
-{$ENDIF}
   PlacementNodeCount: Word;
   LodgingCount: Word;
   FacilityCount: Word;
@@ -1130,22 +1117,11 @@ var
   ActorLoanRequestFlags: array[0..7] of Byte;
   ActorLedgerAndWaveStorage: array[0..131] of Byte;
   ActorLedgerAndWave: TActorLedgerAndWaveView absolute ActorLedgerAndWaveStorage;
-{$IFDEF WIN32}
-  MenuWindowOffset: Pointer;
-{$ELSE}
-  MenuWindowOffset: Word;
-  MenuWindowSelector: array[0..1] of Byte;
-{$ENDIF}
-  MenuFormPtr: Pointer absolute MenuWindowOffset;
+  MenuFormPtr: Pointer;
   MenuMode: Word;
-  MenuTextTablePointer: array[0..3] of Byte;
+  MenuTextTablePtr: Pointer;
   MenuSelectedIndex: Word;
-{$IFDEF WIN32}
-  MenuEntriesOffset: Pointer;
-{$ELSE}
-  MenuEntriesOffset: Word;
-  MenuEntriesSelector: array[0..1] of Byte;
-{$ENDIF}
+  MenuEntriesPtr: Pointer;
   MenuLastEntryIndex: Word;
   CompactActorFrameTablePtr: Pointer;
   ActorRouteMask: Word;
@@ -1172,14 +1148,8 @@ var
   VisibleActorsPtr: PActorSortEntries;
   SpriteRenderScratchStorage: array[0..59] of Byte;
   SpriteBackgroundScratch: TSpriteBackgroundScratchView absolute SpriteRenderScratchStorage;
-{$IFDEF WIN32}
   SpawnOriginPosition: LongInt;
   SpawnOriginLowWord: Word absolute SpawnOriginPosition;
-{$ELSE}
-  SpawnOriginLowWord: Word;
-  SpawnOriginHighWord: Word;
-  SpawnOriginPosition: LongInt absolute SpawnOriginLowWord;
-{$ENDIF}
   PointerInputStorage: array[0..11] of Byte;
   PointerInput: TPointerInputState absolute PointerInputStorage;
   EventCompensationAmount: LongInt;

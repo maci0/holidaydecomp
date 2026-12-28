@@ -106,12 +106,12 @@ uses WinProcs, BACKGROU, DUMMY, BAUMENU, MAPCURS, SCHIRM, ENDE, GFX, SCHLUSS, WO
 {$ENDIF}
 
 var
-  MenuForm: Tumenuform absolute MenuWindowOffset;
+  MenuForm: Tumenuform absolute MenuFormPtr;
   Mode: SmallInt absolute MenuMode;
   Selected: SmallInt absolute MenuSelectedIndex;
   Limit: SmallInt absolute MenuLastEntryIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesOffset;
-  Texts: PMenuTextLines absolute MenuTextTablePointer;
+  Entries: PMenuEntryTable absolute MenuEntriesPtr;
+  Texts: PMenuTextLines absolute MenuTextTablePtr;
 
 { ADDRESS: ENGLISH 0x00110123 }
 { ADDRESS: ERWEITERT 0x00110123 }

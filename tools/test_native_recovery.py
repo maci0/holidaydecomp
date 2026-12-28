@@ -742,7 +742,7 @@ _LINKED_DATA = {
     **{0x6EF2 + offset: ('EndingMusicStateView', 8 + offset) for offset in range(7)},
     0x6EFA: ('EndingMusicStateView', 16),
     0x6ED0: ('LoadGameFormPtr', 0),
-    0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadSelector', 0),
+    0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadOffset', 2),
     0x6514: ('EconomyModelStorage', 0x1E),
     **{0x70A2 + offset: ('AIConstruction', offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
@@ -818,7 +818,7 @@ _LINKED_DATA = {
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
     0x6609: ('FileMenuStorage', 9),
-    0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadSelector', 0),
+    0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadOffset', 2),
     0x4A82: ('ProgramAndAccountingStorage', 0),
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
     0x6EDC: ('OptionsFormPtr', 0),
@@ -828,18 +828,18 @@ _LINKED_DATA = {
     0x64CE: ('FinanceParametersStorage', 12), 0x64D0: ('FinanceParametersStorage', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
     0x4C8E: ('FacilityAccountingCursor', 0),
-    0x6FB4: ('MenuWindowOffset', 0), 0x6FB8: ('MenuMode', 0),
-    0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesOffset', 0), 0x6FC2: ('MenuEntriesOffset', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
+    0x6FB4: ('MenuFormPtr', 0), 0x6FB8: ('MenuMode', 0),
+    0x6FBE: ('MenuSelectedIndex', 0), 0x6FC0: ('MenuEntriesPtr', 0), 0x6FC2: ('MenuEntriesPtr', 2), 0x6FC4: ('MenuLastEntryIndex', 0),
     0x6006: ('SharedBitmapStorage', 0x22), 0x600A: ('SharedBitmapStorage', 0x26),
-    0x6F10: ('LodgingHeadOffset', 0), 0x6F12: ('LodgingHeadSelector', 0),
-    0x6F14: ('FacilityHeadOffset', 0), 0x6F16: ('FacilityHeadSelector', 0),
+    0x6F10: ('LodgingHeadOffset', 0), 0x6F12: ('LodgingHeadOffset', 2),
+    0x6F14: ('FacilityHeadOffset', 0), 0x6F16: ('FacilityHeadOffset', 2),
     0x6F18: ('PlacementNodeCount', 0), 0x6F1A: ('LodgingCount', 0), 0x6F1C: ('FacilityCount', 0),
     0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
     0x337C: ('MenuRowColors', 0),
     0x3C2E: ('CardinalDirectionDeltas', 0), 0x3C30: ('CardinalDirectionDeltas', 2),
     0x6F2C: ('ActorLedgerAndWaveStorage', -4), 0x6F2E: ('ActorLedgerAndWaveStorage', -2),
     0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
-    0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('SharedTextPointerStorage', 4),
+    0x6FBA: ('MenuTextTablePtr', 0), 0x6FBC: ('MenuTextTablePtr', 2), 0x7352: ('SharedTextPointerStorage', 4),
     0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
     0x6536: ('TimedEventTableStorage', 0), 0x6548: ('AuctionStateStorage', 4),
@@ -878,7 +878,7 @@ _LINKED_DATA = {
        (0x5FE6, 0x5FEA, 0x5FEE, 0x5FF2, 0x5FF6, 0x5FFA, 0x5FFE,
         0x6002, 0x600E, 0x6016, 0x601A, 0x601E, 0x6022, 0x6026)},
     0x6FFE: ('VisibleActorCount', 0),
-    0x6FCC: ('InitialEffectTileTravelCount', 0), 0x7040: ('SpawnOriginLowWord', 0), 0x7042: ('SpawnOriginHighWord', 0),
+    0x6FCC: ('InitialEffectTileTravelCount', 0), 0x7040: ('SpawnOriginPosition', 0), 0x7042: ('SpawnOriginPosition', 2),
     0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
     0x728E: ('WaveMixerStorage', 72), 0x7290: ('WaveMixerStorage', 74),
     0x733A: ('WaveMixerStorage', 244), 0x733C: ('WaveMixerStorage', 246),
@@ -4371,7 +4371,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     0x7342: ('ContextHintFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
                     0x65C0: ('SabotageWindowStorage', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
-                    0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('OverviewMapFormPtr', 0)}
+                    0x6FB4: ('MenuFormPtr', 0), 0x723A: ('OverviewMapFormPtr', 0)}
         selectors = [_internal_selector_sites(image) for image in (native, rebuilt)]
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
@@ -4807,7 +4807,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        self.assertEqual(symbols['PlacementHeadSelector'], (data_owner, symbols['PlacementHeadOffset'][1] + 2))
+        self.assertEqual(symbols['PlacementHeadOffset'], (data_owner, 0x6F08))
         self.assertEqual(symbols['ClassCategories'], (data_owner, 0x1340))
         self.assertEqual(rebuilt.segments[data_owner].at(0x1340, 13),
                          native.data_segment().at(0x1340, 13))
@@ -4846,7 +4846,7 @@ class NativeRecoveryTest(unittest.TestCase):
         import decompile
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_owner = _linked_symbols()
-        self.assertEqual(symbols['RegionHeadSelector'], (data_owner, symbols['RegionHeadOffset'][1] + 2))
+        self.assertEqual(symbols['RegionHeadOffset'], (data_owner, 0x6F0C))
         providers = {(6, offset): _native_symbols()[6, offset] for offset in (0x1FC2, 0x1E62, 0x1FDB)}
         providers.update({(15, 0x17A0): 'QueryClassifiedNodeValues',
                           (15, 0x169A): 'FindClassifiedNodeAtPoint',
