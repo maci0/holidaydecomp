@@ -300,11 +300,11 @@ begin
   Bild.Top := 0;
   Bild.Left := 0;
 {$IFDEF PLUS}
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
 {$ELSE}
-  Top := Integer(MAP.DisplayHeight) - Height;
+  Top := MAP.DisplayHeight - Height;
 {$ENDIF}
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
 {$IFDEF PLUS}
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);

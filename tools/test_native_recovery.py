@@ -7954,7 +7954,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('MaxInt32(0, LongInt('), 2)
         for axis, extent, dimension in (('Left', 'DisplayWidth', 'Width'),
                                          ('Top', 'DisplayHeight', 'Height')):
-            clamp = f'{axis} := Integer(MinInt32(LongInt(Integer(MAP.{extent}) - {dimension}),'
+            clamp = f'{axis} := Integer(MinInt32(LongInt(MAP.{extent} - {dimension}),'
             self.assertEqual(body.count(clamp), 1)
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)

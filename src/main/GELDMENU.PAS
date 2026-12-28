@@ -511,8 +511,8 @@ begin
   if (FinancePressedButton = FinanceItemTitleDrag) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(FinanceDragPosition);
-    Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
-    Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height, GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
+    Left := GFX.MinInt32(MAP.DisplayWidth - Width, GFX.MaxInt32(0, FinanceDragPosition.X - FinanceDragOffset.X));
+    Top := GFX.MinInt32(MAP.DisplayHeight - Height, GFX.MaxInt32(0, FinanceDragPosition.Y - FinanceDragOffset.Y));
   end;
 end;
 
@@ -1549,7 +1549,7 @@ begin
   DATEN.PNativeTextLabel(@FinanceValueCaption)^.Initialize('', GFX.TextAlignRight, GFX.FontBody, 266, 145, 104, 18);
   Width := FinanceItemBounds^[FinanceItemWindow].Right + 1;
   Top := 0;
-  Left := Integer(MAP.DisplayWidth) - Integer(FinanceItemBounds^[FinanceItemWindow].Right);
+  Left := MAP.DisplayWidth - Integer(FinanceItemBounds^[FinanceItemWindow].Right);
   UeberschriftImage.Width := FinanceItemBounds^[FinanceItemHeadingBackground].Right + 1;
   UeberschriftImage.Height := FinanceItemBounds^[FinanceItemHeadingBackground].Bottom + 1;
   UeberschriftImage.Left := FinanceItemBounds^[FinanceItemHeadingFrame].Left;

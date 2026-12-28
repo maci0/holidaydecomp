@@ -714,8 +714,8 @@ end;
 procedure Thighscoreform.ShowHighScoreWindow;
 begin
   InitializeHighScoreWindow;
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
 {$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, HighScoreBackgroundBitmap);
 {$ELSE}
@@ -1000,8 +1000,8 @@ begin
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
 {$ENDIF}
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
   case DATEN.ScenarioIndex of
     DATEN.ScenarioRetirement:
       begin

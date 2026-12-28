@@ -78,8 +78,8 @@ begin
   Bild.Canvas.Draw(0, 0, CreditBackgroundBitmap);
   Height := 480;
   Width := 640;
-  Top := (Integer(MAP.DisplayHeight) - 480) div 2;
-  Left := (Integer(MAP.DisplayWidth) - 640) div 2;
+  Top := (MAP.DisplayHeight - 480) div 2;
+  Left := (MAP.DisplayWidth - 640) div 2;
   CreditCornerCloseButton.Enable(Bild);
 {$IFDEF PLUS}
   ScalePanel(Self, Bild);

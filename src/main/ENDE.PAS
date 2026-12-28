@@ -221,9 +221,9 @@ begin
   if (MAP.EndMenuResources.PressedControlId = EndMenuRegionTitleBar) and (ssLeft in Shift) then
   begin
     WinProcs.GetCursorPos(MAP.WindowDragCursor);
-    Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
+    Left := Integer(GFX.MinInt32(LongInt(MAP.DisplayWidth - Width),
         GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
-    Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
+    Top := Integer(GFX.MinInt32(LongInt(MAP.DisplayHeight - Height),
         GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
   end;
 end;
@@ -315,9 +315,9 @@ begin
   PauseMainAnimationTimer;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEndMenu);
   Enabled := True;
-  Top := (Integer(MAP.DisplayHeight) -
+  Top := (MAP.DisplayHeight -
     DATMENU.EndMenuBounds[EndMenuRegionWindow].Bottom) div 2;
-  Left := (Integer(MAP.DisplayWidth) -
+  Left := (MAP.DisplayWidth -
     DATMENU.EndMenuBounds[EndMenuRegionWindow].Right) div 2;
   Width := DATMENU.EndMenuBounds[EndMenuRegionWindow].Right + 1;
   Height := DATMENU.EndMenuBounds[EndMenuRegionWindow].Bottom + 1;

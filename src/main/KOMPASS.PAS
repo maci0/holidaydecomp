@@ -193,7 +193,7 @@ begin
   Bild.Top := 0;
   Bild.Left := 0;
   Top := 0;
-  Left := Integer(MAP.DisplayWidth) - Width;
+  Left := MAP.DisplayWidth - Width;
 {$IFDEF PLUS}
   ScalePanel(Self, Bild);
 {$ENDIF}
@@ -309,8 +309,8 @@ begin
   if (Drag.Active <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(PPoint(@Drag.CurrentX)^);
-    Left := MinInt32(Integer(MAP.DisplayWidth) - Width, MaxInt32(0, Drag.CurrentX - Drag.OriginX));
-    Top := MinInt32(Integer(MAP.DisplayHeight) - Height, MaxInt32(0, Drag.CurrentY - Drag.OriginY));
+    Left := MinInt32(MAP.DisplayWidth - Width, MaxInt32(0, Drag.CurrentX - Drag.OriginX));
+    Top := MinInt32(MAP.DisplayHeight - Height, MaxInt32(0, Drag.CurrentY - Drag.OriginY));
   end;
 end;
 

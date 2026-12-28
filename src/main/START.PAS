@@ -1070,8 +1070,8 @@ end;
 { ADDRESS: MAIN 0x000b1a30 }
 procedure TStartform.ShowStartWindow;
 begin
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
 {$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
@@ -1525,8 +1525,8 @@ begin
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
 {$ENDIF}
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
   MAP.StartScenarioModeActive := 0;
   LoadStartWindowText;
 {$IFDEF PLUS}

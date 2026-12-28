@@ -2068,9 +2068,9 @@ begin
     if PressedControl = OverviewCtrlHeading then
     begin
       WinProcs.GetCursorPos(HeadingDragCursor);
-      Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
+      Left := Integer(GFX.MinInt32(LongInt(MAP.DisplayWidth - Width),
         GFX.MaxInt32(0, LongInt(HeadingDragCursor.X - HeadingDragOffset.X))));
-      Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
+      Top := Integer(GFX.MinInt32(LongInt(MAP.DisplayHeight - Height),
         GFX.MaxInt32(0, LongInt(HeadingDragCursor.Y - HeadingDragOffset.Y))));
     end;
 end;

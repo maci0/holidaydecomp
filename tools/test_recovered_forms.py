@@ -131,8 +131,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:
         body = _method("THauptschirm", "UeberschriftbildMouseMove")
         self.assertIn("if ssLeft in Shift then", body)
-        self.assertIn("LongInt(Integer(MAP.DisplayWidth) - MainScreenForm.Width)", body)
-        self.assertIn("LongInt(Integer(MAP.DisplayHeight) - MainScreenForm.Height)", body)
+        self.assertIn("LongInt(MAP.DisplayWidth - MainScreenForm.Width)", body)
+        self.assertIn("LongInt(MAP.DisplayHeight - MainScreenForm.Height)", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
         self.assertEqual(body.count("Integer(GFX.MinInt32("), 2)
 
@@ -297,8 +297,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("EndMenuRegionTitleBar = 2;", _unit("ENDE"))
         body = _method("TEndeform", "EndeImageMouseMove")
         self.assertIn("if (MAP.EndMenuResources.PressedControlId = EndMenuRegionTitleBar) and (ssLeft in Shift) then", body)
-        self.assertIn("Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),", body)
-        self.assertIn("Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),", body)
+        self.assertIn("Left := Integer(GFX.MinInt32(LongInt(MAP.DisplayWidth - Width),", body)
+        self.assertIn("Top := Integer(GFX.MinInt32(LongInt(MAP.DisplayHeight - Height),", body)
         self.assertNotIn("MAP.MainScreenFormPtr", body)
         self.assertEqual(body.count("GFX.MaxInt32(0, LongInt("), 2)
 

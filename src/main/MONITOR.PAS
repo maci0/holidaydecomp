@@ -945,8 +945,6 @@ var
   EntryIndex, TemplateIndex: Word;
   Line: string;
   DataFile: Text;
-  ScreenHeight: SmallInt absolute MAP.DisplayHeight;
-  ScreenWidth: SmallInt absolute MAP.DisplayWidth;
 begin
   {$I-}
   for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorTemplateTable));
@@ -1003,8 +1001,8 @@ begin
     Queue^[EntryIndex].Kind := 0;
     Queue^[EntryIndex].DateText := 'kein Datum';
   end;
-  MAP.NewsWindowTop := (ScreenHeight - 334) div 2;
-  MAP.NewsWindowLeft := (ScreenWidth - MonitorWindowWidth) div 2;
+  MAP.NewsWindowTop := (MAP.DisplayHeight - 334) div 2;
+  MAP.NewsWindowLeft := (MAP.DisplayWidth - MonitorWindowWidth) div 2;
   MAP.NewsQueueEmptyFlag := 1;
   MAP.NewsMonitorInputReady := 1;
   MAP.NewsMonitorCloseRequested := 0;
@@ -1244,9 +1242,9 @@ begin
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(TitleDragCursor);
-      Left := Integer(MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
+      Left := Integer(MinInt32(LongInt(MAP.DisplayWidth - Width),
         MaxInt32(0, LongInt(TitleDragCursor.X - TitleDragAnchor.X))));
-      Top := Integer(MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
+      Top := Integer(MinInt32(LongInt(MAP.DisplayHeight - Height),
         MaxInt32(0, LongInt(TitleDragCursor.Y - TitleDragAnchor.Y))));
     end;
 end;

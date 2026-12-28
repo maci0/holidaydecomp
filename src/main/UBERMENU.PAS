@@ -457,8 +457,8 @@ end;
 procedure Tumenuform.ShowMenu;
 begin
   InitializeMenu;
-  Top := (Integer(DisplayHeight) - Height) div 2;
-  Left := (Integer(DisplayWidth) - Width) div 2;
+  Top := (DisplayHeight - Height) div 2;
+  Left := (DisplayWidth - Width) div 2;
 {$IFDEF PLUS}
   LogicalCanvas(bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
@@ -594,8 +594,8 @@ begin
   PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
 {$ENDIF}
-  Top := (Integer(DisplayHeight) - Height) div 2;
-  Left := (Integer(DisplayWidth) - Width) div 2;
+  Top := (DisplayHeight - Height) div 2;
+  Left := (DisplayWidth - Width) div 2;
 end;
 
 { ADDRESS: ENGLISH 0x00111b24 }
@@ -687,8 +687,8 @@ begin
   if (TitleDragging <> 0) and (ssLeft in Shift) then
   begin
     GetCursorPos(TitleDragPosition);
-    Left := MinInt32(Integer(DisplayWidth) - Width, MaxInt32(0, TitleDragPosition.X - TitleDragOffset.X));
-    Top := MinInt32(Integer(DisplayHeight) - Height, MaxInt32(0, TitleDragPosition.Y - TitleDragOffset.Y));
+    Left := MinInt32(DisplayWidth - Width, MaxInt32(0, TitleDragPosition.X - TitleDragOffset.X));
+    Top := MinInt32(DisplayHeight - Height, MaxInt32(0, TitleDragPosition.Y - TitleDragOffset.Y));
   end;
 end;
 

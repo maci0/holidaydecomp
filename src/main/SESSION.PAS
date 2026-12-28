@@ -277,8 +277,8 @@ begin
           Height := GeometryValue;
         if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
         begin
-          Top := GFX.MinInt32(LongInt(Top), LongInt(Integer(MAP.DisplayHeight)) - GFX.MaxInt32(LongInt(Height), 16));
-          Left := GFX.MinInt32(LongInt(Left), LongInt(Integer(MAP.DisplayWidth) - Width));
+          Top := GFX.MinInt32(LongInt(Top), LongInt(MAP.DisplayHeight) - GFX.MaxInt32(LongInt(Height), 16));
+          Left := GFX.MinInt32(LongInt(Left), LongInt(MAP.DisplayWidth - Width));
         end;
         BlockRead(StateFile, SavedFlag, 1);
         if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then

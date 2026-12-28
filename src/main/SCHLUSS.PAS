@@ -639,8 +639,8 @@ begin
     Left := 5;
     Top := 5;
   end;
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
   Enabled := True;
   LoadEndingText;
   Timer1.Enabled := True;
@@ -819,8 +819,8 @@ begin
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
 {$ENDIF}
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
   Bitmaps[SummaryBitmapSlot].LoadFromFile(MAP.BitmapDirectory + 'schluss.bmp');
 {$IFDEF PLUS}
   LogicalCanvas(Bild).Draw(0, 0, Bitmaps[SummaryBitmapSlot]);

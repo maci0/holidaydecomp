@@ -1011,11 +1011,11 @@ begin
   bild.Top := 0;
   bild.Left := 0;
 {$IFDEF PLUS}
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
 {$ELSE}
   Top := 0;
 {$ENDIF}
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
 {$IFDEF PLUS}
   PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
@@ -1116,8 +1116,8 @@ begin
     if ssLeft in Shift then
     begin
       GetCursorPos(PPoint(@Drag.CurrentX)^);
-      Left := GFX.MinInt32(Integer(MAP.DisplayWidth) - Width, GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));
-      Top := GFX.MinInt32(Integer(MAP.DisplayHeight) - Height, GFX.MaxInt32(0, Drag.CurrentY - Drag.OriginY));
+      Left := GFX.MinInt32(MAP.DisplayWidth - Width, GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));
+      Top := GFX.MinInt32(MAP.DisplayHeight - Height, GFX.MaxInt32(0, Drag.CurrentY - Drag.OriginY));
     end;
 end;
 

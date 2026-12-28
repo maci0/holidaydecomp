@@ -442,8 +442,8 @@ begin
   else
   begin
     Auction.Form.Timer1.Tag := 0;
-    Auction.Form.Top := (Integer(MAP.DisplayHeight) - AuctionImageHeight) div 2;
-    Auction.Form.Left := (Integer(MAP.DisplayWidth) - AuctionWindowWidth) div 2;
+    Auction.Form.Top := (MAP.DisplayHeight - AuctionImageHeight) div 2;
+    Auction.Form.Left := (MAP.DisplayWidth - AuctionWindowWidth) div 2;
     Auction.Form.ClientWidth := AuctionWindowWidth;
     Auction.Form.ClientHeight := AuctionWindowHeight;
     Auction.Form.AuktionsImage.Top := AuctionTitleBarHeight;
@@ -745,10 +745,10 @@ begin
   begin
     GetCursorPos(MAP.WindowDragCursor);
     Auction.Form.Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayWidth) - Auction.Form.Width),
+      LongInt(MAP.DisplayWidth - Auction.Form.Width),
       GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
     Auction.Form.Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayHeight) - Auction.Form.Height),
+      LongInt(MAP.DisplayHeight - Auction.Form.Height),
       GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
   end;
 end;

@@ -1291,7 +1291,7 @@ begin
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((ProjectedTileRow and 1) shl 5);
         ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32 +
           (Integer(ViewportParityBias) shl 5);
-        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset);
+        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - ElevationPixelOffset;
       end;
     2:
       begin
@@ -1305,7 +1305,7 @@ begin
         ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
         ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32 -
           (Integer(ViewportParityBias) shl 5);
-        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - Integer(ElevationPixelOffset);
+        ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 - ElevationPixelOffset;
       end;
     3:
       begin
@@ -1318,7 +1318,7 @@ begin
         ProjectedPixelX := (ProjectedTileColumn shl 6) - ((ProjectedTileRow and 1) shl 5);
         ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
         ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
-          Integer(ElevationPixelOffset) + (Integer(ViewportParityBias) shl 4);
+          ElevationPixelOffset + (Integer(ViewportParityBias) shl 4);
       end;
     1:
       begin
@@ -1331,7 +1331,7 @@ begin
         ProjectedPixelX := (ProjectedTileColumn shl 6) + ((1 - (ProjectedTileRow and 1)) shl 5);
         ScreenX := Integer(Slots^[ActorIndex].PixelOffsetX) + Integer(ProjectedPixelX) - 32;
         ScreenY := Integer(Slots^[ActorIndex].PixelOffsetY) + Integer(ProjectedPixelY) - 25 -
-          Integer(ElevationPixelOffset) + ((1 - Integer(ViewportParityBias)) shl 4);
+          ElevationPixelOffset + ((1 - Integer(ViewportParityBias)) shl 4);
       end;
   end;
 {$IFDEF PLUS}

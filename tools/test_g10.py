@@ -429,7 +429,7 @@ class LaneBodiesTest(unittest.TestCase):
                           MENU_CONTROL_STUBS+'\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;\n'
                           '  FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\nprocedure Run;\n'+painter+'\n'
                           'procedure DrawMenuRows(SelectedMode:Word);\nimplementation\n'
-                          'var DisplayWidth,DisplayHeight:Word;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
+                          'var DisplayWidth,DisplayHeight:SmallInt;Gap5500:array[0..$1AB3]of Byte;MenuWindowOffset:Pointer;MenuMode:Word;\n'
                           'MenuTextTablePointer:array[0..3]of Byte;Gap6FBE:array[0..$38F]of Byte;SharedTextPointerStorage:array[0..19]of Byte;Anchor:Word;\n'+
                           painter+'begin end;\nprocedure Tumenuform.InitializeMenu;begin end;\n'
                           'procedure DrawMenuRows(SelectedMode:Word);begin end;\n{$F-}\n'
@@ -1119,9 +1119,9 @@ Gap5FD0:array[0..17]of Byte;
 MainMapCanvasHandle:Word;
 BitmapCanvases:packed record Values:array[0..17]of HDC;end absolute PalmAtlasDC;
 Gap5FE4:array[0..145]of Byte;
-SpriteDescriptorIndex:Word;
+SpriteDescriptorIndex:SmallInt;
 Gap6078:array[0..11]of Byte;
-ElevationPixelOffset:Word;
+ElevationPixelOffset:SmallInt;
 RenderedTileImageHeight:SmallInt;
 RenderedObjectSheet:Word;
 RenderedTilePainted:Byte;

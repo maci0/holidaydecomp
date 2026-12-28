@@ -94,8 +94,8 @@ begin
 {$ENDIF}
   Height := Bild.Height;
   Width := Bild.Width;
-  Top := (Integer(MAP.DisplayHeight) - Height) div 2;
-  Left := (Integer(MAP.DisplayWidth) - Width) div 2;
+  Top := (MAP.DisplayHeight - Height) div 2;
+  Left := (MAP.DisplayWidth - Width) div 2;
 end;
 
 { ADDRESS: ENGLISH 0x000539c7 }

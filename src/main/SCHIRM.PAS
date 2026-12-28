@@ -1083,10 +1083,10 @@ begin
   begin
     WinProcs.GetCursorPos(MAP.WindowDragCursor);
     MainScreenForm.Left := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayWidth) - MainScreenForm.Width),
+      LongInt(MAP.DisplayWidth - MainScreenForm.Width),
       GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
     MainScreenForm.Top := Integer(GFX.MinInt32(
-      LongInt(Integer(MAP.DisplayHeight) - MainScreenForm.Height),
+      LongInt(MAP.DisplayHeight - MainScreenForm.Height),
       GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
   end;
 end;
@@ -1184,11 +1184,11 @@ begin
 {$ENDIF}
   Width := MainControlLayoutRows[WindowRow].Width;
 {$IFDEF PLUS}
-  Left := (Integer(MAP.DisplayWidth) - W) div 2;
-  Top := (Integer(MAP.DisplayHeight) - H) div 2;
+  Left := (MAP.DisplayWidth - W) div 2;
+  Top := (MAP.DisplayHeight - H) div 2;
 {$ELSE}
-  Left := Integer(MAP.DisplayWidth) div 2 - MainControlLayoutRows[WindowRow].Width div 2;
-  Top := Integer(MAP.DisplayHeight) div 2 - MainControlLayoutRows[WindowRow].Height div 2;
+  Left := MAP.DisplayWidth div 2 - MainControlLayoutRows[WindowRow].Width div 2;
+  Top := MAP.DisplayHeight div 2 - MainControlLayoutRows[WindowRow].Height div 2;
 {$ENDIF}
   ApplyMainControlLayoutRow(MainScreenForm.Ueberschriftbild, HeadingImageRow);
   ApplyMainControlLayoutRow(MainScreenForm.InfoImage, InfoStripRow);

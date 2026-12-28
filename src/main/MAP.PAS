@@ -818,8 +818,8 @@ var
   TileRenderDefinitionsPtr: Pointer;
   BuildingPositionsPtr: PBuildingPositionWords;
   SabotageTargetSelectionFlag: Byte;
-  DisplayWidth: Word;
-  DisplayHeight: Word;
+  DisplayWidth: SmallInt;
+  DisplayHeight: SmallInt;
   TerrainHeightMap: PTileByteGrid;
   TerrainBaseKindMap: PTileByteGrid;
   StructureTileKindMap: PTileByteGrid;
@@ -889,7 +889,7 @@ var
   SavedOnlyWord14: Word;
   SavedOnlyWord15: Word;
   SavedOnlyWord16: Word;
-  SpriteDescriptorIndex: Word;
+  SpriteDescriptorIndex: SmallInt;
   SavedOnlyWord17: Word;
   SavedOnlyWord18: Word;
   SavedOnlyWord19: Word;
@@ -897,7 +897,7 @@ var
   ProjectedCornerHeight: Byte;
   ProjectedSlopeKind: Byte;
   SavedOnlyWord21: Word;
-  ElevationPixelOffset: Word;
+  ElevationPixelOffset: SmallInt;
   RenderedTileImageHeight: SmallInt;
   RenderedObjectSheet: Word;
   RenderedTilePainted: Byte;

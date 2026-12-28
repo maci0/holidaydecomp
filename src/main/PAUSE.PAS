@@ -49,8 +49,8 @@ begin
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexPause);
   ClientHeight := 210;
   ClientWidth := 350;
-  Top := Integer(MAP.DisplayHeight) div 2 - 105;
-  Left := Integer(MAP.DisplayWidth) div 2 - 175;
+  Top := MAP.DisplayHeight div 2 - 105;
+  Left := MAP.DisplayWidth div 2 - 175;
   Pausebild.Top := 0;
   Pausebild.Left := 0;
   Pausebild.Height := 210;
