@@ -132,6 +132,7 @@ def add_tourist_tile_probe_types(source):
     else:
         source.write_text(text.replace('implementation\nvar ',
                                        'implementation\ntype\n' + declarations + 'var ', 1))
+    add_accounting_aliases(source)
 
 
 def add_finance_constants(source):
@@ -219,9 +220,51 @@ MENU_FORM_VIEW = re.sub(r'\bTMenu(?:Repair|Locate|Decrease|Increase|Close)Button
 MENU_FORM_USES = 'uses WinTypes,Classes,Controls,Forms,Graphics,ExtCtrls;\n'
 
 
+def add_accounting_aliases(source):
+    text = source.read_text()
+    aliases = [
+        ('RegionHeadOffset', 'PRegionState', '  RegionHead: PRegionState absolute RegionHeadOffset;\n'),
+        ('RegionAccountingCursor', 'PRegionState', '  RegionCursor: PRegionState absolute RegionAccountingCursor;\n'),
+        ('LodgingHeadOffset', 'PLodgingNode', '  LodgingHead: PLodgingNode absolute LodgingHeadOffset;\n'),
+        ('LodgingAccountingCursor', 'PLodgingNode', '  LodgingCursor: PLodgingNode absolute LodgingAccountingCursor;\n'),
+        ('FacilityHeadOffset', 'PFacilityNode', '  FacilityHead: PFacilityNode absolute FacilityHeadOffset;\n'),
+        ('FacilityAccountingCursor', 'PFacilityNode', '  FacilityCursor: PFacilityNode absolute FacilityAccountingCursor;\n'),
+        ('PlacementHeadOffset', 'PPlacementNode', '  PlacementHead: PPlacementNode absolute PlacementHeadOffset;\n'),
+        ('PlacementValueCursor', 'PPlacementNode', '  PlacementCursor: PPlacementNode absolute PlacementValueCursor;\n'),
+        ('LodgingHeadOffset', 'PRegionChildCoordinatesView',
+         '  LodgingCoordsHead: PRegionChildCoordinatesView absolute LodgingHeadOffset;\n'),
+        ('LodgingAccountingCursor', 'PRegionChildCoordinatesView',
+         '  LodgingCoordsCursor: PRegionChildCoordinatesView absolute LodgingAccountingCursor;\n'),
+        ('FacilityHeadOffset', 'PRegionChildCoordinatesView',
+         '  FacilityCoordsHead: PRegionChildCoordinatesView absolute FacilityHeadOffset;\n'),
+        ('FacilityAccountingCursor', 'PRegionChildCoordinatesView',
+         '  FacilityCoordsCursor: PRegionChildCoordinatesView absolute FacilityAccountingCursor;\n'),
+        ('LodgingReferenceCursor', 'PRegionChildReference',
+         '  LodgingReference: PRegionChildReference absolute LodgingReferenceCursor;\n'),
+        ('FacilityReferenceCursor', 'PRegionChildReference',
+         '  FacilityReference: PRegionChildReference absolute FacilityReferenceCursor;\n'),
+        ('GameCalendar', 'PCalendarState', '  Calendar: PCalendarState absolute GameCalendar;\n'),
+    ]
+    impl_pos = text.index('\nimplementation\n')
+    var_pos = text.find('\nvar ', impl_pos)
+    if var_pos == -1:
+        var_pos = text.find('\nvar\n', impl_pos)
+    if var_pos != -1:
+        ends = [p for p in (text.find('\nprocedure ', var_pos), text.find('\nfunction ', var_pos),
+                            text.find('\n{$F', var_pos)) if p != -1]
+        end_pos = min(ends)
+        extra = ''.join(decl for sym, typ, decl in aliases
+                        if re.search(rf'\b{sym}\b', text[var_pos:end_pos])
+                        and re.search(rf'\b{typ}\b', text[:end_pos])
+                        and decl.strip() not in text)
+        if extra:
+            source.write_text(text[:end_pos] + '\n' + extra + text[end_pos:])
+
+
 def add_region_types(source):
     source.write_text(source.read_text().replace('SCHLUSS.', ''))
     add_types(source, REGION_TYPES)
+    add_accounting_aliases(source)
 
 
 def add_finance_terms(source):
@@ -553,7 +596,9 @@ class LaneBodiesTest(unittest.TestCase):
                           'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
                           'Gap4A8A:array[0..$A67]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
                           'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;InfoBoxFormPtr:Pointer;\n'
-                          'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'+
+                          'Gap6600:array[0..$907]of Byte;PlacementHeadOffset,PlacementHeadSelector,Anchor:Word;\n'
+                          'PlacementHead:PPlacementNode absolute PlacementHeadOffset;\n'
+                          'Calendar:PCalendarState absolute GameCalendar;\n'+
                           '\n'.join(row[1] for row in getters)+'\n'
                           'procedure TInfobox2.HideInfoBox;begin end;\nprocedure CompleteTimedPlacement(P:Pointer);begin end;\n'
                           '{$F-}\nprocedure RunAccountingPhase(A0:Word);begin end;\n'
@@ -887,6 +932,7 @@ class LaneBodiesTest(unittest.TestCase):
         probe_source = probe_source.replace('EconomyModelState.DecayProbabilities', 'EconomyFixedChargeView.DecayProbabilities')
         source.write_text(probe_source.replace('implementation\ntype ',
                           'implementation\ntype\n' + probe_types + ' ', 1))
+        add_accounting_aliases(source)
         add_finance_constants(source)
         probes = byte_match.compile_probe(source,'g10-accounting-phases-test','Run;','-$S-')
         self.assertEqual(len(probes),2)
@@ -2042,6 +2088,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'implementation\n type\n' + actor_status + '\n' +
                           '  PActorStatusTable = ^TActorStatusTable;\n' + accounting_types +
                           region_stats + region_state + '\n ', 1))
+        add_accounting_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-completion-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         helper_fields = {0xA2:(0x4C8E,0x4C90,0x4C96,0x4C98,0x5514,0x6F14,0x6F16),
@@ -2125,6 +2172,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'begin B:=HasPlayerLostScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         add_actor_finance_views(source)
         add_finance_constants(source)
+        add_accounting_aliases(source)
         probes = byte_match.compile_probe(source, 'g10-cancellation-test', 'Run;', '-$S-')
         self.assertTrue(probes)
         checked = 0

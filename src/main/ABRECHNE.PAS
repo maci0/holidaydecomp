@@ -42,6 +42,23 @@ type
   PBuildingBasePrices = ^TBuildingBasePrices;
   TPackedTilePosition = SCHLUSS.TRegionTilePoint;
 
+var
+  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
+  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
+  LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
+  LodgingCursor: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
+  FacilityHead: SCHLUSS.PFacilityNode absolute FacilityHeadOffset;
+  FacilityCursor: SCHLUSS.PFacilityNode absolute FacilityAccountingCursor;
+  PlacementHead: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
+  PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursor;
+  LodgingCoordsHead: SCHLUSS.PRegionChildCoordinatesView absolute LodgingHeadOffset;
+  LodgingCoordsCursor: SCHLUSS.PRegionChildCoordinatesView absolute LodgingAccountingCursor;
+  FacilityCoordsHead: SCHLUSS.PRegionChildCoordinatesView absolute FacilityHeadOffset;
+  FacilityCoordsCursor: SCHLUSS.PRegionChildCoordinatesView absolute FacilityAccountingCursor;
+  LodgingReference: SCHLUSS.PRegionChildReference absolute LodgingReferenceCursor;
+  FacilityReference: SCHLUSS.PRegionChildReference absolute FacilityReferenceCursor;
+  Calendar: PCalendarState absolute GameCalendar;
+
 {$F-}
 { ADDRESS: ENGLISH 0x00010002 }
 { ADDRESS: ERWEITERT 0x00010002 }
@@ -62,18 +79,15 @@ end;
 { ADDRESS: ERWEITERT 0x000100a2 }
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
-var
-  CategoryHead: SCHLUSS.PFacilityNode absolute FacilityHeadOffset;
-  CategoryCursor: SCHLUSS.PFacilityNode absolute FacilityAccountingCursor;
 begin
   AccountingTotal := 0;
-  CategoryCursor := CategoryHead;
-  while CategoryCursor <> nil do
+  FacilityCursor := FacilityHead;
+  while FacilityCursor <> nil do
   begin
-    with CategoryCursor^ do
+    with FacilityCursor^ do
       if (Kind = SurfRentalTileKind) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         AccountingTotal := AccountingTotal + AllocatedQuantity;
-    CategoryCursor := CategoryCursor^.Next;
+    FacilityCursor := FacilityCursor^.Next;
   end;
   SumActorSurfRentalQuantity := AccountingTotal;
 end;
@@ -82,9 +96,6 @@ end;
 { ADDRESS: ENGLISH 0x00010134 }
 { ADDRESS: ERWEITERT 0x00010134 }
 function SumActorCampingSiteGuests(ActorIndex: Byte): LongInt;
-var
-  LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
-  LodgingCursor: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
   AccountingTotal := 0;
   LodgingCursor := LodgingHead;
@@ -103,9 +114,6 @@ end;
 { ADDRESS: ERWEITERT 0x000101c4 }
 { ADDRESS: MAIN 0x00010134 }
 function SumActorGuestsAboveFee320(ActorIndex: Byte): LongInt;
-var
-  LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
-  LodgingCursor: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
   AccountingTotal := 0;
   LodgingCursor := LodgingHead;
@@ -125,8 +133,6 @@ end;
 function ComputeWeightedRegionScore: LongInt;
 var
   WeightedSum, TotalWeight: LongInt;
-  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   WeightedSum := 0;
   TotalWeight := 0;
@@ -149,8 +155,6 @@ end;
 function HasSingleRegionAtThreshold42: Boolean;
 var
   QualifyingRegions: Integer;
-  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   QualifyingRegions := 0;
   RegionCursor := RegionHead;
@@ -168,18 +172,16 @@ end;
 function HasNineScenario11Objects(ActorIndex: Byte): Boolean;
 var
   QualifyingObjects: Integer;
-  CategoryHead: SCHLUSS.PFacilityNode absolute FacilityHeadOffset;
-  CategoryCursor: SCHLUSS.PFacilityNode absolute FacilityAccountingCursor;
 begin
   QualifyingObjects := 0;
-  CategoryCursor := CategoryHead;
-  while CategoryCursor <> nil do
+  FacilityCursor := FacilityHead;
+  while FacilityCursor <> nil do
   begin
-    with CategoryCursor^ do
+    with FacilityCursor^ do
       if (Kind in DATEN.Scenario11ObjectKinds) and
         (AllocatedPercent >= 80) and (TileOwnerIdMap^[TileX, TileY] = ActorIndex) then
         Inc(QualifyingObjects);
-    CategoryCursor := CategoryCursor^.Next;
+    FacilityCursor := FacilityCursor^.Next;
   end;
   HasNineScenario11Objects := QualifyingObjects >= 9;
 end;
@@ -192,10 +194,6 @@ var
   CellRegionId: Word;
   RegionIndex: Integer;
   AllRegionsMeetThreshold: Boolean;
-  LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
-  LodgingCursor: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
-  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  RegionCursor: SCHLUSS.PRegionState absolute RegionAccountingCursor;
 begin
   for RegionIndex := 0 to 3000 do RegionGuestTotals[RegionIndex] := 0;
   LodgingCursor := LodgingHead;
@@ -227,7 +225,6 @@ end;
 function HasPlayerWonScenario: Boolean;
 var
   ScenarioWon: Boolean;
-  Calendar: PCalendarState absolute GameCalendar;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
     DATEN.ScenarioRetirement: ScenarioWon := Calendar^.GetYear = 2056;
@@ -271,7 +268,6 @@ end;
 function HasPlayerLostScenario: Boolean;
 var
   ScenarioLost: Boolean;
-  Calendar: PCalendarState absolute GameCalendar;
 begin
   case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
     DATEN.ScenarioRetirement:
@@ -559,30 +555,23 @@ end;
 { ADDRESS: ERWEITERT 0x00010ed9 }
 { ADDRESS: MAIN 0x00010b0b }
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
-var
-  LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute LodgingHeadOffset;
-  FacilityHead: SCHLUSS.PRegionChildCoordinatesView absolute FacilityHeadOffset;
-  PlacementHead: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
-  LodgingCursor: SCHLUSS.PRegionChildCoordinatesView absolute LodgingAccountingCursor;
-  FacilityCursor: SCHLUSS.PRegionChildCoordinatesView absolute FacilityAccountingCursor;
-  PlacementCursor: SCHLUSS.PPlacementNode absolute PlacementValueCursor;
 begin
   AccountingTotal := 0;
-  LodgingCursor := LodgingHead;
-  while LodgingCursor <> nil do
+  LodgingCoordsCursor := LodgingCoordsHead;
+  while LodgingCoordsCursor <> nil do
   begin
-    with LodgingCursor^ do
+    with LodgingCoordsCursor^ do
       if TileOwnerIdMap^[SignedX, SignedY] = ActorIndex then
-        AccountingTotal := ComputeBuildingCurrentValue(LodgingCursor) + AccountingTotal;
-    LodgingCursor := LodgingCursor^.Next;
+        AccountingTotal := ComputeBuildingCurrentValue(LodgingCoordsCursor) + AccountingTotal;
+    LodgingCoordsCursor := LodgingCoordsCursor^.Next;
   end;
-  FacilityCursor := FacilityHead;
-  while FacilityCursor <> nil do
+  FacilityCoordsCursor := FacilityCoordsHead;
+  while FacilityCoordsCursor <> nil do
   begin
-    with FacilityCursor^ do
+    with FacilityCoordsCursor^ do
       if TileOwnerIdMap^[SignedX, SignedY] = ActorIndex then
-        AccountingTotal := ComputeBuildingCurrentValue(FacilityCursor) + AccountingTotal;
-    FacilityCursor := FacilityCursor^.Next;
+        AccountingTotal := ComputeBuildingCurrentValue(FacilityCoordsCursor) + AccountingTotal;
+    FacilityCoordsCursor := FacilityCoordsCursor^.Next;
   end;
   PlacementCursor := PlacementHead;
   while PlacementCursor <> nil do
@@ -667,7 +656,6 @@ var
   CategoryIndex: ShortInt;
   WeightedScoreSums, CapacitySums: TAccountingBandRow;
   BandIndex: Integer;
-  CategoryLink: SCHLUSS.PRegionChildReference absolute FacilityReferenceCursor;
 begin
   if RegionState <> nil then
     with SCHLUSS.PRegionState(RegionState)^ do
@@ -687,10 +675,10 @@ begin
         WeightedScoreSums.Bands[BandIndex] := 0;
         CapacitySums.Bands[BandIndex] := 0;
       end;
-      CategoryLink := FacilityReferences;
-      while CategoryLink <> nil do
+      FacilityReference := FacilityReferences;
+      while FacilityReference <> nil do
       begin
-        with SCHLUSS.PFacilityNode(CategoryLink^.Child)^ do
+        with SCHLUSS.PFacilityNode(FacilityReference^.Child)^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:
               begin
@@ -707,7 +695,7 @@ begin
                 CapacitySums.Total := CapacitySums.Total + PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
               end;
           end;
-        CategoryLink := CategoryLink^.Next;
+        FacilityReference := FacilityReference^.Next;
       end;
       if CapacitySums.Total > 0 then
         WeightedMeanPercent := WeightedScoreSums.Total div CapacitySums.Total
@@ -773,9 +761,8 @@ end;
 procedure AdjustOriginActorsNearClearRegionRoadTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Node: SCHLUSS.PFacilityNode absolute FacilityAccountingCursor;
 begin
-  with Node^ do
+  with FacilityCursor^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
     if ActiveActorCount = MAP.EmptyActorTileState then
@@ -798,9 +785,8 @@ end;
 procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
   TargetY, TargetX, ActiveActorCount: Integer;
-  Node: SCHLUSS.PFacilityNode absolute FacilityAccountingCursor;
 begin
-  with Node^ do
+  with FacilityCursor^ do
   begin
     ActiveActorCount := PrimaryActorTileStateMap^[TileX, TileY];
     if ActiveActorCount = MAP.EmptyActorTileState then
@@ -925,9 +911,8 @@ end;
 procedure AddTouristTileNearNode;
 var
   NewTilePosition: LongInt;
-  Node: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
-  with Node^ do
+  with LodgingCursor^ do
     if FindClearGroundAroundFootprint(TileY, TileX, NewTilePosition) then
     begin
       PlaceTouristTile(TPackedTilePosition(NewTilePosition).TileY, TPackedTilePosition(NewTilePosition).TileX,
@@ -941,10 +926,8 @@ end;
 { ADDRESS: ERWEITERT 0x00011e20 }
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredTouristTile;
-var
-  Node: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
-  with Node^ do
+  with LodgingCursor^ do
   begin
     ClearTouristTileAtPosition(TilePositions[TileCount]);
     Dec(TileCount);
@@ -955,10 +938,8 @@ end;
 { ADDRESS: ERWEITERT 0x00011e4f }
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredTouristTileVariant;
-var
-  Node: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
-  with Node^ do
+  with LodgingCursor^ do
     with TileCoordinates[Random(TileCount) + 1] do
     begin
       TileVisualVariantMap^[TileX, TileY] :=
@@ -971,10 +952,8 @@ end;
 { ADDRESS: ERWEITERT 0x00011eb8 }
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredTouristTileCount(TargetCount: Byte);
-var
-  Node: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
-  with Node^ do
+  with LodgingCursor^ do
     if TileCount < TargetCount then
       AddTouristTileNearNode
     else if TileCount > TargetCount then
@@ -994,14 +973,11 @@ end;
 { ADDRESS: ERWEITERT 0x00011f19 }
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateLodgingNodeTouristTiles;
-var
-  Head: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
-  Cursor: SCHLUSS.PLodgingNode absolute LodgingAccountingCursor;
 begin
-  Cursor := Head;
-  while Cursor <> nil do
+  LodgingCursor := LodgingHead;
+  while LodgingCursor <> nil do
   begin
-    with Cursor^ do
+    with LodgingCursor^ do
       if Random(30) = 0 then
         case OccupiedGuests of
           0..2: AdjustStoredTouristTileCount(0);
@@ -1012,7 +988,7 @@ begin
         else
           AdjustStoredTouristTileCount(5);
         end;
-    Cursor := Cursor^.Next;
+    LodgingCursor := LodgingCursor^.Next;
   end;
 end;
 
@@ -1026,17 +1002,9 @@ const
   LedgerOwner = 1;
 {$ENDIF}
 var
-  RegionCursor: SCHLUSS.PRegionState absolute MAP.RegionAccountingCursor;
-  LodgingReference: SCHLUSS.PRegionChildReference absolute MAP.LodgingReferenceCursor;
-  FacilityReference: SCHLUSS.PRegionChildReference absolute MAP.FacilityReferenceCursor;
-  LodgingCursor: SCHLUSS.PLodgingNode absolute MAP.LodgingAccountingCursor;
-  FacilityCursor: SCHLUSS.PFacilityNode absolute MAP.FacilityAccountingCursor;
   BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
   Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
-  RegionHead: SCHLUSS.PRegionState absolute RegionHeadOffset;
-  LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
-  FacilityHead: SCHLUSS.PFacilityNode absolute FacilityHeadOffset;
   GlobalStatistics: DATEN.PGlobalStatistics absolute GlobalStatisticsPtr;
 {$IFDEF WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
@@ -2034,21 +2002,16 @@ var
   UnusedFrameWord: Word;
   { Owner 1 addresses RenovationPeriods[0]; owner 0 addresses the preceding byte. }
   RenovationPeriodByOwner: array[1..8] of Byte absolute DATEN.RenovationPeriods;
-  LodgingCursor: SCHLUSS.PRegionChildCoordinatesView absolute LodgingAccountingCursor;
-  FacilityCursor: SCHLUSS.PRegionChildCoordinatesView absolute FacilityAccountingCursor;
-  LodgingHead: SCHLUSS.PRegionChildCoordinatesView absolute LodgingHeadOffset;
-  FacilityHead: SCHLUSS.PRegionChildCoordinatesView absolute FacilityHeadOffset;
-  Calendar: PCalendarState absolute GameCalendar;
 begin
   with GELDMENU.TGeldmenuform(FinanceMenuFormPtr) do
   begin
     RollFinanceAccountValues;
     if DATEN.GameFeatureFlags[DATEN.FeatureAutoFinanceDisplay] <> 0 then OpenFinanceView(1);
   end;
-  LodgingCursor := LodgingHead;
-  while LodgingCursor <> nil do
+  LodgingCoordsCursor := LodgingCoordsHead;
+  while LodgingCoordsCursor <> nil do
   begin
-    with LodgingCursor^ do
+    with LodgingCoordsCursor^ do
       if (RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
         (Integer(Calendar^.GetYear) mod
           RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
@@ -2064,12 +2027,12 @@ begin
         end;
         Condition := MAP.FullBuildingCondition;
       end;
-    LodgingCursor := LodgingCursor^.Next;
+    LodgingCoordsCursor := LodgingCoordsCursor^.Next;
   end;
-  FacilityCursor := FacilityHead;
-  while FacilityCursor <> nil do
+  FacilityCoordsCursor := FacilityCoordsHead;
+  while FacilityCoordsCursor <> nil do
   begin
-    with FacilityCursor^ do
+    with FacilityCoordsCursor^ do
       if (RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] > 0) and
         (Integer(Calendar^.GetYear) mod
           RenovationPeriodByOwner[TileOwnerIdMap^[SignedX, SignedY]] = 0) then
@@ -2085,7 +2048,7 @@ begin
         end;
         Condition := MAP.FullBuildingCondition;
       end;
-    FacilityCursor := FacilityCursor^.Next;
+    FacilityCoordsCursor := FacilityCoordsCursor^.Next;
   end;
   case DATEN.EconomyDifficulty of
     DATEN.EconomyDifficultyEasy: MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit + 100000;
@@ -2113,9 +2076,8 @@ procedure DispatchAccountingTick;
     end;
   var
     Current, Following: TTimedPlacementPointerView;
-    PendingPlacements: SCHLUSS.PPlacementNode absolute PlacementHeadOffset;
   begin
-    Current.Value := PendingPlacements;
+    Current.Value := PlacementHead;
     while Current.Value <> nil do
     begin
       Following.Value := Current.Value^.Next;
