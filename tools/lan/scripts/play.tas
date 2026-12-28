@@ -61,6 +61,8 @@ expect balance2 == mark
 mark
 expect first > mark 60
 expect date > mark
+expect hashes >= 1
+expect desyncs == 0
 same 20 70 700 440 1                # above the notices about the other player
 shot host host-end
 shot guest guest-end

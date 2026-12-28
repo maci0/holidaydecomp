@@ -155,7 +155,9 @@ Two companies share a calendar with separate land, buildings, balances, loans an
 
 Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ, because it draws and places buildings itself.
 
-`WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN010`), whose number opens the guest's hello. Hosts and the launcher lobby reject mismatched versions. Bump the tag (and sync `VERSION` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
+Host sends a periodic confirmed world-state FNV-1a digest (`TWorldHash` in `LANPLAY.PAS`, `TLanCoder.WorldHash` in `LANCODE.PAS`) right after `MsgState`; a guest mismatch reports back to the host, logs via `OutputDebugString`, increments `Traffic.Desyncs`, flags the status line and Ctrl+F8 overlay, and triggers a rate-limited host reconnect (at most once per 60 s) to resync.
+
+`WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN011`), whose number opens the guest's hello. Hosts and the launcher lobby reject mismatched versions. Bump the tag (and sync `VERSION` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
 
 If the guest disconnects, the host continues and the guest can rejoin; the host lets in the address it accepted before without asking.
 
@@ -203,7 +205,7 @@ uv run --frozen python tools/lan/tas.py --game play/plus-rgb --exe dist/HOLIDAYP
 | `latency.tas` | Click → changed picture on the player's own screen, on a fast and on a slow, uneven line; each game's time to answer a message beside an ICMP ping |
 | `delay.tas` | Click → changed picture on the other screen, on a fast and on a slow, uneven line, with and without the line's own time |
 
-Fixes the RNG seed in its EXE copy so identical host data yields the same island (real-clock timing varies across runs). `--guest-game DIR` tests mixed installations (e.g. German CD vs free assets), `--screen WxH` sets the size of the test screens. Verbs are documented at the top of `tas.py`; screenshots and traffic go to `--out`. `make win32` also runs `src/probes/lan/LANSTATECHECK.DPR` (update codec on random/corrupted worlds, `.lan` saves, victory rules).
+Fixes the RNG seed in its EXE copy so identical host data yields the same island (real-clock timing varies across runs). `--guest-game DIR` tests mixed installations (e.g. German CD vs free assets), `--screen WxH` sets the size of the test screens. Verbs are documented at the top of `tas.py`; screenshots and traffic go to `--out`. `make win32` also runs `src/probes/lan/LANSTATECHECK.DPR` (update codec on random/corrupted worlds, `.lan` saves, victory rules) and `src/probes/lan/LANDTS.DPR` (deterministic simulation tests; run more seeds with `make lan-dts`).
 
 ### Mission replays
 

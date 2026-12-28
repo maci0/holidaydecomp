@@ -59,10 +59,17 @@ def test_moments_are_told_apart_by_the_sizes_of_the_game() -> None:
     assert near
     sizes = [(0, "pointer"), (int(near[1]) + 1, "pointer")]
     for name, record in (("pointer", "TLanCursor"), ("view", "TViewPlace"), ("view", "TWholeView"), ("sound", "TLoneSound"),
-                         ("news", "TLanNews")):
+                         ("hash", "TWorldHash"), ("news", "TLanNews")):
         sizes.append((record_size(source, record), name))
     assert dict(sizes) == wire.MOMENTS
     assert len(sizes) == len(wire.MOMENTS)
+
+
+def test_world_hash_moment_packet_and_counters() -> None:
+    decoded = wire.Decoder().feed(bytes.fromhex("40ffffffffdeadbeef"))
+    assert decoded == [("moment", bytes.fromhex("ffffffffdeadbeef"))]
+    assert wire.MOMENTS[len(decoded[0][1])] == "hash"
+    assert {"hashes", "desyncs"} <= set(tas.COUNTED)
 
 
 @pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO.pack(wire.VERSION - 1, 0)), b"\xff" * 4, b"\xfd\xff\xff\x7f"])

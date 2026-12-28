@@ -39,7 +39,8 @@ Script commands, `#` comments, quotes group words:
     include FILE                      include relative script
     bytes NAME                        log traffic since last `bytes`
 Names: World.values plus `turn` (nonzero when guest may act), and since the start `pointer1`, `pointer2` (places pointed
-at), `chats1`, `chats2` (lines of chat) and `sounds` (sent to the guest). The host sends the values at least every three
+at), `chats1`, `chats2` (lines of chat), `sounds` (sent to the guest), `hashes` (host world-state digests) and `desyncs`
+(guest mismatch reports). The host sends the values at least every three
 seconds, and at once what the guest would see otherwise.
 """
 
@@ -83,7 +84,7 @@ QUESTION = b"\x07"  # a note without a body
 OPERATORS = {"<": operator.lt, ">": operator.gt, "==": operator.eq, "!=": operator.ne,
              "<=": operator.le, ">=": operator.ge}
 PLAYERS = ("host", "guest")
-COUNTED = ("pointer1", "pointer2", "chats1", "chats2", "sounds")
+COUNTED = ("pointer1", "pointer2", "chats1", "chats2", "sounds", "hashes", "desyncs")
 GERMAN = {"/en": "/de", "Holiday Island LAN - Host": "Holiday Island LAN - Gastgeber",
           "Holiday Island LAN - Guest": "Holiday Island LAN - Gast", "Save LAN game": "LAN-Spiel speichern",
           "Load LAN game": "LAN-Spiel laden", "Keys": "Tasten"}
@@ -193,6 +194,8 @@ class Proxy:
                                 self.counted[f"pointer{PLAYERS.index(name) + 1}"] += 1
                             if kind == "moment" and MOMENTS.get(len(body)) == "sound":
                                 self.counted["sounds"] += 1
+                            if kind == "moment" and MOMENTS.get(len(body)) == "hash":
+                                self.counted["hashes" if name == "host" else "desyncs"] += 1
                             if kind == "note" and len(body) == 1:
                                 self.answered[name] = now
                             if kind == "note" and len(body) > 1:

@@ -11,10 +11,10 @@ from dataclasses import dataclass, field
 PORT = 17492
 MAX_HEADER = 4  # bytes: kind + size * 8, seven bits to a byte, lowest first
 REPLY = struct.Struct("<6i")
-MOMENTS = {0: "pointer", 2: "view", 3: "pointer", 4: "pointer", 5: "sound", 7: "view", 15: "news"}  # by size, as LANPLAY.PAS tells them apart
+MOMENTS = {0: "pointer", 2: "view", 3: "pointer", 4: "pointer", 5: "sound", 7: "view", 8: "hash", 15: "news"}  # by size, as LANPLAY.PAS tells them apart
 MAX_STATE = 1024 * 1024
 HELLO = struct.Struct("<HI")  # THello in LANPLAY.PAS: the version and a checksum of the start header, prices and building data included
-VERSION = 10  # the number in WireHello
+VERSION = 11  # the number in WireHello
 KINDS = {0: "moment", 1: "hello", 2: "approved", 3: "declined", 4: "busy", 5: "state", 6: "action", 7: "note"}
 MAP_SIDE = 251
 GRID = MAP_SIDE * MAP_SIDE

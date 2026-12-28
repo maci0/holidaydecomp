@@ -71,6 +71,8 @@ type
     Ticks, TickMicroseconds: Integer;
     { For the guest how far ticks came from when they were due, for the host how much a ping differed from the one before. }
     Deviations, JitterMicroseconds: Integer;
+    HashChecks, Desyncs: Integer;
+    LastDesyncWorld, LastDesyncExpected, LastDesyncActual: LongWord;
   end;
 
 var
@@ -130,7 +132,7 @@ const
   { The launcher finds this text in the program and lets only players with the same one start a game. The guest's first
     message has the number. Raise it, always three digits, when the messages, the world data or the host's handling of a
     guest's actions change. }
-  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN010';
+  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN011';
   VersionAt = 26;
   MaxHelloBytes = 64;
   { What passes at once and is not part of the world; its size tells which: a pointer, nothing if it leaves the map,
@@ -150,6 +152,8 @@ const
   { The guest foresees most of what the host's game does. The host sends a message at once if the guest sees something else,
     if its game stops, and otherwise only this often. In milliseconds. }
   StateInterval = 10000;
+  HashInterval = StateInterval; { periodic confirmed world-state hash check }
+  ResyncInterval = 60000; { minimum time between automatic desync reconnects }
   LongestAlone = StateInterval + 2000; { for the guest without a message: then the line is down }
   LongestOpen = 2000; { ticks in a message that a slow line keeps from going out }
   StillTicks = 5; { the host's game stands if no tick comes for as long as so many take }
@@ -218,6 +222,9 @@ type
     Sum, Difference: Word;
     Flags: Byte;
   end;
+  TWorldHash = packed record
+    Number, Hash: LongWord; { coder world counter and FNV-1a digest }
+  end;
   TPeerState = (psIdle, psRetry, psConnecting, psHello, psApproval, psActive, psDeclining);
 
   THostWindow = class(TForm)
@@ -277,7 +284,9 @@ type
     FTurn, FTurnSerial: Integer;
     FKind, FBytes: Integer; { of the packet in FBodyPtr }
     FReadAt, FSent: Integer;
-    FOpened, FLastRead, FLastWrite, FLastState, FActionWindow: DWORD;
+    FOpened, FLastRead, FLastWrite, FLastState, FActionWindow, FHashAt, FResyncAt: DWORD;
+    FLastHash: TWorldHash;
+    FHashSent, FDesyncReported, FResynced: Boolean;
     FActions: Integer;
     function Local(const English, German: string): string;
     procedure CreateHostWindow(Window: HWND);
@@ -305,6 +314,8 @@ type
     function DeliverPacket: Boolean;
     function HandleAction: Boolean;
     function Stands: Boolean;
+    procedure SendWorldHash;
+    procedure RecordDesync(WorldNumber, Expected, Actual: LongWord);
     function PublishState: Boolean;
     procedure MeasureTick(Pace: Integer);
     procedure EndTick(const Clock: TLanClock; Pace: Integer);
@@ -584,6 +595,10 @@ begin
   FLastState := FOpened;
   FLastAsk := FOpened - AskInterval;
   FActionWindow := FOpened;
+  FHashAt := FOpened;
+  FillChar(FLastHash, SizeOf(FLastHash), 0);
+  FHashSent := False;
+  FDesyncReported := False;
   FActions := 0;
 end;
 
@@ -881,6 +896,7 @@ begin
     MsgMoment:
       Result := (FState = psActive) and ((FBytes = 0) or (FBytes = SizeOf(TLanCursor)) or
         (FBytes = SizeOf(TNearCursor)) or (FBytes = SizeOf(TViewPlace)) or (FBytes = SizeOf(TWholeView)) or
+        (FBytes = SizeOf(TWorldHash)) or
         not FHosting and ((FBytes = SizeOf(TLoneSound)) or (FBytes = SizeOf(TLanNews))));
     MsgNote: Result := (FState = psActive) and (FBytes <= LanMaxTextLength + 1);
     MsgState:
@@ -1006,6 +1022,8 @@ var
   News: TLanNews;
   Own: THello;
   Text: AnsiString;
+  IncomingHash, ReplyHash: TWorldHash;
+  LocalHash: LongWord;
 begin
   Result := True;
   case FKind of
@@ -1024,6 +1042,42 @@ begin
       begin
         ReadView;
         if FHosting and FCoder.HasWorld then CheckView;
+      end
+      else if FBytes = SizeOf(TWorldHash) then
+      begin
+        Move(FBodyPtr^, IncomingHash, SizeOf(IncomingHash));
+        if FHosting then
+        begin
+          if FHashSent and not FDesyncReported and
+            ((IncomingHash.Number <> FLastHash.Number) or (IncomingHash.Hash <> FLastHash.Hash)) then
+          begin
+            FDesyncReported := True;
+            RecordDesync(IncomingHash.Number, FLastHash.Hash, IncomingHash.Hash);
+            if not FResynced or (GetTickCount - FResyncAt >= ResyncInterval) then
+            begin
+              FResynced := True;
+              FResyncAt := GetTickCount;
+              Drop(Local('LAN state mismatch detected; reconnecting.', 'LAN-Abweichung erkannt; verbinde neu.'), True);
+            end;
+          end;
+        end
+        else
+        begin
+          if not FCoder.HasWorld then
+          begin
+            Result := False;
+            Exit;
+          end;
+          Inc(Traffic.HashChecks);
+          LocalHash := FCoder.WorldHash;
+          if (LongWord(FCoder.World.Number) <> IncomingHash.Number) or (LocalHash <> IncomingHash.Hash) then
+          begin
+            RecordDesync(IncomingHash.Number, IncomingHash.Hash, LocalHash);
+            ReplyHash.Number := LongWord(FCoder.World.Number);
+            ReplyHash.Hash := LocalHash;
+            Queue(MsgMoment, ReplyHash, SizeOf(ReplyHash));
+          end;
+        end;
       end
       else
       begin
@@ -1262,6 +1316,31 @@ begin
   Result := FPolledAt - Max(FTickedAt, FAwakeAt) > StillTicks * FTickTime;
 end;
 
+procedure TLanPeer.SendWorldHash;
+var
+  Note: TWorldHash;
+begin
+  Note.Number := LongWord(FCoder.World.Number);
+  Note.Hash := FCoder.WorldHash;
+  Queue(MsgMoment, Note, SizeOf(Note));
+  FHashAt := GetTickCount;
+  FHashSent := True;
+  FLastHash := Note;
+  FDesyncReported := False;
+  Inc(Traffic.HashChecks);
+end;
+
+procedure TLanPeer.RecordDesync(WorldNumber, Expected, Actual: LongWord);
+begin
+  Inc(Traffic.Desyncs);
+  Traffic.LastDesyncWorld := WorldNumber;
+  Traffic.LastDesyncExpected := Expected;
+  Traffic.LastDesyncActual := Actual;
+  OutputDebugString(PChar(AnsiString(Format(
+    'Holiday Island LAN: world-state desync at world %u (host=%8.8x guest=%8.8x)',
+    [WorldNumber, Expected, Actual]))));
+end;
+
 { False if there is nothing to tell. }
 function TLanPeer.PublishState: Boolean;
 var
@@ -1319,6 +1398,9 @@ begin
     Exit;
   end;
   Queue(MsgState, BodyPtr^, BodyBytes);
+  { Follow confirmed world updates in FIFO order so the guest compares the exact same state. }
+  if FCoder.HasWorld and (not FHashSent or (GetTickCount - FHashAt >= HashInterval)) then
+    SendWorldHash;
   ShareCursor(True);
   Traffic.UpdateBytes := BodyBytes + PacketHeaderBytes(MsgState, BodyBytes);
   Traffic.WorldBytes := FCoder.WorldBytes;

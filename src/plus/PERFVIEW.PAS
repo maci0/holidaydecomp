@@ -377,8 +377,12 @@ begin
     Measure(OwnDelay, SampleCount, Mean, Highest);
     DelayText := Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('From line to picture', 'Von Leitung bis Bild'), Mean, Highest]);
     if LANPLAY.Connected then
+    begin
       WorldText := Format('%s %.1f KB, %s %d B', [PLUSVIEW.LocalText('World', 'Spielstand'), LastTraffic.WorldBytes / 1024,
-        PLUSVIEW.LocalText('last update', 'zuletzt'), LastTraffic.UpdateBytes])
+        PLUSVIEW.LocalText('last update', 'zuletzt'), LastTraffic.UpdateBytes]);
+      if LastTraffic.Desyncs > 0 then
+        WorldText := WorldText + Format(', %d %s', [LastTraffic.Desyncs, PLUSVIEW.LocalText('desync', 'Abweichung')]);
+    end
     else WorldText := PLUSVIEW.LocalText('Not connected', 'Nicht verbunden');
   end;
 end;

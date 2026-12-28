@@ -6864,9 +6864,9 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_queue_renderer_keeps_bitmap_lifetime_and_text_calls(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure DrawNewsEntry('))
-        self.assertIn('Photo := Graphics.TBitmap.Create;', body)
-        self.assertLess(body.index('Photo.LoadFromFile('), body.index('Photo.Free;'))
-        self.assertLess(body.index('Photo.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
+        self.assertIn('MAP.NewsEntryPhotoPtr := Graphics.TBitmap.Create;', body)
+        self.assertLess(body.index('MAP.NewsEntryPhotoPtr.LoadFromFile('), body.index('MAP.NewsEntryPhotoPtr.Free;'))
+        self.assertLess(body.index('MAP.NewsEntryPhotoPtr.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
         self.assertIn('  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
                       '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',

@@ -521,6 +521,8 @@ begin
       if Report.HasWorld then
       begin
         Require((Receiver.CopyWorld = World) and (Receiver.World.Growths = Growths), 'The world arrives');
+        Require((Receiver.WorldHash = Sender.WorldHash) and (Receiver.World.Number = Sender.World.Number),
+          'World hash and number match');
         if Before <> '' then CheckChangedCells(Before, World);
         Before := World;
       end;
@@ -953,12 +955,81 @@ begin
   end;
 end;
 
+procedure CheckWorldHash;
+var
+  Sender, Receiver: TLanCoder;
+  BaseWorld, Mutated: AnsiString;
+  None: TLanWorld;
+  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report, Got: TLanReport;
+  BaseHash: LongWord;
+
+  procedure EncodeDecode(const WorldStr: AnsiString; Growths: Integer);
+  var
+    Body: AnsiString;
+  begin
+    Report.HasWorld := True;
+    Sender.StartEncoding;
+    Sender.CodeTick(nil, Tick);
+    Sender.CodeReport(Report, WorldIn(WorldStr, Growths), @Figures);
+    Body := Sender.FinishEncoding;
+    Receiver.StartDecoding(Body);
+    while Receiver.CodeTick(nil, Tick) do;
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+  end;
+
+begin
+  Sender := TLanCoder.Create;
+  Receiver := TLanCoder.Create;
+  FillChar(None, SizeOf(None), 0);
+  FillChar(Figures, SizeOf(Figures), 0);
+  FillChar(Tick, SizeOf(Tick), 0);
+  FillChar(Report, SizeOf(Report), 0);
+  try
+    BaseWorld := FirstWorld;
+    SetDate(BaseWorld);
+    EncodeDecode(BaseWorld, 10);
+    BaseHash := Sender.WorldHash;
+    Require((BaseHash = Receiver.WorldHash) and (Sender.World.Number = Receiver.World.Number),
+      'Initial world hash agrees');
+
+    { Mutating header, map, list tail, or palm growths must change WorldHash. }
+    Mutated := BaseWorld;
+    Mutated[1 + LanHeaderDayAt] := Char(Ord(Mutated[1 + LanHeaderDayAt]) xor 1);
+    EncodeDecode(Mutated, 10);
+    Require((Sender.WorldHash = Receiver.WorldHash) and (Sender.WorldHash <> BaseHash), 'Header mutation changes hash');
+    BaseHash := Sender.WorldHash;
+
+    Mutated[1 + MapAt + 1234] := Char(Ord(Mutated[1 + MapAt + 1234]) xor 1);
+    EncodeDecode(Mutated, 10);
+    Require((Sender.WorldHash = Receiver.WorldHash) and (Sender.WorldHash <> BaseHash), 'Map mutation changes hash');
+    BaseHash := Sender.WorldHash;
+
+    if Length(Mutated) > ListsAt then
+    begin
+      Mutated[Length(Mutated)] := Char(Ord(Mutated[Length(Mutated)]) xor 1);
+      EncodeDecode(Mutated, 10);
+      Require((Sender.WorldHash = Receiver.WorldHash) and (Sender.WorldHash <> BaseHash), 'List mutation changes hash');
+      BaseHash := Sender.WorldHash;
+    end;
+
+    EncodeDecode(Mutated, 11);
+    Require((Sender.WorldHash = Receiver.WorldHash) and (Sender.WorldHash <> BaseHash), 'Growth mutation changes hash');
+  finally
+    Receiver.Free;
+    Sender.Free;
+  end;
+end;
+
 begin
   try
     CheckExtremeSignedValues;
     CheckLateGameGrowthAndSeeds;
     CheckActorRulesAndCalendar;
     CheckStatefulDamagedAndAllocBounds;
+    CheckWorldHash;
     CheckAll;
   except
     on E: Exception do

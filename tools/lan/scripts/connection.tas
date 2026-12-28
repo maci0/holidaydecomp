@@ -28,6 +28,17 @@ connected
 expect company == 2
 expect turn > 0
 
+# a bad world-state hash makes the guest report a desync without dropping a healthy match,
+# and a mismatched guest hash triggers the host's rate-limited auto-resync
+expect hashes >= 1
+expect desyncs == 0
+inject guest 40ffffffffdeadbeef
+expect desyncs == 1
+inject host 40ffffffffdeadbeef
+disconnected
+connected
+expect turn > 0
+
 # a pointer of a wrong size, then an oversized action: the host drops the line and goes on
 inject host 0800
 disconnected

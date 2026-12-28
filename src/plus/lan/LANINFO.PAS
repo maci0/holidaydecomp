@@ -134,6 +134,11 @@ begin
     begin
       Color := Waiting;
       Text := PLUSVIEW.LocalText('No answer for ', 'Keine Antwort seit ') + IntToStr(LANPLAY.Silence div 1000) + ' s';
+    end
+    else if LANPLAY.Traffic.Desyncs > 0 then
+    begin
+      Color := Waiting;
+      Text := Text + PLUSVIEW.LocalText(', desync (', ', Abweichung (') + IntToStr(LANPLAY.Traffic.Desyncs) + ')';
     end;
   end
   else if LANPLAY.IsGuest or (LanOutcome <> LanInProgress) then

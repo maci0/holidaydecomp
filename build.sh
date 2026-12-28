@@ -48,13 +48,14 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     build_win32 HOLIDAY32X win32 erweitert HOLIDAYX 'EXPANDED;ERWEITERT;WIN32'
     build_win32 HOLIDAY32E win32 english HOLIDAYE 'EXPANDED;ENGLISH;WIN32'
     build_win32 HOLIDAYPLUS plus english HOLIDAYE 'EXPANDED;ENGLISH;WIN32;PLUS'
-    cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR src/probes/ACHIEVECHECK.DPR "$work/HOLIDAYPLUS/"
+    cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR src/probes/lan/LANDTS.DPR src/probes/ACHIEVECHECK.DPR "$work/HOLIDAYPLUS/"
     (
         cd "$work/HOLIDAYPLUS"
-        for name in LANREAD LANSTATECHECK ACHIEVECHECK; do
+        for name in LANREAD LANSTATECHECK LANDTS ACHIEVECHECK; do
             run_dcc32 -Q -B "-U$units" "-\$H-" "-\$J+" "-\$A-" "-\$Z1" "$name.DPR"
         done
         run_win32 LANSTATECHECK.exe
+        run_win32 LANDTS.exe --seeds 2 --steps 200
         run_win32 ACHIEVECHECK.exe
     )
     mv "$work/HOLIDAYPLUS/LANREAD.exe" dist/LANREAD.EXE

@@ -1,10 +1,13 @@
 UV ?= uv
 WATCOM_IMAGE ?= rebrew/watcom:10.5-win16
+BORLAND_IMAGE ?= rebrew/borland:5.6-win32
+LAN_DTS_SEEDS ?= 10
+LAN_DTS_STEPS ?= 400
 BUN ?= bun
 ATLAS_DIR := tools/fsm-atlas
 ATLAS_PORT ?= 8000
 
-.PHONY: check generate forms docs docs-check metadata status status-measure status-graphics build win32 launcher original holiuvbe compare coverage clean
+.PHONY: check generate forms docs docs-check metadata status status-measure status-graphics build win32 lan-dts launcher original holiuvbe compare coverage clean
 .PHONY: atlas atlas-check atlas-serve c-check c-build c-callees c-convert
 
 check:
@@ -69,6 +72,15 @@ build:
 
 win32:
 	./build.sh $@
+
+lan-dts:
+	@mkdir -p .scratch && work=$$(mktemp -d ".scratch/lan-dts.XXXXXX"); \
+	trap 'rm -rf -- "$$work"' EXIT; \
+	cp src/plus/lan/LANCODE.PAS src/plus/lan/LANSTATE.PAS src/probes/lan/LANDTS.DPR "$$work/"; \
+	docker run --rm -u "$$(id -u):$$(id -g)" -v "$$(pwd)/$$work:/work" -w /work \
+		--entrypoint wine "$(BORLAND_IMAGE)" /opt/bcc56/BIN/DCC32.EXE -Q -B '-UZ:\opt\bcc56\LIB\Obj' '-\$$H-' '-\$$J+' '-\$$A-' '-\$$Z1' LANDTS.DPR && \
+	docker run --rm -u "$$(id -u):$$(id -g)" -v "$$(pwd)/$$work:/work" -w /work \
+		--entrypoint wine "$(BORLAND_IMAGE)" LANDTS.exe --seeds "$(LAN_DTS_SEEDS)" --steps "$(LAN_DTS_STEPS)" --verify-determinism
 
 launcher:
 	launcher/build.sh

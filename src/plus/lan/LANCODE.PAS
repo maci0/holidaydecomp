@@ -325,6 +325,8 @@ type
     property Turn: Integer read FTurn;
     function Differs(const New: TLanWorld): Boolean;
     function WorldBytes: Integer;
+    { FNV-1a digest of confirmed header, map, length-prefixed lists and palm growths. }
+    function WorldHash: LongWord;
     { Its parts one after the other. }
     function CopyWorld: AnsiString;
     { The last ones coded. }
@@ -1023,6 +1025,38 @@ var
 begin
   Result := SizeOf(FHeader) + SizeOf(FMap);
   for List := Low(List) to High(List) do Inc(Result, Length(FLists[List]));
+end;
+
+function TLanCoder.WorldHash: LongWord;
+const
+  FnvOffsetBasis = LongWord($811C9DC5);
+  FnvPrime = LongWord($01000193);
+var
+  List: TLanList;
+  Len: LongWord;
+
+  procedure MixBytes(Data: PChar; Bytes: Integer);
+  var
+    I: Integer;
+    P: PByteBuf;
+  begin
+    if Bytes <= 0 then Exit;
+    P := PByteBuf(Data);
+    for I := 0 to Bytes - 1 do
+      Result := (Result xor P^[I]) * FnvPrime;
+  end;
+
+begin
+  Result := FnvOffsetBasis;
+  MixBytes(@FHeader, SizeOf(FHeader));
+  MixBytes(@FMap, SizeOf(FMap));
+  for List := Low(List) to High(List) do
+  begin
+    Len := Length(FLists[List]);
+    MixBytes(PChar(@Len), SizeOf(Len));
+    if Len > 0 then MixBytes(PChar(FLists[List]), Len);
+  end;
+  MixBytes(PChar(@FGrowths), SizeOf(FGrowths));
 end;
 
 function TLanCoder.CopyWorld: AnsiString;
