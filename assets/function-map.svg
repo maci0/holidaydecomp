@@ -9,7 +9,7 @@
 </g>
 <rect x="1" y="1" width="718" height="610" rx="4" fill="none" stroke="#05202b" stroke-width="2"/>
 <text x="28" y="54" class="d">Function map</text>
-<text x="692" y="54" class="e">rebrew 6.190.0</text>
+<text x="692" y="54" class="e">rebrew 6.194.0</text>
 <text x="28" y="79">One block per function · left to right, in address order</text>
 <path d="M28 104H692" stroke="#05202b" stroke-width="2"/>
 <text x="28" y="136" class="d n">German, 1996</text>
