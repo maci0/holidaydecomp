@@ -947,7 +947,7 @@ begin
   if (Wide = FShownWide) and not FShownTorn and FHasStubKey and KeyEqual(StubKey, FLastStubKey) then
   begin
     { Same pass width and identical stub: only copy and blit the interior body above the perforation. }
-    BodyOnly := Common(Rect(Px(PassLeft) + Thin, Px(PassTop + 10) + Thin,
+    BodyOnly := Common(Rect(Px(PassLeft) + Thin, Px(PassTop + PassStripe) + Thin,
       Px(PassLeft + PassWide) - Thin, Px(Perforation)), Target);
     Desk.TakeFrom(FPassCache[Slot].Sheet,
       Rect(BodyOnly.Left - Target.Left, BodyOnly.Top - Target.Top,
@@ -1592,6 +1592,11 @@ begin
     if GetKeyState(VK_SHIFT) < 0 then ShowPage(TPage((Ord(FPage) + 3) mod 4)) else ShowPage(TPage((Ord(FPage) + 1) mod 4));
     Exit;
   end;
+  if (GetKeyState(VK_MENU) < 0) and (Opened = nil) and (Key >= Ord('1')) and (Key <= Ord('4')) then
+  begin
+    ShowPage(TPage(Key - Ord('1')));
+    Exit;
+  end;
   Result := inherited UseKey(Key);
   if Result or (Key <> VK_RETURN) or not FStub.CanFocus then Exit;
   Result := True;
@@ -2136,6 +2141,7 @@ begin
     Exit;
   end;
   Error := False;
+  Speaks := True;
   Build := gbPlus;
   if FNew then
   begin
@@ -2193,10 +2199,26 @@ begin
     Line := FNote;
     Error := FNoteIsError;
   end;
-  PrintTitle(Stage, ikInk, Inner, 122, 412, Title);
-  if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 178, 412, Line, 2)
-  else if TextWide(tsText, Line) <= 412 then PrintLine(Stage, tsText, ikDeep, Inner, 178, Line, 412)
-  else PrintBox(Stage, tsSmall, ikDeep, Inner, 178, 412, Line, 2);
+  if not FNew and (FNote = '') then
+  begin
+    PrintTitle(Stage, ikInk, Inner, 122, 330, Title);
+    if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 178, 330, Line, 2)
+    else if TextWide(tsText, Line) <= 330 then PrintLine(Stage, tsText, ikDeep, Inner, 178, Line, 330)
+    else PrintBox(Stage, tsSmall, ikDeep, Inner, 178, 330, Line, 2);
+    if (FGame <> 0) or (FStarting <> nil) then
+      PrintStamp(Stage, Inner + 376, 160, 34, ikLagoonDeep, 'ISLAND', T('LIVE', 'AKTIV'), '1996')
+    else if Error or (Lack <> '') or not Speaks then
+      PrintStamp(Stage, Inner + 376, 160, 34, ikCoralDeep, 'ISLAND', T('CHECK', 'PR'#220'FEN'), '1996')
+    else
+      PrintStamp(Stage, Inner + 376, 160, 34, ikLagoonDeep, 'ISLAND', T('READY', 'BEREIT'), '1996');
+  end
+  else
+  begin
+    PrintTitle(Stage, ikInk, Inner, 122, 412, Title);
+    if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 178, 412, Line, 2)
+    else if TextWide(tsText, Line) <= 412 then PrintLine(Stage, tsText, ikDeep, Inner, 178, Line, 412)
+    else PrintBox(Stage, tsSmall, ikDeep, Inner, 178, 412, Line, 2);
+  end;
   PrintLine(Stage, tsSection, ikInk, Inner, 224, T('Original or free files', 'Originale oder freie Dateien'));
   if FUnfolded then
   begin
@@ -2218,6 +2240,8 @@ begin
     PrintLine(Stage, tsSection, ikInk, Inner, 378, Line, 412);
     Exit;
   end;
+  PrintBlock(Stage, ikLine, Inner, 371, 412, 1, 0);
+  PrintBlock(Stage, ikLine, Inner + 206, 382, 1, 52, 0);
   PrintLine(Stage, tsSection, ikInk, Inner, 378, 'Version');
   if not FBuildDrop.Visible then
   begin

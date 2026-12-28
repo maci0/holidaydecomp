@@ -24,7 +24,8 @@ const
   { Top navigation bar and the boarding pass. Its stub hangs below the perforation. }
   HeaderHigh = 60;
   PassLeft = 40;
-  PassTop = 94;
+  PassTop = 82;
+  PassStripe = 26; { lagoon travel-line header band along the top of the boarding pass }
   Perforation = 480;
   PassBottom = 612;
   NarrowPass = 468;
@@ -131,6 +132,7 @@ type
     procedure Leave; override;
     procedure Scroll(Rows: Integer); override;
     function UseKey(Key: Word): Boolean; override;
+    function HitTest(X, Y: Integer): Boolean; override;
   public
     Kind: TRollKind;
     RowHigh: Double;
@@ -304,6 +306,8 @@ procedure FramedSegment(Sheet: TSheet; X, Y, W, H, Radius: Double; Fill, Edge: T
 function Thin: Integer;
 { The pass without its stub, and the shadow of both. }
 procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
+{ A tilted circular rubber resort stamp on the boarding pass. }
+procedure PrintStamp(Sheet: TSheet; CX, CY, Radius: Double; Ink: TInk; const TopText, MidText, BotText: string);
 { Drop and Angle move the stub away from its pass. Percent fills it, or is -1. }
 procedure PrintStub(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk; const Text, Detail, Code: string;
   Percent: Integer; Ring: Boolean);
@@ -1159,13 +1163,13 @@ end;
 
 const
   ShadowAlpha = 148;
-  PassStripe = 10; { lagoon travel-line band along the top of the boarding pass }
+  MenuShadow = 5;
 
 procedure PrintPass(Sheet: TSheet; W: Double; Torn: Boolean);
 var
   Clip, Part: TRect;
-  B: Double;
-  L, T, R, MidTop, MidBot, BandY: Integer;
+  B, HeaderSize, RightW, GateW, FlightW, PlaneX, PlaneY, MidY: Double;
+  L, T, R, MidTop, MidBot, BandY, BaseY: Integer;
 begin
   B := Thin / Zoom;
   Clip := Sheet.Clip;
@@ -1210,6 +1214,38 @@ begin
     Pen.Draw(Sheet, ikInk);
     BodyShape(W, B);
     Pen.Draw(Sheet, ikLagoon);
+    { Crisp top highlight and vintage airline header inside the lagoon travel band. }
+    Pen.Clear;
+    Pen.Turn := Scaled(Zoom);
+    Pen.Box(Whole(PassLeft) + B + 3, Whole(PassTop) + B, W - 2 * B - 6, 1.5, 0);
+    Pen.Draw(Sheet, ikSun, 96);
+    { Miniature paper-plane silhouette on the left. }
+    PlaneX := PassLeft + Padding;
+    PlaneY := PassTop + PassStripe / 2;
+    Pen.Clear;
+    Pen.Turn := Scaled(Zoom);
+    Pen.Move(PlaneX, PlaneY - 1.5);
+    Pen.Line(PlaneX + 16, PlaneY - 6.0);
+    Pen.Line(PlaneX + 12.0, PlaneY + 6.0);
+    Pen.Line(PlaneX + 7.5, PlaneY + 2.2);
+    Pen.Line(PlaneX + 5.2, PlaneY + 5.2);
+    Pen.Line(PlaneX + 4.8, PlaneY + 1.2);
+    Pen.Close;
+    Pen.Draw(Sheet, ikSand);
+    HeaderSize := 13.0 * Zoom;
+    MidY := PassTop + PassStripe / 2 + 0.5;
+    BaseY := Round(MidY * Zoom + 0.36 * HeaderSize);
+    WriteOn(Sheet, Faces[fcLabel], ikInk, (PlaneX + 23) * Zoom, BaseY, HeaderSize, 'HOLIDAY AIR');
+    FlightW := WideOf(Faces[fcLabel], 'FLT 96', HeaderSize) / Zoom;
+    GateW := WideOf(Faces[fcLabel], 'GATE 01', HeaderSize) / Zoom;
+    RightW := FlightW + 18 + GateW;
+    WriteOn(Sheet, Faces[fcLabel], ikInk, (PassLeft + W - Padding - RightW) * Zoom, BaseY, HeaderSize, 'FLT 96');
+    Pen.Clear;
+    Pen.Turn := Scaled(Zoom);
+    Pen.Circle(PassLeft + W - Padding - GateW - 9, MidY - 0.5, 2.5);
+    Pen.Draw(Sheet, ikSun);
+    WriteOn(Sheet, Faces[fcLabel], ikInk, (PassLeft + W - Padding - GateW) * Zoom, BaseY, HeaderSize, 'GATE 01');
+    Pen.Turn := NoTurn;
     Sheet.Fill(Rect(L, BandY, R, BandY + Thin), ikInk);
   end;
   if IntersectRect(Part, Clip, Rect(L - 1, MidBot, R + 1, Px(Perforation) + 2)) then
@@ -1227,6 +1263,57 @@ begin
     Sheet.Fill(Rect(R - Thin, MidTop, R, MidBot), ikInk);
     Sheet.Fill(Rect(L + Thin, MidTop, R - Thin, MidBot), ikSand);
   end;
+end;
+
+procedure PrintStamp(Sheet: TSheet; CX, CY, Radius: Double; Ink: TInk; const TopText, MidText, BotText: string);
+const
+  StampAngle = -11.0;
+  StampAlpha = 186;
+var
+  Place: TTurn;
+  Rad, InnerR, Chord, BarY, TopW, MidW, BotW, MidSize: Double;
+begin
+  Rad := StampAngle * Pi / 180;
+  Place.A := Cos(Rad) * Zoom;
+  Place.B := Sin(Rad) * Zoom;
+  Place.C := -Place.B;
+  Place.D := Place.A;
+  Place.X := CX * Zoom - (CX * Place.A + CY * Place.C);
+  Place.Y := CY * Zoom - (CX * Place.B + CY * Place.D);
+  InnerR := Radius - 5.2;
+  BarY := 9.2;
+  Chord := Sqrt(Sqr(InnerR - 1.8) - Sqr(BarY));
+  Pen.Clear;
+  Pen.Turn := Place;
+  { Double concentric rubber-stamp border rings. }
+  Pen.Circle(CX, CY, Radius);
+  Pen.Circle(CX, CY, Radius - 2.2, True);
+  Pen.Circle(CX, CY, InnerR);
+  Pen.Circle(CX, CY, InnerR - 1.2, True);
+  { Horizontal banner rules framing the central status word. }
+  Pen.Box(CX - Chord, CY - BarY - 0.7, 2 * Chord, 1.4, 0);
+  Pen.Box(CX - Chord, CY + BarY - 0.7, 2 * Chord, 1.4, 0);
+  { Small star dots on the left and right of the upper/lower fields. }
+  Pen.Circle(CX - Chord + 4, CY - BarY - 6.5, 1.3);
+  Pen.Circle(CX + Chord - 4, CY - BarY - 6.5, 1.3);
+  Pen.Draw(Sheet, Ink, StampAlpha);
+  { Rotated typography matching the rubber stamp ink and tilt. }
+  Pen.Clear;
+  Pen.Turn := Place;
+  TopW := WideOf(Faces[fcLabel], TopText, 9.0);
+  Faces[fcLabel].Write(Pen, CX - TopW / 2, CY - BarY - 3.4, 9.0, TopText);
+  MidSize := 14.0;
+  MidW := WideOf(Faces[fcStrong], MidText, MidSize);
+  if MidW > 2 * Chord - 4 then
+  begin
+    MidSize := MidSize * (2 * Chord - 4) / MidW;
+    MidW := WideOf(Faces[fcStrong], MidText, MidSize);
+  end;
+  Faces[fcStrong].Write(Pen, CX - MidW / 2, CY + 0.35 * MidSize, MidSize, MidText);
+  BotW := WideOf(Faces[fcLabel], BotText, 9.0);
+  Faces[fcLabel].Write(Pen, CX - BotW / 2, CY + BarY + 9.4, 9.0, BotText);
+  Pen.Draw(Sheet, Ink, StampAlpha);
+  Pen.Turn := NoTurn;
 end;
 
 { Code 128, set B: bars and gaps in turn, in modules. }
@@ -1264,13 +1351,13 @@ procedure PrintStubDirect(Sheet: TSheet; W, Drop, Angle: Double; Fill, Ink: TInk
 const
   Largest = 88;
   Module = 2; { width of the thinnest bar }
-  BarTop = Perforation + 36;
-  BarHigh = 60;
+  BarTop = Perforation + 22;
+  BarHigh = 56;
 var
   Place: TTurn;
-  Bars: string;
+  Bars, HumanCode: string;
   I, BarY, BarBot, BarL, BarR, L, R, MidTop, MidBot, EdgePx: Integer;
-  X, Room, Size, BarWide, Middle, Base, Edge, B: Double;
+  X, Room, Size, BarWide, Middle, Base, Edge, B, CodeW, CodeSize: Double;
   Clip, Part: TRect;
 
   procedure FillHolesAt(DX, DY: Integer);
@@ -1365,6 +1452,23 @@ begin
           Sheet.Fill(Rect(EdgePx, MidTop, R - Thin, MidBot), ikSandDeep);
         end;
       end;
+      { Subtle printed cardstock highlight below the perforation edge, plus tear chevron when hovering. }
+      Pen.Clear;
+      Pen.Turn := Place;
+      Pen.Box(PassLeft + Notch + 4, Perforation + Bite + B + 1.0, W - 2 * Notch - 8, 1.6, 0);
+      Pen.Draw(Sheet, ikSand, 88);
+      if (Drop > 0) and (Drop <= Lift) then
+      begin
+        Pen.Clear;
+        Pen.Turn := Scaled(Zoom);
+        Pen.Turn.X := OffX;
+        Pen.Turn.Y := OffY;
+        Pen.Move(PassLeft + Notch + 2, Perforation + Drop / 2 - 2.2);
+        Pen.Line(PassLeft + Notch + 7, Perforation + Drop / 2 + 0.5);
+        Pen.Line(PassLeft + Notch + 2, Perforation + Drop / 2 + 3.2);
+        Pen.Close;
+        Pen.Draw(Sheet, ikSun);
+      end;
     end
     else
     begin
@@ -1427,6 +1531,14 @@ begin
   if Bars <> '' then
   begin
     X := PassLeft + W - Padding - BarWide;
+    HumanCode := '';
+    for I := 1 to Length(Code) do
+      if (Code[I] >= #32) and (Code[I] <= #126) then
+      begin
+        if HumanCode <> '' then HumanCode := HumanCode + ' ';
+        HumanCode := HumanCode + Code[I];
+      end;
+    CodeSize := 12.5;
     if Angle = 0 then
     begin
       BarY := Px(BarTop + Drop) + OffY;
@@ -1438,6 +1550,13 @@ begin
         BarR := Px(X) + OffX;
         if Odd(I) then Sheet.Fill(Rect(BarL, BarY, BarR, BarBot), Ink);
       end;
+      if HumanCode <> '' then
+      begin
+        CodeW := WideOf(Faces[fcLabel], HumanCode, CodeSize * Zoom) / Zoom;
+        WriteOn(Sheet, Faces[fcLabel], Ink,
+          (PassLeft + W - Padding - BarWide / 2 - CodeW / 2) * Zoom + OffX,
+          Px(BarTop + BarHigh + 17 + Drop) + OffY, CodeSize * Zoom, HumanCode);
+      end;
     end
     else
     begin
@@ -1447,6 +1566,12 @@ begin
       begin
         if Odd(I) then Pen.Box(X, BarTop, Module * (Ord(Bars[I]) - Ord('0')), BarHigh, 0);
         X := X + Module * (Ord(Bars[I]) - Ord('0'));
+      end;
+      if HumanCode <> '' then
+      begin
+        CodeW := WideOf(Faces[fcLabel], HumanCode, CodeSize);
+        Faces[fcLabel].Write(Pen, PassLeft + W - Padding - BarWide / 2 - CodeW / 2,
+          BarTop + BarHigh + 17, CodeSize, HumanCode);
       end;
       Pen.Draw(Sheet, Ink);
     end;
@@ -1844,8 +1969,8 @@ begin
         Ink := ikDeep;
         if FChecked or FHover then Ink := ikInk;
         if Ring then Framed(Desk, X + 2, Y + 6, W - 4, H - 12, 4, ikSand, ikLagoonDeep, Thick);
-        if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 5, W - 4, 5, 0)
-        else if FHover then PrintBlock(Desk, ikInk, X + 2, Y + H - 5, W - 4, 5, 0);
+        if FChecked then PrintBlock(Desk, ikCoral, X + 2, Y + H - 5, W - 4, 5, 2)
+        else if FHover then PrintBlock(Desk, ikInk, X + 2, Y + H - 5, W - 4, 5, 2);
         Wide := TextWide(tsTab, Caption);
         PrintLine(Desk, tsTab, Ink, X + (W - Wide) / 2, Middle - 12, Caption);
       end;
@@ -1941,8 +2066,13 @@ begin
             { Half a folder's name helps nobody. }
             if ExtractFileName(Second) = ExtractFileName(FDetail) then
             begin
-              if Enabled then PrintLine(Desk, tsSmall, ikDeep, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second)
-              else PrintLine(Desk, tsSmall, ikSoft, X + W - 34 - TextWide(tsSmall, Second), Middle - 9, Second);
+              Wide := TextWide(tsSmall, Second);
+              if Enabled then
+              begin
+                PrintBlock(Desk, ikSand, X + W - 40 - Wide, Middle - 11, Wide + 12, 22, 3);
+                PrintLine(Desk, tsSmall, ikDeep, X + W - 34 - Wide, Middle - 9, Second);
+              end
+              else PrintLine(Desk, tsSmall, ikSoft, X + W - 34 - Wide, Middle - 9, Second);
             end;
           end;
           EnsureStamps;
@@ -2032,7 +2162,12 @@ var
   Rewrap: Boolean;
 begin
   Rewrap := (Kind = rkTalk) and ((W <> AW) or (FWrapZoom <> Zoom));
-  inherited Place(AX, AY, AW, AH);
+  X := AX;
+  Y := AY;
+  W := AW;
+  H := AH;
+  if Kind = rkMenu then SetBounds(Px(X), Px(Y), Px(X + W + MenuShadow) + 1, Px(Y + H + MenuShadow) + 1)
+  else SetBounds(Px(X), Px(Y), Px(X + W), Px(Y + H));
   if Rewrap then
   begin
     FWrapZoom := Zoom;
@@ -2146,15 +2281,21 @@ begin
   Stale;
 end;
 
+function TRoll.HitTest(X, Y: Integer): Boolean;
+begin
+  Result := PtInRect(Rect(Px(Self.X), Px(Self.Y), Px(Self.X + W), Px(Self.Y + H)), Point(X, Y));
+end;
+
 function TRoll.RowAt(X, Y: Integer): Integer;
 var
-  RightEdge: Integer;
+  RightEdge, BoxBottom: Integer;
 begin
   Result := -1;
+  BoxBottom := Px(Self.Y + H);
+  RightEdge := Px(Self.X + W);
   Dec(Y, FBounds.Top);
-  RightEdge := FBounds.Right;
   if Count > Rows then Dec(RightEdge, Round(BarRoom * Zoom));
-  if (X < FBounds.Left) or (X >= RightEdge) or (Y < Rim * Zoom) or (Y >= FBounds.Bottom - FBounds.Top - Rim * Zoom) then
+  if (X < FBounds.Left) or (X >= RightEdge) or (Y < Rim * Zoom) or (Y >= BoxBottom - FBounds.Top - Rim * Zoom) then
     Exit;
   Result := FTop + Trunc((Y / Zoom - Rim) / RowHigh);
   if (Result >= Count) or (Result >= FTop + Rows) then Result := -1;
@@ -2242,7 +2383,7 @@ procedure TRoll.Press(X, Y: Integer);
 var
   Top_, High_, LocalY: Double;
 begin
-  FDragging := (Count > Rows) and (X >= FBounds.Right - Round(BarRoom * Zoom));
+  FDragging := (Count > Rows) and (X >= Px(Self.X + W) - Round(BarRoom * Zoom));
   if FDragging then
   begin
     ThumbMetrics(Top_, High_);
@@ -2301,7 +2442,15 @@ var
   First, Rest, RowAction: string;
   Soft: TInk;
 begin
-  if Kind = rkMenu then Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick)
+  if Kind = rkMenu then
+  begin
+    Pen.Clear;
+    Pen.Turn := Scaled(Zoom);
+    Pen.Box(X + MenuShadow, Y + MenuShadow, W, H, 4);
+    Pen.Draw(Desk, ikInk, ShadowAlpha);
+    Pen.Turn := NoTurn;
+    Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thick);
+  end
   else if Focused and Keyboard then Framed(Desk, X, Y, W, H, 4, ikFoam, ikLagoonDeep, Thick)
   else Framed(Desk, X, Y, W, H, 4, ikFoam, ikInk, Thin);
   if (Count = 0) and (Cue <> '') then PrintBox(Desk, tsText, ikSoft, X + Rim + 10, Y + Rim + 6, W - 2 * Rim - 20, Cue);
@@ -3314,6 +3463,8 @@ begin
           'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:-/()?!'#196#214#220#228#246#252#223);
       Faces[fcPoster].Warm(88 * Zoom, 'PlaySpielenInstall');
       Faces[fcPoster].Warm(64 * Zoom, 'PlaySpielenInstallOpenLadenVorhandenes');
+      Faces[fcLabel].Warm(13.0 * Zoom, 'HOLIDAY AIRFLTGATE0169 ');
+      Faces[fcLabel].Warm(12.5 * Zoom, 'PLUS3216ENDX ');
     except
       on E: Exception do Error := E.Message;
     end;
