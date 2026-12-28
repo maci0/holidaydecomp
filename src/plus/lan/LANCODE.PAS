@@ -20,6 +20,12 @@ const
   LastLanSlot = 1600;
   LastLanKind = 80;
   MaxTickSounds = 8;
+  AheadTicks = 12;
+  ScanParts = 24; { see ListChangedCells }
+  { The prices and building data in the header. }
+  LanRulesAt = 16332;
+  LanRulesBytes = 4842;
+  NoSea = -1;
 
 type
   TLanGrid = (lgHeight, lgGround, lgStructure, lgSlope, lgVariant, lgOwner, lgRating);
@@ -33,7 +39,15 @@ type
     PalmChance: Byte;
     TerrainSeed, PalmSeed: LongInt;
     Params: array[0..5] of SmallInt;
+    Rivers: Byte;
   end;
+
+  { The cells in which a map has changed: change number N is at N mod (High(Cells) + 1). }
+  TLanChanges = record
+    Count: Integer;
+    Cells: array[0..1023] of Word;
+  end;
+  PLanChanges = ^TLanChanges;
 
   { Where the parts of a world lie: in the game's own tables or in a coder. }
   TLanWorld = record
@@ -41,6 +55,11 @@ type
     Grids: TLanGrids;
     Lists: array[TLanList] of PChar;
     Growths: Integer; { rounds of palm growth so far }
+    Changes: PLanChanges; { nil if nobody notes them }
+    NotesRatings: Boolean; { else these change without notes }
+    { Of a coder's world: how many changes it and the world last coded had when they were alike, and how many worlds came
+      before it. }
+    AlikeChanges, AlikeOtherChanges, Number: Integer;
     IslandSeed: TLanIslandSeed;
   end;
 
@@ -74,20 +93,30 @@ type
     SoundCount: Integer;
     Sounds: array[0..MaxTickSounds - 1] of TLanSound;
   end;
+  { What the next ticks depend on besides the world and the figures. }
+  TLanClock = record
+    DayTicks, DayLength: Integer; { ticks since the day began, and those of a whole day }
+    SeaTicks: Integer; { how often the host's game has drawn places for sea animals, or NoSea while it does not }
+  end;
   { What follows the ticks of a state message. }
   TLanReport = record
     Turn: Integer; { the number for the guest's actions, 0 while it may not act }
     Answered: Integer; { how many more of them the host has handled }
     Ping: Integer; { of a new measurement, in tenths of a millisecond, or 0 }
     TickTime: Integer; { how long the host's ticks take, in 16ths of a millisecond }
+    Clock: TLanClock;
     HasWorld: Boolean;
-    Moved: Boolean; { figures between two ticks }
+    Moved: Boolean; { figures between two ticks; the coder finds out }
     OnTime: Boolean; { sent as soon as the last tick was over }
+    Stands: Boolean; { the host's game makes no ticks for now }
   end;
 
 const
   LanGridBytes = LanCells * (Ord(High(TLanGrid)) + 1);
   LanMapBytes = LanGridBytes + LanCoarseBytes + LanRegionBytes;
+  MostRecordBytes = 15;
+  ConditionAt = 7; { in the record of a building }
+  FullCondition = 127;
   LanRecordBytes: array[TLanList] of Integer = (8, 15, 15, 9);
   PlaceCount = 8;
   ViewMargin = 6; { tiles beyond a view that a tall building or figure may still show in }
@@ -115,8 +144,9 @@ type
     Key, Habit: LongWord;
   end;
 
-  TLanFlag = (lfTick, lfSound, lfTurn, lfAnswered, lfPing, lfTickTime, lfWorld, lfMoved, lfOnTime);
-  TLanNumber = (lnTurn, lnAnswered, lnPing, lnTickTime, lnEffect, lnTileX, lnTileY);
+  TLanFlag = (lfTick, lfHit, lfDay, lfSound, lfTurn, lfAnswered, lfPing, lfTickTime, lfCalendar, lfSea, lfWorld, lfMoved,
+    lfOnTime, lfStands);
+  TLanNumber = (lnTurn, lnAnswered, lnPing, lnTickTime, lnDayTicks, lnDayLength, lnSea, lnTileX, lnTileY);
 
   TLanCells = array[0..LanCells - 1] of Word;
   TLanCellClass = (ccDecoration, ccPalm, ccStructure, ccSand, ccLand, ccWater);
@@ -124,34 +154,55 @@ type
   PByteBuf = ^TByteBuf;
   TByteBuf = array[0..MaxInt - 1] of Byte;
 
+  TLanAhead = record
+    First: Integer; { of its figures }
+    NewDay, Grows: Boolean;
+  end;
+
   TLanCoder = class
   private
+    { What every tick needs, close together: by the next tick little of it is still in the cache. }
+    FFigures, FNext: PLanFigures;
+    FGroundPtr, FSlopePtr: PChar;
+    FBirthCount: Integer;
+    { The next tick has been predicted, and whether its figures, its day and its silence are right. }
+    FPredicted, FHit, FPlain: Boolean;
+    FLooked: Boolean; { Expects has compared the next tick }
+    FAhead, FAheadUsed: Integer; { ticks that LookAhead worked out, and how many of them came }
+    FAheads: array[0..AheadTicks] of TLanAhead;
+    FAheadItems: array of TLanFigure; { their figures }
+    FDecoding, FHasWorld, FIsGameWorld, FKnowsStart, FSeeded: Boolean;
+    FRun: Integer; { ticks as expected: not written yet, or still to be returned }
+    FClock: TLanClock;
+    { The state after the last message, while the ticks after it are foreseen. }
+    FForeseen, FForeseenDays, FForeseenGrowths: Integer;
+    FWorld: TLanWorld; { where the parts of the last world lie }
+    FBirths: array[0..1] of TLanFigure; { sea animals that the next tick should add }
+    FLastSteps: TLanSteps;
+    FDoubts: array[0..LastLanSlot] of TLanDoubt; { how the next figures were predicted }
+
     { Compact L2-resident 16-bit probability models: P in [15..65520], Shift = 4. }
     FHashModels: array[0..65535] of Word;
-    FFlagModels: array[TLanFlag] of Word;
-    FDayModels: array[0..1000] of Word;
-    FAllHitModels: array[0..3] of Word;
+    FFlagModels: array[Boolean, TLanFlag] of Word; { by whether many ticks came as expected, as in a message without news }
     FHitModels: array[0..LastLanKind, 0..15] of Word;
     FGoneModels: array[0..LastLanKind] of Word;
     FSkipModels: array[0..LastLanKind] of Word;
     FGuesses: array[0..4095] of TLanGuess;
     FSteps: array of TLanStoredStep;
-    FSyncSteps: array[0..2047] of Word;
+    FSyncSteps: array[0..16383] of Word;
     FSyncStepCount: Integer;
     FSyncStepFull: Boolean;
-    FLastSteps: TLanSteps;
     FNewValues: array[0..LastLanKind] of TLanStep;
     FRecentKinds: array[0..3] of Byte;
     FPlaces: array[0..LastLanKind, 0..PlaceCount - 1] of LongInt; { where figures of a kind last appeared }
-    FFigures, FNext: PLanFigures;
-    FDoubts: array[0..LastLanSlot] of TLanDoubt; { how the next figures were predicted }
-    FAllHit: Boolean;
-    FTurn, FTickTime, FDayTicks: Integer;
-    { The state after the last message, while the ticks after it are foreseen. }
-    FForeseen, FForeseenDays: Integer;
+    FRunRead, FLaterRun, FLongRun: Boolean;
+    FTurn, FLastTurn, FTickTime: Integer;
+    FNewPlace: Integer; { of the last new figure: X and, in the high word, Y }
+    FLastEffect: Byte;
     FKnown: PLanFigures;
-    FKnownSteps: TLanSteps;
-    FKnownDayTicks: Integer;
+    FKnownSteps: TLanSteps; { by figure }
+    FKnownClock: TLanClock;
+    FKept, FKeptDays: Integer; { foreseen ticks that a message proved right, still to be returned }
     FReplaced: array of record Index: Integer; Before: TLanStoredStep; end;
     FReplacedCount: Integer;
     FOutBuf: PByteBuf;
@@ -161,19 +212,20 @@ type
     FInHold: AnsiString;
     FAt: Integer;
     FLow, FHigh, FCode: LongWord;
-    FDecoding: Boolean;
-    FHasWorld: Boolean;
-    FIsGameWorld: Boolean;
-    FGroundPtr, FSlopePtr: PChar;
     FHeader: array[0..LanHeaderBytes - 1] of Char;
     FMap: array[0..LanMapBytes - 1] of Char;
     FLists: array[TLanList] of AnsiString;
     FGrowths: Integer;
+    FChanges: TLanChanges;
+    FWorlds: Integer; { coded so far }
     FClass: array[0..LanCells - 1] of TLanCellClass;
     FClassCounts: array[0..LanSide - 1, TLanCellClass] of Integer; { by columns of cells }
     FClassTotals: array[TLanCellClass] of Integer;
     FRated: array[0..LanCells - 1] of Boolean; { cells whose rating this message changed }
     FCells: TLanCells;
+    FSites: array[0..63] of Integer; { the cells of this message where a building is new }
+    FSiteCount: Integer;
+    FLand: array[Word] of Word;
     procedure GrowOutBuf(Need: Integer);
     function BitState(var Model: Word; Value: Boolean): Boolean;
     function Bit(Context: LongWord; Value: Boolean): Boolean;
@@ -182,17 +234,25 @@ type
     function Signed(Context: LongWord; Value: Integer): Integer;
     function Guess(Kind: Integer; Context: LongWord; Value: Byte): Byte;
     procedure CodeFirstHeader(New: PChar);
-    procedure CodeHeader(New: PChar);
+    procedure RecordSample(New: PChar);
+    procedure CloseYear;
+    procedure BookMonth;
+    function NextBooking(New: PChar): Integer;
+    procedure CodeHeaderChanges(New: PChar; At, EndAt: Integer);
     procedure CodeFirstMap(const New: TLanWorld);
-    procedure GenerateSeededIsland(const Seed: TLanIslandSeed);
+    procedure GenerateSeededIsland(var Seed: TLanIslandSeed);
+    procedure GenerateRivers(Count: Integer);
     procedure SetClass(Cell: Integer);
+    procedure DescribeWorld;
     procedure SetClasses;
     function CountMembers(Kind: TLanCellClass; var Cell: Integer; Target: Integer): Integer;
     function SkipMembers(Kind: TLanCellClass; var Cell: Integer; Count: Integer): Integer;
     procedure GrowPalms;
     procedure AdvanceHeaderDay;
-    procedure CodeCells(const New: TLanGrids);
+    procedure CodeCells(const New: TLanWorld);
     procedure CodeRuns(Context: LongWord; Old, New: PChar; Size: Integer);
+    procedure CountLand;
+    procedure BeginRecord(List: TLanList; Item, New, Neighbor: PChar; Id: Integer; var LastSite: Integer);
     procedure CodeList(List: TLanList; New: PChar; OldCount, NewCount: Integer);
     procedure CodeWorld(const New: TLanWorld);
     function Flag(Kind: TLanFlag; Value: Boolean): Boolean;
@@ -203,10 +263,29 @@ type
     function GroundKey(Key: LongWord; const Figure: TLanFigure; const Step: TLanStep): LongWord;
     procedure StoreStep(Key: LongWord; const Step: TLanStep);
     procedure LearnStep(const Figure: TLanFigure; const Doubt: TLanDoubt; const Step: TLanStep);
+    function SeaTaken(Index, X, Y: Integer): Boolean;
     procedure PredictFigures;
+    procedure PredictBirths;
+    procedure PredictTick;
+    function IsPredicted(const New: TLanFigures): Boolean;
     procedure LearnSteps;
+    procedure DropGone;
+    procedure AddBirth(const Figure: TLanFigure);
     procedure UsePredicted;
-    procedure CountDay(NewDay: Boolean);
+    procedure TakePredicted;
+    function DayExpected: Boolean;
+    procedure CountTick(NewDay: Boolean);
+    procedure EndTick(NewDay: Boolean);
+    procedure ReplaySea;
+    procedure CodeRun;
+    procedure KeepForeseen;
+    procedure NoteStep(Index: Integer);
+    function GrowsAfter(DayTicks: Integer): Boolean;
+    procedure ForeseeTick;
+    procedure LookAhead;
+    procedure TakeAhead;
+    procedure StepBack;
+    function GetFigures: PLanFigures;
     procedure CodeOld(New: PLanFigures);
     function CodePlace(Kind, Place: Integer): Integer;
     procedure CodeNew(New: PLanFigures; Count: Integer);
@@ -218,16 +297,26 @@ type
     procedure StartDecodingBuf(Data: Pointer; Bytes: Integer);
     { Copies only the foresight state from an encoder, replacing full mirror decode on the host. }
     procedure CopyForesightFrom(Source: TLanCoder);
+    { Both games have these prices and building data, so the first world need not bring them. }
+    procedure KnowStart(Start: PChar);
+    procedure ForgetStart;
+    { See Fetch: for Expects and CodeTick. }
+    procedure FetchTick;
+    { True if the guest works this tick out by itself. The next call must be CodeTick with the same values. }
+    function Expects(New: PLanFigures; const Tick: TLanTick): Boolean;
     { New holds the figures after another tick, or is nil after the last one. False then. }
     function CodeTick(New: PLanFigures; var Tick: TLanTick): Boolean;
-    { Moves the figures on by one tick that brings nothing the coder does not expect. The next message takes that back. }
+    { Moves the figures on by one tick that brings nothing the coder does not expect. The next message takes that back if the
+      host's ticks were others. }
     procedure Foresee;
     procedure ForgetForeseen;
     property Foreseen: Integer read FForeseen;
     property ForeseenDays: Integer read FForeseenDays;
+    { Rounds of palm growth, with those in foreseen ticks. }
+    function ShownGrowths: Integer;
     { New becomes the coder's world, and Moved its figures. }
     procedure CodeReport(var Report: TLanReport; const New: TLanWorld; Moved: PLanFigures);
-    function World: TLanWorld;
+    property World: TLanWorld read FWorld;
     property HasWorld: Boolean read FHasWorld;
     property Turn: Integer read FTurn;
     function Differs(const New: TLanWorld): Boolean;
@@ -235,7 +324,7 @@ type
     { Its parts one after the other. }
     function CopyWorld: AnsiString;
     { The last ones coded. }
-    property Figures: PLanFigures read FFigures;
+    property Figures: PLanFigures read GetFigures;
     function FinishEncoding: AnsiString;
     { Returns pointer and length into internal buffer without allocating an AnsiString. }
     procedure FinishEncodingBuf(var Data: Pointer; var Bytes: Integer);
@@ -249,19 +338,34 @@ function Sees(const View: TLanView; X, Y: Integer): Boolean;
 function LookAlike(const A, B: TLanFigures; const View: TLanView): Boolean;
 { Bytes before the first difference, or Size. }
 function SameBytes(A, B: PChar; Size: Integer): Integer;
-{ Lists the cells in which the grids differ, by rising number. }
-function ListChangedCells(const Old, New: TLanGrids; var Cells: TLanCells): Integer;
+procedure NoteChange(var Changes: TLanChanges; Cell: Integer);
+procedure NoteManyChanges(var Changes: TLanChanges);
+{ Loads code or data into the caches without waiting for it. Between two ticks the game does so much else that little of what
+  a tick needs is left there, and the processor gets many lines at once almost as fast as one. }
+procedure Fetch(P: Pointer; Bytes: Integer);
+{ Whether the changes since then are still there. }
+function HasChanges(Changes: PLanChanges; Since: Integer): Boolean;
+{ Lists the cells in which the grids differ, by rising number. When Old had so many changes and New so many, they were alike.
+  World number 0 has no such notes. The later ones each compare another part of the map as well, so that a change which
+  nobody noted does not last. }
+function ListChangedCells(const Old, New: TLanWorld; OldChanges, NewChanges, Number: Integer; var Cells: TLanCells): Integer;
 { Data holds a world's parts one after the other. }
 function WorldIn(const Data: AnsiString; Growths: Integer = 0): TLanWorld;
 { The random numbers for one round of palm growth. Both games draw them, so most palms grow without being sent. }
 function GrowthSeed(Round: Integer): Integer;
+{ The same for the places where a tick of the host's game may add a shark and a whale. }
+function SeaSeed(Tick: Integer): Integer;
 
 implementation
 
 const
   ModelMask = 65535;
   InitialModelWord = Word($8000); { P = 32768 / 65536 (50%) }
-  ProbShift = 4;
+  UnlikelyModelWord = 2048;
+  { The low bits of a model count what it has seen. The more it has seen, the less the next bit moves it. }
+  AgeMask = 7;
+  Paces: array[0..AgeMask] of Byte = (1, 2, 2, 3, 3, 3, 4, 4);
+  NextAges: array[0..AgeMask] of Byte = (1, 2, 3, 4, 5, 6, 7, 7);
   StepBits = 16;
   CodeBytes = SizeOf(LongWord);
   MaxRangeWord = LongWord($FFFFFFFF);
@@ -271,7 +375,6 @@ const
   CountsAt = LanHeaderBytes - SizeOf(TLanCounts);
   CoarseAt = LanGridBytes;
   RegionAt = CoarseAt + LanCoarseBytes;
-  CompanyBytes = 32; { an amount for each company, followed by those of the next month }
   Water = 2;
   Sand = 0;
   Grass = 1;
@@ -286,12 +389,63 @@ const
   Decoration = 36;
   Bridges = 55; { ground kinds from here on }
   MaxGrowths = 10000;
-  LongestDay = 1000; { ticks }
+  GrowthTicks = [3, 5]; { of a day; see SCHIRM.AnimationsTimerTimer }
+  LongestDay = 100000; { ticks }
+  UsualDay = 24; { ticks }
+  UsualTickTime = 1600; { in the units of TLanReport }
+  MostStartDays = 1000;
+  LongRun = 32; { ticks }
+  SteadyRun = 3; { after so many ticks as expected the encoder looks ahead }
+  { Of sea animals (EREIGN.SpawnWorldAndViewportActors). }
+  Whale = 2;
+  Shark = 3;
+  MostOfAKind = 10;
+  FirstSlot = 47;
+  LastCommonSlot = 1399;
+  WhaleSteps = 28; { then it swims on by a tile }
+  NewWhale = 48; { its first picture }
+  LongestReplay = 30000; { ticks }
+  MaxSeaTicks = 1000000000;
   WorldVersion = 7;
   HeaderDayAt = 7;
   HeaderMonthAt = 8;
   HeaderYearAt = 275;
-  RulesPricesAt = 16332;
+  StatusAt = 265; { the serial number, code and place of the status text, and the year }
+  StatusBytes = 12;
+  LedgerAt = 550;
+  LedgerFields = 33;
+  StandingAt = LedgerAt + LedgerFields * SizeOf(LongInt); { advertising, ratings and renovation }
+  AccountsAt = 700;
+  AccountsField = LedgerFields + (AccountsAt - StandingAt + SizeOf(LongInt) - 1) div SizeOf(LongInt);
+  AccountsBytes = 116; { of each of the two companies }
+  HistoryAt = AccountsAt + 2 * AccountsBytes;
+  { Of GELDMENU.TFinanceHistoryTable and TFinanceAccountValues. }
+  Samples = 120;
+  SampleBytes = 32; { an amount for each company }
+  GraphBytes = Samples * SampleBytes + 10; { and MaxValue, MinValue, Count and First }
+  CashGraph = 0;
+  WorthGraph = 1;
+  GuestGraph = 2;
+  RatingGraph = 3;
+  YearAccounts = 13; { of the last year, then as many of this one, which end with the total }
+  InterestAccount = 23;
+  ChargeAccount = 24;
+  FixedChargeAt = LanRulesAt + 4572 + 24 + 16 + 8 + 8; { behind the prices, buildings and other costs of LANWORLD.TWorldRules }
+  DayField = AccountsField + (HistoryAt - AccountsAt) div SizeOf(LongInt);
+  LastField = DayField + StatusBytes div SizeOf(LongInt);
+  Bookings = 251; { from here on: what the game books at once }
+  YearClosed = 251;
+  MonthBooked = 252;
+  SampleRecorded = 253;
+  NoField = 254;
+  OtherField = 255;
+  MostStartChanges = 200;
+  MostBookings = 3; { in one message }
+  GuestCompanyAt = 2;
+  CompanyCountAt = 4;
+  MaxCompanies = 8;
+  RatingsAt = 690;
+  RulesPricesAt = LanRulesAt;
   RulesBuildingCount = 127;
   RulesPriceStride = 16;
   RulesBuildingsAt = RulesPricesAt + RulesBuildingCount * RulesPriceStride;
@@ -342,11 +496,12 @@ const
     (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31));
 
 type
-  TContext = (cxFlag, cxNumber, cxHeadMore, cxHeadGap, cxHeadValue, cxCounts, cxCount, cxOcean, cxHeight, cxCell,
-    cxCoarse, cxRegion, cxMap, cxChanged, cxGap, cxMask, cxCellValue, cxList, cxWhere, cxRecord, cxColumn, cxColumnValue,
+  TContext = (cxFlag, cxNumber, cxHeadField, cxHeadGap, cxHeadValue, cxHeadSpent, cxHeadText, cxHeadSample, cxCounts, cxCount, cxOcean, cxHeight, cxCell,
+    cxCoarse, cxRegion, cxMap, cxChanged, cxGap, cxNext, cxMask, cxCellValue, cxList, cxWhere, cxRecord, cxColumn, cxColumnValue, cxColumnSame, cxSite, cxSound,
     cxGuess, cxAllHit, cxHit, cxGone, cxSkip, cxWrong, cxPart, cxNewCount, cxNewSlot, cxNewKind, cxNewSkip, cxNewSame,
-    cxNewPart, cxGrowth, cxPlace, cxDay, cxSeed, cxLz);
+    cxNewPart, cxGrowth, cxPlace, cxRun, cxSeed, cxLz, cxBirth);
   PLanCounts = ^TLanCounts;
+  TSeedBytes = array[0..3] of Byte;
   PLanStep = ^TLanStep;
 
 var
@@ -355,6 +510,18 @@ var
   { Always False between calls. }
   Marks: array[0..LanCells - 1] of Boolean;
   MarkedColumns: array[0..LanSide - 1] of Boolean;
+
+procedure Fetch(P: Pointer; Bytes: Integer);
+asm
+  cmp HasSSE2, 0
+  jz @done
+@next:
+  db $0F, $18, $08              { prefetcht0 [eax] }
+  add eax, 64
+  sub edx, 64
+  jg @next
+@done:
+end;
 
 function Mix(Hash: LongWord; Value: Integer): LongWord;
 begin
@@ -589,22 +756,77 @@ begin
   Result := True;
 end;
 
-function ListChangedCells(const Old, New: TLanGrids; var Cells: TLanCells): Integer;
-var
-  Grid: TLanGrid;
-  X, Cell: Integer;
+procedure NoteChange(var Changes: TLanChanges; Cell: Integer);
 begin
-  for Grid := Low(Grid) to High(Grid) do
+  Changes.Cells[Changes.Count and High(Changes.Cells)] := Cell;
+  Inc(Changes.Count);
+end;
+
+procedure NoteManyChanges(var Changes: TLanChanges);
+begin
+  Inc(Changes.Count, High(Changes.Cells) + 2);
+end;
+
+function HasChanges(Changes: PLanChanges; Since: Integer): Boolean;
+begin
+  Result := (Changes <> nil) and (Changes^.Count >= Since) and (Changes^.Count - Since <= High(Changes^.Cells) + 1);
+end;
+
+function ListChangedCells(const Old, New: TLanWorld; OldChanges, NewChanges, Number: Integer; var Cells: TLanCells): Integer;
+var
+  X, Cell, First, Count: Integer;
+  Grid: TLanGrid;
+
+  procedure MarkCell(Cell: Integer);
   begin
-    Cell := SameBytes(Old[Grid], New[Grid], LanCells);
-    while Cell < LanCells do
-    begin
-      Marks[Cell] := True;
-      MarkedColumns[Cell div LanSide] := True;
+    Marks[Cell] := True;
+    MarkedColumns[Cell div LanSide] := True;
+  end;
+
+  procedure MarkGrid(Grid: TLanGrid);
+  var
+    Cell, Last: Integer;
+  begin
+    Last := First + Count;
+    Cell := First;
+    repeat
+      Inc(Cell, SameBytes(Old.Grids[Grid] + Cell, New.Grids[Grid] + Cell, Last - Cell));
+      if Cell = Last then Exit;
+      MarkCell(Cell);
       Inc(Cell);
-      Inc(Cell, SameBytes(Old[Grid] + Cell, New[Grid] + Cell, LanCells - Cell));
+    until Cell = Last;
+  end;
+
+  procedure MarkNoted(const Changes: TLanChanges; Since: Integer);
+  var
+    I, Cell: Integer;
+    Grid: TLanGrid;
+  begin
+    for I := Since to Changes.Count - 1 do
+    begin
+      Cell := Changes.Cells[I and High(Changes.Cells)];
+      for Grid := Low(Grid) to High(Grid) do
+        if Old.Grids[Grid][Cell] <> New.Grids[Grid][Cell] then MarkCell(Cell);
     end;
   end;
+
+begin
+  First := 0;
+  Count := LanCells;
+  if (Number > 0) and HasChanges(Old.Changes, OldChanges) and HasChanges(New.Changes, NewChanges) then
+  begin
+    MarkNoted(Old.Changes^, OldChanges);
+    MarkNoted(New.Changes^, NewChanges);
+    First := Number mod ScanParts * LanCells div ScanParts;
+    Count := (Number mod ScanParts + 1) * LanCells div ScanParts - First;
+  end;
+  for Grid := Low(Grid) to Pred(lgRating) do MarkGrid(Grid);
+  if not Old.NotesRatings or not New.NotesRatings then
+  begin
+    First := 0;
+    Count := LanCells;
+  end;
+  MarkGrid(lgRating);
   Result := 0;
   for X := 0 to LanSide - 1 do
     if MarkedColumns[X] then
@@ -637,6 +859,9 @@ begin
   Result.Coarse := Result.Header + LanHeaderBytes + CoarseAt;
   Result.Regions := Result.Header + LanHeaderBytes + RegionAt;
   Result.Growths := Growths;
+  Result.Changes := nil;
+  Result.NotesRatings := False;
+  Result.Number := 0;
   FillChar(Result.IslandSeed, SizeOf(Result.IslandSeed), 0);
   At := Result.Header + LanHeaderBytes + LanMapBytes;
   for List := Low(List) to High(List) do
@@ -649,6 +874,11 @@ end;
 function GrowthSeed(Round: Integer): Integer;
 begin
   Result := Integer(LongWord(Round) * Spreader);
+end;
+
+function SeaSeed(Tick: Integer): Integer;
+begin
+  Result := Integer(LongWord(Tick) * Multiplier);
 end;
 
 { Deterministic sprite for simple counter-driven actor kinds (OBJEKT.AdvanceActorSlotState). }
@@ -701,12 +931,17 @@ begin
 end;
 
 constructor TLanCoder.Create;
+var
+  Long: Boolean;
 begin
   inherited Create;
   FillWords(@FHashModels, Length(FHashModels), InitialModelWord);
-  FillWords(@FFlagModels, Length(FFlagModels), InitialModelWord);
-  FillWords(@FDayModels, Length(FDayModels), InitialModelWord);
-  FillWords(@FAllHitModels, Length(FAllHitModels), InitialModelWord);
+  FillWords(@FFlagModels, SizeOf(FFlagModels) div 2, UnlikelyModelWord);
+  for Long := False to True do
+  begin
+    FFlagModels[Long, lfHit] := InitialModelWord;
+    FFlagModels[Long, lfOnTime] := InitialModelWord;
+  end;
   FillWords(@FHitModels, SizeOf(FHitModels) div 2, InitialModelWord);
   FillWords(@FGoneModels, Length(FGoneModels), InitialModelWord);
   FillWords(@FSkipModels, Length(FSkipModels), InitialModelWord);
@@ -719,6 +954,7 @@ begin
   FGroundPtr := @FMap[Ord(lgGround) * LanCells];
   FSlopePtr := @FMap[Ord(lgSlope) * LanCells];
   FSyncStepFull := True;
+  DescribeWorld;
 end;
 
 destructor TLanCoder.Destroy;
@@ -736,17 +972,19 @@ begin
   ReallocMem(FOutBuf, FOutCap);
 end;
 
-function TLanCoder.World: TLanWorld;
+procedure TLanCoder.DescribeWorld;
 var
   List: TLanList;
 begin
-  Result.Header := FHeader;
-  Result.Grids := GridsIn(FMap);
-  Result.Coarse := @FMap[CoarseAt];
-  Result.Regions := @FMap[RegionAt];
-  for List := Low(List) to High(List) do Result.Lists[List] := PChar(FLists[List]);
-  Result.Growths := FGrowths;
-  FillChar(Result.IslandSeed, SizeOf(Result.IslandSeed), 0);
+  FWorld.Header := FHeader;
+  FWorld.Grids := GridsIn(FMap);
+  FWorld.Coarse := @FMap[CoarseAt];
+  FWorld.Regions := @FMap[RegionAt];
+  for List := Low(List) to High(List) do FWorld.Lists[List] := PChar(FLists[List]);
+  FWorld.Growths := FGrowths;
+  FWorld.Changes := @FChanges;
+  FWorld.NotesRatings := True;
+  FWorld.Number := FWorlds - 1;
 end;
 
 function TLanCoder.WorldBytes: Integer;
@@ -780,6 +1018,9 @@ begin
   FAt := 0;
   FLow := 0;
   FHigh := MaxRangeWord;
+  FRun := 0;
+  FLaterRun := False;
+  FLongRun := False;
 end;
 
 procedure TLanCoder.StartDecodingBuf(Data: Pointer; Bytes: Integer);
@@ -787,7 +1028,10 @@ var
   I: Integer;
   B: Byte;
 begin
-  ForgetForeseen;
+  FRunRead := False;
+  FKept := 0;
+  FLaterRun := False;
+  FLongRun := False;
   FDecoding := True;
   FInPtr := PByteBuf(Data);
   FInLen := Bytes;
@@ -810,12 +1054,77 @@ begin
   else StartDecodingBuf(nil, 0);
 end;
 
+{ The encoder works several ticks out while what that needs is in the cache, and later only compares them. The world
+  changes when they come. What does not come was for nothing, so it is no more ticks than have come as expected. }
+procedure TLanCoder.LookAhead;
+var
+  Count: Integer;
+begin
+  FAheadUsed := 0;
+  Count := 0;
+  while FAhead < MinInt(AheadTicks, FRun) do
+  begin
+    FAheads[FAhead].First := Count;
+    FAheads[FAhead].NewDay := DayExpected;
+    ForeseeTick;
+    FAheads[FAhead].Grows := GrowsAfter(FClock.DayTicks);
+    if Length(FAheadItems) < Count + FFigures^.Count then SetLength(FAheadItems, 2 * (Count + FFigures^.Count));
+    Move(FFigures^.Items, FAheadItems[Count], FFigures^.Count * SizeOf(TLanFigure));
+    Inc(Count, FFigures^.Count);
+    Inc(FAhead);
+  end;
+  FAheads[FAhead].First := Count;
+end;
+
+procedure TLanCoder.TakeAhead;
+var
+  I: Integer;
+begin
+  with FAheads[FAheadUsed] do
+  begin
+    if NewDay then AdvanceHeaderDay;
+    if Grows then GrowPalms;
+  end;
+  Inc(FAheadUsed);
+  if FAheadUsed < FAhead then Exit;
+  for I := 0 to FReplacedCount - 1 do NoteStep(FReplaced[I].Index);
+  FReplacedCount := 0;
+  FForeseen := 0;
+  FForeseenDays := 0;
+  FForeseenGrowths := 0;
+  FAhead := 0;
+end;
+
+{ To the last tick that came. }
+procedure TLanCoder.StepBack;
+var
+  I: Integer;
+begin
+  if FAhead = 0 then Exit;
+  FAhead := 0;
+  ForgetForeseen;
+  for I := 0 to FAheadUsed - 1 do
+  begin
+    PredictTick;
+    TakePredicted;
+    CountTick(FAheads[I].NewDay);
+  end;
+end;
+
+function TLanCoder.GetFigures: PLanFigures;
+begin
+  StepBack;
+  Result := FFigures;
+end;
+
 procedure TLanCoder.CopyForesightFrom(Source: TLanCoder);
 var
   I, Idx: Integer;
   Slot: Word;
 begin
+  Source.StepBack;
   ForgetForeseen;
+  FPredicted := False;
   FHasWorld := Source.FHasWorld;
   FIsGameWorld := Source.FIsGameWorld;
   FGroundPtr := @Source.FMap[Ord(lgGround) * LanCells];
@@ -830,8 +1139,7 @@ begin
       FLastSteps[Slot] := Source.FLastSteps[Slot];
     end;
   end;
-  FDayTicks := Source.FDayTicks;
-  FDayModels := Source.FDayModels;
+  FClock := Source.FClock;
   if Source.FSyncStepFull then
   begin
     Move(Source.FSteps[0], FSteps[0], Length(FSteps) * SizeOf(TLanStoredStep));
@@ -865,12 +1173,12 @@ begin
     if Result then
     begin
       High := Middle;
-      Model := Word(P + (($FFFF - P) shr ProbShift));
+      Model := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
     end
     else
     begin
       Low := Middle + 1;
-      Model := Word(P - (P shr ProbShift));
+      Model := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
     end;
     if (Low xor High) < $01000000 then
     begin
@@ -891,12 +1199,12 @@ begin
     if Result then
     begin
       High := Middle;
-      Model := Word(P + (($FFFF - P) shr ProbShift));
+      Model := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
     end
     else
     begin
       Low := Middle + 1;
-      Model := Word(P - (P shr ProbShift));
+      Model := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
     end;
     if (Low xor High) < $01000000 then
     begin
@@ -941,13 +1249,13 @@ begin
       if Code <= Middle then
       begin
         High := Middle;
-        FHashModels[Idx] := Word(P + (($FFFF - P) shr ProbShift));
+        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Bits := Bits * 2 + 1;
       end
       else
       begin
         Low := Middle + 1;
-        FHashModels[Idx] := Word(P - (P shr ProbShift));
+        FHashModels[Idx] := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Bits := Bits * 2;
       end;
       while (Low xor High) < $01000000 do
@@ -971,13 +1279,13 @@ begin
       if Odd(Value shr I) then
       begin
         High := Middle;
-        FHashModels[Idx] := Word(P + (($FFFF - P) shr ProbShift));
+        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Bits := Bits * 2 + 1;
       end
       else
       begin
         Low := Middle + 1;
-        FHashModels[Idx] := Word(P - (P shr ProbShift));
+        FHashModels[Idx] := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Bits := Bits * 2;
       end;
       while (Low xor High) < $01000000 do
@@ -1019,12 +1327,12 @@ begin
       if More then
       begin
         High := Middle;
-        FHashModels[Idx] := Word(P + (($FFFF - P) shr ProbShift));
+        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
       end
       else
       begin
         Low := Middle + 1;
-        FHashModels[Idx] := Word(P - (P shr ProbShift));
+        FHashModels[Idx] := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
       end;
       while (Low xor High) < $01000000 do
       begin
@@ -1053,13 +1361,13 @@ begin
       if Code <= Middle then
       begin
         High := Middle;
-        FHashModels[Idx] := Word(P + (($FFFF - P) shr ProbShift));
+        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Result := Result * 2 + 1;
       end
       else
       begin
         Low := Middle + 1;
-        FHashModels[Idx] := Word(P - (P shr ProbShift));
+        FHashModels[Idx] := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Result := Result * 2;
       end;
       while (Low xor High) < $01000000 do
@@ -1086,12 +1394,12 @@ begin
       if More then
       begin
         High := Middle;
-        FHashModels[Idx] := Word(P + (($FFFF - P) shr ProbShift));
+        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
       end
       else
       begin
         Low := Middle + 1;
-        FHashModels[Idx] := Word(P - (P shr ProbShift));
+        FHashModels[Idx] := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
       end;
       while (Low xor High) < $01000000 do
       begin
@@ -1120,13 +1428,13 @@ begin
       if Odd(Shifted shr I) then
       begin
         High := Middle;
-        FHashModels[Idx] := Word(P + (($FFFF - P) shr ProbShift));
+        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Result := Result * 2 + 1;
       end
       else
       begin
         Low := Middle + 1;
-        FHashModels[Idx] := Word(P - (P shr ProbShift));
+        FHashModels[Idx] := Word((P - (P shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Result := Result * 2;
       end;
       while (Low xor High) < $01000000 do
@@ -1172,12 +1480,33 @@ end;
 
 function TLanCoder.Flag(Kind: TLanFlag; Value: Boolean): Boolean;
 begin
-  Result := BitState(FFlagModels[Kind], Value);
+  Result := BitState(FFlagModels[FLongRun, Kind], Value);
 end;
 
 function TLanCoder.Number(Kind: TLanNumber; Value: Integer): Integer;
 begin
   Result := Signed(Hash1(cxNumber, Ord(Kind)), Value);
+end;
+
+procedure TLanCoder.KnowStart(Start: PChar);
+begin
+  Move(Start^, FHeader, LanHeaderBytes);
+  FKnowsStart := True;
+end;
+
+procedure TLanCoder.ForgetStart;
+begin
+  FKnowsStart := False;
+end;
+
+{ Whether the header is so close to that of a new match that its changes are shorter than its runs. }
+function IsNewMatch(Start, New: PChar): Boolean;
+var
+  I, Changed: Integer;
+begin
+  Changed := 0;
+  for I := 0 to LanRulesAt - 1 do Inc(Changed, Ord(Start[I] <> New[I]));
+  Result := Changed <= MostStartChanges;
 end;
 
 { Structured first-header coder: exploits TWorldRules column structure (Prices, Buildings, StatisticsMatrix) and
@@ -1226,7 +1555,7 @@ var
         Continue;
       end;
       if FDecoding then B := 0 else B := Ord(New[I]);
-      FHeader[I] := Char(ByteValue(Hash1(cxLz, 5 + (I and 3)), B));
+      FHeader[I] := Char(ByteValue(Hash1(cxLz, 50 + (I and 3)), B));
       Inc(I);
     end;
   end;
@@ -1236,6 +1565,20 @@ begin
   if not Structured then
   begin
     CodeSpanRle(0, CountsAt);
+    Exit;
+  end;
+  if Bit(Hash1(cxLz, 6), not FDecoding and FKnowsStart) then
+  begin
+    { As many days as the sea has moved. }
+    FIsGameWorld := True;
+    if FClock.SeaTicks < MostStartDays * UsualDay then
+      for R := 1 to FClock.SeaTicks div UsualDay do AdvanceHeaderDay;
+    if Bit(Hash1(cxLz, 7), not FDecoding and IsNewMatch(FHeader, New)) then CodeHeaderChanges(New, 0, CountsAt)
+    else
+    begin
+      CodeSpanRle(0, LanRulesAt);
+      CodeHeaderChanges(New, LanRulesAt, CountsAt);
+    end;
     Exit;
   end;
   CodeSpanRle(0, RulesPricesAt);
@@ -1319,41 +1662,223 @@ begin
   CodeSpanRle(RulesStatsEnd, CountsAt);
 end;
 
-{ The changed bytes, as differences, each after the number of unchanged ones before it. }
-procedure TLanCoder.CodeHeader(New: PChar);
-var
-  At, Next, Last, Delta: Integer;
-  Value: PLongInt;
+{ The amounts and other fields that change in play have numbers. }
+function HeaderFieldAt(Field: Integer): Integer;
 begin
-  if not FHasWorld then
-  begin
-    CodeFirstHeader(New);
-    Exit;
+  case Field of
+    0..LedgerFields - 1: Result := LedgerAt + Field * SizeOf(LongInt);
+    LedgerFields..AccountsField - 1: Result := StandingAt + (Field - LedgerFields) * SizeOf(LongInt);
+    AccountsField..DayField - 1: Result := AccountsAt + (Field - AccountsField) * SizeOf(LongInt);
+    DayField: Result := HeaderDayAt;
+    DayField + 1..LastField: Result := StatusAt + (Field - DayField - 1) * SizeOf(LongInt);
+  else
+    Result := -1;
   end;
-  At := 0;
-  Last := 0;
-  repeat
-    Next := At;
-    if not FDecoding then Inc(Next, SameBytes(@FHeader[At], New + At, CountsAt - At));
-    if not Bit(Hash1(cxHeadMore, Last), Next < CountsAt) then Break;
-    Next := At + Integer(Digits(Hash1(cxHeadGap, Last), Next - At));
-    if (Next < At) or (Next >= CountsAt) then Damaged;
-    if Next > CountsAt - SizeOf(LongInt) then
+end;
+
+function HeaderFieldOf(At: Integer): Integer;
+begin
+  if (At >= AccountsAt) and (At < HistoryAt) then Result := AccountsField + (At - AccountsAt) div SizeOf(LongInt)
+  else if (At >= StandingAt) and (At < AccountsAt) then Result := LedgerFields + (At - StandingAt) div SizeOf(LongInt)
+  else if (At >= LedgerAt) and (At < StandingAt) then Result := (At - LedgerAt) div SizeOf(LongInt)
+  else if (At >= StatusAt) and (At < StatusAt + StatusBytes) then
+    Result := DayField + 1 + (At - StatusAt) div SizeOf(LongInt)
+  else if (At = HeaderDayAt) or (At = HeaderMonthAt) then Result := DayField
+  else Result := OtherField;
+end;
+
+{ GELDMENU.RecordFinanceHistorySample }
+procedure TLanCoder.RecordSample(New: PChar);
+var
+  Graph, Company, Value: Integer;
+  Data, Sample, Last: PChar;
+  Most, Least: PLongInt;
+
+  function Amount(Row: PChar; Company: Integer): PLongInt;
+  begin
+    Result := PLongInt(Row + Company * SizeOf(LongInt));
+  end;
+
+begin
+  for Graph := CashGraph to RatingGraph do
+  begin
+    Data := @FHeader[HistoryAt + Graph * GraphBytes];
+    Most := PLongInt(Data + Samples * SampleBytes);
+    Least := PLongInt(Data + Samples * SampleBytes + 4);
+    Value := Ord(Data[GraphBytes - 2]) + Ord(Data[GraphBytes - 1]);
+    Sample := Data + Value mod Samples * SampleBytes;
+    Last := Data + (Value + Samples - 1) mod Samples * SampleBytes;
+    for Company := 0 to MinInt(Ord(FHeader[CompanyCountAt]), MaxCompanies) - 1 do
     begin
-      if FDecoding then At := 0 else At := Ord(New[Next]);
-      Inc(FHeader[Next], ByteValue(Hash1(cxHeadValue, Next), (At - Ord(FHeader[Next])) and 255));
-      At := Next + 1;
+      case Graph of
+        CashGraph: Value := Amount(@FHeader[LedgerAt], Company)^ - Amount(@FHeader[LedgerAt + SampleBytes], Company)^;
+        { What the buildings are worth changes little in a month. }
+        WorthGraph:
+          Value := Amount(Sample - GraphBytes, Company)^ + Amount(Last, Company)^ - Amount(Last - GraphBytes, Company)^;
+        GuestGraph: Value := Amount(@FHeader[LedgerAt + 3 * SampleBytes], Company)^;
+      else
+        Value := Ord(FHeader[RatingsAt + Company]);
+      end;
+      if not FDecoding then Amount(Sample, Company)^ := Amount(New + (Sample - PChar(@FHeader)), Company)^;
+      Inc(Value, Signed(Hash1(cxHeadSample, Graph), Amount(Sample, Company)^ - Value));
+      Amount(Sample, Company)^ := Value;
+      if Graph = RatingGraph then Continue;
+      Most^ := MaxInt32(Value, Most^);
+      if Graph = GuestGraph then Most^ := (Most^ + 1) div 2 * 2
+      else
+      begin
+        Least^ := MinInt(Value, Least^);
+        Most^ := MaxInt32(-Least^, Most^);
+        Least^ := MinInt(Least^, -Most^);
+      end;
+    end;
+    if Ord(Data[GraphBytes - 2]) < Samples then Inc(Data[GraphBytes - 2])
+    else Data[GraphBytes - 1] := Char((Ord(Data[GraphBytes - 1]) + 1) mod Samples);
+  end;
+end;
+
+{ GELDMENU.RollFinanceAccountValues }
+procedure TLanCoder.CloseYear;
+var
+  Company, I, Total: Integer;
+  Accounts: PChar;
+begin
+  for Company := 0 to MinInt(Ord(FHeader[GuestCompanyAt]), 2) - 1 do
+  begin
+    Accounts := @FHeader[AccountsAt + Company * AccountsBytes];
+    Total := 0;
+    for I := YearAccounts to 2 * YearAccounts - 2 do Inc(Total, PLongInt(Accounts + I * SizeOf(LongInt))^);
+    PLongInt(Accounts + (2 * YearAccounts - 1) * SizeOf(LongInt))^ := Total;
+    Move(Accounts[YearAccounts * SizeOf(LongInt)], Accounts^, YearAccounts * SizeOf(LongInt));
+    FillChar(Accounts[YearAccounts * SizeOf(LongInt)], YearAccounts * SizeOf(LongInt), 0);
+  end;
+end;
+
+{ ABRECHNE.RunMonthlyAccountingPhase 4, without what depends on the buildings. }
+procedure TLanCoder.BookMonth;
+var
+  Company, Interest, Fixed: Integer;
+  Accounts: PChar;
+begin
+  Fixed := PLongInt(@FHeader[FixedChargeAt])^;
+  for Company := 0 to MinInt(Ord(FHeader[CompanyCountAt]), MaxCompanies) - 1 do
+  begin
+    Interest := PLongInt(@FHeader[LedgerAt + 2 * SampleBytes + Company * SizeOf(LongInt)])^;
+    if Company < MinInt(Ord(FHeader[GuestCompanyAt]), 2) then
+    begin
+      Accounts := @FHeader[AccountsAt + Company * AccountsBytes];
+      Dec(PLongInt(Accounts + InterestAccount * SizeOf(LongInt))^, Interest);
+      Dec(PLongInt(Accounts + ChargeAccount * SizeOf(LongInt))^, Fixed);
+      Inc(Interest, Fixed);
+    end
+    else Interest := Interest div 6;
+    Dec(PLongInt(@FHeader[LedgerAt + Company * SizeOf(LongInt)])^, Interest);
+  end;
+end;
+
+{ What the game has booked and the header does not have yet. }
+function TLanCoder.NextBooking(New: PChar): Integer;
+const
+  FirstCount = HistoryAt + GraphBytes - 2;
+  Interest = AccountsAt + InterestAccount * SizeOf(LongInt);
+var
+  Booked: Integer;
+begin
+  Result := NoField;
+  if PWord(New)^ <> WorldVersion then Exit;
+  if PWord(New + FirstCount)^ <> PWord(@FHeader[FirstCount])^ then Result := SampleRecorded
+  else if not CompareMem(New + AccountsAt, @FHeader[AccountsAt], YearAccounts * SizeOf(LongInt)) then Result := YearClosed
+  else
+  begin
+    Booked := PLongInt(@FHeader[Interest])^ - PLongInt(New + Interest)^;
+    if (Booked > 0) and (Booked = PLongInt(@FHeader[LedgerAt + 2 * SampleBytes])^) then Result := MonthBooked;
+  end;
+end;
+
+{ What changed between two places: fields as differences, everything else as bytes after the number of unchanged ones.
+  An account mostly changes by as much as the balance of its company. }
+procedure TLanCoder.CodeHeaderChanges(New: PChar; At, EndAt: Integer);
+var
+  Field, Last, Next, Size, Same, Company, I, Delta: Integer;
+  Spent: array[0..1] of Integer;
+  Before: Byte;
+begin
+  Last := OtherField;
+  Spent[0] := 0;
+  Spent[1] := 0;
+  if FHasWorld then
+    for I := 1 to MostBookings do
+    begin
+      if FDecoding then Field := NoField else Field := NextBooking(New);
+      if not Bit(Hash1(cxHeadField, -I), Field <> NoField) then Break;
+      Field := Bookings + ByteValue(Hash1(cxHeadField, NoField), Field - Bookings);
+      case Field of
+        SampleRecorded: RecordSample(New);
+        YearClosed: CloseYear;
+        MonthBooked: BookMonth;
+      else
+        Damaged;
+      end;
+    end;
+  repeat
+    Field := NoField;
+    Next := At;
+    if not FDecoding then
+    begin
+      Inc(Next, SameBytes(@FHeader[At], New + At, EndAt - At));
+      if Next < EndAt then
+      begin
+        Field := HeaderFieldOf(Next);
+        if (Field <> OtherField) and
+          ((HeaderFieldAt(Field) < At) or (HeaderFieldAt(Field) + SizeOf(LongInt) > EndAt)) then Field := OtherField;
+      end;
+    end;
+    Field := ByteValue(Hash1(cxHeadField, Last), Field);
+    if Field = NoField then Break;
+    if Field = OtherField then
+    begin
+      Size := 1;
+      if not FDecoding then
+      begin
+        Same := 0;
+        I := Next;
+        while (I < EndAt) and (Same < SizeOf(LongInt)) do
+        begin
+          if FHeader[I] = New[I] then Inc(Same) else Same := 0;
+          Inc(I);
+          if Same = 0 then Size := I - Next;
+        end;
+      end;
+      Next := At + Integer(Digits(Hash1(cxHeadGap, Last), Next - At));
+      if (Next < At) or (Next >= EndAt) then Damaged;
+      Size := 1 + Integer(Digits(Hash1(cxHeadGap, NoField), Size - 1));
+      if (Size < 1) or (Size > EndAt - Next) then Damaged;
+      Before := 0;
+      for I := Next to Next + Size - 1 do
+      begin
+        if not FDecoding then FHeader[I] := New[I];
+        Before := ByteValue(Hash1(cxHeadText, Before shr 5), Ord(FHeader[I]));
+        FHeader[I] := Char(Before);
+      end;
+      At := Next + Size;
     end
     else
     begin
-      Value := PLongInt(@FHeader[Next]);
-      if (Value^ = 0) and (Next >= CompanyBytes) then Value^ := PLongInt(@FHeader[Next - CompanyBytes])^;
+      Next := HeaderFieldAt(Field);
+      if (Next < At) or (Next + SizeOf(LongInt) > EndAt) then Damaged;
       Delta := 0;
-      if not FDecoding then Delta := PLongInt(New + Next)^ - Value^;
-      Inc(Value^, Signed(Hash1(cxHeadValue, Next), Delta));
+      if not FDecoding then Delta := PLongInt(New + Next)^ - PLongInt(@FHeader[Next])^;
+      Company := -1;
+      if (Field >= AccountsField) and (Field < DayField) then Company := Ord(Next >= AccountsAt + AccountsBytes);
+      if (Company >= 0) and (Spent[Company] <> 0) and
+        Bit(Hash1(cxHeadSpent, 0), Delta = Spent[Company]) then Delta := Spent[Company]
+      else Delta := Signed(Hash1(cxHeadValue, Field), Delta);
+      if Company >= 0 then Dec(Spent[Company], Delta)
+      else if Field <= High(Spent) then Spent[Field] := Delta;
+      Inc(PLongInt(@FHeader[Next])^, Delta);
       At := Next + SizeOf(LongInt);
     end;
-    Last := At;
+    Last := Field;
   until False;
 end;
 
@@ -1591,7 +2116,7 @@ begin
 end;
 
 { Reproduces MAP.InitializeMapTerrain up through PopulateTerrainVariantsAndPalmTrees. }
-procedure TLanCoder.GenerateSeededIsland(const Seed: TLanIslandSeed);
+procedure TLanCoder.GenerateSeededIsland(var Seed: TLanIslandSeed);
 type
   TLocalWordGrid = array[-50..50, -50..50] of Word;
   TPoint2 = record X, Y: Integer; end;
@@ -1858,8 +2383,8 @@ begin
         end;
       end;
 
-    { PopulateTerrainVariantsAndPalmTrees }
-    RandSeed := Seed.PalmSeed;
+    { PopulateTerrainVariantsAndPalmTrees. The host's game goes on with the same random numbers. }
+    if not Bit(Hash1(cxSeed, 4), Seed.PalmSeed = RandSeed) then RandSeed := Signed(Hash1(cxSeed, 7), Seed.PalmSeed);
     for Y := 1 to 249 do
       for X := 1 to 249 do
       begin
@@ -1884,8 +2409,343 @@ begin
             end;
         end;
       end;
+    GenerateRivers(Seed.Rivers);
   finally
     RandSeed := SavedSeed;
+  end;
+end;
+
+{ What MAP.GenerateRivers does, with the random numbers that follow the palms. Moving ground fails, and changes nothing, if
+  it would touch a river or reach too far. }
+procedure TLanCoder.GenerateRivers(Count: Integer);
+const
+  EditRadius = 36;
+  MostTries = 1500;
+  LastInterior = LanSide - 2;
+  LastRiver = 94;
+  LowestSource = 4;
+  Sources = 87;
+  Blocked = $FFFF;
+var
+  Heights, Grounds, Structures, Slopes, Variants: PChar;
+  Undo: array of Integer; { cells raised or lowered, and those that lost a palm, as not Cell }
+  UndoCount, MiddleX, MiddleY, MinX, MinY, MaxX, MaxY: Integer;
+  X, Y, Way: Integer;
+  Failed: Boolean;
+
+  function HeightAt(X, Y: Integer): Integer;
+  begin
+    if (X < 0) or (Y < 0) or (X >= LanSide) or (Y >= LanSide) then Result := 0
+    else Result := Ord(Heights[X * LanSide + Y]);
+  end;
+
+  function Lowest(X, Y: Integer): Integer;
+  begin
+    Result := MinInt(MinInt(HeightAt(X, Y), HeightAt(X, Y - 1)), MinInt(HeightAt(X - 1, Y), HeightAt(X - 1, Y - 1)));
+  end;
+
+  function Highest(X, Y: Integer): Integer;
+  begin
+    Result := MaxInt32(MaxInt32(HeightAt(X, Y), HeightAt(X, Y - 1)), MaxInt32(HeightAt(X - 1, Y), HeightAt(X - 1, Y - 1)));
+  end;
+
+  function IsRiver(X, Y: Integer): Boolean;
+  begin
+    Result := GroundAt(X, Y) >= Bridges;
+  end;
+
+  procedure Note(Entry: Integer);
+  begin
+    if UndoCount = Length(Undo) then SetLength(Undo, 2 * UndoCount + 256);
+    Undo[UndoCount] := Entry;
+    Inc(UndoCount);
+  end;
+
+  { The kind of ground that the heights make, unless a palm stands there. }
+  procedure Refresh(X, Y: Integer);
+  var
+    Cell, Frames: Integer;
+  begin
+    Cell := X * LanSide + Y;
+    if Ord(Structures[Cell]) <> Empty then Exit;
+    case Lowest(X, Y) of
+      0: Grounds[Cell] := Char(Water);
+      1, 2:
+        if Highest(X, Y) >= 3 then
+        begin
+          Grounds[Cell] := Char(GrassSand);
+          Variants[Cell] := Char(2 - Lowest(X, Y));
+          Exit;
+        end
+        else Grounds[Cell] := Char(Sand);
+    else
+      Grounds[Cell] := Char(Grass);
+    end;
+    if Ord(Grounds[Cell]) = Water then Frames := 1
+    else if Ord(Slopes[Cell]) = WaterSlope then Frames := 4
+    else Frames := 2;
+    if Ord(Variants[Cell]) >= Frames then Variants[Cell] := #0;
+  end;
+
+  { Up is 1 or -1. The neighbors follow if they would lie two steps away. }
+  procedure MoveVertex(X, Y, Up: Integer);
+  var
+    AtX, AtY, Cell: Integer;
+  begin
+    if Failed then Exit;
+    Failed := (Abs(X - MiddleX) >= EditRadius) or (Abs(Y - MiddleY) >= EditRadius) or
+      (X < 1) or (Y < 1) or (X > LastInterior) or (Y > LastInterior);
+    if Failed then Exit;
+    for AtY := Y to Y + 1 do
+      for AtX := X to X + 1 do
+      begin
+        Cell := AtX * LanSide + AtY;
+        if Ord(Structures[Cell]) = Palm then
+        begin
+          Structures[Cell] := Char(Empty);
+          Note(not Cell);
+        end;
+        Failed := Failed or (Ord(Grounds[Cell]) in [Bridges..LastRiver]);
+      end;
+    if Failed then Exit;
+    Cell := X * LanSide + Y;
+    Inc(Heights[Cell], Up);
+    Note(Cell);
+    MinX := MinInt(MinX, X);
+    MinY := MinInt(MinY, Y);
+    MaxX := MaxInt32(MaxX, X);
+    MaxY := MaxInt32(MaxY, Y);
+    if (Ord(Heights[Cell]) - HeightAt(X + 1, Y)) * Up = 2 then MoveVertex(X + 1, Y, Up);
+    if (Ord(Heights[Cell]) - HeightAt(X, Y + 1)) * Up = 2 then MoveVertex(X, Y + 1, Up);
+    if (Ord(Heights[Cell]) - HeightAt(X - 1, Y)) * Up = 2 then MoveVertex(X - 1, Y, Up);
+    if (Ord(Heights[Cell]) - HeightAt(X, Y - 1)) * Up = 2 then MoveVertex(X, Y - 1, Up);
+  end;
+
+  procedure LevelVertex(X, Y, Target: Integer);
+  var
+    Up, I, AtX, AtY, Cell, Height: Integer;
+  begin
+    if Failed then Exit;
+    Failed := (X < 1) or (Y < 1) or (X > LastInterior) or (Y > LastInterior);
+    while not Failed and (HeightAt(X, Y) <> Target) do
+    begin
+      Height := HeightAt(X, Y);
+      if Height < Target then Up := 1 else Up := -1;
+      Failed := (Up = 1) and ((Height >= MaxTerrainHeight) or
+        (Height > MinInt(MinInt(X, LanSide - 1 - X), MinInt(Y, LanSide - 1 - Y)) - 2));
+      if Failed then Exit;
+      MiddleX := X;
+      MiddleY := Y;
+      MinX := X;
+      MaxX := X;
+      MinY := Y;
+      MaxY := Y;
+      UndoCount := 0;
+      MoveVertex(X, Y, Up);
+      if Failed then
+      begin
+        for I := UndoCount - 1 downto 0 do
+          if Undo[I] < 0 then Structures[not Undo[I]] := Char(Palm) else Dec(Heights[Undo[I]], Up);
+        Exit;
+      end;
+      for AtY := MinY to MaxY + 1 do
+        for AtX := MinX to MaxX + 1 do
+        begin
+          Cell := AtX * LanSide + AtY;
+          Slopes[Cell] := Char(ComputeSlopeFromCorners(HeightAt(AtX - 1, AtY - 1), HeightAt(AtX - 1, AtY),
+            HeightAt(AtX, AtY - 1), HeightAt(AtX, AtY)));
+          if (Ord(Grounds[Cell]) < Bridges) and (AtX < LanSide) and (AtY < LanSide) then Refresh(AtX, AtY);
+        end;
+    end;
+  end;
+
+  { The heights of the sides that the river comes from (In the way it flows) and goes to. }
+  procedure LevelCell(X, Y, Way, From, Into: Integer);
+  var
+    Corner, AtX, AtY, Target: Integer;
+  begin
+    for Corner := 0 to 3 do
+    begin
+      AtX := X - Corner and 1;
+      AtY := Y - Corner shr 1;
+      case Way of
+        0: if AtY = Y then Target := Into else Target := From;
+        1: if AtX = X then Target := Into else Target := From;
+        2: if AtY = Y then Target := From else Target := Into;
+      else
+        if AtX = X then Target := From else Target := Into;
+      end;
+      LevelVertex(AtX, AtY, Target);
+    end;
+  end;
+
+  procedure Step(var X, Y: Integer; Way: Integer);
+  begin
+    case Way of
+      0: Inc(Y);
+      1: Inc(X);
+      2: Dec(Y);
+    else
+      Dec(X);
+    end;
+  end;
+
+  { The way downhill. Those that are equally low are followed farther. }
+  function ChooseWay(X, Y, From: Integer): Integer;
+  var
+    Scores: array[0..3] of Integer;
+    Way, Distance, Best, Left, AtX, AtY: Integer;
+    Open: array[0..3] of Boolean;
+  begin
+    for Way := 0 to 3 do Open[Way] := Way <> (From + 2) and 3;
+    Distance := 0;
+    repeat
+      Inc(Distance);
+      if Distance > LanSide then Damaged;
+      Best := Blocked;
+      for Way := 0 to 3 do
+      begin
+        Scores[Way] := Blocked;
+        if not Open[Way] then Continue;
+        AtX := X;
+        AtY := Y;
+        case Way of
+          0: Inc(AtY, Distance);
+          1: Inc(AtX, Distance);
+          2: Dec(AtY, Distance);
+          3: Dec(AtX, Distance);
+        end;
+        if (AtX >= 1) and (AtY >= 1) and (AtX <= LastInterior) and (AtY <= LastInterior) and
+          not (IsRiver(AtX - 1, AtY) or IsRiver(AtX + 1, AtY) or IsRiver(AtX, AtY - 1) or IsRiver(AtX, AtY + 1)) then
+          Scores[Way] := HeightAt(AtX, AtY) + HeightAt(AtX, AtY - 1) + HeightAt(AtX - 1, AtY) + HeightAt(AtX - 1, AtY - 1);
+        Best := MinInt(Best, Scores[Way]);
+      end;
+      Left := 0;
+      for Way := 0 to 3 do
+      begin
+        if Scores[Way] > Best then Open[Way] := False;
+        Inc(Left, Ord(Open[Way]));
+      end;
+    until Left <= 1;
+    Result := 0;
+    for Way := 0 to 3 do
+      if Open[Way] then Result := Way;
+  end;
+
+  { MAP.AssignRiverTileGraphic. }
+  procedure DrawRiver(X, Y, From, Into: Integer);
+  const
+    { Beside the kind for sand: straight on by the way in, and around a corner by both ways. }
+    Straight: array[0..3] of Byte = (4, 6, 4, 6);
+    Down: array[0..3] of Byte = (25, 16, 19, 22);
+    DownWater: array[0..3] of Byte = (31, 28, 29, 30);
+    DownSlopes: array[0..3] of Byte = (3, 0, 1, 2);
+    Corners: array[0..3, 0..3] of Byte = ((0, 12, 0, 10), (8, 0, 10, 0), (0, 14, 0, 8), (14, 0, 12, 0));
+  var
+    Cell, Ground, Slope, Picture: Integer;
+  begin
+    Cell := X * LanSide + Y;
+    Ground := Ord(Grounds[Cell]);
+    Slope := Ord(Slopes[Cell]);
+    Picture := 0;
+    if From <> Into then
+    begin
+      if (Ground in [Sand, Grass]) and (Corners[From, Into] > 0) then Picture := Corners[From, Into] + Ground;
+    end
+    else if Slope = WaterSlope then
+    begin
+      if Ground in [Sand, Grass] then Picture := Straight[From] + Ground;
+    end
+    else if Slope = DownSlopes[From] then
+      case Ground of
+        Sand, Grass: Picture := Down[From] + Ground;
+        GrassSand: Picture := Down[From] + 2;
+        Water: Picture := DownWater[From];
+      end;
+    if Picture = 0 then Exit;
+    Structures[Cell] := Char(Empty);
+    Grounds[Cell] := Char(Bridges + Picture);
+  end;
+
+  { One tile of a river that comes this way. }
+  procedure Flow(var X, Y, Way: Integer);
+  var
+    Height, Next: Integer;
+  begin
+    if Way < 2 then Height := HeightAt(X - 1, Y - 1) else Height := HeightAt(X, Y);
+    Next := Way;
+    if (Highest(X, Y) > Height) or (Height = 0) then
+    begin
+      LevelCell(X, Y, 0, Height, Height);
+      if not Failed then Next := ChooseWay(X, Y, Way);
+    end
+    else LevelCell(X, Y, Way, Height, Height - 1);
+    Failed := Failed or
+      (Ord(IsRiver(X - 1, Y)) + Ord(IsRiver(X + 1, Y)) + Ord(IsRiver(X, Y - 1)) + Ord(IsRiver(X, Y + 1)) > 1);
+    if Failed then Exit;
+    DrawRiver(X, Y, Way, Next);
+    Step(X, Y, Next);
+    Way := Next;
+  end;
+
+  procedure Erase(X, Y, Way: Integer);
+  begin
+    Step(X, Y, (Way + 2) and 3);
+    if IsRiver(X, Y) then Refresh(X, Y);
+    repeat
+      if IsRiver(X, Y - 1) then Dec(Y)
+      else if IsRiver(X - 1, Y) then Dec(X)
+      else if IsRiver(X, Y + 1) then Inc(Y)
+      else if IsRiver(X + 1, Y) then Inc(X)
+      else Break;
+      if Ord(Structures[X * LanSide + Y]) <> Empty then Damaged;
+      Refresh(X, Y);
+    until False;
+  end;
+
+  { Two tiles of the same height on a hill. }
+  function PlaceSource: Boolean;
+  var
+    Tries, NextX, NextY, Height: Integer;
+  begin
+    Tries := 0;
+    repeat
+      Inc(Tries);
+      X := Random(LastInterior) + 1;
+      Y := Random(LastInterior) + 1;
+    until (Tries >= MostTries) or (Lowest(X, Y) >= LowestSource);
+    Way := Random(4);
+    NextX := X;
+    NextY := Y;
+    Step(NextX, NextY, Way);
+    Height := MinInt(Lowest(X, Y), Lowest(NextX, NextY));
+    Failed := Height < 3;
+    LevelCell(X, Y, 0, Height, Height);
+    LevelCell(NextX, NextY, 0, Height, Height);
+    Result := not Failed;
+    if Failed then Exit;
+    Structures[X * LanSide + Y] := Char(Empty);
+    Structures[NextX * LanSide + NextY] := Char(Empty);
+    Grounds[X * LanSide + Y] := Char(Sources + 2 * Way);
+    Grounds[NextX * LanSide + NextY] := Char(Sources + 2 * Way + 1);
+    X := NextX;
+    Y := NextY;
+    Step(X, Y, Way);
+  end;
+
+begin
+  Heights := @FMap[Ord(lgHeight) * LanCells];
+  Grounds := @FMap[Ord(lgGround) * LanCells];
+  Structures := @FMap[Ord(lgStructure) * LanCells];
+  Slopes := @FMap[Ord(lgSlope) * LanCells];
+  Variants := @FMap[Ord(lgVariant) * LanCells];
+  for Count := Count downto 1 do
+  begin
+    if not PlaceSource then Continue;
+    repeat
+      Flow(X, Y, Way);
+    until Failed or (Highest(X, Y) = 0);
+    if Failed then Erase(X, Y, Way);
   end;
 end;
 
@@ -1934,14 +2794,17 @@ var
 
 begin
   HasSeed := Bit(Hash1(cxSeed, 0), not FDecoding and (New.IslandSeed.Mode in [1..3]));
+  FSeeded := HasSeed;
   if HasSeed then
   begin
     if not FDecoding then Seed := New.IslandSeed else FillChar(Seed, SizeOf(Seed), 0);
     Seed.Mode := ByteValue(Hash1(cxSeed, 1), Seed.Mode);
     if not (Seed.Mode in [1..3]) then Damaged;
     Seed.PalmChance := ByteValue(Hash1(cxSeed, 2), Seed.PalmChance);
-    Seed.TerrainSeed := Signed(Hash1(cxSeed, 3), Seed.TerrainSeed);
-    Seed.PalmSeed := Signed(Hash1(cxSeed, 4), Seed.PalmSeed);
+    { Any of its bits is as likely as another. }
+    for I := 0 to SizeOf(Seed.TerrainSeed) - 1 do
+      TSeedBytes(Seed.TerrainSeed)[I] := ByteValue(Hash2(cxSeed, 3, I), TSeedBytes(Seed.TerrainSeed)[I]);
+    Seed.Rivers := ByteValue(Hash1(cxSeed, 6), Seed.Rivers);
     case Seed.Mode of
       1: ParamCount := 6;
       2: ParamCount := 2;
@@ -1959,7 +2822,7 @@ begin
     I := FGrowths;
     FGrowths := 0;
     while FGrowths < I do GrowPalms;
-    CodeCells(New.Grids);
+    CodeCells(New);
     DeriveCoarse(FMap, @FMap[CoarseAt]);
     CodeRuns(Hash1(cxCoarse, 0), @FMap[CoarseAt], New.Coarse, LanCoarseBytes);
     DeriveRegions(@FMap[0], @FMap[RegionAt]);
@@ -2206,11 +3069,12 @@ end;
 { What DATEN.UpdatePalmTreeGrowth does. }
 procedure TLanCoder.GrowPalms;
 var
-  Saved, Sample, Cell: Integer;
+  Saved, Sample, Cell, Before: Integer;
   Structures, Variants, Grounds: PChar;
 begin
   Inc(FGrowths);
   Saved := RandSeed;
+  FWorld.Growths := FGrowths;
   RandSeed := GrowthSeed(FGrowths);
   Structures := @FMap[Ord(lgStructure) * LanCells];
   Variants := @FMap[Ord(lgVariant) * LanCells];
@@ -2219,6 +3083,7 @@ begin
   begin
     Cell := Random(LanSide - 1) * LanSide;
     Inc(Cell, Random(LanSide - 1));
+    Before := Ord(Structures[Cell]) shl 8 + Ord(Variants[Cell]);
     case Ord(Structures[Cell]) of
       Palm:
         case Ord(Variants[Cell]) mod PalmFrames of
@@ -2240,6 +3105,8 @@ begin
           SetClass(Cell);
         end;
     end;
+    if Ord(Structures[Cell]) shl 8 + Ord(Variants[Cell]) = Before then Continue;
+    NoteChange(FChanges, Cell);
   end;
   RandSeed := Saved;
 end;
@@ -2272,7 +3139,7 @@ begin
 end;
 
 { The changed cells, by class: palms grow, decorations come and go and buildings wear at their own rates. }
-procedure TLanCoder.CodeCells(const New: TLanGrids);
+procedure TLanCoder.CodeCells(const New: TLanWorld);
 const
   Order: array[0..6] of TLanGrid = (lgStructure, lgGround, lgHeight, lgSlope, lgVariant, lgOwner, lgRating);
 var
@@ -2281,13 +3148,13 @@ var
   Coded: TLanCells;
   Kind: TLanCellClass;
   Grid: TLanGrid;
-  Cell, I, J, CodedCount, Listed, At, Members, Gap, Spread, Last, Mask, OldStructure, Neighbor: Integer;
+  Cell, Previous, Next, I, J, CodedCount, Listed, At, Members, Gap, Spread, Last, Mask, OldStructure, Neighbor: Integer;
   Place: LongWord;
-  Changed: Boolean;
+  Changed, Across: Boolean;
 
   function Target(Grid: TLanGrid): Byte;
   begin
-    if FDecoding then Result := 0 else Result := Ord(New[Grid][Cell]);
+    if FDecoding then Result := 0 else Result := Ord(New.Grids[Grid][Cell]);
   end;
 
   function RatedNeighbor(Offset: Integer): Boolean;
@@ -2301,7 +3168,8 @@ begin
   Grids := GridsIn(FMap);
   FillChar(Counts, SizeOf(Counts), 0);
   Listed := 0;
-  if not FDecoding then Listed := ListChangedCells(Grids, New, FCells);
+  if not FDecoding then
+    Listed := ListChangedCells(FWorld, New, FWorld.AlikeChanges, FWorld.AlikeOtherChanges, FWorlds, FCells);
   if not Bit(Hash1(cxMap, 0), Listed > 0) then Exit;
   for I := 0 to Listed - 1 do Inc(Counts[FClass[FCells[I]]]);
   CodedCount := 0;
@@ -2312,6 +3180,7 @@ begin
     if (Counts[Kind] < 0) or (Counts[Kind] > Members) then Damaged;
     At := 0;
     Last := 0;
+    Previous := 0;
     J := 0;
     for I := Counts[Kind] downto 1 do
     begin
@@ -2331,9 +3200,20 @@ begin
         Place := Mix(Place, 0);
         Spread := Spread shr 1;
       end;
-      Gap := Digits(Place, Gap);
+      { Roads and buildings go on in the next column. }
+      Next := Previous + LanSide;
+      Across := (Last > 0) and (Next < LanCells) and (FClass[Next] = Kind) and
+        Bit(Hash1(cxNext, Ord(Kind)), not FDecoding and (Cell = Next));
+      if not Across then Gap := Digits(Place, Gap)
+      else if FDecoding then
+      begin
+        Gap := CountMembers(Kind, At, Next);
+        Cell := Next;
+        At := Next + 1;
+      end;
       if (Gap < 0) or (Gap >= Members) then Damaged;
-      if FDecoding then Cell := SkipMembers(Kind, At, Gap);
+      if FDecoding and not Across then Cell := SkipMembers(Kind, At, Gap);
+      Previous := Cell;
       Last := 1 + Ord(Gap = 0);
       Dec(Members, Gap + 1);
       Coded[CodedCount] := Cell;
@@ -2363,6 +3243,12 @@ begin
         end;
         Grids[Grid][Cell] := Char(ByteValue(Place, Target(Grid)));
         if Grid = lgRating then FRated[Cell] := True;
+        if (Grid = lgStructure) and (FSiteCount < Length(FSites)) and
+          not (Ord(Grids[lgStructure][Cell]) in [Palm, Decoration, Empty]) then
+        begin
+          FSites[FSiteCount] := Cell;
+          Inc(FSiteCount);
+        end;
       end;
     end;
   end;
@@ -2370,17 +3256,72 @@ begin
   begin
     FRated[Coded[I]] := False;
     SetClass(Coded[I]);
+    NoteChange(FChanges, Coded[I]);
   end;
+end;
+
+{ Of each region: its tiles above the sea (SCHLUSS.CountRegionLandAndPalmTiles). }
+procedure TLanCoder.CountLand;
+var
+  X, Y: Integer;
+  Regions: PWord;
+begin
+  FillChar(FLand, SizeOf(FLand), 0);
+  for X := 0 to LanSide - 1 do
+  begin
+    Regions := @FMap[RegionAt + X div 2 * LanSide * SizeOf(Word)];
+    for Y := 0 to LanSide - 1 do
+    begin
+      if FMap[Ord(lgHeight) * LanCells + X * LanSide + Y] <> #0 then Inc(FLand[Regions^]);
+      Inc(Regions);
+    end;
+  end;
+end;
+
+{ How a new record may begin: like the one before it, at a new building, or as the map has the region. }
+procedure TLanCoder.BeginRecord(List: TLanList; Item, New, Neighbor: PChar; Id: Integer; var LastSite: Integer);
+var
+  Site: Integer;
+begin
+  if Neighbor <> nil then Move(Neighbor^, Item^, LanRecordBytes[List])
+  else
+  begin
+    FillChar(Item^, LanRecordBytes[List], 0);
+    if List in [llLodgings, llFacilities] then Item[ConditionAt] := Char(FullCondition);
+  end;
+  if List = llRegions then
+  begin
+    if FHasWorld then Exit;
+    if Neighbor = nil then CountLand;
+    PWord(Item)^ := Id;
+    PWord(Item + SizeOf(Word))^ := FLand[Id and High(Word)];
+    Exit;
+  end;
+  if FSiteCount = 0 then Exit;
+  Site := FSiteCount - 1;
+  if not FDecoding then
+    while (Site >= 0) and ((PWord(New)^ <> FSites[Site] div LanSide) or
+      (PWord(New + SizeOf(Word))^ <> FSites[Site] mod LanSide)) do Dec(Site);
+  if not Bit(Hash1(cxSite, Ord(List)), Site >= 0) then Exit;
+  { The latest building comes first in the list. }
+  Site := LastSite - 1 - Signed(Hash1(cxSite, 4), LastSite - 1 - Site);
+  if (Site < 0) or (Site >= FSiteCount) then Damaged;
+  LastSite := Site;
+  PWord(Item)^ := FSites[Site] div LanSide;
+  PWord(Item + SizeOf(Word))^ := FSites[Site] mod LanSide;
+  if List in [llLodgings, llFacilities] then Item[2 * SizeOf(Word)] := FMap[Ord(lgStructure) * LanCells + FSites[Site]];
 end;
 
 procedure TLanCoder.CodeList(List: TLanList; New: PChar; OldCount, NewCount: Integer);
 const
   KeyBytes: array[TLanList] of Integer = (4, 5, 5, 2); { what tells one record from another }
 var
-  Size, Kept, Shorter, I, Column, Last, Pattern: Integer;
+  Size, Kept, Shorter, I, Column, Last, Pattern, LastSite: Integer;
+  Steps: array[0..MostRecordBytes - 1] of Byte; { by which each column last changed }
   Before: AnsiString;
-  Old, From: PChar;
+  Old, From, Neighbor: PChar;
   Changed, Fresh: Boolean;
+  Step: Byte;
 begin
   Size := LanRecordBytes[List];
   Old := PChar(FLists[List]);
@@ -2411,9 +3352,18 @@ begin
   end;
   From := PChar(Before);
   Last := 0;
+  LastSite := FSiteCount;
+  FillChar(Steps, SizeOf(Steps), 0);
   for I := 0 to NewCount - 1 do
   begin
     Fresh := (NewCount > OldCount) and (I >= Kept) and (I < Kept + NewCount - OldCount);
+    if Fresh then
+    begin
+      Neighbor := nil;
+      if I > 0 then Neighbor := From - Size
+      else if OldCount > 0 then Neighbor := Old;
+      BeginRecord(List, From, New, Neighbor, NewCount - I, LastSite);
+    end;
     Changed := Bit(Hash3(cxRecord, Ord(List), Last, Ord(Fresh)), not FDecoding and not CompareMem(From, New, Size));
     Last := (Last * 2 + Ord(Changed)) and 3;
     if Changed then
@@ -2425,8 +3375,10 @@ begin
           not FDecoding and (From[Column] <> New[Column]));
         Pattern := Pattern * 2 + Ord(Changed);
         if not Changed then Continue;
-        if FDecoding then Shorter := 0 else Shorter := Ord(New[Column]) - Ord(From[Column]);
-        Inc(From[Column], ByteValue(Hash3(cxColumnValue, Ord(List), Column, Ord(Fresh)), Shorter and 255));
+        if FDecoding then Step := 0 else Step := Byte(Ord(New[Column]) - Ord(From[Column]));
+        if (Steps[Column] = 0) or not Bit(Hash1(cxColumnSame, Ord(List)), Step = Steps[Column]) then
+          Steps[Column] := ByteValue(Hash3(cxColumnValue, Ord(List), Column, Ord(Fresh)), Step);
+        Inc(From[Column], Steps[Column]);
       end;
     end;
     Inc(From, Size);
@@ -2441,7 +3393,7 @@ var
   List: TLanList;
   Rounds: Integer;
 begin
-  CodeHeader(New.Header);
+  if FHasWorld then CodeHeaderChanges(New.Header, 0, CountsAt) else CodeFirstHeader(New.Header);
   OldCounts := PLanCounts(@FHeader[CountsAt])^;
   if FDecoding then Counts := OldCounts else Counts := PLanCounts(New.Header + CountsAt)^;
   if Bit(Hash1(cxCounts, 0), not CompareMem(@Counts, @OldCounts, SizeOf(Counts))) then
@@ -2449,6 +3401,7 @@ begin
       Counts[List] := OldCounts[List] + Signed(Hash1(cxCount, Ord(List)), Integer(Counts[List]) - OldCounts[List]);
   PLanCounts(@FHeader[CountsAt])^ := Counts;
   Rounds := New.Growths - FGrowths;
+  FSiteCount := 0;
   if not FHasWorld then
   begin
     FGrowths := Signed(Hash1(cxGrowth, 0), Rounds);
@@ -2457,16 +3410,25 @@ begin
   end
   else
   begin
-    Rounds := Digits(Hash1(cxGrowth, 1), Rounds);
-    if (Rounds < 0) or (Rounds > MaxGrowths) then Damaged;
-    for Rounds := 1 to Rounds do GrowPalms;
-    CodeCells(New.Grids);
+    { The ticks brought them already, unless the host's days were not as known. }
+    if Bit(Hash1(cxGrowth, 1), Rounds <> 0) then
+    begin
+      Rounds := Signed(Hash1(cxGrowth, 2), Rounds);
+      if (Rounds + FGrowths < 0) or (Rounds > MaxGrowths) then Damaged;
+      if Rounds < 0 then Inc(FGrowths, Rounds);
+      for Rounds := 1 to Rounds do GrowPalms;
+    end;
+    CodeCells(New);
     CodeRuns(Hash1(cxCoarse, 1), @FMap[CoarseAt], New.Coarse, LanCoarseBytes);
     CodeRuns(Hash1(cxRegion, 2), @FMap[RegionAt], New.Regions, LanRegionBytes);
   end;
   for List := Low(List) to High(List) do CodeList(List, New.Lists[List], OldCounts[List], Counts[List]);
   FHasWorld := True;
   FIsGameWorld := PWord(@FHeader[0])^ = WorldVersion;
+  Inc(FWorlds);
+  FWorld.AlikeChanges := FChanges.Count;
+  if New.Changes <> nil then FWorld.AlikeOtherChanges := New.Changes^.Count;
+  DescribeWorld;
 end;
 
 function TLanCoder.Differs(const New: TLanWorld): Boolean;
@@ -2569,6 +3531,18 @@ begin
   Result := Mix(1, Key);
 end;
 
+{ For CopyForesightFrom. }
+procedure TLanCoder.NoteStep(Index: Integer);
+begin
+  if FSyncStepFull then Exit;
+  if FSyncStepCount <= High(FSyncSteps) then
+  begin
+    FSyncSteps[FSyncStepCount] := Word(Index);
+    Inc(FSyncStepCount);
+  end
+  else FSyncStepFull := True;
+end;
+
 procedure TLanCoder.StoreStep(Key: LongWord; const Step: TLanStep);
 var
   Index: Integer;
@@ -2581,16 +3555,7 @@ begin
     FReplaced[FReplacedCount].Before := FSteps[Index];
     Inc(FReplacedCount);
   end
-  else if not FSyncStepFull then
-  begin
-    if FSyncStepCount <= High(FSyncSteps) then
-    begin
-      FSyncSteps[FSyncStepCount] := Word(Index);
-      Inc(FSyncStepCount);
-    end
-    else
-      FSyncStepFull := True;
-  end;
+  else NoteStep(Index);
   FSteps[Index].Tag := Word(Key) or 1;
   FSteps[Index].Step := Step;
 end;
@@ -2602,10 +3567,26 @@ begin
   if PLongInt(@Step.Parts)^ <> 0 then StoreStep(GroundKey(Doubt.Key, Figure, Step), Step);
 end;
 
+{ Whether another shark or whale is there when it is this figure's turn. Those before it have moved already. }
+function TLanCoder.SeaTaken(Index, X, Y: Integer): Boolean;
+var
+  I: Integer;
+  Figure: ^TLanFigure;
+begin
+  Result := False;
+  for I := 0 to FFigures^.Count - 1 do
+  begin
+    if I < Index then Figure := @FNext^.Items[I] else Figure := @FFigures^.Items[I];
+    if (I = Index) or not (Figure^.Kind in [Whale, Shark]) or (I < Index) and (FDoubts[I].Sure = RuleGone) then Continue;
+    Result := (Figure^.Parts[fpTileX] = X) and (Figure^.Parts[fpTileY] = Y);
+    if Result then Exit;
+  end;
+end;
+
 { Exact game-rule prediction for counter-driven actors, falling back to learned step table. }
 procedure TLanCoder.PredictFigures;
 var
-  I, NextState, NX, NY: Integer;
+  I, J, NextState, NX, NY: Integer;
   Figure, Target: ^TLanFigure;
   Step: PLanStep;
   Doubt: ^TLanDoubt;
@@ -2619,7 +3600,8 @@ begin
   begin
     if FIsGameWorld and (Figure^.Parts[fpState] >= 0) and
       RuleActorSprite(Figure^.Kind, Figure^.Parts[fpTileX], Figure^.Parts[fpTileY],
-        Figure^.Parts[fpState], CurSprite) and (Figure^.Parts[fpSprite] = CurSprite) then
+        Figure^.Parts[fpState], CurSprite) and
+      ((Figure^.Parts[fpSprite] = CurSprite) or (Figure^.Kind = Whale) and (Figure^.Parts[fpSprite] = NewWhale)) then
     begin
       Target^ := Figure^;
       NextState := Figure^.Parts[fpState] + 1;
@@ -2640,12 +3622,12 @@ begin
           Target^.Parts[fpPixelX] := 8;
           Target^.Parts[fpPixelY] := 3;
         end;
-        if (Figure^.Kind = 2) and (NextState mod 28 = 0) then
+        if (Figure^.Kind = Whale) and (NextState mod WhaleSteps = 0) then
         begin
           NX := Target^.Parts[fpTileX] - 1;
           NY := Target^.Parts[fpTileY] + 1;
           if (NX > 0) and (NX < LanSide - 1) and (NY > 0) and (NY < LanSide - 1) and
-            (GroundAt(NX, NY) = Water) and (SlopeAt(NX, NY) = WaterSlope) then
+            (GroundAt(NX, NY) = Water) and (SlopeAt(NX, NY) = WaterSlope) and not SeaTaken(I, NX, NY) then
           begin
             Target^.Parts[fpTileX] := NX;
             Target^.Parts[fpTileY] := NY;
@@ -2663,8 +3645,28 @@ begin
       Continue;
     end;
 
-    Key := StateKey(Figure^);
-    Doubt^.Key := Key;
+    { The known steps lie all over a table that is larger than most caches. }
+    Doubt^.Key := StateKey(Figure^);
+    Doubt^.Sure := Unknown;
+    Fetch(@FSteps[Doubt^.Key shr (32 - StepBits)], 1);
+    Inc(Figure);
+    Inc(Target);
+    Inc(Doubt);
+  end;
+
+  Figure := @FFigures^.Items;
+  Target := @FNext^.Items;
+  Doubt := @FDoubts;
+  for J := 1 to FFigures^.Count do
+  begin
+    if Doubt^.Sure <> Unknown then
+    begin
+      Inc(Figure);
+      Inc(Target);
+      Inc(Doubt);
+      Continue;
+    end;
+    Key := Doubt^.Key;
     if FSteps[Key shr (32 - StepBits)].Tag = Word(Key) or 1 then
     begin
       Doubt^.Sure := Known;
@@ -2690,9 +3692,94 @@ begin
   end;
 end;
 
+{ The next shark and whale. The host's game draws their places after the figures have moved, and by SeaSeed. }
+procedure TLanCoder.PredictBirths;
+var
+  Saved, Kind, X, Y, I, Count, NextSlot: Integer;
+  Taken: Boolean;
+
+  procedure TakeSlot;
+  begin
+    Inc(NextSlot);
+    if (FBirthCount > 0) and (NextSlot = FBirths[0].Slot) then Inc(NextSlot);
+  end;
+
+begin
+  FBirthCount := 0;
+  if not FIsGameWorld or (FClock.SeaTicks < 0) then Exit;
+  Saved := RandSeed;
+  RandSeed := SeaSeed(FClock.SeaTicks);
+  for Kind := Shark downto Whale do
+  begin
+    X := Random(LanSide - 1);
+    Y := Random(LanSide - 1);
+    if (GroundAt(X, Y) <> Water) or (SlopeAt(X, Y) <> WaterSlope) then Continue;
+    Count := 0;
+    Taken := False;
+    NextSlot := FirstSlot - 1;
+    TakeSlot;
+    for I := 0 to FNext^.Count - 1 do
+      if FDoubts[I].Sure <> RuleGone then
+      begin
+        if FNext^.Items[I].Slot = NextSlot then TakeSlot;
+        if FNext^.Items[I].Kind <> Kind then Continue;
+        Inc(Count);
+        Taken := Taken or (FNext^.Items[I].Parts[fpTileX] = X) and (FNext^.Items[I].Parts[fpTileY] = Y);
+      end;
+    if Taken or (Count >= MostOfAKind) or (NextSlot > LastCommonSlot) then Continue;
+    FillChar(FBirths[FBirthCount], SizeOf(TLanFigure), 0);
+    FBirths[FBirthCount].Slot := NextSlot;
+    FBirths[FBirthCount].Kind := Kind;
+    FBirths[FBirthCount].Value := 255;
+    FBirths[FBirthCount].Parts[fpTileX] := X;
+    FBirths[FBirthCount].Parts[fpTileY] := Y;
+    if Kind = Whale then
+    begin
+      FBirths[FBirthCount].Parts[fpState] := WhaleSteps - (X + Y) mod WhaleSteps;
+      FBirths[FBirthCount].Value := FBirths[FBirthCount].Parts[fpState] + 700;
+      FBirths[FBirthCount].Parts[fpSprite] := NewWhale;
+    end
+    else RuleActorSprite(Kind, X, Y, 0, FBirths[FBirthCount].Parts[fpSprite]);
+    Inc(FBirthCount);
+  end;
+  RandSeed := Saved;
+end;
+
+{ FNext, FDoubts and FBirths become what the next tick should bring. }
+procedure TLanCoder.PredictTick;
+begin
+  if FPredicted then Exit;
+  FNext^.Count := FFigures^.Count;
+  PredictFigures;
+  PredictBirths;
+  FPredicted := True;
+end;
+
+function TLanCoder.IsPredicted(const New: TLanFigures): Boolean;
+var
+  I, At, Birth: Integer;
+begin
+  Result := False;
+  At := 0;
+  Birth := 0;
+  for I := 0 to FNext^.Count do
+  begin
+    while (Birth < FBirthCount) and ((I = FNext^.Count) or (FBirths[Birth].Slot < FNext^.Items[I].Slot)) do
+    begin
+      if (At = New.Count) or not SameFigure(New.Items[At], FBirths[Birth]) then Exit;
+      Inc(At);
+      Inc(Birth);
+    end;
+    if (I = FNext^.Count) or (FDoubts[I].Sure = RuleGone) then Continue;
+    if (At = New.Count) or not SameFigure(New.Items[At], FNext^.Items[I]) then Exit;
+    Inc(At);
+  end;
+  Result := At = New.Count;
+end;
+
 procedure TLanCoder.CodeOld(New: PLanFigures);
 var
-  I, J, Wrong, Delta, Expected, Ground: Integer;
+  I, J, Wrong, Delta, Expected, Ground, Birth: Integer;
   Before, After, Now: ^TLanFigure;
   Part: TLanFigurePart;
   Miss, IsRuleGone: Boolean;
@@ -2714,6 +3801,9 @@ begin
       IsRuleGone := FDoubts[I].Sure = RuleGone;
       if IsRuleGone then
       begin
+        { A predicted one that takes the slot at once is coded later. }
+        for Birth := 0 to FBirthCount - 1 do
+          if (Now <> nil) and SameFigure(Now^, FBirths[Birth]) then Now := nil;
         if BitState(FHitModels[Kind, 15], (New <> nil) and (Now = nil)) then
         begin
           FillChar(FLastSteps[Slot], SizeOf(TLanStep), 0);
@@ -2794,6 +3884,23 @@ begin
       FPlaces[Kind, 0] := Result;
       Exit;
     end;
+  { Builders appear where the game builds. }
+  J := Length(FLists[llPlacements]) div LanRecordBytes[llPlacements];
+  if J > 0 then
+  begin
+    I := J - 1;
+    if not FDecoding then
+      while (I >= 0) and (PLongInt(@FLists[llPlacements][1 + I * LanRecordBytes[llPlacements]])^ <> Place) do Dec(I);
+    if Bit(Hash2(cxPlace, Kind, PlaceCount), I >= 0) then
+    begin
+      I := Digits(Hash2(cxPlace, Kind, PlaceCount + 1), I);
+      if (I < 0) or (I >= J) then Damaged;
+      Result := PLongInt(@FLists[llPlacements][1 + I * LanRecordBytes[llPlacements]])^;
+      for J := PlaceCount - 1 downto 1 do FPlaces[Kind, J] := FPlaces[Kind, J - 1];
+      FPlaces[Kind, 0] := Result;
+      Exit;
+    end;
+  end;
   I := FPlaces[Kind, 0];
   Result := Word(I + Signed(Hash2(cxNewPart, Kind, 0), SmallInt(Place - I)));
   Result := Result or (Word((I shr 16) + Signed(Hash2(cxNewPart, Kind, 1), SmallInt((Place shr 16) - (I shr 16)))) shl 16);
@@ -2927,6 +4034,7 @@ begin
       end;
     end;
     FillChar(FLastSteps[Figure.Slot], SizeOf(TLanStep), 0);
+    FNewPlace := PLongInt(@Figure.Parts)^;
     Add(Figure);
   end;
   for J := J to FNext^.Count - 1 do Add(FNext^.Items[J]);
@@ -2935,23 +4043,48 @@ end;
 procedure TLanCoder.LearnSteps;
 var
   I, Sure: Integer;
-  Figure: ^TLanFigure;
   Last: PLanStep;
 begin
-  Figure := @FNext^.Items;
   for I := 0 to FNext^.Count - 1 do
   begin
     Sure := FDoubts[I].Sure;
-    if (Sure < Gone) and (Sure <> RuleGone) then
-    begin
-      Last := @FLastSteps[Figure^.Slot];
-      TakeStep(FFigures^.Items[I], Figure^, Last^);
-      if (Sure <> RuleStay) and (Sure <> (RuleStay or Missed)) and
-        ((Sure < Known) or (Sure >= Missed)) then
-        LearnStep(FFigures^.Items[I], FDoubts[I], Last^);
-    end;
-    Inc(Figure);
+    if (Sure >= Gone) or (Sure and not Missed in [RuleStay, RuleGone]) then Continue;
+    Last := @FLastSteps[FNext^.Items[I].Slot];
+    TakeStep(FFigures^.Items[I], FNext^.Items[I], Last^);
+    if (Sure < Known) or (Sure >= Missed) then LearnStep(FFigures^.Items[I], FDoubts[I], Last^);
   end;
+end;
+
+procedure TLanCoder.DropGone;
+var
+  I, Left: Integer;
+begin
+  Left := 0;
+  for I := 0 to FNext^.Count - 1 do
+  begin
+    if FDoubts[I].Sure = RuleGone then FillChar(FLastSteps[FNext^.Items[I].Slot], SizeOf(TLanStep), 0);
+    if (FDoubts[I].Sure = RuleGone) or (FDoubts[I].Sure >= Gone) then Continue;
+    if Left < I then FNext^.Items[Left] := FNext^.Items[I];
+    Inc(Left);
+  end;
+  FNext^.Count := Left;
+end;
+
+procedure TLanCoder.AddBirth(const Figure: TLanFigure);
+var
+  At: Integer;
+begin
+  At := FNext^.Count;
+  if At > LastLanSlot then Damaged;
+  while (At > 0) and (FNext^.Items[At - 1].Slot > Figure.Slot) do
+  begin
+    FNext^.Items[At] := FNext^.Items[At - 1];
+    Dec(At);
+  end;
+  if (At > 0) and (FNext^.Items[At - 1].Slot = Figure.Slot) then Damaged;
+  FNext^.Items[At] := Figure;
+  Inc(FNext^.Count);
+  FillChar(FLastSteps[Figure.Slot], SizeOf(TLanStep), 0);
 end;
 
 procedure TLanCoder.UsePredicted;
@@ -2961,101 +4094,130 @@ begin
   Predicted := FNext;
   FNext := FFigures;
   FFigures := Predicted;
+  FPredicted := False;
 end;
 
-procedure TLanCoder.CodeFigures(New: PLanFigures; Ticked: Boolean);
+procedure TLanCoder.TakePredicted;
 var
-  I, J, Count: Integer;
-  Same, MatchAll: Boolean;
+  I: Integer;
 begin
-  if FDecoding then New := nil;
-  FNext^.Count := FFigures^.Count;
-  if Ticked then PredictFigures
-  else
-  begin
-    Move(FFigures^.Items, FNext^.Items, FNext^.Count * SizeOf(TLanFigure));
-    for I := 0 to FNext^.Count - 1 do FDoubts[I].Sure := Resting;
-  end;
-  MatchAll := False;
-  if New <> nil then
-  begin
-    J := 0;
-    MatchAll := True;
-    for I := 0 to FNext^.Count - 1 do
-    begin
-      if FDoubts[I].Sure = RuleGone then Continue;
-      if (J >= New^.Count) or not SameFigure(New^.Items[J], FNext^.Items[I]) then
-      begin
-        MatchAll := False;
-        Break;
-      end;
-      Inc(J);
-    end;
-    if MatchAll and (J <> New^.Count) then MatchAll := False;
-  end;
-  Same := BitState(FAllHitModels[Ord(Ticked) * 2 + Ord(FAllHit)], MatchAll);
-  FAllHit := Same;
-  if not Same then CodeOld(New);
-  if Ticked then LearnSteps;
-  Count := 0;
-  for I := 0 to FNext^.Count - 1 do
-  begin
-    if (FDoubts[I].Sure >= Gone) or (FDoubts[I].Sure = RuleGone) then
-    begin
-      if FDoubts[I].Sure = RuleGone then FillChar(FLastSteps[FFigures^.Items[I].Slot], SizeOf(TLanStep), 0);
-      Continue;
-    end;
-    if Count < I then FNext^.Items[Count] := FNext^.Items[I];
-    Inc(Count);
-  end;
-  FNext^.Count := Count;
-  if not Same then
-  begin
-    if New <> nil then Count := New^.Count - Count;
-    Count := Digits(Hash1(cxNewCount, Ord(Ticked)), Count);
-    if (Count < 0) or (FNext^.Count + Count > LastLanSlot) then Damaged;
-    if Count > 0 then
-    begin
-      CodeNew(New, Count);
-      Exit;
-    end;
-  end;
+  LearnSteps;
+  DropGone;
+  for I := 0 to FBirthCount - 1 do AddBirth(FBirths[I]);
   UsePredicted;
 end;
 
-procedure TLanCoder.CountDay(NewDay: Boolean);
+{ Figures that are not as predicted, or not as before if no tick has passed. }
+procedure TLanCoder.CodeFigures(New: PLanFigures; Ticked: Boolean);
+var
+  I, Count: Integer;
+
+  function Holds(const Figure: TLanFigure): Boolean;
+  var
+    I: Integer;
+  begin
+    I := 0;
+    while (I < New^.Count) and (New^.Items[I].Slot < Figure.Slot) do Inc(I);
+    Result := (I < New^.Count) and SameFigure(New^.Items[I], Figure);
+  end;
+
 begin
-  if NewDay then FDayTicks := 0 else FDayTicks := MinInt(FDayTicks + 1, LongestDay);
+  if FDecoding then New := nil;
+  if Ticked then PredictTick
+  else
+  begin
+    FBirthCount := 0;
+    FNext^.Count := FFigures^.Count;
+    Move(FFigures^.Items, FNext^.Items, FNext^.Count * SizeOf(TLanFigure));
+    for I := 0 to FNext^.Count - 1 do FDoubts[I].Sure := Resting;
+  end;
+  CodeOld(New);
+  if Ticked then LearnSteps;
+  DropGone;
+  for I := 0 to FBirthCount - 1 do
+    if Bit(Hash1(cxBirth, FBirths[I].Kind), (New <> nil) and Holds(FBirths[I])) then AddBirth(FBirths[I]);
+  Count := 0;
+  if New <> nil then Count := New^.Count - FNext^.Count;
+  Count := Digits(Hash1(cxNewCount, Ord(Ticked)), Count);
+  if (Count < 0) or (FNext^.Count + Count > LastLanSlot) then Damaged;
+  if Count > 0 then
+  begin
+    CodeNew(New, Count);
+    FPredicted := False;
+  end
+  else UsePredicted;
+end;
+
+function TLanCoder.DayExpected: Boolean;
+begin
+  Result := (FClock.DayLength > 0) and (FClock.DayTicks + 1 >= FClock.DayLength);
+end;
+
+procedure TLanCoder.CountTick(NewDay: Boolean);
+begin
+  if NewDay then FClock.DayTicks := 0 else FClock.DayTicks := MinInt(FClock.DayTicks + 1, LongestDay);
+  if FClock.SeaTicks >= 0 then Inc(FClock.SeaTicks);
+end;
+
+{ What else a tick changes. }
+function TLanCoder.GrowsAfter(DayTicks: Integer): Boolean;
+begin
+  Result := (FClock.DayLength > 0) and (DayTicks <= High(Byte)) and (DayTicks in GrowthTicks);
+end;
+
+procedure TLanCoder.EndTick(NewDay: Boolean);
+begin
+  CountTick(NewDay);
+  if NewDay and (FForeseen = 0) then AdvanceHeaderDay;
+  if not GrowsAfter(FClock.DayTicks) then Exit;
+  if FForeseen > 0 then Inc(FForeseenGrowths) else GrowPalms;
 end;
 
 procedure TLanCoder.Foresee;
+begin
+  StepBack;
+  ForeseeTick;
+end;
+
+procedure TLanCoder.ForeseeTick;
 var
-  I, Count: Integer;
+  I: Integer;
   NewDay: Boolean;
 begin
   if FForeseen = 0 then
   begin
     Move(FFigures^, FKnown^, SizeOf(FFigures^.Count) + FFigures^.Count * SizeOf(TLanFigure));
     for I := 0 to FFigures^.Count - 1 do
-      FKnownSteps[FFigures^.Items[I].Slot] := FLastSteps[FFigures^.Items[I].Slot];
-    FKnownDayTicks := FDayTicks;
+      FKnownSteps[I] := FLastSteps[FFigures^.Items[I].Slot];
+    FKnownClock := FClock;
   end;
   Inc(FForeseen);
-  FNext^.Count := FFigures^.Count;
-  PredictFigures;
-  LearnSteps;
-  Count := 0;
-  for I := 0 to FNext^.Count - 1 do
-  begin
-    if FDoubts[I].Sure = RuleGone then Continue;
-    if Count < I then FNext^.Items[Count] := FNext^.Items[I];
-    Inc(Count);
-  end;
-  FNext^.Count := Count;
-  UsePredicted;
-  NewDay := FDayModels[FDayTicks] > 32768;
+  PredictTick;
+  TakePredicted;
+  NewDay := DayExpected;
   Inc(FForeseenDays, Ord(NewDay));
-  CountDay(NewDay);
+  EndTick(NewDay);
+end;
+
+{ The host's ticks were as foreseen. }
+procedure TLanCoder.KeepForeseen;
+var
+  I: Integer;
+begin
+  FKept := FForeseen;
+  FKeptDays := FForeseenDays;
+  Dec(FRun, FForeseen);
+  for I := 1 to FForeseenGrowths do GrowPalms;
+  for I := 1 to FForeseenDays do AdvanceHeaderDay;
+  FForeseenGrowths := 0;
+  FForeseenDays := 0;
+  FForeseen := 0;
+  FReplacedCount := 0;
+end;
+
+function TLanCoder.ShownGrowths: Integer;
+begin
+  Result := FGrowths + FForeseenGrowths;
 end;
 
 procedure TLanCoder.ForgetForeseen;
@@ -3065,62 +4227,209 @@ begin
   if FForeseen = 0 then Exit;
   FForeseen := 0;
   FForeseenDays := 0;
+  FForeseenGrowths := 0;
+  FPredicted := False;
   Move(FKnown^, FFigures^, SizeOf(FKnown^.Count) + FKnown^.Count * SizeOf(TLanFigure));
   for I := 0 to FKnown^.Count - 1 do
-    FLastSteps[FKnown^.Items[I].Slot] := FKnownSteps[FKnown^.Items[I].Slot];
-  FDayTicks := FKnownDayTicks;
+    FLastSteps[FKnown^.Items[I].Slot] := FKnownSteps[I];
+  FClock := FKnownClock;
   for I := FReplacedCount - 1 downto 0 do FSteps[FReplaced[I].Index] := FReplaced[I].Before;
   FReplacedCount := 0;
+end;
+
+{ Ticks as expected, before another one or the end. }
+procedure TLanCoder.CodeRun;
+begin
+  FRun := Digits(Hash1(cxRun, Ord(FLaterRun)), FRun);
+  if FRun < 0 then Damaged;
+  if not FLaterRun then FLongRun := FRun >= LongRun;
+  FLaterRun := True;
+end;
+
+procedure TLanCoder.FetchTick;
+begin
+  Fetch(@TLanCoder.Expects, 512); { and CodeTick, which follows it }
+  Fetch(@TLanCoder.TakeAhead, 128);
+  Fetch(@SameBytes, 256);
+  if FAhead > 0 then
+    with FAheads[FAheadUsed] do Fetch(@FAheadItems[First], (FAheads[FAheadUsed + 1].First - First) * SizeOf(TLanFigure));
+end;
+
+function TLanCoder.Expects(New: PLanFigures; const Tick: TLanTick): Boolean;
+var
+  First, Count, Bytes: Integer;
+begin
+  FLooked := True;
+  if FAhead > 0 then
+  begin
+    First := FAheads[FAheadUsed].First;
+    Count := FAheads[FAheadUsed + 1].First - First;
+    Bytes := Count * SizeOf(TLanFigure);
+    FPlain := (Tick.NewDay = FAheads[FAheadUsed].NewDay) and (Tick.SoundCount = 0) and (New^.Count = Count) and
+      (SameBytes(@New^.Items, @FAheadItems[First], Bytes) = Bytes);
+    Result := FPlain;
+    if Result then Exit;
+    StepBack;
+  end;
+  PredictTick;
+  FHit := IsPredicted(New^);
+  FPlain := FHit and (Tick.NewDay = DayExpected) and (Tick.SoundCount = 0);
+  Result := FPlain;
 end;
 
 function TLanCoder.CodeTick(New: PLanFigures; var Tick: TLanTick): Boolean;
 var
   I: Integer;
+
+  procedure TakeExpected;
+  begin
+    PredictTick;
+    TakePredicted;
+    EndTick(Tick.NewDay);
+  end;
+
 begin
+  Result := True;
+  if FDecoding then
+  begin
+    Tick.SoundCount := 0;
+    if not FRunRead then
+    begin
+      CodeRun;
+      FRunRead := True;
+      if FRun >= FForeseen then KeepForeseen else ForgetForeseen;
+    end;
+    if FKept > 0 then
+    begin
+      Dec(FKept);
+      Tick.NewDay := FKeptDays > 0;
+      Dec(FKeptDays, Ord(Tick.NewDay));
+      Exit;
+    end;
+    if FRun > 0 then
+    begin
+      Dec(FRun);
+      Tick.NewDay := DayExpected;
+      TakeExpected;
+      Exit;
+    end;
+    FRunRead := False;
+  end
+  else
+  begin
+    if (New <> nil) and not FLooked then Expects(New, Tick);
+    FLooked := False;
+    if (New <> nil) and FPlain then
+    begin
+      Inc(FRun);
+      if FAhead > 0 then TakeAhead else TakeExpected;
+      if (FAhead = 0) and (FRun >= SteadyRun) then LookAhead;
+      Exit;
+    end;
+    StepBack;
+    CodeRun;
+    FRun := 0;
+  end;
   Result := Flag(lfTick, New <> nil);
   if not Result then Exit;
-  CodeFigures(New, True);
-  Tick.NewDay := BitState(FDayModels[FDayTicks], Tick.NewDay);
-  CountDay(Tick.NewDay);
-  if Tick.NewDay then AdvanceHeaderDay;
-  if FDecoding then Tick.SoundCount := 0;
+  if Flag(lfHit, FHit) then
+  begin
+    PredictTick;
+    TakePredicted;
+  end
+  else CodeFigures(New, True);
+  Tick.NewDay := DayExpected xor Flag(lfDay, Tick.NewDay <> DayExpected);
+  EndTick(Tick.NewDay);
   I := 0;
   while Flag(lfSound, I < Tick.SoundCount) do
   begin
     if I = MaxTickSounds then Damaged;
     with Tick.Sounds[I] do
     begin
-      Effect := Number(lnEffect, Effect);
-      TileX := Number(lnTileX, TileX);
-      TileY := Number(lnTileY, TileY);
+      if Bit(Hash1(cxSound, 0), Effect = FLastEffect) then Effect := FLastEffect
+      else Effect := ByteValue(Hash1(cxSound, 1), Effect);
+      FLastEffect := Effect;
+      { Most come from the figure that has just appeared. }
+      if Bit(Hash1(cxSound, 2), TileX + TileY shl 16 = FNewPlace) then
+      begin
+        TileX := FNewPlace and High(Byte);
+        TileY := FNewPlace shr 16 and High(Byte);
+      end
+      else
+      begin
+        TileX := Number(lnTileX, TileX);
+        TileY := Number(lnTileY, TileY);
+      end;
     end;
     Inc(I);
     if FDecoding then Tick.SoundCount := I;
   end;
 end;
 
-procedure TLanCoder.CodeReport(var Report: TLanReport; const New: TLanWorld; Moved: PLanFigures);
+{ The sharks and whales of an island as old as FClock.SeaTicks. }
+procedure TLanCoder.ReplaySea;
+var
+  Ticks: Integer;
 begin
-  if Flag(lfTurn, Report.Turn <> FTurn) then FTurn := Number(lnTurn, Report.Turn);
+  Ticks := FClock.SeaTicks;
+  FClock.SeaTicks := 0;
+  while FClock.SeaTicks < Ticks do
+  begin
+    PredictTick;
+    TakePredicted;
+    Inc(FClock.SeaTicks);
+  end;
+end;
+
+procedure TLanCoder.CodeReport(var Report: TLanReport; const New: TLanWorld; Moved: PLanFigures);
+var
+  First: Boolean;
+  NextTurn: Integer;
+begin
+  First := not FHasWorld;
+  FPredicted := False;
+  if First then
+  begin
+    FTickTime := UsualTickTime;
+    FClock.DayLength := UsualDay;
+  end;
+  if Flag(lfTurn, Report.Turn <> FTurn) then
+  begin
+    if FTurn = 0 then NextTurn := FLastTurn + 1 else NextTurn := 0;
+    FTurn := NextTurn + Number(lnTurn, Report.Turn - NextTurn);
+    if FTurn <> 0 then FLastTurn := FTurn;
+  end;
   if FDecoding then
   begin
     Report.Turn := FTurn;
     Report.Answered := 0;
     Report.Ping := 0;
-    Report.TickTime := FTickTime;
   end;
   if Flag(lfAnswered, Report.Answered <> 0) then Report.Answered := Number(lnAnswered, Report.Answered);
   if Flag(lfPing, Report.Ping <> 0) then Report.Ping := Number(lnPing, Report.Ping);
   if Flag(lfTickTime, Report.TickTime <> FTickTime) then
+    Inc(FTickTime, Number(lnTickTime, Report.TickTime - FTickTime));
+  Report.TickTime := FTickTime;
+  if Flag(lfSea, Report.Clock.SeaTicks <> FClock.SeaTicks) then
   begin
-    FTickTime := Number(lnTickTime, Report.TickTime);
-    Report.TickTime := FTickTime;
+    Inc(FClock.SeaTicks, Number(lnSea, Report.Clock.SeaTicks - FClock.SeaTicks));
+    if (FClock.SeaTicks < NoSea) or (FClock.SeaTicks > MaxSeaTicks) then Damaged;
   end;
+  if First and (FClock.SeaTicks > 0) then FClock.DayTicks := FClock.SeaTicks mod UsualDay;
+  if Flag(lfCalendar, (Report.Clock.DayTicks <> FClock.DayTicks) or (Report.Clock.DayLength <> FClock.DayLength)) then
+  begin
+    Inc(FClock.DayTicks, Number(lnDayTicks, Report.Clock.DayTicks - FClock.DayTicks));
+    Inc(FClock.DayLength, Number(lnDayLength, Report.Clock.DayLength - FClock.DayLength));
+    if (FClock.DayTicks < 0) or (FClock.DayTicks > LongestDay) or (FClock.DayLength < 0) or (FClock.DayLength > LongestDay) then Damaged;
+  end;
+  Report.Clock := FClock;
   Report.HasWorld := Flag(lfWorld, Report.HasWorld);
   if Report.HasWorld then CodeWorld(New);
-  Report.Moved := Flag(lfMoved, Report.Moved);
+  if First and FSeeded and (FClock.SeaTicks <= LongestReplay) then ReplaySea;
+  Report.Moved := Flag(lfMoved, (Moved <> nil) and not SameLanFigures(Moved^, FFigures^));
   if Report.Moved then CodeFigures(Moved, False);
   Report.OnTime := Flag(lfOnTime, Report.OnTime);
+  Report.Stands := Flag(lfStands, Report.Stands);
 end;
 
 procedure TLanCoder.FinishEncodingBuf(var Data: Pointer; var Bytes: Integer);

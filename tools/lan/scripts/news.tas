@@ -17,10 +17,10 @@ build guest 300,150
 expect balance2 < mark
 sleep 9
 key host 0
-window host "Holiday Island HD" 411x217
+window host "Holiday Island Plus" 411x217
 click host 35 149                   # Spread rumors
 click host 362 199                  # Proceed
-window host "Holiday Island HD" 800x600
+window host "Holiday Island Plus" 800x600
 mark
 click host 293 145
 expect balance1 < mark 10

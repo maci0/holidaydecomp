@@ -1,6 +1,6 @@
 # The launcher's way into a match, chat both ways, the keys of the HD game, and a guest who comes back.
 start host /en /size=800x600 /name=Anna /guest=172.16.0.0
-window host "Holiday Island HD" 500x334
+window host "Holiday Island Plus" 500x334
 drag host 392 228 340 228           # no rivals
 click host 408 316                  # 2 players
 window host "Holiday Island LAN - Host" 430x120
@@ -8,7 +8,7 @@ start guest /de /size=800x600 /name=Ben
 asked
 click host 245 92                   # another address than the invited one: the host is asked
 connected
-window host "Holiday Island HD" 800x600
+window host "Holiday Island Plus" 800x600
 window guest "Holiday Island LAN - Gast" 800x600
 named 2 Ben
 sleep 1.5
@@ -55,18 +55,18 @@ key host k
 window host Keys *
 shot host chat-keys
 key host Return
-window host "Holiday Island HD" 800x600
+window host "Holiday Island Plus" 800x600
 
 # the added keys work in the panels too
 key guest 5
-window guest "Holiday Island LAN - Gast" 44?x385
+window guest "Holiday Island LAN - Gast" 44?x38?
 key guest t
 sleep 0.3
 type guest "Wer zahlt?"
 key guest Return
 sleep 0.5
 expect chats2 == 2
-window guest "Holiday Island LAN - Gast" 44?x385
+window guest "Holiday Island LAN - Gast" 44?x38?
 key guest j
 key guest ctrl+F8
 sleep 1

@@ -134,7 +134,7 @@ Both computers need matching LAN protocol, full data pack and `WAVEMIX.DLL`. Gra
 
 Host simulates and sends the island on join, then only compressed changes. Each side renders and pans independently.
 
-The guest's game makes each tick at the moment when the host's does and works out by itself where cars and visitors go next and when a day begins (`TLanCoder.Foresee`). The host works out the same, so it knows what the guest shows. If that differs from its own game where the guest's player looks, or the island or the guest's balance changes, it sends the difference at once; the rest follows within 30 ticks. The guest's clock follows the messages that take the shortest way and runs ahead of them by half the time there and back (`TLanPeer.SetClock`).
+The guest's game makes each tick at the moment when the host's does and works out by itself where cars and visitors go next and when a day begins (`TLanCoder.Foresee`). The host works out the same, so it knows what the guest shows. If that differs from its own game where the guest's player looks, or the island or the guest's balance changes, it sends the difference at once; the rest follows within ten seconds. The guest's clock follows the messages that take the shortest way and runs ahead of them by half the time there and back (`TLanPeer.SetClock`).
 
 What the guest's player does leaves for the host first and then shows at once: the guest's game carries it out by the same rules and with the same random numbers (`LANCMD.PAS`). The host checks it against the game rules and carries it out as company 2, or company 1 if shared. If both agree, the next world only counts it as answered. If the host refuses, its world leaves at once and the guest takes back what it did. Until the answer, the guest repeats its open actions on each world that arrives. Only sabotage waits for the host. What the host's player builds leaves before the host's own screen shows it (`LANGAME.ShareAction`).
 
@@ -142,7 +142,7 @@ Two companies share a calendar with separate land, buildings, balances, loans an
 
 Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ, because it draws and places buildings itself.
 
-Guest's `WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN008`). Hosts and the launcher lobby reject mismatched tags. Bump the tag (and sync `HELLO` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
+`WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN009`), whose number opens the guest's hello. Hosts and the launcher lobby reject mismatched versions. Bump the tag (and sync `VERSION` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
 
 If the guest disconnects, the host continues and the guest can rejoin; the host lets in the address it accepted before without asking.
 
@@ -154,7 +154,7 @@ No window stops the game for the other player. LAN games have no pause, only the
 
 Limits: a generated island; no scenarios, auctions, scripted disasters or insurance. Traffic is unencrypted; use a trusted LAN.
 
-Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps. `LANCURS.PAS` sends it as a place on the island, at most every 15 ms and only while the other player's view shows it; otherwise it travels with the next message. Host sends island sounds in the guest's view with their place (3 bytes, `LANSOUND.PAS`) in the tick they belong to.
+Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps. `LANCURS.PAS` sends it as a place on the island, at most every 120 ms and only while the other player's view shows it; otherwise it travels with the next message. Host sends island sounds in the guest's view with their place (3 bytes, `LANSOUND.PAS`) in the tick they belong to.
 
 The strip beside the lower scrollbar shows connection state, B/s and the time a message takes there and back in ms; it turns yellow if a message from the other computer is 2 seconds late. The network key at the right end of the tool buttons shows a tick when connected, dots while waiting and a cross when the connection is gone. Clicking either toggles Ctrl+F8: directional B/s, network jitter (guest: how far ticks arrive from when they were due; host: how much the time there and back varies), time there and back, work per game tick for the connection, and time from a message's arrival to the frame that shows it.
 

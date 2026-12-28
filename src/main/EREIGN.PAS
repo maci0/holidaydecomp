@@ -40,7 +40,7 @@ procedure AdvanceEventActors;
 implementation
 
 {$IFDEF ENGLISH}
-uses {$IFDEF PLUS}LANSOUND, MAPRENDER, PLUSVIEW, {$ENDIF}
+uses {$IFDEF PLUS}LANCODE, LANSOUND, MAPRENDER, PLUSVIEW, {$ENDIF}
   WinProcs, WinTypes, DUMMY, BACKGROU, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
@@ -958,9 +958,21 @@ var
   PackedTile: LongInt{$IFNDEF WIN32} absolute X{$ENDIF};
   PairOffsets: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
   QuadOffsets: TSpawnOffsetQuadView absolute SCHLUSS.Data3200;
+{$IFDEF PLUS}
+  SavedSeed: LongInt;
+{$ENDIF}
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
   begin
+{$IFDEF PLUS}
+    { The guest's game draws the same places. }
+    SavedSeed := RandSeed;
+    if DATEN.LanMatch then
+    begin
+      RandSeed := LANCODE.SeaSeed(MAP.LanSeaTicks);
+      Inc(MAP.LanSeaTicks);
+    end;
+{$ENDIF}
     X := Random(MAP.LastMapTileIndex);
     Y := Random(MAP.LastMapTileIndex);
     if (DUMMY.ReadBoundedTerrainSlopeKind(X, Y) = MAP.FlatTerrainSlopeKind) and
@@ -985,6 +997,9 @@ begin
       ANIM.SpawnActorAtPosition({$IFDEF WIN32}GFX.PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, MAP.WhaleActorKind);
       Inc(MAP.SpawnedWhaleCount);
     end;
+{$IFDEF PLUS}
+    if DATEN.LanMatch then RandSeed := SavedSeed;
+{$ENDIF}
     for GridRow := 0 to 60 do
       for GridColumn := 0 to 10 do
       begin

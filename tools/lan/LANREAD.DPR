@@ -1,6 +1,7 @@
 program LANREAD;
-{ Decodes a host's state messages for wire.py. Reads a size and that many bytes from standard input, or -1 before a new
-  connection. Answers each message with a TReply and the world. A size of -1 means a damaged message. }
+{ Decodes a host's state messages for wire.py. Reads a size and that many bytes from standard input, or -1 and the header
+  of a new match before a new connection. Answers each message with a TReply and the world. A size of -1 means a damaged
+  message. }
 
 {$APPTYPE CONSOLE}
 
@@ -73,13 +74,16 @@ end;
 var
   Size: LongInt;
   Body: AnsiString;
+  Start: array[0..LanHeaderBytes - 1] of Char;
 begin
   Coder := TLanCoder.Create;
   while ReadExactly(Size, SizeOf(Size)) do
     if Size < 0 then
     begin
+      if not ReadExactly(Start, SizeOf(Start)) then Break;
       Coder.Free;
       Coder := TLanCoder.Create;
+      Coder.KnowStart(Start);
     end
     else
     begin

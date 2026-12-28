@@ -55,12 +55,25 @@ const
   AllModeButtons = 23;
 
 {$IFDEF PLUS}
+type
+  TMapChange = record
+    Left, Top, Width, Height: SmallInt; { tiles, some of them perhaps over the edge }
+  end;
+
 var
   HDMapWidth, HDMapHeight, HDColumnInset, HDRowInset, HDLastColumn: Integer;
   MapRedrawn: Boolean; { the window may show an older map; FRAMES repaints it and clears this }
+  { Where the map last changed for a player to see: the change with number N is at N mod (High(MapChanges) + 1). Each asks
+    for a redraw, and a rating that comes with another mark for one of the overview. }
+  MapChanges: array[0..63] of TMapChange;
+  MapChangeCount: Integer;
+procedure NoteMapChange(TileX, TileY, TileWidth, TileHeight: Integer);
 { Between these two, RedrawMapRect only notes its columns. The second draws each noted column once. }
 procedure HoldMapColumns;
 procedure DrawHeldMapColumns;
+{ RedrawMapRect for a tile with a new structure, variant or ground at the same height. While the columns are held, only the
+  rows that its old or its new picture reaches are drawn. }
+procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
 procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
 procedure RefreshMapAtlasHandles;
 {$ENDIF}
@@ -104,9 +117,33 @@ type
   PMainMapImageView = ^TMainMapImageView;
 
 {$IFDEF PLUS}
+const
+  WholeColumn = -1;
+  EndOfColumn = MaxInt div 2;
+  ReachBelow = 48; { no picture reaches farther below the place of its tile, }
+  ReachAbove = 15 * 16; { and none farther above }
+  RatingMarkCount = 11;
+  OwnerMarkCount = 8;
+
 var
   HoldingColumns: Boolean;
-  HeldColumns: array[0..1023] of Boolean;
+  { The rows of pixels to draw; none if Bottom is 0. }
+  HeldColumns: array[0..1023] of record Top, Bottom: SmallInt; end;
+  TileReach: Integer = WholeColumn; { how many pixels above its place the tile to redraw reaches }
+  BandTop: Integer; { the rows that RenderMapColumns draws }
+  BandBottom: Integer = EndOfColumn;
+
+procedure NoteMapChange(TileX, TileY, TileWidth, TileHeight: Integer);
+begin
+  with MapChanges[MapChangeCount and High(MapChanges)] do
+  begin
+    Left := TileX;
+    Top := TileY;
+    Width := TileWidth;
+    Height := TileHeight;
+  end;
+  Inc(MapChangeCount);
+end;
 
 { Every two columns repeat the native parity pattern one tile farther along each axis. }
 procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
@@ -719,6 +756,15 @@ begin
 {$ENDIF}
     R.RowParity := (1 - R.ColumnParity + StartRow) mod 2;
     R.GroundMaskPending := False;
+{$IFDEF PLUS}
+    while R.ScreenY + 2 * ReachBelow <= BandTop do
+    begin
+      R.ScreenY := R.ScreenY + 16;
+      R.WorldX := R.WorldX + R.RowStepX^[MapFacing, R.RowParity];
+      R.WorldY := R.WorldY + R.RowStepY^[MapFacing, R.RowParity];
+      R.RowParity := 1 - R.RowParity;
+    end;
+{$ENDIF}
     repeat
       Painted := 0;
       if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and
@@ -990,8 +1036,8 @@ begin
       R.WorldX := R.WorldX + R.RowStepX^[MapFacing, R.RowParity];
       R.WorldY := R.WorldY + R.RowStepY^[MapFacing, R.RowParity];
       R.RowParity := 1 - R.RowParity;
-    until Painted = 0;
-    for {$IFDEF WIN32}ExtraRowIndex{$ELSE}R.ExtraRowIndex{$ENDIF} := 1 to 15 do
+    until (Painted = 0){$IFDEF PLUS} or (R.ScreenY >= BandBottom + ReachAbove){$ENDIF};
+    for {$IFDEF WIN32}ExtraRowIndex{$ELSE}R.ExtraRowIndex{$ENDIF} := 1 to {$IFDEF PLUS}15 * (1 - Painted){$ELSE}15{$ENDIF} do
     begin
 {$IFDEF WIN32}
       R.ExtraRowIndex := ExtraRowIndex;
@@ -1088,6 +1134,23 @@ begin
 end;
 {$F+}
 
+{$IFDEF PLUS}
+procedure HoldColumnRows(First, Last, Top, Bottom: Integer);
+var
+  Column: Integer;
+begin
+  Top := MaxInt32(Top, 0);
+  Bottom := MinInt32(Bottom, HDMapHeight);
+  if Top >= Bottom then Exit;
+  for Column := MaxInt32(First + HDColumnInset, 0) to MinInt32(Last + HDColumnInset, HDLastColumn) do
+  begin
+    if HeldColumns[Column].Bottom = 0 then HeldColumns[Column].Top := Top;
+    HeldColumns[Column].Top := MinInt32(HeldColumns[Column].Top, Top);
+    HeldColumns[Column].Bottom := MaxInt32(HeldColumns[Column].Bottom, Bottom);
+  end;
+end;
+
+{$ENDIF}
 { ADDRESS: MAIN 0x000a21f9 }
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
 var
@@ -1096,6 +1159,9 @@ var
   ViewY: SmallInt absolute ViewportOriginY;
   ViewBias: SmallInt absolute ViewportParityBias;
 begin
+{$IFDEF PLUS}
+  NoteMapChange(TileX, TileY, TileWidth, TileHeight);
+{$ENDIF}
   case Byte(DATEN.MapFacing) of
     0:
       begin
@@ -1140,8 +1206,60 @@ begin
       end;
   end;
   if IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight) then
+{$IFDEF PLUS}
+    if TileReach <> WholeColumn then
+      HoldColumnRows(FirstColumn, LastColumn, (LowerRow + HDRowInset - 1) * 16 - TileReach,
+        (UpperRow + HDRowInset - 1) * 16 + ReachBelow)
+    else
+{$ENDIF}
     RedrawMapColumnRange(FirstColumn, LastColumn);
 end;
+
+{$IFDEF PLUS}
+procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
+var
+  Defs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
+  Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
+  Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
+
+  function PictureTop(Kind, Variant: Byte): Integer;
+  var
+    Picture, Mark: ^GFX.TBuildingSpritePosition;
+    I: Integer;
+  begin
+    Result := MaxInt32(Background.HeightBias, 32);
+    if Kind = EmptyStructureTileKind then Exit;
+    Variant := RotateTileKindAndFrame(PTileKindView(@Kind)^, Variant);
+    Picture := @Objects^[Defs^[Kind].FirstObjectIndex + Variant mod Defs^[Kind].FramePeriod];
+    Result := MaxInt32(Result, Picture^.Top);
+    if (Picture^.Overlay < 1) or (DATEN.OwnershipOverlayFlag or DATEN.MapOverlayFlags[DATEN.MapOverlayRating] = 0) then Exit;
+    { The marks of a building's size, of which it may lose one and get another. }
+    Mark := RenderRatingMarkRectsPtr;
+    Inc(Mark, (Picture^.Overlay - 1) * RatingMarkCount);
+    for I := 1 to RatingMarkCount do
+    begin
+      Result := MaxInt32(Result, Mark^.Top);
+      Inc(Mark);
+    end;
+    if DATEN.OwnershipOverlayFlag = 0 then Exit;
+    Mark := RenderOwnerMarkRectsPtr;
+    Inc(Mark, (Picture^.Overlay - 1) * OwnerMarkCount);
+    for I := 1 to OwnerMarkCount do
+    begin
+      Result := MaxInt32(Result, Mark^.Top);
+      Inc(Mark);
+    end;
+  end;
+
+begin
+  { A storm surge lifts the sea. }
+  if HoldingColumns and MAPRENDER.MapReady and (DATEN.StormSurgeActive = 0) then
+    TileReach := GetMaxCellHeight(TileX, TileY) * 9 + MaxInt32(PictureTop(OldKind, OldVariant),
+      PictureTop(StructureTileKindMap^[TileX, TileY], TileVisualVariantMap^[TileX, TileY]));
+  RedrawMapRect(TileX, TileY, 1, 1);
+  TileReach := WholeColumn;
+end;
+{$ENDIF}
 
 { ADDRESS: MAIN 0x000a245b }
 function IsMapTileVisible(TileX, TileY: Integer): Boolean;
@@ -1225,13 +1343,13 @@ end;
 procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);
 begin
 {$IFDEF PLUS}
-  Inc(FirstColumn, HDColumnInset);
-  Inc(LastColumn, HDColumnInset);
   if HoldingColumns then
   begin
-    for FirstColumn := MaxInt32(FirstColumn, 0) to MinInt32(LastColumn, HDLastColumn) do HeldColumns[FirstColumn] := True;
+    HoldColumnRows(FirstColumn, LastColumn, 0, HDMapHeight);
     Exit;
   end;
+  Inc(FirstColumn, HDColumnInset);
+  Inc(LastColumn, HDColumnInset);
   if (LastColumn >= 0) and (FirstColumn <= HDLastColumn) then
     RenderMapColumns(MaxInt32(FirstColumn, 0), MinInt32(LastColumn, HDLastColumn), 0);
 {$ELSE}
@@ -1255,14 +1373,25 @@ begin
   while First <= HDLastColumn do
   begin
     Last := First;
-    while (Last <= HDLastColumn) and HeldColumns[Last] do
+    BandTop := HDMapHeight;
+    BandBottom := 0;
+    while (Last <= HDLastColumn) and (HeldColumns[Last].Bottom > 0) do
     begin
-      HeldColumns[Last] := False;
+      BandTop := MinInt32(BandTop, HeldColumns[Last].Top);
+      BandBottom := MaxInt32(BandBottom, HeldColumns[Last].Bottom);
+      HeldColumns[Last].Bottom := 0;
       Inc(Last);
     end;
-    if Last > First then RenderMapColumns(First, Last - 1, 0);
+    if Last > First then
+    begin
+      MAPRENDER.DrawOnlyRows(BandTop, BandBottom);
+      RenderMapColumns(First, Last - 1, 0);
+      MAPRENDER.DrawOnlyRows(0, MaxInt);
+    end;
     First := Last + 1;
   end;
+  BandTop := 0;
+  BandBottom := EndOfColumn;
 end;
 
 {$ENDIF}

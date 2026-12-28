@@ -11,9 +11,10 @@ from dataclasses import dataclass, field
 PORT = 17492
 MAX_HEADER = 4  # bytes: kind + size * 8, seven bits to a byte, lowest first
 REPLY = struct.Struct("<6i")
-MOMENTS = {0: "pointer", 3: "sound", 4: "pointer", 9: "view", 15: "news"}  # by size, as LANPLAY.PAS tells them apart
+MOMENTS = {0: "pointer", 2: "view", 3: "pointer", 4: "pointer", 5: "sound", 7: "view", 15: "news"}  # by size, as LANPLAY.PAS tells them apart
 MAX_STATE = 8 * 1024 * 1024
-HELLO = b"Holiday LAN protocol HILAN008"  # WireHello in LANPLAY.PAS
+HELLO = struct.Struct("<HI")  # THello in LANPLAY.PAS: the version and a checksum of the start header, prices and building data included
+VERSION = 9  # the number in WireHello
 KINDS = {0: "moment", 1: "hello", 2: "approved", 3: "declined", 4: "busy", 5: "state", 6: "action", 7: "note"}
 MAP_SIDE = 251
 GRID = MAP_SIDE * MAP_SIDE
@@ -22,6 +23,26 @@ GRIDS = ("height", "ground", "structure", "slope", "variant", "owner", "rating")
 HEADER_BYTES = 21216
 WORLD_MAP_BYTES = GRID * len(GRIDS) + COARSE + 126 * MAP_SIDE * 2
 RECORD_BYTES = {"placements": 8, "first": 15, "second": 15, "regions": 9}
+
+
+def start_header() -> bytes:
+    """What LANWORLD.CopyStart makes, without the prices and building data, which no script compares."""
+    header = bytearray(HEADER_BYTES)
+    struct.pack_into("<H7B", header, 0, 7, 2, 0, 2, 0, 1, 1, 1)
+    struct.pack_into("<H9B", header, 275, 1996, *range(9))
+    loan, interest, charge = 2_000_000, 9_999, 500
+    for i in (0, 1):
+        header[286 + 33 * i:295 + 33 * i] = b"\x08Player %d" % (i + 1)
+        header[21174 + 17 * i:21176 + 17 * i] = b"\x01\x01"
+        for at, amount in ((550, loan - interest - charge), (582, loan), (614, interest)):
+            struct.pack_into("<i", header, at + 4 * i, amount)
+        header[690 + i] = 50
+        struct.pack_into("<2i", header, 792 + 116 * i, -interest, -charge)
+    for i, (most, least) in enumerate(((1, -1), (1, -1), (2, 0), (100, 1))):  # the graphs of the finance window
+        struct.pack_into("<2iB", header, 932 + 3850 * i + 3840, most, least, 1)
+    struct.pack_into("<960i", header, 932 + 3850 * 3, *[50] * 960)
+    struct.pack_into("<i", header, 20960, charge)  # the coder books it every month
+    return bytes(header)
 
 
 @dataclass
@@ -85,7 +106,7 @@ class StateReader:
 
     def restart(self) -> None:
         """A new connection starts without a world."""
-        self.send(struct.pack("<i", -1))
+        self.send(struct.pack("<i", -1) + start_header())
 
     def send(self, data: bytes) -> None:
         assert self.process.stdin
@@ -142,7 +163,7 @@ class Decoder:
             body = bytes(self.buffer[start:start + size])
             del self.buffer[:start + size]
             kind = KINDS[number]
-            if kind == "hello" and body != HELLO:
+            if kind == "hello" and (len(body) != HELLO.size or HELLO.unpack(body)[0] != VERSION):
                 raise ValueError(f"unknown version {body!r}")
             self.packets[kind] += 1
             self.traffic[kind] += start + size

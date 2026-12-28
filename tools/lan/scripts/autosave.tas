@@ -9,7 +9,7 @@ stop guest
 stop host
 sleep 1
 start host /en /size=800x600 /guest=172.16.0.0
-window host "Holiday Island HD" 500x334
+window host "Holiday Island Plus" 500x334
 click host 250 316                  # Load LAN game
 window host "Load LAN game" *          # offers the newest save
 sleep 1.5

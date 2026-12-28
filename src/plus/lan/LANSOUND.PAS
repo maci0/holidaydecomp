@@ -10,11 +10,14 @@ function HeardAt(X, Y: Integer): Boolean;
 function HeardHere: Boolean;
 { Passes a sound on to the guest. False if this computer stays silent. }
 function PlaysHere(Effect: Word): Boolean;
-function PlayFromHost(const Sound: TLanSound): Boolean;
-{ This computer's sounds wait until PlayHeldSounds. }
-procedure HoldSounds;
+{ For PlayHeldSounds, if this player hears it. }
+function HoldFromHost(const Sound: TLanSound): Boolean;
+{ Those that this computer makes between HoldSounds(True) and HoldSounds(False) wait until PlayHeldSounds. To start one takes
+  longer than to draw what it belongs to. }
+procedure HoldSounds(Holds: Boolean);
 procedure PlayHeldSounds;
-procedure EndHostTick(NewDay: Boolean; Pace: Integer);
+{ DayTicks counts the ticks of this day. }
+procedure EndHostTick(DayTicks, Pace: Integer);
 { The host's game counts the time before a sound may play again as it moves the figures. The guest's does it here. }
 procedure CountReplayDelays;
 
@@ -33,7 +36,7 @@ var
   Placed, PlaceVisible: Boolean;
   SentAt: array[1..SoundEffectCount] of DWORD;
   Holding: Boolean;
-  Held: array[0..7] of Word;
+  Held: array[0..7] of Word; { no more play at the same time }
   HeldCount: Integer;
 
 function HeardAt(X, Y: Integer): Boolean;
@@ -75,20 +78,25 @@ begin
   Placed := False;
 end;
 
+procedure Hold(Effect: Word);
+begin
+  if HeldCount > High(Held) then Exit;
+  Held[HeldCount] := Effect;
+  Inc(HeldCount);
+end;
+
 function PlaysHere(Effect: Word): Boolean;
 begin
   if Placed then Result := PlaceVisible else Result := not ActsForGuest;
   if Placed or ActsForGuest then PassOn(Effect);
   if not Result or not Holding then Exit;
   Result := False;
-  if HeldCount > High(Held) then Exit;
-  Held[HeldCount] := Effect;
-  Inc(HeldCount);
+  Hold(Effect);
 end;
 
-procedure HoldSounds;
+procedure HoldSounds(Holds: Boolean);
 begin
-  Holding := True;
+  Holding := Holds;
 end;
 
 procedure PlayHeldSounds;
@@ -100,18 +108,23 @@ begin
   HeldCount := 0;
 end;
 
-function PlayFromHost(const Sound: TLanSound): Boolean;
+function HoldFromHost(const Sound: TLanSound): Boolean;
 begin
   Result := (Sound.Effect >= 1) and (Sound.Effect <= SoundEffectCount);
-  if not Result then Exit;
-  if (Sound.TileX = Everywhere) or DARSTELL.IsMapTileVisible(Sound.TileX, Sound.TileY) then
-    WAVEFX.PlaySoundEffect(Sound.Effect);
+  if Result and ((Sound.TileX = Everywhere) or DARSTELL.IsMapTileVisible(Sound.TileX, Sound.TileY)) then
+    Hold(Sound.Effect);
 end;
 
-procedure EndHostTick(NewDay: Boolean; Pace: Integer);
+procedure EndHostTick(DayTicks, Pace: Integer);
+var
+  Clock: TLanClock;
 begin
   Placed := False;
-  LANPLAY.EndHostTick(NewDay, Pace);
+  Clock.DayTicks := DayTicks;
+  Clock.DayLength := DATEN.GameSpeedPeriod * 6;
+  if DATEN.ActorProcessingOptions.AnimationsEnabled = 0 then Clock.SeaTicks := NoSea
+  else Clock.SeaTicks := MAP.LanSeaTicks;
+  LANPLAY.EndHostTick(Clock, Pace);
 end;
 
 procedure CountReplayDelays;

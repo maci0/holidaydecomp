@@ -688,8 +688,16 @@ begin
               SpriteCycle.SpriteOffsets[Actors^[ActorIndex].KindSpecificCounter mod 28 + 22] + 24;
             if Actors^[ActorIndex].KindSpecificCounter mod 28 = 0 then
             begin
+{$IFDEF PLUS}
+              { In a LAN game one player's view must not lead the whales of both. }
+              Frame.ProbeTileX := Actors^[ActorIndex].TileX +
+                Rotations.Steps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 0];
+              Frame.ProbeTileY := Actors^[ActorIndex].TileY +
+                Rotations.Steps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 1];
+{$ELSE}
               Frame.ProbeTileX := Actors^[ActorIndex].TileX + Rotations.Steps[DATEN.MapFacing, 0];
               Frame.ProbeTileY := Actors^[ActorIndex].TileY + Rotations.Steps[DATEN.MapFacing, 1];
+{$ENDIF}
               if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < MAP.LastMapTileIndex) and (Frame.ProbeTileY > 0) and
                 (Frame.ProbeTileY < MAP.LastMapTileIndex) then
               begin

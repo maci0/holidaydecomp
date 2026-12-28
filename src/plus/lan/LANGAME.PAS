@@ -27,6 +27,9 @@ uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, S
 
 const
   AllOverviewLayers = 63;
+  RatingLayer = 16;
+  FewTiles = 40; { changed ones that the overview draws in several areas }
+  NearTile = 4; { tiles between two that share one }
   MaxCompanyCount = 8;
   NameAction = 'N'; { followed by the guest's name; the other actions are in LANCMD }
   WelcomeDelay = 4; { polls, in which the guest's name arrives }
@@ -68,6 +71,7 @@ type
   public
     procedure ShowText(const Text: AnsiString); override;
     procedure Capture(var World: TLanWorld); override;
+    procedure FetchTick(const Known: TLanWorld); override;
     procedure CaptureFigures(var Figures: TLanFigures); override;
     function GuestMayAct: Boolean; override;
     function IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean; override;
@@ -75,6 +79,8 @@ type
     function Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean; override;
     function ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean; override;
     procedure ShowDate(DaysAhead: Integer); override;
+    procedure ShowPalms(Growths: Integer); override;
+    procedure CopyStart(Start: PChar); override;
     function PlaySound(const Sound: TLanSound): Boolean; override;
     function ShowNews(const News: TLanNews): Boolean; override;
     procedure ShowChanges(Ticked: Boolean); override;
@@ -143,7 +149,7 @@ end;
 
 function TGameSide.PlaySound(const Sound: TLanSound): Boolean;
 begin
-  Result := LANSOUND.PlayFromHost(Sound);
+  Result := LANSOUND.HoldFromHost(Sound);
 end;
 
 procedure TGameSide.ShowText(const Text: AnsiString);
@@ -362,6 +368,11 @@ begin
   Result := LANPLAY.Connected and not LanSimulationPaused and ((Game = nil) or not Game.Saving);
 end;
 
+procedure TGameSide.FetchTick(const Known: TLanWorld);
+begin
+  LANWORLD.FetchTick(Known);
+end;
+
 procedure TGameSide.CaptureFigures(var Figures: TLanFigures);
 begin
   LANWORLD.CaptureFigures(Figures);
@@ -388,15 +399,28 @@ begin
   LANWORLD.ShowDate(DaysAhead);
 end;
 
+procedure TGameSide.ShowPalms(Growths: Integer);
+begin
+  LANWORLD.ShowPalms(Growths);
+end;
+
+procedure TGameSide.CopyStart(Start: PChar);
+begin
+  LANWORLD.CopyStart(Start);
+end;
+
 procedure TGameSide.ShowChanges(Ticked: Boolean);
 var
   Main: THauptschirm;
 begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
-  if (Game = nil) or FRAMES.IsBusy then Exit;
-  if Ticked and Main.AnimationsTimer.Enabled then Main.AnimationsTimerTimer(nil)
-  else if LanGuest then FRAMES.MoveFigures;
-  FRAMES.DrawSoon;
+  if (Game <> nil) and not FRAMES.IsBusy then
+  begin
+    if Ticked and Main.AnimationsTimer.Enabled then Main.AnimationsTimerTimer(nil)
+    else if LanGuest then FRAMES.MoveFigures;
+    FRAMES.DrawSoon;
+  end;
+  LANSOUND.PlayHeldSounds;
 end;
 
 procedure PlayGuestTick;
@@ -410,7 +434,7 @@ procedure ShareAction(Action: TAction);
 begin
   DARSTELL.HoldMapColumns;
   GFX.HoldInfoText;
-  LANSOUND.HoldSounds;
+  LANSOUND.HoldSounds(True);
   try
     Action;
     LANPLAY.Publish;
@@ -427,10 +451,24 @@ var
   Info: INFOBOXU.TInfobox2;
   Overview: UEMAP2.TUebersichtsmap2;
   Changed: TRect; { tiles }
+  Layers: Byte;
   BuildMenu: BAUMENU.TBaumenue;
   Main: THauptschirm;
   ShownBalance: LongInt;
   I: Integer;
+
+  procedure StartArea;
+  begin
+    Changed := Rect(LanSide - 1, LanSide - 1, 0, 0);
+    Layers := RatingLayer;
+  end;
+
+  procedure DrawArea;
+  begin
+    with Changed do Overview.RedrawOverviewMapCellRect(Layers, Left, Top, Right, Bottom, 1);
+    StartArea;
+  end;
+
 begin
   PreviousOutcome := LanOutcome;
   ShownBalance := WORLDOBJ.GetActorBalance(ActiveCompany);
@@ -446,6 +484,7 @@ begin
   if WorldStatusSerial <> Game.LastWorldStatusSerial then
   begin
     Game.LastWorldStatusSerial := WorldStatusSerial;
+    LANSOUND.HoldSounds(True); { until ShowChanges }
     { Only what comes of an action has a code. }
     if (WorldStatusSerial <> 0) and not (HasRead and (WorldStatusCode <> 0)) then
       case WorldStatusCode of
@@ -459,6 +498,7 @@ begin
       else
         GFX.ShowStatusMessage(WorldStatusCode);
       end;
+    LANSOUND.HoldSounds(False);
   end;
   { Drawing the text takes longer than the rest. }
   if WorldRulesChanged or (WORLDOBJ.GetActorBalance(ActiveCompany) <> ShownBalance) then
@@ -478,20 +518,25 @@ begin
   end
   else if WorldTileCount > 0 then
   begin
-    Changed := Rect(LanSide - 1, LanSide - 1, 0, 0);
+    StartArea;
     for I := 0 to WorldTileCount - 1 do
       with WorldTiles[I] do
       begin
+        { A few tiles far from each other are drawn one by one, not with all that lies between. }
+        if (I > 0) and (WorldTileCount <= FewTiles) and ((X > Changed.Right + NearTile) or
+          (Y > Changed.Bottom + NearTile) or (Y < Changed.Top - NearTile)) then DrawArea;
+        if not RatingOnly then Layers := AllOverviewLayers;
         Changed.Left := GFX.MinInt32(Changed.Left, GFX.MaxInt32(X - 1, 0));
         Changed.Top := GFX.MinInt32(Changed.Top, GFX.MaxInt32(Y - 1, 0));
         Changed.Right := GFX.MaxInt32(Changed.Right, GFX.MinInt32(X + 1, LanSide - 1));
         Changed.Bottom := GFX.MaxInt32(Changed.Bottom, GFX.MinInt32(Y + 1, LanSide - 1));
         if Height then
           DARSTELL.RedrawMapBetweenPoints(X, Y, GFX.MinInt32(X + 1, LanSide - 1), GFX.MinInt32(Y + 1, LanSide - 1))
-        else if not RatingOnly or (DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0) then DARSTELL.RedrawMapRect(X, Y, 1, 1);
+        else if not RatingOnly or (DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0) then
+          DARSTELL.RedrawMapTile(X, Y, OldStructure, OldVariant);
       end;
     DARSTELL.DrawHeldMapColumns;
-    with Changed do Overview.RedrawOverviewMapCellRect(AllOverviewLayers, Left, Top, Right, Bottom, 1);
+    DrawArea;
     Overview.MapBild.Invalidate;
   end
   else

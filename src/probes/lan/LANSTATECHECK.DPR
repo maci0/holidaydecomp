@@ -190,12 +190,56 @@ end;
 procedure CheckChangedCells(const Old, New: AnsiString);
 var
   Cells: ^TLanCells;
-  Listed, Cell, Grid, Count: Integer;
+  Listed, Cell, Grid, Count, Noted, I: Integer;
   Changed: Boolean;
+  OldWorld, NewWorld: TLanWorld;
+  OldChanges, NewChanges: TLanChanges;
+  Edges: AnsiString;
 begin
   System.New(Cells);
   try
-    Listed := ListChangedCells(WorldIn(Old).Grids, WorldIn(New).Grids, Cells^);
+    OldWorld := WorldIn(Old);
+    Edges := Old;
+    Edges[1 + MapAt] := Succ(Edges[1 + MapAt]);
+    Edges[MapAt + 7 * LanCells] := Succ(Edges[MapAt + 7 * LanCells]);
+    NewWorld := WorldIn(Edges);
+    OldChanges.Count := 0;
+    NewChanges.Count := 0;
+    OldWorld.Changes := @OldChanges;
+    NewWorld.Changes := @NewChanges;
+    OldWorld.NotesRatings := True;
+    NewWorld.NotesRatings := True;
+    Noted := 0;
+    for I := 1 to ScanParts do Inc(Noted, ListChangedCells(OldWorld, NewWorld, 0, 0, I, Cells^));
+    Require(Noted = 2, 'The parts reach both ends of the map');
+    NewWorld := WorldIn(New);
+    { Without notes each world finds the changes of its part. }
+    OldChanges.Count := 0;
+    NewChanges.Count := 0;
+    OldWorld.Changes := @OldChanges;
+    NewWorld.Changes := @NewChanges;
+    OldWorld.NotesRatings := True;
+    NewWorld.NotesRatings := True;
+    Noted := 0;
+    for I := 1 to ScanParts do Inc(Noted, ListChangedCells(OldWorld, NewWorld, 0, 0, I, Cells^));
+    Listed := ListChangedCells(OldWorld, NewWorld, 0, 0, 0, Cells^);
+    Require(Noted = Listed, 'As many worlds as parts compare the whole map');
+    { The same by notes, which may name a cell twice or for nothing. }
+    OldChanges.Count := 5000;
+    NewChanges.Count := 7000;
+    NoteChange(NewChanges, 77);
+    NoteChange(OldChanges, 77);
+    for I := 0 to Listed - 1 do
+    begin
+      if I mod 3 <> 0 then NoteChange(OldChanges, Cells^[I]);
+      if I mod 3 <> 1 then NoteChange(NewChanges, Cells^[I]);
+    end;
+    Noted := ListChangedCells(OldWorld, NewWorld, 5000, 7000, 1, Cells^);
+    Require(Noted = Listed, 'Noted cells are found');
+    Require(HasChanges(@OldChanges, 5000) = (OldChanges.Count - 5000 <= 1024), 'Notes are kept for a while');
+    Require(not HasChanges(@OldChanges, OldChanges.Count + 1) and not HasChanges(nil, 0), 'Notes of another world do not count');
+    NoteManyChanges(OldChanges);
+    Require(not HasChanges(@OldChanges, OldChanges.Count - 1025), 'Too many changes to note');
     Count := 0;
     for Cell := 0 to LanCells - 1 do
     begin
@@ -209,6 +253,100 @@ begin
     Require(Count = Listed, 'Only changed cells are listed');
   finally
     Dispose(Cells);
+  end;
+end;
+
+{ Makes the header one of the game's, with a date near the end of a month. }
+procedure SetDate(var World: AnsiString);
+const
+  GameVersion = 7;
+  DayAt = 7;
+  MonthAt = 8;
+  YearAt = 275;
+begin
+  PWord(@World[1])^ := GameVersion;
+  World[1 + DayAt] := Char(24 + Random(5));
+  World[1 + MonthAt] := Char(1 + Random(12));
+  PWord(@World[1 + YearAt])^ := 1996 + Random(4);
+end;
+
+{ An encoder that looks ahead must write what one writes that never does. Asking for the figures takes it back. }
+procedure CheckLookAhead(IsGame: Boolean);
+var
+  Ahead, Plain, AheadMirror, PlainMirror: TLanCoder;
+  Figures: TLanFigures;
+  Tick, Same: TLanTick;
+  Report: TLanReport;
+  World: AnsiString;
+  Round, I: Integer;
+begin
+  Ahead := TLanCoder.Create;
+  Plain := TLanCoder.Create;
+  AheadMirror := TLanCoder.Create;
+  PlainMirror := TLanCoder.Create;
+  try
+    World := FirstWorld;
+    if IsGame then SetDate(World);
+    FillChar(Report, SizeOf(Report), 0);
+    Figures.Count := 0;
+    for Round := 1 to 300 do
+    begin
+      Ahead.StartEncoding;
+      Plain.StartEncoding;
+      if Round > 1 then
+        for I := 1 to Random(60) do
+        begin
+          FillChar(Tick, SizeOf(Tick), 0);
+          if Random(12) = 0 then
+          begin
+            Figures := Plain.Figures^;
+            ChangeFigures(Figures);
+            Tick := SomeTick;
+          end
+          else
+          begin
+            Plain.Foresee;
+            Figures := Plain.Figures^;
+            Tick.NewDay := Plain.ForeseenDays = 1;
+            Plain.ForgetForeseen;
+          end;
+          Same := Tick;
+          Require(Ahead.Expects(@Figures, Tick) = Plain.Expects(@Figures, Same), 'Looking ahead expects the same');
+          Ahead.CodeTick(@Figures, Tick);
+          Plain.CodeTick(@Figures, Same);
+          Require(SameLanFigures(Plain.Figures^, Figures), 'The figures are coded');
+          if Random(20) = 0 then Require(Ahead.CopyWorld = Plain.CopyWorld, 'Looking ahead changes the world in time');
+          if Random(50) = 0 then Require(SameLanFigures(Ahead.Figures^, Figures), 'Looking ahead can be taken back');
+        end;
+      Ahead.CodeTick(nil, Tick);
+      Plain.CodeTick(nil, Same);
+      Report.HasWorld := (Round = 1) or (Random(4) = 0);
+      if (Round = 1) or (Random(20) = 0) then
+      begin
+        Report.Clock.DayLength := Random(3) * (6 + Random(20));
+        Report.Clock.DayTicks := Random(8);
+        Report.Clock.SeaTicks := Random(1000) - 1;
+      end;
+      Ahead.CodeReport(Report, WorldIn(World), @Figures);
+      Plain.CodeReport(Report, WorldIn(World), @Figures);
+      Require(Ahead.FinishEncoding = Plain.FinishEncoding, 'Looking ahead writes the same');
+      Require(Ahead.CopyWorld = Plain.CopyWorld, 'Looking ahead keeps the world');
+      if Report.HasWorld then ChangeWorld(World);
+      if Report.HasWorld and IsGame then SetDate(World);
+      AheadMirror.CopyForesightFrom(Ahead);
+      PlainMirror.CopyForesightFrom(Plain);
+      for I := 1 to 5 do
+      begin
+        AheadMirror.Foresee;
+        PlainMirror.Foresee;
+        Require(SameLanFigures(AheadMirror.Figures^, PlainMirror.Figures^), 'Looking ahead teaches a mirror the same');
+      end;
+    end;
+  finally
+    Ahead.Free;
+    Plain.Free;
+    AheadMirror.Free;
+    PlainMirror.Free;
   end;
 end;
 
@@ -275,7 +413,7 @@ end;
 { One coder pair carries many messages, as a connection does. The receiver foresees ticks between them, and a second one others. }
 procedure CheckCoder;
 var
-  Round, I, Steps, Growths: Integer;
+  Round, I, Steps, Growths, Run, Ahead, Days: Integer;
   World, Before, Body: AnsiString;
   Sender, Receiver, Mirror, FastMirror: TLanCoder;
   Ticks: array[1..LongestGroup] of ^TTickedFigures;
@@ -298,12 +436,26 @@ begin
     for Round := 1 to 400 do
     begin
       Steps := Random(LongestGroup + 1);
+      Run := 0;
       Sender.StartEncoding;
       for I := 1 to Steps do
       begin
-        ChangeFigures(Figures);
+        if Random(3) = 0 then
+        begin
+          ChangeFigures(Figures);
+          Ticks[I]^.Tick := SomeTick;
+        end
+        else
+        begin
+          FastMirror.CopyForesightFrom(Sender);
+          FastMirror.Foresee;
+          Figures := FastMirror.Figures^;
+          FillChar(Ticks[I]^.Tick, SizeOf(TLanTick), 0);
+          Ticks[I]^.Tick.NewDay := FastMirror.ForeseenDays = 1;
+          Require(Sender.Expects(@Figures, Ticks[I]^.Tick), 'A foreseen tick is expected');
+          if Run = I - 1 then Run := I;
+        end;
         Ticks[I]^.Figures := Figures;
-        Ticks[I]^.Tick := SomeTick;
         Require(Sender.CodeTick(@Ticks[I]^.Figures, Ticks[I]^.Tick), 'A tick is coded');
       end;
       Require(not Sender.CodeTick(nil, Tick), 'The last tick is coded');
@@ -312,10 +464,17 @@ begin
       Report.Ping := Random(2) * Random(100000);
       if (Round = 1) or (Random(5) = 0) then Report.TickTime := Random(5000);
       Report.OnTime := Random(2) = 0;
+      Report.Stands := Random(2) = 0;
+      if (Round = 1) or (Random(5) = 0) then
+      begin
+        Report.Clock.DayLength := Random(3) * (6 + Random(20));
+        Report.Clock.DayTicks := Random(8);
+        Report.Clock.SeaTicks := Random(1000) - 1;
+      end;
       Report.HasWorld := (Round = 1) or (Random(4) <> 0);
       Report.Moved := Random(3) = 0;
       if Report.Moved then ChangeFigures(Figures);
-      Require((Round = 1) or (Sender.Differs(WorldIn(World)) = (Before <> World)), 'A changed world is noticed');
+      Require((Round = 1) or (Sender.Differs(WorldIn(World)) = (Sender.CopyWorld <> World)), 'A changed world is noticed');
       Sender.CodeReport(Report, WorldIn(World, Growths), @Figures);
       Body := Sender.FinishEncoding;
 
@@ -331,12 +490,17 @@ begin
       Mirror.FinishDecoding;
       FastMirror.CopyForesightFrom(Sender);
 
+      { Ticks that were foreseen right are there at once. }
+      Ahead := Receiver.Foreseen;
+      if Ahead > Run then Ahead := 0;
+      Days := 0;
       Receiver.StartDecoding(Body);
       for I := 1 to Steps do
       begin
         Require(Receiver.CodeTick(nil, Tick), 'Every tick arrives');
-        Require(SameLanFigures(Receiver.Figures^, Ticks[I]^.Figures), 'The figures arrive');
-        Require((Tick.NewDay = Ticks[I]^.Tick.NewDay) and (Tick.SoundCount = Ticks[I]^.Tick.SoundCount) and
+        Require((I < Ahead) or SameLanFigures(Receiver.Figures^, Ticks[I]^.Figures), 'The figures arrive');
+        Inc(Days, Ord(Tick.NewDay) - Ord(Ticks[I]^.Tick.NewDay));
+        Require(((I < Ahead) or (Days = 0)) and (Tick.SoundCount = Ticks[I]^.Tick.SoundCount) and
           CompareMem(@Tick.Sounds, @Ticks[I]^.Tick.Sounds, Tick.SoundCount * SizeOf(TLanSound)), 'Days and sounds arrive');
       end;
       Require(not Receiver.CodeTick(nil, Tick), 'No other tick arrives');
@@ -344,7 +508,8 @@ begin
       Receiver.FinishDecoding;
       Require((Got.Turn = Report.Turn) and (Got.Answered = Report.Answered) and (Got.Ping = Report.Ping) and
         (Got.HasWorld = Report.HasWorld) and (Got.Moved = Report.Moved) and
-        (Got.TickTime = Report.TickTime) and (Got.OnTime = Report.OnTime), 'The report arrives');
+        (Got.TickTime = Report.TickTime) and (Got.OnTime = Report.OnTime) and
+        (Got.Stands = Report.Stands) and CompareMem(@Got.Clock, @Report.Clock, SizeOf(TLanClock)), 'The report arrives');
       Require(SameLanFigures(Receiver.Figures^, Figures), 'The last figures arrive');
       Receiver.Foresee;
       Mirror.Foresee;
@@ -412,6 +577,8 @@ begin
 
   RandSeed := 1996;
   CheckCoder;
+  CheckLookAhead(False);
+  CheckLookAhead(True);
   CheckForesight;
 
   if GetTempPath(Length(TempPath), TempPath) = 0 then RaiseLastOSError;

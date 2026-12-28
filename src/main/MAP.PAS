@@ -540,6 +540,8 @@ var
   LanIslandTerrainSeed: LongInt;
   LanIslandPalmSeed: LongInt;
   LanIslandParams: array[0..5] of SmallInt;
+  LanIslandRivers: Word;
+  LanSeaTicks: LongInt; { how often a LAN game has drawn places for sea animals on this island }
 {$ENDIF}
 type
   TPointerInputState = packed record
@@ -3291,6 +3293,7 @@ procedure InitializeMapTerrain;
 begin
 {$IFDEF PLUS}
   LanIslandSeedMode := 0;
+  LanSeaTicks := 0;
 {$ENDIF}
   if (PBackgroundStartupModeView(BackgroundFormPtr)^.LoadMapFlag <> 0) or
     (PBackgroundStartupModeView(BackgroundFormPtr)^.ScenarioModeFlag <> 0) then
@@ -3349,6 +3352,7 @@ begin
 {$IFDEF PLUS}
     LanIslandPalmSeed := RandSeed;
     LanIslandPalmChance := DATEN.InitialPalmTreeChance;
+    LanIslandRivers := GeneratedRiverCount;
 {$ENDIF}
     PopulateTerrainVariantsAndPalmTrees;
     WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(51);

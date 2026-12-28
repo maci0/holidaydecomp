@@ -10,6 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lan"))
 import tas  # noqa: E402
 import wire  # noqa: E402
 
+GAME = Path(__file__).resolve().parents[1] / "src/plus/lan"
+HELLO = wire.HELLO.pack(wire.VERSION, 0x12345678)
 SCRIPTS = sorted((Path(__file__).resolve().parent / "lan" / "scripts").glob("*.tas"))
 
 
@@ -21,9 +23,17 @@ def packet(kind: int, body: bytes = b"") -> bytes:
     return bytes(header) + bytes([rest]) + body
 
 
+def record_size(source: str, record: str) -> int:
+    """Bytes of a packed record in the game's source."""
+    widths = {"Boolean": 1, "Byte": 1, "ShortInt": 1, "Word": 2, "LongInt": 4, "LongWord": 4}
+    fields = source.split(f" {record} = packed record")[1].split("end;")[0]
+    return sum(len(names.split(",")) * (widths.get(kind) or record_size(source, kind))
+               for names, kind in re.findall(r"([\w, ]+): (\w+);", fields))
+
+
 @pytest.mark.parametrize("step", [1, 5, 4096])
 def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
-    sent = [("hello", wire.HELLO), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("note", b"")]
+    sent = [("hello", HELLO), ("state", b""), ("state", b"x" * 15), ("state", b"y" * 16), ("state", b"z" * 3000), ("note", b"")]
     numbers = {name: number for number, name in wire.KINDS.items()}
     stream = b"".join(packet(numbers[kind], body) for kind, body in sent)
     decoder = wire.Decoder()
@@ -33,33 +43,42 @@ def test_packets_are_split_wherever_the_bytes_arrive(step: int) -> None:
 
 
 def test_first_message_is_the_one_of_the_game() -> None:
-    source = (Path(__file__).resolve().parents[1] / "src/plus/lan/LANPLAY.PAS").read_text("latin-1")
-    assert f"WireHello: array[0..{len(wire.HELLO) - 1}] of Char = '{wire.HELLO.decode()}';" in source
+    source = (GAME / "LANPLAY.PAS").read_text("latin-1")
+    assert f"WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN{wire.VERSION:03}';" in source
+    assert record_size(source, "THello") == wire.HELLO.size
+
+
+def test_start_header_has_the_size_of_the_game() -> None:
+    source = (GAME / "LANCODE.PAS").read_text("latin-1")
+    assert f"LanHeaderBytes = {len(wire.start_header())};" in source
 
 
 def test_moments_are_told_apart_by_the_sizes_of_the_game() -> None:
-    source = (Path(__file__).resolve().parents[1] / "src/plus/lan/LANPLAY.PAS").read_text("latin-1")
-    source += (Path(__file__).resolve().parents[1] / "src/plus/lan/LANCODE.PAS").read_text("latin-1")
-    widths = {"Boolean": 1, "Byte": 1, "ShortInt": 1, "Word": 2, "LongInt": 4}
-    sizes = {0: "pointer"}
-    for name, record in (("pointer", "TLanCursor"), ("view", "TLanView"), ("sound", "TLanSound"), ("news", "TLanNews")):
-        fields = source.split(f"{record} = packed record")[1].split("end;")[0]
-        sizes[sum(len(names.split(",")) * widths[kind] for names, kind in re.findall(r"([\w, ]+): (\w+);", fields))] = name
-    assert sizes == wire.MOMENTS
+    source = (GAME / "LANPLAY.PAS").read_text("latin-1") + (GAME / "LANCODE.PAS").read_text("latin-1")
+    near = re.search(r"TNearCursor = array\[0\.\.(\d+)\] of Byte;", source)
+    assert near
+    sizes = [(0, "pointer"), (int(near[1]) + 1, "pointer")]
+    for name, record in (("pointer", "TLanCursor"), ("view", "TViewPlace"), ("view", "TWholeView"), ("sound", "TLoneSound"),
+                         ("news", "TLanNews")):
+        sizes.append((record_size(source, record), name))
+    assert dict(sizes) == wire.MOMENTS
+    assert len(sizes) == len(wire.MOMENTS)
 
 
-@pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO[:-1] + b"4"), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
+@pytest.mark.parametrize("data", [packet(1, b"HIL4"), packet(1, wire.HELLO.pack(wire.VERSION - 1, 0)), b"\xff" * 4, b"\xfd\xff\xff\x7f"])
 def test_bad_packets_are_rejected(data: bytes) -> None:
     with pytest.raises(ValueError):
         wire.Decoder().feed(data)
 
 
-# Answers like LANREAD.EXE: the reply for each message is the message itself.
+# Answers like LANREAD.EXE: the reply for each message is the message itself. A new connection brings the start header.
 ECHO = """
 import struct, sys
 while size := sys.stdin.buffer.read(4):
     size, = struct.unpack("<i", size)
-    if size >= 0:
+    if size < 0:
+        sys.stdin.buffer.read(HEADER_BYTES)
+    else:
         sys.stdout.buffer.write(sys.stdin.buffer.read(size))
         sys.stdout.buffer.flush()
 """
@@ -76,7 +95,7 @@ def world_bytes(version: int = 7) -> bytes:
 
 def test_state_reader_returns_the_world_and_the_rest_of_the_message(tmp_path: Path) -> None:
     program = tmp_path / "echo.py"
-    program.write_text(ECHO)
+    program.write_text(ECHO.replace("HEADER_BYTES", str(wire.HEADER_BYTES)))
     reader = wire.StateReader([sys.executable, str(program)])
     try:
         reader.restart()

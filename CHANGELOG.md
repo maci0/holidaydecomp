@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Plus: opening the building menu no longer leaves the map black, or with black columns on the guest's screen of a LAN game.
+- A running LAN game sends 81 to 88% fewer bytes of its own, 41 to 48% fewer with TCP/IP headers, and spends about 75% less time on each game tick, on both computers (measured against commit `08f2a22f`).
+- The LAN protocol changed: both players need this release. Saved LAN games still load.
+
 ## 0.35.0
 
 - Fixed Holiday Island Plus achievement bugs: bounded map-grid scans and terrain hashing to `0..250`, cleared achievement state and `GameCalendar` before `FreeMem` on quit/return to menu, hardened `ACHIEVEMENTS.INI` loads/saves with unique temp files and retries, respected `/noachievements` at startup, wired direct hooks for rush orders, player palm planting, and all 9 sabotage types (including road sabotage), isolated Co-op LAN guest actions from solo unlocks, reset polling baselines on save load, and synced the achievement viewer with modal dialogs.

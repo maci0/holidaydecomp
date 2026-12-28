@@ -509,6 +509,7 @@ var
 begin
   GFX.CacheBitmapCanvasHandles;
 {$IFDEF PLUS}
+  DARSTELL.RefreshMapAtlasHandles;
   DestinationDC := LogicalCanvas(Baumenuebild).Handle;
 {$ELSE}
   DestinationDC := Baumenuebild.Canvas.Handle;

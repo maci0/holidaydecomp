@@ -34,7 +34,7 @@ bytes guest
 # finance window: only company 2 changes
 mark
 click guest 205 46
-window guest "Holiday Island LAN - Guest" 44?x385
+window guest "Holiday Island LAN - Guest" 44?x38?
 click guest 394 60                  # points on the buttons of either edition's picture
 expect advertising2 > mark
 click guest 394 112

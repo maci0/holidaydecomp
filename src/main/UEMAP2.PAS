@@ -562,8 +562,13 @@ var
   CellY, CellX, PixelRemainderY, PixelRemainderX: Integer;
   DestinationDC, SourceDC: HDC;
 begin
+{$IFDEF PLUS}
+  DestinationDC := KeptDC(MapBild.Canvas);
+  SourceDC := KeptDC(MapTileAtlas.Canvas);
+{$ELSE}
   DestinationDC := MapBild.Canvas.Handle;
   SourceDC := MapTileAtlas.Canvas.Handle;
+{$ENDIF}
   for PixelY := 0 to (Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight - 1 do
     for PixelX := 0 to (Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth - 1 do
       WinProcs.BitBlt(DestinationDC, PixelX * AtlasBackdropWidth + Integer(LeftPixel),
@@ -758,8 +763,13 @@ var
   PreviousMode: Integer;
 {$ENDIF}
 begin
+{$IFDEF PLUS}
+  DestinationDC := KeptDC(MapBild.Canvas);
+  SourceDC := KeptDC(ViewportOutlineBitmap.Canvas);
+{$ELSE}
   DestinationDC := MapBild.Canvas.Handle;
   SourceDC := ViewportOutlineBitmap.Canvas.Handle;
+{$ENDIF}
 {$IFDEF PLUS}
   Bounds := HDOverviewOutline;
   PreviousMode := WinProcs.SetStretchBltMode(DestinationDC, COLORONCOLOR);
@@ -825,6 +835,9 @@ end;
 { ADDRESS: MAIN 0x00171534 }
 procedure TUebersichtsmap2.RefreshOverviewTileRatingArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
+{$IFDEF PLUS}
+  DARSTELL.NoteMapChange(FirstCellX, FirstCellY, LastCellX - FirstCellX + 1, LastCellY - FirstCellY + 1);
+{$ENDIF}
   RedrawOverviewMapCellRect(OverviewMaskTileRatings, FirstCellX, FirstCellY, LastCellX, LastCellY, 0);
   MapBild.Refresh;
 end;
@@ -950,11 +963,13 @@ begin
     { The outline has not moved, so that nothing outside these pixels needs drawing. }
     if EraseOldOutline <> 0 then
     begin
-      MapDC := MapBild.Canvas.Handle;
+      MapDC := KeptDC(MapBild.Canvas);
       SavedState := WinProcs.SaveDC(MapDC);
       WinProcs.IntersectClipRect(MapDC, LeftPixel, TopPixel, RightPixel, BottomPixel);
       DrawOverviewPixelsForActiveLayer(Layers, LeftPixel, TopPixel, RightPixel, BottomPixel, ExpandLayerBounds);
-      DrawOverviewViewportOutline;
+      with HDOverviewOutline do
+        if (Left < RightPixel) and (Top < BottomPixel) and (Right > LeftPixel) and (Bottom > TopPixel) then
+          DrawOverviewViewportOutline;
       WinProcs.RestoreDC(MapDC, SavedState);
       Exit;
     end;

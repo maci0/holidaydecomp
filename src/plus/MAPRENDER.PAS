@@ -76,6 +76,8 @@ function TryMapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; Source
 function TryMapSurfaceBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; SourceX, SourceY: Integer;
   RasterOp: LongInt): Boolean;
 procedure FlushPendingMask;
+{ Until the next call the map backing is only drawn between these logical rows. }
+procedure DrawOnlyRows(Top, Bottom: Integer);
 
 procedure RestoreBackingRect(LogicalX, LogicalY, LogicalW, LogicalH: Integer);
 procedure EnsureFrameSynced;
@@ -87,7 +89,7 @@ procedure PresentDirtyRects(MainHandle: HWND; MapLeft, MapTop, MapVisW, MapVisH:
   const Rects: array of TRect; Count: Integer; FullPresent: Boolean);
 
 implementation
-uses SysUtils;
+uses SysUtils, Math;
 
 const
   RleTableSize = 16384; { power of two }
@@ -160,6 +162,9 @@ var
   RleSpriteCount: Integer;
   ArenaHead: PArenaChunk;
   OcclArenaHead: PArenaChunk;
+
+  RowsTop: Integer;
+  RowsBottom: Integer = MaxInt;
 
   PendingMask: Boolean;
   PendDest: PDibSurface;
@@ -1286,6 +1291,17 @@ var
 begin
   Atlas := @AtlasDibs[TMapAtlasKind(AtlasIdx)];
   if Atlas^.Bits = nil then Exit;
+  if Dest = @BackingDib then
+  begin
+    if LogicalY < RowsTop then
+    begin
+      Inc(SrcY, RowsTop - LogicalY);
+      Dec(LogicalH, RowsTop - LogicalY);
+      LogicalY := RowsTop;
+    end;
+    if LogicalY + LogicalH > RowsBottom then LogicalH := RowsBottom - LogicalY;
+    if LogicalH <= 0 then Exit;
+  end;
   Scale := EffectiveMapScale;
   DX := LogicalX * Scale;
   DY := LogicalY * Scale;
@@ -1462,7 +1478,7 @@ function TryMapSpriteBlt(DestDC: HDC; X, Y, W, H: Integer; SourceDC: HDC; Source
   RasterOp: LongInt): Boolean;
 var
   Dest: PDibSurface;
-  AtlasIdx, Scale: Integer;
+  AtlasIdx, Scale, Top, Bottom: Integer;
   Sprite: PRleSprite;
 begin
   Result := False;
@@ -1473,8 +1489,15 @@ begin
   Result := True;
   if (W <= 0) or (H <= 0) then Exit;
   Scale := EffectiveMapScale;
+  Top := 0;
+  Bottom := Dest^.Height;
   if Dest = @BackingDib then
-    MarkBackingDirtyRect(X * Scale, Y * Scale, (X + W) * Scale, (Y + H) * Scale);
+  begin
+    if (Y >= RowsBottom) or (Y + H <= RowsTop) then Exit;
+    Top := RowsTop * Scale;
+    if RowsBottom < Bottom div Scale then Bottom := RowsBottom * Scale;
+    MarkBackingDirtyRect(X * Scale, Max(Y * Scale, Top), (X + W) * Scale, Min((Y + H) * Scale, Bottom));
+  end;
 
   if RasterOp = SRCAND then
   begin
@@ -1501,7 +1524,10 @@ begin
         Sprite := GetOrBuildRle(AtlasIdx, RleOpOr, SourceX, SourceY, PendMaskX, PendMaskY, W, H)
       else
         Sprite := GetOrBuildRle(AtlasIdx, RleOpXor, SourceX, SourceY, PendMaskX, PendMaskY, W, H);
-      BlitRle(Dest^, X * Scale, Y * Scale, Sprite);
+      if (Y * Scale < Top) or ((Y + H) * Scale > Bottom) then
+        BlitRleClipped(Dest^, X * Scale, Y * Scale, Sprite, 0, Top, Dest^.Width, Bottom)
+      else
+        BlitRle(Dest^, X * Scale, Y * Scale, Sprite);
       Exit;
     end;
     if PendingMask then FlushPendingMask;
@@ -1527,6 +1553,12 @@ begin
 
   if RasterOp = BLACKNESS then
   begin
+    if Dest = @BackingDib then
+    begin
+      H := Min(Y + H, RowsBottom);
+      Y := Max(Y, RowsTop);
+      Dec(H, Y);
+    end;
     FillDibBlack(Dest^, X * Scale, Y * Scale, (X + W) * Scale, (Y + H) * Scale);
     if Dest = @BackingDib then
       MarkBackingDirtyRect(X * Scale, Y * Scale, (X + W) * Scale, (Y + H) * Scale);
@@ -1553,6 +1585,13 @@ begin
       Exit;
     end;
   end;
+end;
+
+procedure DrawOnlyRows(Top, Bottom: Integer);
+begin
+  FlushPendingMask;
+  RowsTop := Top;
+  RowsBottom := Bottom;
 end;
 
 procedure RestoreBackingRect(LogicalX, LogicalY, LogicalW, LogicalH: Integer);

@@ -1157,20 +1157,24 @@ begin
         MinInt32(TerrainHeightMap^[TileX, TileY - 1], TerrainHeightMap^[TileX - 1, TileY - 1])));
 end;
 
-{ ADDRESS: MAIN 0x0006213f }
-procedure RestoreInfoImageStrip(Left, Width: Word);
 {$IFDEF PLUS}
 const
+  { logical pixels }
   InfoStripHeight = 18;
+  StatusStripHeight = 16;
+
 {$ENDIF}
+{ ADDRESS: MAIN 0x0006213f }
+procedure RestoreInfoImageStrip(Left, Width: Word);
 var
   DestinationDC, SourceDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(MainScreenForm.InfoImage).Handle;
+  SourceDC := KeptDC(Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas);
+  DestinationDC := KeptDC(LogicalCanvas(MainScreenForm.InfoImage));
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, InfoStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
   DestinationDC := MainScreenForm.InfoImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.InfoImage.Height,
     SourceDC, Left, 0, SRCCOPY);
@@ -1179,18 +1183,15 @@ end;
 
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
-{$IFDEF PLUS}
-const
-  StatusStripHeight = 16;
-{$ENDIF}
 var
   DestinationDC, SourceDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(MainScreenForm.Statusimage).Handle;
+  SourceDC := KeptDC(Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas);
+  DestinationDC := KeptDC(LogicalCanvas(MainScreenForm.Statusimage));
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, StatusStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
+  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
   DestinationDC := MainScreenForm.Statusimage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.Statusimage.Height,
     SourceDC, Left, 0, SRCCOPY);
@@ -1222,6 +1223,10 @@ end;
 
 { ADDRESS: MAIN 0x00062211 }
 procedure DrawSignedInfoText(Text: string);
+{$IFDEF PLUS}
+var
+  Font: Word;
+{$ENDIF}
 begin
 {$IFDEF PLUS}
   if ActsForGuest then Exit;
@@ -1232,12 +1237,16 @@ begin
   end;
 {$ENDIF}
   RestoreInfoImageStrip(0, 152);
+{$IFDEF PLUS}
+  if Text[1] = '-' then Font := FontAlert else Font := FontHighlight;
+  DrawSingleLineBitmapText(MainScreenForm.InfoImage, Font, 4, 1, 120, 0, TextAlignRight, Text);
+  ShowImagePart(MainScreenForm.InfoImage, 0, 0, 152, InfoStripHeight);
+{$ELSE}
   if Text[1] = '-' then
-    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
-      FontAlert, 4, 1, 120, 1, TextAlignRight, Text)
+    DrawBitmapText(MainScreenForm.InfoImage, FontAlert, 4, 1, 120, 1, TextAlignRight, Text)
   else
-    {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.InfoImage,
-      FontHighlight, 4, 1, 120, 1, TextAlignRight, Text);
+    DrawBitmapText(MainScreenForm.InfoImage, FontHighlight, 4, 1, 120, 1, TextAlignRight, Text);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0006228d }
@@ -1252,7 +1261,8 @@ begin
   Strip := MainScreenForm.InfoImage;
   StripWidth := Strip.Picture.Width div BitmapScale(Strip);
   RestoreInfoImageStrip(StripWidth - 240, 240);
-  DrawSingleLineBitmapText(Strip, FontHighlight, StripWidth - 190, 1, 182, 1, TextAlignRight, Text);
+  DrawSingleLineBitmapText(Strip, FontHighlight, StripWidth - 190, 1, 182, 0, TextAlignRight, Text);
+  ShowImagePart(Strip, StripWidth - 240, 0, 240, InfoStripHeight);
 {$ELSE}
   RestoreInfoImageStrip(400, 640);
   DrawBitmapText(MainScreenForm.InfoImage, FontHighlight, 450, 1, 182, 1, TextAlignRight, Text);
@@ -1275,8 +1285,12 @@ begin
   end;
 {$ENDIF}
   RestoreStatusImageStrip(0, 220);
-  {$IFDEF PLUS}DrawSingleLineBitmapText{$ELSE}DrawBitmapText{$ENDIF}(MainScreenForm.Statusimage,
-    FontAlert, 2, 0, 200, 1, TextAlignCenter, Text);
+{$IFDEF PLUS}
+  DrawSingleLineBitmapText(MainScreenForm.Statusimage, FontAlert, 2, 0, 200, 0, TextAlignCenter, Text);
+  ShowImagePart(MainScreenForm.Statusimage, 0, 0, 220, StatusStripHeight);
+{$ELSE}
+  DrawBitmapText(MainScreenForm.Statusimage, FontAlert, 2, 0, 200, 1, TextAlignCenter, Text);
+{$ENDIF}
 end;
 
 { ADDRESS: MAIN 0x0006232d }
@@ -1350,7 +1364,7 @@ procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, W
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
 begin
   if Length(Text) <= 0 then Exit;
-  MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+  MAP.FontCanvasHandle := KeptDC(Graphics.TBitmap(MAP.FontBitmap).Canvas);
   DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
     BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, True, Text,
     TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));

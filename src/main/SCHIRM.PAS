@@ -1347,7 +1347,7 @@ begin
       {$IFDEF PLUS}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
 {$IFDEF PLUS}
       { Not after this computer has drawn. }
-      if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
+      if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks, AnimationsTimer.Interval);
       GuestHasTick := True;
 {$ENDIF}
       ANIM.CollectAndSortVisibleActors;
@@ -1377,7 +1377,7 @@ begin
 {$IFDEF PLUS}
   EndTick;
   MIDIPLAY.KeepMusicPlaying;
-  if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks = 0, AnimationsTimer.Interval);
+  if not GuestHasTick then LANSOUND.EndHostTick(CalendarTicks, AnimationsTimer.Interval);
   if not LanGuest and (CalendarTicks = 0) then AutoSave;
   if not SmoothFrames or (DATEN.ActorProcessingOptions.ActorUpdatesEnabled = 0) then
     CountFrame(Milliseconds - TickStarted);
