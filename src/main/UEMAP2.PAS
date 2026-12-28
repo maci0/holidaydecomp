@@ -6,7 +6,7 @@ unit Uemap2;
 {$F+}
 interface
 
-uses UIBASE, WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UBERMENU;
+uses UIBASE, WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 
 const
   OverviewCanvasWidth = 1002;

@@ -5,7 +5,7 @@ unit SOUND;
 {$F+}
 interface
 
-uses SysUtils, MMSystem, CREDIT;
+uses SysUtils, MMSystem;
 
 const
   SabotageEventSlotCount = 5;

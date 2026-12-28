@@ -5,19 +5,7 @@ unit SPANDATA;
 interface
 
 implementation
-uses SysUtils, DATEN, UBERMENU;
-
-const
-  ChunkBlockBytes = 512;
-  AnimationLookupBaseOffset = $3380;
-  Data3400BaseOffset = $3400;
-  SpawnOffsetBackingOffset = $34B0;
-  Data3600BaseOffset = $3600;
-  EventSiteBackingOffset = $36A0;
-  Data3800BaseOffset = $3800;
-  Data3A00BaseOffset = $3A00;
-  Data3C00BaseOffset = $3C00;
-  TerrainPathPointBoundsOffset = $3CF4;
+uses SysUtils, DATEN;
 
 procedure CopyChunk(const Chunk; ChunkSize: Integer; var Table; TableSize, Offset: Integer);
 begin
@@ -27,42 +15,9 @@ begin
   Move(Chunk, PChar(@Table)[Offset], ChunkSize);
 end;
 
-{ The chunks at 3380 to 3D5C. }
-procedure CopyAnimationChunks(var Table; TableSize, TableStart: Integer);
-
-  procedure Copy(const Chunk; ChunkSize, ChunkStart: Integer);
-  begin
-    if (ChunkStart >= TableStart) and (ChunkStart < TableStart + TableSize) then
-      CopyChunk(Chunk, ChunkSize, Table, TableSize, ChunkStart - TableStart);
-  end;
-
-begin
-  Copy(UBERMENU.AnimationLookupHeadBytes, SizeOf(UBERMENU.AnimationLookupHeadBytes), AnimationLookupBaseOffset);
-  Copy(UBERMENU.Data3400_L0000, SizeOf(UBERMENU.Data3400_L0000), Data3400BaseOffset);
-  Copy(UBERMENU.SpawnOffsetBackingBytes, SizeOf(UBERMENU.SpawnOffsetBackingBytes), SpawnOffsetBackingOffset);
-  Copy(UBERMENU.Data3600_L0000, SizeOf(UBERMENU.Data3600_L0000), Data3600BaseOffset);
-  Copy(UBERMENU.EventSiteBackingBytes, SizeOf(UBERMENU.EventSiteBackingBytes), EventSiteBackingOffset);
-  Copy(UBERMENU.Data3800, SizeOf(UBERMENU.Data3800), Data3800BaseOffset);
-  Copy(UBERMENU.Data3A00, SizeOf(UBERMENU.Data3A00), Data3A00BaseOffset);
-  Copy(UBERMENU.Data3C00_L0000, SizeOf(UBERMENU.Data3C00_L0000), Data3C00BaseOffset);
-  Copy(UBERMENU.TerrainPathPointBoundsBytes, SizeOf(UBERMENU.TerrainPathPointBoundsBytes), TerrainPathPointBoundsOffset);
-end;
-
-{ The actor lookup tables run on from a full 512-byte chunk, which the linker does not pad. }
-procedure CheckAdjacent(const First, Second);
-begin
-  if PChar(@Second) - PChar(@First) <> ChunkBlockBytes then raise Exception.Create('Data chunks are not adjacent');
-end;
-
 initialization
   CopyChunk(DATEN.MapImageHeightAndMenuBytes, SizeOf(DATEN.MapImageHeightAndMenuBytes),
     DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), 0);
   CopyChunk(DATEN.PadData1200_00CA_L0000, SizeOf(DATEN.PadData1200_00CA_L0000),
     DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), SizeOf(DATEN.MapImageHeightAndMenuBytes));
-
-  CopyAnimationChunks(UBERMENU.AnimationLookupSpan, SizeOf(UBERMENU.AnimationLookupSpan), AnimationLookupBaseOffset);
-  CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), Data3600BaseOffset);
-  CopyAnimationChunks(UBERMENU.Data3C00, SizeOf(UBERMENU.Data3C00), Data3C00BaseOffset);
-
-  CheckAdjacent(UBERMENU.Data3A00, UBERMENU.Data3C00_L0000);
 end.

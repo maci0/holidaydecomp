@@ -836,7 +836,7 @@ _LINKED_DATA = {
     0x6F18: ('PlacementNodeCount', 0), 0x6F1A: ('LodgingCount', 0), 0x6F1C: ('FacilityCount', 0),
     0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
     0x337C: ('MenuRowColors', 0),
-    0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
+    0x3C2E: ('CardinalDirectionDeltas', 0), 0x3C30: ('CardinalDirectionDeltas', 2),
     0x6F2C: ('ActorLedgerAndWaveStorage', -4), 0x6F2E: ('ActorLedgerAndWaveStorage', -2),
     0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('SharedTextPointerStorage', 4),
@@ -5508,7 +5508,7 @@ class NativeRecoveryTest(unittest.TestCase):
         owner = symbols['SpawnActorAtPosition'][0]
         self.assertEqual(symbols['ANIM.AssignActorSlotFields'], (owner, 0x0025))
         self.assertEqual(symbols['SpawnFloatingValueIndicator'], (owner, 0x0153))
-        self.assertEqual(symbols['Data3C00'], (data_owner, 0x3C00))
+        self.assertEqual(symbols['MapCornerCoordinates'], (data_owner, 0x3CE4))
         self.assertEqual(rebuilt.data_segment().at(0x3CE4, 16), native.data_segment().at(0x3CE4, 16))
 
     def test_coordinate_getter_calls_preserve_all_native_input_packets(self) -> None:

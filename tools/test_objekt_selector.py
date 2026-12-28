@@ -7,7 +7,6 @@ from pathlib import Path
 
 import decompile
 from native_test_data import flat_data_references
-import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,23 +28,23 @@ class ObjektSelectorTest(unittest.TestCase):
         record = maps[start:maps.index("\n  end;", start) + 7]
         work = ROOT / ".scratch/objekt-selector-test"
         work.mkdir(parents=True, exist_ok=True)
-        # Isolated probe reads only these byte views, never VMTs.
-        native_data = decompile.Image(ORIGINAL).data_segment()
-        constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
-                                          + "\nimplementation\nend.\n")
+        # Isolated probe reads only MapCornerCoordinates, never VMTs.
+        objekt_src = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        corners_start = objekt_src.index("  MapCornerCoordinates: array[0..3, 0..1] of Word = (")
+        corners_decl = objekt_src[corners_start:objekt_src.index(");", corners_start) + 2]
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;\n{$F+}\ninterface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n"
+            "unit BMATCHU;\n{$F+}\ninterface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1]
+            + "const\n" + corners_decl + "\ntype\n"
             + "  TMapTilePoint = packed record X, Y: Word; end;\n" + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             + "\n".join(body.splitlines()[0] for body in bodies)
             + "\nfunction IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;\nprocedure RemoveActorSlot(A0:Word);\n"
-            + "procedure Inspect(var A,B);\nvar Slots:PActorStates;\nimplementation\nuses DataVal;\nprocedure Inspect(var A,B);begin end;\n"
+            + "procedure Inspect(var A,B);\nvar Slots:PActorStates;\nimplementation\nprocedure Inspect(var A,B);begin end;\n"
             + "function IsActorNavigationTileClear;begin IsActorNavigationTileClear:=True;end;\nprocedure RemoveActorSlot;begin end;\n"
             + "\n".join(body.replace("MAP.", "") for body in bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text('program PROBE; uses BMATCHU,DataVal; begin\n'
-            'Inspect(DataVal.Data3C00,Slots);\n'
+        program.write_text('program PROBE; uses BMATCHU; begin\n'
+            'Inspect(BMATCHU.MapCornerCoordinates,Slots);\n'
             'GetNearestMapCorner($00010002);\n'
             'ChooseRandomActorTargetOrRemove(5,0,3);\n'
             'end.\n')
@@ -62,7 +61,7 @@ class ObjektSelectorTest(unittest.TestCase):
         instructions = list(decompile.engine().disasm(built.data[caller.offset:probes[0]], caller.offset))
         owners = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-2:]
         self.assertEqual(len(owners), 2)
-        self.assertEqual(image.segments[-1].data[owners[0]:owners[0] + 512], original.segments[34].data[0x3C00:0x3E00])
+        self.assertEqual(image.segments[-1].data[owners[0]:owners[0] + 16], original.segments[34].data[0x3CE4:0x3CF4])
         for prefix, offset, size in cases:
             with self.subTest(name=prefix):
                 native = original.segments[19].data[offset:offset + size]
@@ -90,7 +89,7 @@ class ObjektSelectorTest(unittest.TestCase):
                 self.assertEqual(len({address - int.from_bytes(actual[site:site + 2], "little")
                                       for address, site in sites}), 1)
                 for address, site in sites:
-                    expected = owners[0] + address - 0x3C00 if offset == 0xEF else owners[1]
+                    expected = owners[0] + address - 0x3CE4 if offset == 0xEF else owners[1]
                     self.assertEqual(int.from_bytes(actual[site:site + 2], "little"), expected)
                 if offset == 0x3B3:
                     target = decompile.internal_call_address_targets(image)[(0, function.offset + calls[0].address)]

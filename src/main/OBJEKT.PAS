@@ -5,8 +5,6 @@ unit OBJEKT;
 {$F+}
 interface
 
-uses UBERMENU;
-
 function GetNearestMapCorner(Position: LongInt): LongInt;
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 procedure ChooseRandomActorTargetOrRemove(SearchWidth: Integer; ActorIndex: Word; LastAttempt: Integer);
@@ -15,22 +13,47 @@ procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
 procedure UpdateActorTwoStepNegativeYOffsets(ActorIndex: Word);
 procedure UpdateActorTwoStepNegativeXOffsets(ActorIndex: Word);
 procedure AdvanceActorSlotState(ActorIndex: Word);
-var
-  TerrainPathPointBounds: array[0..12, 0..3] of SmallInt absolute UBERMENU.TerrainPathPointBoundsBytes;
+
+const
+  ActorDirectionStepLimits: array[0..7] of SmallInt = (8, 8, 8, 8, 7, 7, 7, 7);
+  ActorDetourDirectionOrders: array[0..7, 0..5] of SmallInt = (
+    (1, -1, 2, -2, 3, -3),
+    (2, -2, 1, -1, 3, -3),
+    (3, -3, 1, -1, 2, -2),
+    (-1, 2, -2, 3, -3, 1),
+    (-1, 2, 1, -2, 3, -3),
+    (1, 3, -2, 2, -3, -1),
+    (2, -2, -1, 1, 3, -3),
+    (-3, 3, -2, 2, -1, 1));
+  ActorProbeRotationSteps: array[0..3, 0..1] of SmallInt = (
+    (-1, 1), (-1, -1), (1, -1), (1, 1));
+  MapCornerCoordinates: array[0..3, 0..1] of Word = (
+    (0, 0), (0, 250), (250, 0), (250, 250));
+  TerrainPathPointBounds: array[0..12, 0..3] of SmallInt = (
+    (180, 180, 220, 220),
+    (190, 125, 249, 180),
+    (190, 70, 249, 125),
+    (180, 30, 220, 70),
+    (125, 1, 180, 60),
+    (70, 1, 125, 60),
+    (30, 30, 70, 70),
+    (1, 70, 60, 125),
+    (1, 125, 60, 180),
+    (30, 180, 70, 220),
+    (70, 190, 125, 249),
+    (125, 190, 180, 249),
+    (55, 55, 195, 195));
 
 implementation
 
 {$IFDEF EXPANDED}
-uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, SOUND, MAP;
+uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, CREDIT, SOUND, MAP;
 {$ELSE}
-uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, SOUND, WAVEFX, MAP;
+uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, CREDIT, SOUND, WAVEFX, MAP;
 {$ENDIF}
 
 const
   NoRouteDirection = 255;
-
-var
-  Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00140002 }
@@ -63,10 +86,6 @@ function GetNearestMapCorner(Position: LongInt): LongInt;
 const
   LastCornerIndex = 3;
 type
-  TMapCornerCoordinateView = packed record
-    Prefix: array[0..227] of Byte;
-    Corners: array[0..LastCornerIndex, 0..1] of Word;
-  end;
   TPackedMapCorners = array[0..LastCornerIndex] of LongInt;
   PPackedMapCorners = ^TPackedMapCorners;
 var
@@ -74,24 +93,23 @@ var
   CornerIndex: Integer;
   CornerDistances: array[0..LastCornerIndex] of Integer;
   BestDistance, BestCorner: Integer;
-  MapCorners: TMapCornerCoordinateView absolute UBERMENU.Data3C00;
 begin
   BestDistance := 5000;
-  CornerDistances[0] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[0, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[0, 1]));
-  CornerDistances[1] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[1, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[1, 1]));
-  CornerDistances[2] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[2, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[2, 1]));
-  CornerDistances[3] := Abs(Integer(InputPoint.X) - Integer(MapCorners.Corners[3, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCorners.Corners[3, 1]));
+  CornerDistances[0] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[0, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[0, 1]));
+  CornerDistances[1] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[1, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[1, 1]));
+  CornerDistances[2] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[2, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[2, 1]));
+  CornerDistances[3] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[3, 0])) +
+    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[3, 1]));
   for CornerIndex := 0 to LastCornerIndex do
     if CornerDistances[CornerIndex] < BestDistance then
     begin
       BestDistance := CornerDistances[CornerIndex];
       BestCorner := CornerIndex;
     end;
-  GetNearestMapCorner := PPackedMapCorners(@MapCorners.Corners)^[BestCorner];
+  GetNearestMapCorner := PPackedMapCorners(@MapCornerCoordinates)^[BestCorner];
 end;
 
 { ADDRESS: ENGLISH 0x001401c0 }
@@ -118,8 +136,8 @@ var
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
-    NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
-    NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
+    NextTileX := Integer(Slots^[ActorIndex].TileX) + ANIM.MotionDeltas[Direction].X;
+    NextTileY := Integer(Slots^[ActorIndex].TileY) + ANIM.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) and
@@ -144,8 +162,8 @@ var
 begin
   if (Direction >= 0) and (Direction <= 7) then
   begin
-    NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
-    NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
+    NextTileX := Integer(Slots^[ActorIndex].TileX) + ANIM.MotionDeltas[Direction].X;
+    NextTileY := Integer(Slots^[ActorIndex].TileY) + ANIM.MotionDeltas[Direction].Y;
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) then
@@ -167,8 +185,8 @@ function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 var
   NextTileY, NextTileX: Integer;
 begin
-  NextTileX := Integer(Slots^[ActorIndex].TileX) + Directions.MotionDeltas[Direction].X;
-  NextTileY := Integer(Slots^[ActorIndex].TileY) + Directions.MotionDeltas[Direction].Y;
+  NextTileX := Integer(Slots^[ActorIndex].TileX) + ANIM.MotionDeltas[Direction].X;
+  NextTileY := Integer(Slots^[ActorIndex].TileY) + ANIM.MotionDeltas[Direction].Y;
   if IsActorNavigationTileClear(NextTileY, NextTileX, ActorIndex) then
     CanActorStepToClearTile := 1
   else
@@ -242,17 +260,12 @@ type
       0: (TileX, TileY: Word);
       1: (Position: LongInt);
   end;
-  TActorDetourDirectionOrderView = packed record
-    Prefix: array[0..115] of Byte;
-    Rows: array[0..7, 0..5] of SmallInt;
-  end;
 var
   ProbeIndex, ChoiceIndex: Word;
   ProbeTile: TDetourTilePoint;
   Direction: Integer;
   Clear, Found: Boolean;
   RandomRow: Word;
-  Permutations: TActorDetourDirectionOrderView absolute UBERMENU.Data3C00;
 begin
   Found := False;
   RandomRow := Random(8);
@@ -260,11 +273,11 @@ begin
   begin
     Clear := True;
     Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
-        Permutations.Rows[RandomRow, ChoiceIndex]);
+        ActorDetourDirectionOrders[RandomRow, ChoiceIndex]);
     for ProbeIndex := 0 to 9 do
     begin
-      ProbeTile.TileX := Slots^[ActorIndex].TileX + Word(Directions.MotionDeltas[Direction].X) * ProbeIndex;
-      ProbeTile.TileY := Slots^[ActorIndex].TileY + Word(Directions.MotionDeltas[Direction].Y) * ProbeIndex;
+      ProbeTile.TileX := Slots^[ActorIndex].TileX + Word(ANIM.MotionDeltas[Direction].X) * ProbeIndex;
+      ProbeTile.TileY := Slots^[ActorIndex].TileY + Word(ANIM.MotionDeltas[Direction].Y) * ProbeIndex;
       if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
         (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> FlatTerrainSlopeKind) or
         IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
@@ -278,7 +291,7 @@ begin
       Slots^[ActorIndex].KindSpecificTailWord := 9;
       Slots^[ActorIndex].KindSpecificSelector :=
         AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
-          Permutations.Rows[RandomRow, ChoiceIndex]);
+          ActorDetourDirectionOrders[RandomRow, ChoiceIndex]);
       Found := True;
       Break;
     end;
@@ -291,7 +304,7 @@ begin
       ProbeTile.Position := Slots^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
-          Permutations.Rows[RandomRow, ChoiceIndex]);
+          ActorDetourDirectionOrders[RandomRow, ChoiceIndex]);
       { kept: ProbeTile never moves, so this pass tests the actor's own tile five times; Direction is not read. }
       for ProbeIndex := 0 to 4 do
         if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
@@ -306,7 +319,7 @@ begin
         Slots^[ActorIndex].KindSpecificTailWord := 4;
         Slots^[ActorIndex].KindSpecificSelector :=
           AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
-            Permutations.Rows[RandomRow, ChoiceIndex]);
+            ActorDetourDirectionOrders[RandomRow, ChoiceIndex]);
         Found := True;
         Break;
       end;
@@ -662,18 +675,6 @@ type
   end;
   TActorStateDispatchSlots = array[0..MAP.LastActorSlotIndex] of TActorStateDispatchSlot;
   PActorStateDispatchSlots = ^TActorStateDispatchSlots;
-  TActorSpriteCycleView = packed record
-    Prefix: array[0..433] of Byte;
-    SpriteOffsets: array[0..61] of Word;
-  end;
-  TActorProbeRotationView = packed record
-    Prefix: array[0..211] of Byte;
-    Steps: array[0..3, 0..1] of SmallInt;
-  end;
-  TActorMotionTimings = packed record
-    Prefix: array[0..99] of Byte;
-    LimitsByDirection: array[0..7] of SmallInt;
-  end;
 {$IFDEF WIN32}
 const
   ActorStrideCheck = 1 div Ord(SizeOf(TActorStateDispatchSlot) = SizeOf(MAP.TActorRuntimeStateView));
@@ -681,10 +682,6 @@ const
 var
   Frame: TActorStepProbeFrame;
   RouteMask: SmallInt absolute MAP.ActorRouteMask;
-  SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
-  Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
-  Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
-  Sprites: ANIM.TAnimationLookupSpan absolute UBERMENU.AnimationLookupSpan;
   Actors: PActorStateDispatchSlots absolute MAP.Slots;
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -697,7 +694,7 @@ begin
             RemoveActorSlot(ActorIndex)
           else
             Actors^[ActorIndex].SpriteIndex :=
-              SpriteCycle.SpriteOffsets[(Actors^[ActorIndex].KindSpecificCounter +
+              ANIM.TennisSpriteCycleOffsets[(Actors^[ActorIndex].KindSpecificCounter +
                   Actors^[ActorIndex].TileX +
                   Actors^[ActorIndex].TileY) mod 10] + 24;
         end;
@@ -715,18 +712,18 @@ begin
           else
           begin
             Actors^[ActorIndex].SpriteIndex :=
-              SpriteCycle.SpriteOffsets[Actors^[ActorIndex].KindSpecificCounter mod 28 + 22] + 24;
+              ANIM.TennisSpriteCycleOffsets[Actors^[ActorIndex].KindSpecificCounter mod 28 + 22] + 24;
             if Actors^[ActorIndex].KindSpecificCounter mod 28 = 0 then
             begin
 {$IFDEF PLUS}
               { In a LAN game one player's view must not lead the whales of both. }
               Frame.ProbeTileX := Actors^[ActorIndex].TileX +
-                Rotations.Steps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 0];
+                ActorProbeRotationSteps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 0];
               Frame.ProbeTileY := Actors^[ActorIndex].TileY +
-                Rotations.Steps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 1];
+                ActorProbeRotationSteps[DATEN.MapFacing * Ord(not DATEN.LanMatch), 1];
 {$ELSE}
-              Frame.ProbeTileX := Actors^[ActorIndex].TileX + Rotations.Steps[DATEN.MapFacing, 0];
-              Frame.ProbeTileY := Actors^[ActorIndex].TileY + Rotations.Steps[DATEN.MapFacing, 1];
+              Frame.ProbeTileX := Actors^[ActorIndex].TileX + ActorProbeRotationSteps[DATEN.MapFacing, 0];
+              Frame.ProbeTileY := Actors^[ActorIndex].TileY + ActorProbeRotationSteps[DATEN.MapFacing, 1];
 {$ENDIF}
               if (Frame.ProbeTileX > 0) and (Frame.ProbeTileX < MAP.LastMapTileIndex) and (Frame.ProbeTileY > 0) and
                 (Frame.ProbeTileY < MAP.LastMapTileIndex) then
@@ -802,7 +799,7 @@ begin
           end
           else
             Actors^[ActorIndex].SpriteIndex :=
-              SpriteCycle.SpriteOffsets[(Actors^[ActorIndex].KindSpecificCounter +
+              ANIM.TennisSpriteCycleOffsets[(Actors^[ActorIndex].KindSpecificCounter +
                   Actors^[ActorIndex].TileX +
                   Actors^[ActorIndex].TileY) mod 12 + 10] + 24;
         end;
@@ -898,9 +895,9 @@ begin
             PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
               Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
             Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
-              Directions.MotionDeltas[Actors^[ActorIndex].Direction].X;
+              ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X;
             Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
-              Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y;
+              ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y;
             PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
                 Actors^[ActorIndex].TileY] :=
               Actors^[ActorIndex].Kind;
@@ -923,13 +920,13 @@ begin
             if Actors^[ActorIndex].TileY <
               Actors^[ActorIndex].KindSpecificSecondWord then
               RouteMask := RouteMask + 8;
-            if Directions.DirectionToMotion[RouteMask] = NoRouteDirection then
+            if ANIM.DirectionToMotion[RouteMask] = NoRouteDirection then
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
             else
             begin
-              Actors^[ActorIndex].Direction := Directions.DirectionToMotion[RouteMask];
+              Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[RouteMask];
               Actors^[ActorIndex].KindSpecificLimit :=
-                Timings.LimitsByDirection[Actors^[ActorIndex].Direction];
+                ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
             end;
             if CanActorStepToClearTile(Actors^[ActorIndex].Direction, ActorIndex) = 0 then
             begin
@@ -947,13 +944,13 @@ begin
               if Actors^[ActorIndex].TileY <
                 Actors^[ActorIndex].KindSpecificSecondWord then
                 RouteMask := RouteMask + 8;
-              if Directions.DirectionToMotion[RouteMask] = NoRouteDirection then
+              if ANIM.DirectionToMotion[RouteMask] = NoRouteDirection then
                 ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
               else
               begin
-                Actors^[ActorIndex].Direction := Directions.DirectionToMotion[RouteMask];
+                Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[RouteMask];
                 Actors^[ActorIndex].KindSpecificLimit :=
-                  Timings.LimitsByDirection[Actors^[ActorIndex].Direction];
+                  ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
               end;
               if CanActorStepToClearTile(Actors^[ActorIndex].Direction, ActorIndex) = 0 then
                 RemoveActorSlot(ActorIndex);
@@ -972,9 +969,9 @@ begin
               PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
                 Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
               Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
-                Directions.MotionDeltas[Actors^[ActorIndex].Direction].X;
+                ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X;
               Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
-                Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y;
+                ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y;
               PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
                   Actors^[ActorIndex].TileY] :=
                 Actors^[ActorIndex].Kind;
@@ -999,7 +996,7 @@ begin
                 if Actors^[ActorIndex].TileY <
                   Actors^[ActorIndex].KindSpecificSecondWord then
                   RouteMask := RouteMask + 8;
-                if Directions.DirectionToMotion[RouteMask] = NoRouteDirection then
+                if ANIM.DirectionToMotion[RouteMask] = NoRouteDirection then
                 begin
                   if (Actors^[ActorIndex].TileX =
                       Actors^[ActorIndex].KindSpecificFirstWord) and
@@ -1020,9 +1017,9 @@ begin
                 end
                 else
                 begin
-                  Actors^[ActorIndex].Direction := Directions.DirectionToMotion[RouteMask];
+                  Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[RouteMask];
                   Actors^[ActorIndex].KindSpecificLimit :=
-                    Timings.LimitsByDirection[Actors^[ActorIndex].Direction];
+                    ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
                 end;
                 if IsActorDirectionBlocked(Actors^[ActorIndex].Direction, ActorIndex) = 1 then
                   ChooseActorDetourOrRemove(ActorIndex);
@@ -1031,22 +1028,22 @@ begin
                 ActorIndex) = 1 then
                 RemoveActorSlot(ActorIndex)
               else if (Actors^[ActorIndex].TileX +
-                  Directions.MotionDeltas[Actors^[ActorIndex].Direction].X > 0) and
+                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X > 0) and
                 (Actors^[ActorIndex].TileX +
-                  Directions.MotionDeltas[Actors^[ActorIndex].Direction].X <
+                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X <
                   MAP.LastMapTileIndex) and
                 (Actors^[ActorIndex].TileY +
-                  Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y > 0) and
+                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y > 0) and
                 (Actors^[ActorIndex].TileY +
-                  Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y <
+                  ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y <
                   MAP.LastMapTileIndex) then
               begin
                 PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX,
                   Actors^[ActorIndex].TileY] := MAP.EmptyActorTileState;
                 PrimaryActorTileStateMap^[Actors^[ActorIndex].TileX +
-                      Directions.MotionDeltas[Actors^[ActorIndex].Direction].X,
+                      ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X,
                     Actors^[ActorIndex].TileY +
-                      Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y] :=
+                      ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y] :=
                   Actors^[ActorIndex].Kind;
                 Dec(Actors^[ActorIndex].KindSpecificTailWord);
               end
@@ -1116,13 +1113,13 @@ begin
               begin
                 Inc(Actors^[ActorIndex].KindSpecificLimit);
                 if Actors^[ActorIndex].KindSpecificLimit >
-                  Directions.Ranges[Actors^[ActorIndex].Direction].LastFrame then
+                  ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Direction].LastFrame then
                 begin
                   Actors^[ActorIndex].KindSpecificLimit := 0;
                   Actors^[ActorIndex].TileX := Actors^[ActorIndex].TileX +
-                    Directions.MotionDeltas[Actors^[ActorIndex].Direction].X;
+                    ANIM.MotionDeltas[Actors^[ActorIndex].Direction].X;
                   Actors^[ActorIndex].TileY := Actors^[ActorIndex].TileY +
-                    Directions.MotionDeltas[Actors^[ActorIndex].Direction].Y;
+                    ANIM.MotionDeltas[Actors^[ActorIndex].Direction].Y;
                   Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileX :=
                     Actors^[ActorIndex].TileX;
                   Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileY :=
@@ -1147,7 +1144,7 @@ begin
                       Actors^[ActorIndex].KindSpecificFirstWord := 1;
                   end;
                   Actors^[ActorIndex].KindSpecificLimit :=
-                    Directions.Ranges[Actors^[ActorIndex].Direction].InitialFrame;
+                    ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Direction].InitialFrame;
                 end;
               end;
           end;
@@ -1227,7 +1224,7 @@ begin
             if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
             Actors^[ActorIndex].KindSpecificCounter := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 53] +
+          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 53] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
       54:
@@ -1247,7 +1244,7 @@ begin
             if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
             Actors^[ActorIndex].KindSpecificCounter := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 54] +
+          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 54] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
       55:
@@ -1267,7 +1264,7 @@ begin
             if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
             Actors^[ActorIndex].KindSpecificCounter := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 55] +
+          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 55] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
       56:
@@ -1287,7 +1284,7 @@ begin
             if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
             Actors^[ActorIndex].KindSpecificCounter := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 56] +
+          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 56] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
       57:
@@ -1301,7 +1298,7 @@ begin
             if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
             Actors^[ActorIndex].KindSpecificCounter := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 57] +
+          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 57] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
       58:
@@ -1315,7 +1312,7 @@ begin
             if Actors^[ActorIndex].KindSpecificFirstWord = 0 then RemoveActorSlot(ActorIndex);
             Actors^[ActorIndex].KindSpecificCounter := 1;
           end;
-          Actors^[ActorIndex].SpriteIndex := Sprites.FacingSpriteBases[DATEN.MapFacing, 58] +
+          Actors^[ActorIndex].SpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 58] +
             Actors^[ActorIndex].KindSpecificCounter;
         end;
       MAP.DiscoActorKind:

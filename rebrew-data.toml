@@ -263,30 +263,30 @@ updated_by = "data"
 updated_at = "2026-12-26T18:15:33+00:00"
 
 ["MAIN.0x00223c44"]
-storage_kind = "alias"
+storage_kind = "object"
 backing = "Data3C00"
 type = "array[0..3,123..124] of packed record X,Y:Integer end"
 name = "PairSpawnOffsets"
 size = 32
 section = ".data"
-file = "src/main/EREIGN.PAS"
+file = "src/main/ANIM.PAS"
 kind = "DATA"
-note = "EREIGN2373 full four-orientation/two-kind table, native3A58 + kind*4 + orientation*8. Logical bytes3C44..3C63 checked completely; zero-storage Directions field at UBERMENU.Data3C00+68."
+note = "Owned typed constant PairSpawnOffsets in ANIM.PAS (DS 3C44..3C63)."
 updated_by = "data"
-updated_at = "2026-12-27T10:02:56+00:00"
+updated_at = "2026-12-28T13:07:46+00:00"
 
 ["MAIN.0x00223380"]
-storage_kind = "alias"
+storage_kind = "object"
 backing = "Data3200"
 type = "array[0..3,104..107] of packed record X,Y:Integer end"
 name = "QuadSpawnOffsets"
 size = 64
 section = ".data"
-file = "src/main/EREIGN.PAS"
+file = "src/main/ANIM.PAS"
 kind = "DATA"
-note = "EREIGN2373 full four-orientation/four-kind table, native31E0 + kind*4 + orientation*16. Logical3380..33BF checked completely; zero-storage view at Data3200+384."
+note = "Owned typed constant QuadSpawnOffsets in ANIM.PAS (DS 3380..33BF)."
 updated_by = "data"
-updated_at = "2026-12-27T10:02:56+00:00"
+updated_at = "2026-12-28T13:07:46+00:00"
 
 ["MAIN.0x00221358"]
 storage_kind = "span"

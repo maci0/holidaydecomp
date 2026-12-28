@@ -5,28 +5,6 @@ unit EREIGN;
 {$F+}
 interface
 
-uses UBERMENU;
-
-type
-  TEventSite = packed record
-    X, Y: Word;
-    { Variants gate the decreasing and increasing ElevationPixels paths. }
-    PrimaryDescentVariant, PrimaryAscentVariant: Word;
-    Kind, AlternateX, AlternateY: Word;
-    AlternateDescentVariant, AlternateAscentVariant: Word;
-  end;
-  TEventSiteTable = array[0..11] of TEventSite;
-const
-  EventSitesSizeCheck = 1 div Ord(SizeOf(TEventSiteTable) = 216);
-var
-  EventSites: TEventSiteTable absolute UBERMENU.EventSiteBackingBytes;
-type
-  TSpawnOffset = packed record X1, Y1, X2, Y2, X3, Y3: SmallInt; end;
-  TSpawnOffsetTable = array[0..3] of TSpawnOffset;
-const
-  SpawnOffsetsSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetTable) = 48);
-var
-  SpawnOffsets: TSpawnOffsetTable absolute UBERMENU.SpawnOffsetBackingBytes;
 procedure UpdateConstructionPreview;
 procedure UpdateMapToolPreview;
 procedure RenderMapToolPreview;
@@ -41,10 +19,10 @@ implementation
 
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANCODE, LANSOUND, MAPRENDER, PLUSVIEW, {$ENDIF}
-  WinProcs, WinTypes, DUMMY, BACKGROU, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
+  WinProcs, WinTypes, DUMMY, BACKGROU, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ, UBERMENU,
   ANIM, OBJEKT, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, SCHLUSS, WORLDOBJ, ANIM,
+uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, SCHLUSS, WORLDOBJ, UBERMENU, ANIM,
   OBJEKT, SOUND, WAVEFX, MAP;
 {$ENDIF}
 
@@ -751,8 +729,8 @@ begin
     73:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if Random(2) = 1 then
         begin
           if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 68, 0) then
@@ -767,32 +745,32 @@ begin
     78:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 49, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 49);
       end;
     80:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X2 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 50, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 50);
       end;
     70:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X2 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 52, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 52);
       end;
     MAP.GolfCourseTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         case Random(6) of
           0:
             if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.FirstGolfActorKind, 0) then
@@ -817,64 +795,64 @@ begin
     MAP.DiscoTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.DiscoActorKind, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.DiscoActorKind);
       end;
     55:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X2 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 60, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 60);
       end;
     38:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X2 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 61, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 61);
       end;
     56:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X3 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y3 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 2].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 2].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 62, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 62);
       end;
     39:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X2 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 64, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 64);
       end;
     64:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 63, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 63);
       end;
     MAP.PowerPlantTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.PowerPlantActorKind, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.PowerPlantActorKind);
       end;
     MAP.SewagePlantTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.SewagePlantActorKind, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.SewagePlantActorKind);
       end;
@@ -888,8 +866,8 @@ begin
     72:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X1 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y1 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 0].Y + SpawnCoord.Y;
         if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 40, 0) then
           ANIM.SpawnActorAtPosition(SpawnCoord.Value, 40);
       end;
@@ -899,8 +877,8 @@ begin
     69:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
-        OffsetCoord.X := SpawnOffsets[DATEN.MapFacing].X2 + SpawnCoord.X;
-        OffsetCoord.Y := SpawnOffsets[DATEN.MapFacing].Y2 + SpawnCoord.Y;
+        OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
+        OffsetCoord.Y := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + SpawnCoord.Y;
         case Random(4) of
           0:
             if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.ElephantActorKind, 0) then
@@ -951,26 +929,9 @@ end;
 { ADDRESS: ERWEITERT 0x00132373 }
 { ADDRESS: MAIN 0x00122373 }
 procedure SpawnWorldAndViewportActors;
-type
-  TSpawnOffsetPair = array[0..3, 123..124] of GFX.TSignedMapPoint;
-  TSpawnOffsetQuad = array[0..3, 104..107] of GFX.TSignedMapPoint;
-  TSpawnOffsetPairView = packed record
-    LeadingTableBytes: array[0..67] of Byte;
-    Directions: TSpawnOffsetPair;
-    TrailingTableBytes: array[0..411] of Byte;
-  end;
-  TSpawnOffsetQuadView = packed record
-    Directions: TSpawnOffsetQuad;
-    TrailingTableBytes: array[0..63] of Byte;
-  end;
-const
-  SpawnOffsetPairViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
-  SpawnOffsetQuadViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 128);
 var
   GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;
   PackedTile: LongInt{$IFNDEF WIN32} absolute X{$ENDIF};
-  PairOffsets: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
-  QuadOffsets: TSpawnOffsetQuadView absolute UBERMENU.AnimationLookupSpan;
 {$IFDEF PLUS}
   SavedSeed: LongInt;
 {$ENDIF}
@@ -1027,8 +988,8 @@ begin
             MAP.TennisArenaActiveTileKind:
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
-                OffsetTileX := SpawnOffsets[DATEN.MapFacing].X2 + X;
-                OffsetTileY := SpawnOffsets[DATEN.MapFacing].Y2 + Y;
+                OffsetTileX := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + X;
+                OffsetTileY := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].Y + Y;
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, MAP.FirstTennisEventActorKind, 0) then
                   ANIM.SpawnActorAtPosition(PackedTile, MAP.FirstTennisEventActorKind);
                 if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, MAP.FirstTennisEventActorKind + 1, 0) then
@@ -1043,8 +1004,8 @@ begin
               if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
               begin
                 { kept: this arm never reads OffsetTileX/Y; dropping the stores changes the generated code. }
-                OffsetTileX := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                OffsetTileY := PairOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                OffsetTileX := ANIM.PairSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                OffsetTileY := ANIM.PairSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                 if not ANIM.HasActorSpawnConflict(Y, X, MAP.MissHolidayActorKind, 0) then
                   ANIM.SpawnActorAtPosition(PackedTile, MAP.MissHolidayActorKind);
               end;
@@ -1207,8 +1168,8 @@ begin
                   104..107:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
                     begin
-                      OffsetTileX := QuadOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                      OffsetTileY := QuadOffsets.Directions[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                      OffsetTileX := ANIM.QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                      OffsetTileY := ANIM.QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                       if Random(10) = 1 then
                         if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 51, 0) then
                           ANIM.SpawnActorAtPosition(PackedTile, 51);
@@ -1236,10 +1197,10 @@ begin
     if (StructureKind >= MAP.FirstAirportTileKind) and (StructureKind <= MAP.LastAirportTileKind) then
     begin
       GFX.NormalizeMapPoint(SpawnOriginPosition, BuildingOrigin);
-      if ((EventSites[StructureKind - MAP.FirstAirportTileKind].X + BuildingOrigin.X = OriginTileX) and
-          (EventSites[StructureKind - MAP.FirstAirportTileKind].Y + BuildingOrigin.Y = OriginTileY)) or
-        (EventSites[StructureKind - MAP.FirstAirportTileKind].AlternateX + BuildingOrigin.X = OriginTileX) or
-        (EventSites[StructureKind - MAP.FirstAirportTileKind].AlternateY + BuildingOrigin.Y = OriginTileY) then
+      if ((ANIM.EventSites[StructureKind - MAP.FirstAirportTileKind].X + BuildingOrigin.X = OriginTileX) and
+          (ANIM.EventSites[StructureKind - MAP.FirstAirportTileKind].Y + BuildingOrigin.Y = OriginTileY)) or
+        (ANIM.EventSites[StructureKind - MAP.FirstAirportTileKind].AlternateX + BuildingOrigin.X = OriginTileX) or
+        (ANIM.EventSites[StructureKind - MAP.FirstAirportTileKind].AlternateY + BuildingOrigin.Y = OriginTileY) then
         MatchesActorEventSite := True
       else
         MatchesActorEventSite := False;
@@ -1280,14 +1241,10 @@ const
   CoordinateFrameBanksSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
   SpriteMetricsSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
-  MovementDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
-  LookupSpanSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 672);
   RenderOptionStorageSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
   SkipSpriteUpdate: Boolean;
-  MovementData: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
-  Sprites: ANIM.TAnimationLookupSpan absolute UBERMENU.AnimationLookupSpan;
   SpriteHalfWidth: SmallInt absolute MAP.ActorSpriteHalfWidth;
   Actors: PActorEventSlots absolute MAP.Slots;
 begin
@@ -1304,32 +1261,32 @@ begin
               { kept: this label order is the native compare order; sorting the labels changes the generated code. }
               25, 26, 0..24, 29, 30, 31, 32, 36..60, 34:
                 if Actors^[ActorIndex].KindSpecificValue >
-                  MovementData.Ranges[Actors^[ActorIndex].Motion].LastFrame then
+                  ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].LastFrame then
                 begin
                   Actors^[ActorIndex].KindSpecificValue := 0;
                   Actors^[ActorIndex].Position.X := Actors^[ActorIndex].Position.X +
-                    MovementData.MotionDeltas[Actors^[ActorIndex].Motion].X;
+                    ANIM.MotionDeltas[Actors^[ActorIndex].Motion].X;
                   Actors^[ActorIndex].Position.Y := Actors^[ActorIndex].Position.Y +
-                    MovementData.MotionDeltas[Actors^[ActorIndex].Motion].Y;
+                    ANIM.MotionDeltas[Actors^[ActorIndex].Motion].Y;
                   Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].Position.X :=
                     Actors^[ActorIndex].Position.X;
                   Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].Position.Y :=
                     Actors^[ActorIndex].Position.Y;
                 end;
               61:
-                if Actors^[ActorIndex].KindSpecificValue > MovementData.Ranges[0].LastFrame then
+                if Actors^[ActorIndex].KindSpecificValue > ANIM.CoordinateFrameRanges[0].LastFrame then
                   SkipSpriteUpdate := True;
               62:
-                if Actors^[ActorIndex].KindSpecificValue > MovementData.Ranges[4].LastFrame then
+                if Actors^[ActorIndex].KindSpecificValue > ANIM.CoordinateFrameRanges[4].LastFrame then
                   SkipSpriteUpdate := True;
               28:
-                if Actors^[ActorIndex].KindSpecificValue > MovementData.Ranges[9].LastFrame then
+                if Actors^[ActorIndex].KindSpecificValue > ANIM.CoordinateFrameRanges[9].LastFrame then
                 begin
                   Actors^[ActorIndex].KindSpecificSelector := 27;
                   Actors^[ActorIndex].KindSpecificValue := 0;
                 end;
               33:
-                if Actors^[ActorIndex].KindSpecificValue > MovementData.Ranges[12].LastFrame then
+                if Actors^[ActorIndex].KindSpecificValue > ANIM.CoordinateFrameRanges[12].LastFrame then
                 begin
                   Actors^[ActorIndex].KindSpecificSelector := 35;
                   Actors^[ActorIndex].KindSpecificValue := 0;
@@ -1355,21 +1312,21 @@ begin
                           Actors^[ActorIndex].KindSpecificSelector := 26;
                           Actors^[ActorIndex].Motion := 0;
                           Actors^[ActorIndex].KindSpecificValue :=
-                            MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                            ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                           Actors^[ActorIndex].SpriteIndex :=
                             ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                            Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                            ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                         end
                         else
                         begin
                           Actors^[ActorIndex].KindSpecificSelector := 0;
                           Actors^[ActorIndex].Motion :=
-                            MovementData.StateToMotion[Actors^[ActorIndex].KindSpecificSelector];
+                            ANIM.StateToMotion[Actors^[ActorIndex].KindSpecificSelector];
                           Actors^[ActorIndex].KindSpecificValue :=
-                            MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                            ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                           Actors^[ActorIndex].SpriteIndex :=
                             ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                            Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                            ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                         end;
                       end
                       else
@@ -1381,7 +1338,7 @@ begin
                         Actors^[ActorIndex].Motion := 3;
                         Actors^[ActorIndex].SpriteIndex :=
                           ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                          Sprites.SpriteOffsets[DATEN.MapFacing,
+                          ANIM.SpriteOffsets[DATEN.MapFacing,
                             CoordinateFrameBanks^[
                               Actors^[ActorIndex].Motion,
                               Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1390,12 +1347,12 @@ begin
                     else
                     begin
                       Actors^[ActorIndex].Motion :=
-                        MovementData.StateToMotion[Actors^[ActorIndex].KindSpecificSelector];
+                        ANIM.StateToMotion[Actors^[ActorIndex].KindSpecificSelector];
                       Actors^[ActorIndex].KindSpecificValue :=
-                        MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                        ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                       Actors^[ActorIndex].SpriteIndex :=
                         ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                        Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                        ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                     end;
                   end;
                 36..60:
@@ -1413,21 +1370,21 @@ begin
                           Actors^[ActorIndex].KindSpecificSelector := 32;
                           Actors^[ActorIndex].Motion := 2;
                           Actors^[ActorIndex].KindSpecificValue :=
-                            MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                            ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                           Actors^[ActorIndex].SpriteIndex :=
                             ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                            Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                            ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                         end
                         else
                         begin
                           Actors^[ActorIndex].KindSpecificSelector := 36;
                           Actors^[ActorIndex].Motion :=
-                            MovementData.StateToMotion[Actors^[ActorIndex].KindSpecificSelector - 36];
+                            ANIM.StateToMotion[Actors^[ActorIndex].KindSpecificSelector - 36];
                           Actors^[ActorIndex].KindSpecificValue :=
-                            MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                            ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                           Actors^[ActorIndex].SpriteIndex :=
                             ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                            Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                            ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                         end;
                       end
                       else
@@ -1439,7 +1396,7 @@ begin
                         Actors^[ActorIndex].Motion := 3;
                         Actors^[ActorIndex].SpriteIndex :=
                           ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                          Sprites.SpriteOffsets[DATEN.MapFacing,
+                          ANIM.SpriteOffsets[DATEN.MapFacing,
                             CoordinateFrameBanks^[
                               Actors^[ActorIndex].Motion,
                               Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1448,12 +1405,12 @@ begin
                     else
                     begin
                       Actors^[ActorIndex].Motion :=
-                        MovementData.StateToMotion[Actors^[ActorIndex].KindSpecificSelector - 36];
+                        ANIM.StateToMotion[Actors^[ActorIndex].KindSpecificSelector - 36];
                       Actors^[ActorIndex].KindSpecificValue :=
-                        MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                        ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                       Actors^[ActorIndex].SpriteIndex :=
                         ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                        Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                        ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                     end;
                   end;
                 25, 30, 31:
@@ -1471,7 +1428,7 @@ begin
                     if Actors^[ActorIndex].Position.Y <
                       Actors^[ActorIndex].TargetPosition.Y then
                       RouteMask := RouteMask + 8;
-                    if MovementData.DirectionToMotion[RouteMask] = 255 then
+                    if ANIM.DirectionToMotion[RouteMask] = 255 then
                       case Actors^[ActorIndex].KindSpecificSelector of
                         25:
                           if MatchesActorEventSite(ActorIndex) then
@@ -1484,10 +1441,10 @@ begin
                               Actors^[ActorIndex].KindSpecificSelector := 26;
                               Actors^[ActorIndex].Motion := 0;
                               Actors^[ActorIndex].KindSpecificValue :=
-                                MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                                ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                               Actors^[ActorIndex].SpriteIndex :=
                                 ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                                Sprites.SpriteOffsets[DATEN.MapFacing,
+                                ANIM.SpriteOffsets[DATEN.MapFacing,
                                   CoordinateFrameBanks^[
                                     Actors^[ActorIndex].Motion,
                                     Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1497,10 +1454,10 @@ begin
                               Actors^[ActorIndex].KindSpecificSelector := 0;
                               Actors^[ActorIndex].Motion := 2;
                               Actors^[ActorIndex].KindSpecificValue :=
-                                MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                                ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                               Actors^[ActorIndex].SpriteIndex :=
                                 ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                                Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                                ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                             end;
                           end
                           else
@@ -1512,7 +1469,7 @@ begin
                             Actors^[ActorIndex].Motion := 3;
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                              Sprites.SpriteOffsets[DATEN.MapFacing,
+                              ANIM.SpriteOffsets[DATEN.MapFacing,
                                 CoordinateFrameBanks^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1529,10 +1486,10 @@ begin
                               Actors^[ActorIndex].KindSpecificSelector := 32;
                               Actors^[ActorIndex].Motion := 2;
                               Actors^[ActorIndex].KindSpecificValue :=
-                                MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                                ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                               Actors^[ActorIndex].SpriteIndex :=
                                 ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                                Sprites.SpriteOffsets[DATEN.MapFacing,
+                                ANIM.SpriteOffsets[DATEN.MapFacing,
                                   CoordinateFrameBanks^[
                                     Actors^[ActorIndex].Motion,
                                     Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1542,10 +1499,10 @@ begin
                               Actors^[ActorIndex].KindSpecificSelector := 36;
                               Actors^[ActorIndex].Motion := 2;
                               Actors^[ActorIndex].KindSpecificValue :=
-                                MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                                ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                               Actors^[ActorIndex].SpriteIndex :=
                                 ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                                Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                                ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                             end;
                           end
                           else
@@ -1557,7 +1514,7 @@ begin
                             Actors^[ActorIndex].Motion := 3;
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                              Sprites.SpriteOffsets[DATEN.MapFacing,
+                              ANIM.SpriteOffsets[DATEN.MapFacing,
                                 CoordinateFrameBanks^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1569,12 +1526,12 @@ begin
                       if (Actors^[ActorIndex].KindSpecificSelector < 36) or
                         (Actors^[ActorIndex].KindSpecificSelector > 60) then
                       begin
-                        Actors^[ActorIndex].Motion := MovementData.DirectionToMotion[RouteMask];
+                        Actors^[ActorIndex].Motion := ANIM.DirectionToMotion[RouteMask];
                         Actors^[ActorIndex].KindSpecificValue :=
-                          MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                          ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                         Actors^[ActorIndex].SpriteIndex :=
                           ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                          Sprites.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
+                          ANIM.SpriteOffsets[DATEN.MapFacing, Actors^[ActorIndex].Motion];
                       end;
                   end;
                 26, 32:
@@ -1613,11 +1570,11 @@ begin
                           Actors^[ActorIndex].Position.Y) <= MAP.LastAirportTileKind) then
                     begin
                       if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
-                            Actors^[ActorIndex].Position.Y) = Integer(EventSites[
+                            Actors^[ActorIndex].Position.Y) = Integer(ANIM.EventSites[
                               DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
                                 Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
                         (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
-                            Actors^[ActorIndex].Position.Y) = Integer(EventSites[
+                            Actors^[ActorIndex].Position.Y) = Integer(ANIM.EventSites[
                               DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
                                 Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].AlternateAscentVariant)) then
                       begin
@@ -1653,7 +1610,7 @@ begin
                       Actors^[ActorIndex].Motion := 3;
                       Actors^[ActorIndex].SpriteIndex :=
                         ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                        Sprites.SpriteOffsets[DATEN.MapFacing,
+                        ANIM.SpriteOffsets[DATEN.MapFacing,
                           CoordinateFrameBanks^[
                             Actors^[ActorIndex].Motion,
                             Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1699,11 +1656,11 @@ begin
                         DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)];
                     if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y) = Integer(EventSites[
+                          Actors^[ActorIndex].Position.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
                               Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].PrimaryDescentVariant)) or
                       (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y) = Integer(EventSites[
+                          Actors^[ActorIndex].Position.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
                               Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].AlternateDescentVariant)) then
                       case Actors^[ActorIndex].KindSpecificSelector of
@@ -1716,7 +1673,7 @@ begin
                             Actors^[ActorIndex].Motion := 0;
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                              Sprites.SpriteOffsets[DATEN.MapFacing,
+                              ANIM.SpriteOffsets[DATEN.MapFacing,
                                 CoordinateFrameBanks^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1728,7 +1685,7 @@ begin
                             Actors^[ActorIndex].Motion := 9;
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                              Sprites.SpriteOffsets[DATEN.MapFacing,
+                              ANIM.SpriteOffsets[DATEN.MapFacing,
                                 CoordinateFrameBanks^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1742,7 +1699,7 @@ begin
                             Actors^[ActorIndex].Motion := 2;
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                              Sprites.SpriteOffsets[DATEN.MapFacing,
+                              ANIM.SpriteOffsets[DATEN.MapFacing,
                                 CoordinateFrameBanks^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1754,7 +1711,7 @@ begin
                             Actors^[ActorIndex].Motion := 12;
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                              Sprites.SpriteOffsets[DATEN.MapFacing,
+                              ANIM.SpriteOffsets[DATEN.MapFacing,
                                 CoordinateFrameBanks^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1774,7 +1731,7 @@ begin
                     Actors^[ActorIndex].Motion := 9;
                     Actors^[ActorIndex].SpriteIndex :=
                       ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                      Sprites.SpriteOffsets[DATEN.MapFacing,
+                      ANIM.SpriteOffsets[DATEN.MapFacing,
                         CoordinateFrameBanks^[
                           Actors^[ActorIndex].Motion,
                           Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1784,7 +1741,7 @@ begin
                     Actors^[ActorIndex].Motion := 12;
                     Actors^[ActorIndex].SpriteIndex :=
                       ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                      Sprites.SpriteOffsets[DATEN.MapFacing,
+                      ANIM.SpriteOffsets[DATEN.MapFacing,
                         CoordinateFrameBanks^[
                           Actors^[ActorIndex].Motion,
                           Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1798,11 +1755,11 @@ begin
                         Actors^[ActorIndex].Position.Y)] then
                   begin
                     if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y) = Integer(EventSites[
+                          Actors^[ActorIndex].Position.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
                               Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
                       (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
-                          Actors^[ActorIndex].Position.Y) = Integer(EventSites[
+                          Actors^[ActorIndex].Position.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(Actors^[ActorIndex].Position.X,
                               Actors^[ActorIndex].Position.Y) - MAP.FirstAirportTileKind].AlternateAscentVariant)) then
                     begin
@@ -1830,7 +1787,7 @@ begin
                       Actors^[ActorIndex].Motion := 3;
                       Actors^[ActorIndex].SpriteIndex :=
                         ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                        Sprites.SpriteOffsets[DATEN.MapFacing,
+                        ANIM.SpriteOffsets[DATEN.MapFacing,
                           CoordinateFrameBanks^[
                             Actors^[ActorIndex].Motion,
                             Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1845,12 +1802,12 @@ begin
                   Actors^[ActorIndex].KindSpecificSelector := 29;
                   Actors^[ActorIndex].Motion := 10;
                   Actors^[ActorIndex].KindSpecificValue :=
-                    MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                    ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                   Actors^[ActorIndex].TargetPosition.Value :=
                     OBJEKT.GetNearestMapCorner(Actors^[ActorIndex].Position.Value);
                   Actors^[ActorIndex].SpriteIndex :=
                     ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                    Sprites.SpriteOffsets[DATEN.MapFacing,
+                    ANIM.SpriteOffsets[DATEN.MapFacing,
                       CoordinateFrameBanks^[
                         Actors^[ActorIndex].Motion,
                         Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1860,12 +1817,12 @@ begin
                   Actors^[ActorIndex].KindSpecificSelector := 34;
                   Actors^[ActorIndex].Motion := 13;
                   Actors^[ActorIndex].KindSpecificValue :=
-                    MovementData.Ranges[Actors^[ActorIndex].Motion].InitialFrame;
+                    ANIM.CoordinateFrameRanges[Actors^[ActorIndex].Motion].InitialFrame;
                   Actors^[ActorIndex].TargetPosition.Value :=
                     OBJEKT.GetNearestMapCorner(Actors^[ActorIndex].Position.Value);
                   Actors^[ActorIndex].SpriteIndex :=
                     ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
-                    Sprites.SpriteOffsets[DATEN.MapFacing,
+                    ANIM.SpriteOffsets[DATEN.MapFacing,
                       CoordinateFrameBanks^[
                         Actors^[ActorIndex].Motion,
                         Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
@@ -1881,11 +1838,11 @@ begin
               ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[
                 Actors^[ActorIndex].SpriteIndex].Height div 2;
             Actors^[ActorIndex].PixelOffsetX :=
-              Integer(CoordinateFrameBanks^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
             Actors^[ActorIndex].PixelOffsetY :=
-              Integer(CoordinateFrameBanks^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedY) -
               Actors^[ActorIndex].ElevationPixels - 5 +
@@ -1895,15 +1852,15 @@ begin
                   Actors^[ActorIndex].Position.Y)] - MAP.SpriteHalfHeight;
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex :=
               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 131 +
-              Sprites.SpriteOffsets[DATEN.MapFacing,
+              ANIM.SpriteOffsets[DATEN.MapFacing,
                 CoordinateFrameBanks^[Actors^[ActorIndex].Motion,
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetX :=
-              Integer(CoordinateFrameBanks^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetY :=
-              Integer(CoordinateFrameBanks^[Sprites.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedY) - MAP.SpriteHalfHeight;
           end

@@ -41,11 +41,14 @@ class ObjektDispatchTest(unittest.TestCase):
                         "function ReadBoundedActorTileState(LayerIndex,TileY,TileX:Word):Word;"]
         far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
                       for header in far_headers]
+        objekt_src = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        limits_decl = next(line for line in objekt_src.splitlines() if "ActorDirectionStepLimits:" in line)
+        rot_start = objekt_src.index("  ActorProbeRotationSteps: array[0..3, 0..1] of SmallInt = (")
+        rot_decl = objekt_src[rot_start:objekt_src.index(");", rot_start) + 2]
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\n" + body.splitlines()[0] + "\nprocedure KeepBindings;\nimplementation\n"
+            "unit BMATCHU;{$F+}interface\nconst\n" + limits_decl + "\n" + rot_decl + "\n" + body.splitlines()[0] + "\nprocedure KeepBindings;\nimplementation\n"
             "uses MAP,DataVal,WAVEFX,ANIM;\n"
-            "const NoRouteDirection = 255;\n"
-            "var Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
+            "const NoRouteDirection = 255;\n" + "\n".join(far_bodies) + "\n{$F-}\n" + "\n".join(near_bodies)
             + "\n{$F+}\n" + body + "\nprocedure KeepBindings;var R:Word;begin\n"
             + 'ChooseRandomActorTargetOrRemove(0,0,0);UpdateActorNegativeYOffsets(0);UpdateActorNegativeXOffsets(0)\n'
             '  ;UpdateActorTwoStepNegativeYOffsets(0);UpdateActorTwoStepNegativeXOffsets(0);\n'
@@ -69,31 +72,30 @@ class ObjektDispatchTest(unittest.TestCase):
                                       + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         data = flat_data_source()
-        data_names = ("ActorProcessingOptionBytes", "MapFacingStorage", "Data3600", "Data3A00", "Data3C00")
-        # Split into _Lxxxx pieces. The full name aliases the first via var.
+        data_names = ("ActorProcessingOptionBytes", "MapFacingStorage")
         constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
-        aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
-        aliases.append(next(line for line in data.splitlines()
-                            if line.startswith("  ActorProcessingOptions: ")))
-        # This body does not dispatch through menu VMTs. Freeze their opaque
-        # bytes here; the linked pool regression checks all relocated providers.
-        pool = decompile.Image(ORIGINAL).data_segment().at(0x3380, 128)
-        constants.append("AnimationLookupSpan:array[0..127]of Byte=(\n" + ",\n".join(
-            ",".join(str(b) for b in pool[start:start + 16]) for start in range(0, 128, 16)) + ");")
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
+        aliases = [next(line for line in data.splitlines()
+                        if line.startswith("  ActorProcessingOptions: "))]
+        anim_types = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
+        anim_consts_start = animation.index("  QuadSpawnOffsets: array[0..3, 104..107]")
+        anim_consts = animation[anim_consts_start:animation.index("\n\nvar\n  UnsignedMotionRows:", anim_consts_start)]
+        (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + anim_types
+                                       + "\nimplementation\nend.\n")
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nuses ANIM;\nconst\n" + "\n".join(constants) + "\n" + anim_consts
                                           + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
-        views = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationMovementData = packed record.*?^  end;", animation)[0]
-        (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + views + "\nimplementation\nend.\n")
         wavefx = (ROOT / "src/main/WAVEFX.PAS").read_text()
         declaration = next(line for line in wavefx.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "WAVEFX.PAS").write_text("unit WAVEFX;{$F+}interface\n" + declaration
                                         + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]
-        arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "MapFacingStorage", "AnimationLookupSpan", "Data3600", "Data3A00", "Data3C00")]
+        arguments += ["DataVal.ActorProcessingOptionBytes", "DataVal.MapFacingStorage",
+                      "DataVal.FacingSpriteBases", "DataVal.CoordinateFrameRanges", "DataVal.MotionDeltas",
+                      "DataVal.DirectionToMotion", "DataVal.TennisSpriteCycleOffsets",
+                      "BMATCHU.ActorDirectionStepLimits", "BMATCHU.ActorProbeRotationSteps"]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;\nprocedure Inspect(var "
-                           + ",".join("A" + str(i) for i in range(13)) + ");far;begin end;\nbegin Inspect(\n"
+                           + ",".join("A" + str(i) for i in range(len(arguments))) + ");far;begin end;\nbegin Inspect(\n"
                            + ",\n".join(arguments) + ");AdvanceActorSlotState(0);KeepBindings;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -160,12 +162,12 @@ class ObjektDispatchTest(unittest.TestCase):
         self.assertEqual(words(original.segments[19].data, 0xFF7, 0x109F),
                          words(segment.data, table(probe_ins)[1], entry))
 
-        # The probe main passes the thirteen bound globals to Inspect in argument order.
+        # The probe main passes the bound globals to Inspect in argument order.
         bases = [i.operands[1].imm for i in decompile.engine().disasm(segment.data[:entry], 0)
-                 if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][:13]
+                 if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][:16]
         native_bases = [0x6FD6, 0x6FEE, 0x6FF0, 0x551C, 0x6FC6, 0x6FCA, 0x6FE2, 0x54, 0x7C,
-                        0x3380, 0x3600, 0x3A00, 0x3C00]
-        sizes = [4, 2, 2, 4, 4, 2, 2, 2, 2, 0x80, 0x200, 0x200, 0x200]
+                        0x33C0, 0x3620, 0x3660, 0x3792, 0x3BB2, 0x3C64, 0x3CD4]
+        sizes = [4, 2, 2, 4, 4, 2, 2, 2, 2, 48, 64, 64, 16, 124, 16, 16]
         operands = 0
         for a, b in zip(native_ins[1:], probe_ins[1:]):
             if a.bytes == b.bytes or a.mnemonic in ("lcall", "call") or "cs:" in a.op_str:

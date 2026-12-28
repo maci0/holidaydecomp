@@ -194,9 +194,6 @@ LOGICAL_VIEWS = {
 #: Offsets are unique byte-search hits in the original's logical DGROUP.
 UNIT_VIEWS = {
     0x134C: ("DataVal.ClassSlotIndices", 12),
-    0x34B0: ("EREIGN.SpawnOffsets", 48),
-    0x36A0: ("EREIGN.EventSites", 216),
-    0x3CF4: ("OBJEKT.TerrainPathPointBounds", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
 }
 
 
@@ -760,7 +757,7 @@ def chunks(image) -> list[tuple[int, bytes]]:
     found = []
     offset = 0
     while offset < len(data):
-        size = 16 * CHUNK if offset == 0x1400 else 2 * CHUNK if offset == 0x3C00 else CHUNK
+        size = len(data) - offset if offset == 0x1400 else CHUNK
         found.append((offset, data[offset:offset + size]))
         offset += size
     return found
@@ -918,8 +915,28 @@ SPLITS = {
              (0x3294, 6, "RenovationCyclePrevious", None),
              (0x329A, 6, "RenovationCycleNext", None),
              (0x337C, 4, "MenuRowColors", None),
-             (0x3380, 128, "AnimationLookupHeadBytes", None)],
-    0x3C00: [(0x3C00, 348, "Data3C00", None),
+             (0x3380, 64, "QuadSpawnOffsets", None),
+             (0x33C0, 48, "FacingSpriteBases", None),
+             (0x33F0, 64, "SpriteOffsets", None),
+             (0x3430, 128, "MotionRows", None),
+             (0x34B0, 48, "FacingSpawnOffsets", None),
+             (0x34E0, 320, "FacingFrameRows", None),
+             (0x3620, 64, "CoordinateFrameRanges", None),
+             (0x3660, 64, "MotionDeltas", None),
+             (0x36A0, 216, "EventSites", None),
+             (0x3778, 26, "StateToMotion", None),
+             (0x3792, 16, "DirectionToMotion", None),
+             (0x37A2, 960, "OcclusionTileOffsets", None),
+             (0x3B62, 80, "HarborShipTargetOffsets", None),
+             (0x3BB2, 124, "TennisSpriteCycleOffsets", None),
+             (0x3C2E, 20, "CardinalDirectionDeltas", None),
+             (0x3C42, 2, "MissHolidayActorSpawned", None),
+             (0x3C44, 32, "PairSpawnOffsets", None),
+             (0x3C64, 16, "ActorDirectionStepLimits", None),
+             (0x3C74, 96, "ActorDetourDirectionOrders", None),
+             (0x3CD4, 16, "ActorProbeRotationSteps", None),
+             (0x3CE4, 16, "MapCornerCoordinates", None),
+             (0x3CF4, 104, "TerrainPathPointBounds", None),
              (0x3D80, 80, "OverviewOutlineGeometry", None),
              (0x3DD0, 84, "SoundReplayDelays", None),
              (0x3E24, 42, "SoundLoadedFlags", None)],
@@ -965,9 +982,6 @@ NAMED_DATA_PIECES = {
     0x14E6: "ModeActivationButtonIndexBytes",
     0x14F8: "ModeDeactivationButtonIndexBytes",
     0x18D0: "EndMenuBoundsContinuationBytes",
-    0x34B0: "SpawnOffsetBackingBytes",
-    0x36A0: "EventSiteBackingBytes",
-    0x3CF4: "TerrainPathPointBoundsBytes",
 }
 
 
@@ -1086,7 +1100,6 @@ def _data_layout(image):
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
     aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
-    aliases.append("  AnimationLookupSpan: array[0..127] of Byte absolute AnimationLookupHeadBytes;")
     aliases.append('  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;')
     aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;')
     aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;')
@@ -1111,7 +1124,7 @@ def _data_layout(image):
         "  method pointers. Chunks 0 and 13 carry named pieces (MapFacingStorage/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, SCHIRM, ENDE, AUKTION, SABOTAGE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN,\n  PAUSE, HELP, INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT, SOUND;\n\n'
+        'interface\n\nuses DUMMY, SCHIRM, ENDE, AUKTION, SABOTAGE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN,\n  PAUSE, HELP, INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU,\n  GFX, ANIM, OBJEKT, CREDIT, SOUND;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;\n"
@@ -1155,8 +1168,8 @@ DATA_UNIT_ORDER = (
     'STATEIO', 'BACKGROU', 'DUMMY', 'ABRECHNE', 'DATEN', 'BAUMENU',
     'SCHIRM', 'ENDE', 'AUKTION', 'SABOTAGE', 'GFX', 'INFOBOXU', 'DATMENU',
     'KOMPASS', 'MONITOR', 'DARSTELL', 'START', 'LADEN', 'OPTIONEN',
-    'HIGHSCOR', 'SCHLUSS', 'GELDMENU', 'WORLDOBJ', 'UBERMENU', 'CREDIT',
-    'WASNUN', 'PAUSE', 'HELP', 'ANIM', 'EREIGN', 'OBJEKT', 'SOUND',
+    'HIGHSCOR', 'SCHLUSS', 'GELDMENU', 'WORLDOBJ', 'UBERMENU', 'ANIM',
+    'EREIGN', 'OBJEKT', 'CREDIT', 'WASNUN', 'PAUSE', 'HELP', 'SOUND',
     'BAUEN', 'MAP', 'UEMAP2', 'UIBASE',
 )
 
@@ -1173,6 +1186,8 @@ def distributed_data(image):
         (0x199E, 'MONITOR'),
         (0x1A8A, 'DARSTELL'),
         (0x3232, 'GELDMENU'),
+        (0x3380, 'ANIM'),
+        (0x3C64, 'OBJEKT'),
         (0x3D80, 'SOUND'),
     ))
     intervals = []

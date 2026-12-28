@@ -1,13 +1,12 @@
 """Verify near object direction helpers and the existing logical delta storage."""
 
-import re
 import shutil
 import tomllib
 import unittest
 from pathlib import Path
 
 import decompile
-from native_test_data import flat_data_references, flat_data_source
+from native_test_data import flat_data_references
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,30 +33,21 @@ class ObjektDirectionsTest(unittest.TestCase):
         start = maps.index("  TActorRuntimeStateView = packed record")
         record = maps[start:maps.index("\n  end;", start) + 7]
         animation = (ROOT / "src/main/ANIM.PAS").read_text()
-        views = re.search(r"(?ms)^  TMapImageReceiver = .*?^  TAnimationMovementData = packed record.*?^  end;", animation)[0]
-        data = flat_data_source()
-        # Keep vector data through 3D5B; the following credit VMT is unrelated.
-        declaration = aliases = ""
-        for chunk, following in (("Data3600", "Data3800"), ("Data3C00", "CreditCloseButtonVMTAnchor")):
-            start = re.search(rf"^  {chunk}(?:_L0000)?: array.*= \($", data, re.M).start()
-            declaration += data[start:data.index(f"\n  {following}", start)] + "\n"
-            alias = re.search(rf"^  {chunk}: array.* absolute .*;$", data, re.M)
-            if alias:
-                view = alias[0]
-                if chunk == "Data3C00":
-                    view = view.replace("array[0..511]", "array[0..347]")
-                aliases += view + "\n"
+        delta_type = next(line for line in animation.splitlines() if "TAnimationDirectionDelta =" in line)
+        deltas_start = animation.index("  MotionDeltas: array[0..15] of TAnimationDirectionDelta = (")
+        deltas_decl = animation[deltas_start:animation.index(");", deltas_start) + 2]
+        objekt_src = (ROOT / "src/main/OBJEKT.PAS").read_text()
+        detour_start = objekt_src.index("  ActorDetourDirectionOrders: array[0..7, 0..5] of SmallInt = (")
+        detour_decl = objekt_src[detour_start:objekt_src.index(");", detour_start) + 2]
         work = ROOT / ".scratch/objekt-directions-test"
         work.mkdir(parents=True, exist_ok=True)
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + declaration
-                                          + ("var\n" + aliases if aliases else "") + "implementation\nend.\n")
-        (work / "ANIM.PAS").write_text("unit ANIM;interface\nconst VclFormBytes = 380;\ntype\n" + views + "\nimplementation\nend.\n")
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + delta_type + "\nconst\n" + deltas_decl + "\nimplementation\nend.\n")
         (work / "BMATCHU.PAS").write_text(
-            "unit BMATCHU;{$F+}interface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1] + "type\n" + record
+            "unit BMATCHU;{$F+}interface\n" + maps[maps.index("\nconst\n") + 1:maps.index("\ntype\n", maps.index("\nconst\n")) + 1]
+            + "const\n" + detour_decl + "\ntype\n" + record
             + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;\n"
             "function Invoke(A0,A1:Word):Byte;function InvokeOther(A0:Integer;A1:Word):Byte;function InvokeFull(A0:Integer;A1:Word):Byte;\nprocedure Inspect(var A,B,C);\nvar Slots:PActorStates;\n"
-            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal,ANIM;\n"
-            "var Directions: ANIM.TAnimationMovementData absolute DataVal.Data3600;\n"
+            "procedure InvokeSearch(A0:Word);function InvokeNeighbor(A0:Word):Word;\nimplementation\nuses DataVal;\n"
             "function IsActorNavigationTileClear(A1,A2,A3:Word):Boolean;begin Result:=True;end;\n"
             "function ReadBoundedTerrainBaseKind(TileX,TileY:Word):Word;begin Result:=2;end;\n"
             "function ReadBoundedTerrainSlopeKind(TileX,TileY:Word):Word;begin Result:=16;end;\n"
@@ -70,7 +60,7 @@ class ObjektDirectionsTest(unittest.TestCase):
             "function InvokeFull;begin Result:=IsActorDirectionBlocked(A0,A1);end;\n"
             "procedure InvokeSearch;begin ChooseActorDetourOrRemove(A0);end;\nfunction InvokeNeighbor;begin Result:=ResolveAdjacentHarborHeading(A0);end;\nend.\n")
         program = work / "PROBE.DPR"
-        program.write_text("program PROBE;uses BMATCHU,DataVal;begin\nInspect(DataVal.Data3600,Slots,DataVal.Data3C00);\nInvoke(0,0);InvokeOther(-1,0);\nInvokeFull(-1,0);InvokeSearch(0);InvokeNeighbor(0);end.\n")
+        program.write_text("program PROBE;uses BMATCHU,DataVal;begin\nInspect(DataVal.MotionDeltas,Slots,BMATCHU.ActorDetourDirectionOrders);\nInvoke(0,0);InvokeOther(-1,0);\nInvokeFull(-1,0);InvokeSearch(0);InvokeNeighbor(0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
         segment = image.segments[0]
@@ -104,7 +94,7 @@ class ObjektDirectionsTest(unittest.TestCase):
                             matches.append(f)
                 self.assertEqual(len(matches), 1)
                 actual = segment.data[matches[0].offset:matches[0].offset + size]
-                expected = {0x6FD6: addresses[1], 0x3660: addresses[0] + 0x60, 0x3662: addresses[0] + 0x62}
+                expected = {0x6FD6: addresses[1], 0x3660: addresses[0], 0x3662: addresses[0] + 2}
                 for i in references:
                     site = i.address + i.disp_offset
                     self.assertEqual(int.from_bytes(actual[site:site + 2], "little"), expected[i.disp])
@@ -125,7 +115,7 @@ class ObjektDirectionsTest(unittest.TestCase):
                         self.assertEqual(image.segments[seg].data[offset:offset + len(expected)], expected)
                     seg, offset = destinations[-1]
                     self.assertEqual(image.segments[seg].data[offset:offset + 7], bytes.fromhex("5589e5c9ca0200"))
-        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 512], original.segments[34].data[0x3600:0x3800])
+        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 64], original.segments[34].data[0x3660:0x36A0])
 
         native_search = original.segments[19].data[0x4F9:0x745]
         instructions = list(decompile.engine().disasm(native_search, 0))
@@ -145,8 +135,8 @@ class ObjektDirectionsTest(unittest.TestCase):
         entry = matches[0].offset
         actual = segment.data[entry:entry + 588]
         for i in references:
-            expected = (addresses[1] if i.disp == 0x6FD6 else addresses[2] + 0x74 if i.disp == 0x3C74
-                        else addresses[0] + i.disp - 0x3600)
+            expected = (addresses[1] if i.disp == 0x6FD6 else addresses[2] if i.disp == 0x3C74
+                        else addresses[0] + i.disp - 0x3660)
             site = i.address + i.disp_offset
             self.assertEqual(int.from_bytes(actual[site:site + 2], "little"), expected)
         self.assertEqual(segment.data[entry - 98:entry], original.segments[19].data[0x497:0x4F9])
@@ -167,7 +157,7 @@ class ObjektDirectionsTest(unittest.TestCase):
         random = image.segments[seg].data[offset:offset + 29]
         self.assertEqual(random[0], 0xE8)
         self.assertEqual(random[3:], original.segments[33].data[0x1D8F:0x1DA9])
-        self.assertEqual(image.segments[-1].data[addresses[2]:addresses[2] + 348], original.segments[34].data[0x3C00:0x3D5C])
+        self.assertEqual(image.segments[-1].data[addresses[2]:addresses[2] + 96], original.segments[34].data[0x3C74:0x3CD4])
 
         native = original.segments[19].data[2:0xEF]
         instructions = list(decompile.engine().disasm(native, 0))

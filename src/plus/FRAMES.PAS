@@ -21,7 +21,7 @@ procedure DrawSoon;
 implementation
 uses Windows, Classes, Forms, Graphics, MMSystem, SysUtils,
   ANIM, DARSTELL, DATEN, DUMMY, EREIGN, GFX, MAPRENDER, PLUSTEXT, PLUSVIEW,
-  LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM, UBERMENU;
+  LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM;
 
 const
   OriginalRate = 10;
@@ -45,7 +45,6 @@ const
   OcclModeRoadTraffic = 1;
   OcclModeDisco = 2;
 
-  OcclTablePrefixBytes = 418;
   MaxFoundationOcclIdx = 2;
   FirstForegroundOcclIdx = 1;
   LastOcclOffsetIdx = 29;
@@ -79,14 +78,6 @@ const
   MsPerSecond = 1000;
 
 type
-  TOcclusionTileOffset = packed record
-    TileX, TileY, GridX, GridY: SmallInt;
-  end;
-  TOcclusionTileView = packed record
-    Prefix: array[0..OcclTablePrefixBytes - 1] of Byte;
-    Offsets: array[0..3, 0..LastOcclOffsetIdx] of TOcclusionTileOffset;
-  end;
-
   TCachedOcclusion = record
     Sprite: PRleSprite;
     OccLeft, OccTop: SmallInt; { logical coords }
@@ -374,7 +365,6 @@ end;
 
 procedure LookupOrBuildTileOcclusions(var A: TRenderActor);
 var
-  Tiles: TOcclusionTileView absolute UBERMENU.Data3600;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
   TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
@@ -396,28 +386,28 @@ var
       0:
         begin
           LeftPx := ProjectedColumn * TileFullWidth +
-            (Tiles.Offsets[0, OccIdx].GridX + (ProjectedRow and 1)) * TileHalfWidth +
+            (ANIM.OcclusionTileOffsets[0, OccIdx].GridX + (ProjectedRow and 1)) * TileHalfWidth +
             ShiftX + Integer(MAP.ViewportParityBias) * TileHalfWidth;
-          BaseY := (Tiles.Offsets[0, OccIdx].GridY + ProjectedRow) * TileHalfHeight;
+          BaseY := (ANIM.OcclusionTileOffsets[0, OccIdx].GridY + ProjectedRow) * TileHalfHeight;
         end;
       2:
         begin
           LeftPx := ProjectedColumn * TileFullWidth +
-            (Tiles.Offsets[2, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth +
+            (ANIM.OcclusionTileOffsets[2, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth +
             ShiftX - Integer(MAP.ViewportParityBias) * TileHalfWidth;
-          BaseY := (Tiles.Offsets[2, OccIdx].GridY + ProjectedRow) * TileHalfHeight;
+          BaseY := (ANIM.OcclusionTileOffsets[2, OccIdx].GridY + ProjectedRow) * TileHalfHeight;
         end;
       3:
         begin
           LeftPx := ProjectedColumn * TileFullWidth +
-            (Tiles.Offsets[3, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth + ShiftX;
-          BaseY := (Tiles.Offsets[3, OccIdx].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * TileHalfHeight;
+            (ANIM.OcclusionTileOffsets[3, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth + ShiftX;
+          BaseY := (ANIM.OcclusionTileOffsets[3, OccIdx].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * TileHalfHeight;
         end;
       1:
         begin
           LeftPx := ProjectedColumn * TileFullWidth +
-            (Tiles.Offsets[1, OccIdx].GridX + (1 - (ProjectedRow and 1))) * TileHalfWidth + ShiftX;
-          BaseY := (Tiles.Offsets[1, OccIdx].GridY + ProjectedRow + (1 - Integer(MAP.ViewportParityBias))) *
+            (ANIM.OcclusionTileOffsets[1, OccIdx].GridX + (1 - (ProjectedRow and 1))) * TileHalfWidth + ShiftX;
+          BaseY := (ANIM.OcclusionTileOffsets[1, OccIdx].GridY + ProjectedRow + (1 - Integer(MAP.ViewportParityBias))) *
             TileHalfHeight;
         end;
     else
@@ -515,8 +505,8 @@ begin
     for OcclusionIndex := 0 to MaxFoundationOcclIdx do
     begin
       if TileOcclPoolCount >= MaxCachedOcclusions then Break;
-      SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + A.TileX;
-      SampleY := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileY + A.TileY;
+      SampleX := ANIM.OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].TileX + A.TileX;
+      SampleY := ANIM.OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].TileY + A.TileY;
       if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
       begin
         OccKind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
@@ -544,8 +534,8 @@ begin
   for OcclusionIndex := FirstForegroundOcclIdx to LastOcclOffsetIdx do
   begin
     if TileOcclPoolCount >= MaxCachedOcclusions then Break;
-    SampleX := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileX + A.TileX;
-    SampleY := Tiles.Offsets[DATEN.MapFacing, OcclusionIndex].TileY + A.TileY;
+    SampleX := ANIM.OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].TileX + A.TileX;
+    SampleY := ANIM.OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].TileY + A.TileY;
     if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
     begin
       OccKind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
