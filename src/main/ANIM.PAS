@@ -1553,8 +1553,6 @@ procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawT
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   SourceDC: HDC;
-  ProjectedColumn: SmallInt absolute MAP.ProjectedTileColumn;
-  ProjectedRow: SmallInt absolute MAP.ProjectedTileRow;
   Frame: Byte;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderState;
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionTables;
@@ -1583,31 +1581,34 @@ begin
   case DATEN.MapFacing of
     0:
       begin
-        ProjectedColumn := ((TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := (TileY - MAP.ViewportOriginYSigned) + (TileX - MAP.ViewportOriginXSigned);
+        MAP.ProjectedTileColumn :=
+          ((TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        MAP.ProjectedTileRow := (TileY - MAP.ViewportOriginYSigned) + (TileX - MAP.ViewportOriginXSigned);
       end;
     2:
       begin
-        ProjectedColumn :=
+        MAP.ProjectedTileColumn :=
           10 - (((TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500);
-        ProjectedRow := 26 - ((TileY - MAP.ViewportOriginYSigned) + (TileX - MAP.ViewportOriginXSigned));
+        MAP.ProjectedTileRow := 26 - ((TileY - MAP.ViewportOriginYSigned) + (TileX - MAP.ViewportOriginXSigned));
       end;
     3:
       begin
-        ProjectedColumn := ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
-        ProjectedColumn := 13 - ProjectedColumn;
+        MAP.ProjectedTileColumn :=
+          ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        MAP.ProjectedTileRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
+        MAP.ProjectedTileColumn := 13 - MAP.ProjectedTileColumn;
       end;
     1:
       begin
-        ProjectedColumn := ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
-        ProjectedRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
-        ProjectedRow := 19 - ProjectedRow;
+        MAP.ProjectedTileColumn :=
+          ((TileX - MAP.ViewportOriginXSigned) + (TileY - MAP.ViewportOriginYSigned) + 1000) div 2 - 500;
+        MAP.ProjectedTileRow := (TileX - MAP.ViewportOriginXSigned) - (TileY - MAP.ViewportOriginYSigned);
+        MAP.ProjectedTileRow := 19 - MAP.ProjectedTileRow;
       end;
   end;
 {$IFDEF PLUS}
-  Inc(ProjectedColumn, HDColumnInset div 2);
-  Inc(ProjectedRow, HDRowInset);
+  Inc(MAP.ProjectedTileColumn, HDColumnInset div 2);
+  Inc(MAP.ProjectedTileRow, HDRowInset);
 {$ENDIF}
   case Slots^[SpriteOrActorIndex].Kind of
     MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
@@ -1762,34 +1763,35 @@ begin
                   0:
                     begin
                       Draw.Left :=
-                        ProjectedColumn * 64 +
-                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (ProjectedRow and 1)) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                        MAP.ProjectedTileColumn * 64 +
+                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (MAP.ProjectedTileRow and 1)) * 32;
+                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                       Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                     end;
                   2:
                     begin
                       Draw.Left :=
-                        ProjectedColumn * 64 +
-                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                        MAP.ProjectedTileColumn * 64 +
+                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
+                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                       Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                     end;
                   3:
                     begin
                       Draw.Left :=
-                        ProjectedColumn * 64 +
-                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                        MAP.ProjectedTileColumn * 64 +
+                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
+                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                       Draw.Left := Draw.Left + Draw.OffsetX;
                       Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                     end;
                   1:
                     begin
                       Draw.Left :=
-                        ProjectedColumn * 64 +
-                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (ProjectedRow and 1))) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                        MAP.ProjectedTileColumn * 64 +
+                        (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX +
+                          (1 - (MAP.ProjectedTileRow and 1))) * 32;
+                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                       Draw.Left := Draw.Left + Draw.OffsetX;
                       Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                     end;
@@ -1866,34 +1868,35 @@ begin
                 0:
                   begin
                     Draw.Left :=
-                      ProjectedColumn * 64 +
-                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (ProjectedRow and 1)) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                      MAP.ProjectedTileColumn * 64 +
+                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (MAP.ProjectedTileRow and 1)) * 32;
+                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
                   end;
                 2:
                   begin
                     Draw.Left :=
-                      ProjectedColumn * 64 +
-                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                      MAP.ProjectedTileColumn * 64 +
+                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
+                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
                   end;
                 3:
                   begin
                     Draw.Left :=
-                      ProjectedColumn * 64 +
-                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (ProjectedRow and 1)) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                      MAP.ProjectedTileColumn * 64 +
+                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
+                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
                   end;
                 1:
                   begin
                     Draw.Left :=
-                      ProjectedColumn * 64 +
-                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (1 - (ProjectedRow and 1))) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + ProjectedRow) * 16;
+                      MAP.ProjectedTileColumn * 64 +
+                      (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX +
+                        (1 - (MAP.ProjectedTileRow and 1))) * 32;
+                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
                     Draw.Left := Draw.Left + Draw.OffsetX;
                     Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
                   end;

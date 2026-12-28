@@ -578,11 +578,10 @@ var
 {$IFNDEF PLUS}
   SourceDC, DestinationDC: HDC;
 {$ENDIF}
-  SelectedKind: SmallInt absolute MAP.SelectedConstructionKindWord;
   PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
 {$IFDEF PLUS}
-  if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
+  if PlacementRules^[MAP.SelectedConstructionKindWord].TerrainPlacementRule = 0 then
     BlitScaledUI(Baumenuebild,
       ControlBounds^[LayoutIndex, BuildCtrlPreview].Left,
       ControlBounds^[LayoutIndex, BuildCtrlPreview].Top,
@@ -602,7 +601,7 @@ begin
       MenuBitmaps.GrassBackground, 0, 0);
 {$ELSE}
   { The terrain placement rule also selects the preview background. }
-  if PlacementRules^[SelectedKind].TerrainPlacementRule = 0 then
+  if PlacementRules^[MAP.SelectedConstructionKindWord].TerrainPlacementRule = 0 then
     SourceDC := MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := MenuBitmaps.GrassBackground.Canvas.Handle;

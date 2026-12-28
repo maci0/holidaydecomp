@@ -44,7 +44,7 @@ type
 
 procedure RefreshMenu;
 procedure DrawMenuRows(UnusedMode: Word);
-function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
+function CanExtendConstructionDragLine(TileX, TileY: Integer): Boolean;
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 procedure PlaceConstructionGroundTile(TileX, TileY: Word);
@@ -973,7 +973,7 @@ end;
 { ADDRESS: ENGLISH 0x00112889 }
 { ADDRESS: ERWEITERT 0x00112889 }
 { ADDRESS: MAIN 0x00102831 }
-function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
+function CanExtendConstructionDragLine(TileX, TileY: Integer): Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = EmptyStructureTileKind) or
       (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and

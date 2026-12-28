@@ -45,38 +45,35 @@ var
   ConstructionCost: LongInt;
   PreviewInvalid: Boolean;
   AllowedKindIndex: Integer;
-  StartX: SmallInt absolute MAP.DragPreviewStartX;
-  StartY: SmallInt absolute MAP.DragPreviewStartY;
-  Endpoint: GFX.TSignedMapPoint absolute MAP.DragPreviewEnd;
-  Origin: GFX.TSignedMapPoint absolute MAP.PreviewOrigin;
 begin
   if (MAP.ActiveMapToolMode = MapToolConstructionLine) and (MAP.DragPreviewActiveFlag = 1) then
   begin
     MAP.ToolPreviewState.ActorCount := 0;
-    Endpoint.X := MAP.HoveredTileX;
-    Endpoint.Y := MAP.HoveredTileY;
+    MAP.DragPreviewEnd.X := MAP.HoveredTileX;
+    MAP.DragPreviewEnd.Y := MAP.HoveredTileY;
     if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and
       (MAP.PointerInput.DragStartTerrainKind <> MAP.ShoreTerrainKind) then
     begin
-      if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
+      if Abs(MAP.DragPreviewEnd.X - MAP.DragPreviewStartX) > Abs(MAP.DragPreviewEnd.Y - MAP.DragPreviewStartY) then
       begin
-        if StartX < Endpoint.X then
+        if MAP.DragPreviewStartX < MAP.DragPreviewEnd.X then
         begin
-          ScanX := StartX;
-          while (UBERMENU.CanExtendConstructionDragLine(ScanX, StartY) = True) and (ScanX <= Endpoint.X) do
+          ScanX := MAP.DragPreviewStartX;
+          while (UBERMENU.CanExtendConstructionDragLine(ScanX, MAP.DragPreviewStartY) = True) and
+            (ScanX <= MAP.DragPreviewEnd.X) do
           begin
-            if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = MAP.EmptyStructureTileKind) or
-              (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
+            if (DUMMY.ReadBoundedStructureTileKind(ScanX, MAP.DragPreviewStartY) = MAP.EmptyStructureTileKind) or
+              (DUMMY.ReadBoundedStructureTileKind(ScanX, MAP.DragPreviewStartY) = PalmTreeTileKind) then
             begin
               SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
               MAP.Slots^[SlotIndex].TileX := ScanX;
-              MAP.Slots^[SlotIndex].TileY := StartY;
+              MAP.Slots^[SlotIndex].TileY := MAP.DragPreviewStartY;
               MAP.Slots^[SlotIndex].PixelOffsetX := 0;
               MAP.Slots^[SlotIndex].PixelOffsetY := 0;
               MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-                ANIM.GetRotatedSlopeKind(ScanX, StartY);
+                ANIM.GetRotatedSlopeKind(ScanX, MAP.DragPreviewStartY);
               MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
               MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
@@ -89,21 +86,22 @@ begin
         end
         else
         begin
-          ScanX := StartX;
-          while (UBERMENU.CanExtendConstructionDragLine(ScanX, StartY) = True) and (ScanX >= Endpoint.X) do
+          ScanX := MAP.DragPreviewStartX;
+          while (UBERMENU.CanExtendConstructionDragLine(ScanX, MAP.DragPreviewStartY) = True) and
+            (ScanX >= MAP.DragPreviewEnd.X) do
           begin
-            if (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = MAP.EmptyStructureTileKind) or
-              (DUMMY.ReadBoundedStructureTileKind(ScanX, StartY) = PalmTreeTileKind) then
+            if (DUMMY.ReadBoundedStructureTileKind(ScanX, MAP.DragPreviewStartY) = MAP.EmptyStructureTileKind) or
+              (DUMMY.ReadBoundedStructureTileKind(ScanX, MAP.DragPreviewStartY) = PalmTreeTileKind) then
             begin
               SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
               MAP.Slots^[SlotIndex].TileX := ScanX;
-              MAP.Slots^[SlotIndex].TileY := StartY;
+              MAP.Slots^[SlotIndex].TileY := MAP.DragPreviewStartY;
               MAP.Slots^[SlotIndex].PixelOffsetX := 0;
               MAP.Slots^[SlotIndex].PixelOffsetY := 0;
               MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
               MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
               MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-                ANIM.GetRotatedSlopeKind(ScanX, StartY);
+                ANIM.GetRotatedSlopeKind(ScanX, MAP.DragPreviewStartY);
               MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
               MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
               MAP.Slots^[SlotIndex].Visible := 1;
@@ -115,23 +113,24 @@ begin
           end;
         end;
       end
-      else if StartY < Endpoint.Y then
+      else if MAP.DragPreviewStartY < MAP.DragPreviewEnd.Y then
       begin
-        ScanY := StartY;
-        while (UBERMENU.CanExtendConstructionDragLine(StartX, ScanY) = True) and (ScanY <= Endpoint.Y) do
+        ScanY := MAP.DragPreviewStartY;
+        while (UBERMENU.CanExtendConstructionDragLine(MAP.DragPreviewStartX, ScanY) = True) and
+          (ScanY <= MAP.DragPreviewEnd.Y) do
         begin
-          if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = MAP.EmptyStructureTileKind) or
-            (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
+          if (DUMMY.ReadBoundedStructureTileKind(MAP.DragPreviewStartX, ScanY) = MAP.EmptyStructureTileKind) or
+            (DUMMY.ReadBoundedStructureTileKind(MAP.DragPreviewStartX, ScanY) = PalmTreeTileKind) then
           begin
             SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
-            MAP.Slots^[SlotIndex].TileX := StartX;
+            MAP.Slots^[SlotIndex].TileX := MAP.DragPreviewStartX;
             MAP.Slots^[SlotIndex].TileY := ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-              ANIM.GetRotatedSlopeKind(StartX, ScanY);
+              ANIM.GetRotatedSlopeKind(MAP.DragPreviewStartX, ScanY);
             MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
             MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -144,21 +143,22 @@ begin
       end
       else
       begin
-        ScanY := StartY;
-        while (UBERMENU.CanExtendConstructionDragLine(StartX, ScanY) = True) and (ScanY >= Endpoint.Y) do
+        ScanY := MAP.DragPreviewStartY;
+        while (UBERMENU.CanExtendConstructionDragLine(MAP.DragPreviewStartX, ScanY) = True) and
+          (ScanY >= MAP.DragPreviewEnd.Y) do
         begin
-          if (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = MAP.EmptyStructureTileKind) or
-            (DUMMY.ReadBoundedStructureTileKind(StartX, ScanY) = PalmTreeTileKind) then
+          if (DUMMY.ReadBoundedStructureTileKind(MAP.DragPreviewStartX, ScanY) = MAP.EmptyStructureTileKind) or
+            (DUMMY.ReadBoundedStructureTileKind(MAP.DragPreviewStartX, ScanY) = PalmTreeTileKind) then
           begin
             SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
-            MAP.Slots^[SlotIndex].TileX := StartX;
+            MAP.Slots^[SlotIndex].TileX := MAP.DragPreviewStartX;
             MAP.Slots^[SlotIndex].TileY := ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-              ANIM.GetRotatedSlopeKind(StartX, ScanY);
+              ANIM.GetRotatedSlopeKind(MAP.DragPreviewStartX, ScanY);
             MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
             MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -170,22 +170,23 @@ begin
         end;
       end;
     end
-    else if Abs(Endpoint.X - StartX) > Abs(Endpoint.Y - StartY) then
+    else if Abs(MAP.DragPreviewEnd.X - MAP.DragPreviewStartX) > Abs(MAP.DragPreviewEnd.Y - MAP.DragPreviewStartY) then
     begin
-      if StartX < Endpoint.X then
+      if MAP.DragPreviewStartX < MAP.DragPreviewEnd.X then
       begin
-        ScanX := StartX;
-        while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, StartY) = True) and (ScanX <= Endpoint.X) do
+        ScanX := MAP.DragPreviewStartX;
+        while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, MAP.DragPreviewStartY) = True) and
+          (ScanX <= MAP.DragPreviewEnd.X) do
         begin
           SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
           MAP.Slots^[SlotIndex].TileX := ScanX;
-          MAP.Slots^[SlotIndex].TileY := StartY;
+          MAP.Slots^[SlotIndex].TileY := MAP.DragPreviewStartY;
           MAP.Slots^[SlotIndex].PixelOffsetX := 0;
           MAP.Slots^[SlotIndex].PixelOffsetY := 0;
           MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-            ANIM.GetRotatedSlopeKind(ScanX, StartY);
+            ANIM.GetRotatedSlopeKind(ScanX, MAP.DragPreviewStartY);
           MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
           MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
@@ -197,18 +198,19 @@ begin
       end
       else
       begin
-        ScanX := StartX;
-        while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, StartY) = True) and (ScanX >= Endpoint.X) do
+        ScanX := MAP.DragPreviewStartX;
+        while (UBERMENU.CanPlaceConstructionCrossingTile(ScanX, MAP.DragPreviewStartY) = True) and
+          (ScanX >= MAP.DragPreviewEnd.X) do
         begin
           SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
           MAP.Slots^[SlotIndex].TileX := ScanX;
-          MAP.Slots^[SlotIndex].TileY := StartY;
+          MAP.Slots^[SlotIndex].TileY := MAP.DragPreviewStartY;
           MAP.Slots^[SlotIndex].PixelOffsetX := 0;
           MAP.Slots^[SlotIndex].PixelOffsetY := 0;
           MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
           MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
           MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-            ANIM.GetRotatedSlopeKind(ScanX, StartY);
+            ANIM.GetRotatedSlopeKind(ScanX, MAP.DragPreviewStartY);
           MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
           MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
           MAP.Slots^[SlotIndex].Visible := 1;
@@ -219,20 +221,21 @@ begin
         end;
       end;
     end
-    else if StartY < Endpoint.Y then
+    else if MAP.DragPreviewStartY < MAP.DragPreviewEnd.Y then
     begin
-      ScanY := StartY;
-      while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, ScanY) = True) and (ScanY <= Endpoint.Y) do
+      ScanY := MAP.DragPreviewStartY;
+      while (UBERMENU.CanPlaceConstructionCrossingTile(MAP.DragPreviewStartX, ScanY) = True) and
+        (ScanY <= MAP.DragPreviewEnd.Y) do
       begin
         SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
-        MAP.Slots^[SlotIndex].TileX := StartX;
+        MAP.Slots^[SlotIndex].TileX := MAP.DragPreviewStartX;
         MAP.Slots^[SlotIndex].TileY := ScanY;
         MAP.Slots^[SlotIndex].PixelOffsetX := 0;
         MAP.Slots^[SlotIndex].PixelOffsetY := 0;
         MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-          ANIM.GetRotatedSlopeKind(StartX, ScanY);
+          ANIM.GetRotatedSlopeKind(MAP.DragPreviewStartX, ScanY);
         MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
         MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
@@ -244,18 +247,19 @@ begin
     end
     else
     begin
-      ScanY := StartY;
-      while (UBERMENU.CanPlaceConstructionCrossingTile(StartX, ScanY) = True) and (ScanY >= Endpoint.Y) do
+      ScanY := MAP.DragPreviewStartY;
+      while (UBERMENU.CanPlaceConstructionCrossingTile(MAP.DragPreviewStartX, ScanY) = True) and
+        (ScanY >= MAP.DragPreviewEnd.Y) do
       begin
         SlotIndex := MAP.ToolPreviewState.ActorCount + 1;
-        MAP.Slots^[SlotIndex].TileX := StartX;
+        MAP.Slots^[SlotIndex].TileX := MAP.DragPreviewStartX;
         MAP.Slots^[SlotIndex].TileY := ScanY;
         MAP.Slots^[SlotIndex].PixelOffsetX := 0;
         MAP.Slots^[SlotIndex].PixelOffsetY := 0;
         MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
         MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
         MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-          ANIM.GetRotatedSlopeKind(StartX, ScanY);
+          ANIM.GetRotatedSlopeKind(MAP.DragPreviewStartX, ScanY);
         MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
         MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
         MAP.Slots^[SlotIndex].Visible := 1;
@@ -268,18 +272,18 @@ begin
   end
   else
   begin
-    Origin.X := MAP.HoveredTileX;
-    Origin.Y := MAP.HoveredTileY;
-    if Origin.X < 0 then Origin.X := 0;
-    if Origin.Y < 0 then Origin.Y := 0;
-    if Origin.X > MAP.LastMapTileIndex then Origin.X := MAP.LastMapTileIndex;
-    if Origin.Y > MAP.LastMapTileIndex then Origin.Y := MAP.LastMapTileIndex;
+    MAP.PreviewOrigin.X := MAP.HoveredTileX;
+    MAP.PreviewOrigin.Y := MAP.HoveredTileY;
+    if MAP.PreviewOrigin.X < 0 then MAP.PreviewOrigin.X := 0;
+    if MAP.PreviewOrigin.Y < 0 then MAP.PreviewOrigin.Y := 0;
+    if MAP.PreviewOrigin.X > MAP.LastMapTileIndex then MAP.PreviewOrigin.X := MAP.LastMapTileIndex;
+    if MAP.PreviewOrigin.Y > MAP.LastMapTileIndex then MAP.PreviewOrigin.Y := MAP.LastMapTileIndex;
     if (MAP.ActiveMapToolMode = MapToolDemolish) or (MAP.ActiveMapToolMode = MapToolSabotage) then
       if (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) < MAP.EmptyStructureTileKind) and
         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
-        GFX.NormalizeMapPoint(MAP.HoveredTilePosition, GFX.PMapPoint(@Origin)^);
-        MAP.PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
+        GFX.NormalizeMapPoint(MAP.HoveredTilePosition, GFX.PMapPoint(@MAP.PreviewOrigin)^);
+        MAP.PreviewKind := DUMMY.ReadBoundedStructureTileKind(MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y);
       end;
     MAP.ToolPreviewState.ActorCount := 0;
     PreviewInvalid := False;
@@ -287,7 +291,7 @@ begin
       (MAP.ActiveMapToolMode <> MapToolSabotage) then
     begin
       MAP.PreviewKind := MAP.SelectedConstructionKindWord;
-      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(MAP.PreviewKind), ActiveCompany,
+      if GFX.ValidateTilePlacement(MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y, Byte(MAP.PreviewKind), ActiveCompany,
         ConstructionCost) = MAP.StatusSuccess then
         PreviewInvalid := False
       else
@@ -296,15 +300,16 @@ begin
     else if MAP.ActiveMapToolMode = MapToolConstructionLine then
     begin
       MAP.PreviewKind := 0;
-      if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
+      if GFX.IsValidPackedMapPoint(LongInt(MAP.PreviewOrigin)) then
       begin
-        if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
-            UBERMENU.CanPlaceConstructionGroundTile(Origin.X, Origin.Y)) and
+        if (UBERMENU.CanPlaceConstructionCrossingTile(MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y) or
+            UBERMENU.CanPlaceConstructionGroundTile(MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y)) and
           not (WORLDOBJ.GetActorBalance(ActiveCompany) < MAP.ConstructionCosts.LinePlacementPerTile) then
         begin
-          if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRiverBridgeTerrainKind) and
-            (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverTerrainKind) then
-            PreviewInvalid := not (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] in DATEN.RestrictedLineTerrainKinds)
+          if (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] >= MAP.FirstRiverBridgeTerrainKind) and
+            (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] <= MAP.LastRiverTerrainKind) then
+            PreviewInvalid :=
+              not (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in DATEN.RestrictedLineTerrainKinds)
           else
             PreviewInvalid := False;
         end
@@ -317,8 +322,8 @@ begin
     else if MAP.ActiveMapToolMode = MapToolSabotage then
     begin
       PreviewInvalid := True;
-      if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
-        if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> ActiveCompany then
+      if GFX.IsValidPackedMapPoint(LongInt(MAP.PreviewOrigin)) then
+        if MAP.TileOwnerIdMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] <> ActiveCompany then
           { The "Boolean(1) and" and empty then-branch are kept: changing them alters the generated code. }
           if Boolean(1) and
             (MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
@@ -326,12 +331,13 @@ begin
           else
             case MAP.AuctionDecisions.SelectedSabotageItem of
               MAP.SabotagePiranhas:
-                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                    DATEN.TerrainLikeStructureKinds) then
                 begin
                   AllowedKindIndex := 0;
                   while AllowedKindIndex <= 5 do
                   begin
-                    if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
+                    if MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] =
                       MAP.SabotageActionsPtr^[
                         MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
                     begin
@@ -342,32 +348,38 @@ begin
                   end;
                 end;
               MAP.SabotageSharkDiver:
-                if (MAP.TerrainSlopeKindMap^[Origin.X, Origin.Y] = MAP.FlatTerrainSlopeKind) and
-                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] = MAP.WaterTerrainKind) then
+                if (MAP.TerrainSlopeKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] = MAP.FlatTerrainSlopeKind) and
+                  (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] = MAP.WaterTerrainKind) then
                   PreviewInvalid := False;
               MAP.SabotageBomb:
-                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                    DATEN.TerrainLikeStructureKinds) then
                   PreviewInvalid := False;
               MAP.SabotageStinkBomb:
-                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                    DATEN.TerrainLikeStructureKinds) then
                   PreviewInvalid := False;
               MAP.SabotageRats:
-                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                    DATEN.TerrainLikeStructureKinds) then
                   PreviewInvalid := False;
               MAP.SabotageRunwaySoap:
-                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) and
+                if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                    DATEN.TerrainLikeStructureKinds) and
                   (GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[
-                      MAP.StructureTileKindMap^[Origin.X, Origin.Y]].ClassID = MAP.AirportBuildingClassId) then
+                      MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y]].ClassID =
+                    MAP.AirportBuildingClassId) then
                   PreviewInvalid := False;
               MAP.SabotageConstructionDelay:
-                if MAP.StructureTileKindMap^[Origin.X, Origin.Y] = MAP.ConstructionSiteTileKind then
+                if MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] = MAP.ConstructionSiteTileKind then
                   PreviewInvalid := False;
               MAP.SabotageSmearCampaign:
-                if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+                if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                    DATEN.TerrainLikeStructureKinds) then
                   PreviewInvalid := False;
               MAP.SabotageRoad:
-                if (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] >= MAP.FirstRoadTerrainKind) and
-                  (MAP.TerrainBaseKindMap^[Origin.X, Origin.Y] <= MAP.LastRiverBridgeTerrainKind) then
+                if (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] >= MAP.FirstRoadTerrainKind) and
+                  (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] <= MAP.LastRiverBridgeTerrainKind) then
                   PreviewInvalid := False;
             end;
     end;
@@ -378,18 +390,19 @@ begin
           Integer(Word(Footprints^[MAP.PreviewKind].Height) * Word(ScanX));
         case MAP.ActiveMapToolMode of
           MapToolDemolish, MapToolSabotage:
-            if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
+            if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
+                DATEN.TerrainLikeStructureKinds) then
             begin
               if not PreviewInvalid then
               begin
-                MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
-                MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
+                MAP.Slots^[SlotIndex].TileX := MAP.PreviewOrigin.X + ScanX;
+                MAP.Slots^[SlotIndex].TileY := MAP.PreviewOrigin.Y + ScanY;
                 MAP.Slots^[SlotIndex].PixelOffsetX := 0;
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
                 MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-                  ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+                  ANIM.GetRotatedSlopeKind(MAP.PreviewOrigin.X + ScanX, MAP.PreviewOrigin.Y + ScanY);
                 MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
                 MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
@@ -399,14 +412,14 @@ begin
               end
               else
               begin
-                MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
-                MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
+                MAP.Slots^[SlotIndex].TileX := MAP.PreviewOrigin.X + ScanX;
+                MAP.Slots^[SlotIndex].TileY := MAP.PreviewOrigin.Y + ScanY;
                 MAP.Slots^[SlotIndex].PixelOffsetX := 0;
                 MAP.Slots^[SlotIndex].PixelOffsetY := 0;
                 MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
                 MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
                 MAP.Slots^[SlotIndex].SpriteIndex := MAP.RedTileOverlaySpriteBase +
-                  ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+                  ANIM.GetRotatedSlopeKind(MAP.PreviewOrigin.X + ScanX, MAP.PreviewOrigin.Y + ScanY);
                 MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
                 MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
                 MAP.Slots^[SlotIndex].Visible := 1;
@@ -427,14 +440,14 @@ begin
         else
           if not PreviewInvalid then
           begin
-            MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
-            MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
+            MAP.Slots^[SlotIndex].TileX := MAP.PreviewOrigin.X + ScanX;
+            MAP.Slots^[SlotIndex].TileY := MAP.PreviewOrigin.Y + ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := DATEN.ConstructionPreviewSprites.Base +
-              ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+              ANIM.GetRotatedSlopeKind(MAP.PreviewOrigin.X + ScanX, MAP.PreviewOrigin.Y + ScanY);
             MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
             MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -444,14 +457,14 @@ begin
           end
           else
           begin
-            MAP.Slots^[SlotIndex].TileX := Origin.X + ScanX;
-            MAP.Slots^[SlotIndex].TileY := Origin.Y + ScanY;
+            MAP.Slots^[SlotIndex].TileX := MAP.PreviewOrigin.X + ScanX;
+            MAP.Slots^[SlotIndex].TileY := MAP.PreviewOrigin.Y + ScanY;
             MAP.Slots^[SlotIndex].PixelOffsetX := 0;
             MAP.Slots^[SlotIndex].PixelOffsetY := 0;
             MAP.Slots^[SlotIndex].UnusedSlotFlag := 1;
             MAP.Slots^[SlotIndex].SkipOcclusionAndTileCleanup := 1;
             MAP.Slots^[SlotIndex].SpriteIndex := MAP.RedTileOverlaySpriteBase +
-              ANIM.GetRotatedSlopeKind(Origin.X + ScanX, Origin.Y + ScanY);
+              ANIM.GetRotatedSlopeKind(MAP.PreviewOrigin.X + ScanX, MAP.PreviewOrigin.Y + ScanY);
             MAP.ToolPreviewState.TileX := MAP.Slots^[SlotIndex].TileX;
             MAP.ToolPreviewState.TileY := MAP.Slots^[SlotIndex].TileY;
             MAP.Slots^[SlotIndex].Visible := 1;
@@ -1243,7 +1256,6 @@ const
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
   SkipSpriteUpdate: Boolean;
-  SpriteHalfWidth: SmallInt absolute MAP.ActorSpriteHalfWidth;
   Actors: PActorEventSlots absolute MAP.Slots;
 begin
   SkipSpriteUpdate := False;
@@ -1829,7 +1841,7 @@ begin
           if (Actors^[ActorIndex].KindSpecificSelector <> 27) and
             (Actors^[ActorIndex].KindSpecificSelector <> 35) and not SkipSpriteUpdate then
           begin
-            SpriteHalfWidth :=
+            MAP.ActorSpriteHalfWidth :=
               ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[
                 Actors^[ActorIndex].SpriteIndex].Width div 2;
             MAP.SpriteHalfHeight :=
@@ -1838,7 +1850,7 @@ begin
             Actors^[ActorIndex].PixelOffsetX :=
               Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
-                  Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
+                  Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - MAP.ActorSpriteHalfWidth;
             Actors^[ActorIndex].PixelOffsetY :=
               Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
@@ -1856,7 +1868,7 @@ begin
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetX :=
               Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
-                  Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - SpriteHalfWidth;
+                  Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - MAP.ActorSpriteHalfWidth;
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetY :=
               Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],

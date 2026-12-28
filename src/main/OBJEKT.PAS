@@ -681,7 +681,6 @@ const
 {$ENDIF}
 var
   Frame: TActorStepProbeFrame;
-  RouteMask: SmallInt absolute MAP.ActorRouteMask;
   Actors: PActorStateDispatchSlots absolute MAP.Slots;
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then
@@ -907,48 +906,48 @@ begin
             (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[Actors^[ActorIndex].Direction,
                 Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
           begin
-            RouteMask := 0;
+            MAP.ActorRouteMask := 0;
             if Actors^[ActorIndex].TileX >
               Actors^[ActorIndex].KindSpecificFirstWord then
-              RouteMask := RouteMask + 1;
+              MAP.ActorRouteMask := MAP.ActorRouteMask + 1;
             if Actors^[ActorIndex].TileX <
               Actors^[ActorIndex].KindSpecificFirstWord then
-              RouteMask := RouteMask + 2;
+              MAP.ActorRouteMask := MAP.ActorRouteMask + 2;
             if Actors^[ActorIndex].TileY >
               Actors^[ActorIndex].KindSpecificSecondWord then
-              RouteMask := RouteMask + 4;
+              MAP.ActorRouteMask := MAP.ActorRouteMask + 4;
             if Actors^[ActorIndex].TileY <
               Actors^[ActorIndex].KindSpecificSecondWord then
-              RouteMask := RouteMask + 8;
-            if ANIM.DirectionToMotion[RouteMask] = NoRouteDirection then
+              MAP.ActorRouteMask := MAP.ActorRouteMask + 8;
+            if ANIM.DirectionToMotion[MAP.ActorRouteMask] = NoRouteDirection then
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
             else
             begin
-              Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[RouteMask];
+              Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[MAP.ActorRouteMask];
               Actors^[ActorIndex].KindSpecificLimit :=
                 ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
             end;
             if CanActorStepToClearTile(Actors^[ActorIndex].Direction, ActorIndex) = 0 then
             begin
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
-              RouteMask := 0;
+              MAP.ActorRouteMask := 0;
               if Actors^[ActorIndex].TileX >
                 Actors^[ActorIndex].KindSpecificFirstWord then
-                RouteMask := RouteMask + 1;
+                MAP.ActorRouteMask := MAP.ActorRouteMask + 1;
               if Actors^[ActorIndex].TileX <
                 Actors^[ActorIndex].KindSpecificFirstWord then
-                RouteMask := RouteMask + 2;
+                MAP.ActorRouteMask := MAP.ActorRouteMask + 2;
               if Actors^[ActorIndex].TileY >
                 Actors^[ActorIndex].KindSpecificSecondWord then
-                RouteMask := RouteMask + 4;
+                MAP.ActorRouteMask := MAP.ActorRouteMask + 4;
               if Actors^[ActorIndex].TileY <
                 Actors^[ActorIndex].KindSpecificSecondWord then
-                RouteMask := RouteMask + 8;
-              if ANIM.DirectionToMotion[RouteMask] = NoRouteDirection then
+                MAP.ActorRouteMask := MAP.ActorRouteMask + 8;
+              if ANIM.DirectionToMotion[MAP.ActorRouteMask] = NoRouteDirection then
                 ChooseRandomActorTargetOrRemove(5, ActorIndex, 20)
               else
               begin
-                Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[RouteMask];
+                Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[MAP.ActorRouteMask];
                 Actors^[ActorIndex].KindSpecificLimit :=
                   ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
               end;
@@ -983,20 +982,20 @@ begin
             begin
               if Actors^[ActorIndex].KindSpecificTailWord = 0 then
               begin
-                RouteMask := 0;
+                MAP.ActorRouteMask := 0;
                 if Actors^[ActorIndex].TileX >
                   Actors^[ActorIndex].KindSpecificFirstWord then
-                  RouteMask := RouteMask + 1;
+                  MAP.ActorRouteMask := MAP.ActorRouteMask + 1;
                 if Actors^[ActorIndex].TileX <
                   Actors^[ActorIndex].KindSpecificFirstWord then
-                  RouteMask := RouteMask + 2;
+                  MAP.ActorRouteMask := MAP.ActorRouteMask + 2;
                 if Actors^[ActorIndex].TileY >
                   Actors^[ActorIndex].KindSpecificSecondWord then
-                  RouteMask := RouteMask + 4;
+                  MAP.ActorRouteMask := MAP.ActorRouteMask + 4;
                 if Actors^[ActorIndex].TileY <
                   Actors^[ActorIndex].KindSpecificSecondWord then
-                  RouteMask := RouteMask + 8;
-                if ANIM.DirectionToMotion[RouteMask] = NoRouteDirection then
+                  MAP.ActorRouteMask := MAP.ActorRouteMask + 8;
+                if ANIM.DirectionToMotion[MAP.ActorRouteMask] = NoRouteDirection then
                 begin
                   if (Actors^[ActorIndex].TileX =
                       Actors^[ActorIndex].KindSpecificFirstWord) and
@@ -1017,7 +1016,7 @@ begin
                 end
                 else
                 begin
-                  Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[RouteMask];
+                  Actors^[ActorIndex].Direction := ANIM.DirectionToMotion[MAP.ActorRouteMask];
                   Actors^[ActorIndex].KindSpecificLimit :=
                     ActorDirectionStepLimits[Actors^[ActorIndex].Direction];
                 end;

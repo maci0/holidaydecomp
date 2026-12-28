@@ -125,7 +125,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "\n".join(music_bodies + text_forwards + cursors + cursor_file_bodies + menu_file_bodies + mode_rect_bodies + click_methods + [text_draw, selection, drag, release, destroy, volume, rectangle]) + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
-                        for name in ("HoldMouseHistory", "UnusedAfterMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindWord", "PointerInput", "BackgroundFormPtr",
+                        for name in ("HoldMouseHistory", "ActiveMapToolMode", "SelectedConstructionKindWord", "PointerInput", "BackgroundFormPtr",
                                      "WindowDragCursor", "WindowDragOffset", "DisplayWidth", "DisplayHeight", "MidiVolumePercent", "BuildingAttributesPtr", "SharedTextPointers", "MainMenuItemWord", "MainMenuItemIndex", "BuildMenuFormPtr", "MainScreenFormPtr", "BuildingShortNamesPtr")]
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
@@ -201,7 +201,7 @@ class BaumenuHitTest(unittest.TestCase):
                            "  MAP.SharedButtonBitmaps[1],MAP.GraphicResources,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr,\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindWord);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
-                           "  MAP.UnusedAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
+                           "  MAP.SelectedConstructionKindWord,MAP.DisplayWidth,MAP.DisplayHeight);\n"
                            "GetMem(P,SizeOf(TBuildMenuHitTable));\nProbeForm.ControlBounds:=P;\nProbeForm.LayoutIndex:=2;\n"
                            "ProbeForm.HitTestBuildMenuControl(0,0,1);\nFreeMem(P,SizeOf(TBuildMenuHitTable));\n"
                            "GetMem(P,SizeOf(TBuildMenuStrings));\nProbeForm.ControlCaptions:=P;\nProbeForm.RestoreBuildMenuKeepToolButton;\n"
@@ -704,7 +704,6 @@ class BaumenuHitTest(unittest.TestCase):
         self.assertEqual(len(control_addresses), 7)
         self.assertEqual(control_addresses[0], control_addresses[1])
         self.assertEqual(control_addresses[2], control_word_address)
-        self.assertEqual(control_addresses[4] - control_addresses[3], 1)
         self.assertEqual(control_addresses[2] - control_addresses[3], 2)
         self.assertEqual(control_addresses[6] - control_addresses[5], 2)
         static_entry = None
