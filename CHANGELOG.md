@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.38.0
+
+- LAN: added periodic confirmed world-state FNV-1a hashing (`TWorldHash`, `TLanCoder.WorldHash`) with desync logging/HUD indicators, rate-limited host auto-resync (`HILAN011`), live TAS desync coverage, and deterministic simulation testing (`src/probes/lan/LANDTS.DPR`, `make lan-dts`).
+- Source: replaced remaining raw byte-array storage aliases, VCL form overlays, and hex constant chunks across `src/main/` with direct typed globals and typed constants while keeping all four retail builds byte-identical.
+- Launcher and atlas: refined launcher boarding-pass styling and added surprise discoveries to the state machine atlas homepage.
+
 ## 0.37.0
 
 - The German *Erweiterte Version* of October 1997 and the English game on the Japanese disc now also rebuild byte for byte from the same Pascal source (`./build.sh erweitert`, `./build.sh japan`). With the German game of 1996 and the English one of 1997 these are all four known retail executables.
