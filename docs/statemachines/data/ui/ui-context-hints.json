@@ -95,7 +95,7 @@
       "from": "uninitialized",
       "to": "collapsed",
       "doc": "Load the hint bitmap, size the backing image and show a zero-height form.",
-      "src": "HELP.PAS:57",
+      "src": "HELP.PAS:58",
       "event": "initialize-hints",
       "calls": [
         "Graphics.TBitmap.Create",
@@ -106,7 +106,7 @@
       "from": "collapsed",
       "to": "visible",
       "doc": "Draw the requested caption at the bounded anchor and expand the hint.",
-      "src": "HELP.PAS:84",
+      "src": "HELP.PAS:87",
       "event": "request-hint",
       "actions": [
         "kind = requested"
@@ -120,7 +120,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Redraw and reposition for a different caption kind.",
-      "src": "HELP.PAS:70",
+      "src": "HELP.PAS:73",
       "event": "request-hint",
       "guard": "kind != requested",
       "actions": [
@@ -135,7 +135,7 @@
       "from": "visible",
       "to": "visible",
       "doc": "Keep the displayed caption and position when its kind is unchanged.",
-      "src": "HELP.PAS:87",
+      "src": "HELP.PAS:90",
       "event": "request-hint",
       "guard": "kind == requested"
     },
@@ -143,14 +143,14 @@
       "from": "visible",
       "to": "collapsed",
       "doc": "Set the hint control height to zero.",
-      "src": "HELP.PAS:93",
+      "src": "HELP.PAS:97",
       "event": "collapse-hint"
     },
     {
       "from": "collapsed",
       "to": "released",
       "doc": "Free the background bitmap on teardown.",
-      "src": "HELP.PAS:64",
+      "src": "HELP.PAS:66",
       "event": "release-bitmap",
       "calls": [
         "HintBitmap.Free"
@@ -160,7 +160,7 @@
       "from": "visible",
       "to": "released",
       "doc": "Free the background bitmap on teardown.",
-      "src": "HELP.PAS:64",
+      "src": "HELP.PAS:66",
       "event": "release-bitmap",
       "calls": [
         "HintBitmap.Free"
@@ -169,6 +169,6 @@
   ],
   "notes": [
     "The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.",
-    "HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:87), and STATEIO.PAS:538 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1287)."
+    "HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:90), and STATEIO.PAS:543 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1340)."
   ]
 }

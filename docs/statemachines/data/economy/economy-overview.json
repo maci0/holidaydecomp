@@ -104,56 +104,56 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1313"
+      "src": "SCHIRM.PAS:1366"
     },
     {
       "from": "accounting-tick",
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2111"
+      "src": "ABRECHNE.PAS:2147"
     },
     {
       "from": "idle",
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:286"
+      "src": "AUKTION.PAS:291"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:225"
+      "src": "AUKTION.PAS:228"
     },
     {
       "from": "idle",
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "MODEBAR.PAS:219"
+      "src": "MODEBAR.PAS:229"
     },
     {
       "from": "finance-window",
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1347"
+      "src": "GELDMENU.PAS:1390"
     },
     {
       "from": "idle",
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:1978"
+      "src": "ABRECHNE.PAS:2011"
     },
     {
       "from": "finance-ledger",
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1198"
+      "src": "GELDMENU.PAS:1235"
     }
   ],
   "notes": [

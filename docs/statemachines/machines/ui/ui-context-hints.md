@@ -44,13 +44,13 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Uninitialized | initialize-hints |  | Collapsed | Load the hint bitmap, size the backing image and show a zero-height form. |  | `Graphics.TBitmap.Create` `HintBitmap.LoadFromFile` | [`HELP.PAS:57`](../../../../src/main/HELP.PAS#L57) |
-| 1 | Collapsed | request-hint |  | Visible | Draw the requested caption at the bounded anchor and expand the hint. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:84`](../../../../src/main/HELP.PAS#L84) |
-| 2 | Visible | request-hint | `kind != requested` | Visible | Redraw and reposition for a different caption kind. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:70`](../../../../src/main/HELP.PAS#L70) |
-| 3 | Visible | request-hint | `kind == requested` | Visible | Keep the displayed caption and position when its kind is unchanged. |  |  | [`HELP.PAS:87`](../../../../src/main/HELP.PAS#L87) |
-| 4 | Visible | collapse-hint |  | Collapsed | Set the hint control height to zero. |  |  | [`HELP.PAS:93`](../../../../src/main/HELP.PAS#L93) |
-| 5 | Collapsed | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:64`](../../../../src/main/HELP.PAS#L64) |
-| 6 | Visible | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:64`](../../../../src/main/HELP.PAS#L64) |
+| 0 | Uninitialized | initialize-hints |  | Collapsed | Load the hint bitmap, size the backing image and show a zero-height form. |  | `Graphics.TBitmap.Create` `HintBitmap.LoadFromFile` | [`HELP.PAS:58`](../../../../src/main/HELP.PAS#L58) |
+| 1 | Collapsed | request-hint |  | Visible | Draw the requested caption at the bounded anchor and expand the hint. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:87`](../../../../src/main/HELP.PAS#L87) |
+| 2 | Visible | request-hint | `kind != requested` | Visible | Redraw and reposition for a different caption kind. | `kind = requested` | `GFX.DrawBitmapText` `BringToFront` | [`HELP.PAS:73`](../../../../src/main/HELP.PAS#L73) |
+| 3 | Visible | request-hint | `kind == requested` | Visible | Keep the displayed caption and position when its kind is unchanged. |  |  | [`HELP.PAS:90`](../../../../src/main/HELP.PAS#L90) |
+| 4 | Visible | collapse-hint |  | Collapsed | Set the hint control height to zero. |  |  | [`HELP.PAS:97`](../../../../src/main/HELP.PAS#L97) |
+| 5 | Collapsed | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:66`](../../../../src/main/HELP.PAS#L66) |
+| 6 | Visible | release-bitmap |  | Released | Free the background bitmap on teardown. |  | `HintBitmap.Free` | [`HELP.PAS:66`](../../../../src/main/HELP.PAS#L66) |
 
 ## Events
 
@@ -80,4 +80,4 @@ stateDiagram-v2
 ## Notes
 
 - The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.
-- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:87), and STATEIO.PAS:538 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1287).
+- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:90), and STATEIO.PAS:543 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1340).

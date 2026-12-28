@@ -75,7 +75,7 @@
       "from": "unallocated",
       "to": "allocated",
       "doc": "Allocate a new credits form from the Options button handler.",
-      "src": "OPTIONEN.PAS:244",
+      "src": "OPTIONEN.PAS:248",
       "event": "credits-click",
       "calls": [
         "TCreditform.Create"
@@ -85,7 +85,7 @@
       "from": "allocated",
       "to": "visible",
       "doc": "Draw and center the credits panel, disable Options and show credits.",
-      "src": "CREDIT.PAS:83",
+      "src": "CREDIT.PAS:85",
       "calls": [
         "TCreditform.Show"
       ]
@@ -94,7 +94,7 @@
       "from": "visible",
       "to": "closing",
       "doc": "The shared activation handler closes credits for either close button.",
-      "src": "CREDIT.PAS:44",
+      "src": "CREDIT.PAS:45",
       "event": "close-credits",
       "calls": [
         "CloseCredits"
@@ -104,7 +104,7 @@
       "from": "closing",
       "to": "freed",
       "doc": "Set caFree so Delphi destroys the credits form.",
-      "src": "CREDIT.PAS:117"
+      "src": "CREDIT.PAS:123"
     }
   ],
   "notes": [

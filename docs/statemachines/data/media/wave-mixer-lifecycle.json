@@ -163,7 +163,7 @@
     {
       "to": "active",
       "doc": "Load samples and activate a successfully enabled mixer.",
-      "src": "WAVEFX.PAS:166",
+      "src": "WAVEFX.PAS:173",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "feature && activation_ok",
@@ -184,7 +184,7 @@
     {
       "to": "inactive",
       "doc": "Load samples, then keep the mixer inactive when activation fails.",
-      "src": "WAVEFX.PAS:166",
+      "src": "WAVEFX.PAS:173",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "feature && !activation_ok",
@@ -205,7 +205,7 @@
     {
       "to": "uninitialized",
       "doc": "Skip initialization with wave device support disabled.",
-      "src": "WAVEFX.PAS:177",
+      "src": "WAVEFX.PAS:184",
       "from": "uninitialized",
       "event": "initialize",
       "guard": "!feature"
@@ -213,7 +213,7 @@
     {
       "to": "active",
       "doc": "Set the Active flag when WaveMixActivate returns zero.",
-      "src": "WAVEFX.PAS:89",
+      "src": "WAVEFX.PAS:93",
       "from": "inactive",
       "event": "activate",
       "guard": "feature && activation_ok",
@@ -224,7 +224,7 @@
     {
       "to": "inactive",
       "doc": "Keep the Active flag clear after a failed activation.",
-      "src": "WAVEFX.PAS:89",
+      "src": "WAVEFX.PAS:93",
       "from": "inactive",
       "event": "activate",
       "guard": "feature && !activation_ok",
@@ -235,7 +235,7 @@
     {
       "to": "inactive",
       "doc": "Flush channels and clear Active after successful deactivation.",
-      "src": "WAVEFX.PAS:78",
+      "src": "WAVEFX.PAS:81",
       "from": "active",
       "event": "deactivate",
       "guard": "feature && activation_ok",
@@ -247,7 +247,7 @@
     {
       "to": "active",
       "doc": "A failed deactivation leaves Active set after the flush.",
-      "src": "WAVEFX.PAS:79",
+      "src": "WAVEFX.PAS:82",
       "from": "active",
       "event": "deactivate",
       "guard": "feature && !activation_ok",
@@ -259,7 +259,7 @@
     {
       "to": "*",
       "doc": "Remember the effects setting and write the packed stereo volume.",
-      "src": "WAVEFX.PAS:47",
+      "src": "WAVEFX.PAS:48",
       "from": "*",
       "event": "effects-volume",
       "guard": "feature",
@@ -274,7 +274,7 @@
     {
       "to": "*",
       "doc": "Write the news setting to the same device volume.",
-      "src": "WAVEFX.PAS:63",
+      "src": "WAVEFX.PAS:65",
       "from": "*",
       "event": "news-volume",
       "guard": "feature",
@@ -288,7 +288,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume, close channels and free loaded waves and session.",
-      "src": "WAVEFX.PAS:102",
+      "src": "WAVEFX.PAS:107",
       "from": "active",
       "event": "shutdown",
       "guard": "feature && session_nonzero",
@@ -306,7 +306,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume and skip closing a zero session handle.",
-      "src": "WAVEFX.PAS:101",
+      "src": "WAVEFX.PAS:106",
       "from": "active",
       "event": "shutdown",
       "guard": "feature && !session_nonzero",
@@ -321,7 +321,7 @@
     {
       "to": "shutdown",
       "doc": "Skip mixer work after the wave device feature is disabled.",
-      "src": "WAVEFX.PAS:98",
+      "src": "WAVEFX.PAS:103",
       "from": "active",
       "event": "shutdown",
       "guard": "!feature"
@@ -329,7 +329,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume, close channels and free loaded waves and session.",
-      "src": "WAVEFX.PAS:102",
+      "src": "WAVEFX.PAS:107",
       "from": "inactive",
       "event": "shutdown",
       "guard": "feature && session_nonzero",
@@ -347,7 +347,7 @@
     {
       "to": "shutdown",
       "doc": "Restore the saved volume and skip closing a zero session handle.",
-      "src": "WAVEFX.PAS:101",
+      "src": "WAVEFX.PAS:106",
       "from": "inactive",
       "event": "shutdown",
       "guard": "feature && !session_nonzero",
@@ -362,7 +362,7 @@
     {
       "to": "shutdown",
       "doc": "Skip mixer work after the wave device feature is disabled.",
-      "src": "WAVEFX.PAS:98",
+      "src": "WAVEFX.PAS:103",
       "from": "inactive",
       "event": "shutdown",
       "guard": "!feature"
@@ -370,7 +370,7 @@
     {
       "to": "shutdown",
       "doc": "Finish with no output operation while the wave feature is disabled.",
-      "src": "WAVEFX.PAS:98",
+      "src": "WAVEFX.PAS:103",
       "from": "uninitialized",
       "event": "shutdown",
       "guard": "!feature"

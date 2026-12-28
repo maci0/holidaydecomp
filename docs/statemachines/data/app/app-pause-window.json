@@ -31,14 +31,14 @@
     { "id": "closed", "label": "Pause form freed", "kind": "final", "doc": "The form hid, its bitmap was freed, focus returned to the main screen and Close freed the form (caFree)." }
   ],
   "transitions": [
-    { "from": "running", "to": "paused", "event": "pause-button", "actions": ["animation_running = 0", "pause_button = 1"], "calls": ["PAUSE.TPauseform.Create", "SCHIRM.PauseMainAnimationTimer", "DATEN.SaveAndDisableOtherWindows"], "doc": "The pause window is created and shown with Pause1.BMP.", "src": "PAUSE.PAS:45" },
-    { "from": "paused", "to": "closed", "event": "key", "actions": ["animation_running = 1", "pause_button = 0"], "calls": ["ClosePauseWindow", "DATEN.RestoreWindowEnabledStates", "SCHIRM.ResumeMainAnimationTimer"], "doc": "Any key ends the pause.", "src": "PAUSE.PAS:89" },
-    { "from": "paused", "to": "closed", "event": "click", "actions": ["animation_running = 1", "pause_button = 0"], "calls": ["ClosePauseWindow"], "doc": "A click on the picture ends the pause.", "src": "PAUSE.PAS:83" },
-    { "from": "paused", "to": "closed", "event": "pause-button-again", "actions": ["animation_running = 1", "pause_button = 0"], "calls": ["ClosePauseWindow"], "doc": "Toggling the pause mode button off closes the window through the same routine.", "src": "MODEBAR.PAS:160" }
+    { "from": "running", "to": "paused", "event": "pause-button", "actions": ["animation_running = 0", "pause_button = 1"], "calls": ["PAUSE.TPauseform.Create", "SCHIRM.PauseMainAnimationTimer", "DATEN.SaveAndDisableOtherWindows"], "doc": "The pause window is created and shown with Pause1.BMP.", "src": "PAUSE.PAS:46" },
+    { "from": "paused", "to": "closed", "event": "key", "actions": ["animation_running = 1", "pause_button = 0"], "calls": ["ClosePauseWindow", "DATEN.RestoreWindowEnabledStates", "SCHIRM.ResumeMainAnimationTimer"], "doc": "Any key ends the pause.", "src": "PAUSE.PAS:93" },
+    { "from": "paused", "to": "closed", "event": "click", "actions": ["animation_running = 1", "pause_button = 0"], "calls": ["ClosePauseWindow"], "doc": "A click on the picture ends the pause.", "src": "PAUSE.PAS:86" },
+    { "from": "paused", "to": "closed", "event": "pause-button-again", "actions": ["animation_running = 1", "pause_button = 0"], "calls": ["ClosePauseWindow"], "doc": "Toggling the pause mode button off closes the window through the same routine.", "src": "MODEBAR.PAS:170" }
   ],
   "notes": [
-    "Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:72) to clear ModeButtonStates[1].",
-    "Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:63).",
-    "SaveAndDisableOtherWindows(11) (DATEN.PAS:1158) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown."
+    "Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:74) to clear ModeButtonStates[1].",
+    "Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:64).",
+    "SaveAndDisableOtherWindows(11) (DATEN.PAS:1195) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown."
   ]
 }

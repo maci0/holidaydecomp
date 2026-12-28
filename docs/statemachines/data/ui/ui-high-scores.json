@@ -251,7 +251,7 @@
       "from": "hidden",
       "to": "visible",
       "doc": "Show scores and remember that closing returns input to Options.",
-      "src": "OPTIONEN.PAS:236",
+      "src": "OPTIONEN.PAS:239",
       "event": "show-from-options",
       "actions": [
         "fromOptions = 1"

@@ -42,12 +42,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Calm | start | `news == 1` | Storm surge | A storm surge hits the island. | `storm = 1` | `SOUND.ApplyStormSurge` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:77`](../../../../src/main/TIMEEVNT.PAS#L77) |
-| 1 | Calm | start | `news == 2` | Earthquake | An earthquake starts; the window position is remembered so it can be restored. | `quake = 1` | `SOUND.BeginEarthquake` | [`TIMEEVNT.PAS:83`](../../../../src/main/TIMEEVNT.PAS#L83) |
-| 2 | Calm | start | `news == 3` | Oil spill | A tanker spills oil. | `oil = 1` | `SOUND.BeginOilSpill` | [`TIMEEVNT.PAS:90`](../../../../src/main/TIMEEVNT.PAS#L90) |
-| 3 | Storm surge | complete |  | Calm | The surge ends and the companies get storm compensation. | `storm = 0` | `SOUND.CreditStormSurgeCompensation` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:149`](../../../../src/main/TIMEEVNT.PAS#L149) |
-| 4 | Earthquake | complete |  | Calm | The quake ends: compensation is paid and the main and news windows move back to their saved places. | `quake = 0` | `SOUND.CreditEarthquakeCompensation` | [`TIMEEVNT.PAS:155`](../../../../src/main/TIMEEVNT.PAS#L155) |
-| 5 | Oil spill | complete |  | Calm | The oil spill is cleaned up. | `oil = 0` | `SOUND.FinishOilSpill` | [`TIMEEVNT.PAS:164`](../../../../src/main/TIMEEVNT.PAS#L164) |
+| 0 | Calm | start | `news == 1` | Storm surge | A storm surge hits the island. | `storm = 1` | `SOUND.ApplyStormSurge` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:79`](../../../../src/main/TIMEEVNT.PAS#L79) |
+| 1 | Calm | start | `news == 2` | Earthquake | An earthquake starts; the window position is remembered so it can be restored. | `quake = 1` | `SOUND.BeginEarthquake` | [`TIMEEVNT.PAS:85`](../../../../src/main/TIMEEVNT.PAS#L85) |
+| 2 | Calm | start | `news == 3` | Oil spill | A tanker spills oil. | `oil = 1` | `SOUND.BeginOilSpill` | [`TIMEEVNT.PAS:92`](../../../../src/main/TIMEEVNT.PAS#L92) |
+| 3 | Storm surge | complete |  | Calm | The surge ends and the companies get storm compensation. | `storm = 0` | `SOUND.CreditStormSurgeCompensation` `SCHIRM.RedrawMainMap` | [`TIMEEVNT.PAS:151`](../../../../src/main/TIMEEVNT.PAS#L151) |
+| 4 | Earthquake | complete |  | Calm | The quake ends: compensation is paid and the main and news windows move back to their saved places. | `quake = 0` | `SOUND.CreditEarthquakeCompensation` | [`TIMEEVNT.PAS:157`](../../../../src/main/TIMEEVNT.PAS#L157) |
+| 5 | Oil spill | complete |  | Calm | The oil spill is cleaned up. | `oil = 0` | `SOUND.FinishOilSpill` | [`TIMEEVNT.PAS:166`](../../../../src/main/TIMEEVNT.PAS#L166) |
 
 ## Events
 
@@ -73,5 +73,5 @@ stateDiagram-v2
 
 ## Notes
 
-- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:140). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1297); PLUS adds only the LanMatch early exit.
+- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:142). Two disasters overlapping is not excluded by this code; the map follows one at a time.
+- Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1350); PLUS adds only the LanMatch early exit.

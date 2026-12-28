@@ -152,98 +152,98 @@
       "to": "app",
       "event": "explore-app",
       "doc": "Follow program launch, game setup and the dialogs that open or end a session.",
-      "src": "HOLIDAY.DPR:104",
+      "src": "HOLIDAY.DPR:105",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:104",
+      "src": "HOLIDAY.DPR:105",
       "from": "app"
     },
     {
       "to": "ui",
       "event": "explore-ui",
       "doc": "Trace map clicks, keyboard shortcuts and the controls that change your view.",
-      "src": "HOLIDAY.DPR:93",
+      "src": "HOLIDAY.DPR:94",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "HOLIDAY.DPR:93",
+      "src": "HOLIDAY.DPR:94",
       "from": "ui"
     },
     {
       "to": "world",
       "event": "explore-world",
       "doc": "See when the resort calendar advances and how timed events update the island.",
-      "src": "SCHIRM.PAS:1305",
+      "src": "SCHIRM.PAS:1358",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "SCHIRM.PAS:1305",
+      "src": "SCHIRM.PAS:1358",
       "from": "world"
     },
     {
       "to": "objects",
       "event": "explore-objects",
       "doc": "Follow construction from placement and payment through to completion.",
-      "src": "WORLDOBJ.PAS:804",
+      "src": "WORLDOBJ.PAS:834",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WORLDOBJ.PAS:804",
+      "src": "WORLDOBJ.PAS:834",
       "from": "objects"
     },
     {
       "to": "economy",
       "event": "explore-economy",
       "doc": "See how accounting processes company finances and checks scenario outcomes.",
-      "src": "ABRECHNE.PAS:2109",
+      "src": "ABRECHNE.PAS:2145",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "ABRECHNE.PAS:2109",
+      "src": "ABRECHNE.PAS:2145",
       "from": "economy"
     },
     {
       "to": "media",
       "event": "explore-media",
       "doc": "Follow map redraws, animated objects and the rules for playing sound effects.",
-      "src": "WAVEFX.PAS:234",
+      "src": "WAVEFX.PAS:242",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "WAVEFX.PAS:234",
+      "src": "WAVEFX.PAS:242",
       "from": "media"
     },
     {
       "to": "storage",
       "event": "explore-storage",
       "doc": "Trace how the game saves the island and restores it from a file.",
-      "src": "STATEIO.PAS:47",
+      "src": "STATEIO.PAS:49",
       "from": "topics"
     },
     {
       "to": "topics",
       "event": "back",
       "doc": "Return to the atlas topic selector.",
-      "src": "STATEIO.PAS:47",
+      "src": "STATEIO.PAS:49",
       "from": "storage"
     },
     {

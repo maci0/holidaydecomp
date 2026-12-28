@@ -100,7 +100,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "A storm surge hits the island.",
-      "src": "TIMEEVNT.PAS:77"
+      "src": "TIMEEVNT.PAS:79"
     },
     {
       "from": "calm",
@@ -114,7 +114,7 @@
         "SOUND.BeginEarthquake"
       ],
       "doc": "An earthquake starts; the window position is remembered so it can be restored.",
-      "src": "TIMEEVNT.PAS:83"
+      "src": "TIMEEVNT.PAS:85"
     },
     {
       "from": "calm",
@@ -128,7 +128,7 @@
         "SOUND.BeginOilSpill"
       ],
       "doc": "A tanker spills oil.",
-      "src": "TIMEEVNT.PAS:90"
+      "src": "TIMEEVNT.PAS:92"
     },
     {
       "from": "storm-surge",
@@ -142,7 +142,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "The surge ends and the companies get storm compensation.",
-      "src": "TIMEEVNT.PAS:149"
+      "src": "TIMEEVNT.PAS:151"
     },
     {
       "from": "earthquake",
@@ -155,7 +155,7 @@
         "SOUND.CreditEarthquakeCompensation"
       ],
       "doc": "The quake ends: compensation is paid and the main and news windows move back to their saved places.",
-      "src": "TIMEEVNT.PAS:155"
+      "src": "TIMEEVNT.PAS:157"
     },
     {
       "from": "oil-spill",
@@ -168,11 +168,11 @@
         "SOUND.FinishOilSpill"
       ],
       "doc": "The oil spill is cleaned up.",
-      "src": "TIMEEVNT.PAS:164"
+      "src": "TIMEEVNT.PAS:166"
     }
   ],
   "notes": [
-    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:140). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
-    "Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1297); PLUS adds only the LanMatch early exit."
+    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:142). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
+    "Both retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1350); PLUS adds only the LanMatch early exit."
   ]
 }
