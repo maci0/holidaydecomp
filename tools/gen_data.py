@@ -777,17 +777,16 @@ def _rows(blob) -> str:
 
 
 def _data_last_index(name: str, size: int) -> str:
-    if name == 'FileEndMenuBoundsBytes':
-        assert size == 190, (name, size)
-        return '{$IFDEF EXPANDED}205{$ELSE}189{$ENDIF}'
+    if name == 'FileMenuBounds':
+        assert size == 168, (name, size)
+        return '{$IFDEF EXPANDED}183{$ELSE}167{$ENDIF}'
     return str(size - 1)
 
 
 def _decl(name, blob) -> str:
     bound = _data_last_index(name, len(blob))
-    if name == 'FileEndMenuBoundsBytes':
-        # English adds the Quit button's two bounds rows before the bottom
-        # close buttons. The existing tail includes the first 22 ENDE bytes.
+    if name == 'FileMenuBounds':
+        # English adds the Quit button's two bounds rows before the bottom close buttons.
         extra_bounds = struct.pack('<hhhh', 8, 158, 85, 176) * 2
         rows = (_rows(blob[:0x88]) + ',\n{$IFDEF EXPANDED}\n'
                 + _rows(extra_bounds) + ',\n{$ENDIF}\n' + _rows(blob[0x88:]))
@@ -894,8 +893,9 @@ SPLITS = {
              (0x173A, 10, "SabotageRowToItem", None),
              (0x174C, 48, "CalendarMonthLengths", None),
              (0x177C, 14, "InfoBoxModeByBuildingClass", None),
-             (0x1812, 190, "FileEndMenuBoundsBytes", None),
-             (0x18D0, 170, "EndMenuBoundsContinuation", None),
+             (0x1812, 168, "FileMenuBounds", None),
+             (0x18BA, 64, "EndMenuBounds", None),
+             (0x18FA, 128, "CompassToggleVMTs", None),
              (0x197A, 36, "MouseTable7", None),
              (0x199E, 180, "NewsCategoryByMessageKind", None),
              (0x1A52, 56, "MonitorControlBounds", None),
@@ -981,7 +981,6 @@ NAMED_DATA_PIECES = {
     0x14CA: "BuildMenuCycleKeyBytes",
     0x14E6: "ModeActivationButtonIndexBytes",
     0x14F8: "ModeDeactivationButtonIndexBytes",
-    0x18D0: "EndMenuBoundsContinuationBytes",
 }
 
 

@@ -134,28 +134,25 @@ class LogicalSegmentsTest(unittest.TestCase):
             self.assertEqual(len(matches), 1, name)
             return matches[0]
 
-        initial = declaration('FileEndMenuBoundsBytes')
-        following = _constant_bytes(declaration('EndMenuBoundsContinuationBytes'))
+        initial = declaration('FileMenuBounds')
+        following = _constant_bytes(declaration('EndMenuBounds'))
         expected = decompile.logical_segment_bytes(main.native, 34)
         variant = decompile.logical_segment_bytes(english.native, 35)
         ordinary, extended = _constant_bytes(initial), _constant_bytes(initial, english=True)
-        self.assertEqual(ordinary, expected[0x1812:0x18D0])
-        self.assertEqual(extended, variant[0x1812:0x18E0])
-        self.assertEqual((len(ordinary), len(extended), len(following)), (190, 206, 42))
-        # All eight ENDE rows cross the original allocation seam. Neither
-        # table becomes a duplicate owner when the file-menu rows grow.
-        self.assertEqual(ordinary[168:] + following, expected[0x18BA:0x18FA])
-        self.assertEqual(extended[184:] + following, variant[0x18CA:0x190A])
-        self.assertEqual(len(extended[184:] + following), 64)
-        self.assertEqual(mapping['FileEndMenuBoundsBytes'], 'DATMENU')
-        self.assertEqual(mapping['EndMenuBoundsContinuationBytes'], 'DATMENU')
-        bound = '{$IFDEF EXPANDED}205{$ELSE}189{$ENDIF}'
-        self.assertIn('FileEndMenuBoundsBytes: array[0..' + bound + '] of Byte absolute DATMENU.FileEndMenuBoundsBytes;', compatibility)
-        self.assertIn('b := FileEndMenuBoundsBytes[' + bound + '];', compatibility)
+        self.assertEqual(ordinary, expected[0x1812:0x18BA])
+        self.assertEqual(extended, variant[0x1812:0x18CA])
+        self.assertEqual((len(ordinary), len(extended), len(following)), (168, 184, 64))
+        self.assertEqual(following, expected[0x18BA:0x18FA])
+        self.assertEqual(following, variant[0x18CA:0x190A])
+        self.assertEqual(mapping['FileMenuBounds'], 'DATMENU')
+        self.assertEqual(mapping['EndMenuBounds'], 'DATMENU')
+        bound = '{$IFDEF EXPANDED}183{$ELSE}167{$ENDIF}'
+        self.assertIn('FileMenuBounds: array[0..' + bound + '] of Byte absolute DATMENU.FileMenuBounds;', compatibility)
+        self.assertIn('b := FileMenuBounds[' + bound + '];', compatibility)
         self.assertEqual(total, gen_data.GAME_DATA_END - gen_data.GAME_DATA_START)
         owners = gen_data._data_layout(main)[2]
-        self.assertIn((0x1812, 190, 'FileEndMenuBoundsBytes'), owners)
-        self.assertIn((0x18D0, 42, 'EndMenuBoundsContinuationBytes'), owners)
+        self.assertIn((0x1812, 168, 'FileMenuBounds'), owners)
+        self.assertIn((0x18BA, 64, 'EndMenuBounds'), owners)
 
     @unittest.skipUnless(ORIGINAL.is_file(), "local reference required")
     def test_english_highscore_vmts_extend_local_types_without_main_owners(self):

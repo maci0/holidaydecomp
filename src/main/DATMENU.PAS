@@ -146,7 +146,6 @@ const
 
 var
   FileMenuForm: TDateimenue absolute MAP.FileMenuStorage;
-  FileMenuBounds: TFileMenuBoundsRows absolute FileEndMenuBoundsBytes;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 { ADDRESS: ENGLISH 0x00080180 }

@@ -38,7 +38,6 @@ const
   CommonMenuCaptionCount = 24;
   FileMenuBoundsCount = 21;
 {$ENDIF}
-  EndMenuBoundsOffset = FileMenuBoundsCount * 8;
   ContextHintCount = 35;
   TileDistanceNotFound = $FFFF;
   FeatureContextHints = 0;

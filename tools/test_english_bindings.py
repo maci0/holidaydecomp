@@ -58,13 +58,13 @@ def _english_datmenu_fixture():
             " CommonSlots[7] := DATEN.CommonMenuCaptionCount;\n"
             " CommonSlots[8] := SizeOf(MAP.TCommonMenuCaptions);\nend;\n"
             "procedure CaptureBoundsBindings;\nbegin\n"
-            " BoundsSlots[0] := Ofs(DATMENU.FileEndMenuBoundsBytes);\n"
-            " BoundsSlots[1] := Ofs(DATMENU.EndMenuBoundsContinuationBytes);\n"
-            " BoundsSlots[2] := SizeOf(DATMENU.FileEndMenuBoundsBytes);\n"
-            " BoundsSlots[3] := SizeOf(DATMENU.EndMenuBoundsContinuationBytes);\n"
-            " BoundsSlots[4] := Ofs(DataVal.FileEndMenuBoundsBytes);\n"
-            " BoundsSlots[5] := Ofs(DataVal.EndMenuBoundsContinuation);\n"
-            " BoundsSlots[6] := Ofs(DATMENU.FileEndMenuBoundsBytes[DATEN.EndMenuBoundsOffset]);\n"
+            " BoundsSlots[0] := Ofs(DATMENU.FileMenuBounds);\n"
+            " BoundsSlots[1] := Ofs(DATMENU.EndMenuBounds);\n"
+            " BoundsSlots[2] := SizeOf(DATMENU.FileMenuBounds);\n"
+            " BoundsSlots[3] := SizeOf(DATMENU.EndMenuBounds);\n"
+            " BoundsSlots[4] := Ofs(DataVal.FileMenuBounds);\n"
+            " BoundsSlots[5] := Ofs(DataVal.EndMenuBounds);\n"
+            " BoundsSlots[6] := Ofs(DATMENU.EndMenuBounds);\n"
             " BoundsSlots[7] := DATEN.FileMenuBoundsCount;\n"
             " BoundsSlots[8] := SizeOf(DATMENU.TFileMenuBoundsRows);\nend;\n"
             "procedure CaptureConsumerBindings;\nbegin\n"
@@ -74,7 +74,7 @@ def _english_datmenu_fixture():
             " ConsumerSlots[3] := Ofs(MAP.WindowDragOffset);\n"
             " ConsumerSlots[4] := Ofs(MAP.FileMenuStorage);\n"
             " ConsumerSlots[5] := Ofs(MAP.EndFormPtr);\n"
-            " ConsumerSlots[6] := Ofs(DATMENU.FileEndMenuBoundsBytes);\n"
+            " ConsumerSlots[6] := Ofs(DATMENU.FileMenuBounds);\n"
             " ConsumerSlots[7] := Ofs(MAP.WindowDragOffset) + 2;\nend;\n"
             "procedure CaptureConsumerSdkCalls;\nbegin\n"
             " ConsumerDC := ConsumerImage.Canvas.Handle;\n"
@@ -418,9 +418,7 @@ class EnglishBindingTest(unittest.TestCase):
                     if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
         self.assertEqual(len(captured), 9)
         base, following, size, tail_size, facade, table_view, end_menu, count, row_bytes = captured
-        self.assertEqual((size, tail_size, count, row_bytes), (206, 42, 23, 184))
-        # The compatibility facade allocates nothing, and the next owner starts
-        # immediately after the enlarged producer, with no gap or overlap.
+        self.assertEqual((size, tail_size, count, row_bytes), (184, 64, 23, 184))
         self.assertEqual((facade, table_view, following, end_menu),
                          (base, following, base + size, base + row_bytes))
         def data_bytes(compiled):
@@ -431,16 +429,14 @@ class EnglishBindingTest(unittest.TestCase):
 
         actual = data_bytes(image)
         main, english = [data_bytes(decompile.Image(path)) for path in REFERENCES]
-        self.assertEqual(actual[base:base + size], english[0x1812:0x18E0])
-        self.assertEqual(actual[following:following + tail_size], english[0x18E0:0x190A])
+        self.assertEqual(actual[base:base + size], english[0x1812:0x18CA])
+        self.assertEqual(actual[following:following + tail_size], english[0x18CA:0x190A])
         rectangle = struct.pack("<4h", 8, 158, 85, 176)
         self.assertEqual(actual[base:base + size],
-                         main[0x1812:0x189A] + rectangle * 2 + main[0x189A:0x18D0])
+                         main[0x1812:0x189A] + rectangle * 2 + main[0x189A:0x18BA])
         self.assertEqual(actual[base + 17 * 8:base + 19 * 8], rectangle * 2)
         self.assertEqual(actual[base:base + row_bytes], english[0x1812:0x18CA])
-        # This 64-byte view deliberately spans the producer's final 22 bytes
-        # and the following 42-byte owner. It is not another allocation.
-        self.assertEqual((base + size - end_menu, tail_size), (22, 42))
+        self.assertEqual((base + size - end_menu, tail_size), (0, 64))
         self.assertEqual(actual[end_menu:end_menu + 64], english[0x18CA:0x190A])
         self.assertEqual(actual[end_menu:end_menu + 64], main[0x18BA:0x18FA])
 
