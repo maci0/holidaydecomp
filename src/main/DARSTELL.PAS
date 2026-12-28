@@ -36,10 +36,7 @@ type
     Road: PRoadSpritePositions;
     River: PRiverSpritePositions;
   end;
-  TTileDrawParametersView = packed record
-    SpriteBase: array[0..9] of Byte;
-    Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt;
-  end;
+  TTileDrawParametersView = UIBASE.TConstructionPreviewSprites;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
@@ -234,8 +231,6 @@ end;
 { ADDRESS: MAIN 0x000a0144 }
 procedure ScrollMapView(X, Y: Integer);
 var
-  MapImageWidth: SmallInt absolute DATEN.MapImageWidthWord;
-  MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
   MainMapWindow: SCHIRM.THauptschirm absolute MainScreenFormPtr;
 {$IFDEF PLUS}
   Across, Down, Pixels: Integer;
@@ -288,14 +283,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - X * 32, MapImageHeight,
-              MainMapCanvasHandle, X * 32, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, DATEN.MapImageWidthWord - X * 32,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, X * 32, 0, SRCCOPY);
             RedrawMapColumnRange(21 - X - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, X * (-32), 0, X * 32 + MapImageWidth, MapImageHeight,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, X * (-32), 0, X * 32 + DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, -X - 1);
           end;
         end
@@ -304,14 +299,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, MapImageHeight - Y * 16,
-              MainMapCanvasHandle, 0, Y * 16, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord - Y * 16, MainMapCanvasHandle, 0, Y * 16, SRCCOPY);
             RedrawBottomMapRows(Y + 1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * (-16), MapImageWidth, Y * 16 + MapImageHeight,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * (-16), DATEN.MapImageWidthWord,
+              Y * 16 + DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(-Y);
           end;
         end
@@ -323,14 +318,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y > 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth - Y * 32, MapImageHeight,
-              MainMapCanvasHandle, Y * 32, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, DATEN.MapImageWidthWord - Y * 32,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, Y * 32, 0, SRCCOPY);
             RedrawMapColumnRange(21 - Y - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, Y * (-32), 0, Y * 32 + MapImageWidth, MapImageHeight,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, Y * (-32), 0, Y * 32 + DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, -Y - 1);
           end;
         end
@@ -339,14 +334,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, X * 16 + MapImageHeight,
-              MainMapCanvasHandle, 0, X * (-16), SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, DATEN.MapImageWidthWord,
+              X * 16 + DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, X * (-16), SRCCOPY);
             RedrawBottomMapRows(-X + 1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * 16, MapImageWidth, MapImageHeight - X * 16,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * 16, DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord - X * 16, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(X);
           end;
         end
@@ -358,14 +353,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if X < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X * 32 + MapImageWidth, MapImageHeight,
-              MainMapCanvasHandle, X * (-32), 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, X * 32 + DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, X * (-32), 0, SRCCOPY);
             RedrawMapColumnRange(X + 21 - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, X * 32, 0, MapImageWidth - X * 32, MapImageHeight,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, X * 32, 0, DATEN.MapImageWidthWord - X * 32,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, X - 1);
           end;
         end
@@ -374,14 +369,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, MapImageWidth, Y * 16 + MapImageHeight,
-              MainMapCanvasHandle, 0, Y * (-16), SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, DATEN.MapImageWidthWord,
+              Y * 16 + DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, Y * (-16), SRCCOPY);
             RedrawBottomMapRows(-Y + 1);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * 16, MapImageWidth, MapImageHeight - Y * 16,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, Y * 16, DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord - Y * 16, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(Y);
           end;
         end
@@ -393,14 +388,14 @@ begin
           MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
           if Y < 0 then
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y * 32 + MapImageWidth, MapImageHeight,
-              MainMapCanvasHandle, Y * (-32), 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, 0, Y * 32 + DATEN.MapImageWidthWord,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, Y * (-32), 0, SRCCOPY);
             RedrawMapColumnRange(Y + 21 - 1 - 1, 20);
           end
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, Y * 32, 0, MapImageWidth - Y * 32, MapImageHeight,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, Y * 32, 0, DATEN.MapImageWidthWord - Y * 32,
+              DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawMapColumnRange(0, Y - 1);
           end;
         end
@@ -411,8 +406,8 @@ begin
             RenderFullMapView
           else
           begin
-            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * (-16), MapImageWidth, X * 16 + MapImageHeight,
-              MainMapCanvasHandle, 0, 0, SRCCOPY);
+            WinProcs.BitBlt(MainMapCanvasHandle, 0, X * (-16), DATEN.MapImageWidthWord,
+              X * 16 + DATEN.MapImageHeightWord, MainMapCanvasHandle, 0, 0, SRCCOPY);
             RedrawTopMapRows(-X);
           end;
         end
@@ -648,9 +643,6 @@ var
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
   R: TMapColumnRenderState {$IFNDEF WIN32}absolute SlopeRotationTablePtr{$ENDIF};
-  MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
-  Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
-  PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   MainMapWindow: SCHIRM.THauptschirm absolute MainScreenFormPtr;
 begin
 {$IFDEF WIN32}
@@ -689,7 +681,7 @@ begin
 {$IFDEF PLUS}
     R.LimitY := HDMapHeight;
 {$ELSE}
-    R.LimitY := MapImageHeight;
+    R.LimitY := DATEN.MapImageHeightWord;
 {$ENDIF}
   if Shift > 0 then
     StartRow := 26 - Shift
@@ -706,9 +698,9 @@ begin
       MainMapCanvasHandle, 0, 0, BLACKNESS)
   else if Shift > 0 then
     WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
-      MapImageHeight - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
+      DATEN.MapImageHeightWord - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
   else
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, MapImageHeight,
+    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, DATEN.MapImageHeightWord,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
 {$ENDIF}
   for {$IFDEF WIN32}ColumnIndex{$ELSE}R.ColumnIndex{$ENDIF} := First to Last do
@@ -875,7 +867,7 @@ begin
           end
           else
           begin
-            GroundIndex := Background.SpriteBase[R.GroundKind] + R.SlopeKind;
+            GroundIndex := DATEN.ConstructionPreviewSprites.SpriteBase[R.GroundKind] + R.SlopeKind;
             if R.StructureKind = EmptyStructureTileKind then
               SpriteDescriptorIndex :=
                 Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.TileVariant
@@ -911,23 +903,24 @@ begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           if (R.SlopeKind <> FlatTerrainSlopeKind) and (BuildingPositionsPtr^[ObjectIndex].Roof = 1) then
           begin
-            ElevationPixelOffset := R.ObjectElevation * 9 + Background.HeightBias;
+            ElevationPixelOffset := R.ObjectElevation * 9 + DATEN.ConstructionPreviewSprites.HeightBias;
             if R.TerrainElevation = R.ObjectElevation then
-              RenderedTileImageHeight := Background.Height - 9
+              RenderedTileImageHeight := DATEN.ConstructionPreviewSprites.Height - 9
             else
-              RenderedTileImageHeight := Background.Height;
+              RenderedTileImageHeight := DATEN.ConstructionPreviewSprites.Height;
             R.DestinationY := R.ScreenY - ElevationPixelOffset;
             if R.DestinationY <= R.LimitY then
             begin
               BitBlt
                 (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                 MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), HouseAtlasDC,
-                Integer(R.RowParity) * 32 + Background.MaskX, Background.MaskY, SRCAND);
+                Integer(R.RowParity) * 32 + DATEN.ConstructionPreviewSprites.MaskX,
+                DATEN.ConstructionPreviewSprites.MaskY, SRCAND);
               BitBlt
                 (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                 MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), HouseAtlasDC,
-                Integer(R.RowParity) * 32 + Background.SourceX,
-                Background.SourceY, SRCPAINT);
+                Integer(R.RowParity) * 32 + DATEN.ConstructionPreviewSprites.SourceX,
+                DATEN.ConstructionPreviewSprites.SourceY, SRCPAINT);
               R.GroundMaskPending := True;
               RenderedTilePainted := 1;
             end;
@@ -958,7 +951,7 @@ begin
           if BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay >= 1 then
             if DATEN.OwnershipOverlayFlag <> 0 then
             begin
-              Color := PlayerColors.Values[TileOwnerIdMap^[R.WorldX, R.WorldY]];
+              Color := DATEN.OwnerColorState.PaletteIndices[TileOwnerIdMap^[R.WorldX, R.WorldY]];
               ElevationPixelOffset := R.ObjectElevation * 9 +
                 R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].Top;
               R.HalfWidth := R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].HalfWidth;
@@ -1224,15 +1217,13 @@ end;
 
 {$IFDEF PLUS}
 procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
-var
-  Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
 
   function PictureTop(Kind, Variant: Byte): Integer;
   var
     Picture, Mark: ^GFX.TBuildingSpritePosition;
     I: Integer;
   begin
-    Result := MaxInt32(Background.HeightBias, 32);
+    Result := MaxInt32(DATEN.ConstructionPreviewSprites.HeightBias, 32);
     if Kind = EmptyStructureTileKind then Exit;
     Variant := RotateTileKindAndFrame(PTileKindView(@Kind)^, Variant);
     Picture := @BuildingPositionsPtr^[TileRenderDefinitionsPtr^[Kind].FirstObjectIndex +

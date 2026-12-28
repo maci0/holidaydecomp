@@ -11,14 +11,17 @@ type
   TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;
   TModeButtonBounds = packed record Left, Right: SmallInt; end;
   TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;
-  TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;
+  TModeBarGeometry = packed record ImageHeight: SmallInt; Bounds: TModeButtonBoundsTable; end;
   TBuildMenuCycleKeys = packed record
     VisibleRows: array[1..2] of SmallInt;
     PreviousMode, NextMode: array[9..20] of Byte;
   end;
   TConstructionPreviewSprites = packed record
-    UnusedPrefix: array[0..8] of Byte;
-    Base: Byte;
+    case Byte of
+      0: (UnusedPrefix: array[0..8] of Byte;
+          Base: Byte);
+      1: (SpriteBase: array[0..9] of Byte;
+          Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt);
   end;
   TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;
   TControlVMT5 = packed record

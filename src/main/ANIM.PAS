@@ -1523,7 +1523,6 @@ var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   SourceDC: HDC;
   Frame: Byte;
-  TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
 begin
   SampleX := TileX;
   SampleY := TileY;
@@ -1603,18 +1602,21 @@ begin
         begin
           if SpriteOrActorIndex = 9 then
             SpriteOrActorIndex :=
-              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[
+                DATEN.ConstructionPreviewSprites.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite)
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> EmptyStructureTileKind then
             SpriteOrActorIndex :=
-              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[
+                DATEN.ConstructionPreviewSprites.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
               MAP.TileRenderDefinitionsPtr^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
           else
             SpriteOrActorIndex :=
-              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
+              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[
+                DATEN.ConstructionPreviewSprites.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
@@ -1732,13 +1734,13 @@ begin
                 (MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Behind = 1) then
               begin
                 SpriteRenderState.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
-                SpriteRenderState.DrawHeight := TileData.Height;
-                SpriteRenderState.MaskX := TileData.MaskX;
-                SpriteRenderState.MaskY := TileData.MaskY;
-                SpriteRenderState.SourceX := TileData.SourceX;
-                SpriteRenderState.SourceY := TileData.SourceY;
-                SpriteRenderState.Width := TileData.Width;
-                SpriteRenderState.OffsetX := TileData.OffsetX;
+                SpriteRenderState.DrawHeight := DATEN.ConstructionPreviewSprites.Height;
+                SpriteRenderState.MaskX := DATEN.ConstructionPreviewSprites.MaskX;
+                SpriteRenderState.MaskY := DATEN.ConstructionPreviewSprites.MaskY;
+                SpriteRenderState.SourceX := DATEN.ConstructionPreviewSprites.SourceX;
+                SpriteRenderState.SourceY := DATEN.ConstructionPreviewSprites.SourceY;
+                SpriteRenderState.Width := DATEN.ConstructionPreviewSprites.Width;
+                SpriteRenderState.OffsetX := DATEN.ConstructionPreviewSprites.OffsetX;
                 case DATEN.MapFacing of
                   0:
                     begin
@@ -1782,7 +1784,8 @@ begin
                       SpriteRenderState.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + SpriteRenderState.BaseY;
                     end;
                 end;
-                SpriteRenderState.Elevation := (SpriteRenderState.Height - 1) * 9 + TileData.HeightBias;
+                SpriteRenderState.Elevation :=
+                  (SpriteRenderState.Height - 1) * 9 + DATEN.ConstructionPreviewSprites.HeightBias;
                 SpriteRenderState.Top := SpriteRenderState.BaseY - SpriteRenderState.Elevation - 25;
                 if (SpriteRenderState.ClipHeight + SpriteRenderState.ClipY > SpriteRenderState.Top) and
                   (SpriteRenderState.ClipX + SpriteRenderState.ClipWidth > SpriteRenderState.Left) and

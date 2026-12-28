@@ -54,7 +54,7 @@ const
     (0, 1, 2, 1), (0, -1, 0, 1), (0, -1, -2, -1), (0, 1, 0, -1),
     (0, 1, 1, 1), (0, -1, 0, 0), (0, 0, -1, 0), (0, 0, 0, -1),
     (0, 0, 0, 0), (0, -1, 0, -1), (0, 1, 0, 1));
-  MapImageWidthWord: Word = 624;
+  MapImageWidthWord: SmallInt = 624;
   ModeBarGeometry: UIBASE.TModeBarGeometry = (
     ImageHeight: 405;
     Bounds: (
@@ -132,7 +132,7 @@ var
   StormSurgeActive: ShortInt absolute TerrainEventFlags;
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;
-  MapImageHeightWord: Word absolute ModeBarGeometry;
+  MapImageHeightWord: SmallInt absolute ModeBarGeometry;
   MusicOptionsView: TMusicOptionsState absolute MusicOptionBytes;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;

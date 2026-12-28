@@ -151,7 +151,7 @@ COMPILER_CONTROL_TYPES = {
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
     0x0070: ('OwnerColorState', 'DATEN.TOwnerColorState', 12),
-    0x12BE: ('MapImageHeightWord', 'Word', 2),
+    0x12BE: ('MapImageHeightWord', 'SmallInt', 2),
     0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
     0x005A: ("MusicOptionsView", "DATEN.TMusicOptionsState", 2),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),
@@ -1045,14 +1045,17 @@ def _data_layout(image):
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;\n"
         '  TModeButtonBounds = packed record Left, Right: Integer; end;\n'
         '  TModeButtonBoundsTable = array[0..22] of TModeButtonBounds;\n'
-        '  TModeBarGeometry = packed record ImageHeight: Word; Bounds: TModeButtonBoundsTable; end;\n'
+        '  TModeBarGeometry = packed record ImageHeight: SmallInt; Bounds: TModeButtonBoundsTable; end;\n'
         '  TBuildMenuCycleKeys = packed record\n'
         '    VisibleRows: array[1..2] of Integer;\n'
         '    PreviousMode, NextMode: array[9..20] of Byte;\n'
         '  end;\n'
         '  TConstructionPreviewSprites = packed record\n'
-        '    UnusedPrefix: array[0..8] of Byte;\n'
-        '    Base: Byte;\n'
+        '    case Byte of\n'
+        '      0: (UnusedPrefix: array[0..8] of Byte;\n'
+        '          Base: Byte);\n'
+        '      1: (SpriteBase: array[0..9] of Byte;\n'
+        '          Height, Width, SourceX, SourceY, MaskX, MaskY, HeightBias, OffsetX: SmallInt);\n'
         '  end;\n'
         "  TControlVMT0 = packed record Size, NegativeSize: Word; Parent: LongInt; end;\n"
         "  TControlVMT5 = packed record\n    Size, NegativeSize: Word; Parent: LongInt;\n"

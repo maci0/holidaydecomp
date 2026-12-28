@@ -608,12 +608,11 @@ end;
 procedure SelectStartColor(SelectedColor: Byte);
 var
   OwnerIndex: Byte;
-  OwnerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
 begin
   for OwnerIndex := 2 to 8 do
-    if OwnerColors.Values[OwnerIndex] = SelectedColor then
+    if DATEN.OwnerColorState.PaletteIndices[OwnerIndex] = SelectedColor then
     begin
-      OwnerColors.Values[OwnerIndex] := DATEN.OwnerColorState.PlayerColorOrder[0];
+      DATEN.OwnerColorState.PaletteIndices[OwnerIndex] := DATEN.OwnerColorState.PlayerColorOrder[0];
       DATEN.OwnerColorState.PlayerColorOrder[0] := SelectedColor;
     end;
 end;

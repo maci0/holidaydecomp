@@ -365,7 +365,6 @@ end;
 
 procedure LookupOrBuildTileOcclusions(var A: TRenderActor);
 var
-  TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   ModeFlags: LongWord;
   Key, TableSlot, StartSlot: LongWord;
   ProjectedColumn, ProjectedRow, OcclusionIndex, SampleX, SampleY: Integer;
@@ -518,11 +517,13 @@ begin
              (MAP.BuildingPositionsPtr^[Pattern].Behind = 1) then
           begin
             HeightVal := GFX.GetMaxCellHeight(SampleX, SampleY);
-            DrawW := TileData.Width;
-            DrawH := TileData.Height;
-            CalcOcclusionPos(OcclusionIndex, TileData.OffsetX, TileData.HeightBias, HeightVal, CalcLeft, CalcTop);
+            DrawW := DATEN.ConstructionPreviewSprites.Width;
+            DrawH := DATEN.ConstructionPreviewSprites.Height;
+            CalcOcclusionPos(OcclusionIndex, DATEN.ConstructionPreviewSprites.OffsetX,
+              DATEN.ConstructionPreviewSprites.HeightBias, HeightVal, CalcLeft, CalcTop);
             Spr := MAPRENDER.GetOrBuildRle(Ord(House1MapAtlas), RleOpXor,
-              TileData.SourceX, TileData.SourceY, TileData.MaskX, TileData.MaskY, DrawW, DrawH);
+              DATEN.ConstructionPreviewSprites.SourceX, DATEN.ConstructionPreviewSprites.SourceY,
+              DATEN.ConstructionPreviewSprites.MaskX, DATEN.ConstructionPreviewSprites.MaskY, DrawW, DrawH);
             AppendOcclusion(Spr, CalcLeft, CalcTop, DrawW, DrawH);
           end;
         end;

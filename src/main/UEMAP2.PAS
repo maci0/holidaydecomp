@@ -248,9 +248,6 @@ uses WinProcs, DATEN, MODEBAR, SCHIRM, ENDE, GFX, SOUND, WAVEFX, MAP;
 type
   TBitmap = Graphics.TBitmap;
 
-var
-  OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
-
 { ADDRESS: ENGLISH 0x001802e9 }
 { ADDRESS: ERWEITERT 0x001802e9 }
 { ADDRESS: MAIN 0x001702e9 }
@@ -320,7 +317,7 @@ begin
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetOwnershipReliefAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-    GetOwnershipReliefAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
+    GetOwnershipReliefAtlasY := (OwnerColorState.PaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else if TerrainBaseKindMap^[CellX, CellY] = GrassTerrainKind then
     GetOwnershipReliefAtlasY := MinInt32((Integer(TerrainHeightMap^[CellX, CellY]) - 3) * 2, 36)
   else
@@ -360,7 +357,7 @@ begin
     (TerrainBaseKindMap^[CellX, CellY] <= LastRiverTerrainKind) then
     GetOwnershipSlopeAtlasY := 26
   else if not (StructureTileKindMap^[CellX, CellY] in TerrainLikeStructureKinds) then
-    GetOwnershipSlopeAtlasY := (OwnerPaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
+    GetOwnershipSlopeAtlasY := (OwnerColorState.PaletteIndices[TileOwnerIdMap^[CellX, CellY]] - 1) * 2
   else
     GetOwnershipSlopeAtlasY := TerrainSlopeKindMap^[CellX, CellY] * 2;
 end;

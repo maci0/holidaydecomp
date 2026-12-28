@@ -921,12 +921,9 @@ end;
 { ADDRESS: ERWEITERT 0x000f16b7 }
 { ADDRESS: MAIN 0x000e16b7 }
 procedure TGeldmenuform.DrawFinanceHistoryGraphs;
-type
-  TFinanceGraphColors = array[-3..8] of Byte;
 var
   Scale, Origin, Span, Bottom, Top: Double;
   Width, Series, Sample: LongInt;
-  Colors: TFinanceGraphColors absolute DATEN.EndingFinanceColorState;
 begin
   case FinanceViewMode of
     FinanceViewCashBalance..FinanceViewRatings:
@@ -943,7 +940,7 @@ begin
             Integer(FinanceItemBounds^[FinanceItemGraphArea].Left);
           for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
             for Sample := 1 to Count - 1 do
-              DrawFinanceGraphLine(Colors[Series],
+              DrawFinanceGraphLine(DATEN.OwnerColorState.PaletteIndices[Series],
                 Integer(FinanceItemBounds^[FinanceItemGraphArea].Left) + (Sample - 1) * Width div (Count - 1),
                 Round(Rows[(First + Sample - 1) mod HistorySampleCapacity, Series] * Scale + Origin),
                 Integer(FinanceItemBounds^[FinanceItemGraphArea].Left) + Sample * Width div (Count - 1),

@@ -1113,8 +1113,8 @@ TerrainSlopeTableOffsets:array[0..21]of Word;
 PadData1200_0000Tail:array[0..91]of Byte;
 Gap128A:array[0..31]of Byte;
 SlopeAndDisplayPrefix:array[0..17]of Byte;
-MapImageWidthWord:Word;
-MapImageHeightWord:Word;
+MapImageWidthWord:SmallInt;
+MapImageHeightWord:SmallInt;
 SlopeAndDisplayTail:array[0..9]of Byte;
 Gap12CA:array[0..1983]of Byte;
 RenderTileHalfWidths:array[0..1]of SmallInt;
@@ -1160,6 +1160,8 @@ ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;
 OwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;
 StormSurgeActive:ShortInt absolute TerrainEventFlagBytes;
 MapFacing:ShortInt absolute MapFacingStorage;
+OwnerColorState:TOwnerColorState absolute EndingFinanceColorState;
+ConstructionPreviewSprites:TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;
 ViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;
 procedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;
 function GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;
@@ -1178,8 +1180,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                                'TGraphicSpritePositions', 'PGraphicSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
                                'TRiverSpritePositions', 'PRiverSpritePositions') +
-                  source_types('DARSTELL', 'TTileDrawParametersView') +
-                  source_types('DATEN', 'TOwnerPaletteIndicesView') +
+                  source_types('UIBASE.INC', 'TConstructionPreviewSprites') +
+                  source_types('DATEN', 'TOwnerColorState') +
                   source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries',
                                'TGroundPositionTable', 'PGroundPositionTable',
                                'TGraphicPositionTable', 'PGraphicPositionTable',
@@ -1433,7 +1435,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_imports = parse_imports(native.native.path)
         body = routine(10, 'procedure ScrollMapView(X,Y:Integer);')[1]
         source = ROOT/'.scratch/g10-scroll-view-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,Forms,WinProcs;\nprocedure Run;\nimplementation\ntype\n  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayPrefix:array[0..17]of Byte;\n MapImageWidthWord:Word;MapImageHeightWord:Word;\n SlopeAndDisplayTail:array[0..9]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+re.sub(r'\b(?:DataVal|DATEN|SCHIRM)\.', '', body)+
+        source.write_text('unit BMATCHU;\ninterface\nuses WinTypes,ExtCtrls,Graphics,Forms,WinProcs;\nprocedure Run;\nimplementation\ntype\n  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\nvar Prefix:array[0..$7B]of Byte;MapFacingStorage:array[0..1]of Byte;\n Gap007E:array[0..$122B]of Byte;SlopeAndDisplayPrefix:array[0..17]of Byte;\n MapImageWidthWord:SmallInt;MapImageHeightWord:SmallInt;\n SlopeAndDisplayTail:array[0..9]of Byte;\n PadData1200_00CA:array[0..115]of Byte;\n MapOrientationSetStorage:array[0..1]of Byte;\n MapOrientationSetFlag:Byte absolute MapOrientationSetStorage;\n UnresolvedFlagTail:array[0..9]of Byte;\n Gap134A:array[0..$4C97]of Byte;MainMapCanvasHandle:Word;\n Gap5FE4:array[0..$54D]of Byte;MainScreenFormPtr:Pointer;Anchor,Marker:Word;MapFacing:ShortInt absolute MapFacingStorage;\n{$F+}\nprocedure RenderFullMapView;begin Marker:=$2700;end;\nprocedure RedrawMapColumnRange(A,B:Integer);begin Marker:=$26C8;end;\nprocedure RedrawBottomMapRows(A:Integer);begin Marker:=$2697;end;\nprocedure RedrawTopMapRows(A:Integer);begin Marker:=$26AE;end;\n'+re.sub(r'\b(?:DataVal|DATEN|SCHIRM)\.', '', body)+
                           '\nprocedure Run;begin ScrollMapView(1,0);Anchor:=Ofs(MainMapCanvasHandle);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-scroll-view-test','Run;','-$S-')
         self.assertTrue(probes)

@@ -567,12 +567,11 @@ end;
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var
-  BidderSeatMap: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   Stamp: LongInt;
   SpriteY: Integer;
 begin
   Auction.Form.Timer3.Enabled := False;
-  Auction.BidderSeat := BidderSeatMap.Values[Bidder];
+  Auction.BidderSeat := DATEN.OwnerColorState.PaletteIndices[Bidder];
   Auction.Phase := AuctionPhaseBidPlaced;
   Auction.Amounts[0] := Auction.Amounts[0] div 20 + Auction.Amounts[0];
   Auction.LastBidAmount := Auction.Amounts[0];

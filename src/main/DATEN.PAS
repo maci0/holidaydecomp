@@ -163,12 +163,11 @@ const
 type
   { The flags and the owner colors are one table: element 3 is the color of owner 0. }
   TOwnerColorState = packed record
-    EndingAndFinanceFlags: array[0..3] of Byte;
-    PlayerColorOrder: array[0..7] of Byte;
-  end;
-  TOwnerPaletteIndicesView = packed record
-    Prefix: array[0..2] of Byte;
-    Values: array[0..8] of Byte;
+    case Byte of
+      0: (EndingAndFinanceFlags: array[0..3] of Byte;
+          PlayerColorOrder: array[0..7] of Byte);
+      1: (PalettePrefix: array[0..2] of Byte;
+          PaletteIndices: array[0..8] of Byte);
   end;
 const
   OwnerColorStateSizeCheck = 1 div Ord(SizeOf(TOwnerColorState) = 12);
