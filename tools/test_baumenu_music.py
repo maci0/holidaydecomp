@@ -39,18 +39,15 @@ class BaumenuMusicTest(unittest.TestCase):
                                           + "\nvar\n" + music_view + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("HighScoreCaptionsPtr", "EndingFormPtr", "MusicTrackEnabledFlags", "SelectedMusicTrack",
-                 "SavedMusicPosition", "ScaledMidiVolume", "MusicDirectoryStorage", "MusicDirectoryView", "BackgroundFormPtr")
+                 "SavedMusicPosition", "ScaledMidiVolume", "MusicDirectory", "BackgroundFormPtr")
         declarations = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         declarations.append(next(line for line in maps.splitlines()
                                  if line.startswith("  EndingMusicStateView:")
                                  and line.endswith("absolute HighScoreCaptionsPtr;")))
-        path_type = next(line for line in maps.splitlines() if line.startswith("  TGameDirectoryPath ="))
-        music_type = re.search(r"(?ms)^  TMusicDirectoryView = packed record.*?^  end;", maps)[0]
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + path_type + "\n" + music_type
-                                      + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
-        form = background[start:background.index("\n  private", start)] + "\nend;\n"
+        form = background[start:background.index("\n  public", start)] + "\nend;\n"
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                            + form + "implementation\nend.\n")
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nprocedure StartMusicPlayback;procedure UpdateMidiPlayback;\n"
@@ -60,7 +57,7 @@ class BaumenuMusicTest(unittest.TestCase):
                                           "procedure Inspect(var A,B,C,D,E);begin end;\n" + body + "\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP;begin\n"
-                           "Inspect(DataVal.MidiPlaylistNames,DataVal.MusicOptionBytes,MAP.EndingMusicStateView,\n  MAP.MusicDirectoryStorage,MAP.BackgroundFormPtr);\n"
+                           "Inspect(DataVal.MidiPlaylistNames,DataVal.MusicOptionBytes,MAP.EndingMusicStateView,\n  MAP.MusicDirectory,MAP.BackgroundFormPtr);\n"
                            "StartMusicPlayback;UpdateMidiPlayback;end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -105,7 +102,7 @@ class BaumenuMusicTest(unittest.TestCase):
                 for i in references:
                     position = i.address + i.disp_offset
                     self.assertEqual(int.from_bytes(actual[position:position + 2], "little"), expected[i.disp])
-                for i, address in ((path, addresses[3] + 122), (names, addresses[0])):
+                for i, address in ((path, addresses[3]), (names, addresses[0])):
                     self.assertEqual(int.from_bytes(actual[i.address + i.imm_offset:i.address + i.imm_offset + i.imm_size], "little"), address)
                 native_targets = decompile.internal_call_address_targets(original)
                 self.assertEqual([native_targets[(3, native_entry + i.address)] for i in calls],

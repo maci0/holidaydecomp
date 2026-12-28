@@ -36,11 +36,12 @@ class BaumenuPreviewTest(unittest.TestCase):
             + "var ProbeForm:TBaumenue;\nimplementation\nuses MAP,GFX,WinProcs,WinTypes,DARSTELL;\n"
             + "procedure InspectViews(var A,B,C,D,E,F,G,H,I);begin end;\n" + parent + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("PalmAtlasDC", "HouseAtlasDC", "CanvasHandlesBeforeGround", "GroundAtlasDC", "CanvasHandlesBeforeMain", "MainMapCanvasHandle", "BuildingPositionPointerStorage", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")
+        names = ("PalmAtlasDC", "HouseAtlasDC", "CanvasHandlesBeforeGround", "GroundAtlasDC", "CanvasHandlesBeforeMain", "MainMapCanvasHandle", "BuildingPositionsPtr", "TileRenderDefinitionsPtr", "SelectedConstructionKindStorage", "SelectedConstructionKindByte")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         canvases = re.search(r"(?ms)^  TBitmapCanvasHandles = packed record.*?^  end;", map_source)[0]
+        building_types = re.search(r"(?ms)^  TBuildingPositionWords = .*?^  PBuildingPositionWords = [^\n]+;", map_source)[0]
         declarations.append(next(line for line in map_source.splitlines() if line.startswith("  BitmapCanvases:")))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\ntype\n" + canvases + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\ntype\n" + canvases + "\n" + building_types + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         start = gfx.index("function ClampNonNegative(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
@@ -57,7 +58,7 @@ class BaumenuPreviewTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
                            "InspectViews(PalmAtlasDC,HouseAtlasDC,CanvasHandlesBeforeGround,GroundAtlasDC,CanvasHandlesBeforeMain,MainMapCanvasHandle,\n"
-                           "  BuildingPositionPointerStorage,TileRenderDefinitionsPtr,SelectedConstructionKindStorage);\n"
+                           "  BuildingPositionsPtr,TileRenderDefinitionsPtr,SelectedConstructionKindStorage);\n"
                            "ProbeForm.DrawBuildingPreview;\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)

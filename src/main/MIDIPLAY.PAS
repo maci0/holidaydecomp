@@ -71,7 +71,7 @@ begin
     Inc(Tries);
   until (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] <> 0) or (Tries > MAP.LastMidiTrack);
   CloseOpenMidiPlayer;
-  Player.FileName := MAP.MusicDirectoryView.Directory + SCHLUSS.MidiPlaylistNames[MAP.SelectedMusicTrack];
+  Player.FileName := MAP.MusicDirectory + SCHLUSS.MidiPlaylistNames[MAP.SelectedMusicTrack];
   if TryOpenMidiPlayer then PlayOpenMidiPlayer;
   if IsMidiPlayerOpen then MAP.SavedMusicPosition := -1
   else
@@ -110,7 +110,7 @@ begin
       end;
 {$IFDEF WIN32}
       CloseOpenMidiPlayer;
-      BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
+      BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectory +
         SCHLUSS.MidiPlaylistNames[MAP.SelectedMusicTrack];
       if not TryOpenMidiPlayer then Exit;
       PlayOpenMidiPlayer;
@@ -121,7 +121,7 @@ begin
       if BackgroundForm.MusikMediaPlayer.Error = 0 then
         BackgroundForm.MusikMediaPlayer.Eject;
       BackgroundForm.MusikMediaPlayer.Close;
-      BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
+      BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectory +
         SCHLUSS.MidiPlaylistNames[MAP.SelectedMusicTrack];
       if BackgroundForm.MusikMediaPlayer.Error = 0 then
         BackgroundForm.MusikMediaPlayer.Open;
@@ -172,7 +172,7 @@ begin
   if DATEN.MusicOptionsView.Enabled = 0 then
   begin
     MAP.SavedMusicPosition := InitialSavedMusicPosition;
-    BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory +
+    BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectory +
       SCHLUSS.MidiPlaylistNames[MAP.SelectedMusicTrack];
 {$IFDEF WIN32}
     if not TryOpenMidiPlayer then Exit;

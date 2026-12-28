@@ -1560,8 +1560,8 @@ var
   ProjectedRow: SmallInt absolute MAP.ProjectedTileRow;
   Frame: Byte;
   Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderScratchStorage;
-  Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionPointerStorage;
-  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
+  Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionTables;
+  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin

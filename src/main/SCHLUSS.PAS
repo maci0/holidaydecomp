@@ -686,7 +686,7 @@ begin
   TForm(MAP.DummyFormPtr).SetFocus;
   TControl(MAP.DummyFormPtr).Enabled := True;
   DeactivateWaveMixer;
-  Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABEnde.avi';
+  Filmplayer.FileName := MAP.MovieDirectory + 'ABEnde.avi';
 {$IFDEF WIN32}
   MovieOpen := False;
   with Filmplayer do
@@ -756,15 +756,15 @@ begin
   if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
     (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
   begin
-    MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'gewonn.mid';
+    MusikPlayer.FileName := MAP.MusicDirectory + 'gewonn.mid';
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      DATEN.ScenarioRetirement: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABrente.avi';
-      DATEN.ScenarioMoney: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABgeld.avi';
-      DATEN.ScenarioKing: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABking.avi';
-      DATEN.ScenarioGuests: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABleute.avi';
-      DATEN.ScenarioEco: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABoeko.avi';
-      DATEN.ScenarioSurfer: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABsurfer.avi';
-      DATEN.ScenarioLuxury: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABluxus.avi';
+      DATEN.ScenarioRetirement: Filmplayer.FileName := MAP.MovieDirectory + 'ABrente.avi';
+      DATEN.ScenarioMoney: Filmplayer.FileName := MAP.MovieDirectory + 'ABgeld.avi';
+      DATEN.ScenarioKing: Filmplayer.FileName := MAP.MovieDirectory + 'ABking.avi';
+      DATEN.ScenarioGuests: Filmplayer.FileName := MAP.MovieDirectory + 'ABleute.avi';
+      DATEN.ScenarioEco: Filmplayer.FileName := MAP.MovieDirectory + 'ABoeko.avi';
+      DATEN.ScenarioSurfer: Filmplayer.FileName := MAP.MovieDirectory + 'ABsurfer.avi';
+      DATEN.ScenarioLuxury: Filmplayer.FileName := MAP.MovieDirectory + 'ABluxus.avi';
     end;
 {$IFDEF EXPANDED}
     { Keep unreferenced English short-string pool entries. The last encodes
@@ -780,19 +780,19 @@ begin
       Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
     end;
     case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-      DATEN.ScenarioEastFrisia: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABFries.avi';
-      DATEN.ScenarioCamper: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABCamper.avi';
-      DATEN.ScenarioBedAndBreakfast: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABBBonly.avi';
-      DATEN.ScenarioPrMiracle: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPRWund.avi';
-      DATEN.ScenarioHurry: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABHurry.avi';
-      DATEN.ScenarioChallenge: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABChalle.avi';
+      DATEN.ScenarioEastFrisia: Filmplayer.FileName := MAP.MovieDirectory + 'ABFries.avi';
+      DATEN.ScenarioCamper: Filmplayer.FileName := MAP.MovieDirectory + 'ABCamper.avi';
+      DATEN.ScenarioBedAndBreakfast: Filmplayer.FileName := MAP.MovieDirectory + 'ABBBonly.avi';
+      DATEN.ScenarioPrMiracle: Filmplayer.FileName := MAP.MovieDirectory + 'ABPRWund.avi';
+      DATEN.ScenarioHurry: Filmplayer.FileName := MAP.MovieDirectory + 'ABHurry.avi';
+      DATEN.ScenarioChallenge: Filmplayer.FileName := MAP.MovieDirectory + 'ABChalle.avi';
     end;
 {$ENDIF}
   end
   else
   begin
-    MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'pleite.mid';
-    Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABPleite.avi';
+    MusikPlayer.FileName := MAP.MusicDirectory + 'pleite.mid';
+    Filmplayer.FileName := MAP.MovieDirectory + 'ABPleite.avi';
   end;
   DeactivateWaveMixer;
   MusikPlayer.Open;
@@ -946,10 +946,10 @@ begin
     FinishEndingMovie;
   if (MusicActive <> 0) and (MusikPlayer.Length = MusikPlayer.Position) then
   begin
-    if MusikPlayer.FileName <> MAP.MusicDirectoryView.Directory + 'endeloop.mid' then
+    if MusikPlayer.FileName <> MAP.MusicDirectory + 'endeloop.mid' then
     begin
       MusikPlayer.Eject;
-      MusikPlayer.FileName := MAP.MusicDirectoryView.Directory + 'endeloop.mid';
+      MusikPlayer.FileName := MAP.MusicDirectory + 'endeloop.mid';
       MusikPlayer.Open;
     end;
     MusikPlayer.Play;

@@ -87,17 +87,17 @@ class OverviewInterpolationTest(unittest.TestCase):
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("DisplayWidth", "DisplayHeight", "SharedTextPointers", "MainScreenFormPtr", "OverviewMapFormPtr", "SharedBitmapSlots")]
-        start = map_source.index("  MapScenarioSoundPathStorage:")
-        end = map_source.index("\n", map_source.index("  GraphicResourceStorage:", start))
-        globals_.append("\n".join(line for line in map_source[start:end].splitlines()
-                                     if not line.startswith("  MapScenarioSoundPaths:")))
+        start = map_source.index("  MapDirectory:")
+        end = map_source.index("\n", map_source.index("  GraphicResources:", start))
+        globals_.append(map_source[start:end])
+        graphic_type = "  PGraphicPositionTable = Pointer;\n  PGroundPositionTable = Pointer;\n" + re.search(r"(?ms)^  TGraphicResourceStateView = packed record.*?^  end;", map_source)[0]
         start = map_source.index("  TSharedBitmapSlots =")
         end = map_source.index("\n  end;", start) + len("\n  end;")
         text_start = map_source.index("  PShortString = ^string;")
         text_end = map_source.index("\n  end;", map_source.index("  TSharedTextPointerView = packed record")) + len("\n  end;")
         sound_consts = "\n".join(line for line in map_source.splitlines()
                                  if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+|KeyConsumed) = ", line))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts + "\ntype\n" + map_source[start:end]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts + "\ntype\n" + graphic_type + "\n" + map_source[start:end]
                                       + "\n" + map_source[text_start:text_end]
                                       + "\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
@@ -119,7 +119,7 @@ class OverviewInterpolationTest(unittest.TestCase):
                            "ProbeForm.OverviewVerticalThumbYToScrollValue(0);\nProbeForm.NSScrollbildMouseMove(nil,[],0,0);\n"
                            "ProbeForm.UeberschriftbildMouseMove(nil,[],0,0);\nProbeForm.OverviewHorizontalThumbXToScrollValue(0);\n"
                            "ProbeForm.GetOverviewHorizontalThumbX;\nProbeForm.MenubildMouseMove(nil,[],0,0);\n"
-                           "ProbeForm.DrawOverviewCloseCaption;\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.SelectOverviewLayer(16);\nProbeForm.SetOverviewImageBounds(nil,0);\nProbeForm.ReleaseOverviewWindowAssets;\nProbeForm.CopyOverviewImageBackground(ProbeForm.Umschaltbild,0,ProbeForm.MapTileAtlas);\nProbeForm.InitializeOverviewHorizontalScroll(-4,123,7);\nProbeForm.LayoutOverviewControls;\nif ProbeForm.HitTestOverviewControl(0,0,1)<>0 then ProbeForm.PressedControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.MapScenarioSoundPathStorage,MAP.SharedButtonBitmaps[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.SharedBitmapSlots,MAP.SharedBitmapSlots.UpPressedBitmap,\nMAP.SharedBitmapSlots.DownPressedBitmap);\nend.\n")
+                           "ProbeForm.DrawOverviewCloseCaption;\nProbeForm.NSScrollBildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.FormKeyDown(nil,Key,[]);\nProbeForm.UmschaltbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.UmschaltbildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.SelectOverviewLayer(16);\nProbeForm.SetOverviewImageBounds(nil,0);\nProbeForm.ReleaseOverviewWindowAssets;\nProbeForm.CopyOverviewImageBackground(ProbeForm.Umschaltbild,0,ProbeForm.MapTileAtlas);\nProbeForm.InitializeOverviewHorizontalScroll(-4,123,7);\nProbeForm.LayoutOverviewControls;\nif ProbeForm.HitTestOverviewControl(0,0,1)<>0 then ProbeForm.PressedControl:=1;\nProbeForm.MenubildMouseUp(nil,mbLeft,[],0,0);\nProbeForm.UeberschriftbildMouseDown(nil,mbLeft,[],0,0);\nProbeForm.NSScrollBildMouseDown(nil,mbLeft,[],0,0);\nInspectOwners(MAP.MapDirectory,MAP.SharedButtonBitmaps[1],MAP.OverviewMapFormPtr,\nMAP.DisplayWidth,MAP.SharedBitmapSlots,MAP.SharedBitmapSlots.UpPressedBitmap,\nMAP.SharedBitmapSlots.DownPressedBitmap);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=COMPILER_TIMEOUT, extra_args=("-$S-",))
         image = decompile.Image(result.exe_path)
         built = image.segments[0]
@@ -134,7 +134,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         instructions = list(decompile.engine().disasm(built.data[caller.offset:site], caller.offset))
         owner_addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-7:]
         self.assertEqual(len(owner_addresses), 7)
-        self.assertEqual(owner_addresses[1] - owner_addresses[0], 1068)
+        self.assertEqual(owner_addresses[1] - owner_addresses[0], 1024)
         self.assertEqual(owner_addresses[5] - owner_addresses[4], 62)
         self.assertEqual(owner_addresses[6] - owner_addresses[4], 66)
         self.assertEqual(owner_addresses[6] + 4 - owner_addresses[4], 70)

@@ -41,10 +41,10 @@ var Captured:array[0..19]of Word; StartCaptured:array[0..24]of Word; PathText:st
  GridCaptured:array[0..17]of Word;
 procedure CaptureGridSlots;
 begin
- GridCaptured[0]:=Ofs(MAP.IsometricGridHead);
- GridCaptured[1]:=SizeOf(MAP.IsometricGridHead);
- GridCaptured[2]:=Ofs(MAP.IsometricGridTail);
- GridCaptured[3]:=SizeOf(MAP.IsometricGridTail);
+ GridCaptured[0]:=Ofs(MAP.IsometricGrid);
+ GridCaptured[1]:=SizeOf(MAP.IsometricGrid);
+ GridCaptured[2]:=Ofs(MAP.IsometricGrid);
+ GridCaptured[3]:=SizeOf(MAP.IsometricGrid);
  GridCaptured[4]:=Ofs(MAP.IsometricGrid);
  GridCaptured[5]:=SizeOf(MAP.IsometricGrid);
  GridCaptured[6]:=Ofs(MAP.IsometricGrid[0,0]);
@@ -62,8 +62,8 @@ begin
 end;
 procedure CaptureResourceSlots;
 begin
- ResourceCaptured[0]:=Ofs(MAP.GraphicResourceStorage);
- ResourceCaptured[1]:=SizeOf(MAP.GraphicResourceStorage);
+ ResourceCaptured[0]:=Ofs(MAP.GraphicResources);
+ ResourceCaptured[1]:=SizeOf(MAP.GraphicResources);
  ResourceCaptured[2]:=Ofs(MAP.GraphicResources);
  ResourceCaptured[3]:=SizeOf(MAP.GraphicResources);
  ResourceCaptured[4]:=Ofs(MAP.GraphicResources.LowQualitySound);
@@ -72,21 +72,21 @@ begin
  ResourceCaptured[7]:=SizeOf(MAP.GraphicResources.GraphicPositionsPtr);
  ResourceCaptured[8]:=Ofs(MAP.GraphicResources.GroundPositionsPtr);
  ResourceCaptured[9]:=SizeOf(MAP.GraphicResources.GroundPositionsPtr);
- ResourceCaptured[10]:=Ofs(MAP.TerrainPositionPointerStorage);
- ResourceCaptured[11]:=SizeOf(MAP.TerrainPositionPointerStorage);
+ ResourceCaptured[10]:=Ofs(MAP.TerrainPositionTables);
+ ResourceCaptured[11]:=SizeOf(MAP.TerrainPositionTables);
  ResourceCaptured[12]:=Ofs(MAP.TerrainPositionTables.RoadPositionsPtr);
  ResourceCaptured[13]:=SizeOf(MAP.TerrainPositionTables.RoadPositionsPtr);
  ResourceCaptured[14]:=Ofs(MAP.TerrainPositionTables.RiverPositionsPtr);
  ResourceCaptured[15]:=SizeOf(MAP.TerrainPositionTables.RiverPositionsPtr);
- ResourceCaptured[16]:=Ofs(MAP.BuildingPositionPointerStorage);
- ResourceCaptured[17]:=SizeOf(MAP.BuildingPositionPointerStorage);
+ ResourceCaptured[16]:=Ofs(MAP.BuildingPositionsPtr);
+ ResourceCaptured[17]:=SizeOf(MAP.BuildingPositionsPtr);
  ResourceCaptured[18]:=Ofs(MAP.BuildingPositionsPtr);
  ResourceCaptured[19]:=SizeOf(MAP.BuildingPositionsPtr);
 end;
 procedure CaptureSetupSlots;
 begin
- SetupCaptured[0]:=Ofs(MAP.InstallationDirectoryStorage);
- SetupCaptured[1]:=SizeOf(MAP.InstallationDirectoryStorage);
+ SetupCaptured[0]:=Ofs(MAP.InstallationDirectory);
+ SetupCaptured[1]:=SizeOf(MAP.InstallationDirectory);
  SetupCaptured[2]:=Ofs(MAP.InstallationDirectory);
  SetupCaptured[3]:=SizeOf(MAP.InstallationDirectory);
  SetupCaptured[4]:=Ofs(MAP.WaveOutputState);
@@ -158,9 +158,9 @@ begin
 end;
 procedure CaptureBindings;
 begin
- Captured[0]:=Ofs(MAP.MapScenarioSoundPathStorage); Captured[1]:=SizeOf(MAP.MapScenarioSoundPathStorage);
- Captured[2]:=Ofs(MAP.MapScenarioSoundPathStorage[$2C]); Captured[3]:=Ofs(MAP.MapScenarioSoundPathStorage[$BE]);
- Captured[4]:=Ofs(MAP.MapScenarioSoundPathStorage[$150]);
+ Captured[0]:=Ofs(MAP.MapDirectory); Captured[1]:=SizeOf(MAP.MapDirectory);
+ Captured[2]:=Ofs(MAP.MapDirectory); Captured[3]:=Ofs(MAP.ScenarioDirectory);
+ Captured[4]:=Ofs(MAP.SoundDirectory);
 {$IFDEF EXPANDED}
  Captured[5]:=Ofs(MAP.UpgradeDirectoryPath); Captured[6]:=SizeOf(MAP.UpgradeDirectoryPath);
 {$ELSE}
@@ -252,20 +252,20 @@ begin
 end;
 procedure CaptureProjectedViews;
 begin
- ViewCaptured[0]:=Ofs(MAP.MapScenarioSoundPathStorage);
- ViewCaptured[1]:=Ofs(MAP.MapScenarioSoundPaths.MapDirectory);
- ViewCaptured[2]:=Ofs(MAP.MapScenarioSoundPaths.ScenarioDirectory);
- ViewCaptured[3]:=Ofs(MAP.MapScenarioSoundPaths.SoundDirectory);
- ViewCaptured[4]:=SizeOf(MAP.MapScenarioSoundPaths);
- ViewCaptured[5]:=SizeOf(MAP.MapScenarioSoundPaths.MapDirectory);
- ViewCaptured[6]:=SizeOf(MAP.MapScenarioSoundPaths.ScenarioDirectory);
- ViewCaptured[7]:=SizeOf(MAP.MapScenarioSoundPaths.SoundDirectory);
- ViewCaptured[8]:=Ofs(MAP.MusicDirectoryStorage);
- ViewCaptured[9]:=Ofs(MAP.MusicDirectoryView.Directory);
- ViewCaptured[10]:=SizeOf(MAP.MusicDirectoryView.Directory);
- ViewCaptured[11]:=Ofs(MAP.BitmapPathTail);
- ViewCaptured[12]:=Ofs(MAP.MovieDirectoryView.Directory);
- ViewCaptured[13]:=SizeOf(MAP.MovieDirectoryView.Directory);
+ ViewCaptured[0]:=Ofs(MAP.MapDirectory);
+ ViewCaptured[1]:=Ofs(MAP.MapDirectory);
+ ViewCaptured[2]:=Ofs(MAP.ScenarioDirectory);
+ ViewCaptured[3]:=Ofs(MAP.SoundDirectory);
+ ViewCaptured[4]:=SizeOf(MAP.MapDirectory);
+ ViewCaptured[5]:=SizeOf(MAP.MapDirectory);
+ ViewCaptured[6]:=SizeOf(MAP.ScenarioDirectory);
+ ViewCaptured[7]:=SizeOf(MAP.SoundDirectory);
+ ViewCaptured[8]:=Ofs(MAP.TextDirectory);
+ ViewCaptured[9]:=Ofs(MAP.MusicDirectory);
+ ViewCaptured[10]:=SizeOf(MAP.MusicDirectory);
+ ViewCaptured[11]:=Ofs(MAP.BitmapDirectory);
+ ViewCaptured[12]:=Ofs(MAP.MovieDirectory);
+ ViewCaptured[13]:=SizeOf(MAP.MovieDirectory);
  ViewCaptured[14]:=Ofs(MAP.WindowUiState);
  ViewCaptured[15]:=Ofs(MAP.WindowUiState.References[0]);
  ViewCaptured[16]:=Ofs(MAP.WindowUiState.References[16]);
@@ -339,9 +339,9 @@ begin
 end;
 procedure WritePaths;
 begin
- PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$2C])^:=PathText;
- PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$BE])^:=PathText;
- PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$150])^:=PathText;
+ MAP.MapDirectory:=PathText;
+ MAP.ScenarioDirectory:=PathText;
+ MAP.SoundDirectory:=PathText;
 {$IFDEF EXPANDED}
  MAP.UpgradeDirectoryPath:=PathText;
 {$ENDIF}
@@ -379,8 +379,8 @@ class PathOwnerTest(unittest.TestCase):
         layouts = {}
         # Native DS addresses identify the independently evidenced objects;
         # fixture addresses are compared relatively because the root is isolated.
-        native = {"main": (0x5090, 0x5272, 0x5304, 0x5395, 0x5426, 0x54B8),
-                  "english": (0x5222, 0x5496, 0x5528, 0x55B9, 0x564A, 0x56DC)}
+        native = {"main": (0x50BC, 0x5272, 0x5304, 0x5395, 0x5426, 0x54B8),
+                  "english": (0x524E, 0x5496, 0x5528, 0x55B9, 0x564A, 0x56DC)}
         for target in ("main", "english"):
             with self.subTest(target=target):
                 image, symbols = _fixture(target)
@@ -399,19 +399,19 @@ class PathOwnerTest(unittest.TestCase):
                 upgrade, upgrade_size, pending, pending_size = captured[5:9]
                 speech = captured[9:12]
                 speech_size, element_size, following = captured[12:15]
-                self.assertEqual((low_size, pending_size, speech_size, element_size), (482, 145, 435, 145))
+                self.assertEqual((low_size, pending_size, speech_size, element_size), (145, 145, 435, 145))
                 self.assertEqual(captured[15:19], [145] * 4)
-                self.assertEqual([address - base for address in captured[2:5]], [0x2C, 0xBE, 0x150])
+                self.assertEqual([address - base for address in captured[2:5]], [0, 146, 292])
                 self.assertEqual([address - base for address in (pending, *speech, following)],
                                  [address - native[target][0] for address in native[target][1:]])
                 self.assertEqual((speech[1] - speech[0], speech[2] - speech[1]), (145, 145))
                 self.assertEqual(speech[0] - pending, 146)
                 self.assertEqual(following - (speech[2] + 145), 1)
                 if target == "english":
-                    self.assertEqual((upgrade - base, upgrade_size, pending - upgrade), (482, 145, 146))
+                    self.assertEqual((upgrade - base, upgrade_size, pending - upgrade), (438, 145, 146))
                     self.assertNotEqual(upgrade, pending)
                 else:
-                    self.assertEqual((upgrade, upgrade_size, pending - base), (0xFFFF, 0xFFFF, 482))
+                    self.assertEqual((upgrade, upgrade_size, pending - base), (0xFFFF, 0xFFFF, 438))
                 segment, entry, writer = function("WritePaths")
                 instructions = decompile.procedure_body(image.segments[segment - 1], writer)
                 destinations = [*captured[2:5], *([upgrade] if target == "english" else []), pending, *speech]
@@ -427,14 +427,14 @@ class PathOwnerTest(unittest.TestCase):
                 segment, _, views = function("CaptureProjectedViews")
                 values = [i.operands[-1].imm for i in decompile.procedure_body(image.segments[segment - 1], views)
                           if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
-                self.assertEqual(values[:8], [base, *captured[2:5], 482, 145, 145, 145])
-                self.assertEqual((values[9] - values[8], values[10]), (0x7A, 145))
-                self.assertEqual((values[12] - values[11], values[13]), (0x8E, 145))
-                self.assertEqual(values[12] + values[13] - base, 43)
+                self.assertEqual(values[:8], [base, *captured[2:5], 145, 145, 145, 145])
+                self.assertEqual((values[9] - values[8], values[10]), (146, 145))
+                self.assertEqual((values[12] - values[11], values[13]), (146, 145))
+                self.assertEqual(base - values[12], 146)
                 self.assertEqual((values[15] - values[14], values[16] - values[15], *values[17:]),
                                  (0x12, 64, 68, 4))
                 layouts[target] = following - base
-        self.assertEqual(layouts, {"main": 1064, "english": 1210})
+        self.assertEqual(layouts, {"main": 1020, "english": 1166})
         self.assertEqual(layouts["english"] - layouts["main"], 146)
 
     def test_bitmap_slots_keep_native_offsets_and_far_pointer_widths(self):
@@ -547,7 +547,7 @@ class PathOwnerTest(unittest.TestCase):
                 installation, wave, snapshot = values[0], values[4], values[8]
                 self.assertEqual(values[::2], [installation, installation, wave, wave + 4,
                                                snapshot, snapshot, snapshot, snapshot + 8])
-                self.assertEqual(values[1::2], [146, 145, 8, 4, 264, 264, 8, 256])
+                self.assertEqual(values[1::2], [145, 145, 8, 4, 264, 264, 8, 256])
 
     def test_resource_slots_keep_native_offsets_and_pointer_widths(self):
         from capstone.x86 import X86_OP_IMM
@@ -583,9 +583,9 @@ class PathOwnerTest(unittest.TestCase):
                           if i.mnemonic == "mov" and len(i.operands) == 2 and i.operands[-1].type == X86_OP_IMM]
                 self.assertEqual(len(values), 18)
                 base = values[0]
-                self.assertEqual(values[::2], [base, base + 610, base, base, base + 4, base + 244,
+                self.assertEqual(values[::2], [base, base, base, base, base + 4, base + 244,
                                                base + 2680, base + 2682, base + 2684])
-                self.assertEqual(values[1::2], [610, 2074, 2684, 4, 4, 4, 4, 2, 2])
+                self.assertEqual(values[1::2], [2684, 2684, 2684, 4, 4, 4, 4, 2, 2])
 
     def test_start_caption_owners_keep_native_extents_and_byte_mode(self):
         import decompile

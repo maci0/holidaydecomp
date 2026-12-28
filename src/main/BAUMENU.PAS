@@ -450,7 +450,7 @@ var
   Tile: Word;
   Kind: Byte;
   Defs: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
-  Frames: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
+  Frames: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
 
 {$F-}
   { ADDRESS: ENGLISH 0x00030baf }

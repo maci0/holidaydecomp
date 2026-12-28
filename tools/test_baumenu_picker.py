@@ -33,11 +33,10 @@ class BaumenuPickerTest(unittest.TestCase):
             "end;\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         names = ("MainScreenFormPtr", "ViewportOriginX", "ViewportOriginY", "ViewportParityBias", "RowTileXOffsetsPtr", "ColumnTileXOffsetsPtr", "RowTileYOffsetsPtr", "ColumnTileYOffsetsPtr",
-                 "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "GraphicResourceStorage")
+                 "TerrainSlopeKindMap", "SlopeRotationTablePtr", "RowStepXTablePtr", "RowStepYTablePtr", "GroundAtlasDC", "GraphicResources")
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         resource_type = re.search(r"(?ms)^  TGraphicResourceStateView = packed record\n.*?^  end;", maps)
         assert resource_type is not None
-        variables.append(next(line for line in maps.splitlines() if line.startswith("  GraphicResources:")))
         positions = re.search(r"(?m)^  TViewportColumnOffsets = (?:.*\n)*?  PGraphicPositionTable = .*$", maps)
         assert positions is not None
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"

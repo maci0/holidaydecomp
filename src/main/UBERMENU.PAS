@@ -490,10 +490,9 @@ procedure Tumenuform.LoadMenuText;
 var
   DataFile: System.Text;
   DataLine: string[255];
-  FilePath: string[22] absolute TextFilesDirectory;
 begin
   {$I-}
-  System.Assign(DataFile, FilePath + 'umenu.txt');
+  System.Assign(DataFile, TextDirectory + 'umenu.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
   Texts^[0] := DataLine;

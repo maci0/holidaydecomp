@@ -369,7 +369,7 @@ begin
 {$ENDIF}
     end;
     SelectedTrack := TrackNumber - 1;
-    Music.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + SCHLUSS.MidiPlaylistNames[TrackNumber - 1];
+    Music.MusikMediaPlayer.FileName := MAP.MusicDirectory + SCHLUSS.MidiPlaylistNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
 {$IFDEF WIN32}

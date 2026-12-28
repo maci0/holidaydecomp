@@ -200,7 +200,7 @@ begin
     TV.Panel1.Width := 332;
 {$ENDIF}
     MAP.NewsVideoPlaying := 1;
-    TV.MediaPlayer1.FileName := MAP.MovieDirectoryView.Directory + FileName;
+    TV.MediaPlayer1.FileName := MAP.MovieDirectory + FileName;
     TV.MediaPlayer1.Open;
 {$IFDEF PLUS}
     SetRect(VideoDestination, 0, 0, TV.Panel1.Width, 256 * UIScale);
@@ -1332,7 +1332,7 @@ begin
       Exit;
     end;
   end;
-  Result := ExpandFileName(MAP.MapScenarioSoundPaths.MapDirectory);
+  Result := ExpandFileName(MAP.MapDirectory);
 end;
 
 function NewestLanSave: AnsiString;
@@ -1629,7 +1629,7 @@ begin
   RestartAutoSave;
   try
     if LanMatch then ReplaceSave(LanSaveFolder + 'Autosave.lan', True)
-    else ReplaceSave(MAP.MapScenarioSoundPaths.MapDirectory + 'Autosave.map', False);
+    else ReplaceSave(MAP.MapDirectory + 'Autosave.map', False);
   except
     on Exception do
     begin

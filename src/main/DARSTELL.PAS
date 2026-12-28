@@ -671,9 +671,9 @@ var
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
   R: TMapColumnRenderState {$IFNDEF WIN32}absolute SlopeRotationTablePtr{$ENDIF};
-  Roots: TRenderResourceRoots absolute GraphicResourceStorage;
-  Terrain: TTerrainSprites absolute TerrainPositionPointerStorage;
-  Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
+  Roots: TRenderResourceRoots absolute GraphicResources;
+  Terrain: TTerrainSprites absolute TerrainPositionTables;
+  Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionsPtr;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
@@ -1226,7 +1226,7 @@ end;
 procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
 var
   Defs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
-  Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
+  Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionsPtr;
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
 
   function PictureTop(Kind, Variant: Byte): Integer;

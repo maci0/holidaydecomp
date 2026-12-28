@@ -365,7 +365,7 @@ end;
 
 procedure LookupOrBuildTileOcclusions(var A: TRenderActor);
 var
-  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
+  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
   TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   ModeFlags: LongWord;

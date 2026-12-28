@@ -131,13 +131,13 @@ class BaumenuHitTest(unittest.TestCase):
         start = map_source.index("  HighscoreFormPtr:")
         end = map_source.index("\n", map_source.index("  FinanceMenuFormPtr:", start))
         declarations.append(map_source[start:end])
-        start = map_source.index("  MapScenarioSoundPathStorage:")
-        end = map_source.index("\n", map_source.index("  GraphicResourceStorage:", start))
-        declarations.append("\n".join(line for line in map_source[start:end].splitlines()
-                                     if not line.startswith("  MapScenarioSoundPaths:")))
+        start = map_source.index("  MapDirectory:")
+        end = map_source.index("\n", map_source.index("  GraphicResources:", start))
+        declarations.append(map_source[start:end])
+        graphic_type = "  PGraphicPositionTable = Pointer;\n  PGroundPositionTable = Pointer;\n" + re.search(r"(?ms)^  TGraphicResourceStateView = packed record.*?^  end;", map_source)[0]
         state_start = map_source.index("  TPointerInputState = packed record")
         state_end = map_source.index("\n  end;", state_start) + len("\n  end;")
-        state = map_source[state_start:state_end]
+        state = graphic_type + "\n" + map_source[state_start:state_end]
         text_start = map_source.index("  PShortString = ^string;")
         text_end = map_source.index("\n  end;", map_source.index("  TSharedTextPointerView = packed record")) + len("\n  end;")
         state += "\n" + map_source[text_start:text_end]
@@ -174,7 +174,7 @@ class BaumenuHitTest(unittest.TestCase):
                                           + "\nimplementation\nend.\n")
         background = (ROOT / "src/main/BACKGROU.PAS").read_text()
         start = background.index("  THintergrund = class(TForm)")
-        form = background[start:background.index("\n  private", start)] + "\n  end;\n"
+        form = background[start:background.index("\n  public", start)] + "\n  end;\n"
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                           + form + "implementation\nend.\n")
         gfx_source = (ROOT / "src/main/GFX.PAS").read_text()
@@ -198,8 +198,8 @@ class BaumenuHitTest(unittest.TestCase):
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,Controls,DataVal;var P:Pointer;F:file;begin\n"
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.EndingMusicStateView,MAP.FinanceMenuFormPtr);\n"
-                           "InspectBitmapStorage(MAP.MapScenarioSoundPathStorage,MAP.SharedButtonBitmaps[0],\n"
-                           "  MAP.SharedButtonBitmaps[1],MAP.GraphicResourceStorage,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr);\n"
+                           "InspectBitmapStorage(MAP.MapDirectory,MAP.SharedButtonBitmaps[0],\n"
+                           "  MAP.SharedButtonBitmaps[1],MAP.GraphicResources,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr);\n"
                            "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr,\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindStorage);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
                            "  MAP.UnusedAfterMouseHistory,MAP.DisplayWidth,MAP.DisplayHeight);\n"
@@ -682,7 +682,7 @@ class BaumenuHitTest(unittest.TestCase):
         instructions = list(decompile.engine().disasm(segment.data[caller.offset:site], caller.offset))
         bitmap_addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-6:]
         self.assertEqual(len(bitmap_addresses), 6)
-        self.assertEqual(bitmap_addresses[1] - bitmap_addresses[0], 1064)
+        self.assertEqual(bitmap_addresses[1] - bitmap_addresses[0], 1020)
         self.assertEqual(bitmap_addresses[2] - bitmap_addresses[1], 4)
         self.assertEqual(bitmap_addresses[3] - bitmap_addresses[1], 36)
         self.assertEqual(bitmap_addresses[5] - bitmap_addresses[4], 4)

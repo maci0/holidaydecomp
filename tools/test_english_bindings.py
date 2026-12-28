@@ -44,7 +44,7 @@ def _english_datmenu_fixture():
             " ConsumerImage: TImage; ConsumerBitmap: TBitmap; ConsumerForm: TForm; ConsumerDC: Word;\n"
             "procedure CaptureBindings;\nbegin\n"
             " Captured[0] := Ofs(MAP.LocaleMode);\n"
-            " Captured[1] := Ofs(MAP.MapScenarioSoundPathStorage[$2C]);\n"
+            " Captured[1] := Ofs(MAP.MapDirectory);\n"
             " Captured[2] := Ofs(MAP.FileMenuStorage);\n"
             " Captured[3] := Ofs(Forms.Screen);\nend;\n"
             "procedure CaptureCommonTextBindings;\nbegin\n"
@@ -54,7 +54,7 @@ def _english_datmenu_fixture():
             " CommonSlots[3] := Ofs(MAP.SharedTextPointers.CurrencyTextPtr);\n"
             " CommonSlots[4] := Ofs(MAP.UnusedTextBuffer);\n"
             " CommonSlots[5] := Ofs(MAP.ContextHints);\n"
-            " CommonSlots[6] := Ofs(MAP.TextFilesDirectory[0]);\n"
+            " CommonSlots[6] := Ofs(MAP.TextDirectory);\n"
             " CommonSlots[7] := DATEN.CommonMenuCaptionCount;\n"
             " CommonSlots[8] := SizeOf(MAP.TCommonMenuCaptions);\nend;\n"
             "procedure CaptureBoundsBindings;\nbegin\n"
@@ -235,8 +235,8 @@ class EnglishBindingTest(unittest.TestCase):
         capacity = next(decompile.engine().disasm(native_image.seg_bytes(0)[0x1AAA:0x1AAD], 0x1AAA))
         self.assertEqual(capacity.mnemonic, "push")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        self.assertIn("MapDirectory: TGameDirectoryPath;", map_source)
-        path_type = re.search(r"TGameDirectoryPath\s*=\s*string\[(\d+)\]", map_source)
+        self.assertIn("MapDirectory: string[144];", map_source)
+        path_type = re.search(r"MapDirectory:\s*string\[(\d+)\]", map_source)
         self.assertIsNotNone(path_type)
         self.assertEqual(int(path_type[1]), capacity.operands[0].imm)
         self.assertEqual(len(actual), 366)

@@ -1093,7 +1093,7 @@ var
   MessageText: string;
 {$ENDIF}
 begin
-  MONITOR.SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+  MONITOR.SaveGameToFile(MAP.MapDirectory + 'Last.map');
 {$IFDEF PLUS}
   if LanGuest then
   begin
@@ -1109,7 +1109,7 @@ begin
 {$IFDEF EXPANDED}
   repeat
     RequiredMediaPresent := True;
-    if not FileExists(MAP.MovieDirectoryView.Directory + 'surfwm.avi') then
+    if not FileExists(MAP.MovieDirectory + 'surfwm.avi') then
     begin
       RequiredMediaPresent := False;
       case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.BuildLocale){$ENDIF} of
@@ -1127,7 +1127,7 @@ begin
   TControl(MAP.BackgroundFormPtr).Show;
 {$ENDIF}
   InitializeGameResources;
-  BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+  BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectory + 'holiday.mid';
 {$IFDEF WIN32}
   if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
 {$ELSE}

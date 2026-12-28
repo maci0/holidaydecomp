@@ -333,7 +333,7 @@ begin
         FilmPanel.Enabled := True;
         FilmPanel.Show;
         FilmPanel.BringToFront;
-        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory + 'sunflow.avi';
+        FilmMediaPlayer.FileName := MAP.MovieDirectory + 'sunflow.avi';
         if FilmMediaPlayer.Error = 0 then FilmMediaPlayer.Open;
         if FilmMediaPlayer.Error = 0 then
           FilmMediaPlayer.Play
@@ -366,7 +366,7 @@ begin
       end;
     DATEN.StartupStageOpenTitleMidi:
       begin
-        MusikMediaPlayer.FileName := MAP.MusicDirectoryView.Directory + 'holiday.mid';
+        MusikMediaPlayer.FileName := MAP.MusicDirectory + 'holiday.mid';
 {$IFDEF WIN32}
         TryOpenMidiPlayer;
 {$ELSE}
@@ -494,7 +494,7 @@ begin
         backgroundimage.Enabled := True;
         FilmPanel.Enabled := True;
         TForm(MAP.DummyFormPtr).SetFocus;
-        FilmMediaPlayer.FileName := MAP.MovieDirectoryView.Directory + 'titel.avi';
+        FilmMediaPlayer.FileName := MAP.MovieDirectory + 'titel.avi';
         FilmMediaPlayer.Open;
         if FilmMediaPlayer.Error = 0 then
           FilmMediaPlayer.Play
@@ -608,7 +608,7 @@ begin
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
-          LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory + DATEN.SelectedMapFileName);
+          LoadSavedGame(MAP.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
@@ -617,12 +617,12 @@ begin
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
-            DATEN.ScenarioMoney: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Geld.his');
-            DATEN.ScenarioGuests: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Urlauber.his');
-            DATEN.ScenarioKing: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Koenig.his');
-            DATEN.ScenarioLuxury: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
-            DATEN.ScenarioSurfer: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
-            DATEN.ScenarioEco: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
+            DATEN.ScenarioMoney: LoadSavedGame(MAP.ScenarioDirectory + 'Geld.his');
+            DATEN.ScenarioGuests: LoadSavedGame(MAP.ScenarioDirectory + 'Urlauber.his');
+            DATEN.ScenarioKing: LoadSavedGame(MAP.ScenarioDirectory + 'Koenig.his');
+            DATEN.ScenarioLuxury: LoadSavedGame(MAP.ScenarioDirectory + 'Luxus.his');
+            DATEN.ScenarioSurfer: LoadSavedGame(MAP.ScenarioDirectory + 'Surfer.his');
+            DATEN.ScenarioEco: LoadSavedGame(MAP.ScenarioDirectory + 'Oeko.his');
 {$IFDEF EXPANDED}
             DATEN.ScenarioEastFrisia: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
             DATEN.ScenarioCamper: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');

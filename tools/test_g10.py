@@ -508,8 +508,8 @@ class LaneBodiesTest(unittest.TestCase):
         source = ROOT/'.scratch/g10-menu-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\n'+MENU_FORM_USES+
                           'type Tumenuform=class(TForm) public procedure LoadMenuText; end;\nprocedure Run;\nimplementation\n'
-                          'var TextFilesDirectory:array[0..22]of Char;Gap4E8B:array[0..$212C]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
-                          '\nprocedure Run;var Menu:Tumenuform;begin Menu.LoadMenuText;Anchor:=Ofs(TextFilesDirectory);end;\nend.\n')
+                          'var TextDirectory:string[144];Gap4F05:array[0..$20B2]of Byte;MenuTextTablePointer:array[0..3]of Byte;Anchor:Word;\n'+body+
+                          '\nprocedure Run;var Menu:Tumenuform;begin Menu.LoadMenuText;Anchor:=Ofs(TextDirectory);end;\nend.\n')
         add_types(source, MENU_ENTRY_TYPES)
         add_menu_aliases(source)
         probes = byte_match.compile_probe(source,'g10-menu-text-test','Run;','-$S-')
@@ -865,7 +865,7 @@ class LaneBodiesTest(unittest.TestCase):
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')
         probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '').replace('SCHLUSS.', '')
-        phase_storage = map_source.split('  RegionAccountingCursor:', 1)[1].split('  InstallationDirectoryStorage:', 1)[0]
+        phase_storage = map_source.split('  RegionAccountingCursor:', 1)[1].split('  InstallationDirectory:', 1)[0]
         probe_source = probe_source.replace('ProgramAndAccountingStorage:array[0..717]of Byte;',
             'ProgramAndAccountingStorage:array[0..507]of Byte;\n  RegionAccountingCursor:' + phase_storage)
         probe_source = probe_source.replace('ActorStatusPtr:Pointer;', 'ActorStatusPtr:PActorStatusTable;')
@@ -1049,11 +1049,11 @@ SlopeAndDisplayTail:array[0..9]of Byte;
 Gap12CA:array[0..1983]of Byte;
 RenderTileHalfWidths:array[0..1]of SmallInt;
 Gap1A8E:array[0..14925]of Byte;
-GraphicResourceStorage:array[0..9]of Byte;
+GraphicResources:array[0..9]of Byte;
 GroundNumberTablePtr:Pointer;
-TerrainPositionPointerStorage:array[0..7]of Byte;
+TerrainPositionTables:array[0..7]of Byte;
 TileRenderDefinitionsPtr:Pointer;
-BuildingPositionPointerStorage:array[0..3]of Byte;
+BuildingPositionsPtr:Pointer;
 Gap54FA:array[0..5]of Byte;
 TerrainHeightMap:PTileByteGrid;
 TerrainBaseKindMap:PTileByteGrid;
@@ -2203,8 +2203,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           'implementation\n' + RENDER_TABLE_TYPES + 'type\n' +
                           source_types('DARSTELL', 'PRiverRotations', 'PRoadRotations') +
                           source_types('MAP', 'PViewportSteps', 'PViewportColumnOffsets', 'PViewportRowOffsets') +
-                          'var GameDataPathHead:array[0..0]of Char;\nGameDataDirectory:string[144] absolute GameDataPathHead;\n'
-                          'Gap4DE3:array[0..$1898]of Byte;\n'
+                          'var GameDataDirectory:string[144];\n'
+                          'Gap4E74:array[0..$1809]of Byte;\n'
                           'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
                           '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
                           '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
@@ -2518,7 +2518,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\nimplementation\nvar ProgramAndAccountingStorage:array[0..107]of Byte;\n'
                           'Gap4AEE:array[0..$143]of Byte;AccountingSaveTailAndBoundStorage:TAccountingBoundStorageView;\n'
                           'Gap4C7E:array[0..$2F]of Byte;AccountingCategoryIndex:ShortInt;Gap4CB0:array[0..$131]of Byte;\n'
-                          'GameDataPathHead:array[0..0]of Char;GameDataPathTail:array[0..143]of Byte;\nGameDataDirectory:string[144] absolute GameDataPathHead;Anchor:Word;\n' +
+                          'GameDataDirectory:string[144];Anchor:Word;\n' +
                           body.replace('MAP.GameDataDirectory', 'GameDataDirectory') + '\nprocedure Run;begin LoadAccountingTablesFromFile;Anchor:=Ofs(AccountingCategoryIndex);end;\nend.\n')
         add_accounting_probe_types(source)
         probes = byte_match.compile_probe(source, 'g10-accounting-text-test', 'Run;', '-$S-')

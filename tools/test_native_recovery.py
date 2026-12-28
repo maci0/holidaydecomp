@@ -774,7 +774,7 @@ _LINKED_DATA = {
     0x008A: ('TerrainGeneratorMode', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('InitialPalmTreeChance', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
-    0x4DE2: ('GameDataPathHead', 0), 0x4E74: ('TextFilesDirectory', 0), 0x4F98: ('BitmapPathHead', 0),
+    0x4DE2: ('GameDataDirectory', 0), 0x4E74: ('TextDirectory', 0), 0x4F98: ('BitmapDirectory', 0),
     0x54FC: ('DisplayWidth', 0), 0x54FE: ('DisplayHeight', 0),
     0x6632: ('NewsMediaNamesPtr', 2), 0x6634: ('NewsTitleTextPtr', 0), 0x6636: ('NewsTitleTextPtr', 2),
     0x663C: ('NewsQueuePtr', 2), 0x6640: ('NewsTemplateTablePtrs', 2),
@@ -795,14 +795,14 @@ _LINKED_DATA = {
     0x6056: ('ActiveMapToolMode', 0), 0x7342: ('ContextHintFormPtr', 0),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
-    0x54E2: ('GraphicResourceStorage', 6), 0x54E6: ('GroundNumberTablePtr', 0),
-    0x54EA: ('TerrainPositionPointerStorage', 0), 0x54EE: ('TerrainPositionPointerStorage', 4), 0x54F6: ('BuildingPositionPointerStorage', 0),
+    0x54E2: ('GraphicResources', 6), 0x54E6: ('GroundNumberTablePtr', 0),
+    0x54EA: ('TerrainPositionTables', 0), 0x54EE: ('TerrainPositionTables', 4), 0x54F6: ('BuildingPositionsPtr', 0),
     0x5FC0: ('PalmAtlasDC', 0), 0x5FC2: ('HouseAtlasDC', 0), 0x5FE2: ('MainMapCanvasHandle', 0),
     0x6076: ('SpriteDescriptorIndex', 0), 0x6080: ('ProjectedCornerHeight', 0), 0x6081: ('ProjectedSlopeKind', 0),
     0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('SpriteRenderScratchStorage', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
-    0x00AC: ('TerrainSlopeHeights', 0), 0x54DE: ('GraphicResourceStorage', 2),
+    0x00AC: ('TerrainSlopeHeights', 0), 0x54DE: ('GraphicResources', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
     0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
     0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),
@@ -1890,7 +1890,7 @@ class NativeRecoveryTest(unittest.TestCase):
             elif left.mnemonic == 'mov' and left.op_str.startswith('di, 0x'):
                 value, target = left.operands[1].imm, right.operands[1].imm
                 if value == 0x4F98:
-                    self.assertEqual(target, symbols['BitmapPathHead'][1])
+                    self.assertEqual(target, symbols['BitmapDirectory'][1])
                 else:
                     literal = native.segments[14].at(value, native.segments[14].data[value] + 1)
                     self.assertLess(target, entry)
@@ -4019,7 +4019,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 for ins, compiled in zip(instructions, compiled_instructions):
                     if (start == 0x34AF and ins.address == 0x10):
                         self.assertEqual((ins.mnemonic, ins.operands[1].imm), ('mov', 0x4E74))
-                        self.assertEqual(symbols['TextFilesDirectory'], (data_segment, compiled.operands[1].imm))
+                        self.assertEqual(symbols['TextDirectory'], (data_segment, compiled.operands[1].imm))
                         fields.update(range(ins.address + ins.imm_offset,
                                             ins.address + ins.imm_offset + ins.imm_size))
                         paths.append(ins.address)
@@ -4221,8 +4221,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 5330)
         self.assertEqual(instructions[0].op_str, '0x102, 0')
         bindings = dict(_LINKED_DATA)
-        bindings.update({0x4F06: ('MusicDirectoryStorage', 0x7A), 0x502A: ('BitmapPathTail', 0x8E),
-                         0x50BC: ('MapScenarioSoundPathStorage', 0x2C), 0x514E: ('MapScenarioSoundPathStorage', 0xBE),
+        bindings.update({0x4F06: ('MusicDirectory', 0), 0x502A: ('MovieDirectory', 0),
+                         0x50BC: ('MapDirectory', 0), 0x514E: ('ScenarioDirectory', 0),
                          0x5272: ('PendingGeneratedMapFileName', 0), 0x634E: ('PlayerSetupSnapshot', 0),
                          0x6356: ('PlayerSetupSnapshot', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
@@ -4301,7 +4301,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings = dict(_LINKED_DATA)
         bindings.update({address: (name, 0) for address, name in (
             (0x6338, 'NewsVolume'), (0x54FA, 'SabotageTargetSelectionFlag'), (0x552E, 'SavedOnlyWord1'),
-            (0x5536, 'IsometricGridHead'), (0x5FB2, 'SavedOnlyWord2'), (0x5FB4, 'SavedOnlyWord3'),
+            (0x5536, 'IsometricGrid'), (0x5FB2, 'SavedOnlyWord2'), (0x5FB4, 'SavedOnlyWord3'),
             (0x5FB6, 'SavedOnlyWord4'), (0x5FB8, 'SavedOnlyWord5'), (0x5FBA, 'SavedOnlyWord6'), (0x5FBC, 'SavedOnlyWord7'),
             (0x604C, 'SavedMapPointBits'), (0x6050, 'SavedOnlyCell'), (0x6054, 'HoldMouseHistory'),
             (0x605E, 'SavedOnlyWord8'), (0x6062, 'ProjectedPixelX'), (0x6064, 'ProjectedPixelY'),
@@ -5155,7 +5155,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         address = ins.operands[1].imm
                         actual_address = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little')
                         if address == 0x4DE2:
-                            self.assertEqual((data_owner, actual_address), symbols['GameDataPathHead'])
+                            self.assertEqual((data_owner, actual_address), symbols['GameDataDirectory'])
                         else:
                             self.assertEqual(offset, 0x80A7)
                             self.assertIn(address, range(0x8066, 0x80A7, 13))
@@ -5272,7 +5272,7 @@ class NativeRecoveryTest(unittest.TestCase):
                       and ins.operands[1].type == X86_OP_IMM):
                     address = int.from_bytes(actual[ins.address + 1:ins.address + 3], 'little')
                     if ins.operands[1].imm == 0x4E74:
-                        self.assertEqual((data_owner, address), symbols['TextFilesDirectory'])
+                        self.assertEqual((data_owner, address), symbols['TextDirectory'])
                     else:
                         self.assertEqual((segment, offset, ins.operands[1].imm), (8, 0x284C, 0x283F))
                         self.assertEqual(native.segments[8].at(0x283F, 13), b'\x0chighscor.txt')
@@ -5680,7 +5680,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 operand = site + ins.imm_offset
                 expected = struct.unpack_from('<H', actual, operand)[0]
                 if value == 0x4F98:
-                    self.assertEqual(expected, symbols['BitmapPathHead'][1])
+                    self.assertEqual(expected, symbols['BitmapDirectory'][1])
                 if value != 0x4F98:
                     strings += 1
                     literal = native.segments[native_owner].at(value, native.segments[native_owner].data[value] + 1)
@@ -6712,9 +6712,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('MidiPlaylistNames: array[0..6] of string[12] = (', (ROOT / 'src/data/SCHLUSS.INC').read_text())
         self.assertIn('SCHLUSS.MidiPlaylistNames[TrackNumber - 1];', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
-        operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
-                      'SelectedTrack := TrackNumber - 1;', 'Music^.Player.FileName :=',
-                      'Music^.Player.Open;', 'Music^.Player.Play;']
+        operations = ['Music.MusikMediaPlayer.Stop;', 'Music.MusikMediaPlayer.Eject;', 'Music.MusikMediaPlayer.Close;',
+                      'SelectedTrack := TrackNumber - 1;', 'Music.MusikMediaPlayer.FileName :=',
+                      'Music.MusikMediaPlayer.Open;', 'Music.MusikMediaPlayer.Play;']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         original = _image().data_segment().data
         table = original[0x31D6:0x3231]
@@ -6806,7 +6806,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertLess(body.index('SavedTimerEnabled := Main.AnimationsTimer.Enabled;'), body.index('Main.AnimationsTimer.Enabled := False;'))
         self.assertLess(body.index('Main.SetFocus;'), body.index('Main.Enabled := SavedMainEnabled;'))
         self.assertEqual(body.count('Application.ProcessMessages;'), 2)
-        self.assertIn('MAP.MovieDirectoryView.Directory + FileName', body)
+        self.assertIn('MAP.MovieDirectory + FileName', body)
         self.assertLess(body.index('TV.MediaPlayer1.Open;'), body.index('TV.MediaPlayer1.Play;'))
         self.assertTrue(body.endswith('    Main.AnimationsTimer.Enabled := SavedTimerEnabled;\n  end;\nend;'))
 
@@ -6977,7 +6977,7 @@ class NativeRecoveryTest(unittest.TestCase):
         actual_calls = decompile.internal_call_address_targets(rebuilt)
         native_imports, actual_imports = _far_ordinal_import_sites(native), _far_ordinal_import_sites(rebuilt)
         bindings = dict(_LINKED_DATA)
-        bindings.update({0x50BC: ('MapScenarioSoundPathStorage', 0x2C), 0x4F06: ('MusicDirectoryStorage', 0x7A),
+        bindings.update({0x50BC: ('MapDirectory', 0), 0x4F06: ('MusicDirectory', 0),
                          0x646C: ('WindowUiState', 0x12), 0x74CC: ('Application', 2),
                          0x74CE: ('Screen', 0), 0x66CA: ('StartFormPtr', 0),
                          0x66CC: ('StartFormPtr', 2), 0x6610: ('FileMenuStorage', 16),

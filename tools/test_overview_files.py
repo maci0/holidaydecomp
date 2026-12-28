@@ -48,16 +48,16 @@ class OverviewFilesTest(unittest.TestCase):
             "unit BMATCHU;{$F+}interface\nuses Forms,WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\n"
             + unit_consts + "type\n"
             "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + record + "\n" + declaration
-            + "\nprocedure InspectPaths(var A,B,C,D,E,F);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
-            + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
+            + "\nprocedure InspectPaths(var A,B,C,D);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
+            + "procedure InspectPaths(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("GameDataPathHead", "GameDataPathTail", "TextFilesDirectory", "TextFilesPathTail", "MusicDirectoryStorage", "BitmapPathHead")
-        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in (*names, "GameDataDirectory", "TextDirectory", "BitmapDirectory")]
+        names = ("GameDataDirectory", "TextDirectory", "MusicDirectory", "BitmapDirectory")
+        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         map_consts = [next(line for line in map_source.splitlines() if line.startswith("  " + name + " =")) for name in ("MapToolFirstBuild", "MapToolLastBuild")]
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + "\n".join(map_consts) + "\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
-                           "InspectPaths(GameDataPathHead,GameDataPathTail,TextFilesDirectory,TextFilesPathTail,MusicDirectoryStorage,BitmapPathHead);\n"
+                           "InspectPaths(GameDataDirectory,TextDirectory,MusicDirectory,BitmapDirectory);\n"
                            + call + "end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -66,14 +66,14 @@ class OverviewFilesTest(unittest.TestCase):
         targets = decompile.internal_call_address_targets(image)
         native_targets = decompile.internal_call_address_targets(original)
         probe_sites = [site for (seg, site), target in targets.items() if seg == 0
-                       and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1800")]
+                       and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
         self.assertEqual(len(probe_sites), 1)
         caller = next(f for f in functions if f.offset <= probe_sites[0] < f.offset + f.size)
         instructions = list(decompile.engine().disasm(segment.data[caller.offset:probe_sites[0]], caller.offset))
-        addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-6:]
-        self.assertEqual([a - addresses[0] for a in addresses], [0, 2, 146, 169, 170, 438])
-        self.assertLessEqual(145, addresses[2] - addresses[0])
-        self.assertLessEqual(145, addresses[5] - addresses[2])
+        addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual([a - addresses[0] for a in addresses], [0, 146, 292, 438])
+        self.assertLessEqual(145, addresses[1] - addresses[0])
+        self.assertLessEqual(145, addresses[3] - addresses[1])
         native = original.segments[native_segment].data[native_entry:native_entry + size]
         instructions = list(decompile.engine().disasm(native, 0))
         calls = [i for i in instructions if i.mnemonic == "lcall"]
@@ -90,7 +90,7 @@ class OverviewFilesTest(unittest.TestCase):
                     matches.append(function)
         self.assertEqual(len(matches), 1)
         entry = matches[0].offset
-        for instruction, address in zip((references[0], references[2]), (addresses[2], addresses[0]), strict=True):
+        for instruction, address in zip((references[0], references[2]), (addresses[1], addresses[0]), strict=True):
             site = entry + instruction.address + 1
             self.assertEqual(int.from_bytes(segment.data[site:site + 2], "little"), address)
         for instruction, text in zip((references[1], references[3]), (stem + b".txt", stem + b".dat"), strict=True):

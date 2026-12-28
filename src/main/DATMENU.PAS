@@ -851,7 +851,7 @@ begin
     if IsValidSaveFileBaseName(FileNameInput.Text) then
     begin
       Screen.Cursor := crHourGlass;
-      SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + FileNameInput.Text + '.map');
+      SaveGameToFile(MAP.MapDirectory + FileNameInput.Text + '.map');
       MAP.FileMenuState.MapListCached := 0;
       FileList.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList;
@@ -887,7 +887,7 @@ begin
   begin
     Screen.Cursor := crHourGlass;
     DATEN.RestoreMainMapScrollbarBackgrounds;
-    LoadSavedGame(MAP.MapScenarioSoundPaths.MapDirectory +
+    LoadSavedGame(MAP.MapDirectory +
       PFileMenuNameRows(FileList.Items)^[FileList.SelectedIndex] + '.map');
     Screen.Cursor := crDefault;
     DATEN.RefreshGameWindowState;
@@ -915,7 +915,7 @@ begin
     if MessageDlg(Prompt, mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
     begin
       Screen.Cursor := crHourGlass;
-      {$IFDEF WIN32}SysUtils.{$ENDIF}DeleteFile(MAP.MapScenarioSoundPaths.MapDirectory +
+      {$IFDEF WIN32}SysUtils.{$ENDIF}DeleteFile(MAP.MapDirectory +
         PFileMenuNameRows(FileList.Items)^[FileList.SelectedIndex] + '.map');
       MAP.FileMenuState.MapListCached := 0;
       FileList.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
@@ -1000,7 +1000,7 @@ var
 begin
   ClearFileMenuMapCache;
   FileCount := 0;
-  if FindFirst(MAP.MapScenarioSoundPaths.MapDirectory + '*.map', faAnyFile, Search) = 0 then
+  if FindFirst(MAP.MapDirectory + '*.map', faAnyFile, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependFileMenuMapName(Search.Name);

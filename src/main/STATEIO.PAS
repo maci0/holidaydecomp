@@ -338,7 +338,7 @@ begin
   MAP.InstallationDirectory := SetupLine;
   MAP.GameDataDirectory := MAP.InstallationDirectory + 'Data\';
   MAP.TextDirectory := MAP.InstallationDirectory + 'Texte\';
-  MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
+  MAP.MapDirectory := 'Maps\';
 {$IFDEF EXPANDED}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
 {$IFDEF PLUS}
@@ -359,9 +359,9 @@ begin
   end;
 {$ENDIF}
 {$ENDIF}
-  MAP.MapScenarioSoundPaths.ScenarioDirectory := MAP.InstallationDirectory + 'Szenario\';
-  MAP.MapScenarioSoundPaths.SoundDirectory := 'Sound\';
-  MAP.MusicDirectoryView.Directory := 'Musik\';
+  MAP.ScenarioDirectory := MAP.InstallationDirectory + 'Szenario\';
+  MAP.SoundDirectory := 'Sound\';
+  MAP.MusicDirectory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
 {$IFDEF EXPANDED}
   case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.BuildLocale){$ENDIF} of
@@ -413,16 +413,16 @@ begin
     MAP.BitmapDirectory := MAP.InstallationDirectory + 'Grafik\';
   ReadLn(SetupFile, SetupLine);
   if SetupLine = 'L' then
-    MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmlo\'
+    MAP.MovieDirectory := MAP.InstallationDirectory + 'Filmlo\'
   else
-    MAP.MovieDirectoryView.Directory := MAP.InstallationDirectory + 'Filmhi\';
+    MAP.MovieDirectory := MAP.InstallationDirectory + 'Filmhi\';
   ReadLn(SetupFile, SetupLine);
   DATEN.GameFeatureFlags[FeatureWaveAudioAvailable] := Ord(SetupLine <> 'N');
   MAP.GraphicResources.LowQualitySound := 0;
   if DATEN.GameFeatureFlags[FeatureWaveAudioAvailable] <> 0 then
     if SetupLine = 'L' then
     begin
-      MAP.MapScenarioSoundPaths.SoundDirectory := 'SoundLo\';
+      MAP.SoundDirectory := 'SoundLo\';
       MAP.GraphicResources.LowQualitySound := 1;
     end;
   CloseFile(SetupFile);
@@ -434,38 +434,38 @@ begin
 {$IFDEF PLUS}
     MAP.GermanRetailMedia or
 {$ENDIF}
-    (FileExists(MAP.MovieDirectoryView.Directory + 'ABFries.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABCamper.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABBBonly.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABPRWund.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABHurry.avi') and
-    FileExists(MAP.MovieDirectoryView.Directory + 'ABChalle.avi'));
+    (FileExists(MAP.MovieDirectory + 'ABFries.avi') and
+    FileExists(MAP.MovieDirectory + 'ABCamper.avi') and
+    FileExists(MAP.MovieDirectory + 'ABBBonly.avi') and
+    FileExists(MAP.MovieDirectory + 'ABPRWund.avi') and
+    FileExists(MAP.MovieDirectory + 'ABHurry.avi') and
+    FileExists(MAP.MovieDirectory + 'ABChalle.avi'));
   if not (AdditionalEndingMoviesAvailable and
 {$ELSE}
   if not (
 {$ENDIF}
       FileExists(MAP.GameDataDirectory + 'Modatyp.dat') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'abende.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'abgeld.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'abking.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'ableute.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'abluxus.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'aboeko.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'abpleite.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'absurfer.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'haitauch.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'miss.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'oel.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'piranhas.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'pleite.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'ratten.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'saufbier.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'spreng.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'stink.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'surfwm.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'tennis.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'tuschel.avi') and
-      FileExists(MAP.MovieDirectoryView.Directory + 'abrente.avi')) then
+      FileExists(MAP.MovieDirectory + 'abende.avi') and
+      FileExists(MAP.MovieDirectory + 'abgeld.avi') and
+      FileExists(MAP.MovieDirectory + 'abking.avi') and
+      FileExists(MAP.MovieDirectory + 'ableute.avi') and
+      FileExists(MAP.MovieDirectory + 'abluxus.avi') and
+      FileExists(MAP.MovieDirectory + 'aboeko.avi') and
+      FileExists(MAP.MovieDirectory + 'abpleite.avi') and
+      FileExists(MAP.MovieDirectory + 'absurfer.avi') and
+      FileExists(MAP.MovieDirectory + 'haitauch.avi') and
+      FileExists(MAP.MovieDirectory + 'miss.avi') and
+      FileExists(MAP.MovieDirectory + 'oel.avi') and
+      FileExists(MAP.MovieDirectory + 'piranhas.avi') and
+      FileExists(MAP.MovieDirectory + 'pleite.avi') and
+      FileExists(MAP.MovieDirectory + 'ratten.avi') and
+      FileExists(MAP.MovieDirectory + 'saufbier.avi') and
+      FileExists(MAP.MovieDirectory + 'spreng.avi') and
+      FileExists(MAP.MovieDirectory + 'stink.avi') and
+      FileExists(MAP.MovieDirectory + 'surfwm.avi') and
+      FileExists(MAP.MovieDirectory + 'tennis.avi') and
+      FileExists(MAP.MovieDirectory + 'tuschel.avi') and
+      FileExists(MAP.MovieDirectory + 'abrente.avi')) then
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
 {$IFDEF EXPANDED}

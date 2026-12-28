@@ -27,17 +27,17 @@ class BaumenuCreateTest(unittest.TestCase):
         work = ROOT / ".scratch/baumenu-create-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes;\n"
-                                          + types + form + "\nprocedure InspectPaths(var A,B,C,D,E,F,G,H);\n"
+                                          + types + form + "\nprocedure InspectPaths(var A,B,C,D,E,F);\n"
                                           + "var ProbeForm:TBaumenue;\nimplementation\nuses MAP;\n"
-                                          + "procedure InspectPaths(var A,B,C,D,E,F,G,H);begin end;\n" + body + "\nend.\n")
+                                          + "procedure InspectPaths(var A,B,C,D,E,F);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
-        names = ("GameDataPathHead", "GameDataPathTail", "TextFilesDirectory", "TextFilesPathTail", "MusicDirectoryStorage", "BitmapPathHead", "BitmapPathTail", "MapScenarioSoundPathStorage")
-        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in (*names, "GameDataDirectory", "BitmapDirectory")]
+        names = ("GameDataDirectory", "TextDirectory", "MusicDirectory", "BitmapDirectory", "MovieDirectory", "MapDirectory")
+        declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
-                           "InspectPaths(BitmapPathHead,BitmapPathTail,MapScenarioSoundPathStorage,\n"
-                           "  GameDataPathHead,GameDataPathTail,TextFilesDirectory,TextFilesPathTail,MusicDirectoryStorage);\n"
+                           "InspectPaths(BitmapDirectory,MovieDirectory,MapDirectory,\n"
+                           "  GameDataDirectory,TextDirectory,MusicDirectory);\n"
                            "ProbeForm.FormCreate(nil);\nend.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -46,19 +46,16 @@ class BaumenuCreateTest(unittest.TestCase):
         targets = decompile.internal_call_address_targets(image)
         native_targets = decompile.internal_call_address_targets(original)
         probe_sites = [site for (seg, site), target in targets.items() if seg == 0
-                       and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca2000")]
+                       and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1800")]
         self.assertEqual(len(probe_sites), 1)
         caller = next(f for f in functions if f.offset <= probe_sites[0] < f.offset + f.size)
         instructions = list(decompile.engine().disasm(segment.data[caller.offset:probe_sites[0]], caller.offset))
-        addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-8:]
-        self.assertEqual(len(addresses), 8)
-        self.assertEqual(addresses[1] - addresses[0], 4)
-        self.assertEqual(addresses[2] - addresses[0], 248)
-        self.assertLessEqual(145, addresses[2] - addresses[0])
-        self.assertEqual(addresses[4] - addresses[3], 2)
-        self.assertEqual(addresses[5] - addresses[3], 146)
-        self.assertEqual(addresses[6] - addresses[5], 23)
-        self.assertEqual(addresses[7] - addresses[5], 24)
+        addresses = [i.operands[1].imm for i in instructions if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-6:]
+        self.assertEqual(len(addresses), 6)
+        self.assertEqual(addresses[1] - addresses[0], 146)
+        self.assertEqual(addresses[2] - addresses[0], 292)
+        self.assertEqual(addresses[4] - addresses[3], 146)
+        self.assertEqual(addresses[5] - addresses[3], 292)
 
         native = original.segments[3].data[0x2D12:0x2FA2]
         instructions = list(decompile.engine().disasm(native, 0))

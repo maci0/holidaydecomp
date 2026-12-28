@@ -487,25 +487,6 @@ type
   end;
   TActorSortEntries = array[0..1601] of TActorSortEntry;
   PActorSortEntries = ^TActorSortEntries;
-  TGameDirectoryPath = string[144];
-  TMapScenarioSoundPaths = packed record
-    Prefix: array[0..43] of Byte;
-    MapDirectory: TGameDirectoryPath;
-    MapDirectoryTail: Byte;
-    ScenarioDirectory: TGameDirectoryPath;
-    ScenarioDirectoryTail: Byte;
-    SoundDirectory: TGameDirectoryPath;
-    SoundDirectoryTail: Byte;
-  end;
-  TMusicDirectoryView = packed record
-    Prefix: array[0..121] of Byte;
-    Directory: TGameDirectoryPath;
-  end;
-  { The movie path crosses into the prefix of MapScenarioSoundPathStorage. }
-  TMovieDirectoryView = packed record
-    Prefix: array[0..145] of Byte;
-    Directory: TGameDirectoryPath;
-  end;
   TAdvertisingCaptions = array[0..7] of string[20];
   PAdvertisingCaptions = ^TAdvertisingCaptions;
   TRenovationCaptions = array[0..5] of string[20];
@@ -818,34 +799,15 @@ var
   UnusedAfterAccountingRatingBandChanged: Byte;
   FirstWeightedScore: LongInt;
   SecondWeightedScore: LongInt;
-  InstallationDirectoryStorage: array[0..145] of Byte;
-  InstallationDirectory: string[144] absolute InstallationDirectoryStorage;
-{$IFNDEF WIN32}
-  GameDataPathHead: array[0..0] of Char;
-  GameDataPathTail: array[0..143] of Byte;
-{$ELSE}
-  GameDataPathHead: array[0..145] of Char;
-{$ENDIF}
-  GameDataDirectory: string[144] absolute GameDataPathHead;
-{$IFNDEF WIN32}
-  TextFilesDirectory: array[0..22] of Char;
-  TextFilesPathTail: Byte;
-{$ELSE}
-  TextFilesDirectory: array[0..144] of Char;
-{$ENDIF}
-  TextDirectory: string[144] absolute TextFilesDirectory;
-  MusicDirectoryStorage: array[0..267] of Byte;
-  MusicDirectoryView: TMusicDirectoryView absolute MusicDirectoryStorage;
-{$IFNDEF WIN32}
-  BitmapPathHead: array[0..3] of Char;
-  BitmapPathTail: array[0..243] of Byte;
-{$ELSE}
-  BitmapPathHead: array[0..247] of Char;
-{$ENDIF}
-  BitmapDirectory: string[144] absolute BitmapPathHead;
-  MovieDirectoryView: TMovieDirectoryView absolute BitmapPathHead;
-  MapScenarioSoundPathStorage: array[0..481] of Byte;
-  MapScenarioSoundPaths: TMapScenarioSoundPaths absolute MapScenarioSoundPathStorage;
+  InstallationDirectory: string[144];
+  GameDataDirectory: string[144];
+  TextDirectory: string[144];
+  MusicDirectory: string[144];
+  BitmapDirectory: string[144];
+  MovieDirectory: string[144];
+  MapDirectory: string[144];
+  ScenarioDirectory: string[144];
+  SoundDirectory: string[144];
 {$IFDEF EXPANDED}
   UpgradeDirectoryPath: string[144];
 {$IFDEF PLUS}
@@ -855,14 +817,11 @@ var
   PendingGeneratedMapFileName: string[144];
   SpeechDirectoryPaths: array[0..2] of string[144];
   SharedButtonBitmaps: array[0..8] of TObject;
-  GraphicResourceStorage: array[0..9] of Byte;
-  GraphicResources: TGraphicResourceStateView absolute GraphicResourceStorage;
+  GraphicResources: TGraphicResourceStateView;
   GroundNumberTablePtr: PGroundNumberWords;
-  TerrainPositionPointerStorage: array[0..7] of Byte;
-  TerrainPositionTables: TTerrainPositionPointers absolute TerrainPositionPointerStorage;
+  TerrainPositionTables: TTerrainPositionPointers;
   TileRenderDefinitionsPtr: Pointer;
-  BuildingPositionPointerStorage: array[0..3] of Byte;
-  BuildingPositionsPtr: PBuildingPositionWords absolute BuildingPositionPointerStorage;
+  BuildingPositionsPtr: PBuildingPositionWords;
   SabotageTargetSelectionFlag: Byte;
   UnusedByteAfterSabotageFlag: Byte;
   DisplayWidth: Word;
@@ -886,13 +845,7 @@ var
   ViewportOriginYSigned: SmallInt absolute ViewportOriginY;
   PackedViewportOrigin: LongInt absolute ViewportOriginX;
   ViewportParityBias: Word;
-{$IFDEF WIN32}
   IsometricGrid: TIsometricCoordinateGrid;
-{$ELSE}
-  IsometricGridHead: array[0..609] of Byte;
-  IsometricGridTail: array[0..2073] of Byte;
-  IsometricGrid: TIsometricCoordinateGrid absolute IsometricGridHead;
-{$ENDIF}
   SavedOnlyWord2: Word;
   SavedOnlyWord3: Word;
   SavedOnlyWord4: Word;

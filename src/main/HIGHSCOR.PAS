@@ -603,7 +603,7 @@ begin
   FileMode := fmOpenRead or fmShareDenyWrite;
   try
 {$ENDIF}
-  System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
+  System.Assign(ScoreFile, MAP.SoundDirectory + 'highscor.wav');
   Reset(ScoreFile, 1);
 {$IFDEF EXPANDED}
   BlockRead(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
@@ -675,7 +675,7 @@ begin
     LegacyHighScores^[RowIndex, 6] := HighScores^[RowIndex, 6];
   end;
 {$ENDIF}
-  System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
+  System.Assign(ScoreFile, MAP.SoundDirectory + 'highscor.wav');
   Rewrite(ScoreFile, 1);
 {$IFDEF EXPANDED}
   BlockWrite(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));

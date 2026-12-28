@@ -272,7 +272,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+        SaveGameToFile(MAP.MapDirectory + 'Last.map');
         SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowQuitMovie;
         QuitInProgress := 0;
       end;
@@ -377,7 +377,7 @@ begin
         Hide;
         QuitInProgress := 1;
         Application.ProcessMessages;
-        SaveGameToFile(MAP.MapScenarioSoundPaths.MapDirectory + 'Last.map');
+        SaveGameToFile(MAP.MapDirectory + 'Last.map');
         SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowQuitMovie;
         QuitInProgress := 0;
       end;

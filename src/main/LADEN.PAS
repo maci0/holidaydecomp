@@ -222,7 +222,7 @@ var
 begin
   ClearMapFileList;
   MapFileCount := 0;
-  if FindFirst(MAP.MapScenarioSoundPaths.MapDirectory + '*.map', faAnyFile, Search) = 0 then
+  if FindFirst(MAP.MapDirectory + '*.map', faAnyFile, Search) = 0 then
   begin
     Delete(Search.Name, Length(Search.Name) - 3, 4);
     PrependMapFileName(Search.Name);

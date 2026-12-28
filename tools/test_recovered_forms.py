@@ -114,9 +114,9 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_main_form_show_restores_field_then_redraws(self) -> None:
         body = _method("THauptschirm", "FormShow")
-        self.assertIn("^.Tag := nil;", body)
+        self.assertIn(".Timer1.Tag := 0;", body)
         self.assertIn("Application.ProcessMessages;", body)
-        self.assertLess(body.index("^.Tag := SavedTag;"), body.index("DARSTELL.RenderFullMapView;"))
+        self.assertLess(body.index(".Timer1.Tag := SavedTag;"), body.index("DARSTELL.RenderFullMapView;"))
         self.assertNotIn("MainMenuItemIndex", body)
 
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
@@ -340,10 +340,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_message_helper_restores_only_the_saved_pointer_field(self) -> None:
         body = _free(4, "procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);")
         self.assertIn("MAP.MainMenuItemIndex := ModeIndex;", body)
-        self.assertIn("  var\n    SavedTag: Pointer;", body)
-        self.assertLess(body.index("^.Tag := nil;"), body.index("Application.ProcessMessages;"))
-        self.assertLess(body.index("Application.ProcessMessages;"), body.index("^.Tag := SavedTag;"))
-        self.assertLess(body.index("^.Tag := SavedTag;"), body.index("ToggleSelectedModeButton"))
+        self.assertIn("  var\n    SavedTag: LongInt;", body)
+        self.assertLess(body.index(".Timer1.Tag := 0;"), body.index("Application.ProcessMessages;"))
+        self.assertLess(body.index("Application.ProcessMessages;"), body.index(".Timer1.Tag := SavedTag;"))
+        self.assertLess(body.index(".Timer1.Tag := SavedTag;"), body.index("ToggleSelectedModeButton"))
 
     def test_keyboard_helper_uses_compiler_static_link(self) -> None:
         declaration = "procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);"
