@@ -124,7 +124,7 @@
   "transitions": [
     {
       "to": "choosing",
-      "src": "LADEN.PAS:310",
+      "src": "LADEN.PAS:304",
       "doc": "Reset the cache flag, scan the map directory and show the picker.",
       "from": "idle",
       "event": "open",
@@ -135,7 +135,7 @@
     },
     {
       "to": "queued",
-      "src": "LADEN.PAS:273",
+      "src": "LADEN.PAS:267",
       "doc": "Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer.",
       "from": "choosing",
       "event": "accept",

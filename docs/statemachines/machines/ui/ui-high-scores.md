@@ -53,7 +53,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Hidden | show-scores |  | Visible | Initialize and show the scores form with its default return flag cleared. | `fromOptions = 0` | `InitializeHighScoreWindow` `RedrawHighScoreRows` | [`HIGHSCOR.PAS:766`](../../../../src/main/HIGHSCOR.PAS#L766) |
-| 1 | Hidden | show-from-options |  | Visible | Show scores and remember that closing returns input to Options. | `fromOptions = 1` | `HIGHSCOR.ShowHighScoreWindow` | [`OPTIONEN.PAS:242`](../../../../src/main/OPTIONEN.PAS#L242) |
+| 1 | Hidden | show-from-options |  | Visible | Show scores and remember that closing returns input to Options. | `fromOptions = 1` | `HIGHSCOR.ShowHighScoreWindow` | [`OPTIONEN.PAS:241`](../../../../src/main/OPTIONEN.PAS#L241) |
 | 2 | Visible | category-1 |  | Visible | Select category 1, clear the other toggles and redraw the rows. | `category = 1` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:298`](../../../../src/main/HIGHSCOR.PAS#L298) |
 | 3 | Visible | category-2 |  | Visible | Select category 2, clear the other toggles and redraw the rows. | `category = 2` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:325`](../../../../src/main/HIGHSCOR.PAS#L325) |
 | 4 | Visible | category-3 |  | Visible | Select category 3, clear the other toggles and redraw the rows. | `category = 3` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:352`](../../../../src/main/HIGHSCOR.PAS#L352) |

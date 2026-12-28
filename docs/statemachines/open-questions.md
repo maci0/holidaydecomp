@@ -16,7 +16,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Retail: line numbers cite the {$IFDEF EXPANDED} case of 1997 (BACKGROU.PAS:213-760). The case of the German game of 1996 (BACKGROU.PAS:761-771) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:761) and goes 420 -> 422 (BACKGROU.PAS:761) instead of 420 -> 100.
 - Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:143) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
-- The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:277) on the same path. Load dialog internals are out of this slice.
+- The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:271) on the same path. Load dialog internals are out of this slice.
 
 ### [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md)
 
@@ -76,14 +76,14 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
-- Retail: the 1997 builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1639); the German game of 1996 handles only toggles 1 to 6.
-- Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:539-563) and Start calls InitializeLanCompanies; those paths are not modelled.
-- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:368, START.PAS:1073).
-- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:142, load at LADEN.PAS:277, which also clears ScenarioModeFlag (LADEN.PAS:278).
+- Retail: the 1997 builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1630); the German game of 1996 handles only toggles 1 to 6.
+- Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:530-554) and Start calls InitializeLanCompanies; those paths are not modelled.
+- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:359, START.PAS:1064).
+- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:142, load at LADEN.PAS:271, which also clears ScenarioModeFlag (LADEN.PAS:272).
 
 ### [Accounting tick](machines/economy/accounting-tick.md)
 
-- Tick counts calls, not days: SCHIRM.PAS:1401-1411 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
+- Tick counts calls, not days: SCHIRM.PAS:1387-1397 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
 - AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1430.
 
@@ -132,7 +132,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Opened from MODEBAR.PAS:239 as mode button 4; closed from MODEBAR.PAS:183 when toggled off.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1645).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1644).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -178,7 +178,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Projected map rectangle redraw](machines/media/map-rect-redraw.md)
 
-- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1126.
+- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1114.
 
 ### [Shared MIDI playlist](machines/media/english-midi-playlist.md)
 
@@ -272,8 +272,8 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1547), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:689) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1592).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1234). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1917); see plane-landing and road-traffic-step.
-- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:374). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1443).
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1224). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1917); see plane-landing and road-traffic-step.
+- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:364). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1429).
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
@@ -292,7 +292,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:144). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1396); PLUS adds only the LanMatch early exit.
+- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -301,7 +301,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Map click tool dispatch](machines/objects/map-tool-dispatch.md)
 
-- The retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:981).
+- The retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:967).
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.
@@ -312,25 +312,25 @@ Findings record differences between the shipped program and recovered Pascal. No
 - The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1874).
 - EREIGN.PAS:1535 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1299); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1629 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
-- The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:1008); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:1002).
+- The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:998); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:992).
 - Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1239) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
 - Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2222); the simulator folds them into the segment-end transition.
-- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2436), and only for vehicles on screen, so off-screen jams never clear this way.
-- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1237).
-- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1443).
+- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2426), and only for vehicles on screen, so off-screen jams never clear this way.
+- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1227).
+- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1429).
 
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
 
-- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 94); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:981).
+- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 94); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:967).
 - SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:232).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1396); PLUS adds only the LanMatch early exit.
+- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:108). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
 - LoadTimedEventsFromFile (TIMEEVNT.PAS:192) reads the same row format from another path; the caller is outside this slice.
@@ -403,7 +403,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Context hint display](machines/ui/ui-context-hints.md)
 
 - The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.
-- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:93), and STATEIO.PAS:551 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1385).
+- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:93), and STATEIO.PAS:551 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1371).
 
 ### [Credits window lifetime](machines/ui/ui-credits.md)
 
@@ -424,7 +424,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Each timer event runs the automatic phases once. Context hint hit tests, actor and monitor work, and viewport geometry remain calls.
 - Retail always takes the non-guest paths. The experimental host may skip the entire tick when LAN simulation is paused. Guests skip simulation counters, node scheduling and earthquake effects while retaining local UI and rendering.
 - Status, calendar, accounting and phase counters initialize at zero for simulation. Game speed is supplied as a tick period.
-- The expanded German game (ERWEITERT) also advances the counters while the game is paused for news and the monitor is hidden (SCHIRM.PAS:1390).
+- The expanded German game (ERWEITERT) also advances the counters while the game is paused for news and the monitor is hidden (SCHIRM.PAS:1376).
 
 ### [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md)
 
@@ -475,7 +475,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md)
 
-- SCHIRM.PAS:981 routes every retail build through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:967 routes every retail build through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.
 
 ### [Oil spill location and cleanup](machines/world/oil-spill-picking.md)
 

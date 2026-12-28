@@ -26,7 +26,7 @@ After spawning a shark, the ambient spawner looks for sand two tiles away and ma
 
 Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.
 
-[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1860-1869`, `src/main/WORLDOBJ.PAS:124-147`, `src/main/STATEIO.PAS:169`, `src/main/STATEIO.PAS:294`, `src/main/ABRECHNE.PAS:380-398` · recovered Object Pascal source
+[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1846-1855`, `src/main/WORLDOBJ.PAS:124-147`, `src/main/STATEIO.PAS:169`, `src/main/STATEIO.PAS:294`, `src/main/ABRECHNE.PAS:380-398` · recovered Object Pascal source
 
 ### Win the auction and get Stonehenge on the build menu
 

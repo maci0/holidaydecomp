@@ -92,7 +92,7 @@
     {
       "from": "entry-points",
       "to": "map-tool-dispatch-en",
-      "src": "SCHIRM.PAS:981",
+      "src": "SCHIRM.PAS:967",
       "doc": "World tools are applied from the main map interaction.",
       "event": "apply-map-tool",
       "calls": [
@@ -129,7 +129,7 @@
     {
       "from": "map-tool-dispatch-en",
       "to": "entry-points",
-      "src": "SCHIRM.PAS:981",
+      "src": "SCHIRM.PAS:967",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },

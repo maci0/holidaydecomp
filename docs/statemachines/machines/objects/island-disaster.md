@@ -74,4 +74,4 @@ stateDiagram-v2
 ## Notes
 
 - The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:144). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1396); PLUS adds only the LanMatch early exit.
+- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit.

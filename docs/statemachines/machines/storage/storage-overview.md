@@ -62,7 +62,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Storage entry points | file-menu |  | In-game File dialog | Open the in-game File dialog. |  |  | [`DATMENU.PAS:1086`](../../../../src/main/DATMENU.PAS#L1086) |
-| 1 | Storage entry points | startup-map-loader |  | Startup map picker | Open the picker from startup. |  |  | [`LADEN.PAS:311`](../../../../src/main/LADEN.PAS#L311) |
+| 1 | Storage entry points | startup-map-loader |  | Startup map picker | Open the picker from startup. |  |  | [`LADEN.PAS:305`](../../../../src/main/LADEN.PAS#L305) |
 | 2 | Storage entry points | retail-save-stream |  | Retail save stream | Inspect the retail full-game save and load record sequence. |  |  | [`MONITOR.PAS:1522`](../../../../src/main/MONITOR.PAS#L1522) |
 | 3 | Storage entry points | news-monitor-playback |  | News monitor | Inspect news history, speech timing and video playback. |  |  | [`MONITOR.PAS:839`](../../../../src/main/MONITOR.PAS#L839) |
 | 4 | Storage entry points | terrain-export |  | Terrain export | Inspect the terrain export record sequence. |  |  | [`MONITOR.PAS:1653`](../../../../src/main/MONITOR.PAS#L1653) |

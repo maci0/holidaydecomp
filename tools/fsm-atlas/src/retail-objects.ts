@@ -22,7 +22,7 @@ export function retail(m: Machine): Machine | null {
       break;
     case "actor-slot-lifecycle":
       if (m.notes) {
-        m.notes[4] = "The slot search sets the loop variable to the end when it finds a slot (ANIM.PAS:374).";
+        m.notes[4] = "The slot search sets the loop variable to the end when it finds a slot (ANIM.PAS:364).";
       }
       break;
     case "plane-landing":

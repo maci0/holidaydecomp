@@ -861,6 +861,7 @@ class LaneBodiesTest(unittest.TestCase):
                                         'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
                                         'PRegionState', 'TRegionState').replace('DATEN.', '')
         probe_types = (actor_types + '\n' + event_types + footprint_type + '\n' + rule_types + '\n' + accounting_types +
+            source_types('ABRECHNE', 'TAccountingStateHeaderView') +
             '  PAccountingKinds = ^TPlacementTileRuleTable;\n'
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')

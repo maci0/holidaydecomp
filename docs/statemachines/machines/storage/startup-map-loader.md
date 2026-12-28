@@ -39,8 +39,8 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | open |  | Choosing a map | Reset the cache flag, scan the map directory and show the picker. |  | `PopulateMapLoaderList` `ScanMapFiles` | [`LADEN.PAS:310`](../../../../src/main/LADEN.PAS#L310) |
-| 1 | Choosing a map | accept | `validSelection` | Load queued | Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer. | `timerTag = 1000`<br>`loadMap = 1`<br>`scenarioMode = 0` | `QueueSelectedMapLoad` `CloseMapLoader` | [`LADEN.PAS:273`](../../../../src/main/LADEN.PAS#L273) |
+| 0 | Closed | open |  | Choosing a map | Reset the cache flag, scan the map directory and show the picker. |  | `PopulateMapLoaderList` `ScanMapFiles` | [`LADEN.PAS:304`](../../../../src/main/LADEN.PAS#L304) |
+| 1 | Choosing a map | accept | `validSelection` | Load queued | Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer. | `timerTag = 1000`<br>`loadMap = 1`<br>`scenarioMode = 0` | `QueueSelectedMapLoad` `CloseMapLoader` | [`LADEN.PAS:267`](../../../../src/main/LADEN.PAS#L267) |
 | 2 | Choosing a map | accept | `!validSelection` | Choosing a map | Ignore load activation while the selection is invalid. |  |  | [`LADEN.PAS:151`](../../../../src/main/LADEN.PAS#L151) |
 | 3 | Choosing a map | cancel |  | Closed | Re-enable the start form and free the picker through its close callback. |  | `CloseMapLoader` `TLadenForm.FormClose` | [`LADEN.PAS:142`](../../../../src/main/LADEN.PAS#L142) |
 

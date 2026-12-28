@@ -148,7 +148,7 @@
       "from": "expanded",
       "to": "collapsed",
       "doc": "The main compass toggle collapses the panel when cleared.",
-      "src": "SCHIRM.PAS:175",
+      "src": "SCHIRM.PAS:161",
       "event": "toggle-compass-off",
       "calls": [
         "CollapseCompass"

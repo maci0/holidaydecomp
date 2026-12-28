@@ -61,7 +61,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1412`](../../../../src/main/SCHIRM.PAS#L1412) |
+| 0 | Waiting for timer | accounting-timer |  | Day changed? | The accounting timer fires. |  |  | [`SCHIRM.PAS:1398`](../../../../src/main/SCHIRM.PAS#L1398) |
 | 1 | Day changed? | automatic | `day != dayMark` | Construction countdowns | A new day: countdowns advance and no phase runs on this call. |  | `AdvancePlacementCountdowns` | [`ABRECHNE.PAS:2175`](../../../../src/main/ABRECHNE.PAS#L2175) |
 | 2 | Construction countdowns | automatic |  | Waiting for timer | DayMark takes the current day. | `dayMark = day` |  | [`ABRECHNE.PAS:2179`](../../../../src/main/ABRECHNE.PAS#L2179) |
 | 3 | Day changed? | automatic | `day == dayMark` | Count tick | Same day: Tick is incremented. | `tick += 1` |  | [`ABRECHNE.PAS:2183`](../../../../src/main/ABRECHNE.PAS#L2183) |
@@ -108,6 +108,6 @@ stateDiagram-v2
 
 ## Notes
 
-- Tick counts calls, not days: SCHIRM.PAS:1401-1411 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
+- Tick counts calls, not days: SCHIRM.PAS:1387-1397 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
 - AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1430.

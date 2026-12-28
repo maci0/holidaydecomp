@@ -189,7 +189,7 @@
     },
     {
       "to": "startup-map-loader",
-      "src": "LADEN.PAS:311",
+      "src": "LADEN.PAS:305",
       "doc": "Open the picker from startup.",
       "from": "idle",
       "event": "startup-map-loader"

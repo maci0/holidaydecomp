@@ -12,9 +12,7 @@ Where storage differs, "German" is the 1996 game and "English" stands for all 19
 
 ## Directory path owners
 
-`MapScenarioSoundPathStorage` (low 482 B) holds `MapScenarioSoundPaths` (Maps/scenario/sound at `+2C`, `+BE`, `+150`). English inserts 145 B `UpgradeDirectoryPath`; both follow with `PendingGeneratedMapFileName` (`string[144]`, producer unresolved) and 3×145 B packed `SpeechDirectoryPaths` before `SharedButtonBitmaps`. Total region: 1064 B German, 1210 B English ([status](../STATUS.md)).
-
-Non-owning views: `MusicDirectoryView` (`MusicDirectoryStorage+7A`); `MovieDirectoryView` (`BitmapPathHead+146`, 145 B spanning final 102 B of `BitmapPathTail` + first 43 B of `MapScenarioSoundPathStorage`).
+Nine consecutive `string[144]` globals (`InstallationDirectory`, `GameDataDirectory`, `TextDirectory`, `MusicDirectory`, `BitmapDirectory`, `MovieDirectory`, `MapDirectory`, `ScenarioDirectory`, `SoundDirectory`; stride 146 B under `{$A+}` word alignment). English inserts `UpgradeDirectoryPath`; both follow with `PendingGeneratedMapFileName` (`string[144]`, producer unresolved) and 3×145 B packed `SpeechDirectoryPaths` before `SharedButtonBitmaps`. From `MapDirectory` through `SharedButtonBitmaps`: 1020 B German, 1166 B English ([status](../STATUS.md)).
 
 `WindowUiState` (96 B): 17 enabled bytes, spare byte 17, 17 far refs at 18, `AdvertisingCaptions` (86, 8×`String[20]` = 168 B heap) and `RenovationCaptions` (90, 6×`String[20]` = 126 B heap, named from `MODATYP.TXT`), `InfoBoxLatched` (94), spare byte 95.
 
@@ -22,7 +20,7 @@ Non-owning views: `MusicDirectoryView` (`MusicDirectoryStorage+7A`); `MovieDirec
 
 English allocates `ModuleHandleWord` before 108 B `ProgramAndAccountingStorage`; `SavedErrorMode` aliases its first 2 B (`SetErrorMode($8001)` saved/restored inside module guard).
 
-`ABRECHNE` reads/writes 384 B at German DGROUP `$4AEE` via `AccountingSaveBlockHead`..`$4C6E`, overlapping the first 60 B of 76 B `AccountingSaveTailAndBoundStorage` (`$4C32`, ending with 4 far pointers at `+60/+64/+68/+72` to 152 B bounds tables). The 12×8 LongInt owner ledger starts at `ProgramAndAccountingStorage+104` (4 B before save anchor, sharing the last 4 B of header); the 384 B save covers the remaining 95 values + 4 B (81 backed by `AccountingSaveBlockHead`, 60 B overlapping `AccountingSaveTailAndBoundStorage`).
+`ABRECHNE` reads/writes 384 B at German DGROUP `$4AEE` via `AccountingSaveBlockHead`..`$4C6E`, overlapping the first 60 B of 76 B `AccountingSaveTailAndBoundStorage` (`$4C32`, ending with 4 far pointers at `+60/+64/+68/+72` to 152 B bounds tables). The 12×8 LongInt owner ledger (`array[0..11, 1..8]`) starts at `ProgramAndAccountingStorage+108` (`AccountingSaveBlockHead`); the 384 B save covers all 96 values (81 backed by `AccountingSaveBlockHead`, 60 B overlapping `AccountingSaveTailAndBoundStorage`).
 
 Save header (6 B): `1.000` German, `1.100` English (4th byte only; format string, not release version).
 
@@ -42,7 +40,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Isometric coordinate grid
 
-`IsometricGrid` (11 cols × 61 rows of signed Integer X/Y, 2,684 B; row stride 4 B, col stride 244 B) spans 610 B `IsometricGridHead` + 2,074 B `IsometricGridTail`; the following save Word stays outside.
+`IsometricGrid` (`TIsometricCoordinateGrid`: 11 cols × 61 rows of signed Integer X/Y, 2,684 B; row stride 4 B, col stride 244 B); the following save Word stays outside.
 
 ## Actor ledger and shared options storage
 
@@ -58,7 +56,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Menu state storage
 
-`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionStateStorage` (120 B) and `SabotageWindowStorage` (22 B), which back scheduling/selection/window/cleanup views. `AuctionDecisions` exposes `FormPtr`, actor-indexed LongInt bid limits, selector Word and signed sabotage-selection byte.
+`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionDecisions` (120 B `TAuctionDecisionView`, exposing `FormPtr`, actor-indexed LongInt bid limits, selector Word, bitmap/DC pointers, timing fields, and signed sabotage-selection byte) and `SabotageWindowStorage` (22 B).
 
 ## Shared caption pointers
 
@@ -74,15 +72,15 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Sprite scratch and slope heights
 
-`SpriteRenderScratchStorage` (60 B): signed 58 B `TSpriteRenderStateView` + `SpriteBackgroundScratch` (Word clip dims, Integer screen coords) + 2 B unresolved tail.
+`SpriteRenderState` (60 B `TSpriteRenderStateView`): signed sprite draw state overlaid with Word clip dimensions, Integer screen coords, and 2 B unresolved tail.
 
 `DATEN.INC` owns `SavedRenderOptionWord` (2 B), `SavedRenderOptionFlag` (1 B, saved/loaded by state IO), `SavedRenderOptionScale` (4 B), `TerrainSlopeHeights` (19 signed Integer offsets at DS `00AC`), `UnusedClassOrderTable` (12 SmallInts), and `ClassToBuildMenuMode` (12 SmallInts at DS `00EA`). `MAP.ConstructionCosts` (8 B): two signed LongInts (demolition + line cost/tile; state IO saves first 4 B).
 
 ## Main layout and file menu views
 
 - `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers in `SCHIRM.INC`.
-- `MAP.FileMenuState` (18 B over `FileMenuStorage`): 2 far pointers, 2 action bytes, map-name list pointer, Word `MapCount`, cache byte, 1 B unresolved.
-- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word over `PreviewKindStorage`); `OptionsFormPtr` (4 B).
+- `MAP.FileMenuState` (18 B `TFileMenuStorageView`): 2 far pointers, 2 action bytes, map-name list pointer, Word `MapCount`, cache byte, 1 B unresolved.
+- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word); `PreviewOrigin` (`TMapTilePoint`); `OptionsFormPtr` (4 B).
 - `TDateimenue` (`DATMENU.PAS`): declares `FileNameInput` (`UIBASE.TTextInput`), file list, and up/down button fields directly.
 
 ## Start-screen caption owners

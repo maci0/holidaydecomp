@@ -121,6 +121,6 @@ stateDiagram-v2
 
 ## Notes
 
-- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 94); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:981).
+- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 94); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:967).
 - SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:232).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.

@@ -255,7 +255,7 @@
       "from": "options",
       "to": "midi-playlist",
       "doc": "Dispatch the music toggle to the playlist player.",
-      "src": "OPTIONEN.PAS:262",
+      "src": "OPTIONEN.PAS:261",
       "event": "visit-midi-playlist"
     },
     {
@@ -269,35 +269,35 @@
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:987",
+      "src": "SCHIRM.PAS:973",
       "event": "visit-info-box"
     },
     {
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1211",
+      "src": "INFOBOXU.PAS:1184",
       "event": "visit-building-overview"
     },
     {
       "from": "main-map",
       "to": "options",
       "doc": "Open Options and acquire control of other windows.",
-      "src": "OPTIONEN.PAS:648",
+      "src": "OPTIONEN.PAS:641",
       "event": "visit-options"
     },
     {
       "from": "options",
       "to": "high-scores",
       "doc": "Open high scores from Options.",
-      "src": "OPTIONEN.PAS:241",
+      "src": "OPTIONEN.PAS:240",
       "event": "visit-high-scores"
     },
     {
       "from": "options",
       "to": "credits",
       "doc": "Create the credits panel from Options.",
-      "src": "OPTIONEN.PAS:253",
+      "src": "OPTIONEN.PAS:252",
       "event": "visit-credits"
     },
     {
@@ -311,14 +311,14 @@
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:173",
+      "src": "SCHIRM.PAS:159",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:620",
+      "src": "SCHIRM.PAS:606",
       "event": "visit-vertical-scrollbar"
     },
     {
@@ -332,14 +332,14 @@
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1780",
+      "src": "SCHIRM.PAS:1766",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1303",
+      "src": "SCHIRM.PAS:1289",
       "event": "visit-main-animation-timer"
     }
   ],

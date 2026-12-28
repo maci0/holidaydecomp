@@ -30,10 +30,10 @@ Performs two file-local passes (with/without `EXPANDED` and `ENGLISH`), reading 
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
 | Address or positional placeholders | 0 | 0 | 0 |
-| Unknown or layout names | 196 | 196 | 196 |
+| Unknown or layout names | 194 | 194 | 194 |
 | Conventional loop or coordinate names | 928 | 928 | 928 |
-| Descriptive candidates | 18,528 | 18,350 | 18,505 |
-| Total | 19,652 | 19,474 | 19,629 |
+| Descriptive candidates | 18,448 | 18,270 | 18,425 |
+| Total | 19,570 | 19,392 | 19,547 |
 
 Classifier-rule changes can shift counts without Pascal renames (current rules catch more address-encoded types/members and avoid `Head1`/`Head2` false positives; under these rules `v0.17.0` had 2,248 placeholders vs 0 here). Positional type names outside these patterns and explicit unknown storage still require review; rerun after edits.
 
