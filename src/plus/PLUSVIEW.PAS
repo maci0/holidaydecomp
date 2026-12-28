@@ -26,8 +26,7 @@ procedure ScalePanel(Window: TForm; Image: TImage);
   picture of the row: the wood takes the color of the pieces between its groups. }
 procedure LayBoard(Window: TForm; Icons: Graphics.TBitmap; IconsLeft, IconsTop, WindowWidth: Integer);
 { Keeps the game's panels above its main window. FullScreen: the forms that cover it. }
-procedure OwnPanels(Game: TForm; const FullScreen: array of Pointer);
-procedure OwnPanel(Panel: TForm);
+procedure OwnPanels(Game, Picture: TForm; const FullScreen: array of Pointer);
 { Under Wine, each window would be in the desktop's window switcher, also the closed panels, which are empty but visible.
   Lists only the largest one from now on. Windows does that itself. }
 procedure ListOneWindow;
@@ -37,6 +36,10 @@ type
 
 function LogicalCanvas(Image: TImage): TCanvas;
 function BitmapScale(Image: TImage): Integer;
+{ For a bitmap that is drawn all the time. The VCL frees the others' DCs as often as the game waits for messages. }
+function KeptDC(Canvas: TCanvas): HDC;
+{ Shows these pixels of its bitmap at once. Refresh paints everything the window has waiting. }
+procedure ShowImagePart(Image: TImage; Left, Top, Width, Height: Integer);
 procedure PrepareScaledBitmap(Image: TImage);
 procedure BindMapImage(Image: TImage);
 procedure LoadMapAtlas(Kind: TMapAtlasKind; Original: Graphics.TBitmap; FileName: string);
@@ -887,6 +890,30 @@ begin
   LogicalCanvas := Canvas;
 end;
 
+function KeptDC(Canvas: TCanvas): HDC;
+begin
+  if Canvas.LockCount = 0 then Canvas.Lock;
+  Result := Canvas.Handle;
+end;
+
+procedure ShowImagePart(Image: TImage; Left, Top, Width, Height: Integer);
+var
+  Window: HWND;
+  DC: HDC;
+  Scale: Integer;
+begin
+  if not Image.Visible or not Image.Parent.HandleAllocated then Exit;
+  Scale := BitmapScale(Image);
+  if Width > Image.Width div Scale - Left then Width := Image.Width div Scale - Left;
+  if Height > Image.Height div Scale - Top then Height := Image.Height div Scale - Top;
+  Window := Image.Parent.Handle;
+  DC := GetDCEx(Window, 0, DCX_CACHE or DCX_CLIPCHILDREN);
+  if DC = 0 then Exit;
+  StretchBlt(DC, Image.Left + Left * Scale, Image.Top + Top * Scale, Width * Scale, Height * Scale,
+    LogicalCanvas(Image).Handle, Left, Top, Width, Height, SRCCOPY);
+  ReleaseDC(Window, DC);
+end;
+
 procedure TScaledBitmap.Draw(DestCanvas: TCanvas; const Bounds: TRect);
 var
   DC: HDC;
@@ -1046,27 +1073,76 @@ type
   end;
 
 var
-  GameWindow: TForm; { the owner of the game's panels; nil until OwnPanels }
+  GameWindow: TForm; { the owner of the game's other windows; nil until OwnPanels }
+  StartPicture: TForm; { their owner before a game }
+  Unowned: array of TForm; { these two and the others that fill the screen }
+  WindowEvents: HHOOK;
 
-{ A window stays above its owner, so a click on the map no longer hides an open panel. }
-procedure OwnPanel(Panel: TForm);
+function ClassOf(Window: HWND): string;
+var
+  Name: array[0..63] of Char;
 begin
-  if GameWindow <> nil then SetWindowLong(Panel.Handle, GWL_HWNDPARENT, GameWindow.Handle);
+  SetString(Result, Name, GetClassName(Window, Name, SizeOf(Name)));
 end;
 
-procedure OwnPanels(Game: TForm; const FullScreen: array of Pointer);
+function IsUnowned(Window: HWND): Boolean;
 var
-  I, J: Integer;
-  Panel: Boolean;
+  I: Integer;
+begin
+  Result := True;
+  for I := 0 to High(Unowned) do
+    if Unowned[I].ClassNameIs(ClassOf(Window)) then Exit;
+  Result := False;
+end;
+
+{ Delphi gives new forms, file dialogs and messages to the application's hidden window. A click on the game would hide
+  them, while a window stays above its owner. Wine tells the window manager the owner when it first shows a window. }
+procedure FindOwner(Window: HWND; New: Boolean);
+var
+  Owner: HWND;
+  Main: TForm;
+begin
+  if GetWindow(Window, GW_OWNER) <> Application.Handle then Exit;
+  Owner := 0;
+  { File dialogs and messages belong to the window that asks. }
+  if New and ((ClassOf(Window) = '#32770') or (ClassOf(Window) = 'TMessageForm')) then Owner := GetActiveWindow;
+  if GameWindow.Visible then Main := GameWindow else Main := StartPicture;
+  if Main.Visible and not IsUnowned(Window) and ((Owner = 0) or IsUnowned(Owner)) then Owner := Main.Handle;
+  if Owner <> 0 then SetWindowLong(Window, GWL_HWNDPARENT, Owner);
+end;
+
+{ Wine brings a window to the front only if no visible one comes before it, but the collapsed hint, compass and
+  details of a building are always visible. So none of the game's windows may stay on top of all others. }
+procedure LeaveTop(Window: HWND);
+begin
+  if GetWindowLong(Window, GWL_EXSTYLE) and WS_EX_TOPMOST <> 0 then
+    SetWindowPos(Window, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOACTIVATE);
+end;
+
+function WindowEvent(Code: Integer; Window: WPARAM; Details: LPARAM): LRESULT; stdcall;
+begin
+  if (Code = HCBT_CREATEWND) or (Code = HCBT_ACTIVATE) then FindOwner(Window, Code = HCBT_CREATEWND);
+  if Code = HCBT_ACTIVATE then LeaveTop(Window);
+  Result := CallNextHookEx(WindowEvents, Code, Window, Details);
+end;
+
+procedure OwnPanels(Game, Picture: TForm; const FullScreen: array of Pointer);
+var
+  I: Integer;
 begin
   GameWindow := Game;
+  StartPicture := Picture;
+  SetLength(Unowned, Length(FullScreen) + 2);
+  Unowned[0] := Game;
+  Unowned[1] := Picture;
+  for I := 0 to High(FullScreen) do Unowned[I + 2] := TForm(FullScreen[I]);
   for I := 0 to Screen.FormCount - 1 do
   begin
-    Panel := Screen.Forms[I] <> Game;
-    for J := Low(FullScreen) to High(FullScreen) do
-      if Pointer(Screen.Forms[I]) = FullScreen[J] then Panel := False;
-    if Panel then OwnPanel(Screen.Forms[I]);
+    if not IsUnowned(Screen.Forms[I].Handle) then
+      SetWindowLong(Screen.Forms[I].Handle, GWL_HWNDPARENT, Game.Handle);
+    LeaveTop(Screen.Forms[I].Handle);
   end;
+  WindowEvents := SetWindowsHookEx(WH_CBT, WindowEvent, 0, GetCurrentThreadId);
 end;
 
 { Windows hides only what the application's own window owns. }
@@ -1133,6 +1209,7 @@ end;
 
 initialization
 finalization
+  if WindowEvents <> 0 then UnhookWindowsHookEx(WindowEvents);
   if WindowList <> nil then
   begin
     if Screen <> nil then Screen.OnActiveFormChange := nil;

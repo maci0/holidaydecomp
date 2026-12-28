@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Plus: no window ends up behind the game any more. Questions, file dialogs and the list of keys disappeared behind it after one click on the map while the game waited for them. Finances, the island overview and the other windows now also open in front under other window managers than KDE's, such as Openbox.
 - Plus: opening the building menu no longer leaves the map black, or with black columns on the guest's screen of a LAN game.
 - A running LAN game sends 81 to 88% fewer bytes of its own, 41 to 48% fewer with TCP/IP headers, and spends about 75% less time on each game tick, on both computers (measured against commit `08f2a22f`).
 - The LAN protocol changed: both players need this release. Saved LAN games still load.

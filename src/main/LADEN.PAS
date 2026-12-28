@@ -298,7 +298,6 @@ begin
 {$IFDEF PLUS}
   PrepareScaledBitmap(Bild);
   ScalePanel(Self, Bild);
-  OwnPanel(Self);
   LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
   Bild.Canvas.Draw(0, 0, BackgroundBitmap);

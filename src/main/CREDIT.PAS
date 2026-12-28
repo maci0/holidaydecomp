@@ -79,7 +79,6 @@ begin
   CreditCornerCloseButton.Enable(Bild);
 {$IFDEF PLUS}
   ScalePanel(Self, Bild);
-  OwnPanel(Self);
 {$ENDIF}
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
   Show;

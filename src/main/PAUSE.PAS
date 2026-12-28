@@ -61,7 +61,6 @@ begin
     SourceDC, 0, 0, SRCCOPY);
 {$IFDEF PLUS}
   ScalePanel(Self, Pausebild);
-  OwnPanel(Self);
 {$ENDIF}
   Show;
 end;

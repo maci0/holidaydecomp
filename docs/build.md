@@ -103,7 +103,7 @@ Win32 uses its own VCL controls/resources, replaces segmented pointers, widens w
 
 Because Win32's linker 4-byte-aligns typed constants, strips unreferenced ones, reorders units, and widens `Integer` to 32 bits: Win32 declares each data table as one constant, `src/win32/SPANDATA.PAS` assembles multi-chunk tables at startup, and packed map points use `GFX.PackTile` instead of a `LongInt` over two stack words (`tools/test_win32_data.py` checks all three; previously Win32 hit access violations and repeated `Division by zero.` dialogs from January).
 
-Plus windows belong to the main window (`PLUSVIEW.OwnPanels`), so they stay above it, and open below the row of icons if there is room. Space closes finances, the island overview and the building menu, where the original puts the main window in front of them.
+Every Plus window, file dialog and message belongs to the main window or to the window that asks, before a game to the start picture (`PLUSVIEW.FindOwner`, called for each new window), so it stays above it. None is always on top: Wine brings a window to the front only if no visible one comes before it, and the collapsed hint, compass and building details count as visible. Windows open below the row of icons if there is room. Space closes finances, the island overview and the building menu, where the original puts the main window in front of them.
 
 Known issue: in Plus at sea, a moving whale can leave sprite trails across tiles until redrawn.
 
@@ -180,7 +180,7 @@ uv run --frozen python tools/lan/tas.py --game play/plus-rgb --exe dist/HOLIDAYP
 | `pointer.tas` | Remote pointer on all four map edges |
 | `connection.tas` | Disconnects, reconnects without a second approval, and malformed messages to either side |
 | `coop.tas` | One company for both players: money, buildings, loans, seven rivals, saving and loading |
-| `windows.tas` | Options, quit and save dialogs of one player do not stop the other's game |
+| `windows.tas` | Options, quit and save dialogs of one player do not stop the other's game, and none can end up behind the game's window |
 | `news.tas` | Messages about pause and saving, sabotage against the guest and its news on both sides |
 | `chat.tas` | Chat both ways, joining notices, speed keys, key list, jump to the other pointer |
 | `save.tas` | Mid-match save, the newest save offered for loading, resume |

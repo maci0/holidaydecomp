@@ -9,6 +9,7 @@ Script commands, `#` comments, quotes group words:
     setting PLAYER NAME VALUE         set in HOLHD.INI before that game starts
     stop PLAYER                       kill game
     window PLAYER TITLE WxH           wait for window and target input (WxH allows wildcards)
+    belongs PLAYER TITLE WxH          assert that the targeted window belongs to that one, so that no click there hides it
     click|right|move PLAYER X Y       window-relative pointer input
     build PLAYER X,Y...               try points until building places (slopes depend on host data)
     click PLAYER built                click last successful `build` point
@@ -85,7 +86,7 @@ PLAYERS = ("host", "guest")
 COUNTED = ("pointer1", "pointer2", "chats1", "chats2", "sounds")
 GERMAN = {"/en": "/de", "Holiday Island LAN - Host": "Holiday Island LAN - Gastgeber",
           "Holiday Island LAN - Guest": "Holiday Island LAN - Gast", "Save LAN game": "LAN-Spiel speichern",
-          "Load LAN game": "LAN-Spiel laden"}
+          "Load LAN game": "LAN-Spiel laden", "Keys": "Tasten"}
 
 
 class Failure(Exception):
@@ -310,12 +311,19 @@ class Player:
                 result.append((window, self.xdo("getwindowname", window, check=False).strip(), f"{size['WIDTH']}x{size['HEIGHT']}"))
         return result
 
+    def find(self, title: str, size: str) -> str:
+        return next((window for window, name, found in self.windows()
+                     if name == self.words.get(title, title) and fnmatch.fnmatchcase(found, size)), "")
+
     def select(self, title: str, size: str) -> bool:
-        for window, name, found in self.windows():
-            if name == self.words.get(title, title) and fnmatch.fnmatchcase(found, size):
-                self.window, self.title, self.size = window, title, size
-                return True
-        return False
+        if window := self.find(title, size):
+            self.window, self.title, self.size = window, title, size
+        return bool(window)
+
+    def owner(self) -> str:
+        """The window that a window manager keeps below the selected one."""
+        found = re.search(r"window id # (0x[0-9a-f]+)", run("xprop", "-id", self.window, "WM_TRANSIENT_FOR", env=self.env))
+        return str(int(found[1], 16)) if found else ""
 
     def pointer(self, *steps: str) -> None:
         if not self.window:
@@ -483,6 +491,9 @@ class Session:
                 self.until(WAIT, lambda: player.select(title, size),
                            lambda: f"no window {title!r} {size}; found {[w[1:] for w in player.windows()]}")
                 time.sleep(0.3)
+            case "belongs", [_, title, size]:
+                if (owner := player.owner()) != (wanted := player.find(title, size)) or not wanted:
+                    raise Failure(f"{player.title!r} {player.size} belongs to window {owner or 'none'}, not to {wanted or 'an open one'}")
             case "click", [_, x, y]:
                 player.pointer(f"{x},{y}", "down1", "up1")
             case "build", [_, *points]:

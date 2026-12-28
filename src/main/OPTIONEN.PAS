@@ -938,7 +938,6 @@ begin
 {$IFDEF PLUS}
   PrepareScaledBitmap(bild);
   ScalePanel(Self, bild);
-  OwnPanel(Self);
 {$ENDIF}
   LoadOptionsText;
 end;

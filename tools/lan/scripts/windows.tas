@@ -1,9 +1,10 @@
-# No window that one player opens stops the game for the other.
+# No window that one player opens stops the game for the other, and none can end up behind the game's own.
 include new-game.inc
 
 # the host's options
 key host 3
-window host "Holiday Island HD" *
+window host "Holiday Island Plus" 342x377
+belongs host "Holiday Island Plus" 800x600
 sleep 1
 shot host windows-host-options
 mark
@@ -15,6 +16,14 @@ expect balance2 < mark
 key host Escape
 sleep 1
 shot host windows-host-options-closed
+
+# the list of keys
+window host "Holiday Island Plus" 800x600
+key host k
+window host Keys *
+belongs host "Holiday Island Plus" 800x600
+key host Return
+window host "Holiday Island Plus" 800x600
 
 # the quit dialog
 key host q
@@ -47,11 +56,14 @@ shot guest windows-guest-disk
 # the dialog for saving
 key host 1
 window host "Save LAN game" *
+belongs host "Holiday Island Plus" 800x600
 mark
 expect date > mark 60
+# the guest cannot act until it is closed
+key host Escape
+sleep 1
 mark
 build guest 400,250 230,430 330,330 200,250 420,180 180,110 520,160 100,350 360,450 130,500 480,120 300,150
 expect balance2 < mark
-key host Escape
 alive host
 alive guest

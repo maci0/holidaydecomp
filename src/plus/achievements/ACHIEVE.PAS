@@ -1123,11 +1123,7 @@ begin
   if MAP.MainScreenFormPtr = nil then Exit;
   MainForm := TForm(MAP.MainScreenFormPtr);
   if not MainForm.Visible or not MainForm.Enabled then Exit;
-  if Viewer = nil then
-  begin
-    Viewer := TAchievementForm.CreateViewer(MainForm);
-    PLUSVIEW.OwnPanel(Viewer);
-  end;
+  if Viewer = nil then Viewer := TAchievementForm.CreateViewer(MainForm);
   if Viewer.Visible then
     Viewer.Hide
   else
