@@ -288,10 +288,13 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_cursor_compass_wrapper_initializes_four_slots_before_dispatch(self) -> None:
         body = _method("THauptschirm", "ShowInfoBoxAtCursor")
         self.assertIn("MAPCURS.ReadCursorMapCell(CellAndAnchor);", body)
-        self.assertIn("CellAndAnchor[3] := CursorPos.X - MainScreenForm.Left;", body)
-        self.assertIn("CellAndAnchor[2] := CursorPos.Y - MainScreenForm.Top;", body)
-        self.assertIn("PackedTile: LongInt absolute CellAndAnchor;", body)
-        self.assertIn("INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);", body)
+        self.assertIn("CellAndAnchor.AnchorX := CursorPos.X - MainScreenForm.Left;", body)
+        self.assertIn("CellAndAnchor.AnchorY := CursorPos.Y - MainScreenForm.Top;", body)
+        self.assertIn("Cell: LongInt;", body)
+        self.assertIn(
+            "INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor( CellAndAnchor.AnchorX, CellAndAnchor.AnchorY, CellAndAnchor.Cell);",
+            " ".join(body.split()),
+        )
 
     def test_ending_drag_requires_mode_two_and_uses_its_own_geometry(self) -> None:
         self.assertIn("EndMenuRegionTitleBar = 2;", _unit("ENDE"))

@@ -89,7 +89,10 @@ class Win32DataTest(unittest.TestCase):
         for defines in EDITIONS:
             data = re.sub(r"\s+", " ", compiled(source / "DATEN.PAS", defines))
             self.assertEqual(data.count("RefreshOverviewChangedArea( TileX, TileY, TileX, TileY);"), 2)
-            self.assertIn("RefreshOverviewPlacementArea( XY.X, XY.Y, XY.X, XY.Y);", data)
+            self.assertIn(
+                "RefreshOverviewPlacementArea( GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y);",
+                data,
+            )
             overview = compiled(source / "UEMAP2.PAS", defines)
             self.assertIn("if (FirstCellX > LastCellX) or (FirstCellY > LastCellY) then Exit;", overview)
             self.assertIn("RightPixel := MinInt32(MapImageWidth,", overview)

@@ -6713,7 +6713,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('SCHLUSS.MidiPlaylistNames[TrackNumber - 1];', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music.MusikMediaPlayer.Stop;', 'Music.MusikMediaPlayer.Eject;', 'Music.MusikMediaPlayer.Close;',
-                      'SelectedTrack := TrackNumber - 1;', 'Music.MusikMediaPlayer.FileName :=',
+                      'MAP.SelectedMusicTrack := TrackNumber - 1;', 'Music.MusikMediaPlayer.FileName :=',
                       'Music.MusikMediaPlayer.Open;', 'Music.MusikMediaPlayer.Play;']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         original = _image().data_segment().data
@@ -6814,8 +6814,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure ShowNewsEntry(')))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
         self.assertIn('GFX.NormalizeMapPoint(MAP.NewsQueuePtr^[NewsIndex].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1', body)
-        self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1',
+        self.assertIn('MAP.TileRenderDefinitionsPtr^[StructureKind].Width - 1', body)
+        self.assertIn('MAP.TileRenderDefinitionsPtr^[StructureKind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
         self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, MAP.LongTileHighlightActorKind);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
@@ -8266,8 +8266,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(instructions[-1].op_str, '6')
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure UpdateMusicTrackEnabled('))
-        self.assertIn('  SelectedTrack: Word absolute MAP.SelectedMusicTrack;', (ROOT / 'src/main/OPTIONEN.PAS').read_text())
-        self.assertIn('TrackNumber - 1 = SelectedTrack', body)
+        self.assertIn('TrackNumber - 1 = Word(MAP.SelectedMusicTrack)', body)
         self.assertIn('MAP.MusicTrackEnabledFlags[TrackNumber - 1] := Enabled;', body)
         self.assertEqual(0x6eea + 8, 0x6ef2)
         self.assertEqual(0x6eea + 8 + 7 + 1, 0x6efa)
