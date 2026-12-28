@@ -1318,37 +1318,36 @@ end;
 { ADDRESS: MAIN 0x001819d7 }
 function TTextInput.HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var Background: TBitmap): Boolean;
 type
-  TUiShift = set of 0..15;
+  TUiShift = set of 0..7;
 var
   Handled: Boolean;
-  Shift: TUiShift absolute ShiftFlags;
 begin
   if Focused <> 0 then
   begin
     Handled := True;
     case Key of
       Ord('A')..Ord('Z'):
-        if 0 in Shift then
+        if 0 in TUiShift(ShiftFlags) then
           InsertCharacter(ShortInt(Key))
         else
           InsertCharacter(ShortInt(Key - Ord('A') + Ord('a')));
       VkGermanAUmlaut: { German-layout key for A-umlaut (Latin-1 196 and 228) }
-        if 0 in Shift then
+        if 0 in TUiShift(ShiftFlags) then
           InsertCharacter(-60)
         else
           InsertCharacter(-28);
       VkGermanOUmlaut: { German-layout key for O-umlaut (Latin-1 214 and 246) }
-        if 0 in Shift then
+        if 0 in TUiShift(ShiftFlags) then
           InsertCharacter(-42)
         else
           InsertCharacter(-10);
       VkGermanUUmlaut: { German-layout key for U-umlaut (Latin-1 220 and 252) }
-        if 0 in Shift then
+        if 0 in TUiShift(ShiftFlags) then
           InsertCharacter(-36)
         else
           InsertCharacter(-4);
       VkGermanSharpS: { German-layout key for sharp s (Latin-1 223); Shift gives '?' }
-        if 0 in Shift then
+        if 0 in TUiShift(ShiftFlags) then
           InsertCharacter(Ord('?'))
         else
           InsertCharacter(-33);

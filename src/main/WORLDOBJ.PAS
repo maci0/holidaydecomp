@@ -845,13 +845,12 @@ end;
 { ADDRESS: ERWEITERT 0x00101d21 }
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
-var
-  CoordinateWords: GFX.TSignedMapPoint absolute Position;
 begin
   if Kind = MAP.PalmTreeTileKind then
-    DATEN.PlacePalmTree(CoordinateWords.Y, CoordinateWords.X)
+    DATEN.PlacePalmTree(GFX.TSignedMapPoint(Position).Y, GFX.TSignedMapPoint(Position).X)
   else
-    InitializeConstructionFootprint(Kind, CoordinateWords.Y, CoordinateWords.X, Actor, CategoryIndex);
+    InitializeConstructionFootprint(Kind, GFX.TSignedMapPoint(Position).Y, GFX.TSignedMapPoint(Position).X,
+      Actor, CategoryIndex);
 {$IFDEF PLUS}
   if Kind = MAP.PalmTreeTileKind then ACHIEVE.OnPalmPlanted(Actor);
 {$ENDIF}
@@ -1091,7 +1090,6 @@ var
   FirstPoint: TPoint;
   Node: SCHLUSS.PPlacementNode;
   BridgeDemolitionCost: LongInt;
-  TargetPoint: TPoint absolute PackedPoint;
 {$IFNDEF WIN32}
   ScanPoint: TPoint absolute ScanX;
 {$ENDIF}
@@ -1120,10 +1118,10 @@ begin
   end
   else
   begin
-    Kind := MAP.StructureTileKindMap^[TargetPoint.X, TargetPoint.Y];
+    Kind := MAP.StructureTileKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y];
     if not (Kind in DATEN.TerrainDisplayStructureKinds) then
     begin
-      if (Actor <> 0) and (MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] <> Actor) then
+      if (Actor <> 0) and (MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <> Actor) then
       begin
         if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
@@ -1172,7 +1170,7 @@ begin
       end
       else
       begin
-        Node := SCHLUSS.PPlacementNode(FindPlacementContainingPoint(TargetPoint.Y, TargetPoint.X));
+        Node := SCHLUSS.PPlacementNode(FindPlacementContainingPoint(TPoint(PackedPoint).Y, TPoint(PackedPoint).X));
         with Node^ do
         begin
           for ScanX := CellX to MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1 do
@@ -1204,10 +1202,10 @@ begin
         SCHLUSS.RemovePlacementNode(Node);
       end;
     end
-    else if (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] >= MAP.FirstRoadTerrainKind) and
-      (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] <= MAP.LastRiverBridgeTerrainKind) then
+    else if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] >= MAP.FirstRoadTerrainKind) and
+      (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <= MAP.LastRiverBridgeTerrainKind) then
     begin
-      if (Actor <> 0) and (MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] <> Actor) then
+      if (Actor <> 0) and (MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <> Actor) then
       begin
         if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
@@ -1216,39 +1214,40 @@ begin
       else
       begin
         AdjustActorBalance(-MAP.ConstructionCosts.DemolitionPerTile, Actor);
-        ANIM.ClearTileActorsAndSpawnDemolition(TargetPoint.Y, TargetPoint.X);
+        ANIM.ClearTileActorsAndSpawnDemolition(TPoint(PackedPoint).Y, TPoint(PackedPoint).X);
         if Actor = ActiveCompany then
         begin
           FinanceMenuForm.AddFinanceAccountValue(FinanceAccountPeriodLast,
             -MAP.ConstructionCosts.DemolitionPerTile);
           FinanceMenuForm.RefreshFinanceTotalsIfVisible;
-          ANIM.SpawnFloatingValueIndicator(LongInt(TargetPoint), MAP.ConstructionCosts.DemolitionPerTile);
+          ANIM.SpawnFloatingValueIndicator(LongInt(PackedPoint), MAP.ConstructionCosts.DemolitionPerTile);
         end;
-        MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] := 0;
-        if (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] >= MAP.FirstRiverBridgeTerrainKind) and
-          (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] <= MAP.LastRiverBridgeTerrainKind) then
+        MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 0;
+        if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] >= MAP.FirstRiverBridgeTerrainKind) and
+          (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <= MAP.LastRiverBridgeTerrainKind) then
         begin
-          MAP.StructureTileKindMap^[TargetPoint.X, TargetPoint.Y] := MAP.EmptyStructureTileKind;
-          case MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] - MAP.FirstRiverBridgeTerrainKind of
-            0: MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] := 59;
-            1: MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] := 61;
-            2: MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] := 60;
-            3: MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] := 62;
+          MAP.StructureTileKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := MAP.EmptyStructureTileKind;
+          case MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] - MAP.FirstRiverBridgeTerrainKind of
+            0: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 59;
+            1: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 61;
+            2: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 60;
+            3: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 62;
           end;
         end
         else
-          MAP.RefreshTerrainTile(Byte(TargetPoint.X), Byte(TargetPoint.Y));
-        UBERMENU.RefreshAdjacentConstructionTiles(TargetPoint.X, TargetPoint.Y);
-        DARSTELL.RedrawMapBetweenPoints(TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1);
+          MAP.RefreshTerrainTile(Byte(TPoint(PackedPoint).X), Byte(TPoint(PackedPoint).Y));
+        UBERMENU.RefreshAdjacentConstructionTiles(TPoint(PackedPoint).X, TPoint(PackedPoint).Y);
+        DARSTELL.RedrawMapBetweenPoints(TPoint(PackedPoint).X - 1, TPoint(PackedPoint).Y - 1, TPoint(PackedPoint).X + 1,
+          TPoint(PackedPoint).Y + 1);
         UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewRemovalArea(
-          TargetPoint.X - 1, TargetPoint.Y - 1, TargetPoint.X + 1, TargetPoint.Y + 1);
-        ANIM.ClearToolPreviewActorSlots(TargetPoint.Y, TargetPoint.X);
+          TPoint(PackedPoint).X - 1, TPoint(PackedPoint).Y - 1, TPoint(PackedPoint).X + 1, TPoint(PackedPoint).Y + 1);
+        ANIM.ClearToolPreviewActorSlots(TPoint(PackedPoint).Y, TPoint(PackedPoint).X);
       end;
     end
-    else if (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] >= MAP.FirstBridgeSpanTerrainKind) and
-      (MAP.TerrainBaseKindMap^[TargetPoint.X, TargetPoint.Y] <= MAP.LastBridgeSpanTerrainKind) then
+    else if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] >= MAP.FirstBridgeSpanTerrainKind) and
+      (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <= MAP.LastBridgeSpanTerrainKind) then
     begin
-      if (Actor <> 0) and (MAP.TileOwnerIdMap^[TargetPoint.X, TargetPoint.Y] <> Actor) then
+      if (Actor <> 0) and (MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <> Actor) then
       begin
         if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotYourProperty);
       end
@@ -1257,13 +1256,13 @@ begin
         { kept: BridgeDemolitionCost sums DemolitionPerTile for every bridge tile but is never charged. }
         BridgeDemolitionCost := 0;
 {$IFDEF WIN32}
-        ScanX := TargetPoint.X;
-        ScanY := TargetPoint.Y;
+        ScanX := TPoint(PackedPoint).X;
+        ScanY := TPoint(PackedPoint).Y;
 {$ELSE}
-        ScanPoint := TargetPoint;
+        ScanPoint := TPoint(PackedPoint);
 {$ENDIF}
-        FirstPoint := TargetPoint;
-        case MAP.TileVisualVariantMap^[TargetPoint.X, TargetPoint.Y] of
+        FirstPoint := TPoint(PackedPoint);
+        case MAP.TileVisualVariantMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] of
           2, 4:
             begin
               Dec(ScanX);
@@ -1298,12 +1297,12 @@ begin
             end;
         end;
 {$IFDEF WIN32}
-        ScanX := TargetPoint.X;
-        ScanY := TargetPoint.Y;
+        ScanX := TPoint(PackedPoint).X;
+        ScanY := TPoint(PackedPoint).Y;
 {$ELSE}
-        ScanPoint := TargetPoint;
+        ScanPoint := TPoint(PackedPoint);
 {$ENDIF}
-        case MAP.TileVisualVariantMap^[TargetPoint.X, TargetPoint.Y] of
+        case MAP.TileVisualVariantMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] of
           0, 4:
             begin
               Inc(ScanX);
@@ -1327,7 +1326,7 @@ begin
               Inc(ScanY);
             end;
         end;
-        ClearDemolitionSegmentTile(TargetPoint.Y, TargetPoint.X);
+        ClearDemolitionSegmentTile(TPoint(PackedPoint).Y, TPoint(PackedPoint).X);
         UBERMENU.RefreshAdjacentConstructionTiles(FirstPoint.X, FirstPoint.Y);
         UBERMENU.RefreshAdjacentConstructionTiles(ScanX, ScanY);
         DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(FirstPoint.X, ScanX) - 1),

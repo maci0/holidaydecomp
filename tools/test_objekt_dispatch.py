@@ -75,7 +75,7 @@ class ObjektDispatchTest(unittest.TestCase):
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
         anim_types = re.search(r"(?ms)^  TAnimationDirectionDelta = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
         anim_consts_start = animation.index("  QuadSpawnOffsets: array[0..3, 104..107]")
-        anim_consts = animation[anim_consts_start:animation.index("\n\nvar\n  UnsignedMotionRows:", anim_consts_start)]
+        anim_consts = animation[anim_consts_start:animation.index("\nprocedure ClearMissHolidayActorSpawned;", anim_consts_start)]
         (work / "ANIM.PAS").write_text("unit ANIM;interface\nuses MAP;\ntype\n" + anim_types.replace("UIBASE.", "MAP.")
                                        + "\nimplementation\nend.\n")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nuses ANIM;\nconst\n"

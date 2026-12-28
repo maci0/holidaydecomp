@@ -191,15 +191,17 @@ end;
 procedure THauptschirm.ShowInfoBoxAtCursor;
 var
   CursorPos: TPoint;
-  CellAndAnchor: array[0..3] of SmallInt;
-  { The native call pushes CellAndAnchor[1]:CellAndAnchor[0] as one LongInt. }
-  PackedTile: LongInt absolute CellAndAnchor;
+  CellAndAnchor: packed record
+    Cell: LongInt;
+    AnchorY, AnchorX: SmallInt;
+  end;
 begin
   WinProcs.GetCursorPos(CursorPos);
   MAPCURS.ReadCursorMapCell(CellAndAnchor);
-  CellAndAnchor[3] := CursorPos.X - MainScreenForm.Left;
-  CellAndAnchor[2] := CursorPos.Y - MainScreenForm.Top;
-  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);
+  CellAndAnchor.AnchorX := CursorPos.X - MainScreenForm.Left;
+  CellAndAnchor.AnchorY := CursorPos.Y - MainScreenForm.Top;
+  INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(
+    CellAndAnchor.AnchorX, CellAndAnchor.AnchorY, CellAndAnchor.Cell);
 end;
 
 { ADDRESS: ENGLISH 0x0004050b }

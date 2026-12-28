@@ -951,18 +951,17 @@ end;
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 var
-  Coordinates: TSignedMapPoint absolute Position;
   CellOffset: Integer;
   Kind: Word;
   FootprintWidth: Integer;
   UnusedFrameWord: Word;
 begin
-  Kind := StructureTileKindMap^[Coordinates.X, Coordinates.Y];
-  CellOffset := TileVisualVariantMap^[Coordinates.X, Coordinates.Y] mod
+  Kind := StructureTileKindMap^[TSignedMapPoint(Position).X, TSignedMapPoint(Position).Y];
+  CellOffset := TileVisualVariantMap^[TSignedMapPoint(Position).X, TSignedMapPoint(Position).Y] mod
     PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].VariantSpan;
   FootprintWidth := PMultiTileFootprintTable(TileRenderDefinitionsPtr)^[Kind].Width;
-  Point.X := Coordinates.X - (CellOffset mod FootprintWidth);
-  Point.Y := Coordinates.Y - (CellOffset div FootprintWidth);
+  Point.X := TSignedMapPoint(Position).X - (CellOffset mod FootprintWidth);
+  Point.Y := TSignedMapPoint(Position).Y - (CellOffset div FootprintWidth);
 end;
 
 {$F-}
@@ -1183,10 +1182,8 @@ end;
 { ADDRESS: ERWEITERT 0x0006312a }
 { ADDRESS: MAIN 0x00061fc2 }
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
-var
-  Point: TMapPoint absolute Position;
 begin
-  IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));
+  IsValidPackedMapPoint := IsValidMapPoint(Integer(TMapPoint(Position).X), Integer(TMapPoint(Position).Y));
 end;
 
 { ADDRESS: ENGLISH 0x00063143 }

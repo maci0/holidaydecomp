@@ -107,11 +107,10 @@ const
 { ADDRESS: ERWEITERT 0x00150002 }
 { ADDRESS: MAIN 0x00140002 }
 function PackedMapPositionsEqual(FirstPosition, SecondPosition: LongInt): Boolean;
-var
-  Left: TPackedMapPointWords absolute FirstPosition;
-  Right: TPackedMapPointWords absolute SecondPosition;
 begin
-  PackedMapPositionsEqual := (Left.X = Right.X) and (Left.Y = Right.Y);
+  PackedMapPositionsEqual :=
+    (TPackedMapPointWords(FirstPosition).X = TPackedMapPointWords(SecondPosition).X) and
+    (TPackedMapPointWords(FirstPosition).Y = TPackedMapPointWords(SecondPosition).Y);
 end;
 
 { ADDRESS: ENGLISH 0x00150026 }
@@ -226,40 +225,50 @@ end;
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 var
   TileX, TileY: Byte;
-  Coord: TPackedMapPointWords absolute Position;
 begin
-  if StructureTileKindMap^[Coord.X, Coord.Y] = ConstructionSiteTileKind then
-    with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Y, Coord.X))^ do
+  if StructureTileKindMap^[TPackedMapPointWords(Position).X,
+    TPackedMapPointWords(Position).Y] = ConstructionSiteTileKind then
+    with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(TPackedMapPointWords(Position).Y,
+      TPackedMapPointWords(Position).X))^ do
     begin
-      for TileX := Byte(Coord.X) to
-        Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + Coord.X - 1) do
-        for TileY := Byte(Coord.Y) to
-          Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + Coord.Y - 1) do
+      for TileX := Byte(TPackedMapPointWords(Position).X) to
+        Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1) do
+        for TileY := Byte(TPackedMapPointWords(Position).Y) to
+          Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TPackedMapPointWords(Position).Y - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
-      DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + Coord.X - 1,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + Coord.Y - 1);
-      UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + Coord.X - 1,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + Coord.Y - 1);
+      DARSTELL.RedrawMapRect(TPackedMapPointWords(Position).X, TPackedMapPointWords(Position).Y,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TPackedMapPointWords(Position).Y - 1);
+      UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(TPackedMapPointWords(Position).X,
+        TPackedMapPointWords(Position).Y,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TPackedMapPointWords(Position).Y - 1);
     end
-  else if StructureTileKindMap^[Coord.X, Coord.Y] <> EmptyStructureTileKind then
+  else if StructureTileKindMap^[TPackedMapPointWords(Position).X, TPackedMapPointWords(Position).Y] <>
+    EmptyStructureTileKind then
   begin
-    for TileX := Byte(Coord.X) to
-      Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
-        Coord.X - 1) do
-      for TileY := Byte(Coord.Y) to
-        Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
-          Coord.Y - 1) do
+    for TileX := Byte(TPackedMapPointWords(Position).X) to
+      Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
+        TPackedMapPointWords(Position).Y]].Width) +
+        TPackedMapPointWords(Position).X - 1) do
+      for TileY := Byte(TPackedMapPointWords(Position).Y) to
+        Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
+          TPackedMapPointWords(Position).Y]].Height) +
+          TPackedMapPointWords(Position).Y - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
-    DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
-        Coord.Y - 1);
-    UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
-        Coord.Y - 1);
+    DARSTELL.RedrawMapRect(TPackedMapPointWords(Position).X, TPackedMapPointWords(Position).Y,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
+        TPackedMapPointWords(Position).Y]].Width) + TPackedMapPointWords(Position).X - 1,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
+        TPackedMapPointWords(Position).Y]].Height) +
+        TPackedMapPointWords(Position).Y - 1);
+    UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(TPackedMapPointWords(Position).X,
+      TPackedMapPointWords(Position).Y,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
+        TPackedMapPointWords(Position).Y]].Width) + TPackedMapPointWords(Position).X - 1,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
+        TPackedMapPointWords(Position).Y]].Height) +
+        TPackedMapPointWords(Position).Y - 1);
   end;
 end;
 
@@ -301,7 +310,6 @@ procedure BeginOilSpill(var OutputPosition);
 var
   AttemptIndex, StepIndex: Integer;
   Coord, Next: GFX.TSignedMapPoint;
-  OutCoord: GFX.TSignedMapPoint absolute OutputPosition;
 begin
   for AttemptIndex := 0 to 1000 do
   begin
@@ -338,11 +346,12 @@ begin
 {$ENDIF}
     end;
   end;
-  OutCoord := Coord;
-  MAP.OilSpillCenter := OutCoord;
+  GFX.TSignedMapPoint(OutputPosition) := Coord;
+  MAP.OilSpillCenter := GFX.TSignedMapPoint(OutputPosition);
   EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
   EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(DATEN.ActiveCompany) div 100;
-  GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
+  GFX.ScaleCoarseMapDiamondAndRedraw(GFX.TSignedMapPoint(OutputPosition).X,
+    GFX.TSignedMapPoint(OutputPosition).Y, 50, 30, 0);
 end;
 
 { ADDRESS: ENGLISH 0x00150915 }
@@ -506,17 +515,16 @@ var
   EventIndex: Integer;
   Found: Boolean;
   Origin: TMapPoint;
-  PackedOrigin: LongInt absolute Origin;
-  LocationPoint: TPackedMapPointWords absolute Location;
 begin
-  if not (StructureTileKindMap^[LocationPoint.X, LocationPoint.Y] in TerrainLikeStructureKinds) then
+  if not (StructureTileKindMap^[TPackedMapPointWords(Location).X, TPackedMapPointWords(Location).Y] in
+    TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Origin)
   else
-    PackedOrigin := Location;
+    LongInt(Origin) := Location;
   EventIndex := 1;
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
-    if PackedMapPositionsEqual(MAP.SabotageEventSlotsPtr^[EventIndex].Location, PackedOrigin) and
+    if PackedMapPositionsEqual(MAP.SabotageEventSlotsPtr^[EventIndex].Location, LongInt(Origin)) and
       (MAP.SabotageEventSlotsPtr^[EventIndex].Kind = MAP.SabotageRunwaySoap) then
       Found := True
     else
@@ -533,18 +541,17 @@ var
   EventIndex: Integer;
   Found: Boolean;
   Origin: TMapPoint;
-  PackedOrigin: LongInt absolute Origin;
-  LocationPoint: TPackedMapPointWords absolute Location;
 begin
-  if not (StructureTileKindMap^[LocationPoint.X, LocationPoint.Y] in TerrainLikeStructureKinds) then
+  if not (StructureTileKindMap^[TPackedMapPointWords(Location).X, TPackedMapPointWords(Location).Y] in
+    TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Origin)
   else
-    PackedOrigin := Location;
+    LongInt(Origin) := Location;
   EventIndex := 1;
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
   begin
-    if PackedMapPositionsEqual(MAP.SabotageEventSlotsPtr^[EventIndex].Location, PackedOrigin) and
+    if PackedMapPositionsEqual(MAP.SabotageEventSlotsPtr^[EventIndex].Location, LongInt(Origin)) and
       (MAP.SabotageEventSlotsPtr^[EventIndex].Kind = Kind) then
       Found := True;
     Inc(EventIndex);

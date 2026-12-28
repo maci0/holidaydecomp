@@ -89,20 +89,19 @@ type
   TPackedMapCorners = array[0..LastCornerIndex] of LongInt;
   PPackedMapCorners = ^TPackedMapCorners;
 var
-  InputPoint: MAP.TMapTilePoint absolute Position;
   CornerIndex: Integer;
   CornerDistances: array[0..LastCornerIndex] of Integer;
   BestDistance, BestCorner: Integer;
 begin
   BestDistance := 5000;
-  CornerDistances[0] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[0, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[0, 1]));
-  CornerDistances[1] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[1, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[1, 1]));
-  CornerDistances[2] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[2, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[2, 1]));
-  CornerDistances[3] := Abs(Integer(InputPoint.X) - Integer(MapCornerCoordinates[3, 0])) +
-    Abs(Integer(InputPoint.Y) - Integer(MapCornerCoordinates[3, 1]));
+  CornerDistances[0] := Abs(Integer(MAP.TMapTilePoint(Position).X) - Integer(MapCornerCoordinates[0, 0])) +
+    Abs(Integer(MAP.TMapTilePoint(Position).Y) - Integer(MapCornerCoordinates[0, 1]));
+  CornerDistances[1] := Abs(Integer(MAP.TMapTilePoint(Position).X) - Integer(MapCornerCoordinates[1, 0])) +
+    Abs(Integer(MAP.TMapTilePoint(Position).Y) - Integer(MapCornerCoordinates[1, 1]));
+  CornerDistances[2] := Abs(Integer(MAP.TMapTilePoint(Position).X) - Integer(MapCornerCoordinates[2, 0])) +
+    Abs(Integer(MAP.TMapTilePoint(Position).Y) - Integer(MapCornerCoordinates[2, 1]));
+  CornerDistances[3] := Abs(Integer(MAP.TMapTilePoint(Position).X) - Integer(MapCornerCoordinates[3, 0])) +
+    Abs(Integer(MAP.TMapTilePoint(Position).Y) - Integer(MapCornerCoordinates[3, 1]));
   for CornerIndex := 0 to LastCornerIndex do
     if CornerDistances[CornerIndex] < BestDistance then
     begin

@@ -365,15 +365,15 @@ end;
 { ADDRESS: ERWEITERT 0x0002209d }
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearTouristTileAtPosition(Position: LongInt);
-var
-  XY: GFX.TMapPoint absolute Position;
 begin
-  MAP.StructureTileKindMap^[XY.X, XY.Y] := MAP.EmptyStructureTileKind;
-  MAP.TileVisualVariantMap^[XY.X, XY.Y] := Random(1);
-  MAP.TileOwnerIdMap^[XY.X, XY.Y] := 0;
-  DARSTELL.RedrawMapRect(XY.X, XY.Y, 1, 1);
+  MAP.StructureTileKindMap^[GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y] :=
+    MAP.EmptyStructureTileKind;
+  MAP.TileVisualVariantMap^[GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y] := Random(1);
+  MAP.TileOwnerIdMap^[GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y] := 0;
+  DARSTELL.RedrawMapRect(GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 1, 1);
   OverviewMapForm.RefreshOverviewPlacementArea(
-    XY.X, XY.Y, {$IFDEF WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF});
+    GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y,
+    {$IFDEF WIN32}GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y{$ELSE}1, 1{$ENDIF});
 end;
 
 { ADDRESS: ENGLISH 0x000220fa }
@@ -604,39 +604,23 @@ type
     add $FF00, without a dec before shifting. }
   TStrVec = array[1..1] of string;
   PStrVec = ^TStrVec;
-{$IFNDEF WIN32}
-  TListItemsView = packed record
-    Top, Left, Width: Word;
-    HeightThroughBackgroundBitmap: array[0..8] of Byte;
-    NormalFontIndex, SelectedFontIndex, RowHeight: Word;
-    VisibleCapacity: Integer;
-    Items: Pointer;
-    SelectedIndex: Integer;
-    ItemCount, FirstVisibleIndex: Integer;
-  end;
-{$ENDIF}
 var
-{$IFDEF WIN32}
-  ListState: UIBASE.TBitmapList absolute Self;
-{$ELSE}
-  ListState: TListItemsView absolute Self;
-{$ENDIF}
   ItemIndex: Integer;
   VisibleRow: Word;
 begin
   inherited Draw(Image);
   VisibleRow := 0;
-  for ItemIndex := ListState.FirstVisibleIndex to
-    Integer(MinInt32(LongInt(ListState.FirstVisibleIndex + ListState.VisibleCapacity - 1), LongInt(ListState.ItemCount))) do
+  for ItemIndex := FirstVisibleIndex to
+    Integer(MinInt32(LongInt(FirstVisibleIndex + VisibleCapacity - 1), LongInt(ItemCount))) do
   begin
-    if ItemIndex = ListState.SelectedIndex then
-      DrawBitmapText(Image, ListState.SelectedFontIndex, ListState.Left,
-        VisibleRow * ListState.RowHeight + ListState.Top,
-        ListState.Width, 0, TextAlignCenter, PStrVec(ListState.Items)^[ItemIndex])
+    if ItemIndex = SelectedIndex then
+      DrawBitmapText(Image, Word(SelectedFontIndex), Left,
+        VisibleRow * Word(RowHeight) + Word(Top),
+        Width, 0, TextAlignCenter, PStrVec(Items)^[ItemIndex])
     else
-      DrawBitmapText(Image, ListState.NormalFontIndex, ListState.Left,
-        VisibleRow * ListState.RowHeight + ListState.Top,
-        ListState.Width, 0, TextAlignCenter, PStrVec(ListState.Items)^[ItemIndex]);
+      DrawBitmapText(Image, Word(NormalFontIndex), Left,
+        VisibleRow * Word(RowHeight) + Word(Top),
+        Width, 0, TextAlignCenter, PStrVec(Items)^[ItemIndex]);
     Inc(VisibleRow);
   end;
 end;

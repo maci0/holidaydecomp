@@ -118,7 +118,6 @@ var
   AtlasX, AtlasY: Integer;
 {$ENDIF}
   Found: Boolean;
-  ResultPoint: GFX.TSignedMapPoint absolute OutputPoint;
 begin
   X := X - TControl(MAP.MainScreenFormPtr).Left - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Left;
   X := GFX.MaxInt32(0, X);
@@ -198,13 +197,13 @@ begin
         MAP.GraphicResources.GraphicPositionsPtr^[SlopeVariant].ImageY + PixelY) = 0 then
 {$ENDIF}
       begin
-        ResultPoint.X := WorldX - MAP.RowStepXTablePtr^[DATEN.MapFacing, 1 - NextParity];
-        ResultPoint.Y := WorldY - MAP.RowStepYTablePtr^[DATEN.MapFacing, 1 - NextParity];
+        GFX.TSignedMapPoint(OutputPoint).X := WorldX - MAP.RowStepXTablePtr^[DATEN.MapFacing, 1 - NextParity];
+        GFX.TSignedMapPoint(OutputPoint).Y := WorldY - MAP.RowStepYTablePtr^[DATEN.MapFacing, 1 - NextParity];
       end
       else
       begin
-        ResultPoint.X := WorldX;
-        ResultPoint.Y := WorldY;
+        GFX.TSignedMapPoint(OutputPoint).X := WorldX;
+        GFX.TSignedMapPoint(OutputPoint).Y := WorldY;
       end;
     end;
     YOffset := YOffset + 16;

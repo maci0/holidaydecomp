@@ -196,9 +196,6 @@ const
     ((X: 0; Y: 0), (X: 0; Y: 0)),
     ((X: 0; Y: 0), (X: 1; Y: 0)));
 
-var
-  UnsignedMotionRows: array[0..3, 0..15] of Word absolute MotionRows;
-
 procedure ClearMissHolidayActorSpawned;
 function IsPackedPositionVisible(Position: LongInt): Byte;
 procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
@@ -275,10 +272,9 @@ end;
 function IsPackedPositionVisible(Position: LongInt): Byte;
 var
   UnusedFrameLong: LongInt;
-  Coordinates: GFX.TSignedMapPoint absolute Position;
 begin
   IsPackedPositionVisible := Byte({$IFDEF PLUS}LANSOUND.HeardAt{$ELSE}DARSTELL.IsMapTileVisible{$ENDIF}
-    (Coordinates.X, Coordinates.Y));
+    (GFX.TSignedMapPoint(Position).X, GFX.TSignedMapPoint(Position).Y));
 end;
 
 {$F-}
@@ -344,7 +340,6 @@ var
   UsedHighWaterSlot: Boolean;
   Origin: GFX.TMapPoint;
   StructureKind: Word;
-  Point: GFX.TMapPoint absolute Position;
 begin
   if (Kind <> MAP.Airplane1ActorKind) and (Kind <> MAP.Airplane2ActorKind) and (Kind <> MAP.Airplane3ActorKind) and
     (Kind <> MAP.HelicopterActorKind) then
@@ -358,7 +353,7 @@ begin
             MAP.FirstRoadTrafficActorKind, MAP.FirstRoadTrafficActorKind + 1,
               MAP.FirstRoadTrafficActorKind + 2, MAP.FirstRoadTrafficActorKind + 3,
               MAP.Bicycle1ActorKind, MAP.Bicycle2ActorKind:
-              if not HasActorSpawnConflict(Point.Y, Point.X, Kind, ActorIndex) then
+              if not HasActorSpawnConflict(GFX.TMapPoint(Position).Y, GFX.TMapPoint(Position).X, Kind, ActorIndex) then
               begin
                 Slots^[ActorIndex].Kind := Byte(Kind);
                 Slots^[ActorIndex].Position := Position;
@@ -372,7 +367,7 @@ begin
                 Slots^[ActorIndex].PixelOffsetY :=
                   ActorFrameTable^[Slots^[ActorIndex].KindSpecificState,
                     Word(Slots^[ActorIndex].KindSpecificValue)].PixelOffsetY;
-                case DUMMY.ReadBoundedTerrainBaseKind(Point.X, Point.Y) of
+                case DUMMY.ReadBoundedTerrainBaseKind(GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y) of
                   10, 12, 14, 16, 25, 27, 29, 31: Slots^[ActorIndex].KindSpecificState := 2;
                   11, 13, 15, 26, 28, 30: Slots^[ActorIndex].KindSpecificState := 0;
                   17, 32: Slots^[ActorIndex].KindSpecificState := 4;
@@ -387,7 +382,7 @@ begin
                 Slots^[ActorIndex].UnusedSlotFlag := 1;
                 Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                 Slots^[ActorIndex].Visible := 1;
-                PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] :=
+                PrimaryActorTileStateMap^[Integer(GFX.TMapPoint(Position).X), Integer(GFX.TMapPoint(Position).Y)] :=
                   Byte(Slots^[ActorIndex].KindSpecificState);
                 UpdateRoadTrafficSpriteOffsets(ActorIndex);
                 Slots^[ActorIndex].SpawnOriginPosition := MAP.SpawnOriginPosition;
@@ -597,10 +592,10 @@ begin
             MAP.HarborShip1ActorKind, MAP.HarborShip2ActorKind, MAP.HarborShip3ActorKind:
               begin
                 Slots^[ActorIndex].Position := OBJEKT.GetNearestMapCorner(Position);
-                StructureKind := DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y);
-                Slots^[ActorIndex].KindSpecificFirstWord := Integer(Point.X) +
+                StructureKind := DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y);
+                Slots^[ActorIndex].KindSpecificFirstWord := Integer(GFX.TMapPoint(Position).X) +
                   HarborShipTargetOffsets[StructureKind].X;
-                Slots^[ActorIndex].KindSpecificSecondWord := Integer(Point.Y) +
+                Slots^[ActorIndex].KindSpecificSecondWord := Integer(GFX.TMapPoint(Position).Y) +
                   HarborShipTargetOffsets[StructureKind].Y;
                 Slots^[ActorIndex].SpawnOriginPosition := Slots^[ActorIndex].Position;
                 Slots^[ActorIndex].Kind := Byte(Kind);
@@ -622,7 +617,8 @@ begin
               end;
             MAP.ConstructionSiteActorKind:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 6, -4, 0, 339, 1, 0, 1, Byte(Kind), 0, 20, 0, 0, 0,
+                AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 6, -4, 0, 339, 1,
+                  0, 1, Byte(Kind), 0, 20, 0, 0, 0,
                   0, 0);
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   case Random(5) of
@@ -634,7 +630,8 @@ begin
                   end;
               end;
             39:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 14, 3, 0, 359, 1, 0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 14, 3, 0, 359, 1,
+                0, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
             40:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -642,9 +639,11 @@ begin
                   FacingSpawnOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y), 33, 5, 0, 364, 1, 0, 1, Byte(Kind), 0, 32, 0,
                   0, 0, 0, 0);
               end;
-            41: AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 32, 3, 0, 372, 1, 0, 1, Byte(Kind), 0, 8, 0, 0, 0, 0, 0);
+            41: AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 32, 3, 0, 372, 1,
+              0, 1, Byte(Kind), 0, 8, 0, 0, 0, 0, 0);
             48:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 15, 0, 432, 1, 0, 1, Byte(Kind), 0, 6, 0, 0, 0, 0, 0);
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 25, 15, 0, 432, 1,
+                0, 1, Byte(Kind), 0, 6, 0, 0, 0, 0, 0);
             49:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
@@ -664,9 +663,11 @@ begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(
                   ActorIndex,
-                  QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                  QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y)].X +
                     Integer(Origin.X),
-                  QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                  QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y)].Y +
                     Integer(Origin.Y),
                   26,
                   -7,
@@ -693,34 +694,39 @@ begin
               end;
             53:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, -1, 12, 0,
+                AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, -1, 12, 0,
                   FacingSpriteBases[DATEN.MapFacing, Kind], 1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount,
                   4, 0, 0, 0);
                 OBJEKT.UpdateActorNegativeYOffsets(ActorIndex);
               end;
             54:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 27, 12, 0, FacingSpriteBases[DATEN.MapFacing, Kind],
+                AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 27, 12, 0,
+                  FacingSpriteBases[DATEN.MapFacing, Kind],
                   1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 4, 0, 0, 0);
                 OBJEKT.UpdateActorNegativeXOffsets(ActorIndex);
               end;
             55:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 7, 11, 0, FacingSpriteBases[DATEN.MapFacing, Kind],
+                AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 7, 11, 0,
+                  FacingSpriteBases[DATEN.MapFacing, Kind],
                   1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 2, 0, 0, 0);
                 OBJEKT.UpdateActorTwoStepNegativeYOffsets(ActorIndex);
               end;
             56:
               begin
-                AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 11, 0, FacingSpriteBases[DATEN.MapFacing, Kind],
+                AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 25, 11, 0,
+                  FacingSpriteBases[DATEN.MapFacing, Kind],
                   1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 2, 0, 0, 0);
                 OBJEKT.UpdateActorTwoStepNegativeXOffsets(ActorIndex);
               end;
             57:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 16, 7, 0, FacingSpriteBases[DATEN.MapFacing, Kind], 1,
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 16, 7, 0,
+                FacingSpriteBases[DATEN.MapFacing, Kind], 1,
                 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 0, 0, 0, 0);
             58:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 16, 7, 0, FacingSpriteBases[DATEN.MapFacing, Kind], 1,
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 16, 7, 0,
+                FacingSpriteBases[DATEN.MapFacing, Kind], 1,
                 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 0, 0, 0, 0);
             MAP.DiscoActorKind:
               begin
@@ -772,9 +778,11 @@ begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 AssignActorSlotFields(
                   ActorIndex,
-                  PairSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].X +
+                  PairSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y)].X +
                     Integer(Origin.X),
-                  PairSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y)].Y +
+                  PairSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y)].Y +
                     Integer(Origin.Y),
                   18,
                   12,
@@ -793,10 +801,12 @@ begin
                   0);
               end;
             66:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 19, 12, 0, 563, 1, 0, 1, Byte(Kind), 0, 255, 0, 0, 0,
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 19, 12, 0, 563, 1,
+                0, 1, Byte(Kind), 0, 255, 0, 0, 0,
                 0, 0);
             67:
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 25, 14, 0, 573, 1, 0, 1, Byte(Kind), 0, 100, 0, 0, 0,
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 25, 14, 0, 573, 1,
+                0, 1, Byte(Kind), 0, 100, 0, 0, 0,
                 0, 0);
             68:
               begin
@@ -938,16 +948,16 @@ begin
                 end;
             end;
           MAP.ShortTileHighlightActorKind:
-            AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0,
-              GetRotatedSlopeKind(Point.X, Point.Y) + MAP.RedTileOverlaySpriteBase,
+            AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 0, 0, 0,
+              GetRotatedSlopeKind(GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y) + MAP.RedTileOverlaySpriteBase,
               1, 1, 1, Byte(Kind), 0, 10, 0, 0, 0, 0, 0);
           MAP.LongTileHighlightActorKind:
-            AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0,
-              GetRotatedSlopeKind(Point.X, Point.Y) + MAP.RedTileOverlaySpriteBase,
+            AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 0, 0, 0,
+              GetRotatedSlopeKind(GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y) + MAP.RedTileOverlaySpriteBase,
               1, 1, 1, Byte(Kind), 0, 100, 0, 0, 0, 0, 0);
           MAP.OilSpill1ActorKind, MAP.OilSpill2ActorKind, MAP.OilSpill3ActorKind:
             begin
-              AssignActorSlotFields(ActorIndex, Point.X, Point.Y, 0, 0, 0,
+              AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 0, 0, 0,
                 (Kind - MAP.OilSpill1ActorKind) * 3 + 399, 1, 0, 1, Byte(Kind), 0,
                 30, 0, 0, 0, 0, 0);
               PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
@@ -965,7 +975,7 @@ begin
         if Kind <> MAP.HelicopterActorKind then
         begin
           Slots^[ActorIndex].KindSpecificSelector :=
-            EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+            EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y) -
               MAP.FirstAirportTileKind].Kind;
           case Slots^[ActorIndex].KindSpecificSelector of
             25:
@@ -973,74 +983,94 @@ begin
               begin
                 Slots^[ActorIndex].KindSpecificFirstWord :=
                   (MAP.AirActorCruiseElevation -
-                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
-                  Integer(Point.X) +
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(GFX.TMapPoint(Position).X),
+                      Integer(GFX.TMapPoint(Position).Y))) - 1) * 9) div 24 +
+                  Integer(GFX.TMapPoint(Position).X) +
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
                     MAP.FirstAirportTileKind].X);
                 Slots^[ActorIndex].KindSpecificSecondWord :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].Y) + Integer(Point.Y);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].Y) + Integer(GFX.TMapPoint(Position).Y);
                 Slots^[ActorIndex].OriginTileX :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].X) + Integer(Point.X);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].X) + Integer(GFX.TMapPoint(Position).X);
                 Slots^[ActorIndex].OriginTileY :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].Y) + Integer(Point.Y);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].Y) + Integer(GFX.TMapPoint(Position).Y);
               end
               else
               begin
                 Slots^[ActorIndex].KindSpecificFirstWord :=
                   (MAP.AirActorCruiseElevation -
-                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
-                  Integer(Point.X) +
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(GFX.TMapPoint(Position).X),
+                      Integer(GFX.TMapPoint(Position).Y))) - 1) * 9) div 24 +
+                  Integer(GFX.TMapPoint(Position).X) +
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
                     MAP.FirstAirportTileKind].AlternateX);
                 Slots^[ActorIndex].KindSpecificSecondWord :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].AlternateY) + Integer(Point.Y);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].AlternateY) + Integer(GFX.TMapPoint(Position).Y);
                 Slots^[ActorIndex].OriginTileX :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].AlternateX) + Integer(Point.X);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].AlternateX) + Integer(GFX.TMapPoint(Position).X);
                 Slots^[ActorIndex].OriginTileY :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].AlternateY) + Integer(Point.Y);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].AlternateY) + Integer(GFX.TMapPoint(Position).Y);
               end;
             31:
               if Random(2) = 1 then
               begin
                 Slots^[ActorIndex].KindSpecificFirstWord :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].X) + Integer(Point.X);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].X) + Integer(GFX.TMapPoint(Position).X);
                 Slots^[ActorIndex].KindSpecificSecondWord :=
                   (MAP.AirActorCruiseElevation -
-                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
-                  Integer(Point.Y) +
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(GFX.TMapPoint(Position).X),
+                      Integer(GFX.TMapPoint(Position).Y))) - 1) * 9) div 24 +
+                  Integer(GFX.TMapPoint(Position).Y) +
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
                     MAP.FirstAirportTileKind].Y);
                 Slots^[ActorIndex].OriginTileX :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].X) + Integer(Point.X);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].X) + Integer(GFX.TMapPoint(Position).X);
                 Slots^[ActorIndex].OriginTileY :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].Y) + Integer(Point.Y);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].Y) + Integer(GFX.TMapPoint(Position).Y);
               end
               else
               begin
                 Slots^[ActorIndex].KindSpecificFirstWord :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].AlternateX) + Integer(Point.X);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].AlternateX) + Integer(GFX.TMapPoint(Position).X);
                 Slots^[ActorIndex].KindSpecificSecondWord :=
                   (MAP.AirActorCruiseElevation -
-                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(Point.X), Integer(Point.Y))) - 1) * 9) div 24 +
-                  Integer(Point.Y) +
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
+                    (Integer(DUMMY.ReadBoundedMaxCellHeight(Integer(GFX.TMapPoint(Position).X),
+                      Integer(GFX.TMapPoint(Position).Y))) - 1) * 9) div 24 +
+                  Integer(GFX.TMapPoint(Position).Y) +
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
                     MAP.FirstAirportTileKind].AlternateY);
                 Slots^[ActorIndex].OriginTileX :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].AlternateX) + Integer(Point.X);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].AlternateX) + Integer(GFX.TMapPoint(Position).X);
                 Slots^[ActorIndex].OriginTileY :=
-                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(Point.X, Point.Y) -
-                    MAP.FirstAirportTileKind].AlternateY) + Integer(Point.Y);
+                  SmallInt(EventSites[DUMMY.ReadBoundedStructureTileKind(GFX.TMapPoint(Position).X,
+                    GFX.TMapPoint(Position).Y) -
+                    MAP.FirstAirportTileKind].AlternateY) + Integer(GFX.TMapPoint(Position).Y);
               end;
           end;
           PairedActorIndex := ActorIndex + MAP.AirShadowActorSlotOffset;
@@ -1100,7 +1130,7 @@ begin
 {$IFNDEF WIN32}
           ActorIndex := MAP.LastAirActorSlot;
 {$ENDIF}
-          PrimaryActorTileStateMap^[Integer(Point.X), Integer(Point.Y)] := 1;
+          PrimaryActorTileStateMap^[Integer(GFX.TMapPoint(Position).X), Integer(GFX.TMapPoint(Position).Y)] := 1;
 {$IFDEF WIN32}
           Break;
 {$ENDIF}

@@ -720,10 +720,9 @@ var
   SpawnCoord, OffsetCoord: TEventCoordPair;
   UnusedFrameLongB: LongInt;
   UnusedFrameWord: Word;
-  InputCoord: TEventCoordPair absolute Coord;
 begin
   SpawnCoord.Value := Coord;
-  case DUMMY.ReadBoundedStructureTileKind(InputCoord.X, InputCoord.Y) of
+  case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
     7:
       if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X,
         MAP.TennisActorKind, 0) then
@@ -1823,12 +1822,12 @@ begin
               MAP.ActorSpriteMetricsTablePtr^[
                 MAP.Slots^[ActorIndex].SpriteIndex].Height div 2;
             MAP.Slots^[ActorIndex].PixelOffsetX :=
-              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
-                    MAP.Slots^[ActorIndex].KindSpecificState],
+              Integer(MAP.ActorCoordinateFrameTablePtr^[Word(ANIM.MotionRows[DATEN.MapFacing,
+                    MAP.Slots^[ActorIndex].KindSpecificState]),
                   Word(MAP.Slots^[ActorIndex].KindSpecificValue)].UnsignedX) - MAP.ActorSpriteHalfWidth;
             MAP.Slots^[ActorIndex].PixelOffsetY :=
-              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
-                    MAP.Slots^[ActorIndex].KindSpecificState],
+              Integer(MAP.ActorCoordinateFrameTablePtr^[Word(ANIM.MotionRows[DATEN.MapFacing,
+                    MAP.Slots^[ActorIndex].KindSpecificState]),
                   Word(MAP.Slots^[ActorIndex].KindSpecificValue)].UnsignedY) -
               MAP.Slots^[ActorIndex].ElevationPixels - 5 +
               (Integer(ANIM.GetViewCornerHeightOrZero(MAP.Slots^[ActorIndex].PositionPoint.X,
@@ -1841,12 +1840,12 @@ begin
                 MAP.ActorCoordinateFrameTablePtr^[MAP.Slots^[ActorIndex].KindSpecificState,
                   Word(MAP.Slots^[ActorIndex].KindSpecificValue)].UnsignedDirection];
             MAP.Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetX :=
-              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
-                    MAP.Slots^[ActorIndex].KindSpecificState],
+              Integer(MAP.ActorCoordinateFrameTablePtr^[Word(ANIM.MotionRows[DATEN.MapFacing,
+                    MAP.Slots^[ActorIndex].KindSpecificState]),
                   Word(MAP.Slots^[ActorIndex].KindSpecificValue)].UnsignedX) - MAP.ActorSpriteHalfWidth;
             MAP.Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetY :=
-              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
-                    MAP.Slots^[ActorIndex].KindSpecificState],
+              Integer(MAP.ActorCoordinateFrameTablePtr^[Word(ANIM.MotionRows[DATEN.MapFacing,
+                    MAP.Slots^[ActorIndex].KindSpecificState]),
                   Word(MAP.Slots^[ActorIndex].KindSpecificValue)].UnsignedY) - MAP.SpriteHalfHeight;
           end
           else if SkipSpriteUpdate then

@@ -1052,21 +1052,20 @@ end;
 {$IFDEF PLUS}
 procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
 var
-  Point: GFX.TMapPoint absolute Position;
   Building: Pointer;
   Placement: Pointer;
 begin
   if not IsValidPackedMapPoint(Position) then Exit;
-  if MAP.TileOwnerIdMap^[Point.X, Point.Y] <> ActiveCompany then Exit;
+  if MAP.TileOwnerIdMap^[GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y] <> ActiveCompany then Exit;
   if Action = InfoBoxActionSpeedupConstruction then
   begin
-    Placement := FindPlacementContainingPoint(Point.Y, Point.X);
+    Placement := FindPlacementContainingPoint(GFX.TMapPoint(Position).Y, GFX.TMapPoint(Position).X);
     if Placement <> nil then DATEN.PayForConstructionSpeedup(Placement, ActiveCompany);
     Exit;
   end;
-  if MAP.StructureTileKindMap^[Point.X, Point.Y] in DATEN.TerrainDisplayStructureKinds +
-    [MAP.ConstructionSiteTileKind] then Exit;
-  Building := FindClassifiedNodeAtPoint(Point.Y, Point.X);
+  if MAP.StructureTileKindMap^[GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y] in
+    DATEN.TerrainDisplayStructureKinds + [MAP.ConstructionSiteTileKind] then Exit;
+  Building := FindClassifiedNodeAtPoint(GFX.TMapPoint(Position).Y, GFX.TMapPoint(Position).X);
   if Building = nil then Exit;
   case Action of
     InfoBoxActionRepair: DATEN.RepairBuilding(Building, ActiveCompany);
@@ -1196,16 +1195,14 @@ end;
 { ADDRESS: ERWEITERT 0x0007284b }
 { ADDRESS: MAIN 0x0007284b }
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-var
-  RawShift: Byte absolute Shift;
 begin
   if TFernseher(MAP.MonitorFormPtr).Visible then
     TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
-  else if (RawShift = 0) or (RawShift = 1) then
+  else if (Byte(Shift) = 0) or (Byte(Shift) = 1) then
     case Key of
       VK_RETURN, VK_ESCAPE: HideInfoBox;
     end
-  else if RawShift = 2 then
+  else if Byte(Shift) = 2 then
     if Key = VK_F4 then
     begin
       Key := MAP.KeyConsumed;
