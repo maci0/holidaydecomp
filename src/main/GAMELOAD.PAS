@@ -22,6 +22,7 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs, WinTypes,
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000728bf }
 { ADDRESS: MAIN 0x00062bdc }
 procedure InitializeIsometricCoordinateGrid;
 var
@@ -42,6 +43,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00072942 }
 { ADDRESS: MAIN 0x00062c5f }
 procedure AllocateMapLayers;
 begin
@@ -56,6 +58,7 @@ begin
   GetMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
 
+{ ADDRESS: ENGLISH 0x000729ce }
 { ADDRESS: MAIN 0x00062ceb }
 procedure ReleaseMapLayers;
 begin
@@ -70,6 +73,7 @@ begin
   FreeMem(MAP.CoarseMapValues, CoarseMapBytes);
 end;
 
+{ ADDRESS: ENGLISH 0x00072a63 }
 { ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
 begin
@@ -88,6 +92,7 @@ begin
   GetMem(MAP.BuildingCategoryNamesPtr, SizeOf(MAP.TBuildingCategoryNameRows));
 end;
 
+{ ADDRESS: ENGLISH 0x00072b2b }
 { ADDRESS: MAIN 0x00062e48 }
 procedure LoadGameDataTables;
 begin
@@ -105,6 +110,7 @@ begin
   MONITOR.LoadBuildingCategoryNames;
 end;
 
+{ ADDRESS: ENGLISH 0x00072b6c }
 { ADDRESS: MAIN 0x00062e89 }
 procedure InitializeGameDataTables;
 begin
@@ -112,6 +118,7 @@ begin
   LoadGameDataTables;
 end;
 
+{ ADDRESS: ENGLISH 0x00072b77 }
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
@@ -130,6 +137,7 @@ begin
   FreeMem(MAP.StatusMessagesPtr, SizeOf(TStatusMessageTable));
 end;
 
+{ ADDRESS: ENGLISH 0x00072d5d }
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
 begin
@@ -200,6 +208,7 @@ begin
   Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).LoadFromFile(MAP.BitmapDirectory + 'gfxhaus9.BMP');
 end;
 
+{ ADDRESS: ENGLISH 0x000733c8 }
 { ADDRESS: MAIN 0x000636e5 }
 procedure InitializeGameSubsystems;
 begin
@@ -249,6 +258,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00073586 }
 { ADDRESS: MAIN 0x000638a3 }
 procedure InitializeGameResources;
 begin
@@ -264,6 +274,7 @@ begin
   COMMONTX.InitializeCommonTextResources;
 end;
 
+{ ADDRESS: ENGLISH 0x000735bd }
 { ADDRESS: MAIN 0x000638da }
 procedure ReleaseGameResources;
 begin
@@ -278,6 +289,7 @@ begin
   DUMMY.TDummyForm(DummyFormPtr).ReleaseDummyCloseImage;
 end;
 
+{ ADDRESS: ENGLISH 0x000735f1 }
 { ADDRESS: MAIN 0x0006390e }
 procedure GenerateMapWithBusyCursor;
 begin
@@ -286,6 +298,7 @@ begin
   Screen.Cursor := crDefault;
 end;
 
+{ ADDRESS: ENGLISH 0x00073615 }
 { ADDRESS: MAIN 0x00063932 }
 procedure LoadGameResources;
 begin
@@ -300,6 +313,7 @@ end;
 
 { The original frees neither StatusStripBackgroundBitmap nor GroundAnimation2Bitmap here, although
   LoadGameBitmaps creates both; they stay allocated until the program exits. }
+{ ADDRESS: ENGLISH 0x00073657 }
 { ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
 begin

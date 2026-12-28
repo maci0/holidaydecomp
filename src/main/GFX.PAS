@@ -243,6 +243,7 @@ var
   Footprints: PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
 
+{ ADDRESS: ENGLISH 0x00061175 }
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 var
@@ -269,6 +270,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00061253 }
 { ADDRESS: MAIN 0x000600eb }
 procedure TCalendarState.AdvanceDay;
 begin
@@ -285,6 +287,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000612b0 }
 { ADDRESS: MAIN 0x00060148 }
 function TCalendarState.FormatDate: string;
 const
@@ -313,6 +316,7 @@ begin
     MonthNames^[Month] + DateSpace + IntToStr(Year);
 end;
 
+{ ADDRESS: ENGLISH 0x000613cb }
 { ADDRESS: MAIN 0x00060263 }
 function TCalendarState.GetEarlierMonthName(MonthsBefore: LongInt): string;
 const
@@ -326,42 +330,49 @@ begin
     GetEarlierMonthName := MonthNames^[1];
 end;
 
+{ ADDRESS: ENGLISH 0x00061457 }
 { ADDRESS: MAIN 0x000602ef }
 function TCalendarState.FormatEarlierYear(YearsBefore: LongInt): string;
 begin
   FormatEarlierYear := IntToStr(MaxInt32(1996, Year - YearsBefore));
 end;
 
+{ ADDRESS: ENGLISH 0x00061494 }
 { ADDRESS: MAIN 0x0006032c }
 function TCalendarState.GetMonthName: string;
 begin
   GetMonthName := MonthNames^[Month];
 end;
 
+{ ADDRESS: ENGLISH 0x000614bf }
 { ADDRESS: MAIN 0x00060357 }
 function TCalendarState.FormatYear: string;
 begin
   FormatYear := IntToStr(Year);
 end;
 
+{ ADDRESS: ENGLISH 0x000614ea }
 { ADDRESS: MAIN 0x00060382 }
 function TCalendarState.GetDay: Byte;
 begin
   GetDay := Day;
 end;
 
+{ ADDRESS: ENGLISH 0x000614ff }
 { ADDRESS: MAIN 0x00060397 }
 function TCalendarState.GetMonth: Byte;
 begin
   GetMonth := Month;
 end;
 
+{ ADDRESS: ENGLISH 0x00061514 }
 { ADDRESS: MAIN 0x000603ac }
 function TCalendarState.GetYear: Word;
 begin
   GetYear := Year;
 end;
 
+{ ADDRESS: ENGLISH 0x00061529 }
 { ADDRESS: MAIN 0x000603c1 }
 procedure TCalendarState.WriteDate(var Stream: file);
 begin
@@ -372,6 +383,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0006157b }
 { ADDRESS: MAIN 0x00060413 }
 procedure TCalendarState.ReadDate(var Stream: file);
 begin
@@ -382,6 +394,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000615cd }
 { ADDRESS: MAIN 0x00060465 }
 function GetMappedCategoryName(ClassID: Byte): string;
 begin
@@ -392,6 +405,7 @@ begin
       GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[7];
 end;
 
+{ ADDRESS: ENGLISH 0x0006164b }
 { ADDRESS: MAIN 0x000604e3 }
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
 var
@@ -561,6 +575,7 @@ const
   ByteBufferMaxEntries = 254;
   ByteBufferNotFound = 255;
 
+{ ADDRESS: ENGLISH 0x00061c3a }
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer(var Buffer: PByteBuffer);
 begin
@@ -568,6 +583,7 @@ begin
   Buffer^[0] := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00061c5a }
 { ADDRESS: MAIN 0x00060af2 }
 function AppendByteBufferEntry(var Buffer: PByteBuffer; Value: Byte): Byte;
 begin
@@ -581,6 +597,7 @@ begin
     AppendByteBufferEntry := ByteBufferNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00061ca5 }
 { ADDRESS: MAIN 0x00060b3d }
 function GetByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
 begin
@@ -590,6 +607,7 @@ begin
     GetByteBufferEntry := ByteBufferNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00061cde }
 { ADDRESS: MAIN 0x00060b76 }
 function RemoveByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
 var
@@ -606,24 +624,28 @@ begin
     RemoveByteBufferEntry := ByteBufferNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00061d69 }
 { ADDRESS: MAIN 0x00060c01 }
 function GetByteBufferCount(var Buffer: PByteBuffer): Byte;
 begin
   GetByteBufferCount := Buffer^[0];
 end;
 
+{ ADDRESS: ENGLISH 0x00061d80 }
 { ADDRESS: MAIN 0x00060c18 }
 procedure ClearByteBuffer(var Buffer: PByteBuffer);
 begin
   Buffer^[0] := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00061d91 }
 { ADDRESS: MAIN 0x00060c29 }
 procedure ReleaseByteBuffer(var Buffer: PByteBuffer);
 begin
   FreeMem(Buffer, SizeOf(TByteBuffer));
 end;
 
+{ ADDRESS: ENGLISH 0x00061daa }
 { ADDRESS: MAIN 0x00060c42 }
 procedure WriteByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 begin
@@ -632,6 +654,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00061dca }
 { ADDRESS: MAIN 0x00060c62 }
 procedure ReadByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 begin
@@ -640,6 +663,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00061dea }
 { ADDRESS: MAIN 0x00060c82 }
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
 begin
@@ -648,6 +672,7 @@ begin
   InitializeByteBuffer(Queue.YCoordinates);
 end;
 
+{ ADDRESS: ENGLISH 0x00061e17 }
 { ADDRESS: MAIN 0x00060caf }
 function AppendCoordinateQueueEntry(var Queue: TCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
@@ -669,6 +694,7 @@ begin
     AppendCoordinateQueueEntry := ByteBufferNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00061e88 }
 { ADDRESS: MAIN 0x00060d20 }
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 begin
@@ -677,6 +703,7 @@ begin
   GetCoordinateQueueEntry := GetByteBufferEntry(Queue.Values, Index);
 end;
 
+{ ADDRESS: ENGLISH 0x00061ed9 }
 { ADDRESS: MAIN 0x00060d71 }
 function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;
 var
@@ -691,6 +718,7 @@ begin
     RemoveCoordinateQueueEntry := ByteBufferNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00061f33 }
 { ADDRESS: MAIN 0x00060dcb }
 function GetCoordinateQueueCount(var Queue: TCoordinateQueue): Byte;
 var
@@ -703,6 +731,7 @@ begin
     GetCoordinateQueueCount := ByteBufferNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00061f7d }
 { ADDRESS: MAIN 0x00060e15 }
 procedure ClearCoordinateQueue(var Queue: TCoordinateQueue);
 begin
@@ -711,6 +740,7 @@ begin
   ClearByteBuffer(Queue.YCoordinates);
 end;
 
+{ ADDRESS: ENGLISH 0x00061faa }
 { ADDRESS: MAIN 0x00060e42 }
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
 begin
@@ -719,6 +749,7 @@ begin
   ReleaseByteBuffer(Queue.YCoordinates);
 end;
 
+{ ADDRESS: ENGLISH 0x00061fd7 }
 { ADDRESS: MAIN 0x00060e6f }
 procedure WriteCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
@@ -727,6 +758,7 @@ begin
   WriteByteBuffer(StateFile, Queue.YCoordinates);
 end;
 
+{ ADDRESS: ENGLISH 0x00062013 }
 { ADDRESS: MAIN 0x00060eab }
 procedure ReadCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
@@ -779,6 +811,7 @@ begin
   AbsDifference32 := Abs(Left - Right);
 end;
 
+{ ADDRESS: ENGLISH 0x00062145 }
 { ADDRESS: MAIN 0x00060fdd }
 function FormatGroupedNumberString(Digits: string): string;
 var
@@ -805,6 +838,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000621f3 }
 { ADDRESS: MAIN 0x0006108b }
 function FormatHundredthsString(Digits: string): string;
 var
@@ -844,6 +878,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00062308 }
 { ADDRESS: MAIN 0x000611a0 }
 function FormatScaledInteger(Value: LongInt): string;
 var
@@ -871,12 +906,14 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00062542 }
 { ADDRESS: MAIN 0x000613da }
 function FormatScaledHundredths(Value: LongInt): string;
 begin
   FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.CurrencyDisplayState.Factor));
 end;
 
+{ ADDRESS: ENGLISH 0x00062580 }
 { ADDRESS: MAIN 0x00061418 }
 procedure CacheBitmapCanvasHandles;
 begin
@@ -915,6 +952,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000626b4 }
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 var
@@ -933,6 +971,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0006273a }
 { ADDRESS: MAIN 0x000615d2 }
 function IsRegionTileEligible(RegionId, TileX, TileY: Word): Boolean;
 var
@@ -951,6 +990,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0006280a }
 { ADDRESS: MAIN 0x000616a2 }
 function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 var
@@ -964,6 +1004,7 @@ begin
   GetRegionRoadOrBridgeFlag := RoadOrBridgeFlag;
 end;
 
+{ ADDRESS: ENGLISH 0x0006286e }
 { ADDRESS: MAIN 0x00061706 }
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 var
@@ -1007,6 +1048,7 @@ begin
     FindEligibleRegionTileDistance := TileDistanceNotFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00062975 }
 { ADDRESS: MAIN 0x0006180d }
 function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 begin
@@ -1019,6 +1061,7 @@ end;
 const
   PercentIdentity = 100;
 
+{ ADDRESS: ENGLISH 0x000629c5 }
 { ADDRESS: MAIN 0x0006185d }
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var
@@ -1043,6 +1086,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00062c51 }
 { ADDRESS: MAIN 0x00061ae9 }
 procedure ScaleCoarseMapDiamond(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var
@@ -1064,6 +1108,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00062e78 }
 { ADDRESS: MAIN 0x00061d10 }
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
@@ -1076,6 +1121,7 @@ begin
     ReverseScale);
 end;
 
+{ ADDRESS: ENGLISH 0x00062f12 }
 { ADDRESS: MAIN 0x00061daa }
 procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);
 const
@@ -1085,6 +1131,7 @@ begin
   ScaleCoarseMapDiamond(TileX, TileY, ScalePercent, PointEffectRadius, ForwardScale);
 end;
 
+{ ADDRESS: ENGLISH 0x00062f2e }
 { ADDRESS: MAIN 0x00061dc6 }
 procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
@@ -1135,6 +1182,7 @@ begin
   IsValidPackedMapPoint := IsValidMapPoint(Integer(Point.X), Integer(Point.Y));
 end;
 
+{ ADDRESS: ENGLISH 0x00063143 }
 { ADDRESS: MAIN 0x00061fdb }
 function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 begin
@@ -1146,6 +1194,7 @@ begin
         MaxInt32(TerrainHeightMap^[TileX, TileY - 1], TerrainHeightMap^[TileX - 1, TileY - 1])));
 end;
 
+{ ADDRESS: ENGLISH 0x000631f5 }
 { ADDRESS: MAIN 0x0006208d }
 function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 begin
@@ -1164,6 +1213,7 @@ const
   StatusStripHeight = 16;
 
 {$ENDIF}
+{ ADDRESS: ENGLISH 0x000632a7 }
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
 var
@@ -1181,6 +1231,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00063310 }
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
 var
@@ -1221,6 +1272,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00063379 }
 { ADDRESS: MAIN 0x00062211 }
 procedure DrawSignedInfoText(Text: string);
 {$IFDEF PLUS}
@@ -1249,6 +1301,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000633f5 }
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText(Text: string);
 {$IFDEF PLUS}
@@ -1269,6 +1322,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00063446 }
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText(Text: string);
 begin
@@ -1293,6 +1347,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00063495 }
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage(MessageIndex: Word);
 begin
@@ -1307,6 +1362,7 @@ begin
   PlaySoundEffect(SoundDuck);
 end;
 
+{ ADDRESS: ENGLISH 0x000634c2 }
 { ADDRESS: MAIN 0x0006235a }
 procedure ShowTileStatusMessage(TileY, TileX: Word);
 var
@@ -1338,6 +1394,7 @@ begin
     ShowStatusMessage(MAP.StatusBuildingInWay);
 end;
 
+{ ADDRESS: ENGLISH 0x0006353b }
 { ADDRESS: MAIN 0x000623d3 }
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
@@ -1513,6 +1570,7 @@ end;
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00063ada }
 { ADDRESS: MAIN 0x00062972 }
 procedure LoadFontMetrics;
 const
@@ -1561,6 +1619,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00063c81 }
 { ADDRESS: MAIN 0x00062b19 }
 procedure InitializeFontResources;
 begin
@@ -1575,6 +1634,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00063ce6 }
 { ADDRESS: MAIN 0x00062b7e }
 procedure ReleaseFontResources;
 begin
@@ -1586,12 +1646,14 @@ begin
   FreeMem(MAP.FontGlyphColumns, SizeOf(TByteBuffer));
 end;
 
+{ ADDRESS: ENGLISH 0x00063d16 }
 { ADDRESS: MAIN 0x00062bae }
 procedure WriteGameCalendar(var Stream: file);
 begin
   PCalendarState(MAP.GameCalendar)^.WriteDate(Stream);
 end;
 
+{ ADDRESS: ENGLISH 0x00063d2d }
 { ADDRESS: MAIN 0x00062bc5 }
 procedure ReadGameCalendar(var Stream: file);
 begin

@@ -76,6 +76,7 @@ uses WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, OPTIONEN, SCHLUSS, WORLDOBJ
 var
   LoadForm: TLadenForm absolute MAP.LoadGameFormPtr;
 
+{ ADDRESS: ENGLISH 0x00082801 }
 { ADDRESS: MAIN 0x00073682 }
 procedure TLoaderMapList.Activate;
 begin
@@ -83,6 +84,7 @@ begin
     LoadForm.QueueSelectedMapLoad;
 end;
 
+{ ADDRESS: ENGLISH 0x00082821 }
 { ADDRESS: MAIN 0x000736a2 }
 function TLoaderMapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
 begin
@@ -92,6 +94,7 @@ begin
     HandlePointerEvent := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00082854 }
 { ADDRESS: MAIN 0x000736d5 }
 procedure TLoaderUpButton.Activate;
 begin
@@ -109,6 +112,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000828f5 }
 { ADDRESS: MAIN 0x00073776 }
 procedure TLoaderDownButton.Activate;
 begin
@@ -126,6 +130,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00082996 }
 { ADDRESS: MAIN 0x00073817 }
 procedure TLoaderCancelButton.Activate;
 begin
@@ -133,6 +138,7 @@ begin
   LoadForm.CloseMapLoader;
 end;
 
+{ ADDRESS: ENGLISH 0x000829b5 }
 { ADDRESS: MAIN 0x00073836 }
 procedure TLoaderLoadButton.Activate;
 begin
@@ -149,6 +155,7 @@ var
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000829da }
 { ADDRESS: MAIN 0x0007385b }
 procedure ClearMapFileList;
 var
@@ -162,6 +169,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00082a1c }
 { ADDRESS: MAIN 0x0007389d }
 procedure PrependMapFileName(FileName: string);
 var
@@ -173,6 +181,7 @@ begin
   MapFileCache.Head := FileNameNode;
 end;
 
+{ ADDRESS: ENGLISH 0x00082a8c }
 { ADDRESS: MAIN 0x0007390d }
 function GetMapFileNameAt(FileIndex: Integer): string;
 const
@@ -194,6 +203,7 @@ begin
     GetMapFileNameAt := Missing;
 end;
 
+{ ADDRESS: ENGLISH 0x00082b02 }
 { ADDRESS: MAIN 0x00073983 }
 procedure ScanMapFiles;
 var
@@ -218,6 +228,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00082b92 }
 { ADDRESS: MAIN 0x00073a13 }
 procedure TLadenForm.PopulateMapLoaderList;
 var
@@ -237,6 +248,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00082c14 }
 { ADDRESS: MAIN 0x00073a95 }
 procedure TLadenForm.QueueSelectedMapLoad;
 type
@@ -257,6 +269,7 @@ begin
   CloseMapLoader;
 end;
 
+{ ADDRESS: ENGLISH 0x00082cc5 }
 { ADDRESS: MAIN 0x00073b46 }
 procedure TLadenForm.InitializeMapLoader;
 const
@@ -314,6 +327,7 @@ begin
   BringToFront;
 end;
 
+{ ADDRESS: ENGLISH 0x00082f79 }
 { ADDRESS: MAIN 0x00073dfa }
 procedure TLadenForm.CloseMapLoader;
 begin
@@ -322,6 +336,7 @@ begin
   Close;
 end;
 
+{ ADDRESS: ENGLISH 0x00082fa3 }
 { ADDRESS: MAIN 0x00073e24 }
 procedure TLadenForm.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -331,6 +346,7 @@ begin
     Bild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00083074 }
 { ADDRESS: MAIN 0x00073ef5 }
 procedure TLadenForm.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -339,6 +355,7 @@ begin
     Bild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x0008311a }
 { ADDRESS: MAIN 0x00073f9b }
 procedure TLadenForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

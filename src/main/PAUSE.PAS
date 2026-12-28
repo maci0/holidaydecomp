@@ -37,6 +37,7 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
 uses WinProcs, Dialogs, BACKGROU, MODEBAR, SCHIRM, ENDE, GFX, MONITOR, HELP, SOUND, MAP;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00053ce0 }
 { ADDRESS: MAIN 0x00083a45 }
 procedure TPauseform.ShowPauseWindow;
 var
@@ -65,6 +66,7 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00053e47 }
 { ADDRESS: MAIN 0x00083bac }
 procedure TPauseform.ClosePauseWindow;
 begin
@@ -77,18 +79,21 @@ begin
   Close;
 end;
 
+{ ADDRESS: ENGLISH 0x00053e8f }
 { ADDRESS: MAIN 0x00083bf4 }
 procedure TPauseform.PausebildClick(Sender: TObject);
 begin
   ClosePauseWindow;
 end;
 
+{ ADDRESS: ENGLISH 0x00053ea0 }
 { ADDRESS: MAIN 0x00083c05 }
 procedure TPauseform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
   ClosePauseWindow;
 end;
 
+{ ADDRESS: ENGLISH 0x00053eb1 }
 { ADDRESS: MAIN 0x00083c16 }
 procedure TPauseform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

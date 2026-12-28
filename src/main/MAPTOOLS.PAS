@@ -12,6 +12,7 @@ uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs,
   {$IFNDEF ENGLISH}WAVEFX, {$ENDIF}BAUEN, MAP;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00033bbb }
 { ADDRESS: MAIN 0x00053a68 }
 procedure TryLowerTerrainAtCursor(Actor: Byte);
 var
@@ -41,6 +42,7 @@ begin
     GFX.ShowStatusMessage(EditResult);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ccf }
 { ADDRESS: MAIN 0x00053b7c }
 procedure TryRaiseTerrainAtCursor(Actor: Byte);
 var
@@ -70,6 +72,7 @@ begin
     GFX.ShowStatusMessage(EditResult);
 end;
 
+{ ADDRESS: ENGLISH 0x00033de3 }
 { ADDRESS: MAIN 0x00053c90 }
 procedure DemolishAtCursor(Actor: Byte);
 var
@@ -79,6 +82,7 @@ begin
   WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
 end;
 
+{ ADDRESS: ENGLISH 0x00033e04 }
 { ADDRESS: MAIN 0x00053cb1 }
 procedure TryConstructionAtCursor(Actor: Byte);
 var
@@ -100,72 +104,84 @@ begin
     GFX.ShowStatusMessage(PlacementResult);
 end;
 
+{ ADDRESS: ENGLISH 0x00033e78 }
 { ADDRESS: MAIN 0x00053d25 }
 procedure TryConstructionForMapTool9;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033e82 }
 { ADDRESS: MAIN 0x00053d2f }
 procedure TryConstructionForMapTool10;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033e8c }
 { ADDRESS: MAIN 0x00053d39 }
 procedure TryConstructionForMapTool11;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033e96 }
 { ADDRESS: MAIN 0x00053d43 }
 procedure TryConstructionForMapTool12;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ea0 }
 { ADDRESS: MAIN 0x00053d4d }
 procedure TryConstructionForMapTool13;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033eaa }
 { ADDRESS: MAIN 0x00053d57 }
 procedure TryConstructionForMapTool14;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033eb4 }
 { ADDRESS: MAIN 0x00053d61 }
 procedure TryConstructionForMapTool15;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ebe }
 { ADDRESS: MAIN 0x00053d6b }
 procedure TryConstructionForMapTool17;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ec8 }
 { ADDRESS: MAIN 0x00053d75 }
 procedure TryConstructionForMapTool18;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ed2 }
 { ADDRESS: MAIN 0x00053d7f }
 procedure TryConstructionForMapTool19;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033edc }
 { ADDRESS: MAIN 0x00053d89 }
 procedure TryConstructionForMapTool20;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ee6 }
 { ADDRESS: MAIN 0x00053d93 }
 procedure RequestSelectedSabotageAtCursor;
 begin
@@ -175,6 +191,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00033f23 }
 { ADDRESS: MAIN 0x00053dd0 }
 procedure ApplySelectedMapTool;
 begin
@@ -198,11 +215,13 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00033f8d }
 { ADDRESS: MAIN 0x00053e3a }
 procedure WriteMapToolsStateHook(var StateFile: file);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00033f94 }
 { ADDRESS: MAIN 0x00053e41 }
 procedure ReadMapToolsStateHook(var StateFile: file);
 begin

@@ -12,7 +12,7 @@ Main tracks **46 Pascal/project files** and **1304 native procedures**.
 | Empty source bodies | 31 |
 | No source definition bound | 0 |
 | Library-derived procedures | 36 |
-| Recorded raw EXACT verdicts | 1267 |
+| Recorded raw EXACT verdicts | 1268 |
 | Recorded relocation-masked RELOC verdicts | 0 |
 
 Non-empty bodies contain code. Completeness, correctness and byte agreement need separate evidence.
@@ -30,6 +30,8 @@ Same-offset bytes: 672,992/672,992. Rebuild size: 672,992 bytes. Complete-file e
 Matches can occur at different offsets. Source/input hashes and segment overlap are in [status.json](status.json).
 
 ## English packaged image
+
+Tracks **1326 native procedures**: 1290 recorded raw EXACT, 36 library-derived, 0 other.
 
 Same-offset bytes: 689,392/689,392. Complete-file equality: **yes**.
 

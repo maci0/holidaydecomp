@@ -23,9 +23,10 @@ The receipt records same-offset bytes and complete-file equality separately from
 `make status-graphics` renders the README graphs from Rebrew's verdicts and [status.json](../status.json) (`make check` fails if stale).
 
 - **File match**: complete-file equality of the packaged image, separate from function verdicts.
-- **Function matches**: main's own functions. Its 36 library-derived procedures are left out. The one function without a match is a span Rebrew cannot extract.
+- **Function matches**: the game's own functions. The 36 library-derived procedures of each target are left out.
 - **Code by origin**: `make status-measure` counts as library every unit in DCC's link map that has no source here. The rest is mostly class tables and text constants between functions.
-- **English** has only the file match: its inventory includes unreviewed discovery heads, and only the 157 procedures with English address comments carry verdicts.
+
+Once the whole file is equal, every span in it is equal too, so a function verdict adds only as much as its address and size are right. [gen_functions_json.py](../tools/gen_functions_json.py) discovers both inventories in the original files. They were checked against DCC's map with line numbers (`-GD -$D+ -$L+` leaves the executable unchanged): the entries of all 1,267 bound German and all 1,289 bound English routines are at their `begin` lines, and their sizes end at the return behind the `end` line, apart from jump tables and constants after it. A segment's last procedure is listed one byte short because the packer drops the final zero of `retf N`.
 
 ## Procedure regions and far calls
 

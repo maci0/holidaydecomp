@@ -1,3 +1,4 @@
+{ ADDRESS: ENGLISH 0x00000043 }
 { ADDRESS: MAIN 0x00000043 }
 program HOLIDAY;
 { Source: original/holiday.exe, main 0:0043. Module guard, title, eighteen

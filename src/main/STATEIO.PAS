@@ -23,6 +23,7 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
   DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
   SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
+{ ADDRESS: ENGLISH 0x00000257 }
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot(var StateFile: file);
 begin
@@ -40,6 +41,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00000342 }
 { ADDRESS: MAIN 0x0000032e }
 procedure WriteCoreGameState(var StateFile: file);
 begin
@@ -163,6 +165,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00000c7e }
 { ADDRESS: MAIN 0x00000c6a }
 procedure ReadCoreGameState(var StateFile: file);
 begin
@@ -480,11 +483,13 @@ begin
   MAP.SelectedConstructionKindWord := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x000022af }
 { ADDRESS: MAIN 0x00001e9b }
 procedure GameResourceShutdownHook;
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x000022b4 }
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
 var

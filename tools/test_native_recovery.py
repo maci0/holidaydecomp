@@ -6919,7 +6919,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
         locals_ = _method('TFernseher', 'FormKeyDown')[0]
         body = _method('TFernseher', 'FormKeyDown')[1]
-        self.assertIn('{$F-}\n  { ADDRESS: MAIN 0x000926b7 }\n  procedure StopTV;', locals_)
+        self.assertIn('{$F-}\n  { ADDRESS: ENGLISH 0x000926b7 }\n  { ADDRESS: MAIN 0x000926b7 }\n  procedure StopTV;', locals_)
         self.assertEqual(body.count('StopTV;'), 4)
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)

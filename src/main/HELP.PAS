@@ -36,6 +36,7 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00003e00 }
 { ADDRESS: MAIN 0x00083d02 }
 procedure THelpform.InitializeContextHintWindow;
 begin
@@ -58,12 +59,14 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00003eaf }
 { ADDRESS: MAIN 0x00083db1 }
 procedure THelpform.ReleaseContextHintBitmap;
 begin
   HintBitmap.Free;
 end;
 
+{ ADDRESS: ENGLISH 0x00003ec5 }
 { ADDRESS: MAIN 0x00083dc7 }
 procedure THelpform.ShowContextHint(X, Y: Integer; Kind: ShortInt);
 begin
@@ -87,6 +90,7 @@ begin
   DATEN.UnusedHelpSetting := 10;
 end;
 
+{ ADDRESS: ENGLISH 0x00003fab }
 { ADDRESS: MAIN 0x00083ead }
 procedure THelpform.CollapseControlHeight;
 begin

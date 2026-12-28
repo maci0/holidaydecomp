@@ -1277,8 +1277,10 @@ var
   Workspace: TMapWorkspaceView absolute MapWorkspacePointers;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00170130 }
 { ADDRESS: MAIN 0x00160130 }
 function RaiseHeightWithinBounds(VertexX, VertexY: Integer): Word;
+  { ADDRESS: ENGLISH 0x00170002 }
   { ADDRESS: MAIN 0x00160002 }
   procedure RaiseHeightRecursive(X, Y: Word);
   begin
@@ -1340,6 +1342,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x0017069f }
 { ADDRESS: MAIN 0x0016069f }
 function RaiseTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 var
@@ -1355,6 +1358,7 @@ var
   ScanX: Integer;
   ScanY: Integer;
 {$F-}
+  { ADDRESS: ENGLISH 0x001701f0 }
   { ADDRESS: MAIN 0x001601f0 }
   function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Byte;
   var
@@ -1375,6 +1379,7 @@ var
         Inc(QueueIndex);
     IsRaisedTerrainCellQueued := Found;
   end;
+  { ADDRESS: ENGLISH 0x0017025b }
   { ADDRESS: MAIN 0x0016025b }
   procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
   begin
@@ -1385,8 +1390,10 @@ var
       Entries[Count].CellY := CellY;
     end;
   end;
+  { ADDRESS: ENGLISH 0x001703fa }
   { ADDRESS: MAIN 0x001603fa }
   procedure PropagateTerrainRaise(OffsetX, OffsetY: Integer);
+    { ADDRESS: ENGLISH 0x00170291 }
     { ADDRESS: MAIN 0x00160291 }
     function ValidateRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
     var
@@ -1550,6 +1557,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00170e0c }
 { ADDRESS: MAIN 0x00160e0c }
 function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;
 var
@@ -1561,6 +1569,7 @@ var
   DirtyMaxY: Byte;
   ScanX: Integer;
   ScanY: Integer;
+  { ADDRESS: ENGLISH 0x00170ace }
   { ADDRESS: MAIN 0x00160ace }
   procedure EnqueueFreeRaisedTerrainCell(CellX, CellY: Word);
   begin
@@ -1571,8 +1580,10 @@ var
       Entries[Count].CellY := CellY;
     end;
   end;
+  { ADDRESS: ENGLISH 0x00170ba3 }
   { ADDRESS: MAIN 0x00160ba3 }
   procedure PropagateFreeTerrainRaise(OffsetX, OffsetY: Integer);
+    { ADDRESS: ENGLISH 0x00170b04 }
     { ADDRESS: MAIN 0x00160b04 }
     function ValidateFreeRaiseTerrainCell(OffsetX, OffsetY: Integer): Word;
     var
@@ -1691,8 +1702,10 @@ begin
   FreeMem(RaisedCells, SizeOf(TRaisedCellQueue));
 end;
 
+{ ADDRESS: ENGLISH 0x00171290 }
 { ADDRESS: MAIN 0x00161290 }
 function LowerHeightAboveZero(VertexX, VertexY: Word): Word;
+  { ADDRESS: ENGLISH 0x00171162 }
   { ADDRESS: MAIN 0x00161162 }
   procedure LowerHeightRecursive(X, Y: Word);
   begin
@@ -1717,6 +1730,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00171907 }
 { ADDRESS: MAIN 0x00161907 }
 function LowerTerrainVertexWithCost(X, Y: Integer; ActorIndex: Byte; var EditCost: LongInt): Word;
 var
@@ -1731,6 +1745,7 @@ var
   ScanX: Integer;
   ScanY: Integer;
 {$F-}
+  { ADDRESS: ENGLISH 0x001712c7 }
   { ADDRESS: MAIN 0x001612c7 }
   procedure PropagateTerrainLower(OffsetX, OffsetY: Integer);
   begin
@@ -1927,6 +1942,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00172053 }
 { ADDRESS: MAIN 0x00162053 }
 function LowerTerrainVertexFree(VertexX, VertexY: Integer): Word;
 var
@@ -1937,6 +1953,7 @@ var
   DirtyMaxY: Byte;
   ScanX: Integer;
   ScanY: Integer;
+  { ADDRESS: ENGLISH 0x00171c54 }
   { ADDRESS: MAIN 0x00161c54 }
   procedure PropagateFreeTerrainLower(OffsetX, OffsetY: Integer);
   begin
@@ -2044,6 +2061,7 @@ begin
   LowerTerrainVertexFree := EditResult;
 end;
 
+{ ADDRESS: ENGLISH 0x001729c0 }
 { ADDRESS: MAIN 0x001629c0 }
 procedure RebuildLandRegions;
 const
@@ -2056,6 +2074,7 @@ var
   PendingSteps: Pointer;
   ScanColumn: Byte;
   ScanRow: Byte;
+  { ADDRESS: ENGLISH 0x001723c3 }
   { ADDRESS: MAIN 0x001623c3 }
   procedure FloodFillLandRegion(StartTileX, StartTileY: Byte);
   var
@@ -2067,6 +2086,7 @@ var
     CurrentStep: Byte;
     { PushState, PopState and EnterCell reach TileX, TileY, ResumeStep, PendingCount and the
       Pending* lists through the static link instead of parameters. }
+    { ADDRESS: ENGLISH 0x001722dd }
     { ADDRESS: MAIN 0x001622dd }
     procedure PushState(NextStep: Byte);
     begin
@@ -2075,6 +2095,7 @@ var
       PMapByteValues(PendingSteps)^[PendingCount] := NextStep;
       Inc(PendingCount);
     end;
+    { ADDRESS: ENGLISH 0x0017233b }
     { ADDRESS: MAIN 0x0016233b }
     procedure PopState;
     begin
@@ -2083,6 +2104,7 @@ var
       TileY := PMapByteValues(PendingTileYs)^[PendingCount];
       ResumeStep := PMapByteValues(PendingSteps)^[PendingCount];
     end;
+    { ADDRESS: ENGLISH 0x0017239a }
     { ADDRESS: MAIN 0x0016239a }
     procedure EnterCell(NextTileX, NextTileY: Byte);
     begin
@@ -2253,6 +2275,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00172b9b }
 { ADDRESS: MAIN 0x00162b9b }
 function LevelVertexToHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
 var
@@ -2278,6 +2301,7 @@ begin
   LevelVertexToHeightWithCost := EditResult;
 end;
 
+{ ADDRESS: ENGLISH 0x00172c83 }
 { ADDRESS: MAIN 0x00162c83 }
 function StepVertexTowardHeightWithCost(X, Y, TargetHeight: Integer; ActorIndex: Byte; var TotalCost: LongInt): Word;
 var
@@ -2306,6 +2330,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00172d70 }
 { ADDRESS: MAIN 0x00162d70 }
 function LevelVertexToHeightFree(VertexX, VertexY, TargetHeight: Integer): Word;
 var
@@ -2324,6 +2349,7 @@ begin
   LevelVertexToHeightFree := EditResult;
 end;
 
+{ ADDRESS: ENGLISH 0x00172e03 }
 { ADDRESS: MAIN 0x00162e03 }
 function LevelCellCornersToHeight(CellY, CellX, TargetHeight: Integer): Word;
 var
@@ -2341,6 +2367,7 @@ begin
   LevelCellCornersToHeight := EditResult;
 end;
 
+{ ADDRESS: ENGLISH 0x00172e6f }
 { ADDRESS: MAIN 0x00162e6f }
 function SetDirectionalCellSlope(CellY, CellX: Integer; UpperHeight, Direction: Byte): Word;
 var
@@ -2392,6 +2419,7 @@ begin
   SetDirectionalCellSlope := EditResult;
 end;
 
+{ ADDRESS: ENGLISH 0x00173030 }
 { ADDRESS: MAIN 0x00163030 }
 procedure ResetMapLayers;
 var
@@ -2418,6 +2446,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00173199 }
 { ADDRESS: MAIN 0x00163199 }
 procedure RefreshTerrainTile(X, Y: Byte);
 begin
@@ -2456,6 +2485,7 @@ end;
 const
   LastSupportedSlopeKind = 18;
 
+{ ADDRESS: ENGLISH 0x001733bc }
 { ADDRESS: MAIN 0x001633bc }
 procedure UpdateTerrainSlopesInRect(FirstTileX, FirstTileY, LastTileX, LastTileY: Byte);
 var
@@ -2486,6 +2516,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0017354c }
 { ADDRESS: MAIN 0x0016354c }
 procedure UpdateAllTerrainSlopes;
 var
@@ -2520,6 +2551,7 @@ begin
       end;
 end;
 
+{ ADDRESS: ENGLISH 0x0017371e }
 { ADDRESS: MAIN 0x0016371e }
 procedure SwapMapCells(var FirstCell, SecondCell: TMapTilePoint);
 var
@@ -2530,6 +2562,7 @@ begin
   SecondCell := SavedCell;
 end;
 
+{ ADDRESS: ENGLISH 0x00173904 }
 { ADDRESS: MAIN 0x00163904 }
 procedure RaiseRandomTerrainPolygon(CenterX, CenterY, Radius: Integer);
 const
@@ -2543,6 +2576,7 @@ var
   LastEdgeX: Integer;
   OffsetX: Integer;
   OffsetY: Integer;
+  { ADDRESS: ENGLISH 0x0017375a }
   { ADDRESS: MAIN 0x0016375a }
   procedure RasterizeTerrainPolygonEdge(EdgeStart, EdgeEnd: GFX.TSignedMapPoint);
   var
@@ -2632,6 +2666,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00173c5c }
 { ADDRESS: MAIN 0x00163c5c }
 procedure GenerateClosedPathTerrain;
 const
@@ -2709,6 +2744,7 @@ begin
       Random(3) + 2);
 end;
 
+{ ADDRESS: ENGLISH 0x0017404c }
 { ADDRESS: MAIN 0x0016404c }
 procedure ScatterTerrainPolygonsInCircle(CenterX, CenterY, CircleRadius, ScatterOdds, PolygonRadiusLimit: Integer);
 var
@@ -2730,6 +2766,7 @@ begin
       end;
 end;
 
+{ ADDRESS: ENGLISH 0x0017412c }
 { ADDRESS: MAIN 0x0016412c }
 procedure GenerateCentralTerrain;
 begin
@@ -2741,6 +2778,7 @@ begin
     Workspace.OffsetCentralOdds^[TerrainPresetRow, TerrainPresetColumn], 20);
 end;
 
+{ ADDRESS: ENGLISH 0x001741b5 }
 { ADDRESS: MAIN 0x001641b5 }
 procedure GenerateScatteredTerrain(CircleCount: Integer);
 var
@@ -2752,6 +2790,7 @@ begin
       Random(15) + Integer(Workspace.ScatterOdds^[TerrainPresetRow, TerrainPresetColumn]), 15);
 end;
 
+{ ADDRESS: ENGLISH 0x0017424f }
 { ADDRESS: MAIN 0x0016424f }
 procedure AssignRiverTileGraphic(TileY, TileX: Word; IncomingDirection, OutgoingDirection: Byte);
 var
@@ -2881,6 +2920,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00174506 }
 { ADDRESS: MAIN 0x00164506 }
 function ChooseRiverSourceCandidate(var SourceCell: TMapTilePoint): Boolean;
 const
@@ -2902,6 +2942,7 @@ begin
     ChooseRiverSourceCandidate := True;
 end;
 
+{ ADDRESS: ENGLISH 0x00174560 }
 { ADDRESS: MAIN 0x00164560 }
 procedure StepCellInCardinalDirection(Cell: PMapTilePoint; Direction: Byte);
 begin
@@ -2913,6 +2954,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0017459a }
 { ADDRESS: MAIN 0x0016459a }
 function FlattenRiverSourcePair(SourceCell, AdjacentCell: TMapTilePoint; UnusedDirection: Byte): Word;
 var
@@ -2935,6 +2977,7 @@ begin
     FlattenRiverSourcePair := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x00174618 }
 { ADDRESS: MAIN 0x00164618 }
 function PlaceRiverSourcePair(var RiverCell: TMapTilePoint; var Direction: Byte): Word;
 const
@@ -2959,6 +3002,7 @@ begin
     PlaceRiverSourcePair := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x0017470c }
 { ADDRESS: MAIN 0x0016470c }
 function SumCellCornerHeights(TileX, TileY: Integer): Word;
 begin
@@ -2966,6 +3010,7 @@ begin
     TerrainHeightMap^[TileX - 1, TileY] + TerrainHeightMap^[TileX - 1, TileY - 1];
 end;
 
+{ ADDRESS: ENGLISH 0x00174786 }
 { ADDRESS: MAIN 0x00164786 }
 function HasAdjacentRiverTile(TileX, TileY: Integer): Boolean;
 begin
@@ -2978,6 +3023,7 @@ begin
     HasAdjacentRiverTile := False;
 end;
 
+{ ADDRESS: ENGLISH 0x001747ff }
 { ADDRESS: MAIN 0x001647ff }
 function CountAdjacentRiverTiles(TileY, TileX: Integer): Integer;
 var
@@ -2991,6 +3037,7 @@ begin
   CountAdjacentRiverTiles := AdjacentCount;
 end;
 
+{ ADDRESS: ENGLISH 0x001748d7 }
 { ADDRESS: MAIN 0x001648d7 }
 function ChooseRiverDirectionByHeight(TileY, TileX: Integer; IncomingDirection: Byte): Byte;
 const
@@ -3000,6 +3047,7 @@ var
   TryMinusY, TryMinusX, TryPlusY, TryPlusX: Word;
   BestScore: Word;
   SampleDistance: Word;
+  { ADDRESS: ENGLISH 0x00174885 }
   { ADDRESS: MAIN 0x00164885 }
   function GetRiverCandidateHeightScore(CandidateX, CandidateY: Integer): Word;
   var
@@ -3087,6 +3135,7 @@ begin
     ChooseRiverDirectionByHeight := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x00174a7d }
 { ADDRESS: MAIN 0x00164a7d }
 function AdvanceRiverOneTile(var RiverCell: TMapTilePoint; var IncomingDirection: Byte): Word;
 var
@@ -3133,16 +3182,19 @@ begin
   AdvanceRiverOneTile := EditResult;
 end;
 
+{ ADDRESS: ENGLISH 0x00174bea }
 { ADDRESS: MAIN 0x00164bea }
 function GetOppositeCardinalDirection(Direction: Byte): ShortInt;
 begin
   GetOppositeCardinalDirection := (Direction + 2) mod 4;
 end;
 
+{ ADDRESS: ENGLISH 0x00174cb1 }
 { ADDRESS: MAIN 0x00164cb1 }
 procedure EraseFailedRiver(RiverCell: TMapTilePoint; Direction: Byte);
 var
   EraseResult: Word;
+  { ADDRESS: ENGLISH 0x00174c06 }
   { ADDRESS: MAIN 0x00164c06 }
   function StepToAdjacentRiverTileForErasure(var CurrentCell: TMapTilePoint): Word;
   begin
@@ -3170,6 +3222,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00174d19 }
 { ADDRESS: MAIN 0x00164d19 }
 procedure GenerateSingleRiver;
 var
@@ -3191,6 +3244,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00174d79 }
 { ADDRESS: MAIN 0x00164d79 }
 procedure GenerateRivers(RiverCount: Word);
 var
@@ -3200,6 +3254,7 @@ begin
     GenerateSingleRiver;
 end;
 
+{ ADDRESS: ENGLISH 0x00174dae }
 { ADDRESS: MAIN 0x00164dae }
 procedure PopulateTerrainVariantsAndPalmTrees;
 var
@@ -3231,6 +3286,7 @@ begin
       end;
 end;
 
+{ ADDRESS: ENGLISH 0x00174fd1 }
 { ADDRESS: MAIN 0x00164fd1 }
 procedure SmoothTerrainHeights;
 var
@@ -3262,11 +3318,13 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x001752a4 }
 { ADDRESS: MAIN 0x001652a4 }
 procedure ApplyInitialCoarseMapEffects;
 var
   ScanTileX: Byte;
   ScanTileY: Byte;
+  { ADDRESS: ENGLISH 0x0017517b }
   { ADDRESS: MAIN 0x0016517b }
   procedure ApplyInitialCoarseCellEffects(TileX, TileY: Byte);
   begin
@@ -3288,6 +3346,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x001752d4 }
 { ADDRESS: MAIN 0x001652d4 }
 procedure InitializeMapTerrain;
 begin
@@ -3365,6 +3424,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001753fe }
 { ADDRESS: MAIN 0x001653fe }
 function TryLevelTerrainEdge(Y, X: Integer; Direction, Actor: Byte): Byte;
 var
@@ -3440,10 +3500,12 @@ end;
 
 {$F-}
 {$I-}
+{ ADDRESS: ENGLISH 0x001756ce }
 { ADDRESS: MAIN 0x001656ce }
 procedure LoadMapDataGrids;
 var
   MapFile: Text;
+  { ADDRESS: ENGLISH 0x00175653 }
   { ADDRESS: MAIN 0x00165653 }
   procedure ReadMapDataGrid(var Grid: TMapDataGrid);
   var
@@ -3477,6 +3539,7 @@ end;
 {$I+}
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00175788 }
 { ADDRESS: MAIN 0x00165788 }
 procedure InitializeMapDataGrids;
 begin
@@ -3494,6 +3557,7 @@ begin
   LoadMapDataGrids;
 end;
 
+{ ADDRESS: ENGLISH 0x0017582a }
 { ADDRESS: MAIN 0x0016582a }
 procedure ReleaseMapDataGrids;
 begin

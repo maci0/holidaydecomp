@@ -31,7 +31,7 @@ All 23 form unit names, component trees and event bindings match, while every se
 
 The binaries do not prove whether original devs used one tree or two; `ENGLISH` is a reconstruction define. (Delphi 1 `LoadStr`/string tables support resource localization; see [resource API documentation](https://docwiki.embarcadero.com/Libraries/Alexandria/en/System.SysUtils.LoadStr); but moving inline strings would break layout.)
 
-The `english` target (`ENGLISH` namespace, inventory `src/english/function_structure.json`, shared `src/main` root) binds 49 UIBASE.PAS control procs after span/reloc checks (inventory SDK candidates are not recovery progress). Note: bounded compiler fixtures below verify complete bodies and resolved operands, not raw linked verdicts or whole-EXE equality (whole-file equality is verified separately above).
+The `english` target (`ENGLISH` namespace, inventory `src/english/function_structure.json`, shared `src/main` root) binds every routine of the shared sources that it compiles, and the 36 library-derived procedures ([how addresses and sizes were checked](measurement.md#status-graphs)). Note: bounded compiler fixtures below verify complete bodies and resolved operands, not raw linked verdicts or whole-EXE equality (whole-file equality is verified separately above).
 
 - **GFX helpers**: 8 reviewed English spans (6 literal leaf matches, 2 wrappers resolving `System:14A4` and `IsValidMapPoint`; 5 truncated auto-extents repaired with boundary evidence).
 - **SysUtils & file deletion**: stock-provider comparison attributes English SysUtils's +36 bytes to `DeleteFile` (calling raw-identical `StrPLCopy` and KEYBOARD ordinal 5). Real caller: `DATMENU` `0x0008110C` (`DeleteSelectedMapFile`, under `ENGLISH`), plus 5 bound cache helpers.

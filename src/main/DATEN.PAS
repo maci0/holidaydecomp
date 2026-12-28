@@ -327,6 +327,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00021e06 }
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
 var
@@ -346,6 +347,7 @@ begin
   ComputePlayerRatingScore := Score;
 end;
 
+{ ADDRESS: ENGLISH 0x00021f85 }
 { ADDRESS: MAIN 0x00021129 }
 procedure PlacePalmTree(TileY, TileX: Word);
 var
@@ -363,6 +365,7 @@ begin
     TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
+{ ADDRESS: ENGLISH 0x00022029 }
 { ADDRESS: MAIN 0x000211cd }
 procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
 begin
@@ -374,6 +377,7 @@ begin
     TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
 end;
 
+{ ADDRESS: ENGLISH 0x0002208b }
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearTouristTileAtPosition(Position: LongInt);
 var
@@ -387,6 +391,7 @@ begin
     XY.X, XY.Y, {$IFDEF WIN32}XY.X, XY.Y{$ELSE}1, 1{$ENDIF});
 end;
 
+{ ADDRESS: ENGLISH 0x000220fa }
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdatePalmTreeGrowth;
 var
@@ -425,6 +430,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0002228e }
 { ADDRESS: MAIN 0x00021432 }
 procedure TButtonCallbacks.Draw(Image: Pointer);
 begin
@@ -435,6 +441,7 @@ begin
     GFX.DrawBitmapText(Image, FontIndex, Left, (Height - 14) div 2 + Top, Width, 0, TextAlignCenter, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x0002231d }
 { ADDRESS: MAIN 0x000214c1 }
 function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
@@ -447,6 +454,7 @@ begin
     HandleMouseDown := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00022353 }
 { ADDRESS: MAIN 0x000214f7 }
 function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
@@ -459,6 +467,7 @@ begin
     HandleMouseUp := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00022389 }
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw(Image: Pointer);
 begin
@@ -466,6 +475,7 @@ begin
   GFX.DrawBitmapText(Image, FontIndex, Left, Top + 2, Width, 0, TextAlignment, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x000223ce }
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw(Image: Pointer);
 begin
@@ -474,6 +484,7 @@ begin
     Width - Height - 3, 0, TextAlignment, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x0002242e }
 { ADDRESS: MAIN 0x000215d2 }
 procedure TToggleCallbacks.OnStateChange;
 begin
@@ -523,6 +534,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000225dc }
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw(Image: Pointer);
 begin
@@ -531,6 +543,7 @@ begin
     Width - Height - 3, 0, TextAlignment, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x0002263c }
 { ADDRESS: MAIN 0x00021715 }
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
@@ -538,6 +551,7 @@ begin
   PlaySoundEffect(SoundButtonMid);
 end;
 
+{ ADDRESS: ENGLISH 0x00022656 }
 { ADDRESS: MAIN 0x0002172f }
 procedure TTextInputCallbacks.Draw(Image: Pointer);
 var
@@ -554,6 +568,7 @@ begin
     GFX.DrawBitmapText(Image, InactiveFontIndex, Left, (Height - 12) div 2 + Top, Width, 0, TextAlignCenter, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x00022717 }
 { ADDRESS: MAIN 0x000217f0 }
 procedure TSliderCallbacks.OnArrowPress;
 begin
@@ -561,6 +576,7 @@ begin
   PlaySoundEffect(SoundButtonHigh);
 end;
 
+{ ADDRESS: ENGLISH 0x0002272f }
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
@@ -568,6 +584,7 @@ begin
   PlaySoundEffect(SoundButtonLow);
 end;
 
+{ ADDRESS: ENGLISH 0x00022747 }
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
@@ -575,6 +592,7 @@ begin
   PlaySoundEffect(SoundButtonMid);
 end;
 
+{ ADDRESS: ENGLISH 0x0002275f }
 { ADDRESS: MAIN 0x00021838 }
 procedure TListCallbacks.Draw(Image: Pointer);
 type
@@ -620,6 +638,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00022840 }
 { ADDRESS: MAIN 0x00021919 }
 procedure TListCallbacks.OnSelectionChange;
 begin
@@ -627,6 +646,7 @@ begin
   PlaySoundEffect(SoundButtonMid);
 end;
 
+{ ADDRESS: ENGLISH 0x00022858 }
 { ADDRESS: MAIN 0x00021931 }
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
 type
@@ -654,6 +674,7 @@ begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
+{ ADDRESS: ENGLISH 0x00022918 }
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 const
@@ -682,6 +703,7 @@ begin
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
 end;
 
+{ ADDRESS: ENGLISH 0x00022a09 }
 { ADDRESS: MAIN 0x00021ae2 }
 function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 var
@@ -711,6 +733,7 @@ begin
   StepPriceUp := SteppedPrice;
 end;
 
+{ ADDRESS: ENGLISH 0x00022bad }
 { ADDRESS: MAIN 0x00021c86 }
 function StepPriceDown(Price: LongInt): LongInt;
 begin
@@ -728,6 +751,7 @@ begin
     StepPriceDown := MaxInt32(0, Price - 40);
 end;
 
+{ ADDRESS: ENGLISH 0x00022c89 }
 { ADDRESS: MAIN 0x00021d62 }
 function StepFeeUp(Fee: LongInt): LongInt;
 begin
@@ -743,6 +767,7 @@ begin
     StepFeeUp := 1600;
 end;
 
+{ ADDRESS: ENGLISH 0x00022d2c }
 { ADDRESS: MAIN 0x00021e05 }
 function StepFeeDown(Fee: LongInt): LongInt;
 begin
@@ -759,6 +784,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00022dcc }
 { ADDRESS: MAIN 0x00021ea5 }
 function AreMapTileLayersClear(TileX, TileY: Word): Boolean;
 begin
@@ -769,12 +795,14 @@ begin
     AreMapTileLayersClear := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00022e21 }
 { ADDRESS: MAIN 0x00021efa }
 function IsClearRegionRoadTile(RegionId, TileX, TileY: Word): Boolean;
 begin
   IsClearRegionRoadTile := (GetRegionRoadOrBridgeFlag(RegionId, TileX, TileY) <> 0) and AreMapTileLayersClear(TileX, TileY);
 end;
 
+{ ADDRESS: ENGLISH 0x00022e54 }
 { ADDRESS: MAIN 0x00021f2d }
 function IsClearFlatWaterTile(TileX, TileY: Word): Boolean;
 begin
@@ -786,6 +814,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00022eb6 }
 { ADDRESS: MAIN 0x00021f8f }
 function FindClearRegionRoadTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
@@ -858,6 +887,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00023007 }
 { ADDRESS: MAIN 0x000220e0 }
 function FindClearFlatWaterTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
@@ -930,6 +960,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0002314c }
 { ADDRESS: MAIN 0x00022225 }
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 var
@@ -948,6 +979,7 @@ begin
   AddRegionStatistics := Left;
 end;
 
+{ ADDRESS: ENGLISH 0x000232fd }
 { ADDRESS: MAIN 0x000223d6 }
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 var
@@ -970,6 +1002,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000233ba }
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 begin
@@ -994,6 +1027,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00023474 }
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation(Orientation: Byte);
 begin
@@ -1074,12 +1108,14 @@ begin
   TControl(MAP.StartFormPtr).Enabled := True;
 end;
 
+{ ADDRESS: ENGLISH 0x00023744 }
 { ADDRESS: MAIN 0x000226ea }
 procedure RestoreMainMapScrollbarBackgrounds;
 begin
   MainScreenForm.RestoreMapScrollbarBackgrounds;
 end;
 
+{ ADDRESS: ENGLISH 0x00023754 }
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 begin
@@ -1115,6 +1151,7 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
+{ ADDRESS: ENGLISH 0x0002387a }
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 begin
@@ -1157,6 +1194,7 @@ begin
   RestoreWindowEnabledStates;
 end;
 
+{ ADDRESS: ENGLISH 0x000239ca }
 { ADDRESS: MAIN 0x00022970 }
 procedure SaveAndDisableOtherWindows(KeepEnabledIndex: Word);
 var
@@ -1176,6 +1214,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00023a26 }
 { ADDRESS: MAIN 0x000229cc }
 procedure RestoreWindowEnabledStates;
 var
@@ -1191,6 +1230,7 @@ begin
         Boolean(MAP.WindowUiState.EnabledStates[WindowIndex]);
 end;
 
+{ ADDRESS: ENGLISH 0x00023a66 }
 { ADDRESS: MAIN 0x00022a0c }
 procedure EnableGameWindowsIfUnblocked;
 var
@@ -1210,6 +1250,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00023ab4 }
 { ADDRESS: MAIN 0x00022a5a }
 procedure RestoreAndFocusGameWindows;
 var

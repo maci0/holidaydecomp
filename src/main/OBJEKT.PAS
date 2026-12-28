@@ -33,6 +33,7 @@ var
   Directions: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00140002 }
 { ADDRESS: MAIN 0x00130002 }
 function ResolveAdjacentHarborHeading(ActorIndex: Word): Word;
 begin
@@ -54,6 +55,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x001400ef }
 { ADDRESS: MAIN 0x001300ef }
 function GetNearestMapCorner(Position: LongInt): LongInt;
 const
@@ -90,6 +92,7 @@ begin
   GetNearestMapCorner := PPackedMapCorners(@MapCorners.Corners)^[BestCorner];
 end;
 
+{ ADDRESS: ENGLISH 0x001401c0 }
 { ADDRESS: MAIN 0x001301c0 }
 function IsActorNavigationTileClear(TileY, TileX, UnusedActorIndex: Word): Boolean;
 begin
@@ -103,6 +106,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00140217 }
 { ADDRESS: MAIN 0x00130217 }
 function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
@@ -127,6 +131,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001402c3 }
 { ADDRESS: MAIN 0x001302c3 }
 function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
 var
@@ -150,6 +155,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00140357 }
 { ADDRESS: MAIN 0x00130357 }
 function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
 var
@@ -164,6 +170,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x001403b3 }
 { ADDRESS: MAIN 0x001303b3 }
 procedure ChooseRandomActorTargetOrRemove(SearchWidth: Integer; ActorIndex: Word; LastAttempt: Integer);
 var
@@ -190,6 +197,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00140497 }
 { ADDRESS: MAIN 0x00130497 }
 function AdjustOctantDirectionOnce(Direction: Integer): Integer;
 const
@@ -205,6 +213,7 @@ begin
     AdjustOctantDirectionOnce := Direction;
 end;
 
+{ ADDRESS: ENGLISH 0x001404ca }
 { ADDRESS: MAIN 0x001304ca }
 function IsOutsideInnerMapBounds(UnusedActorIndex, TileX, TileY: Integer): Boolean;
 begin
@@ -214,6 +223,7 @@ begin
     IsOutsideInnerMapBounds := True;
 end;
 
+{ ADDRESS: ENGLISH 0x001404f9 }
 { ADDRESS: MAIN 0x001304f9 }
 procedure ChooseActorDetourOrRemove(ActorIndex: Word);
 type
@@ -297,6 +307,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00140745 }
 { ADDRESS: MAIN 0x00130745 }
 procedure UpdateActorNegativeYOffsets(ActorIndex: Word);
 begin
@@ -396,6 +407,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00140a14 }
 { ADDRESS: MAIN 0x00130a14 }
 procedure UpdateActorNegativeXOffsets(ActorIndex: Word);
 begin
@@ -495,6 +507,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00140ce3 }
 { ADDRESS: MAIN 0x00130ce3 }
 procedure UpdateActorTwoStepNegativeYOffsets(ActorIndex: Word);
 begin
@@ -554,6 +567,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00140e6d }
 { ADDRESS: MAIN 0x00130e6d }
 procedure UpdateActorTwoStepNegativeXOffsets(ActorIndex: Word);
 begin
@@ -613,6 +627,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0014109f }
 { ADDRESS: MAIN 0x0013109f }
 procedure AdvanceActorSlotState(ActorIndex: Word);
 type

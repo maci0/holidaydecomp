@@ -253,18 +253,21 @@ var
   BackgroundWindow: PBackgroundFormView absolute MAP.BackgroundFormPtr;
   StartForm: TStartform absolute MAP.StartFormPtr;
 
+{ ADDRESS: ENGLISH 0x000b014d }
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainPresetRowSlider.Activate;
 begin
   DATEN.TerrainPresetRow := Word(Value);
 end;
 
+{ ADDRESS: ENGLISH 0x000b015e }
 { ADDRESS: MAIN 0x000b015e }
 procedure TStartTerrainPresetColumnSlider.Activate;
 begin
   DATEN.TerrainPresetColumn := Word(Value);
 end;
 
+{ ADDRESS: ENGLISH 0x000b016f }
 { ADDRESS: MAIN 0x000b016f }
 procedure TStartOpponentCountSlider.Activate;
 begin
@@ -277,12 +280,14 @@ begin
   StartForm.OpponentCountLabel.Draw(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b01f8 }
 { ADDRESS: MAIN 0x000b01f8 }
 procedure TStartRiverCountSlider.Activate;
 begin
   DATEN.GeneratedRiverCount := Word(Value);
 end;
 
+{ ADDRESS: ENGLISH 0x000b0209 }
 { ADDRESS: MAIN 0x000b0209 }
 procedure TStartEconomyLevelSlider.Activate;
 begin
@@ -334,6 +339,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000b021a }
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
@@ -350,6 +356,7 @@ begin
   TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
 end;
 
+{ ADDRESS: ENGLISH 0x000b02b0 }
 { ADDRESS: MAIN 0x000b02b0 }
 procedure TStartAuxiliaryButton.Activate;
 begin
@@ -513,6 +520,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000b0deb }
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
 {$IFDEF PLUS}
@@ -553,6 +561,7 @@ begin
   TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
 end;
 
+{ ADDRESS: ENGLISH 0x000b0e29 }
 { ADDRESS: MAIN 0x000b0cbb }
 procedure TStartExitButton.Activate;
 begin
@@ -561,6 +570,7 @@ begin
   Application.Terminate;
 end;
 
+{ ADDRESS: ENGLISH 0x000b0e4b }
 { ADDRESS: MAIN 0x000b0cdd }
 procedure TStartMode0Toggle.Activate;
 begin
@@ -569,6 +579,7 @@ begin
   StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b0e91 }
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
@@ -577,6 +588,7 @@ begin
   StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b0ed8 }
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
@@ -586,6 +598,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000b0f1f }
 { ADDRESS: MAIN 0x000b0db1 }
 procedure SelectStartColor(SelectedColor: Byte);
 var
@@ -601,6 +614,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000b0f5b }
 { ADDRESS: MAIN 0x000b0ded }
 procedure TStartYellowToggle.Activate;
 begin
@@ -614,6 +628,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b1032 }
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure TStartOrangeToggle.Activate;
 begin
@@ -627,6 +642,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b1109 }
 { ADDRESS: MAIN 0x000b0f9b }
 procedure TStartRedToggle.Activate;
 begin
@@ -640,6 +656,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b11e0 }
 { ADDRESS: MAIN 0x000b1072 }
 procedure TStartPurpleToggle.Activate;
 begin
@@ -653,6 +670,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b12b7 }
 { ADDRESS: MAIN 0x000b1149 }
 procedure TStartPinkToggle.Activate;
 begin
@@ -666,6 +684,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b138e }
 { ADDRESS: MAIN 0x000b1220 }
 procedure TStartCyanToggle.Activate;
 begin
@@ -679,6 +698,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b1465 }
 { ADDRESS: MAIN 0x000b12f7 }
 procedure TStartBlueToggle.Activate;
 begin
@@ -692,6 +712,7 @@ begin
   StartForm.GreenToggle.ClearSelection(StartForm.Bild);
 end;
 
+{ ADDRESS: ENGLISH 0x000b153c }
 { ADDRESS: MAIN 0x000b13ce }
 procedure TStartGreenToggle.Activate;
 begin
@@ -1001,6 +1022,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000b2747 }
 { ADDRESS: MAIN 0x000b19df }
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
@@ -1010,6 +1032,7 @@ begin
   TTimer(BackgroundWindow^.StartupTimer).Enabled := True;
 end;
 
+{ ADDRESS: ENGLISH 0x000b2791 }
 { ADDRESS: MAIN 0x000b1a29 }
 procedure TStartform.SprachButtonClick(Sender: TObject);
 begin

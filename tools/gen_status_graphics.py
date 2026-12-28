@@ -24,8 +24,6 @@ ASSETS = ROOT / "assets"
 STATUS_JSON = ROOT / "status.json"
 # The two retail editions; holiuvbe is rebuilt separately via make holiuvbe.
 TARGETS = {"main": ("measurement", "German"), "english": ("english_measurement", "English")}
-# English procedures come from an unreviewed scan with library code and false starts, so counts of them mean nothing yet.
-REVIEWED = ("main",)
 
 FONTS = ASSETS / "brand/fonts"
 INK, MUTED, SAND, LAGOON, TRACK = "#05202b", "#3d5662", "#fff1d2", "#12b5b0", "#ead6a6"
@@ -43,10 +41,10 @@ PITCH, COLUMNS = 6, 111
 
 
 def function_rows() -> dict[str, list[tuple[int, str]]]:
-    """Address and state of every procedure of the reviewed targets, from Rebrew's effective verdicts."""
+    """Address and state of every procedure, from Rebrew's effective verdicts."""
     # collect_map loads each target's config relative to the working directory.
     os.chdir(ROOT)
-    configs = {name: load_config(root=ROOT, target=name) for name in REVIEWED}
+    configs = {name: load_config(root=ROOT, target=name) for name in TARGETS}
     rows = progress_svg.collect_map({"targets": {name: collect_status(cfg).to_dict() for name, cfg in configs.items()}})
     metadata = load_metadata(ROOT)
     return {name: [(va, "LIBRARY" if metadata.get((cfg.module, va), {}).get("kind") == "LIBRARY" else state)
@@ -145,28 +143,26 @@ def status_graph(measurements: dict[str, Any], rows: dict[str, list[tuple[int, s
         body += [*bar, text(LEFT + (24 if equal else 0), y + 44, verdict, "b")]
         words += [f"{title}: {said} {verdict}."]
         y += 76
-        if name in rows:
-            count = Counter(state for _, state in rows[name])
-            bar, said = share(y, "Function matches", count["EXACT"] + count["RELOC"],
-                              count.total() - count["LIBRARY"], "game functions")
-            body += bar
-            words.append(said)
-            y += 46
-            total, matched, library = (measured[f"{part}_text_bytes"] for part in ("total", "matched", "library"))
-            bar, said = parts(y, "Code by origin", total, [
-                ("Matched game functions", STATES["EXACT"][0], matched),
-                ("Delphi library, linked in", STATES["LIBRARY"][0], library),
-                ("Class tables, text and the rest", MUTED, total - matched - library),
-            ])
-            body += bar
-            words.append(said)
-            y += 114
+        count = Counter(state for _, state in rows[name])
+        bar, said = share(y, "Function matches", count["EXACT"] + count["RELOC"],
+                          count.total() - count["LIBRARY"], "game functions")
+        body += bar
+        words.append(said)
+        y += 46
+        total, matched, library = (measured[f"{part}_text_bytes"] for part in ("total", "matched", "library"))
+        bar, said = parts(y, "Code by origin", total, [
+            ("Matched game functions", STATES["EXACT"][0], matched),
+            ("Delphi library, linked in", STATES["LIBRARY"][0], library),
+            ("Class tables, text and the rest", MUTED, total - matched - library),
+        ])
+        body += bar
+        words.append(said)
+        y += 114
     remarks = ("Function matches leave out library code and assembly.",
-               "English has no function count: its list is an unreviewed scan.",
                "Stored verdicts and existing images; not fresh verification.")
     body += notes(y - 12, *remarks)
     return page("Reconstruction status", "Rebuilt retail files against the originals, byte by byte",
-                " ".join([*words, *remarks]), body, y + 74)
+                " ".join([*words, *remarks]), body, y + 54)
 
 
 def notes(y: float, *lines: str) -> list[str]:
@@ -214,10 +210,10 @@ def function_map(rows: dict[str, list[tuple[int, str]]]) -> str:
             body.append(f'<path d="M{x + 3} {line - 5}h5" stroke="{SAND}" stroke-width="5"/>')
         body.append(text(x + 19, line, label))
     y += 36 + (len(used) - 1) // 5 * 24
-    remarks = ("Blocks do not measure code size.", "English is missing: its function list is an unreviewed scan.")
+    remarks = ("Blocks do not measure code size.",)
     body += notes(y, *remarks)
     return page("Function map", "One block per function · left to right, in address order",
-                " ".join(["One block per function, in address order.", *words, *remarks]), body, y + 66)
+                " ".join(["One block per function, in address order.", *words, *remarks]), body, y + 46)
 
 
 def graphs(measurements: dict[str, Any]) -> dict[Path, str]:

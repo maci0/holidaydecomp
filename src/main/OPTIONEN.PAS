@@ -217,18 +217,21 @@ uses {$IFDEF WIN32}BACKGROU, {$ENDIF}
   PAUSE, HELP, ANIM, SOUND, WAVEFX, MAP;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000c0151 }
 { ADDRESS: MAIN 0x000c0151 }
 procedure TOptionsCloseButton.Activate;
 begin
   TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0163 }
 { ADDRESS: MAIN 0x000c0163 }
 procedure TOptionsDoneButton.Activate;
 begin
   TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0175 }
 { ADDRESS: MAIN 0x000c0175 }
 procedure TOptionsScoresButton.Activate;
 begin
@@ -238,6 +241,7 @@ begin
   TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
 end;
 
+{ ADDRESS: ENGLISH 0x000c01ab }
 { ADDRESS: MAIN 0x000c01ab }
 procedure TOptionsCreditsButton.Activate;
 begin
@@ -245,6 +249,7 @@ begin
   CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;
 end;
 
+{ ADDRESS: ENGLISH 0x000c01dc }
 { ADDRESS: MAIN 0x000c01dc }
 procedure TOptionsMusicEnabledToggle.Activate;
 begin
@@ -261,6 +266,7 @@ var
   SelectedTrack: Word absolute MAP.SelectedMusicTrack;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000c01fa }
 { ADDRESS: MAIN 0x000c01fa }
 procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);
 begin
@@ -271,42 +277,49 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000c0224 }
 { ADDRESS: MAIN 0x000c0224 }
 procedure TOptionsTrack1EnabledToggle.Activate;
 begin
   UpdateMusicTrackEnabled(1, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c0239 }
 { ADDRESS: MAIN 0x000c0239 }
 procedure TOptionsTrack2EnabledToggle.Activate;
 begin
   UpdateMusicTrackEnabled(2, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c024e }
 { ADDRESS: MAIN 0x000c024e }
 procedure TOptionsTrack3EnabledToggle.Activate;
 begin
   UpdateMusicTrackEnabled(3, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c0263 }
 { ADDRESS: MAIN 0x000c0263 }
 procedure TOptionsTrack4EnabledToggle.Activate;
 begin
   UpdateMusicTrackEnabled(4, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c0278 }
 { ADDRESS: MAIN 0x000c0278 }
 procedure TOptionsTrack5EnabledToggle.Activate;
 begin
   UpdateMusicTrackEnabled(5, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c028d }
 { ADDRESS: MAIN 0x000c028d }
 procedure TOptionsTrack6EnabledToggle.Activate;
 begin
   UpdateMusicTrackEnabled(6, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c02a2 }
 { ADDRESS: MAIN 0x000c02a2 }
 procedure TOptionsTrack7EnabledToggle.Activate;
 begin
@@ -314,6 +327,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000c02b7 }
 { ADDRESS: MAIN 0x000c02b7 }
 procedure SelectMusicTrack(TrackNumber: Word; var Selected: Byte);
 type
@@ -367,120 +381,140 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000c044f }
 { ADDRESS: MAIN 0x000c044f }
 procedure TOptionsTrack1SelectionToggle.Activate;
 begin
   SelectMusicTrack(1, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c0464 }
 { ADDRESS: MAIN 0x000c0464 }
 procedure TOptionsTrack2SelectionToggle.Activate;
 begin
   SelectMusicTrack(2, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c0479 }
 { ADDRESS: MAIN 0x000c0479 }
 procedure TOptionsTrack3SelectionToggle.Activate;
 begin
   SelectMusicTrack(3, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c048e }
 { ADDRESS: MAIN 0x000c048e }
 procedure TOptionsTrack4SelectionToggle.Activate;
 begin
   SelectMusicTrack(4, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c04a3 }
 { ADDRESS: MAIN 0x000c04a3 }
 procedure TOptionsTrack5SelectionToggle.Activate;
 begin
   SelectMusicTrack(5, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c04b8 }
 { ADDRESS: MAIN 0x000c04b8 }
 procedure TOptionsTrack6SelectionToggle.Activate;
 begin
   SelectMusicTrack(6, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c04cd }
 { ADDRESS: MAIN 0x000c04cd }
 procedure TOptionsTrack7SelectionToggle.Activate;
 begin
   SelectMusicTrack(7, Selected);
 end;
 
+{ ADDRESS: ENGLISH 0x000c04e2 }
 { ADDRESS: MAIN 0x000c04e2 }
 procedure TOptionsMidiVolumeSlider.Activate;
 begin
   SetMidiOutputVolume(Value);
 end;
 
+{ ADDRESS: ENGLISH 0x000c04f9 }
 { ADDRESS: MAIN 0x000c04f9 }
 procedure TOptionsSoundEffectsEnabledToggle.Activate;
 begin
   GameFeatureFlags[FeatureSoundEffects] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c050b }
 { ADDRESS: MAIN 0x000c050b }
 procedure TOptionsWaveVolumeSlider.Activate;
 begin
   SetWaveOutputVolume(Value);
 end;
 
+{ ADDRESS: ENGLISH 0x000c0522 }
 { ADDRESS: MAIN 0x000c0522 }
 procedure TOptionsNewsAudioEnabledToggle.Activate;
 begin
   NewsAudioAndPauseFlags[NewsAudioEnabledFlag] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0534 }
 { ADDRESS: MAIN 0x000c0534 }
 procedure TOptionsNewsVolumeSlider.Activate;
 begin
   MAP.NewsVolume := Value;
 end;
 
+{ ADDRESS: ENGLISH 0x000c054d }
 { ADDRESS: MAIN 0x000c054d }
 procedure TOptionsNewsCategory0EnabledToggle.Activate;
 begin
   NewsCategoryFlags01[0] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c055f }
 { ADDRESS: MAIN 0x000c055f }
 procedure TOptionsNewsCategory1EnabledToggle.Activate;
 begin
   NewsCategoryFlags01[1] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0571 }
 { ADDRESS: MAIN 0x000c0571 }
 procedure TOptionsNewsCategory2EnabledToggle.Activate;
 begin
   NewsCategoryFlags23[0] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0583 }
 { ADDRESS: MAIN 0x000c0583 }
 procedure TOptionsNewsCategory3EnabledToggle.Activate;
 begin
   NewsCategoryFlags23[1] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0595 }
 { ADDRESS: MAIN 0x000c0595 }
 procedure TOptionsAutoFinanceDisplayToggle.Activate;
 begin
   GameFeatureFlags[FeatureAutoFinanceDisplay] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c05a7 }
 { ADDRESS: MAIN 0x000c05a7 }
 procedure TOptionsAuctionStartPromptToggle.Activate;
 begin
   GameFeatureFlags[FeatureAuctionStartPrompt] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c05b9 }
 { ADDRESS: MAIN 0x000c05b9 }
 procedure TOptionsContextHintsEnabledToggle.Activate;
 begin
   GameFeatureFlags[FeatureContextHints] := Selected;
 end;
 
+{ ADDRESS: ENGLISH 0x000c05cb }
 { ADDRESS: MAIN 0x000c05cb }
 procedure TOptionsAnimationsEnabledToggle.Activate;
 begin
@@ -501,12 +535,14 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0619 }
 { ADDRESS: MAIN 0x000c0619 }
 procedure TOptionsGameSpeedSlider.Activate;
 begin
   DATEN.GameSpeedPeriod := 100 - Value;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0637 }
 { ADDRESS: MAIN 0x000c0637 }
 procedure TOptionsDisastersEnabledToggle.Activate;
 begin
@@ -515,6 +551,7 @@ begin
     PlayerRatingPenaltyFlag := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0656 }
 { ADDRESS: MAIN 0x000c0656 }
 procedure TOptionsOwnershipOverlayToggle.Activate;
 begin
@@ -529,6 +566,7 @@ begin
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000c06ba }
 { ADDRESS: MAIN 0x000c06ba }
 procedure TOptionsRatingOverlayToggle.Activate;
 begin
@@ -543,6 +581,7 @@ begin
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000c071e }
 { ADDRESS: MAIN 0x000c071e }
 procedure TOptionsNoOverlayToggle.Activate;
 begin
@@ -557,11 +596,13 @@ begin
   SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0782 }
 { ADDRESS: MAIN 0x000c0782 }
 procedure TOptionenform.FormShow(Sender: TObject);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x000c0789 }
 { ADDRESS: MAIN 0x000c0789 }
 procedure TOptionenform.ShowOptionsWindow;
 begin
@@ -683,11 +724,13 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0e79 }
 { ADDRESS: MAIN 0x000c0e79 }
 procedure TOptionenform.FormHide(Sender: TObject);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x000c0e80 }
 { ADDRESS: MAIN 0x000c0e80 }
 procedure TOptionenform.CloseOptionsWindow;
 begin
@@ -700,6 +743,7 @@ begin
   Close;
 end;
 
+{ ADDRESS: ENGLISH 0x000c0ed0 }
 { ADDRESS: MAIN 0x000c0ed0 }
 procedure TOptionenform.LoadOptionsText;
 var
@@ -803,6 +847,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000c14f1 }
 { ADDRESS: MAIN 0x000c14f1 }
 procedure TOptionenform.InitializeOptionsWindow;
 begin
@@ -942,6 +987,7 @@ begin
   LoadOptionsText;
 end;
 
+{ ADDRESS: ENGLISH 0x000c231c }
 { ADDRESS: MAIN 0x000c231c }
 procedure TOptionenform.ReleaseOptionsBitmaps;
 begin
@@ -962,6 +1008,7 @@ begin
   SliderTrackBitmap.Free;
 end;
 
+{ ADDRESS: ENGLISH 0x000c2404 }
 { ADDRESS: MAIN 0x000c2404 }
 procedure TOptionenform.bildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1017,6 +1064,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000c29f0 }
 { ADDRESS: MAIN 0x000c29f0 }
 procedure TOptionenform.bildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1034,6 +1082,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000c2b17 }
 { ADDRESS: MAIN 0x000c2b17 }
 procedure TOptionenform.bildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1048,6 +1097,7 @@ begin
     Height := Drag.SavedHeight;
 end;
 
+{ ADDRESS: ENGLISH 0x000c2c72 }
 { ADDRESS: MAIN 0x000c2c72 }
 procedure TOptionenform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -1151,6 +1201,7 @@ begin
   bild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000c33cb }
 { ADDRESS: MAIN 0x000c33cb }
 procedure TOptionenform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

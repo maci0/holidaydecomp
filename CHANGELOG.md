@@ -6,6 +6,7 @@
 - Plus: opening the building menu no longer leaves the map black, or with black columns on the guest's screen of a LAN game.
 - A running LAN game sends 81 to 88% fewer bytes of its own, 41 to 48% fewer with TCP/IP headers, and spends about 75% less time on each game tick, on both computers (measured against commit `08f2a22f`).
 - The LAN protocol changed: both players need this release. Saved LAN games still load.
+- The status graphs count only the game's own functions and show library code separately. All 1,268 German and 1,290 English ones now have their address, size and a byte-exact verdict; before, the English list was an unreviewed scan.
 
 ## 0.35.0
 

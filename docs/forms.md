@@ -1,6 +1,6 @@
 # Form reconstruction
 
-[German](../src/forms/main/README.md) and [English](../src/forms/english/README.md) indexes list layouts, shared Pascal owners, handlers and bound native addresses from their metadata namespaces; unbound English handlers stay unbound.
+[German](../src/forms/main/README.md) and [English](../src/forms/english/README.md) indexes list layouts, shared Pascal owners, handlers and bound native addresses from their metadata namespaces.
 
 ## What is tracked
 

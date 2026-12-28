@@ -172,6 +172,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000202a2 }
 { ADDRESS: MAIN 0x00002241 }
 procedure THintergrund.AppOnActivate(Sender: TObject);
 begin
@@ -180,6 +181,7 @@ begin
   else RaiseDialogsOverPicture{$ENDIF};
 end;
 
+{ ADDRESS: ENGLISH 0x000202b5 }
 { ADDRESS: MAIN 0x00002254 }
 procedure THintergrund.FormShow(Sender: TObject);
 begin
@@ -759,6 +761,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00021c3f }
 { ADDRESS: MAIN 0x00003938 }
 procedure THintergrund.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -772,6 +775,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00021cbe }
 { ADDRESS: MAIN 0x000039b7 }
 procedure THintergrund.FilmPanelClick(Sender: TObject);
 begin
@@ -787,24 +791,28 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00021d3d }
 { ADDRESS: MAIN 0x00003a36 }
 procedure THintergrund.backgroundimageClick(Sender: TObject);
 begin
   FilmPanelClick(Sender);
 end;
 
+{ ADDRESS: ENGLISH 0x00021d54 }
 { ADDRESS: MAIN 0x00003a4d }
 procedure THintergrund.FormCreate(Sender: TObject);
 begin
   Application.OnActivate := AppOnActivate;
 end;
 
+{ ADDRESS: ENGLISH 0x00021d7e }
 { ADDRESS: MAIN 0x00003a77 }
 procedure THintergrund.FormActivate(Sender: TObject);
 begin
   AppOnActivate(Sender);
 end;
 
+{ ADDRESS: ENGLISH 0x00021d95 }
 { ADDRESS: MAIN 0x00003a8e }
 procedure THintergrund.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

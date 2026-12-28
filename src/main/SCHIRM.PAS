@@ -164,6 +164,7 @@ var
   BackgroundStartup: PBackgroundStartupTimerView absolute MAP.BackgroundFormPtr;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00040456 }
 { ADDRESS: MAIN 0x00040456 }
 procedure TMainCompassToggle.Activate;
 begin
@@ -173,6 +174,7 @@ begin
     KOMPASS.TKompassform(MAP.CompassFormPtr).CollapseCompass;
 end;
 
+{ ADDRESS: ENGLISH 0x00040480 }
 { ADDRESS: MAIN 0x00040480 }
 procedure TMainCloseButton.Activate;
 begin
@@ -180,18 +182,21 @@ begin
     TForm(MAP.EndFormPtr).Show;
 end;
 
+{ ADDRESS: ENGLISH 0x0004049e }
 { ADDRESS: MAIN 0x0004049e }
 procedure TMainMinimizeButton.Activate;
 begin
   Application.Minimize;
 end;
 
+{ ADDRESS: ENGLISH 0x000404b0 }
 { ADDRESS: MAIN 0x000404b0 }
 procedure THauptschirm.RedrawMainMap;
 begin
   RenderFullMapView;
 end;
 
+{ ADDRESS: ENGLISH 0x000404bc }
 { ADDRESS: MAIN 0x000404bc }
 procedure THauptschirm.ShowInfoBoxAtCursor;
 var
@@ -207,18 +212,21 @@ begin
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).ShowInfoBoxByCursor(CellAndAnchor[3], CellAndAnchor[2], PackedTile);
 end;
 
+{ ADDRESS: ENGLISH 0x0004050b }
 { ADDRESS: MAIN 0x0004050b }
 procedure THauptschirm.HideMainInfoBox;
 begin
   INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
 end;
 
+{ ADDRESS: ENGLISH 0x0004051d }
 { ADDRESS: MAIN 0x0004051d }
 procedure THauptschirm.InfoboxOKButtonClick(Sender: TObject);
 begin
   HideMainInfoBox;
 end;
 
+{ ADDRESS: ENGLISH 0x0004052e }
 { ADDRESS: MAIN 0x0004052e }
 procedure THauptschirm.InfoboxInselbuttonClick(Sender: TObject);
 begin
@@ -226,11 +234,13 @@ begin
   IslandInfoButtonHook;
 end;
 
+{ ADDRESS: ENGLISH 0x00040549 }
 { ADDRESS: MAIN 0x00040549 }
 procedure THauptschirm.InselboxOkbuttonClick(Sender: TObject);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00040550 }
 { ADDRESS: MAIN 0x00040550 }
 procedure THauptschirm.IslandInfoButtonHook;
 var
@@ -238,22 +248,26 @@ var
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00040558 }
 { ADDRESS: MAIN 0x00040558 }
 procedure THauptschirm.GlobalboxOkbuttonClick(Sender: TObject);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x0004055f }
 { ADDRESS: MAIN 0x0004055f }
 procedure THauptschirm.GlobalInfoButtonHook;
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00040566 }
 { ADDRESS: MAIN 0x00040566 }
 procedure THauptschirm.InfoboxGlobalbuttonClick(Sender: TObject);
 begin
   GlobalInfoButtonHook;
 end;
 
+{ ADDRESS: ENGLISH 0x00040577 }
 { ADDRESS: MAIN 0x00040577 }
 procedure THauptschirm.CloseButtonDblClick(Sender: TObject);
 begin
@@ -261,12 +275,14 @@ begin
     TForm(MAP.EndFormPtr).Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00040595 }
 { ADDRESS: MAIN 0x00040595 }
 procedure THauptschirm.MinimizeButtonClick(Sender: TObject);
 begin
   Application.Minimize;
 end;
 
+{ ADDRESS: ENGLISH 0x000405a7 }
 { ADDRESS: MAIN 0x000405a7 }
 procedure THauptschirm.RefreshMainMapScrollbars;
 begin
@@ -302,6 +318,7 @@ begin
   DrawHorizontalMapScrollbarThumb;
 end;
 
+{ ADDRESS: ENGLISH 0x0004067c }
 { ADDRESS: MAIN 0x0004067c }
 procedure THauptschirm.RestoreMapScrollbarBackgrounds;
 begin
@@ -309,6 +326,7 @@ begin
   RestoreHorizontalMapScrollbarBackground;
 end;
 
+{ ADDRESS: ENGLISH 0x00040697 }
 { ADDRESS: MAIN 0x00040697 }
 procedure THauptschirm.SetViewportOriginFromScrollCoordinates;
 begin
@@ -317,6 +335,7 @@ begin
   MAP.ViewportParityBias := (ScrollCoordinateX + MAP.LastMapTileIndex + ScrollCoordinateY) mod 2;
 end;
 
+{ ADDRESS: ENGLISH 0x000406f1 }
 { ADDRESS: MAIN 0x000406f1 }
 procedure THauptschirm.SetRoundedViewportOriginFromScrollCoordinates;
 begin
@@ -325,6 +344,7 @@ begin
   MAP.ViewportParityBias := (ScrollCoordinateX + MAP.LastMapTileIndex + ScrollCoordinateY) mod 2;
 end;
 
+{ ADDRESS: ENGLISH 0x0004074d }
 { ADDRESS: MAIN 0x0004074d }
 procedure THauptschirm.SetScrollCoordinatesFromViewportOrigin;
 begin
@@ -333,6 +353,7 @@ begin
   ScrollCoordinateY := LongInt(MAP.ViewportOriginXSigned) + LongInt(MAP.ViewportOriginYSigned);
 end;
 
+{ ADDRESS: ENGLISH 0x00040787 }
 { ADDRESS: MAIN 0x00040787 }
 procedure THauptschirm.RecenterMainMapViewport(MapX, MapY: Integer);
 begin
@@ -346,6 +367,7 @@ begin
   OverviewMapForm.MapBild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000407dc }
 { ADDRESS: MAIN 0x000407dc }
 procedure THauptschirm.ScrollMainMapViewport(DeltaX, DeltaY: Integer);
 {$IFDEF PLUS}
@@ -459,6 +481,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00040a55 }
 { ADDRESS: MAIN 0x00040a55 }
 procedure THauptschirm.InitializeVerticalMapScrollbar(Left, Top, Width, Height: Integer);
 var
@@ -476,6 +499,7 @@ begin
   WinProcs.BitBlt(DestinationDC, 0, 0, NSScrollbild.Width, NSScrollbild.Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x00040b0f }
 { ADDRESS: MAIN 0x00040b0f }
 procedure THauptschirm.SetVerticalMapScrollbarRange(Minimum, Maximum, Position: Word);
 begin
@@ -489,6 +513,7 @@ const
   ScrollArrowPixels = 16;
   ThumbTravelInset = 19;
 
+{ ADDRESS: ENGLISH 0x00040b38 }
 { ADDRESS: MAIN 0x00040b38 }
 function THauptschirm.VerticalMapScrollbarThumbY: LongInt;
 var
@@ -508,6 +533,7 @@ begin
   VerticalMapScrollbarThumbY := ThumbPosition;
 end;
 
+{ ADDRESS: ENGLISH 0x00040bf4 }
 { ADDRESS: MAIN 0x00040bf4 }
 procedure THauptschirm.DrawVerticalMapScrollbarThumb;
 var
@@ -520,6 +546,7 @@ begin
   NSScrollbild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00040c8b }
 { ADDRESS: MAIN 0x00040c8b }
 procedure THauptschirm.RestoreVerticalMapScrollbarBackground;
 var
@@ -531,6 +558,7 @@ begin
     SourceDC, 0, Integer(VerticalMapScrollbarThumbY), SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x00040cf7 }
 { ADDRESS: MAIN 0x00040cf7 }
 procedure THauptschirm.StepVerticalMapScrollbar(Delta: Integer);
 var
@@ -554,6 +582,7 @@ begin
   OverviewMapForm.MapBild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00040d92 }
 { ADDRESS: MAIN 0x00040d92 }
 procedure THauptschirm.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -600,6 +629,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00040fa2 }
 { ADDRESS: MAIN 0x00040fa2 }
 procedure THauptschirm.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -624,6 +654,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000410b6 }
 { ADDRESS: MAIN 0x000410b6 }
 procedure THauptschirm.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -650,6 +681,7 @@ begin
   MainScreenForm.AnimationsTimer.Tag := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x000411dd }
 { ADDRESS: MAIN 0x000411dd }
 procedure THauptschirm.InitializeHorizontalMapScrollbar(Left, Top, Width, Height: Integer);
 var
@@ -667,6 +699,7 @@ begin
   WinProcs.BitBlt(DestinationDC, 0, 0, WOScrollbild.Width, WOScrollbild.Height, SourceDC, 0, 0, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x00041297 }
 { ADDRESS: MAIN 0x00041297 }
 procedure THauptschirm.SetHorizontalMapScrollbarRange(Minimum, Maximum, Position: Word);
 begin
@@ -676,6 +709,7 @@ begin
   DrawHorizontalMapScrollbarThumb;
 end;
 
+{ ADDRESS: ENGLISH 0x000412c0 }
 { ADDRESS: MAIN 0x000412c0 }
 function THauptschirm.HorizontalMapScrollbarThumbX: LongInt;
 var
@@ -695,6 +729,7 @@ begin
   HorizontalMapScrollbarThumbX := ThumbPosition;
 end;
 
+{ ADDRESS: ENGLISH 0x0004137c }
 { ADDRESS: MAIN 0x0004137c }
 procedure THauptschirm.DrawHorizontalMapScrollbarThumb;
 var
@@ -707,6 +742,7 @@ begin
   WOScrollbild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00041413 }
 { ADDRESS: MAIN 0x00041413 }
 procedure THauptschirm.RestoreHorizontalMapScrollbarBackground;
 var
@@ -718,6 +754,7 @@ begin
     SourceDC, Integer(HorizontalMapScrollbarThumbX), 0, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x0004147f }
 { ADDRESS: MAIN 0x0004147f }
 procedure THauptschirm.StepHorizontalMapScrollbar(Delta: Integer);
 var
@@ -741,6 +778,7 @@ begin
   OverviewMapForm.MapBild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x0004151a }
 { ADDRESS: MAIN 0x0004151a }
 procedure THauptschirm.WOScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -787,6 +825,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x0004172a }
 { ADDRESS: MAIN 0x0004172a }
 procedure THauptschirm.WOScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -813,6 +852,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x0004181f }
 { ADDRESS: MAIN 0x0004181f }
 procedure THauptschirm.WOScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -844,12 +884,14 @@ begin
   MainScreenForm.AnimationsTimer.Tag := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00041946 }
 { ADDRESS: MAIN 0x00041946 }
 procedure THauptschirm.ButtonImageClick(Sender: TObject);
 begin
   HandleModeButtonClick;
 end;
 
+{ ADDRESS: ENGLISH 0x00041952 }
 { ADDRESS: MAIN 0x00041952 }
 procedure THauptschirm.ButtonImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -866,6 +908,7 @@ begin
   MAPCURS.ClearMouseHistoryHold;
 end;
 
+{ ADDRESS: ENGLISH 0x00041984 }
 { ADDRESS: MAIN 0x00041984 }
 procedure THauptschirm.HauptbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -932,6 +975,7 @@ begin
     Hauptbild.Cursor := crDefault;
 end;
 
+{ ADDRESS: ENGLISH 0x00041ae6 }
 { ADDRESS: MAIN 0x00041ae6 }
 procedure THauptschirm.HauptbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -958,6 +1002,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00041b31 }
 { ADDRESS: MAIN 0x00041b31 }
 procedure THauptschirm.HauptbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -983,6 +1028,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00041b8e }
 { ADDRESS: MAIN 0x00041b8e }
 procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -997,6 +1043,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00041bd9 }
 { ADDRESS: MAIN 0x00041bd9 }
 procedure THauptschirm.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -1026,6 +1073,7 @@ const
   HorizontalScrollbarRow = 9;
   CompassButtonRow = 10;
 
+{ ADDRESS: ENGLISH 0x00041c58 }
 { ADDRESS: MAIN 0x00041c58 }
 procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1034,6 +1082,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00041c79 }
 { ADDRESS: MAIN 0x00041c79 }
 procedure ApplyMainControlLayoutRow(Control: Pointer; RowIndex: Integer);
 begin
@@ -1058,6 +1107,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00041ce9 }
 { ADDRESS: MAIN 0x00041ce9 }
 procedure THauptschirm.ApplyMainWindowLayout;
 {$IFDEF PLUS}
@@ -1147,6 +1197,7 @@ begin
   ApplyMainControlLayoutRow(MainScreenForm.eckimage, CompassButtonRow);
 end;
 
+{ ADDRESS: ENGLISH 0x00041df3 }
 { ADDRESS: MAIN 0x00041df3 }
 procedure THauptschirm.RestoreMainWindowImageStrips;
 begin
@@ -1164,6 +1215,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00041e4f }
 { ADDRESS: MAIN 0x00041e4f }
 procedure THauptschirm.DrawMainWindowHeading;
 begin
@@ -1173,6 +1225,7 @@ begin
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionMainHeading]{$ENDIF});
 end;
 
+{ ADDRESS: ENGLISH 0x00041e9b }
 { ADDRESS: MAIN 0x00041e9b }
 procedure THauptschirm.AnimationsTimerTimer(Sender: TObject);
 type
@@ -1384,6 +1437,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000424a0 }
 { ADDRESS: MAIN 0x000424a0 }
 procedure PauseMainAnimationTimer;
 begin
@@ -1393,12 +1447,14 @@ begin
   MainScreenForm.AnimationsTimer.Enabled := False;
 end;
 
+{ ADDRESS: ENGLISH 0x000424b7 }
 { ADDRESS: MAIN 0x000424b7 }
 procedure ResumeMainAnimationTimer;
 begin
   MainScreenForm.AnimationsTimer.Enabled := True;
 end;
 
+{ ADDRESS: ENGLISH 0x00042501 }
 { ADDRESS: MAIN 0x00042501 }
 procedure THauptschirm.InitializeMainWindowControls;
 const
@@ -1478,6 +1534,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x0004283b }
 { ADDRESS: MAIN 0x0004283b }
 procedure THauptschirm.ActivateMainWindowAfterStartup;
 begin
@@ -1531,6 +1588,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00042866 }
 { ADDRESS: MAIN 0x00042866 }
 procedure THauptschirm.FormShow(Sender: TObject);
 {$IFNDEF WIN32}
@@ -1549,6 +1607,7 @@ begin
   DARSTELL.RenderFullMapView;
 end;
 
+{ ADDRESS: ENGLISH 0x000428bf }
 { ADDRESS: MAIN 0x000428bf }
 procedure THauptschirm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
@@ -1559,6 +1618,7 @@ begin
   Action := caFree;
 end;
 
+{ ADDRESS: ENGLISH 0x00042909 }
 { ADDRESS: MAIN 0x00042909 }
 procedure THauptschirm.WriteMainWindowState(var Stream: file);
 begin
@@ -1587,6 +1647,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00042b1d }
 { ADDRESS: MAIN 0x00042b1d }
 procedure THauptschirm.ReadMainWindowState(var Stream: file);
 begin
@@ -1615,12 +1676,14 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00042e09 }
 { ADDRESS: MAIN 0x00042e09 }
 procedure THauptschirm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
   UnusedFrameWord: Word;
 
 {$F-}
+  { ADDRESS: ENGLISH 0x00042d31 }
   { ADDRESS: MAIN 0x00042d31 }
   procedure RotateMapAndRefreshCompass(Orientation: Byte);
   begin
@@ -1628,6 +1691,7 @@ var
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   end;
 
+  { ADDRESS: ENGLISH 0x00042d4c }
   { ADDRESS: MAIN 0x00042d4c }
   procedure ScrollMapFromKeyboard(DeltaX, DeltaY: Integer);
   begin
@@ -1641,6 +1705,7 @@ var
     end;
   end;
 
+  { ADDRESS: ENGLISH 0x00042daa }
   { ADDRESS: MAIN 0x00042daa }
   procedure ToggleModeButtonFromKeyboard(ModeIndex: Byte);
 {$IFNDEF WIN32}
@@ -1802,6 +1867,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000431af }
 { ADDRESS: MAIN 0x00043214 }
 procedure THauptschirm.eckimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1809,6 +1875,7 @@ begin
     eckimage.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000431e7 }
 { ADDRESS: MAIN 0x0004324c }
 procedure THauptschirm.CloseBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1816,6 +1883,7 @@ begin
     CloseBild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00043221 }
 { ADDRESS: MAIN 0x00043286 }
 procedure THauptschirm.CloseBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1823,6 +1891,7 @@ begin
     CloseBild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x0004325b }
 { ADDRESS: MAIN 0x000432c0 }
 procedure THauptschirm.KleinbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1830,6 +1899,7 @@ begin
     Kleinbild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00043295 }
 { ADDRESS: MAIN 0x000432fa }
 procedure THauptschirm.KleinbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin

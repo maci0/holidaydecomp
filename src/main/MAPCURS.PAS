@@ -20,6 +20,7 @@ implementation
 uses {$IFDEF PLUS}MAPRENDER, PLUSVIEW, {$ENDIF}
   Controls, WinProcs, WinTypes, DATEN, SCHIRM, GFX, DARSTELL, MAP;
 
+{ ADDRESS: ENGLISH 0x0003362e }
 { ADDRESS: MAIN 0x00033904 }
 procedure UpdateHoveredMainMenuItem;
 var
@@ -43,6 +44,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x0003363c }
 { ADDRESS: MAIN 0x0003394e }
 function GetMainMenuItemUnderCursor: ShortInt;
 var
@@ -78,6 +80,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x0003369f }
 { ADDRESS: MAIN 0x0003399a }
 procedure ClearMouseHistoryHold;
 type
@@ -92,6 +95,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000336b8 }
 { ADDRESS: MAIN 0x000339b3 }
 procedure UpdateHoveredMapTile;
 begin
@@ -99,6 +103,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000336c7 }
 { ADDRESS: MAIN 0x000339c2 }
 procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 var
@@ -207,6 +212,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00033a92 }
 { ADDRESS: MAIN 0x00033d8d }
 procedure ReadCursorMapCell(var OutputPoint);
 var
@@ -216,6 +222,7 @@ begin
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 
+{ ADDRESS: ENGLISH 0x00033ab2 }
 { ADDRESS: MAIN 0x00033dad }
 procedure ReadCursorMapCellAbovePointer(var OutputPoint);
 var
@@ -226,6 +233,7 @@ begin
   ScreenPointToMapCell(CursorPos.Y, CursorPos.X, OutputPoint);
 end;
 
+{ ADDRESS: ENGLISH 0x00033adb }
 { ADDRESS: MAIN 0x00033dd6 }
 procedure WriteCursorState(var StateFile: file);
 begin
@@ -238,6 +246,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00033b4b }
 { ADDRESS: MAIN 0x00033e46 }
 procedure ReadCursorState(var StateFile: file);
 begin

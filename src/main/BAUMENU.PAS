@@ -177,6 +177,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00030174 }
 { ADDRESS: MAIN 0x0003015f }
 function TBaumenue.HitTestBuildMenuControl(X, Y: Integer; ControlIndex: ShortInt): Boolean;
 begin
@@ -185,6 +186,7 @@ begin
     ControlBounds^[LayoutIndex, ControlIndex].Right, ControlBounds^[LayoutIndex, ControlIndex].Bottom);
 end;
 
+{ ADDRESS: ENGLISH 0x0003021d }
 { ADDRESS: MAIN 0x00030208 }
 procedure TBaumenue.BaumenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -252,6 +254,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00030476 }
 { ADDRESS: MAIN 0x00030461 }
 procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -268,6 +271,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000304fc }
 { ADDRESS: MAIN 0x000304e7 }
 procedure TBaumenue.BaumenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -350,6 +354,7 @@ begin
   PressedControl := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00030824 }
 { ADDRESS: MAIN 0x0003080f }
 procedure TBaumenue.LoadBuildMenuCaptionsAndBounds;
 var
@@ -426,6 +431,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00030e62 }
 { ADDRESS: MAIN 0x00030e4d }
 procedure TBaumenue.DrawBuildingPreview;
 var
@@ -444,6 +450,7 @@ var
   Frames: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionPointerStorage;
 
 {$F-}
+  { ADDRESS: ENGLISH 0x00030baf }
   { ADDRESS: MAIN 0x00030b9a }
   procedure BlitBuildPreviewTile(Tile, Bank: Word; X, Y: Integer);
   var
@@ -564,6 +571,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000310be }
 { ADDRESS: MAIN 0x000310a9 }
 procedure TBaumenue.DrawBuildingPreviewBackground;
 var
@@ -610,6 +618,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000311e3 }
 { ADDRESS: MAIN 0x000311ce }
 procedure TBaumenue.RestoreBuildMenuControlBitmap(ControlIndex: ShortInt);
 {$IFNDEF PLUS}
@@ -652,6 +661,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00031389 }
 { ADDRESS: MAIN 0x00031374 }
 procedure TBaumenue.RestoreBuildRotationButton;
 {$IFNDEF PLUS}
@@ -682,6 +692,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x0003147d }
 { ADDRESS: MAIN 0x00031468 }
 procedure TBaumenue.RestoreBuildMenuRect(X0, Y0, X1, Y1: Integer);
 {$IFNDEF PLUS}
@@ -704,6 +715,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00031517 }
 { ADDRESS: MAIN 0x00031502 }
 procedure TBaumenue.DrawBuildMenuControlText(ControlIndex: ShortInt; Alignment, FontIndex: Word; Text: string);
 begin
@@ -715,6 +727,7 @@ begin
     0, Alignment, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x000315f6 }
 { ADDRESS: MAIN 0x000315e1 }
 procedure TBaumenue.DrawBuildMenuButtonLabel(ControlIndex: ShortInt; Caption: string);
 begin
@@ -725,6 +738,7 @@ begin
       ControlBounds^[LayoutIndex, ControlIndex].Left, 0, TextAlignCenter, Caption);
 end;
 
+{ ADDRESS: ENGLISH 0x000316dd }
 { ADDRESS: MAIN 0x000316c8 }
 procedure TBaumenue.DrawSelectedBuildingDetails;
 begin
@@ -767,6 +781,7 @@ end;
 const
   ChoiceRowHeight = 15;
 
+{ ADDRESS: ENGLISH 0x0003192c }
 { ADDRESS: MAIN 0x00031917 }
 procedure TBaumenue.DrawBuildChoiceRow(Row: Integer; Selected: Byte; Text: string);
 var
@@ -783,6 +798,7 @@ begin
       RowTop, 200, 0, TextAlignLeft, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x00031a58 }
 { ADDRESS: MAIN 0x00031a43 }
 procedure TBaumenue.DrawBuildMenuChoiceList;
 var
@@ -807,6 +823,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00031b73 }
 { ADDRESS: MAIN 0x00031b5e }
 procedure TBaumenue.DrawBuildMenuModeLabels;
 begin
@@ -838,18 +855,21 @@ begin
   DrawBuildMenuChoiceList;
 end;
 
+{ ADDRESS: ENGLISH 0x00031d14 }
 { ADDRESS: MAIN 0x00031cff }
 procedure TBaumenue.RestoreBuildMenuCloseButton;
 begin
   RestoreBuildMenuControlBitmap(BuildCtrlClose);
 end;
 
+{ ADDRESS: ENGLISH 0x00031d27 }
 { ADDRESS: MAIN 0x00031d12 }
 procedure TBaumenue.ReleaseBuildRotationButton;
 begin
   RestoreBuildRotationButton;
 end;
 
+{ ADDRESS: ENGLISH 0x00031d38 }
 { ADDRESS: MAIN 0x00031d23 }
 procedure TBaumenue.RestoreBuildMenuKeepToolButton;
 begin
@@ -857,6 +877,7 @@ begin
   DrawBuildMenuButtonLabel(BuildCtrlKeepTool, ControlCaptions^[BuildCaptionKeepTool]);
 end;
 
+{ ADDRESS: ENGLISH 0x00031d65 }
 { ADDRESS: MAIN 0x00031d50 }
 procedure TBaumenue.RestoreBuildMenuCancelButton;
 begin
@@ -864,6 +885,7 @@ begin
   DrawBuildMenuButtonLabel(BuildCtrlCancel, ControlCaptions^[BuildCaptionCancel]);
 end;
 
+{ ADDRESS: ENGLISH 0x00031d92 }
 { ADDRESS: MAIN 0x00031d7d }
 procedure TBaumenue.DrawPressedBuildMenuCloseButton;
 {$IFNDEF PLUS}
@@ -894,6 +916,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00031e82 }
 { ADDRESS: MAIN 0x00031e6d }
 procedure TBaumenue.DrawPressedBuildRotationButton;
 {$IFNDEF PLUS}
@@ -924,6 +947,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00031f76 }
 { ADDRESS: MAIN 0x00031f61 }
 procedure TBaumenue.DrawPressedBuildMenuKeepToolButton;
 {$IFNDEF PLUS}
@@ -955,6 +979,7 @@ begin
   DrawBuildMenuButtonLabel(BuildCtrlKeepToolHit, ControlCaptions^[BuildCaptionKeepTool]);
 end;
 
+{ ADDRESS: ENGLISH 0x0003207e }
 { ADDRESS: MAIN 0x00032069 }
 procedure TBaumenue.DrawPressedBuildMenuCancelButton;
 {$IFNDEF PLUS}
@@ -986,6 +1011,7 @@ begin
   DrawBuildMenuButtonLabel(BuildCtrlCancelHit, ControlCaptions^[BuildCaptionCancel]);
 end;
 
+{ ADDRESS: ENGLISH 0x00032186 }
 { ADDRESS: MAIN 0x00032171 }
 procedure TBaumenue.DrawPressedBuildScrollUpButton;
 {$IFNDEF PLUS}
@@ -1016,12 +1042,14 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x0003227a }
 { ADDRESS: MAIN 0x00032265 }
 procedure TBaumenue.RestoreBuildScrollUpButton;
 begin
   RestoreBuildMenuControlBitmap(BuildCtrlScrollUp);
 end;
 
+{ ADDRESS: ENGLISH 0x0003228d }
 { ADDRESS: MAIN 0x00032278 }
 procedure TBaumenue.DrawPressedBuildScrollDownButton;
 {$IFNDEF PLUS}
@@ -1052,12 +1080,14 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00032381 }
 { ADDRESS: MAIN 0x0003236c }
 procedure TBaumenue.RestoreBuildScrollDownButton;
 begin
   RestoreBuildMenuControlBitmap(BuildCtrlScrollDown);
 end;
 
+{ ADDRESS: ENGLISH 0x00032394 }
 { ADDRESS: MAIN 0x0003237f }
 procedure TBaumenue.SelectBuildChoiceAtListY(ListY: Integer);
 begin
@@ -1074,6 +1104,7 @@ end;
 var
   ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
 
+{ ADDRESS: ENGLISH 0x0003240d }
 { ADDRESS: MAIN 0x000323f8 }
 procedure TBaumenue.AddBuildMenuChoice(BuildingKind: Byte);
 var
@@ -1112,6 +1143,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000326ce }
 { ADDRESS: MAIN 0x000326b9 }
 procedure TBaumenue.RemoveBuildMenuChoice(BuildingKind: Byte);
 const
@@ -1153,6 +1185,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00032a0c }
 { ADDRESS: MAIN 0x000329f7 }
 procedure TBaumenue.RefreshSelectedBuildingPreview;
 begin
@@ -1173,6 +1206,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00032a2c }
 { ADDRESS: MAIN 0x00032a17 }
 procedure TBaumenue.RefreshBuildMenuForActiveTool;
 begin
@@ -1205,6 +1239,7 @@ begin
   Baumenuebild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00032b16 }
 { ADDRESS: MAIN 0x00032b01 }
 procedure TBaumenue.ShowBuildMenuForActiveTool;
 begin
@@ -1243,6 +1278,7 @@ begin
   PlaySoundEffect(SoundWindowOpen);
 end;
 
+{ ADDRESS: ENGLISH 0x00032c86 }
 { ADDRESS: MAIN 0x00032c71 }
 procedure TBaumenue.CollapseBuildMenu;
 begin
@@ -1252,6 +1288,7 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
+{ ADDRESS: ENGLISH 0x00032d27 }
 { ADDRESS: MAIN 0x00032d12 }
 procedure TBaumenue.FormCreate(Sender: TObject);
 begin
@@ -1275,6 +1312,7 @@ begin
   MenuBitmaps.PressedScrollDown.LoadFromFile(MAP.BitmapDirectory + 'bmdownpr.BMP');
 end;
 
+{ ADDRESS: ENGLISH 0x00032fb7 }
 { ADDRESS: MAIN 0x00032fa2 }
 procedure TBaumenue.InitializeBuildMenu;
 var
@@ -1317,6 +1355,7 @@ begin
   Left := Integer(MAP.DisplayWidth) - Width - 1;
 end;
 
+{ ADDRESS: ENGLISH 0x0003318a }
 { ADDRESS: MAIN 0x00033175 }
 procedure TBaumenue.FormDestroy(Sender: TObject);
 begin
@@ -1331,6 +1370,7 @@ begin
   MenuBitmaps.PressedScrollDown.Free;
 end;
 
+{ ADDRESS: ENGLISH 0x00033218 }
 { ADDRESS: MAIN 0x00033203 }
 procedure TBaumenue.ReleaseBuildMenuTables;
 begin
@@ -1343,6 +1383,7 @@ begin
   Hide;
 end;
 
+{ ADDRESS: ENGLISH 0x000332a5 }
 { ADDRESS: MAIN 0x00033290 }
 procedure TBaumenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -1385,6 +1426,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0003338e }
 { ADDRESS: MAIN 0x00033350 }
 procedure TBaumenue.WriteBuildMenuState(var StateFile: file);
 begin
@@ -1405,6 +1447,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000334de }
 { ADDRESS: MAIN 0x000334a0 }
 procedure TBaumenue.ReadBuildMenuState(var StateFile: file);
 begin

@@ -134,7 +134,8 @@ end.
     def test_metadata_rows_keep_reviewed_names_and_retired_claims(self):
         mouse, ctor, retired = 0x180431, 0x180002, 0x180050
         (self.root / "src/main/function_structure.json").write_text(json.dumps(
-            [{"va": va, "size": 7, "name": f"native_{va:x}"} for va in (mouse, ctor, retired)]))
+            [{"va": va, "size": 7, "name": f"native_{va:x}"}
+             for va in sorted({*pascal_source.bindings("MAIN", self.root), retired})]))
         state = {
             ("MAIN", mouse): {"file": "src/main/UIBASE.PAS", "name": "Proc24_0431", "symbol": "TBitmapList.Mouse"},
             ("MAIN", retired): {"name": "Proc24_0050", "binding_history": [{
@@ -149,6 +150,18 @@ end.
         self.assertEqual(rows[ctor]["identity"]["name"], "TBitmapControl.Initialize")
         self.assertEqual(rows[ctor]["fields"]["note"], "Source body: empty stub; not a byte-match verdict.")
         self.assertEqual(rows[retired]["identity"], {})
+
+    def test_both_editions_of_the_program_bind_from_the_comments_on_top(self):
+        (self.root / "src/main/HOLIDAY.DPR").write_text("{ ADDRESS: ENGLISH 0x00000053 }\n" + PROGRAM + "{ ADDRESS: ENGLISH 0x00000063 }\n")
+        self.assertEqual(pascal_source.bindings("ENGLISH", self.root), {0x53: ("src/main/HOLIDAY.DPR", "HOLIDAY", False)})
+        self.assertIn(0x43, pascal_source.bindings("MAIN", self.root))
+
+    def test_a_comment_with_an_address_that_no_inventory_lists_is_refused(self):
+        (self.root / "src/main/function_structure.json").write_text("[]")
+        with patch.object(gen_rebrew_functions, "ROOT", self.root), \
+                patch.object(gen_rebrew_functions, "load_metadata", return_value={}), \
+                self.assertRaisesRegex(SystemExit, "MAIN address comments .* 0x43, 0x180002"):
+            gen_rebrew_functions.rows()
 
 
 if __name__ == "__main__":

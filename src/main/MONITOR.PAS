@@ -156,6 +156,7 @@ var
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000901bd }
 { ADDRESS: MAIN 0x000901bd }
 procedure PlayMonitorVideo(FileName: string);
 var
@@ -202,6 +203,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0009034f }
 { ADDRESS: MAIN 0x0009034f }
 procedure StopMonitorVideo;
 begin
@@ -219,6 +221,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000903c5 }
 { ADDRESS: MAIN 0x000903c5 }
 function FormatNewsMessage(NewsIndex: Word): string;
 type
@@ -293,6 +296,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0009077a }
 { ADDRESS: MAIN 0x0009077a }
 procedure CloseNewsMonitor;
 begin
@@ -329,6 +333,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0009087f }
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(NewsIndex: Word);
 var
@@ -364,6 +369,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00090a54 }
 { ADDRESS: MAIN 0x00090a54 }
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
   FirstAmount, SecondAmount, EventPoint: LongInt; CenterOnEvent: Boolean);
@@ -534,6 +540,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000912e9 }
 { ADDRESS: MAIN 0x000912e9 }
 procedure ShowNewsEntry(NewsIndex: Word);
 var
@@ -610,6 +617,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00091599 }
 { ADDRESS: MAIN 0x00091599 }
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
 begin
@@ -619,6 +627,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000915e6 }
 { ADDRESS: MAIN 0x000915e6 }
 procedure HandleMonitorImageMouseDown(X, Y: Integer);
 begin
@@ -671,6 +680,7 @@ begin
   MAP.NewsMonitorInputReady := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00091794 }
 { ADDRESS: MAIN 0x00091794 }
 procedure HandleMonitorImageMouseUp(X, Y: Integer);
 begin
@@ -729,6 +739,7 @@ begin
     DrawNewsEntry(MAP.SelectedNewsIndex);
 end;
 
+{ ADDRESS: ENGLISH 0x00091939 }
 { ADDRESS: MAIN 0x00091939 }
 procedure HandleMonitorTitleMouseDown(X, Y: Integer);
 begin
@@ -768,6 +779,7 @@ begin
   MAP.NewsMonitorInputReady := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00091a4b }
 { ADDRESS: MAIN 0x00091a4b }
 procedure HandleMonitorTitleMouseUp(X, Y: Integer);
 begin
@@ -794,6 +806,7 @@ begin
   MAP.NewsMonitorInputReady := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x00091b3e }
 { ADDRESS: MAIN 0x00091b3e }
 procedure UpdateNewsMonitorPlayback;
 type
@@ -899,6 +912,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00091ffd }
 { ADDRESS: MAIN 0x00091ffd }
 procedure LoadNewsMonitorResources;
 var
@@ -982,6 +996,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0009249d }
 { ADDRESS: MAIN 0x0009249d }
 procedure FreeNewsMonitorResources;
 var
@@ -998,6 +1013,7 @@ begin
   TObject(MAP.NewsAnimationBitmap).Free;
 end;
 
+{ ADDRESS: ENGLISH 0x00092524 }
 { ADDRESS: MAIN 0x00092524 }
 procedure WriteNewsMonitorState(var StateFile: file);
 begin
@@ -1020,6 +1036,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000925ea }
 { ADDRESS: MAIN 0x000925ea }
 procedure ReadNewsMonitorState(var StateFile: file);
 begin
@@ -1042,15 +1059,18 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000926b0 }
 { ADDRESS: MAIN 0x000926b0 }
 procedure TFernseher.FormShow(Sender: TObject);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x000926f6 }
 { ADDRESS: MAIN 0x000926f6 }
 procedure TFernseher.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 
 {$F-}
+  { ADDRESS: ENGLISH 0x000926b7 }
   { ADDRESS: MAIN 0x000926b7 }
   procedure StopTV;
   begin
@@ -1131,18 +1151,21 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x0009286b }
 { ADDRESS: MAIN 0x0009286b }
 procedure TFernseher.tvimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   HandleMonitorImageMouseDown(X, Y);
 end;
 
+{ ADDRESS: ENGLISH 0x0009287d }
 { ADDRESS: MAIN 0x0009287d }
 procedure TFernseher.tvimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   HandleMonitorImageMouseUp(X, Y);
 end;
 
+{ ADDRESS: ENGLISH 0x0009288f }
 { ADDRESS: MAIN 0x0009288f }
 procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1164,6 +1187,7 @@ begin
     HandleMonitorTitleMouseDown(X, Y);
 end;
 
+{ ADDRESS: ENGLISH 0x00092922 }
 { ADDRESS: MAIN 0x00092922 }
 procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1176,6 +1200,7 @@ begin
     HandleMonitorTitleMouseUp(X, Y);
 end;
 
+{ ADDRESS: ENGLISH 0x00092955 }
 { ADDRESS: MAIN 0x00092955 }
 procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1190,6 +1215,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000929e2 }
 { ADDRESS: MAIN 0x000929e2 }
 procedure TFernseher.FormHide(Sender: TObject);
 begin
@@ -1198,6 +1224,7 @@ begin
   SetWaveOutputVolume(MAP.WaveEffectsVolume);
 end;
 
+{ ADDRESS: ENGLISH 0x00092a05 }
 { ADDRESS: MAIN 0x00092a05 }
 procedure InitializeSessionOptions;
 begin
@@ -1314,6 +1341,7 @@ end;
 {$IFDEF PLUS}
 procedure LoadSavedGame(FileName: AnsiString; ForLan: Boolean);
 {$ELSE}
+{ ADDRESS: ENGLISH 0x00092a19 }
 { ADDRESS: MAIN 0x00092a19 }
 procedure LoadSavedGame(FileName: string);
 {$ENDIF}
@@ -1430,6 +1458,7 @@ end;
 {$IFDEF PLUS}
 procedure WriteGameSave(FileName: AnsiString; ForLan: Boolean);
 {$ELSE}
+{ ADDRESS: ENGLISH 0x00092bae }
 { ADDRESS: MAIN 0x00092bae }
 procedure SaveGameToFile(FileName: string);
 {$ENDIF}
@@ -1574,6 +1603,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00092d72 }
 { ADDRESS: MAIN 0x00092d72 }
 procedure SaveTerrainMapToFile(FileName: string);
 type
@@ -1597,6 +1627,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00092dff }
 { ADDRESS: MAIN 0x00092dff }
 procedure LoadBuildingPositions;
 var
@@ -1622,6 +1653,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00092ed8 }
 { ADDRESS: MAIN 0x00092ed8 }
 procedure LoadBuildingNumbers;
 type
@@ -1655,6 +1687,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00092fbd }
 { ADDRESS: MAIN 0x00092fbd }
 procedure LoadGroundPositions;
 var
@@ -1680,6 +1713,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00093098 }
 { ADDRESS: MAIN 0x00093098 }
 procedure LoadGroundNumbers;
 var
@@ -1705,6 +1739,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00093172 }
 { ADDRESS: MAIN 0x00093172 }
 procedure LoadGraphicPositions;
 var
@@ -1732,6 +1767,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00093256 }
 { ADDRESS: MAIN 0x00093256 }
 procedure LoadRoadPositions;
 var
@@ -1759,6 +1795,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00093339 }
 { ADDRESS: MAIN 0x00093339 }
 procedure LoadRiverPositions;
 var
@@ -1786,6 +1823,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0009341c }
 { ADDRESS: MAIN 0x0009341c }
 procedure LoadBuildingPrices;
 type
@@ -1821,6 +1859,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000934ee }
 { ADDRESS: MAIN 0x000934ee }
 procedure LoadBuildingData;
 type
@@ -1848,6 +1887,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0009358f }
 { ADDRESS: MAIN 0x0009358f }
 procedure LoadBuildingNames;
 var
@@ -1887,6 +1927,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000936b2 }
 { ADDRESS: MAIN 0x000936b2 }
 procedure LoadBuildingCategoryNames;
 var
@@ -1907,6 +1948,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0009375e }
 { ADDRESS: MAIN 0x0009375e }
 procedure LoadSabotageText;
 var
@@ -1929,6 +1971,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0009387c }
 { ADDRESS: MAIN 0x0009387c }
 procedure LoadErrorMessages;
 var

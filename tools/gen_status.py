@@ -55,7 +55,10 @@ def report(measure: bool = False) -> dict:
     fingerprint = source_hash()
     units = {f"src/main/{name}.PAS": Counter() for _, name, _, _ in unit_names.SOURCE_UNITS}
     totals = Counter()
+    english = Counter()
     for (module, _), entry in load_metadata(ROOT).items():
+        if module == "ENGLISH":
+            english["library" if entry.get("kind") == "LIBRARY" else "exact" if entry.get("status") == "EXACT" else "other"] += 1
         if module != "MAIN":
             continue
         file = entry.get("file")
@@ -107,6 +110,7 @@ def report(measure: bool = False) -> dict:
     return {
         "target": "main", "source_sha256": fingerprint,
         "source_files": len(source_paths()), "procedures": dict(sorted(totals.items())),
+        "english_procedures": dict(sorted(english.items())),
         "form_layouts": len(json.loads((ROOT / "src/forms/layouts.json").read_text())["forms"]),
         "units": [{"file": file, "candidate": counts["candidate"], "empty_stub": counts["empty_stub"]}
                   for file, counts in units.items()],
@@ -151,7 +155,10 @@ def render(data: dict) -> str:
         lines += ["No build measurement for these sources. Build locally, then run `make status-measure`.", ""]
     english = data.get("english_measurement")
     if english:
+        procedures = data["english_procedures"]
         lines += ["## English packaged image", "",
+                  f"Tracks **{sum(procedures.values())} native procedures**: {procedures.get('exact', 0)} recorded raw EXACT, "
+                  f"{procedures.get('library', 0)} library-derived, {procedures.get('other', 0)} other.", "",
                   f"Same-offset bytes: {english['same_offset_bytes']:,}/{english['reference_bytes']:,}. "
                   f"Complete-file equality: **{'yes' if english['raw_exact'] else 'no'}**.", "",
                   f"SHA-256: `{english['rebuilt_sha256']}`.", ""]

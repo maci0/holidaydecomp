@@ -14,6 +14,7 @@ from rebrew.metadata.binding_history import retired_binding
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original" / "holiday.exe"
+MODULES = ("MAIN", "ENGLISH")
 
 
 def layout() -> dict:
@@ -33,22 +34,24 @@ def layout() -> dict:
     }
 
 
-def rows() -> list[dict]:
-    inventory = json.loads((ROOT / "src/main/function_structure.json").read_text())
+def rows(module: str = "MAIN") -> list[dict]:
+    inventory = json.loads((ROOT / "src" / module.lower() / "function_structure.json").read_text())
     current = load_metadata(ROOT)
     bindings = {}
     names = {}
-    for va, (file, symbol, empty) in pascal_source.bindings("MAIN", ROOT).items():
+    for va, (file, symbol, empty) in pascal_source.bindings(module, ROOT).items():
         bindings[va] = (file, symbol, "empty stub" if empty else "candidate")
-        stored = current.get(("MAIN", va), {})
+        stored = current.get((module, va), {})
         if stored.get("file") == file and stored.get("symbol") == symbol:
             names[va] = stored.get("name", symbol)
+    if unknown := bindings.keys() - {int(native["va"]) for native in inventory}:
+        raise SystemExit(f"{module} address comments that the inventory does not list: {', '.join(map(hex, sorted(unknown)))}")
     result = []
     for native in inventory:
         va = int(native["va"])
-        stored = current.get(("MAIN", va), {})
+        stored = current.get((module, va), {})
         if retired_binding(stored):
-            result.append({"module": "MAIN", "va": va, "identity": {}, "fields": {
+            result.append({"module": module, "va": va, "identity": {}, "fields": {
                 "size": int(native["size"]), "note": stored.get("note", "Reviewed source claim retired."),
             }})
             continue
@@ -60,20 +63,7 @@ def rows() -> list[dict]:
             file, symbol, state = bindings[va]
             identity.update(file=file, name=names.get(va, symbol), symbol=symbol)
             fields["note"] = f"Source body: {state}; not a byte-match verdict."
-        result.append({"module": "MAIN", "va": va, "identity": identity, "fields": fields})
-    return result
-
-
-def english_renames() -> list[dict]:
-    """ENGLISH rows whose stored file or symbol disagrees with the `ADDRESS: ENGLISH` comment of
-    an already bound routine: a source rename. Unbound comments stay for Rebrew to record."""
-    current = load_metadata(ROOT)
-    result = []
-    for va, (file, symbol, _) in pascal_source.bindings("ENGLISH", ROOT).items():
-        stored = current.get(("ENGLISH", va), {})
-        if stored.get("symbol") and (stored.get("file"), stored.get("symbol")) != (file, symbol):
-            result.append({"module": "ENGLISH", "va": va,
-                           "identity": {"file": file, "name": symbol, "symbol": symbol}, "fields": {}})
+        result.append({"module": module, "va": va, "identity": identity, "fields": fields})
     return result
 
 
@@ -83,7 +73,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     directory = load_config(root=ROOT).metadata_dir
-    wanted = rows()
+    wanted = [row for module in MODULES for row in rows(module)]
     if args.check:
         current = load_metadata(directory)
         for row in wanted:
@@ -92,12 +82,10 @@ def main() -> int:
             if any(stored.get(key) != value for key, value in expected.items()):
                 print(f"Rebrew metadata is stale at {row['va']:#x}; run make metadata")
                 return 1
-        # English bindings are recorded through Rebrew; the comments must agree with them.
-        english = {va: (row["file"], row["symbol"]) for (module, va), row in current.items()
-                   if module == "ENGLISH" and row.get("file") and row.get("symbol")}
-        comments = {va: (file, symbol) for va, (file, symbol, _) in pascal_source.bindings("ENGLISH", ROOT).items()}
-        for va in sorted(english.keys() ^ comments.keys() | {va for va in english if english[va] != comments.get(va)}):
-            print(f"ENGLISH {va:#x}: metadata {english.get(va)} but source comment {comments.get(va)}")
+        stray = sorted(current.keys() - {(row["module"], row["va"]) for row in wanted})
+        stray = [(module, va) for module, va in stray if module in MODULES]
+        if stray:
+            print(f"Rebrew metadata has procedures that no inventory lists: {', '.join(f'{m} {va:#x}' for m, va in stray)}")
             return 1
         if ORIGINAL.exists():
             path = ROOT / "layout/main/segments.json"
@@ -109,9 +97,6 @@ def main() -> int:
         print(f"Would record {len(wanted)} native procedures")
     else:
         record_function_rows(directory, wanted, overwrite_name=True, updated_by="intake")
-        renames = english_renames()
-        if renames:
-            record_function_rows(directory, renames, overwrite_name=True, updated_by="intake")
         if ORIGINAL.exists():
             path = ROOT / "layout/main/segments.json"
             path.parent.mkdir(parents=True, exist_ok=True)

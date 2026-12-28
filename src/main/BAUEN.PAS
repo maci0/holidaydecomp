@@ -136,6 +136,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00160011 }
 { ADDRESS: MAIN 0x00150002 }
 procedure InitializeActorBuildSeeds;
 var
@@ -191,10 +192,12 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00160230 }
 { ADDRESS: MAIN 0x00150221 }
 function ComputeActorAuctionBidLimit(ActorIndex: Byte; Amount: LongInt): LongInt;
 var
   BidLimit: LongInt;
+  { ADDRESS: ENGLISH 0x00160176 }
   { ADDRESS: MAIN 0x00150167 }
   function ComputeRandomizedBidBudget: LongInt;
   var
@@ -249,6 +252,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00160382 }
 { ADDRESS: MAIN 0x00150373 }
 procedure InitializeAuctionBidLimits(Amount: LongInt);
 var
@@ -259,6 +263,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x001603b5 }
 { ADDRESS: MAIN 0x001503a6 }
 function MatchesBuildingChoiceRule(BuildingKind: Byte; RuleIndex: ShortInt): Boolean;
 begin
@@ -283,6 +288,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00160532 }
 { ADDRESS: MAIN 0x00150523 }
 procedure AddBuildingToMatchingChoices(BuildingKind: Byte);
 type
@@ -305,6 +311,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00160591 }
 { ADDRESS: MAIN 0x00150582 }
 function TryOffsetBuildCoordinate(var Coordinate: TBuildCoordinate; Distance, Direction: Byte): Boolean;
 var
@@ -338,6 +345,7 @@ begin
   TryOffsetBuildCoordinate := Success;
 end;
 
+{ ADDRESS: ENGLISH 0x0016065a }
 { ADDRESS: MAIN 0x0015064b }
 function ClassifyBuildRouteTile(TileY, TileX: Word): Byte;
 var
@@ -370,6 +378,7 @@ begin
   ClassifyBuildRouteTile := TileClass;
 end;
 
+{ ADDRESS: ENGLISH 0x00160799 }
 { ADDRESS: MAIN 0x0015078a }
 function SelectActorBuildingChoice(Actor: Byte): Boolean;
 var
@@ -434,12 +443,14 @@ begin
   SelectActorBuildingChoice := ChoiceSelected;
 end;
 
+{ ADDRESS: ENGLISH 0x00160996 }
 { ADDRESS: MAIN 0x00150987 }
 function ChooseActorBuildCategory(Actor: Byte): Boolean;
 var
   CandidateCoord: TBuildCoordinate;
   RegionId: Word;
   Region: SCHLUSS.PRegionState;
+  { ADDRESS: ENGLISH 0x00160936 }
   { ADDRESS: MAIN 0x00150927 }
   function TrySelectActorBuildCategory(RegionValue, Threshold: LongInt; CategoryIndex: ShortInt): Boolean;
   begin
@@ -491,6 +502,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00160cc5 }
 { ADDRESS: MAIN 0x00150cb6 }
 function HasActorRoadCoverage(Actor: Byte; TileX, TileY: Integer; Width, Height: Byte): Boolean;
 var
@@ -537,6 +549,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00160e3f }
 { ADDRESS: MAIN 0x00150e30 }
 function FindActorBuildSeedInRegion(Actor: Byte; var SeedCoord: TBuildCoordinate): Boolean;
 var
@@ -577,6 +590,7 @@ const
   MinimumIslandTiles = 200;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00161318 }
 { ADDRESS: MAIN 0x00151309 }
 function FindActorBuildSiteNearSeed(Actor: Byte; var SearchCoord: TBuildCoordinate): Boolean;
 const
@@ -588,8 +602,10 @@ var
   Attempts: Word;
   SiteFound: Boolean;
   SeedX, SeedY, CandidateX, CandidateY: Integer;
+  { ADDRESS: ENGLISH 0x00161278 }
   { ADDRESS: MAIN 0x00151269 }
   function IsValidActorBuildSite(SiteX, SiteY: Integer): Boolean;
+    { ADDRESS: ENGLISH 0x00160f76 }
     { ADDRESS: MAIN 0x00150f67 }
     function IsBuildFootprintTerrainClear: Boolean;
     var
@@ -612,9 +628,11 @@ var
               IsBuildFootprintTerrainClear := False;
     end;
 
+    { ADDRESS: ENGLISH 0x00161206 }
     { ADDRESS: MAIN 0x001511f7 }
     function MeetsActorBuildSiteRules: Boolean;
 
+      { ADDRESS: ENGLISH 0x001610a7 }
       { ADDRESS: MAIN 0x00151098 }
       function HasNearbyOwnedClass01Tile: Boolean;
       var
@@ -696,6 +714,7 @@ begin
   FindActorBuildSiteNearSeed := SiteFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00161405 }
 { ADDRESS: MAIN 0x001513f6 }
 function PrepareActorBuildSearchSeed(ActorIndex: Byte): Boolean;
 var
@@ -709,6 +728,7 @@ begin
   PrepareActorBuildSearchSeed := SeedFound;
 end;
 
+{ ADDRESS: ENGLISH 0x00161463 }
 { ADDRESS: MAIN 0x00151454 }
 function FindActorBuildingPlacement(ActorIndex: Byte): Boolean;
 var
@@ -722,6 +742,7 @@ begin
   FindActorBuildingPlacement := SiteFound;
 end;
 
+{ ADDRESS: ENGLISH 0x001614c1 }
 { ADDRESS: MAIN 0x001514b2 }
 procedure QueueBuildRouteStartsAroundFootprint(BuildingKind: Byte; FootprintOrigin: TBuildCoordinate; Actor: Byte);
 var
@@ -746,6 +767,7 @@ begin
       end;
 end;
 
+{ ADDRESS: ENGLISH 0x0016164a }
 { ADDRESS: MAIN 0x0015163b }
 function TryActorConstruction(Actor: Byte): Word;
 var
@@ -770,6 +792,7 @@ begin
   TryActorConstruction := PlacementResult;
 end;
 
+{ ADDRESS: ENGLISH 0x0016174a }
 { ADDRESS: MAIN 0x0015173b }
 function StepActorFootprintLeveling(Actor: Byte): Boolean;
 const
@@ -864,6 +887,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00161b19 }
 { ADDRESS: MAIN 0x00151b0a }
 function ExtendActorBuildRoute(Actor: Byte): Boolean;
 var
@@ -925,6 +949,7 @@ begin
   ExtendActorBuildRoute := RouteExtended;
 end;
 
+{ ADDRESS: ENGLISH 0x00161dfc }
 { ADDRESS: MAIN 0x00151ded }
 function SelectQueuedRouteStart(Actor: Byte): Boolean;
 type
@@ -965,6 +990,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00161f53 }
 { ADDRESS: MAIN 0x00151f44 }
 function TryPrepareQueuedBuildPosition(Actor: Byte): Boolean;
 var
@@ -1003,6 +1029,7 @@ begin
   TryPrepareQueuedBuildPosition := PositionFound;
 end;
 
+{ ADDRESS: ENGLISH 0x0016206f }
 { ADDRESS: MAIN 0x00152060 }
 function TryFindActorRoadBuildPoint(Actor: Byte): Boolean;
 var
@@ -1012,6 +1039,7 @@ begin
   TryFindActorRoadBuildPoint := PositionFound;
 end;
 
+{ ADDRESS: ENGLISH 0x0016208a }
 { ADDRESS: MAIN 0x0015207b }
 function FindActorStartingIsland(Actor: Byte): Boolean;
 const
@@ -1047,6 +1075,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001621ed }
 { ADDRESS: MAIN 0x001521de }
 function FindDifferentIslandForActor(Actor: Byte): Boolean;
 const
@@ -1089,6 +1118,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00162472 }
 { ADDRESS: MAIN 0x00152463 }
 procedure AdvanceActorBuildingState(Actor: Byte);
 const
@@ -1273,6 +1303,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00162a6f }
 { ADDRESS: MAIN 0x00152a60 }
 procedure BalanceActorLoans(ActorIndex: Byte);
 begin
@@ -1283,6 +1314,7 @@ begin
     TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActorIndex);
 end;
 
+{ ADDRESS: ENGLISH 0x00162aed }
 { ADDRESS: MAIN 0x00152ade }
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 var
@@ -1324,6 +1356,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00162cd0 }
 { ADDRESS: MAIN 0x00152cc1 }
 procedure AssignActorBuildingChoice(BuildingKind, ActorIndex: Byte);
 begin
@@ -1333,6 +1366,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00162d69 }
 { ADDRESS: MAIN 0x00152d5a }
 procedure AdvanceActorTaskState(Actor: Byte);
 const
@@ -1416,6 +1450,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0016303d }
 { ADDRESS: MAIN 0x0015302e }
 procedure StepNextActorTask;
 var
@@ -1430,6 +1465,7 @@ begin
       {$IFDEF PLUS} + DATEN.HumanCompanies - 1{$ENDIF});
 end;
 
+{ ADDRESS: ENGLISH 0x0016308f }
 { ADDRESS: MAIN 0x00153080 }
 procedure WriteBuildState(var StateFile: file);
 var
@@ -1468,6 +1504,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x001632fb }
 { ADDRESS: MAIN 0x001532ec }
 procedure ReadBuildState(var StateFile: file);
 var
@@ -1506,6 +1543,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00163567 }
 { ADDRESS: MAIN 0x00153558 }
 procedure ResetActorBuildStates;
 type
@@ -1552,6 +1590,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x001637e9 }
 { ADDRESS: MAIN 0x001537da }
 procedure LoadActorBuildingRules;
 type
@@ -1578,6 +1617,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0016389a }
 { ADDRESS: MAIN 0x0015388b }
 procedure InitializeBuildState;
 var
@@ -1625,6 +1665,7 @@ begin
   ResetActorBuildStates;
 end;
 
+{ ADDRESS: ENGLISH 0x00163a7b }
 { ADDRESS: MAIN 0x00153a6c }
 procedure ReleaseBuildState;
 var

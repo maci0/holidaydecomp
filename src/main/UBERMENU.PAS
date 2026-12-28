@@ -113,6 +113,7 @@ var
   Entries: PMenuEntryTable absolute MenuEntriesOffset;
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 
+{ ADDRESS: ENGLISH 0x00110123 }
 { ADDRESS: MAIN 0x00100123 }
 procedure RefreshMenu;
 begin
@@ -123,6 +124,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0011014c }
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuRepairButton.Activate;
 begin
@@ -146,6 +148,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0011017f }
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 begin
@@ -154,6 +157,7 @@ begin
       THauptschirm(MainScreenFormPtr).RecenterMainMapViewport(TileX, TileY);
 end;
 
+{ ADDRESS: ENGLISH 0x001101b2 }
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
 begin
@@ -184,6 +188,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00110235 }
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
 begin
@@ -214,6 +219,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001102bc }
 { ADDRESS: MAIN 0x001002bc }
 procedure TMenuCloseButton.Activate;
 begin
@@ -221,6 +227,7 @@ begin
   MenuForm.ReleaseMenuResources;
 end;
 
+{ ADDRESS: ENGLISH 0x001102d9 }
 { ADDRESS: MAIN 0x001002d9 }
 procedure DrawMenuRows(UnusedMode: Word);
 type
@@ -356,6 +363,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00110be9 }
 { ADDRESS: MAIN 0x00100be9 }
 procedure TMenuScrollBar.Activate;
 begin
@@ -363,6 +371,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00110bfb }
 { ADDRESS: MAIN 0x00100bfb }
 procedure DrawMenuModeHeader(SelectedMode: Integer);
 var
@@ -424,17 +433,20 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00110e8b }
 { ADDRESS: MAIN 0x00100e8b }
 procedure Tumenuform.MenuControlNoOp;
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00110e92 }
 { ADDRESS: MAIN 0x00100e92 }
 procedure Tumenuform.HideMenu;
 begin
   Hide;
 end;
 
+{ ADDRESS: ENGLISH 0x00110ea8 }
 { ADDRESS: MAIN 0x00100ea8 }
 procedure Tumenuform.ShowMenu;
 begin
@@ -465,6 +477,7 @@ begin
   MenuForm.Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00111141 }
 { ADDRESS: MAIN 0x00101141 }
 procedure Tumenuform.LoadMenuText;
 var
@@ -501,6 +514,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0011145f }
 { ADDRESS: MAIN 0x0010145f }
 procedure Tumenuform.InitializeMenu;
 const
@@ -577,6 +591,7 @@ begin
   Left := (Integer(DisplayWidth) - Width) div 2;
 end;
 
+{ ADDRESS: ENGLISH 0x00111b24 }
 { ADDRESS: MAIN 0x00101b24 }
 procedure Tumenuform.ReleaseMenuResources;
 begin
@@ -797,6 +812,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00112382 }
 { ADDRESS: MAIN 0x0010232a }
 function SelectConnectedConstructionTile(TileX, TileY: Word): Word;
 var
@@ -880,6 +896,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00112672 }
 { ADDRESS: MAIN 0x0010261a }
 function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var
@@ -938,6 +955,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00112889 }
 { ADDRESS: MAIN 0x00102831 }
 function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
 begin
@@ -1010,6 +1028,7 @@ begin
     CanExtendConstructionDragLine := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00112a30 }
 { ADDRESS: MAIN 0x001029d8 }
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
@@ -1027,6 +1046,7 @@ begin
     CanPlaceConstructionGroundTile := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00112ada }
 { ADDRESS: MAIN 0x00102a82 }
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 begin
@@ -1042,6 +1062,7 @@ begin
     CanPlaceConstructionCrossingTile := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00112b64 }
 { ADDRESS: MAIN 0x00102b0c }
 procedure PlaceConstructionGroundTile(TileX, TileY: Word);
 begin
@@ -1099,6 +1120,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00112ec2 }
 { ADDRESS: MAIN 0x00102e6a }
 procedure PlaceConstructionCrossingTile(TileX, TileY: Word);
 begin
@@ -1127,6 +1149,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00113082 }
 { ADDRESS: MAIN 0x0010302a }
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 begin
@@ -1148,6 +1171,7 @@ begin
     TerrainBaseKindMap^[TileX, TileY - 1] := SelectConnectedConstructionTile(TileX, TileY - 1);
 end;
 
+{ ADDRESS: ENGLISH 0x001131ed }
 { ADDRESS: MAIN 0x00103195 }
 procedure BeginConstructionLineDrag;
 begin
@@ -1164,6 +1188,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00113245 }
 { ADDRESS: MAIN 0x001031ed }
 procedure PlaceSelectedConstructionLine;
 var
@@ -1174,6 +1199,7 @@ begin
       LastPoint, ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x0011326e }
 { ADDRESS: MAIN 0x00103216 }
 function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
   var LastX, LastY: Byte; var NewlyOwnedTileCount: LongInt): Boolean;
@@ -1379,6 +1405,7 @@ begin
   TryPlaceOwnedTileLine := Changed;
 end;
 
+{ ADDRESS: ENGLISH 0x00113c94 }
 { ADDRESS: MAIN 0x00103c3c }
 procedure WriteConstructionDragState(var Stream: file);
 begin
@@ -1388,6 +1415,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00113cc5 }
 { ADDRESS: MAIN 0x00103c6d }
 procedure ReadConstructionDragState(var Stream: file);
 begin

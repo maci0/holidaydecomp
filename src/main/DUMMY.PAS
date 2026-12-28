@@ -40,6 +40,7 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
   WASNUN, PAUSE, HELP, SOUND, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000039ca }
 { ADDRESS: MAIN 0x00003c01 }
 procedure TDummyForm.InitializeDummyCloseImage;
 begin
@@ -60,6 +61,7 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00003ab5 }
 { ADDRESS: MAIN 0x00003cec }
 procedure TDummyForm.ReleaseDummyCloseImage;
 begin
@@ -67,6 +69,7 @@ begin
   Hide;
 end;
 
+{ ADDRESS: ENGLISH 0x00003ad5 }
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -76,6 +79,7 @@ begin
     BACKGROU.THintergrund(MAP.BackgroundFormPtr).FormKeyDown(Sender, Key, Shift);
 end;
 
+{ ADDRESS: ENGLISH 0x00003b1d }
 { ADDRESS: MAIN 0x00003d54 }
 function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
 type
@@ -88,6 +92,7 @@ begin
     ReadBoundedActorTileState := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00003b67 }
 { ADDRESS: MAIN 0x00003d9e }
 function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
 const
@@ -98,6 +103,7 @@ begin
   RandomRollBelowThreshold := LongInt(Random(RollRange) + 1) < Threshold;
 end;
 
+{ ADDRESS: ENGLISH 0x00003b92 }
 { ADDRESS: MAIN 0x00003dc9 }
 function ReadBoundedStructureTileKind(TileX, TileY: Integer): Integer;
 begin
@@ -107,6 +113,7 @@ begin
     ReadBoundedStructureTileKind := EmptyStructureTileKind;
 end;
 
+{ ADDRESS: ENGLISH 0x00003bd6 }
 { ADDRESS: MAIN 0x00003e0d }
 function ReadBoundedTerrainBaseKind(TileX, TileY: Integer): Integer;
 begin
@@ -116,6 +123,7 @@ begin
     ReadBoundedTerrainBaseKind := WaterTerrainKind;
 end;
 
+{ ADDRESS: ENGLISH 0x00003c1a }
 { ADDRESS: MAIN 0x00003e51 }
 function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;
 begin
@@ -125,6 +133,7 @@ begin
     ReadBoundedMaxCellHeight := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00003c56 }
 { ADDRESS: MAIN 0x00003e8d }
 function ReadBoundedTerrainSlopeKind(TileX, TileY: Integer): Integer;
 begin
@@ -134,6 +143,7 @@ begin
     ReadBoundedTerrainSlopeKind := FlatTerrainSlopeKind;
 end;
 
+{ ADDRESS: ENGLISH 0x00003c9a }
 { ADDRESS: MAIN 0x00003ed1 }
 function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;
 begin
@@ -143,6 +153,7 @@ begin
     ReadBoundedTileVisualVariant := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00003cde }
 { ADDRESS: MAIN 0x00003f15 }
 function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;
 begin

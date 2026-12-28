@@ -53,6 +53,7 @@ var
   CoordinateFrameBanks: ANIM.PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
+{ ADDRESS: ENGLISH 0x00130014 }
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
 const
@@ -485,6 +486,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0013124f }
 { ADDRESS: MAIN 0x0012124f }
 procedure UpdateMapToolPreview;
 begin
@@ -580,6 +582,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0013155b }
 { ADDRESS: MAIN 0x0012155b }
 procedure RenderMapToolPreview;
 var
@@ -659,6 +662,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00131836 }
 { ADDRESS: MAIN 0x00121836 }
 procedure RestoreObjectBackgroundRects;
 var
@@ -687,6 +691,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00131919 }
 { ADDRESS: MAIN 0x00121919 }
 procedure RestoreSortedObjectBackgroundRects;
 var
@@ -709,6 +714,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x00131a25 }
 { ADDRESS: MAIN 0x00121a25 }
 procedure SpawnActorsForTileKind(Coord: LongInt);
 type
@@ -935,6 +941,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00132373 }
 { ADDRESS: MAIN 0x00122373 }
 procedure SpawnWorldAndViewportActors;
 type
@@ -1209,6 +1216,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00132c1f }
 { ADDRESS: MAIN 0x00122c1f }
 function MatchesActorEventSite(ActorIndex: Word): Boolean;
 var
@@ -1235,6 +1243,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00132ce5 }
 { ADDRESS: MAIN 0x00122ce5 }
 procedure AdvanceActorEventState(ActorIndex: Word);
 type
@@ -1917,6 +1926,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00135293 }
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type

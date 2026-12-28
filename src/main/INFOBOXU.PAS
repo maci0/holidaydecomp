@@ -240,6 +240,7 @@ var
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   BuildingPrices: GFX.PBuildingPriceTable absolute MAP.BuildingPricesPtr;
 
+{ ADDRESS: ENGLISH 0x0007014b }
 { ADDRESS: MAIN 0x0007014b }
 procedure TInfobox2.DrawInfoBoxTextRow(RowIndex: ShortInt);
 const
@@ -333,6 +334,7 @@ begin
   LayoutWidth := GFX.MaxInt32(LayoutWidth, TextRows^[RowIndex].MinimumWindowWidth);
 end;
 
+{ ADDRESS: ENGLISH 0x0007098d }
 { ADDRESS: MAIN 0x0007098d }
 procedure TInfobox2.DrawInfoBoxReleasedButton(ButtonIndex: ShortInt);
 var
@@ -352,6 +354,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00070a44 }
 { ADDRESS: MAIN 0x00070a44 }
 procedure TInfobox2.DrawInfoBoxPressedButton(ButtonIndex: ShortInt);
 var
@@ -371,6 +374,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00070afe }
 { ADDRESS: MAIN 0x00070afe }
 procedure TInfobox2.PlaceInfoBoxButton(ButtonIndex: ShortInt);
 begin
@@ -383,6 +387,7 @@ begin
   DrawInfoBoxReleasedButton(ButtonIndex);
 end;
 
+{ ADDRESS: ENGLISH 0x00070b40 }
 { ADDRESS: MAIN 0x00070b40 }
 procedure TInfobox2.DrawInfoGroupHeader(Group: ShortInt);
 begin
@@ -398,6 +403,7 @@ begin
         HeaderWidth, 0, TextAlignLeft, Text);
 end;
 
+{ ADDRESS: ENGLISH 0x00070c00 }
 { ADDRESS: MAIN 0x00070c00 }
 procedure TInfobox2.DrawInfoGroupFooter(Group: ShortInt);
 begin
@@ -417,6 +423,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00070d3a }
 { ADDRESS: MAIN 0x00070d3a }
 procedure TInfobox2.DrawInfoGroup(Group: ShortInt);
 var
@@ -437,6 +444,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00070e13 }
 { ADDRESS: MAIN 0x00070e13 }
 procedure TInfobox2.LoadInfoBoxData;
 type
@@ -695,6 +703,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000717f3 }
 { ADDRESS: MAIN 0x000717f3 }
 procedure TInfobox2.InitializeInfoBoxEntryBitmaps;
 begin
@@ -745,6 +754,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00071899 }
 { ADDRESS: MAIN 0x00071899 }
 procedure TInfobox2.UpdateInfoBoxDescriptor;
 begin
@@ -809,6 +819,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00071a75 }
 { ADDRESS: MAIN 0x00071a75 }
 procedure TInfobox2.DrawVisibleInfoBoxSections;
 var
@@ -850,6 +861,7 @@ begin
       DrawInfoGroup(InfoBoxGroupClose);
 end;
 
+{ ADDRESS: ENGLISH 0x00071b92 }
 { ADDRESS: MAIN 0x00071b92 }
 procedure TInfobox2.RedrawInfoBox;
 var
@@ -915,6 +927,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00071ccf }
 { ADDRESS: MAIN 0x00071ccf }
 procedure TInfobox2.PositionAndShowInfoBox(AnchorX, AnchorY: Integer; MapPoint: LongInt);
 begin
@@ -964,6 +977,7 @@ begin
   Height := LayoutHeight;
 end;
 
+{ ADDRESS: ENGLISH 0x00071e83 }
 { ADDRESS: MAIN 0x00071e83 }
 procedure TInfobox2.ShowAtStoredPosition;
 begin
@@ -971,6 +985,7 @@ begin
   PositionAndShowInfoBox(Left, Top, SelectedPoint.PackedValue);
 end;
 
+{ ADDRESS: ENGLISH 0x00071eac }
 { ADDRESS: MAIN 0x00071eac }
 procedure TInfobox2.ShowInfoBoxByCursor(AnchorX, AnchorY: Integer; MapPoint: LongInt);
 begin
@@ -980,6 +995,7 @@ begin
   PositionAndShowInfoBox(AnchorX, AnchorY, MapPoint);
 end;
 
+{ ADDRESS: ENGLISH 0x00071ee0 }
 { ADDRESS: MAIN 0x00071ee0 }
 procedure TInfobox2.HideInfoBox;
 begin
@@ -990,6 +1006,7 @@ begin
   TForm(MainScreenFormPtr).BringToFront;
 end;
 
+{ ADDRESS: ENGLISH 0x00071f69 }
 { ADDRESS: MAIN 0x00071f69 }
 procedure TInfobox2.InitializeInfoBox;
 begin
@@ -1030,6 +1047,7 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00072302 }
 { ADDRESS: MAIN 0x00072302 }
 procedure TInfobox2.FreeInfoBoxResources;
 begin
@@ -1058,6 +1076,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00072478 }
 { ADDRESS: MAIN 0x00072478 }
 function PointInInfoBoxButton(X, Y: Integer; ButtonIndex: ShortInt): Boolean;
 begin
@@ -1103,6 +1122,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000724d6 }
 { ADDRESS: MAIN 0x000724d6 }
 procedure TInfobox2.DispatchInfoBoxAction(Action: ShortInt);
 var
@@ -1171,6 +1191,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00072742 }
 { ADDRESS: MAIN 0x00072742 }
 procedure TInfobox2.InfoimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1187,6 +1208,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000727b4 }
 { ADDRESS: MAIN 0x000727b4 }
 procedure TInfobox2.InfoimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1205,6 +1227,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x0007284b }
 { ADDRESS: MAIN 0x0007284b }
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var

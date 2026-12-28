@@ -37,6 +37,7 @@ var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   OverviewMapForm: UEMAP2.TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
 
+{ ADDRESS: ENGLISH 0x00003389 }
 { ADDRESS: MAIN 0x00022ac7 }
 procedure ActivateModeButton(ButtonIndex: ShortInt);
 begin
@@ -44,6 +45,7 @@ begin
   RefreshModeButtonBar;
 end;
 
+{ ADDRESS: ENGLISH 0x000033a0 }
 { ADDRESS: MAIN 0x00022ade }
 procedure DeactivateModeButton(ButtonIndex: ShortInt);
 begin
@@ -51,6 +53,7 @@ begin
   RefreshModeButtonBar;
 end;
 
+{ ADDRESS: ENGLISH 0x000033b7 }
 { ADDRESS: MAIN 0x00022af5 }
 procedure RefreshModeButtonBar;
 var
@@ -64,6 +67,7 @@ begin
   MainScreenForm.ButtonImage.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000033fd }
 { ADDRESS: MAIN 0x00022b3b }
 procedure RedrawModeButtons;
 begin
@@ -72,6 +76,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0000340e }
 { ADDRESS: MAIN 0x00022b4c }
 procedure ActivateMappedModeButton(ModeIndex: Word);
 begin
@@ -79,6 +84,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00003422 }
 { ADDRESS: MAIN 0x00022b60 }
 procedure RestoreBuildOrDefaultMode;
 begin
@@ -105,6 +111,7 @@ begin
   MAP.DragPreviewActiveFlag := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00003486 }
 { ADDRESS: MAIN 0x00022bc4 }
 procedure DeactivateModeAndSelectDefault(PreviousButtonIndex: Byte);
 begin
@@ -114,6 +121,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000034a3 }
 { ADDRESS: MAIN 0x00022be1 }
 procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
@@ -125,6 +133,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000034e2 }
 { ADDRESS: MAIN 0x00022c20 }
 procedure HandleModeButtonClick;
 begin
@@ -132,6 +141,7 @@ begin
   ToggleSelectedModeButton;
 end;
 
+{ ADDRESS: ENGLISH 0x0000354d }
 { ADDRESS: MAIN 0x00022c8b }
 procedure ToggleSelectedModeButton;
 begin
@@ -296,6 +306,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0000386b }
 { ADDRESS: MAIN 0x00022fa9 }
 procedure ResetModeButtonStates;
 var
@@ -305,6 +316,7 @@ begin
   MAP.ModeButtonStates[MapToolPointer] := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x00003890 }
 { ADDRESS: MAIN 0x00022fce }
 procedure WriteModeButtonStates(var StateFile: file);
 begin
@@ -313,6 +325,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000038ac }
 { ADDRESS: MAIN 0x00022fea }
 procedure ReadModeButtonStates(var StateFile: file);
 begin
@@ -322,10 +335,12 @@ begin
 end;
 
 {$IFDEF ENGLISH}
+{ ADDRESS: ENGLISH 0x000038c8 }
 procedure WriteSessionStateHook(var StateFile: file);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x000038cf }
 procedure ReadSessionStateHook(var StateFile: file);
 begin
 end;

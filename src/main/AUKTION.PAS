@@ -139,6 +139,7 @@ var
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00051112 }
 { ADDRESS: MAIN 0x000501d4 }
 function PointInAuctionRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
 begin
@@ -149,6 +150,7 @@ begin
     Tables.AuctionRegions[RegionIndex].Bottom);
 end;
 
+{ ADDRESS: ENGLISH 0x0005115f }
 { ADDRESS: MAIN 0x00050221 }
 procedure DrawAuctionAnimationFrame;
 begin
@@ -201,6 +203,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000513b4 }
 { ADDRESS: MAIN 0x00050476 }
 procedure CloseAuctionWindow;
 begin
@@ -227,6 +230,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000514e1 }
 { ADDRESS: MAIN 0x000505a3 }
 procedure DrawAuctionBidPanel(Bidder: Integer);
 begin
@@ -272,6 +276,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000517ea }
 { ADDRESS: MAIN 0x000508ac }
 procedure ScheduleAuction(Selector, Amount: LongInt);
 var
@@ -287,6 +292,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00051825 }
 { ADDRESS: MAIN 0x000508e7 }
 procedure SettleWinningAuctionBid;
 var
@@ -396,6 +402,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00051bc0 }
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
 var
@@ -426,6 +433,7 @@ begin
     SOUND.ClearActorOwnedMapObjects(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex));
 end;
 
+{ ADDRESS: ENGLISH 0x00051d1c }
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var
@@ -561,6 +569,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0005252d }
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var
@@ -619,6 +628,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0005284b }
 { ADDRESS: MAIN 0x0005190d }
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
 begin
@@ -627,6 +637,7 @@ begin
   SettleWinningAuctionBid;
 end;
 
+{ ADDRESS: ENGLISH 0x0005287e }
 { ADDRESS: MAIN 0x00051940 }
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
 begin
@@ -637,6 +648,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000528b1 }
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var
@@ -693,6 +705,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00052ab5 }
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -721,6 +734,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00052b8b }
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -738,6 +752,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00052c1e }
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -763,6 +778,7 @@ begin
   Auction.PressedRegion := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00052d61 }
 { ADDRESS: MAIN 0x00051e23 }
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -835,6 +851,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00053146 }
 { ADDRESS: MAIN 0x00052208 }
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -872,6 +889,7 @@ begin
   Auction.PressedRegion := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00053387 }
 { ADDRESS: MAIN 0x00052449 }
 procedure LoadAuctionTextResources;
 var
@@ -896,12 +914,14 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0005342f }
 { ADDRESS: MAIN 0x000524f1 }
 procedure FreeAuctionTextResources;
 begin
   FreeMem(Auction.Texts, SizeOf(TAuctionCaptions));
 end;
 
+{ ADDRESS: ENGLISH 0x00053444 }
 { ADDRESS: MAIN 0x00052506 }
 procedure ReadAuctionState(var StateFile: file);
 begin
@@ -920,6 +940,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00053532 }
 { ADDRESS: MAIN 0x000525f4 }
 procedure WriteAuctionState(var StateFile: file);
 begin
@@ -938,6 +959,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00053620 }
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin

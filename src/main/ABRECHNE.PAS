@@ -60,6 +60,7 @@ const
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00010002 }
 { ADDRESS: MAIN 0x00010002 }
 function IsActorNewlyBankrupt(ActorIndex: Byte): Boolean;
 begin
@@ -73,6 +74,7 @@ begin
     IsActorNewlyBankrupt := ComputeActorNetWorth(ActorIndex) < -MAP.FinanceTerms.LoanLimit;
 end;
 
+{ ADDRESS: ENGLISH 0x000100a2 }
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
 var
@@ -111,6 +113,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000101c4 }
 { ADDRESS: MAIN 0x00010134 }
 function SumActorGuestsAboveFee320(ActorIndex: Byte): LongInt;
 var
@@ -129,6 +132,7 @@ begin
   SumActorGuestsAboveFee320 := AccountingTotal;
 end;
 
+{ ADDRESS: ENGLISH 0x00010262 }
 { ADDRESS: MAIN 0x000101d2 }
 function ComputeWeightedRegionScore: LongInt;
 var
@@ -342,6 +346,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000108e0 }
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 var
@@ -391,6 +396,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000109a7 }
 { ADDRESS: MAIN 0x000105d9 }
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 begin
@@ -399,6 +405,7 @@ begin
     MAP.FinanceTerms.CompanyChargeMultiplier;
 end;
 
+{ ADDRESS: ENGLISH 0x000109fa }
 { ADDRESS: MAIN 0x0001062c }
 function ComputeSelectedPropertyValueCharge: LongInt;
 begin
@@ -408,6 +415,7 @@ begin
     ComputeSelectedPropertyValueCharge := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00010a2e }
 { ADDRESS: MAIN 0x00010660 }
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 begin
@@ -420,6 +428,7 @@ const
   PercentDivisor = 100;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00010a84 }
 { ADDRESS: MAIN 0x000106b6 }
 function ComputeClampedHalfPercentRatio(Numerator, Denominator: LongInt): Byte;
 begin
@@ -429,6 +438,7 @@ begin
     ComputeClampedHalfPercentRatio := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00010ad7 }
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 var
@@ -441,6 +451,7 @@ begin
     TargetBounds.CategoryLowerTargets[CategoryIndex];
 end;
 
+{ ADDRESS: ENGLISH 0x00010b44 }
 { ADDRESS: MAIN 0x00010776 }
 function ComputeCategoryValueRatioScore(ActualValue: LongInt; Percent, CategoryIndex: Byte): Byte;
 var
@@ -457,6 +468,7 @@ begin
     ComputeCategoryValueRatioScore := MinInt32(MaximumPercent, MaxInt32(0, (RatioScore - 25) * 2));
 end;
 
+{ ADDRESS: ENGLISH 0x00010bf7 }
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 var
@@ -466,6 +478,7 @@ begin
     TargetParameters.BaseLower;
 end;
 
+{ ADDRESS: ENGLISH 0x00010c31 }
 { ADDRESS: MAIN 0x00010863 }
 function ComputeBaseValueRatioScore(ActualValue: LongInt; Percent: Byte): Byte;
 var
@@ -484,6 +497,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00010cd5 }
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 var
@@ -496,6 +510,7 @@ begin
       TargetBounds.CategoryLowerTargets[CategoryIndex]));
 end;
 
+{ ADDRESS: ENGLISH 0x00010d4d }
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
@@ -505,6 +520,7 @@ begin
     MinInt32(9, MaxInt32(0, ((Value - TargetParameters.BaseLower) * 10) div TargetParameters.BaseTargetRange));
 end;
 
+{ ADDRESS: ENGLISH 0x00010d96 }
 { ADDRESS: MAIN 0x000109c8 }
 procedure ClearAccountingBoardTail(Board: PAccountingBoard);
 var
@@ -524,6 +540,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00010e24 }
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
@@ -542,6 +559,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00010ed9 }
 { ADDRESS: MAIN 0x00010b0b }
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 var
@@ -580,6 +598,7 @@ begin
   ComputeActorPropertyValue := AccountingTotal;
 end;
 
+{ ADDRESS: ENGLISH 0x0001103c }
 { ADDRESS: MAIN 0x00010c6e }
 function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
 var
@@ -599,6 +618,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000110de }
 { ADDRESS: MAIN 0x00010d10 }
 function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
 begin
@@ -612,6 +632,7 @@ begin
         AccountingSaveTailAndBoundStorage.PercentLower^[BoundsIndex])));
 end;
 
+{ ADDRESS: ENGLISH 0x000111b7 }
 { ADDRESS: MAIN 0x00010de9 }
 function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
 begin
@@ -624,6 +645,7 @@ begin
         AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex]));
 end;
 
+{ ADDRESS: ENGLISH 0x0001126f }
 { ADDRESS: MAIN 0x00010ea1 }
 function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
 begin
@@ -634,6 +656,7 @@ begin
       AccountingSaveTailAndBoundStorage.WeightDenominators^[WeightIndex])));
 end;
 
+{ ADDRESS: ENGLISH 0x00011305 }
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState: Pointer);
 var
@@ -742,6 +765,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000119ab }
 { ADDRESS: MAIN 0x000115dd }
 procedure AdjustOriginActorsNearClearRegionRoadTile(ActorKind: Word);
 var
@@ -765,6 +789,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00011a8c }
 { ADDRESS: MAIN 0x000116be }
 procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
@@ -788,6 +813,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00011b6d }
 { ADDRESS: MAIN 0x0001179f }
 function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;
 var
@@ -802,6 +828,7 @@ begin
   IsClearGroundTileInRegion := IsClear;
 end;
 
+{ ADDRESS: ENGLISH 0x00011c16 }
 { ADDRESS: MAIN 0x00011848 }
 function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
@@ -886,6 +913,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00011db8 }
 { ADDRESS: MAIN 0x000119ea }
 procedure AddTouristTileNearNode;
 var
@@ -902,6 +930,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00011e20 }
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredTouristTile;
 var
@@ -914,6 +943,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00011e4f }
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredTouristTileVariant;
 var
@@ -928,6 +958,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00011eb8 }
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredTouristTileCount(TargetCount: Byte);
 var
@@ -949,6 +980,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00011f19 }
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateLodgingNodeTouristTiles;
 var
@@ -974,6 +1006,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00011fc5 }
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase: Word);
 {$IFNDEF PLUS}
@@ -1984,6 +2017,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00015332 }
 { ADDRESS: MAIN 0x00014f64 }
 procedure RunAnnualAccountingRollover;
 var
@@ -2051,12 +2085,14 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000156d5 }
 { ADDRESS: MAIN 0x00015307 }
 procedure DispatchAccountingTick;
 var
   AccountingClock: TAccountingStateHeaderView absolute ProgramAndAccountingStorage;
 
 {$F-}
+  { ADDRESS: ENGLISH 0x000155e0 }
   { ADDRESS: MAIN 0x00015212 }
   procedure AdvancePlacementCountdowns;
   type
@@ -2110,6 +2146,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0001576d }
 { ADDRESS: MAIN 0x0001539f }
 procedure ReadAccountingStateFromFile(var StateFile: file);
 var
@@ -2137,6 +2174,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0001588e }
 { ADDRESS: MAIN 0x000154c0 }
 procedure WriteAccountingStateToFile(var StateFile: file);
 var
@@ -2164,6 +2202,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000159bc }
 { ADDRESS: MAIN 0x000155ee }
 procedure LoadAccountingTablesFromFile;
 var
@@ -2201,6 +2240,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00015baa }
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
 var
@@ -2215,6 +2255,7 @@ begin
   AccountingClock.Tick := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x00015bfd }
 { ADDRESS: MAIN 0x0001582f }
 procedure FreeAccountingTables;
 begin

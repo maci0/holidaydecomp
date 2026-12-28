@@ -75,11 +75,13 @@ begin
   FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));
 end;
 
+{ ADDRESS: ENGLISH 0x00023fc5 }
 { ADDRESS: MAIN 0x00043f47 }
 procedure WriteCommonTextStateHook(var StateFile: file);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x00023fcc }
 { ADDRESS: MAIN 0x00043f4e }
 procedure ReadCommonTextStateHook(var StateFile: file);
 begin

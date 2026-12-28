@@ -42,6 +42,7 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
 uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x0005374a }
 { ADDRESS: MAIN 0x000834af }
 procedure TWasNunForm.LoadProgressMessages;
 var
@@ -61,6 +62,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000537fa }
 { ADDRESS: MAIN 0x0008355f }
 procedure TWasNunForm.InitializeProgressWindow;
 begin
@@ -94,18 +96,21 @@ begin
   Left := (Integer(MAP.DisplayWidth) - Width) div 2;
 end;
 
+{ ADDRESS: ENGLISH 0x000539c7 }
 { ADDRESS: MAIN 0x0008372c }
 procedure TWasNunForm.FreeProgressMessageBuffer;
 begin
   FreeMem(ProgressMessageBuffer, SizeOf(TProgressMessageTable));
 end;
 
+{ ADDRESS: ENGLISH 0x000539e3 }
 { ADDRESS: MAIN 0x00083748 }
 procedure TWasNunForm.ShowProgressMessage(MessageIndex: ShortInt);
 begin
   DrawProgressWindow(PProgressMessageTable(ProgressMessageBuffer)^[MessageIndex], 0);
 end;
 
+{ ADDRESS: ENGLISH 0x00053a09 }
 { ADDRESS: MAIN 0x0008376e }
 procedure TWasNunForm.UpdateProgressPercent(Percent: Word);
 var
@@ -118,6 +123,7 @@ begin
   BACKGROU.THintergrund(MAP.BackgroundFormPtr).Timer1.Tag := SavedTimerTag;
 end;
 
+{ ADDRESS: ENGLISH 0x00053a73 }
 { ADDRESS: MAIN 0x000837d8 }
 procedure TWasNunForm.DrawProgressWindow(MessageText: string; Percent: Word);
 begin
@@ -139,6 +145,7 @@ begin
   Bild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00053b3c }
 { ADDRESS: MAIN 0x000838a1 }
 procedure TWasNunForm.ShowProgressWindow;
 begin
@@ -153,6 +160,7 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00053baa }
 { ADDRESS: MAIN 0x0008390f }
 procedure TWasNunForm.HideProgressWindow;
 begin

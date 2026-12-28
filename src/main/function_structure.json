@@ -4331,17 +4331,8 @@
   },
   {
     "va": 932856,
-    "size": 209,
-    "name": "func_000e3bf8",
-    "extent_history": [
-      {
-        "old_size": 208,
-        "new_size": 209,
-        "reason": "seg13-15 patch29: retf 8 at 0x3cc6 is ca 08 00, three bytes, so the body ends at 0x3cc9 = 209 bytes where the prologue table reads 208; no tail, a pure end-correction. Its last byte sits in segment 15's zero-filled virtual tail (raw_size 15560), which is why repair-extents' file-backed complete_span refuses 0x000e3bf8=209 and the store is this case's record",
-        "binary_hash": "dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07",
-        "changed_at": "2026-11-01T08:16:58+00:00"
-      }
-    ]
+    "size": 208,
+    "name": "func_000e3bf8"
   },
   {
     "va": 983042,

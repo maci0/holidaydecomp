@@ -2,6 +2,7 @@ import json
 import re
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 
 import gen_status
@@ -12,21 +13,26 @@ class TestStatusGraphics(unittest.TestCase):
     def setUp(self):
         self.measurements = json.loads(gen_status_graphics.STATUS_JSON.read_text())
 
-    def test_graphs_lead_with_the_packaged_file_and_count_only_reviewed_game_functions(self):
+    def test_graphs_lead_with_the_packaged_file_and_count_only_game_functions(self):
         summary, function_map = gen_status_graphics.graphs(self.measurements).values()
         for key in ("measurement", "english_measurement"):
             total = self.measurements[key]["reference_bytes"]
             self.assertIn(f"File match: {total:,} / {total:,} bytes (100%). Identical to the original file.", summary)
         self.assertLess(summary.index("File match"), summary.index("Function matches"))
-        # The English inventory is an unreviewed scan, so only the German one is counted.
-        self.assertEqual(re.findall(r">([\d,]+ / [\d,]+) game functions<", summary), ["1,267 / 1,268"])
-        self.assertIn("1,268 game functions · 36 library functions", function_map)
-        # Each dash is one function; dashes without a verdict are inset by one unit at both ends.
-        lines = re.findall(r'<path d="([^"]+)" stroke="(#\w+)"[^>]*stroke-dasharray', function_map)
-        drawn = {color: sum((int(width) + (3 if color == gen_status_graphics.STATES["PENDING"][0] else 1)) // 6
-                            for width in re.findall(r"h(\d+)", path)) for path, color in lines}
-        self.assertEqual(drawn, {gen_status_graphics.STATES[state][0]: count
-                                 for state, count in (("EXACT", 1267), ("LIBRARY", 36), ("PENDING", 1))})
+        self.assertEqual(re.findall(r">([\d,]+ / [\d,]+) game functions<", summary), ["1,268 / 1,268", "1,290 / 1,290"])
+        for count in ("1,268", "1,290"):
+            self.assertIn(f"{count} game functions · 36 library functions", function_map)
+        # Each dash is one function; dashes without a verdict would be inset by one unit at both ends.
+        drawn = Counter()
+        for path, color in re.findall(r'<path d="([^"]+)" stroke="(#\w+)"[^>]*stroke-dasharray', function_map):
+            drawn[color] += sum((int(width) + 1) // 6 for width in re.findall(r"h(\d+)", path))
+        self.assertEqual(drawn, {gen_status_graphics.STATES["EXACT"][0]: 1268 + 1290, gen_status_graphics.STATES["LIBRARY"][0]: 72})
+
+    def test_a_function_without_a_match_is_shown_and_never_rounded_away(self):
+        rows = {name: [(va, "EXACT") for va in range(1999)] + [(1999, "PENDING"), (2000, "LIBRARY")] for name in gen_status_graphics.TARGETS}
+        summary = gen_status_graphics.status_graph(self.measurements, rows)
+        self.assertIn("Function matches: 1,999 / 2,000 game functions (99.9%).", summary)
+        self.assertIn(">No verdict<", gen_status_graphics.function_map(rows))
 
     def test_bytes_come_from_status_json_not_the_original_binary(self):
         # CI has no original/ executables; the graph must not depend on them.

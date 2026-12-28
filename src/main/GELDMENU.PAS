@@ -249,12 +249,14 @@ var
   FinanceMenuForm: TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
 
+{ ADDRESS: ENGLISH 0x000f01e8 }
 { ADDRESS: MAIN 0x000e01e8 }
 procedure TFinanceMenuButton.Activate;
 begin
   UBERMENU.Tumenuform(MAP.MenuFormPtr).ShowMenu;
 end;
 
+{ ADDRESS: ENGLISH 0x000f01fc }
 { ADDRESS: MAIN 0x000e01fc }
 procedure TFinanceValueToggle.Activate;
 const
@@ -271,6 +273,7 @@ begin
     FinanceMenuForm.BildImage);
 end;
 
+{ ADDRESS: ENGLISH 0x000f0294 }
 { ADDRESS: MAIN 0x000e0294 }
 function TGeldmenuform.HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt): Byte;
 begin
@@ -278,6 +281,7 @@ begin
       FinanceItemBounds^[ItemIndex].Top, FinanceItemBounds^[ItemIndex].Right, FinanceItemBounds^[ItemIndex].Bottom));
 end;
 
+{ ADDRESS: ENGLISH 0x000f0300 }
 { ADDRESS: MAIN 0x000e0300 }
 procedure TGeldmenuform.BildimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -366,6 +370,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000f04d3 }
 { ADDRESS: MAIN 0x000e04d3 }
 procedure TGeldmenuform.BildimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 const
@@ -490,6 +495,7 @@ const
   HistorySizeCheck = 1 div Ord(SizeOf(TFinanceHistory) = 3850);
   HistoriesSizeCheck = 1 div Ord(SizeOf(TFinanceHistoryTable) = 15400);
 
+{ ADDRESS: ENGLISH 0x000f0820 }
 { ADDRESS: MAIN 0x000e0820 }
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -511,6 +517,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f08e0 }
 { ADDRESS: MAIN 0x000e08e0 }
 procedure TGeldmenuform.UeberschriftImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -522,6 +529,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f096d }
 { ADDRESS: MAIN 0x000e096d }
 procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -542,6 +550,7 @@ begin
   FinancePressedButton := 0;
 end;
 
+{ ADDRESS: ENGLISH 0x000f09f7 }
 { ADDRESS: MAIN 0x000e09f7 }
 procedure TGeldmenuform.MenuImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -567,6 +576,7 @@ begin
           end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f0ad5 }
 { ADDRESS: MAIN 0x000e0ad5 }
 procedure TGeldmenuform.MenuImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -574,6 +584,7 @@ var
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x000f0add }
 { ADDRESS: MAIN 0x000e0add }
 procedure TGeldmenuform.MenuImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -593,6 +604,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f0b76 }
 { ADDRESS: MAIN 0x000e0b76 }
 function TGeldmenuform.SelectFinanceItemImage(ItemIndex: ShortInt): Pointer;
 begin
@@ -604,6 +616,7 @@ begin
     SelectFinanceItemImage := Pointer(UeberschriftImage);
 end;
 
+{ ADDRESS: ENGLISH 0x000f0be5 }
 { ADDRESS: MAIN 0x000e0be5 }
 function TGeldmenuform.SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
 begin
@@ -623,6 +636,7 @@ begin
     SelectBitmap := FinanceBitmaps[FinanceHeadingBitmap];
 end;
 
+{ ADDRESS: ENGLISH 0x000f0c8b }
 { ADDRESS: MAIN 0x000e0c8b }
 function TGeldmenuform.GetFinanceItemImageDC(ItemIndex: Byte): HDC;
 begin
@@ -633,12 +647,14 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000f0cbd }
 { ADDRESS: MAIN 0x000e0cbd }
 function TGeldmenuform.GetFinanceItemBackgroundDC(ItemIndex: Byte): HDC;
 begin
   GetFinanceItemBackgroundDC := SelectBitmap(ItemIndex).Canvas.Handle;
 end;
 
+{ ADDRESS: ENGLISH 0x000f0cef }
 { ADDRESS: MAIN 0x000e0cef }
 procedure TGeldmenuform.RestoreFinanceItemBackground(ItemIndex: ShortInt);
 var
@@ -652,6 +668,7 @@ begin
     FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x000f0dea }
 { ADDRESS: MAIN 0x000e0dea }
 procedure TGeldmenuform.DrawFinanceText(ItemIndex, Style: ShortInt; Text: string);
 var
@@ -685,6 +702,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1100 }
 { ADDRESS: MAIN 0x000e1100 }
 procedure TGeldmenuform.RestoreFinanceReleasedItem(ItemIndex: Byte);
 begin
@@ -702,6 +720,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1178 }
 { ADDRESS: MAIN 0x000e1178 }
 procedure TGeldmenuform.DrawFinancePressedItem(ItemIndex: ShortInt);
 var
@@ -734,6 +753,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1345 }
 { ADDRESS: MAIN 0x000e1345 }
 function TGeldmenuform.SumRecentFinanceHistory(SeriesIndex: Byte): LongInt;
 const
@@ -752,6 +772,7 @@ begin
   SumRecentFinanceHistory := Total;
 end;
 
+{ ADDRESS: ENGLISH 0x000f13f1 }
 { ADDRESS: MAIN 0x000e13f1 }
 function TGeldmenuform.GetFinanceAccountValue(AccountIndex: ShortInt): LongInt;
 begin
@@ -800,6 +821,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000f1419 }
 { ADDRESS: MAIN 0x000e1419 }
 procedure TGeldmenuform.AddFinanceAccountValue(AccountIndex: ShortInt; Amount: LongInt
   {$IFDEF PLUS}; Actor: Byte{$ENDIF});
@@ -817,6 +839,7 @@ begin
   FinanceAccountValues[AccountIndex] := FinanceAccountValues[AccountIndex] + Amount;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1452 }
 { ADDRESS: MAIN 0x000e1452 }
 procedure TGeldmenuform.RefreshFinanceAccountTotals;
 var
@@ -830,6 +853,7 @@ begin
   RedrawFinanceWindow;
 end;
 
+{ ADDRESS: ENGLISH 0x000f14b4 }
 { ADDRESS: MAIN 0x000e14b4 }
 procedure TGeldmenuform.DrawFinanceGraphPoint(ColorIndex: Byte; X, Y: Word);
 var
@@ -844,6 +868,7 @@ begin
   WinProcs.BitBlt(DestinationDC, X, Y, 2, 2, SourceDC, (ColorIndex - 1) * 2, 0, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x000f151b }
 { ADDRESS: MAIN 0x000e151b }
 procedure TGeldmenuform.DrawFinanceGraphLine(ColorIndex: Byte; X1, Y1, X2, Y2: Integer);
 var
@@ -888,6 +913,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f16b7 }
 { ADDRESS: MAIN 0x000e16b7 }
 procedure TGeldmenuform.DrawFinanceHistoryGraphs;
 type
@@ -946,6 +972,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1ba5 }
 { ADDRESS: MAIN 0x000e1ba5 }
 procedure TGeldmenuform.HideFinanceValueControls;
 begin
@@ -974,6 +1001,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1d1f }
 { ADDRESS: MAIN 0x000e1d1f }
 procedure TGeldmenuform.RefreshFinanceValueCaptions;
 const
@@ -1005,6 +1033,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1eeb }
 { ADDRESS: MAIN 0x000e1eeb }
 procedure TGeldmenuform.RedrawFinanceWindow;
 begin
@@ -1017,6 +1046,7 @@ begin
   BildImage.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1f3f }
 { ADDRESS: MAIN 0x000e1f3f }
 procedure TGeldmenuform.DrawFinanceHeading;
 begin
@@ -1026,6 +1056,7 @@ begin
   BildImage.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x000f1f79 }
 { ADDRESS: MAIN 0x000e1f79 }
 procedure TGeldmenuform.DrawFinanceMenuSelection;
 var
@@ -1050,6 +1081,7 @@ begin
   MenuImage.Repaint;
 end;
 
+{ ADDRESS: ENGLISH 0x000f20e7 }
 { ADDRESS: MAIN 0x000e20e7 }
 procedure TGeldmenuform.SetFinanceViewMode(Mode: Byte);
 begin
@@ -1058,6 +1090,7 @@ begin
   DrawFinanceMenuSelection;
 end;
 
+{ ADDRESS: ENGLISH 0x000f210a }
 { ADDRESS: MAIN 0x000e210a }
 procedure TGeldmenuform.RecordFinanceHistorySample;
 var
@@ -1117,6 +1150,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f2617 }
 { ADDRESS: MAIN 0x000e2617 }
 procedure TGeldmenuform.RefreshFinanceTotalsIfVisible;
 var
@@ -1129,6 +1163,7 @@ begin
     RefreshFinanceAccountTotals;
 end;
 
+{ ADDRESS: ENGLISH 0x000f2630 }
 { ADDRESS: MAIN 0x000e2630 }
 procedure TGeldmenuform.RefreshFinanceSelection;
 var
@@ -1139,6 +1174,7 @@ begin
   DrawFinanceMenuSelection;
 end;
 
+{ ADDRESS: ENGLISH 0x000f2653 }
 { ADDRESS: MAIN 0x000e2653 }
 procedure TGeldmenuform.ClearFinanceAccountValues;
 var
@@ -1158,6 +1194,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f269d }
 { ADDRESS: MAIN 0x000e269d }
 procedure TGeldmenuform.RollFinanceAccountValues;
 var
@@ -1198,6 +1235,7 @@ begin
   RefreshFinanceTotalsIfVisible;
 end;
 
+{ ADDRESS: ENGLISH 0x000f270f }
 { ADDRESS: MAIN 0x000e270f }
 procedure TGeldmenuform.DrawFinanceAccountValues;
 const
@@ -1254,6 +1292,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000f28d3 }
 { ADDRESS: MAIN 0x000e28d3 }
 procedure TGeldmenuform.DrawFinanceViewLabels;
 const
@@ -1300,6 +1339,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f2ab8 }
 { ADDRESS: MAIN 0x000e2ab8 }
 procedure TGeldmenuform.RefreshFinanceAccountSummary;
 begin
@@ -1309,6 +1349,7 @@ begin
     WORLDOBJ.GetActorLoanBalance(ActiveCompany);
 end;
 
+{ ADDRESS: ENGLISH 0x000f2b11 }
 { ADDRESS: MAIN 0x000e2b11 }
 procedure TGeldmenuform.OpenFinanceView(Mode: Byte);
 begin
@@ -1317,6 +1358,7 @@ begin
   ShowFinanceWindow;
 end;
 
+{ ADDRESS: ENGLISH 0x000f2b3a }
 { ADDRESS: MAIN 0x000e2b3a }
 procedure TGeldmenuform.ShowFinanceWindow;
 begin
@@ -1339,6 +1381,7 @@ begin
     PlaySoundEffect(SoundWindowOpen);
 end;
 
+{ ADDRESS: ENGLISH 0x000f2bb4 }
 { ADDRESS: MAIN 0x000e2bb4 }
 procedure TGeldmenuform.CloseFinanceWindow;
 begin
@@ -1348,6 +1391,7 @@ begin
   TControl(MAP.MainScreenFormPtr).BringToFront;
 end;
 
+{ ADDRESS: ENGLISH 0x000f2bfa }
 { ADDRESS: MAIN 0x000e2bfa }
 procedure TGeldmenuform.LoadFinanceWindowData;
 var
@@ -1388,6 +1432,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000f2e6c }
 { ADDRESS: MAIN 0x000e2e6c }
 procedure TGeldmenuform.InitializeFinanceWindow;
 var
@@ -1515,6 +1560,7 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x000f38d2 }
 { ADDRESS: MAIN 0x000e38d2 }
 procedure TGeldmenuform.ReleaseFinanceWindowResources;
 var
@@ -1536,6 +1582,7 @@ begin
   FinanceBitmaps[FinancePressedRenovationBitmap].Free;
 end;
 
+{ ADDRESS: ENGLISH 0x000f39bf }
 { ADDRESS: MAIN 0x000e39bf }
 procedure TGeldmenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -1581,6 +1628,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000f3b27 }
 { ADDRESS: MAIN 0x000e3b27 }
 procedure TGeldmenuform.WriteFinanceWindowState(var Stream: file);
 begin
@@ -1601,6 +1649,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000f3bf8 }
 { ADDRESS: MAIN 0x000e3bf8 }
 procedure TGeldmenuform.ReadFinanceWindowState(var Stream: file);
 begin

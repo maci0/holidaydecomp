@@ -149,12 +149,14 @@ var
   FileMenuBounds: TFileMenuBoundsRows absolute FileEndMenuBoundsBytes;
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 
+{ ADDRESS: ENGLISH 0x00080180 }
 { ADDRESS: MAIN 0x00080180 }
 procedure TFileList.Activate;
 begin
   FileMenuForm.LoadSelectedFileMenuGame;
 end;
 
+{ ADDRESS: ENGLISH 0x00080192 }
 { ADDRESS: MAIN 0x00080192 }
 function TFileList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
 begin
@@ -172,6 +174,7 @@ begin
     HandlePointerEvent := False;
 end;
 
+{ ADDRESS: ENGLISH 0x00080244 }
 { ADDRESS: MAIN 0x00080244 }
 procedure TFileListUpButton.Activate;
 begin
@@ -183,6 +186,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x00080286 }
 { ADDRESS: MAIN 0x00080286 }
 procedure TFileListDownButton.Activate;
 begin
@@ -194,6 +198,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000802c8 }
 { ADDRESS: MAIN 0x000802c8 }
 procedure TFileNameInput.Activate;
 begin
@@ -201,6 +206,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000802da }
 { ADDRESS: MAIN 0x000802da }
 function IsFileMenuRegionHit(PointerX, PointerY: Integer; RegionIndex: ShortInt): Boolean;
 begin
@@ -212,6 +218,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00080327 }
 { ADDRESS: MAIN 0x00080327 }
 procedure TDateimenue.RestoreFileMenuRegionBackground(RegionIndex: ShortInt);
 var
@@ -233,6 +240,7 @@ begin
     FileMenuBounds[RegionIndex].Top, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x000803e5 }
 { ADDRESS: MAIN 0x000803e5 }
 procedure TDateimenue.DrawPressedFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string);
 begin
@@ -242,6 +250,7 @@ begin
       FileMenuBounds[RegionIndex].Left{$IFDEF PLUS} - 3{$ENDIF}, 1, TextAlignCenter, Caption);
 end;
 
+{ ADDRESS: ENGLISH 0x00080460 }
 { ADDRESS: MAIN 0x00080460 }
 procedure TDateimenue.DrawFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string);
 begin
@@ -662,6 +671,7 @@ begin
     Dateimenuebild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00080a45 }
 { ADDRESS: MAIN 0x000809ca }
 procedure TDateimenue.DateimenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -778,6 +788,7 @@ begin
     Dateimenuebild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00080d93 }
 { ADDRESS: MAIN 0x00080cd3 }
 procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -792,6 +803,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00080dcf }
 { ADDRESS: MAIN 0x00080d0f }
 function IsValidSaveFileBaseName(BaseName: string): Boolean;
 var
@@ -814,6 +826,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00080eef }
 { ADDRESS: MAIN 0x00080e03 }
 procedure TDateimenue.ActivateFileMenuSave;
 begin
@@ -849,6 +862,7 @@ begin
   Dateimenuebild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x0008104e }
 { ADDRESS: MAIN 0x00080f27 }
 procedure TDateimenue.LoadSelectedFileMenuGame;
 begin
@@ -901,6 +915,7 @@ end;
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0008127a }
 { ADDRESS: MAIN 0x00080fb0 }
 procedure ClearFileMenuListHead;
 begin
@@ -1031,6 +1046,7 @@ begin
     1, TextAlignCenter, MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionFileMenuTitle]);
 end;
 
+{ ADDRESS: ENGLISH 0x0008159e }
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow(Sender: TObject);
 var
@@ -1089,6 +1105,7 @@ begin
   Dateimenuebild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00081805 }
 { ADDRESS: MAIN 0x00081525 }
 procedure TDateimenue.FormHide(Sender: TObject);
 begin
@@ -1097,6 +1114,7 @@ begin
   DATEN.RestoreWindowEnabledStates;
 end;
 
+{ ADDRESS: ENGLISH 0x0008182d }
 { ADDRESS: MAIN 0x0008154d }
 procedure ResetFileMenuState;
 begin
@@ -1106,11 +1124,13 @@ begin
   ClearFileMenuListHead;
 end;
 
+{ ADDRESS: ENGLISH 0x00081844 }
 { ADDRESS: MAIN 0x00081564 }
 procedure ReadFileMenuStateHook(var StateFile: file);
 begin
 end;
 
+{ ADDRESS: ENGLISH 0x0008184b }
 { ADDRESS: MAIN 0x0008156b }
 procedure WriteFileMenuStateHook(var StateFile: file);
 begin

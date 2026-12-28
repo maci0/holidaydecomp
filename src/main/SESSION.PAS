@@ -24,6 +24,7 @@ uses Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, MODEBAR, TIMEE
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000023ed }
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
 var
@@ -101,6 +102,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000027f3 }
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
 var
@@ -145,6 +147,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00002a29 }
 { ADDRESS: MAIN 0x0002064a }
 procedure InitializeEconomyAndWindowTable;
 begin
@@ -172,6 +175,7 @@ begin
   MAP.WindowUiState.References[WindowIndexOverviewMap] := MAP.OverviewMapFormPtr;
 end;
 
+{ ADDRESS: ENGLISH 0x00002b44 }
 { ADDRESS: MAIN 0x00020765 }
 procedure FreeEconomyModelBuffers;
 begin
@@ -187,6 +191,7 @@ const
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00002b78 }
 { ADDRESS: MAIN 0x00020799 }
 procedure WriteWindowStates(var StateFile: file);
 var
@@ -225,6 +230,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00002cb6 }
 { ADDRESS: MAIN 0x000208d7 }
 procedure RestoreWindowStates(var StateFile: file);
 var
@@ -291,6 +297,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00002ee1 }
 { ADDRESS: MAIN 0x00020b02 }
 procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
@@ -326,6 +333,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x0000312b }
 { ADDRESS: MAIN 0x00020d4c }
 procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
@@ -361,6 +369,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00003375 }
 { ADDRESS: MAIN 0x00020f96 }
 procedure ResetSessionFlags;
 begin

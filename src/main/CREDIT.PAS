@@ -38,12 +38,14 @@ uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
 uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000738f2 }
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
 begin
   TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).CloseCredits;
 end;
 
+{ ADDRESS: ENGLISH 0x00073925 }
 { ADDRESS: MAIN 0x00063c42 }
 procedure TCreditform.ShowCredits;
 begin
@@ -84,6 +86,7 @@ begin
   Show;
 end;
 
+{ ADDRESS: ENGLISH 0x00073b52 }
 { ADDRESS: MAIN 0x00063e6f }
 procedure TCreditform.CloseCredits;
 begin
@@ -95,6 +98,7 @@ begin
   Close;
 end;
 
+{ ADDRESS: ENGLISH 0x00073ba7 }
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -103,6 +107,7 @@ begin
     Bild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00073c05 }
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -111,6 +116,7 @@ begin
     Bild.Refresh;
 end;
 
+{ ADDRESS: ENGLISH 0x00073c63 }
 { ADDRESS: MAIN 0x00063f80 }
 procedure TCreditform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

@@ -209,6 +209,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000a0002 }
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(ButtonIndex: ShortInt);
 begin
@@ -218,6 +219,7 @@ begin
     MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);
 end;
 
+{ ADDRESS: ENGLISH 0x000a0074 }
 { ADDRESS: MAIN 0x000a0074 }
 procedure DrawInactiveModeButtons(ButtonIndex: ShortInt);
 begin
@@ -236,6 +238,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x000a0144 }
 { ADDRESS: MAIN 0x000a0144 }
 procedure ScrollMapView(X, Y: Integer);
 var
@@ -427,6 +430,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000a075e }
 { ADDRESS: MAIN 0x000a075e }
 function GetViewCornerHeight(X, Y: Integer): Byte;
 begin
@@ -451,6 +455,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000a0811 }
 { ADDRESS: MAIN 0x000a0811 }
 function RotateTileFrameIndex(Width, Height, Frame: Byte): Byte;
 var
@@ -466,6 +471,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x000a0997 }
 { ADDRESS: MAIN 0x000a0997 }
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
 type
@@ -612,6 +618,7 @@ end;
 {$ENDIF}
 
 {$F-}
+{ ADDRESS: ENGLISH 0x000a0e68 }
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First, Last, Shift: Integer);
 type
@@ -1118,6 +1125,7 @@ begin
   DATEN.ActorFrameEnabled := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x000a21b7 }
 { ADDRESS: MAIN 0x000a21b7 }
 function IsProjectedMapRangeVisible(FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight,
   UpperBoundHeight: Integer): Boolean;
@@ -1151,6 +1159,7 @@ begin
 end;
 
 {$ENDIF}
+{ ADDRESS: ENGLISH 0x000a21f9 }
 { ADDRESS: MAIN 0x000a21f9 }
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
 var
@@ -1261,6 +1270,7 @@ begin
 end;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x000a245b }
 { ADDRESS: MAIN 0x000a245b }
 function IsMapTileVisible(TileX, TileY: Integer): Boolean;
 var
@@ -1318,6 +1328,7 @@ begin
     IsMapTileVisible := False;
 end;
 
+{ ADDRESS: ENGLISH 0x000a264d }
 { ADDRESS: MAIN 0x000a264d }
 procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);
 begin
@@ -1325,6 +1336,7 @@ begin
     Abs(FirstX - LastX) + 1, Abs(FirstY - LastY) + 1);
 end;
 
+{ ADDRESS: ENGLISH 0x000a2697 }
 { ADDRESS: MAIN 0x000a2697 }
 procedure RedrawBottomMapRows(RowCount: Integer);
 begin
@@ -1332,6 +1344,7 @@ begin
     RenderMapColumns(0, LastViewportColumn, RowCount);
 end;
 
+{ ADDRESS: ENGLISH 0x000a26ae }
 { ADDRESS: MAIN 0x000a26ae }
 procedure RedrawTopMapRows(RowCount: Integer);
 begin
@@ -1339,6 +1352,7 @@ begin
     RenderMapColumns(0, LastViewportColumn, -RowCount);
 end;
 
+{ ADDRESS: ENGLISH 0x000a26c8 }
 { ADDRESS: MAIN 0x000a26c8 }
 procedure RedrawMapColumnRange(FirstColumn, LastColumn: Integer);
 begin
@@ -1395,6 +1409,7 @@ begin
 end;
 
 {$ENDIF}
+{ ADDRESS: ENGLISH 0x000a2700 }
 { ADDRESS: MAIN 0x000a2700 }
 procedure RenderFullMapView;
 begin
@@ -1405,6 +1420,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000a271b }
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
 type
@@ -1581,6 +1597,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000a2d4c }
 { ADDRESS: MAIN 0x000a2d4c }
 procedure AllocateAndLoadRenderTables;
 begin
@@ -1601,6 +1618,7 @@ begin
 {$ENDIF}
 end;
 
+{ ADDRESS: ENGLISH 0x000a2df8 }
 { ADDRESS: MAIN 0x000a2df8 }
 procedure FreeRenderTables;
 begin
@@ -1620,6 +1638,7 @@ begin
   FreeMem(RenderOwnerMarkRectsPtr, SizeOf(TOwnerMarkRectangleTableWords));
 end;
 
+{ ADDRESS: ENGLISH 0x000a2eaa }
 { ADDRESS: MAIN 0x000a2eaa }
 procedure WriteRenderState(var StateFile: file);
 begin
@@ -1657,6 +1676,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x000a313a }
 { ADDRESS: MAIN 0x000a313a }
 procedure ReadRenderState(var StateFile: file);
 begin

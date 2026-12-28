@@ -55,6 +55,7 @@ var
   LodgingHead: SCHLUSS.PLodgingNode absolute MAP.LodgingHeadOffset;
   FacilityHead: SCHLUSS.PFacilityNode absolute MAP.FacilityHeadOffset;
 
+{ ADDRESS: ENGLISH 0x00100002 }
 { ADDRESS: MAIN 0x000f0002 }
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
 const
@@ -84,18 +85,21 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0010014c }
 { ADDRESS: MAIN 0x000f014c }
 function GetActorGuestCount(Actor: Byte): LongInt;
 begin
   GetActorGuestCount := MAP.ActorLedgerAndWave.GuestCounts[Actor];
 end;
 
+{ ADDRESS: ENGLISH 0x00100172 }
 { ADDRESS: MAIN 0x000f0172 }
 procedure SetActorGuestCount(Count: LongInt; Actor: Byte);
 begin
   MAP.ActorLedgerAndWave.GuestCounts[Actor] := Count;
 end;
 
+{ ADDRESS: ENGLISH 0x00100191 }
 { ADDRESS: MAIN 0x000f0191 }
 function GetActorBalance(Actor: Byte): LongInt;
 begin
@@ -110,6 +114,7 @@ begin
     GetActorBalance := 100000000;
 end;
 
+{ ADDRESS: ENGLISH 0x001001e7 }
 { ADDRESS: MAIN 0x000f01e7 }
 procedure AdjustActorBalance(Amount: LongInt; Actor: Byte);
 const
@@ -151,6 +156,7 @@ end;
 var
   GlobalStatisticsSlot: DATEN.TGlobalStatisticsSlot absolute MAP.GlobalStatisticsSlotStorage;
 
+{ ADDRESS: ENGLISH 0x00100466 }
 { ADDRESS: MAIN 0x000f0466 }
 procedure SetActorLoanBalance(Amount: LongInt; Actor: Byte);
 begin
@@ -160,6 +166,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x001004ce }
 { ADDRESS: MAIN 0x000f04ce }
 procedure AdjustActorLoanBalance(Amount: LongInt; Actor: Byte);
 begin
@@ -171,18 +178,21 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0010057a }
 { ADDRESS: MAIN 0x000f057a }
 function GetActorLoanBalance(Actor: Byte): LongInt;
 begin
   GetActorLoanBalance := MAP.ActorLedgerAndWave.LoanBalances[Actor];
 end;
 
+{ ADDRESS: ENGLISH 0x001005a0 }
 { ADDRESS: MAIN 0x000f05a0 }
 function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 begin
   GetActorLoanInterestCharge := MAP.ActorLedgerAndWave.LoanCharges[Actor];
 end;
 
+{ ADDRESS: ENGLISH 0x001005c6 }
 { ADDRESS: MAIN 0x000f05c6 }
 procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 begin
@@ -195,6 +205,7 @@ begin
     LoanRequestFlags[Actor] := 1;
 end;
 
+{ ADDRESS: ENGLISH 0x0010061b }
 { ADDRESS: MAIN 0x000f061b }
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 begin
@@ -206,6 +217,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00100692 }
 { ADDRESS: MAIN 0x000f0692 }
 function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
 var
@@ -220,6 +232,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0010075f }
 { ADDRESS: MAIN 0x000f075f }
 procedure RandomizeSineWaveDivisors;
 begin
@@ -228,6 +241,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00100780 }
 { ADDRESS: MAIN 0x000f0780 }
 procedure TransformStatisticsVector(Vector: Pointer);
 var
@@ -259,6 +273,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x001008b2 }
 { ADDRESS: MAIN 0x000f08b2 }
 procedure AllocateGlobalStatisticsState;
 var
@@ -274,12 +289,14 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00100903 }
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 begin
   FreeMem(GlobalStatisticsSlot.State, SizeOf(DATEN.TGlobalStatistics));
 end;
 
+{ ADDRESS: ENGLISH 0x00100918 }
 { ADDRESS: MAIN 0x000f0918 }
 procedure AllocateActorStatusTable;
 var
@@ -307,6 +324,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001009e1 }
 { ADDRESS: MAIN 0x000f09e1 }
 procedure FreeActorStatusTable;
 begin
@@ -314,6 +332,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x001009f6 }
 { ADDRESS: MAIN 0x000f09f6 }
 procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 var
@@ -365,6 +384,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00100d00 }
 { ADDRESS: MAIN 0x000f0d00 }
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
 var
@@ -412,6 +432,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00100eda }
 { ADDRESS: MAIN 0x000f0eda }
 procedure AddTileToRegionStatistics(TileX, TileY, Kind: Byte);
 var
@@ -488,6 +509,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0010124e }
 { ADDRESS: MAIN 0x000f124e }
 procedure SubtractTileFromRegionStatistics(TileX, TileY, Kind: Byte);
 var
@@ -564,6 +586,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001015d9 }
 { ADDRESS: MAIN 0x000f15d9 }
 procedure RegisterPendingPlacement(TileX, TileY, TileKind: Byte; CategoryIndex: ShortInt);
 var
@@ -578,6 +601,7 @@ begin
       Rules^[TileKind].Capacity;
 end;
 
+{ ADDRESS: ENGLISH 0x00101684 }
 { ADDRESS: MAIN 0x000f1684 }
 procedure RemoveTileRegionContributions(TileX, TileY, TileKind: Byte);
 begin
@@ -585,6 +609,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0010169a }
 { ADDRESS: MAIN 0x000f169a }
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
 var
@@ -632,6 +657,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x001017a0 }
 { ADDRESS: MAIN 0x000f17a0 }
 procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
@@ -692,6 +718,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00101995 }
 { ADDRESS: MAIN 0x000f1995 }
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
 var
@@ -721,6 +748,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00101a66 }
 { ADDRESS: MAIN 0x000f1a66 }
 procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; DistanceLookupValue: Byte);
 var
@@ -765,6 +793,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00101b5e }
 { ADDRESS: MAIN 0x000f1b5e }
 procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 var
@@ -793,6 +822,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00101d21 }
 { ADDRESS: MAIN 0x000f1d21 }
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
 var
@@ -824,6 +854,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00101de9 }
 { ADDRESS: MAIN 0x000f1de9 }
 procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);
 var
@@ -866,6 +897,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0010203d }
 { ADDRESS: MAIN 0x000f203d }
 procedure CompleteTimedPlacement(PlacementPtr: Pointer);
 var
@@ -893,6 +925,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x00102178 }
 { ADDRESS: MAIN 0x000f2178 }
 procedure RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, EndX, EndY: SmallInt);
 var
@@ -918,6 +951,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x00102396 }
 { ADDRESS: MAIN 0x000f2396 }
 function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var LastPoint: TConstructionPoint;
   Actor: Byte): Boolean;
@@ -980,6 +1014,7 @@ begin
 end;
 
 {$F-}
+{ ADDRESS: ENGLISH 0x0010267e }
 { ADDRESS: MAIN 0x000f267e }
 procedure ClearStoredNodeTouristTiles(TargetY, TargetX: Word);
 var
@@ -1004,6 +1039,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x0010273a }
 { ADDRESS: MAIN 0x000f273a }
 procedure RemoveLinkedActorsForSelectedKinds(TileY, TileX: Word);
 begin
@@ -1014,6 +1050,7 @@ begin
 end;
 {$F+}
 
+{ ADDRESS: ENGLISH 0x0010280b }
 { ADDRESS: MAIN 0x000f280b }
 procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
 type
@@ -1032,6 +1069,7 @@ var
 {$ENDIF}
 
 {$F-}
+  { ADDRESS: ENGLISH 0x0010276f }
   { ADDRESS: MAIN 0x000f276f }
   procedure ClearDemolitionSegmentTile(SegmentY, SegmentX: Word);
   begin
@@ -1274,6 +1312,7 @@ begin
   end;
 end;
 
+{ ADDRESS: ENGLISH 0x00103271 }
 { ADDRESS: MAIN 0x000f3271 }
 procedure InitializeFinanceAndRegionState;
 var
@@ -1331,6 +1370,7 @@ begin
   AllocateActorStatusTable;
 end;
 
+{ ADDRESS: ENGLISH 0x001033c6 }
 { ADDRESS: MAIN 0x000f33c6 }
 procedure ReleaseRegionAndActorState;
 begin
@@ -1342,6 +1382,7 @@ begin
   FreeFacilityList;
 end;
 
+{ ADDRESS: ENGLISH 0x001033e5 }
 { ADDRESS: MAIN 0x000f33e5 }
 procedure WriteFinanceAndStatisticsState(var StateFile: file);
 begin
@@ -1358,6 +1399,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x001034ad }
 { ADDRESS: MAIN 0x000f34ad }
 procedure ReadFinanceAndStatisticsState(var StateFile: file);
 begin

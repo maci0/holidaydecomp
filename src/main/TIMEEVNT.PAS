@@ -22,6 +22,7 @@ uses MPlayer, Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUME
   UIBASE;
 {$ENDIF}
 
+{ ADDRESS: ENGLISH 0x00050002 }
 { ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
 begin
@@ -32,6 +33,7 @@ begin
     {$IFDEF WIN32}GFX.PackTile(PositionX, PositionY){$ELSE}MAP.PLongIntValue(@PositionX)^{$ENDIF};
 end;
 
+{ ADDRESS: ENGLISH 0x00050080 }
 { ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
 var
@@ -182,6 +184,7 @@ begin
     end;
 end;
 
+{ ADDRESS: ENGLISH 0x000506f4 }
 { ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile(FilePath: string);
 var
@@ -227,6 +230,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00050ab0 }
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
 var
@@ -274,12 +278,14 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00050e71 }
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
 begin
   FreeMem(MAP.TimedEventTablePtr, MAP.TimedEventTableBytes);
 end;
 
+{ ADDRESS: ENGLISH 0x00050e86 }
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
 begin
@@ -291,6 +297,7 @@ begin
   {$I+}
 end;
 
+{ ADDRESS: ENGLISH 0x00050ee3 }
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
 begin

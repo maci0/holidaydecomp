@@ -7,7 +7,7 @@ Target `main` uses `MAIN`, `x86_16`, `ne` and `delphi-1.0`. See [setup](build.md
 | State | Owner |
 | --- | --- |
 | Target paths, toolchain and switches | [rebrew-project.toml](../rebrew-project.toml) |
-| Native procedure boundaries | [function_structure.json](../src/main/function_structure.json) and reviewed [extent merges](../src/main/function_merges.toml) |
+| Native procedure boundaries | German [function_structure.json](../src/main/function_structure.json) and reviewed [corrections](../src/main/function_merges.toml), English [function_structure.json](../src/english/function_structure.json) and [corrections](../src/english/function_merges.toml) |
 | Function identities, notes and verification fields | [rebrew-functions.toml](../rebrew-functions.toml), format 3 |
 | Data ownership and verification fields | [rebrew-data.toml](../rebrew-data.toml), format 2 |
 | NE segment facts | [segments.json](../layout/main/segments.json) |

@@ -140,9 +140,12 @@ def bindings(module: str = "MAIN", root: Path = ROOT) -> dict[int, tuple[str, st
 
     source = root / "src/main"
     program = source / "HOLIDAY.DPR"
-    match = ADDRESS.match(program.read_text(encoding="latin-1"))
-    if match and match[1] == module:
-        bind(int(match[2], 16), (program.relative_to(root).as_posix(), "HOLIDAY", False))
+    for line in program.read_text(encoding="latin-1").splitlines():
+        match = ADDRESS.fullmatch(line)
+        if not match:
+            break
+        if match[1] == module:
+            bind(int(match[2], 16), (program.relative_to(root).as_posix(), "HOLIDAY", False))
     for path in sorted(source.glob("*.PAS")):
         text = path.read_text(encoding="latin-1")
         file = path.relative_to(root).as_posix()

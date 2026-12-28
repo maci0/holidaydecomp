@@ -35,7 +35,7 @@ Unit grouping and native order (implementation dependencies place each native su
 
 After editing units, rebuild both editions (`./build.sh main`, `./build.sh english`) and compare `dist/HOLIDAY.EXE` and `dist/HOLIDAYE.EXE` with originals. Preserve measured near declarations, `uses` order, packed fields and init calls.
 
-`{ ADDRESS: <module> 0x... }` above a routine binds it to a native identity ([comment syntax](codegen-patterns.md#comments-and-source-syntax); read by [pascal_source.py](../tools/pascal_source.py)). `make metadata` updates MAIN bindings and tracks renames of bound ENGLISH routines; `tools/gen_rebrew_functions.py --check` (`make check`) enforces agreement. Interface declarations and synthetic helpers have no binding.
+`{ ADDRESS: <module> 0x... }` above a routine binds it to a native identity ([comment syntax](codegen-patterns.md#comments-and-source-syntax); read by [pascal_source.py](../tools/pascal_source.py)). A shared routine has one comment for MAIN and one for ENGLISH. `make metadata` updates both; `tools/gen_rebrew_functions.py --check` (`make check`) enforces agreement with the inventories. Interface declarations and synthetic helpers have no binding.
 
 [layouts.json](../src/forms/layouts.json) owns form sources; DFM files are generated snapshots ([forms](forms.md)).
 
