@@ -612,7 +612,7 @@ type
       1: (Values: array[0..17] of HDC);
   end;
   TEndMenuResourceState = packed record
-    BackgroundBitmapPtr, PressedButtonsBitmapPtr: Pointer;
+    BackgroundBitmapPtr, PressedButtonsBitmapPtr: Graphics.TBitmap;
     PressedControlId, UnusedTail: Byte;
   end;
   TSavedWindowPosition = packed record
@@ -625,10 +625,10 @@ type
     BidLimits: array[1..8] of LongInt;
     Selector: Word;
     WorkBitmapPtr, AuctionBackgroundBitmapPtr, TitleStripWorkBitmapPtr,
-      AuctionPanelBitmapPtr, ButtonStripWorkBitmapPtr: Pointer;
+      AuctionPanelBitmapPtr, ButtonStripWorkBitmapPtr: Graphics.TBitmap;
     WorkBitmapDC, BackgroundCopyDC, AuctionImageDC, TransferBlitDC, PanelBitmapDC: HDC;
     BlitSourceDC: HDC;
-    AuctionAnimationBitmapPtr: Pointer;
+    AuctionAnimationBitmapPtr: Graphics.TBitmap;
     AnimationBitmapDC: HDC;
     BidderSeat: Word;
     SavedOnlyByte, PressedRegion: Byte;
@@ -700,21 +700,22 @@ type
   end;
   TSharedBitmapSlots = packed record
     BackgroundCanvasDC: HDC;
-    PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Pointer;
-    BuildingAtlas1Bitmap, BuildingAtlas6Bitmap, BuildingAtlas5Bitmap, BuildingAtlas9Bitmap: Pointer;
-    SceneBackgroundBitmap, ButtonBitmap, DisabledButtonBitmap: Pointer;
-    InfoStripBackgroundBitmap, StatusStripBackgroundBitmap: Pointer;
-    ThumbBitmap, VerticalTrackBitmap, HorizontalTrackBitmap: Pointer;
-    UpPressedBitmap, DownPressedBitmap: Pointer;
+    PalmAtlasBitmap, AircraftAtlasBitmap, GroundAtlasBitmap: Graphics.TBitmap;
+    BuildingAtlas1Bitmap, BuildingAtlas6Bitmap, BuildingAtlas5Bitmap, BuildingAtlas9Bitmap: Graphics.TBitmap;
+    SceneBackgroundBitmap, ButtonBitmap, DisabledButtonBitmap: Graphics.TBitmap;
+    InfoStripBackgroundBitmap, StatusStripBackgroundBitmap: Graphics.TBitmap;
+    ThumbBitmap, VerticalTrackBitmap, HorizontalTrackBitmap: Graphics.TBitmap;
+    UpPressedBitmap, DownPressedBitmap: Graphics.TBitmap;
   end;
   TAdditionalBitmapSlots = packed record
     UnusedPrefix: array[0..3] of Byte;
-    GroundAnimationBitmap, GroundAnimation2Bitmap, AutoBitmap: Pointer;
+    GroundAnimationBitmap, GroundAnimation2Bitmap, AutoBitmap: Graphics.TBitmap;
   end;
   TFileMenuStorageView = packed record
-    FormPtr, BackgroundBitmapPtr: Pointer;
+    FormPtr: Pointer;
+    BackgroundBitmapPtr: Graphics.TBitmap;
     NameEntryAction, PressedRegion: Byte;
-    MapNameHead: Pointer;
+    MapNameHead: PMapFileNameNode;
     MapCount: Word;
     MapListCached, UnusedTailByte: Byte;
   end;
@@ -809,7 +810,7 @@ var
 {$ENDIF}
   PendingGeneratedMapFileName: string[144];
   SpeechDirectoryPaths: array[0..2] of string[144];
-  SharedButtonBitmaps: array[0..8] of TObject;
+  SharedButtonBitmaps: array[0..8] of Graphics.TBitmap;
   GraphicResources: TGraphicResourceStateView;
   GroundNumberTablePtr: PGroundNumberWords;
   TerrainPositionTables: TTerrainPositionPointers;

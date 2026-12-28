@@ -9,11 +9,8 @@ interface
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  PFileNameNode = ^TFileNameNode;
-  TFileNameNode = packed record
-    Text: string;
-    Next: PFileNameNode;
-  end;
+  PFileNameNode = UIBASE.PMapFileNameNode;
+  TFileNameNode = UIBASE.TMapFileNameNode;
   { One-row view of the native name buffer; its row count is not recovered. }
   TFileMenuNameRows = array[1..1] of string;
   PFileMenuNameRows = ^TFileMenuNameRows;
@@ -161,7 +158,7 @@ begin
       FileMenuForm.FileNameInput.Text := PFileMenuNameRows(Items)^[SelectedIndex];
     FileMenuForm.FileNameInput.RestoreBackground(
       FileMenuForm.Dateimenuebild,
-      UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+      MAP.FileMenuState.BackgroundBitmapPtr);
     FileMenuForm.FileNameInput.Draw(FileMenuForm.Dateimenuebild);
   end
   else
@@ -223,7 +220,7 @@ procedure TDateimenue.RestoreFileMenuRegionBackground(RegionIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
+  SourceDC := MAP.FileMenuState.BackgroundBitmapPtr.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Dateimenuebild).Handle;
 {$ELSE}
@@ -916,7 +913,7 @@ begin
       FileMenuForm.FileNameInput.Text := '';
       FileMenuForm.FileNameInput.RestoreBackground(
         FileMenuForm.Dateimenuebild,
-        UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+        MAP.FileMenuState.BackgroundBitmapPtr);
       Dateimenuebild.Refresh;
     end;
   end;
@@ -941,7 +938,7 @@ var
 begin
   while MAP.FileMenuState.MapNameHead <> nil do
   begin
-    FollowingNode := PFileNameNode(MAP.FileMenuState.MapNameHead)^.Next;
+    FollowingNode := MAP.FileMenuState.MapNameHead^.Next;
     FreeMem(MAP.FileMenuState.MapNameHead, SizeOf(TFileNameNode));
     MAP.FileMenuState.MapNameHead := FollowingNode;
   end;
@@ -955,7 +952,7 @@ var
   FileNameNode: PFileNameNode;
 begin
   GetMem(FileNameNode, SizeOf(TFileNameNode));
-  FileNameNode^.Next := PFileNameNode(MAP.FileMenuState.MapNameHead);
+  FileNameNode^.Next := MAP.FileMenuState.MapNameHead;
   FileNameNode^.Text := FileName;
   MAP.FileMenuState.MapNameHead := FileNameNode;
 end;
@@ -969,7 +966,7 @@ var
   Node: PFileNameNode;
 begin
   NodeIndex := 0;
-  Node := PFileNameNode(MAP.FileMenuState.MapNameHead);
+  Node := MAP.FileMenuState.MapNameHead;
   while (NodeIndex < Index) and (Node <> nil) do
   begin
     Inc(NodeIndex);
@@ -1081,14 +1078,14 @@ begin
   MAP.FileMenuState.BackgroundBitmapPtr := Graphics.TBitmap.Create;
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
-    Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP')
+    MAP.FileMenuState.BackgroundBitmapPtr.LoadFromFile(MAP.BitmapDirectory + 'datwin1c.BMP')
   else
-    Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
+    MAP.FileMenuState.BackgroundBitmapPtr.LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
 {$ELSE}
-  Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(
+  MAP.FileMenuState.BackgroundBitmapPtr.LoadFromFile(
     {$IFDEF EXPANDED}MAP.UpgradeDirectoryPath + 'datwin1d.BMP'{$ELSE}MAP.BitmapDirectory + 'datwin1c.BMP'{$ENDIF});
 {$ENDIF}
-  SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
+  SourceDC := MAP.FileMenuState.BackgroundBitmapPtr.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Dateimenuebild).Handle;
 {$ELSE}
@@ -1128,7 +1125,7 @@ end;
 procedure TDateimenue.FormHide(Sender: TObject);
 begin
   FileList.Destroy;
-  TObject(MAP.FileMenuState.BackgroundBitmapPtr).Free;
+  MAP.FileMenuState.BackgroundBitmapPtr.Free;
   DATEN.RestoreWindowEnabledStates;
 end;
 
@@ -1174,7 +1171,7 @@ begin
       VK_RETURN:
         begin
           FileNameInput.Focused := 1;
-          FileNameInput.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+          FileNameInput.RestoreBackground(Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr);
           FileNameInput.Draw(Dateimenuebild);
         end;
       Ord('L'): LoadSelectedFileMenuGame;

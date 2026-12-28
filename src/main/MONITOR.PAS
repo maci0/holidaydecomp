@@ -755,7 +755,7 @@ begin
   begin
     MAP.NewsPressedRegion := MonitorRegionTitleClose;
     MAP.NewsSourceCanvasHandle :=
-      Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+      MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
 {$IFDEF PLUS}
     MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}

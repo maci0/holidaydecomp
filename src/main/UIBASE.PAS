@@ -464,8 +464,8 @@ type
     constructor Initialize(MaximumLength: Byte; InitialText: string;
       InitialInactiveFontIndex, InitialActiveFontIndex: Word;
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
-    function HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot): Boolean;
-    function HandlePointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot): Boolean;
+    function HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var Background: TBitmap): Boolean;
+    function HandlePointer(PointerX, PointerY: Word; Image: Pointer; var Background: TBitmap): Boolean;
     procedure InsertCharacter(CharacterCode: ShortInt);
   end;
   TBitmapButton = object(TBitmapControl)
@@ -1316,11 +1316,10 @@ end;
 { ADDRESS: ENGLISH 0x001919d7 }
 { ADDRESS: ERWEITERT 0x001919d7 }
 { ADDRESS: MAIN 0x001819d7 }
-function TTextInput.HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var BackgroundSlot): Boolean;
+function TTextInput.HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var Background: TBitmap): Boolean;
 type
   TUiShift = set of 0..15;
 var
-  Background: TBitmap absolute BackgroundSlot;
   Handled: Boolean;
   Shift: TUiShift absolute ShiftFlags;
 begin
@@ -1388,9 +1387,7 @@ end;
 { ADDRESS: ENGLISH 0x00191c1b }
 { ADDRESS: ERWEITERT 0x00191c1b }
 { ADDRESS: MAIN 0x00181c1b }
-function TTextInput.HandlePointer(PointerX, PointerY: Word; Image: Pointer; var BackgroundSlot): Boolean;
-var
-  Background: TBitmap absolute BackgroundSlot;
+function TTextInput.HandlePointer(PointerX, PointerY: Word; Image: Pointer; var Background: TBitmap): Boolean;
 begin
   if ContainsPoint(PointerX, PointerY) and (Focused = 0) then
   begin

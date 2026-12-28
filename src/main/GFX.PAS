@@ -910,22 +910,22 @@ end;
 { ADDRESS: MAIN 0x00061418 }
 procedure CacheBitmapCanvasHandles;
 begin
-  MAP.PalmAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.PalmAtlasBitmap).Canvas.Handle;
-  MAP.HouseAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas1Bitmap).Canvas.Handle;
-  MAP.BitmapCanvases.Building6Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas6Bitmap).Canvas.Handle;
+  MAP.PalmAtlasDC := MAP.SharedBitmapSlots.PalmAtlasBitmap.Canvas.Handle;
+  MAP.HouseAtlasDC := MAP.SharedBitmapSlots.BuildingAtlas1Bitmap.Canvas.Handle;
+  MAP.BitmapCanvases.Building6Canvas := MAP.SharedBitmapSlots.BuildingAtlas6Bitmap.Canvas.Handle;
   MAP.BitmapCanvases.GroundAnimation2Canvas :=
-    Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap).Canvas.Handle;
-  MAP.BitmapCanvases.Building5Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas5Bitmap).Canvas.Handle;
-  MAP.BitmapCanvases.AutoCanvas := Graphics.TBitmap(MAP.AdditionalBitmapSlots.AutoBitmap).Canvas.Handle;
-  MAP.GroundAtlasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.GroundAtlasBitmap).Canvas.Handle;
+    MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap.Canvas.Handle;
+  MAP.BitmapCanvases.Building5Canvas := MAP.SharedBitmapSlots.BuildingAtlas5Bitmap.Canvas.Handle;
+  MAP.BitmapCanvases.AutoCanvas := MAP.AdditionalBitmapSlots.AutoBitmap.Canvas.Handle;
+  MAP.GroundAtlasDC := MAP.SharedBitmapSlots.GroundAtlasBitmap.Canvas.Handle;
 {$IFDEF WIN32}
   MAP.BitmapCanvases.HouseCanvas := MAP.HouseAtlasDC;
   MAP.BitmapCanvases.GroundCanvas := MAP.GroundAtlasDC;
 {$ENDIF}
-  MAP.BitmapCanvases.Building9Canvas := Graphics.TBitmap(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Canvas.Handle;
+  MAP.BitmapCanvases.Building9Canvas := MAP.SharedBitmapSlots.BuildingAtlas9Bitmap.Canvas.Handle;
   MAP.BitmapCanvases.GroundAnimationCanvas :=
-    Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).Canvas.Handle;
-  MAP.BitmapCanvases.FlightCanvas := Graphics.TBitmap(MAP.SharedBitmapSlots.AircraftAtlasBitmap).Canvas.Handle;
+    MAP.AdditionalBitmapSlots.GroundAnimationBitmap.Canvas.Handle;
+  MAP.BitmapCanvases.FlightCanvas := MAP.SharedBitmapSlots.AircraftAtlasBitmap.Canvas.Handle;
 end;
 
 { ADDRESS: ENGLISH 0x0006267f }
@@ -1230,11 +1230,11 @@ var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  SourceDC := KeptDC(Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas);
+  SourceDC := KeptDC(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap.Canvas);
   DestinationDC := KeptDC(LogicalCanvas(MainScreenForm.InfoImage));
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, InfoStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.InfoStripBackgroundBitmap.Canvas.Handle;
   DestinationDC := MainScreenForm.InfoImage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.InfoImage.Height,
     SourceDC, Left, 0, SRCCOPY);
@@ -1249,11 +1249,11 @@ var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  SourceDC := KeptDC(Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas);
+  SourceDC := KeptDC(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap.Canvas);
   DestinationDC := KeptDC(LogicalCanvas(MainScreenForm.Statusimage));
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, StatusStripHeight, SourceDC, Left, 0, SRCCOPY);
 {$ELSE}
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.StatusStripBackgroundBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.StatusStripBackgroundBitmap.Canvas.Handle;
   DestinationDC := MainScreenForm.Statusimage.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, 0, Width, MainScreenForm.Statusimage.Height,
     SourceDC, Left, 0, SRCCOPY);

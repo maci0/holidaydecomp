@@ -500,9 +500,9 @@ begin
   MainScreenForm.NSScrollbild.Width := Width;
   MainScreenForm.NSScrollbild.Height := Height;
 {$IFDEF PLUS}
-  FitVerticalTrack(Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap), Width, Height);
+  FitVerticalTrack(MAP.SharedBitmapSlots.VerticalTrackBitmap, Width, Height);
 {$ENDIF}
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.VerticalTrackBitmap.Canvas.Handle;
   DestinationDC := NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, NSScrollbild.Width, NSScrollbild.Height, SourceDC, 0, 0, SRCCOPY);
 end;
@@ -550,7 +550,7 @@ procedure THauptschirm.DrawVerticalMapScrollbarThumb;
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.ThumbBitmap.Canvas.Handle;
   DestinationDC := NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, Integer(VerticalMapScrollbarThumbY), 16, 20, SourceDC, 0, 16, SRCAND);
   WinProcs.BitBlt(DestinationDC, 0, Integer(VerticalMapScrollbarThumbY), 16, 20, SourceDC, 16, 16, SRCINVERT);
@@ -564,7 +564,7 @@ procedure THauptschirm.RestoreVerticalMapScrollbarBackground;
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.VerticalTrackBitmap.Canvas.Handle;
   DestinationDC := NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, Integer(VerticalMapScrollbarThumbY), 16, 20,
     SourceDC, 0, Integer(VerticalMapScrollbarThumbY), SRCCOPY);
@@ -605,7 +605,7 @@ begin
   if Shift = [ssLeft] then
     if Y {$IFDEF PLUS}<{$ELSE}<={$ENDIF} 16 then
     begin
-      SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
+      SourceDC := MAP.SharedBitmapSlots.UpPressedBitmap.Canvas.Handle;
       DestinationDC := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       UpArrowPressed := 1;
@@ -615,7 +615,7 @@ begin
     end
     else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 <= Y then
     begin
-      SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
+      SourceDC := MAP.SharedBitmapSlots.DownPressedBitmap.Canvas.Handle;
       DestinationDC := NSScrollbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16,
         SourceDC, 0, 0, SRCCOPY);
@@ -678,7 +678,7 @@ var
 begin
   if DownArrowPressed <> 0 then
   begin
-    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+    SourceDC := MAP.SharedBitmapSlots.VerticalTrackBitmap.Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, 16, 16,
       SourceDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16, SRCCOPY);
@@ -687,7 +687,7 @@ begin
   end;
   if UpArrowPressed <> 0 then
   begin
-    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.VerticalTrackBitmap).Canvas.Handle;
+    SourceDC := MAP.SharedBitmapSlots.VerticalTrackBitmap.Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     UpArrowPressed := 0;
@@ -709,9 +709,9 @@ begin
   MainScreenForm.WOScrollbild.Width := Width;
   MainScreenForm.WOScrollbild.Height := Height;
 {$IFDEF PLUS}
-  FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap), Width, HDArrow, HDArrow);
+  FitStrip(MAP.SharedBitmapSlots.HorizontalTrackBitmap, Width, HDArrow, HDArrow);
 {$ENDIF}
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.HorizontalTrackBitmap.Canvas.Handle;
   DestinationDC := WOScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, 0, WOScrollbild.Width, WOScrollbild.Height, SourceDC, 0, 0, SRCCOPY);
 end;
@@ -755,7 +755,7 @@ procedure THauptschirm.DrawHorizontalMapScrollbarThumb;
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.ThumbBitmap.Canvas.Handle;
   DestinationDC := WOScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Integer(HorizontalMapScrollbarThumbX), 0, 20, 16, SourceDC, 0, 0, SRCAND);
   WinProcs.BitBlt(DestinationDC, Integer(HorizontalMapScrollbarThumbX), 0, 20, 16, SourceDC, 20, 0, SRCINVERT);
@@ -769,7 +769,7 @@ procedure THauptschirm.RestoreHorizontalMapScrollbarBackground;
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.HorizontalTrackBitmap.Canvas.Handle;
   DestinationDC := WOScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Integer(HorizontalMapScrollbarThumbX), 0, 20, 16,
     SourceDC, Integer(HorizontalMapScrollbarThumbX), 0, SRCCOPY);
@@ -885,7 +885,7 @@ var
 begin
   if RightArrowPressed <> 0 then
   begin
-    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+    SourceDC := MAP.SharedBitmapSlots.HorizontalTrackBitmap.Canvas.Handle;
     DestinationDC := WOScrollbild.Canvas.Handle;
 {$IFDEF PLUS}
     WinProcs.BitBlt(DestinationDC, WOScrollbild.Picture.Width - 16, 0, 16, 16,
@@ -899,7 +899,7 @@ begin
   end;
   if LeftArrowPressed <> 0 then
   begin
-    SourceDC := Graphics.TBitmap(MAP.SharedBitmapSlots.HorizontalTrackBitmap).Canvas.Handle;
+    SourceDC := MAP.SharedBitmapSlots.HorizontalTrackBitmap.Canvas.Handle;
     DestinationDC := WOScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     LeftArrowPressed := 0;
@@ -1179,7 +1179,7 @@ begin
     MainControlLayoutRows[StatusStripRow].Width;
   MainControlLayoutRows[CompassButtonRow].Left := MapPixelWidth;
   MainControlLayoutRows[CompassButtonRow].Top := H - 16 * UIScale;
-  LayBoard(Self, Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap),
+  LayBoard(Self, MAP.SharedBitmapSlots.DisabledButtonBitmap,
     MainControlLayoutRows[ButtonImageRow].Left, MainControlLayoutRows[ButtonImageRow].Top, W);
 {$ENDIF}
   Width := MainControlLayoutRows[WindowRow].Width;
@@ -1201,7 +1201,7 @@ begin
     if MAPRENDER.MapReady then
     begin
       MAP.MainMapCanvasHandle := MAPRENDER.BackingDC;
-      with Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap) do
+      with MAP.SharedBitmapSlots.SceneBackgroundBitmap do
       begin
         PixelFormat := pf24bit;
         Width := 1;
@@ -1236,7 +1236,7 @@ end;
 procedure THauptschirm.RestoreMainWindowImageStrips;
 begin
 {$IFDEF PLUS}
-  FitStrip(Graphics.TBitmap(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap), InfoImage.Width, 128, 128);
+  FitStrip(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap, InfoImage.Width, 128, 128);
 {$ENDIF}
   GFX.RestoreInfoImageStrip(0, InfoImage.Width);
   GFX.RestoreStatusImageStrip(0, Statusimage.Width);

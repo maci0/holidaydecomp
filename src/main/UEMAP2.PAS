@@ -1282,7 +1282,7 @@ procedure TUebersichtsmap2.DrawOverviewVerticalThumb;
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.ThumbBitmap.Canvas.Handle;
   DestinationDC := NSScrollbild.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, 0, Word(GetOverviewVerticalThumbY), 16, 19, SourceDC, 0, 16, SRCAND);
   WinProcs.BitBlt(DestinationDC, 0, Word(GetOverviewVerticalThumbY), 16, 19, SourceDC, 16, 16, SRCINVERT);
@@ -1361,7 +1361,7 @@ var
 begin
   if Y < 16 then
   begin
-    SourceDC := TBitmap(MAP.SharedBitmapSlots.UpPressedBitmap).Canvas.Handle;
+    SourceDC := MAP.SharedBitmapSlots.UpPressedBitmap.Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
     ScrollUpPressed := 1;
@@ -1372,7 +1372,7 @@ begin
   end
   else if NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16 <= Y then
   begin
-    SourceDC := TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).Canvas.Handle;
+    SourceDC := MAP.SharedBitmapSlots.DownPressedBitmap.Canvas.Handle;
     DestinationDC := NSScrollbild.Canvas.Handle;
     WinProcs.BitBlt(DestinationDC, 0, NSScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Height - 16,
       16, 16, SourceDC, 0, 0, SRCCOPY);
@@ -1519,7 +1519,7 @@ procedure TUebersichtsmap2.DrawOverviewHorizontalThumb;
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := TBitmap(MAP.SharedBitmapSlots.ThumbBitmap).Canvas.Handle;
+  SourceDC := MAP.SharedBitmapSlots.ThumbBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
@@ -2017,7 +2017,7 @@ begin
     if ssLeft in Shift then
     begin
       PressedControl := OverviewCtrlHeadingClose;
-      SourceDC := TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+      SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
 {$IFDEF PLUS}
       DestinationDC := LogicalCanvas(Ueberschriftbild).Handle;
 {$ELSE}

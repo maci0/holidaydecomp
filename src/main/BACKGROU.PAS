@@ -223,18 +223,18 @@ begin
         MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed] := TBitmap.Create;
         MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp] := TBitmap.Create;
         MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed] := TBitmap.Create;
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClose]).LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).LoadFromFile(
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapClose].LoadFromFile(MAP.BitmapDirectory + 'close.bmp');
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].LoadFromFile(
           MAP.BitmapDirectory + 'closepre.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButton]).LoadFromFile(MAP.BitmapDirectory + 'datB1.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).LoadFromFile(
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapButton].LoadFromFile(MAP.BitmapDirectory + 'datB1.bmp');
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed].LoadFromFile(
           MAP.BitmapDirectory + 'datB1pr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapList]).LoadFromFile(MAP.BitmapDirectory + 'datListe.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown]).LoadFromFile(MAP.BitmapDirectory + 'datDow.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed]).LoadFromFile(
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapList].LoadFromFile(MAP.BitmapDirectory + 'datListe.bmp');
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDown].LoadFromFile(MAP.BitmapDirectory + 'datDow.bmp');
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollDownPressed].LoadFromFile(
           MAP.BitmapDirectory + 'datDowPr.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp]).LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
-        TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed]).LoadFromFile(
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp].LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
+        MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed].LoadFromFile(
           MAP.BitmapDirectory + 'datUpPr.bmp');
 {$IFNDEF EXPANDED}
         DeactivateWaveMixer;

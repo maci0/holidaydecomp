@@ -64,7 +64,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         source = _unit("BACKGROU")
         owner = _unit("MAP")
         self.assertNotIn("SharedButtonBitmaps: array", source)
-        self.assertEqual(owner.count("SharedButtonBitmaps: array[0..8] of TObject;"), 1)
+        self.assertEqual(owner.count("SharedButtonBitmaps: array[0..8] of Graphics.TBitmap;"), 1)
         self.assertIn("SharedButtonBitmapCount = 9;", source)
         body = _method("THintergrund", "FormClose")
         bitmap_names = (
@@ -472,8 +472,8 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_end_window_hide_releases_both_existing_references(self) -> None:
         body = _method("TEndeform", "FormHide")
-        self.assertIn("TObject(MAP.EndMenuResources.BackgroundBitmapPtr).Free;", body)
-        self.assertIn("TObject(MAP.EndMenuResources.PressedButtonsBitmapPtr).Free;", body)
+        self.assertIn("MAP.EndMenuResources.BackgroundBitmapPtr.Free;", body)
+        self.assertIn("MAP.EndMenuResources.PressedButtonsBitmapPtr.Free;", body)
         self.assertIn("DATEN.RestoreWindowEnabledStates;", body)
         self.assertNotIn("var\n", body)
 

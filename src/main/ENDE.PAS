@@ -62,7 +62,7 @@ procedure TEndeform.RestoreEndMenuButtonBackground(ButtonIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(MAP.EndMenuResources.BackgroundBitmapPtr).Canvas.Handle;
+  SourceDC := MAP.EndMenuResources.BackgroundBitmapPtr.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
@@ -157,7 +157,7 @@ begin
     EndMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     EndMenuRegionConfirm, EndMenuRegionCancel:
-      SourceDC := Graphics.TBitmap(MAP.EndMenuResources.PressedButtonsBitmapPtr).Canvas.Handle;
+      SourceDC := MAP.EndMenuResources.PressedButtonsBitmapPtr.Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC,
     DATMENU.EndMenuBounds[ButtonIndex].Left,
@@ -325,11 +325,11 @@ begin
   EndeImage.Left := 0;
   EndeImage.Width := DATMENU.EndMenuBounds[EndMenuRegionWindow].Right + 1;
   EndeImage.Height := DATMENU.EndMenuBounds[EndMenuRegionWindow].Bottom + 1;
-  UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^ := Graphics.TBitmap.Create;
-  UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
-  UIBASE.PBitmapReference(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^ := Graphics.TBitmap.Create;
-  UIBASE.PBitmapReference(@MAP.EndMenuResources.PressedButtonsBitmapPtr)^.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
-  SourceDC := UIBASE.PBitmapReference(@MAP.EndMenuResources.BackgroundBitmapPtr)^.Canvas.Handle;
+  MAP.EndMenuResources.BackgroundBitmapPtr := Graphics.TBitmap.Create;
+  MAP.EndMenuResources.BackgroundBitmapPtr.LoadFromFile(MAP.BitmapDirectory + 'Exitform.BMP');
+  MAP.EndMenuResources.PressedButtonsBitmapPtr := Graphics.TBitmap.Create;
+  MAP.EndMenuResources.PressedButtonsBitmapPtr.LoadFromFile(MAP.BitmapDirectory + 'BilButPr.BMP');
+  SourceDC := MAP.EndMenuResources.BackgroundBitmapPtr.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(EndeImage).Handle;
 {$ELSE}
@@ -349,8 +349,8 @@ end;
 { ADDRESS: MAIN 0x00043d05 }
 procedure TEndeform.FormHide(Sender: TObject);
 begin
-  TObject(MAP.EndMenuResources.BackgroundBitmapPtr).Free;
-  TObject(MAP.EndMenuResources.PressedButtonsBitmapPtr).Free;
+  MAP.EndMenuResources.BackgroundBitmapPtr.Free;
+  MAP.EndMenuResources.PressedButtonsBitmapPtr.Free;
   DATEN.RestoreWindowEnabledStates;
 end;
 

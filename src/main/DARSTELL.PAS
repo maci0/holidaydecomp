@@ -151,11 +151,11 @@ end;
 procedure LoadMapArt;
 var
   Directory: string;
-  procedure Load(Kind: TMapAtlasKind; Original: Pointer; NativeDC: HDC; Name: string);
+  procedure Load(Kind: TMapAtlasKind; Original: Graphics.TBitmap; NativeDC: HDC; Name: string);
   begin
     if MapScale = 2 then
-      LoadMapAtlas(Kind, Graphics.TBitmap(Original), Directory + Name);
-    MAPRENDER.RegisterAtlas(Kind, Graphics.TBitmap(Original), MapAtlasBitmap(Kind), NativeDC);
+      LoadMapAtlas(Kind, Original, Directory + Name);
+    MAPRENDER.RegisterAtlas(Kind, Original, MapAtlasBitmap(Kind), NativeDC);
   end;
 begin
   GFX.CacheBitmapCanvasHandles;
@@ -203,7 +203,7 @@ end;
 { ADDRESS: MAIN 0x000a0002 }
 procedure DrawActiveModeButton(ButtonIndex: ShortInt);
 begin
-  MAP.ModeButtonCanvasHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
+  MAP.ModeButtonCanvasHandle := MAP.SharedBitmapSlots.ButtonBitmap.Canvas.Handle;
   MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Canvas.Handle;
   WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, 25, 25,
     MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);
@@ -216,13 +216,13 @@ procedure DrawInactiveModeButtons(ButtonIndex: ShortInt);
 begin
   if ButtonIndex = AllModeButtons then
   begin
-    MAP.ModeButtonCanvasHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
+    MAP.ModeButtonCanvasHandle := MAP.SharedBitmapSlots.DisabledButtonBitmap.Canvas.Handle;
     MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, 0, 0, 640, 25, MAP.ModeButtonCanvasHandle, 0, 0, SRCCOPY);
   end
   else
   begin
-    MAP.ModeButtonCanvasHandle := Graphics.TBitmap(MAP.SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
+    MAP.ModeButtonCanvasHandle := MAP.SharedBitmapSlots.DisabledButtonBitmap.Canvas.Handle;
     MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ButtonImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.MainMapCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, 25, 25,
       MAP.ModeButtonCanvasHandle, DATEN.ModeBarGeometry.Bounds[ButtonIndex].Left, 0, SRCCOPY);

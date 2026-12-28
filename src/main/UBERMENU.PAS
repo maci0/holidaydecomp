@@ -369,7 +369,7 @@ var
   ButtonIndex: Integer;
   SourceDC: HDC;
 begin
-  SourceDC := Graphics.TBitmap(SharedBitmapSlots.DisabledButtonBitmap).Canvas.Handle;
+  SourceDC := SharedBitmapSlots.DisabledButtonBitmap.Canvas.Handle;
   for ButtonIndex := 0 to 10 do
     if ButtonIndex < 7 then
 {$IFDEF PLUS}
@@ -386,7 +386,7 @@ begin
       WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, ButtonIndex * 25 + 8, 286, 25, 25,
 {$ENDIF}
         SourceDC, (ButtonIndex + 1) * 25 + 264, 0, SRCCOPY);
-  SourceDC := Graphics.TBitmap(SharedBitmapSlots.ButtonBitmap).Canvas.Handle;
+  SourceDC := SharedBitmapSlots.ButtonBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle,
     184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);

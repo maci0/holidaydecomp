@@ -1321,7 +1321,7 @@ begin
     Exit;
   end;
 {$ENDIF}
-  MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
+  MAP.SharedBitmapSlots.BackgroundCanvasDC := MAP.SharedBitmapSlots.SceneBackgroundBitmap.Canvas.Handle;
   MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
 end;
 {$ENDIF}
@@ -1337,11 +1337,11 @@ begin
 {$IFDEF PLUS}
   if not MAPRENDER.MapReady then
   begin
-    MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
+    MAP.SharedBitmapSlots.BackgroundCanvasDC := MAP.SharedBitmapSlots.SceneBackgroundBitmap.Canvas.Handle;
     MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
   end;
 {$ELSE}
-  MAP.SharedBitmapSlots.BackgroundCanvasDC := Graphics.TBitmap(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Canvas.Handle;
+  MAP.SharedBitmapSlots.BackgroundCanvasDC := MAP.SharedBitmapSlots.SceneBackgroundBitmap.Canvas.Handle;
   MAP.MainMapCanvasHandle := SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Canvas.Handle;
 {$ENDIF}
   TileX := MAP.Slots^[ActorIndex].TileX;

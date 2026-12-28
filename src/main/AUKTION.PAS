@@ -710,7 +710,7 @@ begin
   if PointInAuctionRegion(X, Y, AuctionRegionCloseButton) then
   begin
     Auction.PressedRegion := AuctionRegionCloseButton;
-    Auction.BlitSourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+    Auction.BlitSourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
 {$IFDEF PLUS}
     Auction.TransferBlitDC := LogicalCanvas(Auction.Form.leiste).Handle;
 {$ELSE}

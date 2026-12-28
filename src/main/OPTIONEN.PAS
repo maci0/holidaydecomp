@@ -266,16 +266,13 @@ begin
 {$ENDIF}
 end;
 
-var
-  SelectedTrack: Word absolute MAP.SelectedMusicTrack;
-
 {$F-}
 { ADDRESS: ENGLISH 0x000c01fa }
 { ADDRESS: ERWEITERT 0x000c01fa }
 { ADDRESS: MAIN 0x000c01fa }
 procedure UpdateMusicTrackEnabled(TrackNumber: Word; var Enabled: Byte);
 begin
-  if TrackNumber - 1 = SelectedTrack then
+  if TrackNumber - 1 = Word(MAP.SelectedMusicTrack) then
     Enabled := 1
   else
     MAP.MusicTrackEnabledFlags[TrackNumber - 1] := Enabled;
@@ -368,7 +365,7 @@ begin
       Music.MusikMediaPlayer.Close;
 {$ENDIF}
     end;
-    SelectedTrack := TrackNumber - 1;
+    MAP.SelectedMusicTrack := TrackNumber - 1;
     Music.MusikMediaPlayer.FileName := MAP.MusicDirectory + SCHLUSS.MidiPlaylistNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
@@ -650,13 +647,13 @@ begin
   Track5EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[4];
   Track6EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[5];
   Track7EnabledToggle.Selected := MAP.MusicTrackEnabledFlags[6];
-  Track1SelectionToggle.Selected := Ord(SelectedTrack = 0);
-  Track2SelectionToggle.Selected := Ord(SelectedTrack = 1);
-  Track3SelectionToggle.Selected := Ord(SelectedTrack = 2);
-  Track4SelectionToggle.Selected := Ord(SelectedTrack = 3);
-  Track5SelectionToggle.Selected := Ord(SelectedTrack = 4);
-  Track6SelectionToggle.Selected := Ord(SelectedTrack = 5);
-  Track7SelectionToggle.Selected := Ord(SelectedTrack = 6);
+  Track1SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 0);
+  Track2SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 1);
+  Track3SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 2);
+  Track4SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 3);
+  Track5SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 4);
+  Track6SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 5);
+  Track7SelectionToggle.Selected := Ord(MAP.SelectedMusicTrack = 6);
   MidiVolumeSlider.Minimum := 0;
   MidiVolumeSlider.Maximum := 100;
   MidiVolumeSlider.Value := MAP.MidiVolumePercent;
