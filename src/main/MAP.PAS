@@ -449,16 +449,16 @@ type
   PBuildingNameRows = ^TBuildingNameRows;
   TBuildingCategoryNameRows = array[0..7] of string[255];
   PBuildingCategoryNameRows = ^TBuildingCategoryNameRows;
-  TBuildingPositionWords = array[0..672, 0..11] of Word;
-  PBuildingPositionWords = ^TBuildingPositionWords;
-  TGroundPositionTable = array[0..140, 0..5] of Word;
-  PGroundPositionTable = ^TGroundPositionTable;
-  TGraphicPositionTable = array[0..132, 0..5] of Word;
-  PGraphicPositionTable = ^TGraphicPositionTable;
-  TRoadPositionTable = array[0..44, 0..5] of Word;
-  PRoadPositionTable = ^TRoadPositionTable;
-  TRiverPositionTable = array[0..39, 0..5] of Word;
-  PRiverPositionTable = ^TRiverPositionTable;
+  TBuildingPositionWords = UIBASE.TAllocatedBuildingSpritePositions;
+  PBuildingPositionWords = UIBASE.PAllocatedBuildingSpritePositions;
+  TGroundPositionTable = UIBASE.TGroundSpritePositions;
+  PGroundPositionTable = UIBASE.PGroundSpritePositions;
+  TGraphicPositionTable = UIBASE.TGraphicSpritePositions;
+  PGraphicPositionTable = UIBASE.PGraphicSpritePositions;
+  TRoadPositionTable = UIBASE.TRoadSpritePositions;
+  PRoadPositionTable = UIBASE.PRoadSpritePositions;
+  TRiverPositionTable = UIBASE.TRiverSpritePositions;
+  PRiverPositionTable = UIBASE.PRiverSpritePositions;
   TGroundNumberWords = array[0..94, 0..1] of Word;
   PGroundNumberWords = ^TGroundNumberWords;
   TGroundFrameEntries = array[0..94] of TGroundFrameEntry;
@@ -652,9 +652,7 @@ type
     Balances, LoanBalances, LoanCharges, GuestCounts: array[1..8] of LongInt;
     PrimaryWaveDivisor, SecondaryWaveDivisor: SmallInt;
   end;
-  TIsometricGridPoint = packed record
-    X, Y: SmallInt;
-  end;
+  TIsometricGridPoint = UIBASE.TBuildCoordinate;
   TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
 const
   { Mirrors DATEN.CommonMenuCaptionCount; MAP interface cannot use DATEN. }
@@ -803,7 +801,7 @@ var
   GroundNumberTablePtr: PGroundNumberWords;
   TerrainPositionTables: TTerrainPositionPointers;
   TileRenderDefinitionsPtr: PByteIndexedFootprints;
-  BuildingPositionsPtr: PBuildingPositionWords;
+  BuildingPositionsPtr: PAllocatedBuildingSpritePositions;
   SabotageTargetSelectionFlag: Byte;
   DisplayWidth: SmallInt;
   DisplayHeight: SmallInt;
@@ -1044,11 +1042,11 @@ var
   ActorLoanRequestFlags: TLoanRequestFlags;
   ActorLedgerAndWave: TActorLedgerAndWaveView;
   MenuFormPtr: Pointer;
-  MenuMode: Word;
-  MenuTextTablePtr: Pointer;
-  MenuSelectedIndex: Word;
-  MenuEntriesPtr: Pointer;
-  MenuLastEntryIndex: Word;
+  MenuMode: SmallInt;
+  MenuTextTablePtr: PMenuTextLines;
+  MenuSelectedIndex: SmallInt;
+  MenuEntriesPtr: PMenuEntryTable;
+  MenuLastEntryIndex: SmallInt;
   CompactActorFrameTablePtr: PAnimationFrames;
   ActorRouteMask: SmallInt;
   InitialEffectTileTravelCount: Word;
@@ -1075,8 +1073,7 @@ var
   PointerInput: TPointerInputState;
   EventCompensationAmount: LongInt;
   EventCompensationEnabled: Byte;
-  OilSpillCenterX: Word;
-  OilSpillCenterY: Word;
+  OilSpillCenter: TIsometricGridPoint;
   SabotageEventSlotsPtr: PSabotageEventSlots;
   BuildingEventSlotsPtr: PBuildingEventSlots;
   AIWaitTicks: array[1..8] of Word;

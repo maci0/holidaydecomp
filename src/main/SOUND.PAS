@@ -302,7 +302,6 @@ var
   AttemptIndex, StepIndex: Integer;
   Coord, Next: GFX.TSignedMapPoint;
   OutCoord: GFX.TSignedMapPoint absolute OutputPosition;
-  SpillCenter: GFX.TSignedMapPoint absolute MAP.OilSpillCenterX;
 begin
   for AttemptIndex := 0 to 1000 do
   begin
@@ -340,7 +339,7 @@ begin
     end;
   end;
   OutCoord := Coord;
-  SpillCenter := OutCoord;
+  MAP.OilSpillCenter := OutCoord;
   EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
   EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(DATEN.ActiveCompany) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(OutCoord.X, OutCoord.Y, 50, 30, 0);
@@ -353,7 +352,7 @@ procedure FinishOilSpill;
 var
   ActorIndex: Integer;
 begin
-  GFX.ScaleCoarseMapDiamondAndRedraw(OilSpillCenterX, OilSpillCenterY, 50, 30, 1);
+  GFX.ScaleCoarseMapDiamondAndRedraw(OilSpillCenter.X, OilSpillCenter.Y, 50, 30, 1);
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
@@ -990,7 +989,7 @@ begin
   BlockWrite(StateFile, ReservedSaveBytes, SizeOf(ReservedSaveBytes));
   BlockWrite(StateFile, EventCompensationAmount, 4);
   BlockWrite(StateFile, EventCompensationEnabled, 1);
-  BlockWrite(StateFile, OilSpillCenterX, 4);
+  BlockWrite(StateFile, OilSpillCenter, 4);
   BlockWrite(StateFile, MAP.BuildingEventSlotsPtr^, SizeOf(TBuildingEventSlots));
   {$I+}
 end;
@@ -1007,7 +1006,7 @@ begin
   BlockRead(StateFile, ReservedSaveBytes, SizeOf(ReservedSaveBytes));
   BlockRead(StateFile, EventCompensationAmount, 4);
   BlockRead(StateFile, EventCompensationEnabled, 1);
-  BlockRead(StateFile, OilSpillCenterX, 4);
+  BlockRead(StateFile, OilSpillCenter, 4);
   BlockRead(StateFile, MAP.BuildingEventSlotsPtr^, SizeOf(TBuildingEventSlots));
   {$I+}
 end;

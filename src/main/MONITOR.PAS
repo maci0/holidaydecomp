@@ -1663,7 +1663,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 11 do
     begin
-      MAP.BuildingPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.BuildingPositionsPtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1675,17 +1675,11 @@ end;
 { ADDRESS: ERWEITERT 0x00092ed8 }
 { ADDRESS: MAIN 0x00092ed8 }
 procedure LoadBuildingNumbers;
-type
-  TBuildingNumberRows = array[0..126, 0..7] of Word;
-  PBuildingNumberRows = ^TBuildingNumberRows;
-const
-  BuildingNumberRowsSizeCheck = 1 div Ord(SizeOf(TBuildingNumberRows) = SizeOf(GFX.TAllocatedFootprintTable));
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   DataLine: string;
-  Rows: PBuildingNumberRows absolute MAP.TileRenderDefinitionsPtr;
 begin
   {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'HausNr.dat');
@@ -1698,7 +1692,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 7 do
     begin
-      Rows^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.TileRenderDefinitionsPtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1725,7 +1719,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 5 do
     begin
-      MAP.GraphicResources.GroundPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GraphicResources.GroundPositionsPtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1781,7 +1775,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      MAP.GraphicResources.GraphicPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GraphicResources.GraphicPositionsPtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1810,7 +1804,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      MAP.TerrainPositionTables.RoadPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.TerrainPositionTables.RoadPositionsPtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1839,7 +1833,7 @@ begin
       Halt(0);
     for FieldIndex := 0 to 5 do
     begin
-      MAP.TerrainPositionTables.RiverPositionsPtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.TerrainPositionTables.RiverPositionsPtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;
@@ -1851,17 +1845,11 @@ end;
 { ADDRESS: ERWEITERT 0x0009341c }
 { ADDRESS: MAIN 0x0009341c }
 procedure LoadBuildingPrices;
-type
-  TBuildingPriceRows = array[0..126, 0..3] of LongInt;
-  PBuildingPriceRows = ^TBuildingPriceRows;
-const
-  BuildingPriceRowsSizeCheck = 1 div Ord(SizeOf(TBuildingPriceRows) = SizeOf(GFX.TAllocatedBuildingPriceTable));
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   UnusedFrameString: string;
-  Rows: PBuildingPriceRows absolute MAP.BuildingPricesPtr;
 begin
   {$I-}
 {$IFDEF PLUS}
@@ -1876,8 +1864,8 @@ begin
   for RowIndex := 0 to 126 do
   begin
     for FieldIndex := 0 to 2 do
-      Read(DataFile, Rows^[RowIndex, FieldIndex]);
-    Rows^[RowIndex, 3] := Rows^[RowIndex, 2];
+      Read(DataFile, MAP.BuildingPricesPtr^[RowIndex].Values[FieldIndex]);
+    MAP.BuildingPricesPtr^[RowIndex].Values[3] := MAP.BuildingPricesPtr^[RowIndex].Values[2];
     ReadLn(DataFile);
   end;
   Close(DataFile);
@@ -1888,17 +1876,11 @@ end;
 { ADDRESS: ERWEITERT 0x000934ee }
 { ADDRESS: MAIN 0x000934ee }
 procedure LoadBuildingData;
-type
-  TBuildingAttributeRows = array[0..126, 0..9] of Word;
-  PBuildingAttributeRows = ^TBuildingAttributeRows;
-const
-  BuildingAttributeRowsSizeCheck = 1 div Ord(SizeOf(TBuildingAttributeRows) = SizeOf(GFX.TAllocatedPlacementRuleTable));
 var
   RowIndex: Integer;
   FieldIndex: ShortInt;
   DataFile: Text;
   UnusedFrameString: string;
-  Rows: PBuildingAttributeRows absolute MAP.BuildingAttributesPtr;
 begin
   {$I-}
   Assign(DataFile, MAP.GameDataDirectory + 'Hausdata.dat');
@@ -1906,7 +1888,7 @@ begin
   for RowIndex := 0 to 126 do
   begin
     for FieldIndex := 0 to 9 do
-      Read(DataFile, Rows^[RowIndex, FieldIndex]);
+      Read(DataFile, MAP.BuildingAttributesPtr^[RowIndex].Words[FieldIndex]);
     ReadLn(DataFile);
   end;
   Close(DataFile);

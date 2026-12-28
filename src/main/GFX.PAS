@@ -58,16 +58,9 @@ type
   PByteIndexedBuildingPrices = UIBASE.PByteIndexedBuildingPrices;
   TByteIndexedPlacementRules = UIBASE.TByteIndexedPlacementRules;
   PByteIndexedPlacementRules = UIBASE.PByteIndexedPlacementRules;
-  TBuildingSpritePosition = packed record
-    Height: SmallInt;
-    case Byte of
-      0: (Width, XorX, XorY, AndX, AndY, Lift, ShiftX: SmallInt;
-          OverlayIndex, Behind, GroundFlag, Occlusion: SmallInt);
-      1: (UnsignedWidth, SourceX, SourceY, MaskX, MaskY: Word;
-          Top: SmallInt; HalfWidth: Word; Overlay: SmallInt; Roof, Ground, Reserved: Word);
-  end;
-  TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
-  PAllocatedBuildingSpritePositions = ^TAllocatedBuildingSpritePositions;
+  TBuildingSpritePosition = UIBASE.TBuildingSpritePosition;
+  TAllocatedBuildingSpritePositions = UIBASE.TAllocatedBuildingSpritePositions;
+  PAllocatedBuildingSpritePositions = UIBASE.PAllocatedBuildingSpritePositions;
 const
   BuildingKindCount = 127;
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);

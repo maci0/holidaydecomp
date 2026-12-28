@@ -444,7 +444,6 @@ var
 {$ENDIF}
   Tile: Word;
   Kind: Byte;
-  Frames: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
 
 {$F-}
   { ADDRESS: ENGLISH 0x00030baf }
@@ -457,23 +456,27 @@ var
 {$IFDEF PLUS}
     if PreviewScale < 100 then
     begin
-      BlitWidth := ((X + Frames^[Tile].Width) * PreviewScale) div 100 - (X * PreviewScale) div 100;
-      BlitHeight := ((Y + Frames^[Tile].Height) * PreviewScale) div 100 - (Y * PreviewScale) div 100;
+      BlitWidth :=
+        ((X + MAP.BuildingPositionsPtr^[Tile].Width) * PreviewScale) div 100 - (X * PreviewScale) div 100;
+      BlitHeight :=
+        ((Y + MAP.BuildingPositionsPtr^[Tile].Height) * PreviewScale) div 100 - (Y * PreviewScale) div 100;
       X := PreviewLeft + (X * PreviewScale) div 100;
       Y := PreviewTop + (Y * PreviewScale) div 100;
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight,
-        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].AndX, Frames^[Tile].AndY,
-        Frames^[Tile].Width, Frames^[Tile].Height, SRCAND);
+        MAP.BitmapCanvases.Values[Bank], MAP.BuildingPositionsPtr^[Tile].AndX,
+        MAP.BuildingPositionsPtr^[Tile].AndY,
+        MAP.BuildingPositionsPtr^[Tile].Width, MAP.BuildingPositionsPtr^[Tile].Height, SRCAND);
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight,
-        MAP.BitmapCanvases.Values[Bank], Frames^[Tile].XorX, Frames^[Tile].XorY,
-        Frames^[Tile].Width, Frames^[Tile].Height, SRCINVERT);
+        MAP.BitmapCanvases.Values[Bank], MAP.BuildingPositionsPtr^[Tile].XorX,
+        MAP.BuildingPositionsPtr^[Tile].XorY,
+        MAP.BuildingPositionsPtr^[Tile].Width, MAP.BuildingPositionsPtr^[Tile].Height, SRCINVERT);
       Exit;
     end;
 {$ENDIF}
     LeftClip := GFX.ClampNonNegative(-X);
     TopClip := GFX.ClampNonNegative(-Y);
-    BlitWidth := Frames^[Tile].Width;
-    BlitHeight := Frames^[Tile].Height;
+    BlitWidth := MAP.BuildingPositionsPtr^[Tile].Width;
+    BlitHeight := MAP.BuildingPositionsPtr^[Tile].Height;
     RightClip := GFX.ClampNonNegative(X + BlitWidth - ClipWidth);
     BottomClip := GFX.ClampNonNegative(Y + BlitHeight - ClipHeight);
     X := ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + X + LeftClip;
@@ -484,29 +487,33 @@ var
     if (BlitWidth > 0) and (BlitHeight > 0) then
     begin
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, BlitWidth, BlitHeight, SRCAND);
+        MAP.BuildingPositionsPtr^[Tile].AndX + LeftClip, MAP.BuildingPositionsPtr^[Tile].AndY + TopClip,
+        BlitWidth, BlitHeight, SRCAND);
       MapPreviewTileBlt(Baumenuebild, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, BlitWidth, BlitHeight, SRCINVERT);
+        MAP.BuildingPositionsPtr^[Tile].XorX + LeftClip, MAP.BuildingPositionsPtr^[Tile].XorY + TopClip,
+        BlitWidth, BlitHeight, SRCINVERT);
     end;
     Exit;
 {$ENDIF}
     if BlitWidth = 62 then
     begin
       WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].AndX, Frames^[Tile].AndY + TopClip, SRCAND);
+        MAP.BuildingPositionsPtr^[Tile].AndX, MAP.BuildingPositionsPtr^[Tile].AndY + TopClip, SRCAND);
       WinProcs.BitBlt(DestinationDC, X, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].XorX, Frames^[Tile].XorY + TopClip, SRCINVERT);
+        MAP.BuildingPositionsPtr^[Tile].XorX, MAP.BuildingPositionsPtr^[Tile].XorY + TopClip, SRCINVERT);
       WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].AndX + 30, Frames^[Tile].AndY + TopClip, SRCAND);
+        MAP.BuildingPositionsPtr^[Tile].AndX + 30, MAP.BuildingPositionsPtr^[Tile].AndY + TopClip, SRCAND);
       WinProcs.BitBlt(DestinationDC, X + 30, Y, 32, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].XorX + 30, Frames^[Tile].XorY + TopClip, SRCINVERT);
+        MAP.BuildingPositionsPtr^[Tile].XorX + 30, MAP.BuildingPositionsPtr^[Tile].XorY + TopClip, SRCINVERT);
     end
     else if (BlitWidth > 0) and (BlitHeight > 0) then
     begin
       WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].AndX + LeftClip, Frames^[Tile].AndY + TopClip, SRCAND);
+        MAP.BuildingPositionsPtr^[Tile].AndX + LeftClip,
+        MAP.BuildingPositionsPtr^[Tile].AndY + TopClip, SRCAND);
       WinProcs.BitBlt(DestinationDC, X, Y, BlitWidth, BlitHeight, MAP.BitmapCanvases.Values[Bank],
-        Frames^[Tile].XorX + LeftClip, Frames^[Tile].XorY + TopClip, SRCINVERT);
+        MAP.BuildingPositionsPtr^[Tile].XorX + LeftClip,
+        MAP.BuildingPositionsPtr^[Tile].XorY + TopClip, SRCINVERT);
     end;
   end;
 {$F+}
@@ -533,12 +540,13 @@ begin
   RowCount := Word(MAP.TileRenderDefinitionsPtr^[Kind].Height);
   Sum := ColumnCount + RowCount;
   WholeWidth := Sum * 31;
-  WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
+  WholeHeight := Sum * 16 + MAP.BuildingPositionsPtr^[FirstTile].Lift;
   XBase := (ClipWidth - WholeWidth) div 2;
-  YBase := (ClipHeight - WholeHeight) div 2 + Frames^[FirstTile].Lift;
+  YBase := (ClipHeight - WholeHeight) div 2 + MAP.BuildingPositionsPtr^[FirstTile].Lift;
 {$IFDEF PLUS}
   PreviewScale := 100;
-  if (Frames^[FirstTile].Ground = 0) and (Frames^[FirstTile].Height = 48) then
+  if (MAP.BuildingPositionsPtr^[FirstTile].Ground = 0) and
+    (MAP.BuildingPositionsPtr^[FirstTile].Height = 48) then
   begin
     WholeWidth := WholeWidth + 2;
     PreviewScale := ((ClipWidth - 8) * 100) div WholeWidth;
@@ -550,7 +558,7 @@ begin
       PreviewLeft := CenterX - (WholeWidth * PreviewScale) div 200;
       PreviewTop := CenterY - (WholeHeight * PreviewScale) div 200;
       XBase := 0;
-      YBase := Frames^[FirstTile].Lift;
+      YBase := MAP.BuildingPositionsPtr^[FirstTile].Lift;
       StretchMode := WinProcs.SetStretchBltMode(DestinationDC, COLORONCOLOR);
     end;
   end;
@@ -560,8 +568,8 @@ begin
     begin
       Tile := FirstTile + Word(Column) + Word(Row) * ColumnCount;
       BlitBuildPreviewTile(Tile, MAP.TileRenderDefinitionsPtr^[Kind].ObjectSheetIndex,
-        (Integer(RowCount) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
-        YBase - Frames^[Tile].Lift + (Column + Row) * 16);
+        (Integer(RowCount) - 1 - Row + Column) * 31 + XBase + MAP.BuildingPositionsPtr^[Tile].ShiftX,
+        YBase - MAP.BuildingPositionsPtr^[Tile].Lift + (Column + Row) * 16);
     end;
 {$IFDEF PLUS}
   if PreviewScale < 100 then

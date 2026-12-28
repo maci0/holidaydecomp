@@ -214,7 +214,7 @@ REGION_TYPES = 'type\n' + source_types('UIBASE', 'TRegionStatisticsRow', 'TRegio
                                        'PFacilityNode', 'TFacilityNode', 'PPlacementNode',
                                        'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
                                        'PRegionState', 'TRegionState')
-MENU_ENTRY_TYPES = 'type\n' + source_types('UBERMENU', 'PMenuEntryView', 'TMenuEntryView', 'TMenuEntryTable',
+MENU_ENTRY_TYPES = 'type\n' + source_types('UIBASE', 'PMenuEntryView', 'TMenuEntryView', 'TMenuEntryTable',
                                            'PMenuEntryTable', 'TMenuTextLines', 'PMenuTextLines')
 # Field view of the menu form: each control object becomes its equal-size stub
 # so fields keep native offsets and virtual slots without pulling in UIBASE/DATEN.
@@ -304,14 +304,6 @@ def menu_form_declaration(*methods):
 
 def add_menu_aliases(source):
     text = source.read_text()
-    aliases = [
-        ('MenuWindowOffset', '  MenuForm: Tumenuform absolute MenuWindowOffset;\n'),
-        ('MenuMode', '  Mode: SmallInt absolute MenuMode;\n'),
-        ('MenuSelectedIndex', '  Selected: SmallInt absolute MenuSelectedIndex;\n'),
-        ('MenuLastEntryIndex', '  Limit: SmallInt absolute MenuLastEntryIndex;\n'),
-        ('MenuEntriesOffset', '  Entries: PMenuEntryTable absolute MenuEntriesOffset;\n'),
-        ('MenuTextTablePointer', '  Texts: PMenuTextLines absolute MenuTextTablePointer;\n'),
-    ]
     impl_pos = text.index('\nimplementation\n')
     var_pos = text.find('\nvar ', impl_pos)
     if var_pos == -1:
@@ -319,15 +311,30 @@ def add_menu_aliases(source):
     if var_pos != -1:
         end_pos = min(p for p in (text.find('\nprocedure ', var_pos), text.find('\nfunction ', var_pos),
                                   text.find('\n{$F', var_pos)) if p != -1)
+        var_block = text[var_pos:end_pos]
+        var_block = re.sub(r'\bMenuMode\s*:\s*Word;', 'MenuMode:SmallInt;', var_block)
+        var_block = re.sub(
+            r'MenuSelectedIndex\s*,\s*MenuEntriesOffset\s*,\s*Gap6FC2\s*,\s*MenuLastEntryIndex\s*,\s*Anchor\s*:\s*Word;',
+            'MenuSelectedIndex:SmallInt;MenuEntriesPtr:PMenuEntryTable;\n  MenuLastEntryIndex:SmallInt;Anchor:Word;',
+            var_block)
+        var_block = re.sub(
+            r'MenuSelectedIndex\s*,\s*MenuEntriesOffset\s*,\s*MenuEntriesSelector\s*,\s*MenuLastEntryIndex\s*:\s*Word;',
+            'MenuSelectedIndex:SmallInt;MenuEntriesPtr:PMenuEntryTable;\n  MenuLastEntryIndex:SmallInt;',
+            var_block)
+        var_block = re.sub(
+            r'MenuWindowOffset\s*,\s*G6FB6\s*,\s*MenuMode\s*:\s*Word;',
+            'MenuWindowOffset,G6FB6:Word;MenuMode:SmallInt;',
+            var_block)
+        var_block = re.sub(r'MenuTextTablePointer\s*:\s*array\[0\.\.3\]\s*of\s*Byte;', 'MenuTextTablePtr:PMenuTextLines;', var_block)
+        aliases = [
+            ('MenuWindowOffset', '  MenuForm: Tumenuform absolute MenuWindowOffset;\n'),
+        ]
         extra = ''.join(decl for sym, decl in aliases
-                        if re.search(rf'\b{sym}\b', text[var_pos:end_pos])
+                        if re.search(rf'\b{sym}\b', var_block)
                         and decl.strip() not in text
-                        and (sym != 'MenuWindowOffset' or 'Tumenuform' in text)
-                        and (sym != 'MenuEntriesOffset' or 'PMenuEntryTable' in text)
-                        and (sym != 'MenuTextTablePointer' or 'PMenuTextLines' in text))
-        if extra:
-            text = text[:end_pos] + '\n' + extra + text[end_pos:]
-            source.write_text(text)
+                        and 'Tumenuform' in text)
+        text = text[:var_pos] + var_block + ('\n' + extra if extra else '') + text[end_pos:]
+        source.write_text(text)
 
 
 def add_menu_form_view(source, *methods):
@@ -1112,11 +1119,11 @@ SlopeAndDisplayTail:array[0..9]of Byte;
 Gap12CA:array[0..1983]of Byte;
 RenderTileHalfWidths:array[0..1]of SmallInt;
 Gap1A8E:array[0..14925]of Byte;
-GraphicResources:array[0..9]of Byte;
+GraphicResources:TGraphicResourceStateView;
 GroundNumberTablePtr:Pointer;
-TerrainPositionTables:array[0..7]of Byte;
-TileRenderDefinitionsPtr:Pointer;
-BuildingPositionsPtr:Pointer;
+TerrainPositionTables:TTerrainPositionPointers;
+TileRenderDefinitionsPtr:PTileRenderDefinitions;
+BuildingPositionsPtr:PAllocatedBuildingSpritePositions;
 Gap54FA:array[0..5]of Byte;
 TerrainHeightMap:PTileByteGrid;
 TerrainBaseKindMap:PTileByteGrid;
@@ -1163,19 +1170,23 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
 {$F-}
 """+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN|SCHIRM)\.', '', body)+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
-        add_types(source, RENDER_TABLE_TYPES + 'type\n' +
+        add_types(source, (RENDER_TABLE_TYPES + 'type\n' +
                   '  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\n' +
-                  source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
-                               'PAllocatedBuildingSpritePositions') +
-                  source_types('DARSTELL',
+                  source_types('UIBASE', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
+                               'PAllocatedBuildingSpritePositions',
                                'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
+                               'TGraphicSpritePositions', 'PGraphicSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
-                               'TRiverSpritePositions', 'PRiverSpritePositions',
-                               'TTerrainSprites', 'TTileDrawParametersView') +
+                               'TRiverSpritePositions', 'PRiverSpritePositions') +
+                  source_types('DARSTELL', 'TTileDrawParametersView') +
                   source_types('DATEN', 'TOwnerPaletteIndicesView') +
-                  source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries', 'TGroundPositionTable',
-                               'TRoadPositionTable', 'TRiverPositionTable',
-                               'PViewportColumnOffsets', 'PViewportRowOffsets', 'PViewportSteps'))
+                  source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries',
+                               'TGroundPositionTable', 'PGroundPositionTable',
+                               'TGraphicPositionTable', 'PGraphicPositionTable',
+                               'TRoadPositionTable', 'PRoadPositionTable',
+                               'TRiverPositionTable', 'PRiverPositionTable',
+                               'TGraphicResourceStateView', 'TTerrainPositionPointers',
+                               'PViewportColumnOffsets', 'PViewportRowOffsets', 'PViewportSteps')).replace('UIBASE.', ''))
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
         fields = (86, 88, 89, 115, 124, 134, 172, 4610, 4620, 4624, 4626, 4628, 4630, 4632, 4798, 6794, 21726, 21730, 21734, 21738, 21742, 21746, 21750, 21760, 21764, 21768, 21772, 21776, 21780, 21784, 21808, 21810, 21812, 24512, 24514, 24526, 24546, 24694, 24708, 24710, 24712, 24714, 25906, 26238, 26242, 26246, 26250, 26254, 26258, 26262, 26266, 26270, 26274, 26276, 26278, 26280, 26282, 26284, 26286, 26288, 26290, 26292, 26294, 26296, 26298, 26300, 26301, 26302, 26303, 26304, 26305, 26306, 26310)
@@ -1296,10 +1307,17 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
         name_types = re.search(r'(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;', map_source).group()
         uibase_source = (ROOT / 'src/main/UIBASE.PAS').read_text()
-        rule_types = re.search(r'(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;', uibase_source).group()
-        menu_source = (ROOT / 'src/main/UBERMENU.PAS').read_text()
-        entry_types = re.search(r'(?ms)^  PMenuEntryView =.*?^  PMenuEntryTable = \^TMenuEntryTable;', menu_source).group()
+        rule_types = re.search(r'(?ms)^  TPlacementBaseScore = packed record\n.*?^  PByteIndexedBuildingPrices = \^TByteIndexedBuildingPrices;', uibase_source).group()
+        entry_types = source_types('UIBASE', 'TRegionTilePoint', 'PLodgingNode', 'TLodgingNode',
+                                   'PFacilityNode', 'TFacilityNode', 'PMenuEntryView', 'TMenuEntryView',
+                                   'TMenuEntryTable', 'PMenuEntryTable')
         probe_source = source.read_text().replace('BuildingShortNamesPtr:Pointer;', 'BuildingShortNamesPtr:PBuildingNameRows;')
+        probe_source = probe_source.replace(
+            'BuildingPricesPtr,BuildingAttributesPtr:Pointer;',
+            'BuildingPricesPtr:PByteIndexedBuildingPrices;\n BuildingAttributesPtr:PByteIndexedPlacementRules;')
+        probe_source = probe_source.replace(
+            'LodgingHeadOffset,LodgingHeadSelector:Word;\n FacilityHeadOffset,FacilityHeadSelector:Word;',
+            'LodgingHeadOffset:PLodgingNode;\n FacilityHeadOffset:PFacilityNode;')
         probe_source = probe_source.replace('type TTileByteGrid=', 'type\n' + name_types + '\n' + rule_types + '\n' + entry_types + '\n TTileByteGrid=', 1)
         source.write_text(probe_source)
         add_menu_form_view(source)
@@ -2953,9 +2971,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         body = routine(16, declaration)[1]
         source = ROOT / '.scratch/g10-menu-release-test.pas'
         source.write_text('unit BMATCHU;\ninterface\n' + MENU_FORM_USES + MENU_CONTROL_STUBS + 'procedure Run;\n'
-                          '\nimplementation\nvar MenuTextTablePointer: array[0..3]of Byte; MenuSelectedIndex: Word;\n'
-                          'MenuEntriesOffset: Word; Anchor: Word;\n' + body +
-                          '\nprocedure Run; var Menu: Tumenuform; begin Menu.ReleaseMenuResources; Anchor:=Ofs(MenuTextTablePointer); end;\nend.\n')
+                          '\nimplementation\nvar MenuTextTablePtr: PMenuTextLines; MenuSelectedIndex: SmallInt;\n'
+                          'MenuEntriesPtr: PMenuEntryTable; Anchor: Word;\n' + body +
+                          '\nprocedure Run; var Menu: Tumenuform; begin Menu.ReleaseMenuResources; Anchor:=Ofs(MenuTextTablePtr); end;\nend.\n')
         add_menu_form_view(source, 'procedure ReleaseMenuResources;')
         add_types(source, MENU_ENTRY_TYPES)
         add_menu_aliases(source)

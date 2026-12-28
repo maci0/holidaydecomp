@@ -188,16 +188,14 @@ begin
       PixelY := MouseY - TileTop;
       PixelX := X mod 32 + NextParity * 32;
 {$IFDEF PLUS}
-      AtlasX := DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX +
-        PixelX;
-      AtlasY := DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY +
-        PixelY;
+      AtlasX := MAP.GraphicResources.GraphicPositionsPtr^[SlopeVariant].ImageX + PixelX;
+      AtlasY := MAP.GraphicResources.GraphicPositionsPtr^[SlopeVariant].ImageY + PixelY;
       if (MAPRENDER.AtlasesReady and (MAPRENDER.ReadGroundAtlasPixel(AtlasX, AtlasY) = 0)) or
         ((not MAPRENDER.AtlasesReady) and (WinProcs.GetPixel(MAP.GroundAtlasDC, AtlasX, AtlasY) = 0)) then
 {$ELSE}
       if WinProcs.GetPixel(MAP.GroundAtlasDC,
-        DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageX + PixelX,
-        DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY + PixelY) = 0 then
+        MAP.GraphicResources.GraphicPositionsPtr^[SlopeVariant].ImageX + PixelX,
+        MAP.GraphicResources.GraphicPositionsPtr^[SlopeVariant].ImageY + PixelY) = 0 then
 {$ENDIF}
       begin
         ResultPoint.X := WorldX - MAP.RowStepXTablePtr^[DATEN.MapFacing, 1 - NextParity];

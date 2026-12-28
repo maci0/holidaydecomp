@@ -37,13 +37,16 @@ class BaumenuPickerTest(unittest.TestCase):
         variables = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":")) for name in names]
         resource_type = re.search(r"(?ms)^  TGraphicResourceStateView = packed record\n.*?^  end;", maps)
         assert resource_type is not None
-        positions = re.search(r"(?m)^  TViewportColumnOffsets = (?:.*\n)*?  PGraphicPositionTable = .*$", maps)
+        positions = re.search(r"(?m)^  TViewportColumnOffsets = (?:.*\n)*?  PViewportSteps = .*$", maps)
         assert positions is not None
         uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
         slope_map_types = "\n".join(line for line in uibase.splitlines()
                                     if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows =")))
+        ground_sprite_types = uibase[uibase.index("  TGroundSpritePosition = "):uibase.index("  TRoadSpritePositions = ")]
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
-                                      + slope_map_types + "\n"
+                                      + slope_map_types + "\n" + ground_sprite_types
+                                      + "  TGroundPositionTable = TGroundSpritePositions;\n  PGroundPositionTable = PGroundSpritePositions;\n"
+                                      + "  TGraphicPositionTable = TGraphicSpritePositions;\n  PGraphicPositionTable = PGraphicSpritePositions;\n"
                                       + positions[0] + "\n" + resource_type[0] + "\nvar\n" + "\n".join(variables) + '\n'
             'ViewportOriginXSigned:Integer absolute ViewportOriginX;\n'
             'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'
@@ -72,11 +75,8 @@ class BaumenuPickerTest(unittest.TestCase):
                                       + "\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + "\n".join(math) + "\nend.\n")
         renderer = (ROOT / "src/main/DARSTELL.PAS").read_text()
         declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure GetViewCornerHeight(", "function GetViewCornerHeight(")))
-        sprite_position = re.search(r"(?ms)^  TGroundSpritePosition = packed record.*?^  end;", renderer)
-        assert sprite_position is not None
         slope_types = "type\n" + "\n".join(line for line in uibase.splitlines()
-                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n" + sprite_position[0] + "\n" + "\n".join(
-            line for line in renderer.splitlines() if line.strip().startswith(("TGroundSpritePositions =", "PGroundSpritePositions ="))) + "\n"
+                                           if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n" + ground_sprite_types
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")

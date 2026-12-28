@@ -306,16 +306,17 @@ type
   TStatusMessageTable = array[1..31] of string;
   PStatusMessageTable = ^TStatusMessageTable;
   TMultiTileFootprintView = packed record
-    VariantCount: Word;
     case Byte of
-      0: (QuarterTurnKind: Word;
+      0: (VariantCount, QuarterTurnKind: Word;
           FirstObjectIndex: SmallInt;
           Width, Height: SmallInt;
           VariantSpan, FramePeriod: SmallInt;
           ObjectSheetIndex: Word);
-      1: (QuarterTurnKindByte, QuarterTurnKindHighByte: Byte;
+      1: (VariantCountByteView: Word;
+          QuarterTurnKindByte, QuarterTurnKindHighByte: Byte;
           FirstObjectIndexByteView: SmallInt;
           FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte);
+      2: (Words: array[0..7] of Word);
   end;
   TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
   PMultiTileFootprintTable = ^TMultiTileFootprintTable;
@@ -330,27 +331,69 @@ type
       1: (LowByte, HighByte: Byte);
   end;
   TPlacementTileRuleView = packed record
-    InitialCountdown: SmallInt;
-    BuildTime: SmallInt;
-    Category: Word;
-    Capacity: SmallInt;
-    BaseScore: TPlacementBaseScore;
-    ClassID: Word;
-    BuildChoiceExclusionCode: Word;
-    TerrainPlacementRule, SlopePlacementRule: Word;
-    CoarseMapScalePercent: SmallInt;
+    case Byte of
+      0: (InitialCountdown: SmallInt;
+          BuildTime: SmallInt;
+          Category: Word;
+          Capacity: SmallInt;
+          BaseScore: TPlacementBaseScore;
+          ClassID: SmallInt;
+          BuildChoiceExclusionCode: Word;
+          TerrainPlacementRule, SlopePlacementRule: Word;
+          CoarseMapScalePercent: SmallInt);
+      1: (Words: array[0..9] of Word);
   end;
   TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
   PPlacementTileRuleTable = ^TPlacementTileRuleTable;
   TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
   PByteIndexedPlacementRules = ^TByteIndexedPlacementRules;
   TBuildingPriceView = packed record
-    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
+    case Byte of
+      0: (BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt);
+      1: (Values: array[0..3] of LongInt);
   end;
   TBuildingPriceTable = array[0..126] of TBuildingPriceView;
   PBuildingPriceTable = ^TBuildingPriceTable;
   TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
   PByteIndexedBuildingPrices = ^TByteIndexedBuildingPrices;
+  TBuildingSpritePosition = packed record
+    case Byte of
+      0: (Height, Width, XorX, XorY, AndX, AndY, Lift, ShiftX: SmallInt;
+          OverlayIndex, Behind, GroundFlag, Occlusion: SmallInt);
+      1: (HeightUnsignedView: SmallInt;
+          UnsignedWidth, SourceX, SourceY, MaskX, MaskY: Word;
+          Top: SmallInt; HalfWidth: Word; Overlay: SmallInt; Roof, Ground, Reserved: Word);
+      2: (Words: array[0..11] of Word);
+  end;
+  TAllocatedBuildingSpritePositions = array[0..672] of TBuildingSpritePosition;
+  PAllocatedBuildingSpritePositions = ^TAllocatedBuildingSpritePositions;
+  TGroundSpritePosition = packed record
+    case Byte of
+      0: (Height, ImageX, ImageY, Width, MaskX, MaskY: SmallInt);
+      1: (Words: array[0..5] of Word);
+  end;
+  TGroundSpritePositions = array[0..140] of TGroundSpritePosition;
+  PGroundSpritePositions = ^TGroundSpritePositions;
+  TGraphicSpritePositions = array[0..132] of TGroundSpritePosition;
+  PGraphicSpritePositions = ^TGraphicSpritePositions;
+  TRoadSpritePositions = array[0..44] of TGroundSpritePosition;
+  PRoadSpritePositions = ^TRoadSpritePositions;
+  TRiverSpritePositions = array[0..39] of TGroundSpritePosition;
+  PRiverSpritePositions = ^TRiverSpritePositions;
+  PMenuEntryView = ^TMenuEntryView;
+  TMenuEntryView = packed record
+    BuildingKind, WeightedTargetPercent, DistanceLookupValue: Byte;
+    TileX, TileY: SmallInt;
+    Condition: Byte;
+    Next: PMenuEntryView;
+    case Byte of
+      0: (RequestedQuantity: LongInt; OccupiedGuests: SmallInt; UnitFee: LongInt);
+      1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
+  end;
+  TMenuEntryTable = array[0..500] of PMenuEntryView;
+  PMenuEntryTable = ^TMenuEntryTable;
+  TMenuTextLines = array[0..10] of string[255];
+  PMenuTextLines = ^TMenuTextLines;
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
   TRiverRotations = array[0..3, 0..39] of Byte;
   TRoadRotations = array[0..3, 0..44] of Byte;

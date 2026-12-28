@@ -39,16 +39,18 @@ class BaumenuPreviewTest(unittest.TestCase):
         names = ("PalmAtlasDC", "HouseAtlasDC", "CanvasHandlesBeforeGround", "GroundAtlasDC", "CanvasHandlesBeforeMain", "MainMapCanvasHandle", "BuildingPositionsPtr", "TileRenderDefinitionsPtr", "SelectedConstructionKindWord", "SelectedConstructionKindByte")
         declarations = [next(line for line in map_source.splitlines() if line.startswith("  " + name + ":")) for name in names]
         canvases = re.search(r"(?ms)^  TBitmapCanvasHandles = packed record.*?^  end;", map_source)[0]
-        building_types = re.search(r"(?ms)^  TBuildingPositionWords = .*?^  PBuildingPositionWords = [^\n]+;", map_source)[0]
         declarations.append(next(line for line in map_source.splitlines() if line.startswith("  BitmapCanvases:")))
         uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
         footprints = uibase[uibase.index("  TMultiTileFootprintView = "):uibase.index("  TPlacementBaseScore = ")]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\ntype\n" + canvases + "\n" + building_types + "\n" + footprints + "var\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
+        sprites = uibase[uibase.index("  TBuildingSpritePosition = "):uibase.index("  TGroundSpritePosition = ")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\ntype\n" + canvases + "\n" + footprints + sprites + "var\n" + "\n".join(declarations) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         start = gfx.index("function ClampNonNegative(", gfx.index("\nimplementation\n"))
         clamp = gfx[start:gfx.index("\nend;", start) + 5]
-        sprites = gfx[gfx.index("  TBuildingSpritePosition = "):gfx.index("\nconst\n", gfx.index("  TBuildingSpritePosition = ")) + 1]
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nuses MAP;\ntype\n  PFootprintViews = MAP.PFootprintViews;\n" + sprites + clamp.splitlines()[0]
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nuses MAP;\ntype\n  PFootprintViews = MAP.PFootprintViews;\n"
+                                      "  TBuildingSpritePosition = MAP.TBuildingSpritePosition;\n"
+                                      "  TAllocatedBuildingSpritePositions = MAP.TAllocatedBuildingSpritePositions;\n"
+                                      "  PAllocatedBuildingSpritePositions = MAP.PAllocatedBuildingSpritePositions;\n" + clamp.splitlines()[0]
                                       + "\nprocedure CacheBitmapCanvasHandles;\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + clamp + "\nend.\n")
         draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
         record_start = draw.index("  TTileKindView = packed record")

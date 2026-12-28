@@ -9,20 +9,12 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  PMenuEntryView = ^TMenuEntryView;
-  TMenuEntryView = packed record
-    BuildingKind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    TileX, TileY: SmallInt;
-    Condition: Byte;
-    Next: PMenuEntryView;
-    case Byte of
-      0: (RequestedQuantity: LongInt; OccupiedGuests: SmallInt; UnitFee: LongInt);
-      1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
-  end;
-  TMenuEntryTable = array[0..500] of PMenuEntryView;
-  PMenuEntryTable = ^TMenuEntryTable;
-  TMenuTextLines = array[0..10] of string[255];
-  PMenuTextLines = ^TMenuTextLines;
+  PMenuEntryView = UIBASE.PMenuEntryView;
+  TMenuEntryView = UIBASE.TMenuEntryView;
+  TMenuEntryTable = UIBASE.TMenuEntryTable;
+  PMenuEntryTable = UIBASE.PMenuEntryTable;
+  TMenuTextLines = UIBASE.TMenuTextLines;
+  PMenuTextLines = UIBASE.PMenuTextLines;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;
@@ -107,11 +99,6 @@ uses WinProcs, BACKGROU, DUMMY, BAUMENU, MAPCURS, SCHIRM, ENDE, GFX, SCHLUSS, WO
 
 var
   MenuForm: Tumenuform absolute MenuFormPtr;
-  Mode: SmallInt absolute MenuMode;
-  Selected: SmallInt absolute MenuSelectedIndex;
-  Limit: SmallInt absolute MenuLastEntryIndex;
-  Entries: PMenuEntryTable absolute MenuEntriesPtr;
-  Texts: PMenuTextLines absolute MenuTextTablePtr;
 
 { ADDRESS: ENGLISH 0x00110123 }
 { ADDRESS: ERWEITERT 0x00110123 }
@@ -130,11 +117,11 @@ end;
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuRepairButton.Activate;
 begin
-  if Selected <= Limit then
+  if MenuSelectedIndex <= MenuLastEntryIndex then
   begin
 {$IFDEF PLUS}
     if LanMatch then
-      with Entries^[Selected]^ do
+      with MenuEntriesPtr^[MenuSelectedIndex]^ do
       begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
         if LANPLAY.IsGuest then
@@ -145,7 +132,7 @@ begin
         end;
       end;
 {$ENDIF}
-    RepairBuilding(Entries^[Selected], ActiveCompany);
+    RepairBuilding(MenuEntriesPtr^[MenuSelectedIndex], ActiveCompany);
     DrawMenuRows(MenuMode);
   end;
 end;
@@ -155,8 +142,8 @@ end;
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 begin
-  if Selected <= Limit then
-    with Entries^[Selected]^ do
+  if MenuSelectedIndex <= MenuLastEntryIndex then
+    with MenuEntriesPtr^[MenuSelectedIndex]^ do
       THauptschirm(MainScreenFormPtr).RecenterMainMapViewport(TileX, TileY);
 end;
 
@@ -165,11 +152,11 @@ end;
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
 begin
-  if Selected <= Limit then
+  if MenuSelectedIndex <= MenuLastEntryIndex then
   begin
 {$IFDEF PLUS}
     if LanMatch then
-      with Entries^[Selected]^ do
+      with MenuEntriesPtr^[MenuSelectedIndex]^ do
       begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
         if LANPLAY.IsGuest then
@@ -182,10 +169,10 @@ begin
 {$ENDIF}
     case MenuMode of
       0, 1:
-        with Entries^[Selected]^ do
+        with MenuEntriesPtr^[MenuSelectedIndex]^ do
           UnitFee := StepFeeDown(UnitFee);
     else
-      with Entries^[Selected]^ do
+      with MenuEntriesPtr^[MenuSelectedIndex]^ do
         CategoryPrice := StepPriceDown(CategoryPrice);
     end;
     DrawMenuRows(MenuMode);
@@ -197,11 +184,11 @@ end;
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
 begin
-  if Selected <= Limit then
+  if MenuSelectedIndex <= MenuLastEntryIndex then
   begin
 {$IFDEF PLUS}
     if LanMatch then
-      with Entries^[Selected]^ do
+      with MenuEntriesPtr^[MenuSelectedIndex]^ do
       begin
         if TileOwnerIdMap^[TileX, TileY] <> ActiveCompany then Exit;
         if LANPLAY.IsGuest then
@@ -214,10 +201,10 @@ begin
 {$ENDIF}
     case MenuMode of
       0, 1:
-        with Entries^[Selected]^ do
+        with MenuEntriesPtr^[MenuSelectedIndex]^ do
           UnitFee := StepFeeUp(UnitFee);
     else
-      with Entries^[Selected]^ do
+      with MenuEntriesPtr^[MenuSelectedIndex]^ do
         CategoryPrice := StepPriceUp(CategoryPrice, BuildingKind);
     end;
     DrawMenuRows(MenuMode);
@@ -239,10 +226,9 @@ end;
 procedure DrawMenuRows(SelectedMode: Word);
 var
   UnusedFrameWord: Integer;
-  LodgingNode, FacilityNode: PMenuEntryView;
+  LodgingNode: PLodgingNode;
+  FacilityNode: PFacilityNode;
   Count, Index: Integer;
-  LodgingHead: PMenuEntryView absolute LodgingHeadOffset;
-  FacilityHead: PMenuEntryView absolute FacilityHeadOffset;
 begin
   UnusedFrameWord := 0; { kept: native dead store; dropping it changes the generated code. }
   WinProcs.BitBlt({$IFDEF PLUS}LogicalCanvas(MenuForm.bild){$ELSE}MenuForm.bild.Canvas{$ENDIF}.Handle,
@@ -252,50 +238,50 @@ begin
   case MenuMode of
     0, 1:
       begin
-        LodgingNode := LodgingHead;
+        LodgingNode := LodgingHeadOffset;
         Count := 0;
         while LodgingNode <> nil do
         begin
           with LodgingNode^ do
             if (Count <= 500) and
               (TileOwnerIdMap^[TileX, TileY] = ActiveCompany) and
-              (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
+              (BuildingAttributesPtr^[Kind].ClassID = MenuMode) then
             begin
-              Entries^[Count] := LodgingNode;
+              MenuEntriesPtr^[Count] := PMenuEntryView(LodgingNode);
               Inc(Count);
             end;
           LodgingNode := LodgingNode^.Next;
         end;
       end;
   else
-    FacilityNode := FacilityHead;
+    FacilityNode := FacilityHeadOffset;
     Count := 0;
     while FacilityNode <> nil do
     begin
       with FacilityNode^ do
         if (Count <= 500) and
           (TileOwnerIdMap^[TileX, TileY] = ActiveCompany) and
-          (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].ClassID = MenuMode) then
+          (BuildingAttributesPtr^[Kind].ClassID = MenuMode) then
         begin
-          Entries^[Count] := FacilityNode;
+          MenuEntriesPtr^[Count] := PMenuEntryView(FacilityNode);
           Inc(Count);
         end;
       FacilityNode := FacilityNode^.Next;
     end;
   end;
-  Limit := Count - 1;
-  MenuForm.ScrollBar.Maximum := MaxInt32(0, LongInt(Limit - 11));
+  MenuLastEntryIndex := Count - 1;
+  MenuForm.ScrollBar.Maximum := MaxInt32(0, LongInt(MenuLastEntryIndex - 11));
   MenuForm.ScrollBar.Draw(MenuForm.bild);
   for Count := 0 to 11 do
   begin
     Index := Count + MenuForm.ScrollBar.Value;
-    if Index <= Limit then
+    if Index <= MenuLastEntryIndex then
       case MenuMode of
         0, 1:
-          with Entries^[Index]^ do
+          with MenuEntriesPtr^[Index]^ do
           begin
-            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
-              BuildingShortNamesPtr^[BuildingKind]);
+            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 8, Count * 16 + 48, 100, 0,
+              TextAlignLeft, BuildingShortNamesPtr^[BuildingKind]);
 {$IFDEF PLUS}
             WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 108, Count * 16 + 47, 32, 16,
 {$ELSE}
@@ -303,11 +289,11 @@ begin
 {$ENDIF}
               MenuForm.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(OccupiedGuests) * 100 div
-                      GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
+                      BuildingAttributesPtr^[BuildingKind].Capacity) - 1) div 10)) * 32, 0,
               SRCCOPY);
-            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
-              IntToStr(LongInt(OccupiedGuests) * 100 div
-                  GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 108, Count * 16 + 48, 32, 0,
+              TextAlignCenter,
+              IntToStr(LongInt(OccupiedGuests) * 100 div BuildingAttributesPtr^[BuildingKind].Capacity));
 {$IFDEF PLUS}
             WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 180, Count * 16 + 47, 32, 16,
 {$ELSE}
@@ -315,17 +301,18 @@ begin
 {$ENDIF}
               MenuForm.PercentGaugeBitmap.Canvas.Handle,
               (9 - (((LongInt(Condition) * 100 div FullBuildingCondition) - 1) div 10)) * 32, 0, SRCCOPY);
-            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
-              IntToStr(LongInt(Condition) * 100 div FullBuildingCondition));
-            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
+            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 180, Count * 16 + 48, 32, 0,
+              TextAlignCenter, IntToStr(LongInt(Condition) * 100 div FullBuildingCondition));
+            DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 190, Count * 16 + 48, 100, 0,
+              TextAlignRight,
               GFX.FormatScaledInteger(LongInt(OccupiedGuests) * UnitFee -
-                  GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+                  BuildingPricesPtr^[BuildingKind].MaintenanceCost));
           end;
       else
-        with Entries^[Index]^ do
+        with MenuEntriesPtr^[Index]^ do
         begin
-          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 8, Count * 16 + 48, 100, 0, TextAlignLeft,
-            BuildingShortNamesPtr^[BuildingKind]);
+          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 8, Count * 16 + 48, 100, 0,
+            TextAlignLeft, BuildingShortNamesPtr^[BuildingKind]);
 {$IFDEF PLUS}
           WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 108, Count * 16 + 47, 32, 16,
 {$ELSE}
@@ -333,8 +320,8 @@ begin
 {$ENDIF}
             MenuForm.PercentGaugeBitmap.Canvas.Handle,
             (9 - ((Integer(AllocatedPercent) - 1) div 10)) * 32, 0, SRCCOPY);
-          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 108, Count * 16 + 48, 32, 0, TextAlignCenter,
-            IntToStr(LongInt(AllocatedPercent)));
+          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 108, Count * 16 + 48, 32, 0,
+            TextAlignCenter, IntToStr(LongInt(AllocatedPercent)));
 {$IFDEF PLUS}
           WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle, 180, Count * 16 + 47, 32, 16,
 {$ELSE}
@@ -342,25 +329,26 @@ begin
 {$ENDIF}
             MenuForm.PercentGaugeBitmap.Canvas.Handle,
             (9 - (((LongInt(Condition) * 100 div FullBuildingCondition) - 1) div 10)) * 32, 0, SRCCOPY);
-          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 180, Count * 16 + 48, 32, 0, TextAlignCenter,
-            IntToStr(LongInt(Condition) * 100 div FullBuildingCondition));
-          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = Selected], 190, Count * 16 + 48, 100, 0, TextAlignRight,
+          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 180, Count * 16 + 48, 32, 0,
+            TextAlignCenter, IntToStr(LongInt(Condition) * 100 div FullBuildingCondition));
+          DrawBitmapText(MenuForm.bild, MenuRowColors[Index = MenuSelectedIndex], 190, Count * 16 + 48, 100, 0,
+            TextAlignRight,
             GFX.FormatScaledInteger(LongInt(AllocatedPercent) * CategoryPrice div 100 -
-                GFX.PBuildingPriceTable(BuildingPricesPtr)^[BuildingKind].MaintenanceCost));
+                BuildingPricesPtr^[BuildingKind].MaintenanceCost));
         end;
       end;
   end;
-  if Selected <= Limit then
+  if MenuSelectedIndex <= MenuLastEntryIndex then
     case MenuMode of
       0, 1:
-        with Entries^[Selected]^ do
+        with MenuEntriesPtr^[MenuSelectedIndex]^ do
           DrawBitmapText(MenuForm.bild, GFX.FontBody, 200, 265, 67, 0, TextAlignCenter,
             GFX.FormatScaledInteger(UnitFee div 4));
     else
-      with Entries^[Selected]^ do
+      with MenuEntriesPtr^[MenuSelectedIndex]^ do
         DrawBitmapText(MenuForm.bild, GFX.FontBody, 200, 265, 67, 0, TextAlignCenter,
           GFX.FormatScaledHundredths(((CategoryPrice * 100) div 30) div
-              GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[BuildingKind].Capacity));
+              BuildingAttributesPtr^[BuildingKind].Capacity));
     end;
 end;
 
@@ -406,7 +394,8 @@ begin
   WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ENDIF}
   case SelectedMode of
-    0, 1: DrawBitmapText(MenuForm.bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
+    0, 1: DrawBitmapText(MenuForm.bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter,
+      MenuTextTablePtr^[6] + '_' + MenuTextTablePtr^[7]);
   else
     DrawBitmapText(MenuForm.bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter,
       GFX.GetMappedCategoryName(Byte(SelectedMode)) + '_' + SharedTextPointers.CurrencyTextPtr^);
@@ -471,13 +460,14 @@ begin
   IncreaseButton.Enable(bild);
   CloseButton.Enable(bild);
   DrawMenuModeHeader(MenuMode);
-  DrawBitmapText(bild, GFX.FontTitle, 16, 1, 320, 0, TextAlignCenter, Texts^[0]);
-  DrawBitmapText(bild, GFX.FontBody, 8, 32, 100, 0, TextAlignLeft, Texts^[1]);
-  DrawBitmapText(bild, GFX.FontBody, 80, 32, 70, 0, TextAlignLeft, Texts^[2] + '_%');
-  DrawBitmapText(bild, GFX.FontBody, 170, 32, 60, 0, TextAlignLeft, Texts^[3] + '_%');
+  DrawBitmapText(bild, GFX.FontTitle, 16, 1, 320, 0, TextAlignCenter, MenuTextTablePtr^[0]);
+  DrawBitmapText(bild, GFX.FontBody, 8, 32, 100, 0, TextAlignLeft, MenuTextTablePtr^[1]);
+  DrawBitmapText(bild, GFX.FontBody, 80, 32, 70, 0, TextAlignLeft, MenuTextTablePtr^[2] + '_%');
+  DrawBitmapText(bild, GFX.FontBody, 170, 32, 60, 0, TextAlignLeft, MenuTextTablePtr^[3] + '_%');
   DrawBitmapText(bild, GFX.FontBody, 205, 32, 100, 0, TextAlignRight,
-    Texts^[4] + '_' + SharedTextPointers.CurrencyTextPtr^);
-  DrawBitmapText(bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter, Texts^[6] + '_' + Texts^[7]);
+    MenuTextTablePtr^[4] + '_' + SharedTextPointers.CurrencyTextPtr^);
+  DrawBitmapText(bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter,
+    MenuTextTablePtr^[6] + '_' + MenuTextTablePtr^[7]);
   DrawMenuRows(MenuMode);
   bild.Refresh;
   MenuForm.Show;
@@ -495,27 +485,27 @@ begin
   System.Assign(DataFile, TextDirectory + 'umenu.txt');
   Reset(DataFile);
   ReadLn(DataFile, DataLine);
-  Texts^[0] := DataLine;
+  MenuTextTablePtr^[0] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[1] := DataLine;
+  MenuTextTablePtr^[1] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[2] := DataLine;
+  MenuTextTablePtr^[2] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[3] := DataLine;
+  MenuTextTablePtr^[3] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[4] := DataLine;
+  MenuTextTablePtr^[4] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[5] := DataLine;
+  MenuTextTablePtr^[5] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[6] := DataLine;
+  MenuTextTablePtr^[6] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[7] := DataLine;
+  MenuTextTablePtr^[7] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[8] := DataLine;
+  MenuTextTablePtr^[8] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[9] := DataLine;
+  MenuTextTablePtr^[9] := DataLine;
   ReadLn(DataFile, DataLine);
-  Texts^[10] := DataLine;
+  MenuTextTablePtr^[10] := DataLine;
   System.Close(DataFile);
   {$I+}
 end;
@@ -530,10 +520,10 @@ const
       (SizeOf(TMenuIncreaseButton) = ControlButtonBytes) and (SizeOf(TMenuCloseButton) = ControlButtonBytes));
   MenuScrollBarSizeCheck = 1 div Ord(SizeOf(TMenuScrollBar) = 62 + 7 * (SizeOf(Integer) - SizeOf(SmallInt)));
 begin
-  Mode := 0;
-  Selected := 0;
-  GetMem(Texts, SizeOf(TMenuTextLines));
-  GetMem(Entries, SizeOf(TMenuEntryTable));
+  MenuMode := 0;
+  MenuSelectedIndex := 0;
+  GetMem(MenuTextTablePtr, SizeOf(TMenuTextLines));
+  GetMem(MenuEntriesPtr, SizeOf(TMenuEntryTable));
   LoadMenuText;
   ScrollUpBitmap := Graphics.TBitmap.Create;
   ScrollUpPressedBitmap := Graphics.TBitmap.Create;
@@ -573,9 +563,9 @@ begin
   ScrollBar.Minimum := 0;
   ScrollBar.Value := 0;
   PNativeMenuRepairButton(@RepairButton)^.Initialize(
-    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[9], GFX.FontBody, 8, 261, 80, 20);
+    @MenuButtonBitmap, @MenuButtonPressedBitmap, MenuTextTablePtr^[9], GFX.FontBody, 8, 261, 80, 20);
   PNativeMenuLocateButton(@LocateButton)^.Initialize(
-    @MenuButtonBitmap, @MenuButtonPressedBitmap, Texts^[10], GFX.FontBody, 96, 261, 80, 20);
+    @MenuButtonBitmap, @MenuButtonPressedBitmap, MenuTextTablePtr^[10], GFX.FontBody, 96, 261, 80, 20);
   PNativeMenuDecreaseButton(@DecreaseButton)^.Initialize(
     @DecreaseBitmap, @DecreasePressedBitmap, '', GFX.FontBody, 182, 265, 16, 16);
   PNativeMenuIncreaseButton(@IncreaseButton)^.Initialize(
@@ -603,8 +593,8 @@ end;
 { ADDRESS: MAIN 0x00101b24 }
 procedure Tumenuform.ReleaseMenuResources;
 begin
-  FreeMem(Texts, SizeOf(TMenuTextLines));
-  FreeMem(Entries, SizeOf(TMenuEntryTable));
+  FreeMem(MenuTextTablePtr, SizeOf(TMenuTextLines));
+  FreeMem(MenuEntriesPtr, SizeOf(TMenuEntryTable));
   ScrollUpBitmap.Free;
   ScrollUpPressedBitmap.Free;
   ScrollDownBitmap.Free;
@@ -638,20 +628,20 @@ begin
     if (X >= 8) and (X <= {$IFDEF EXPANDED}282{$ELSE}283{$ENDIF}) and (Y >= 287) and (Y <= 312) then
     begin
 {$IFDEF EXPANDED}
-      PreviousMode := Mode;
+      PreviousMode := MenuMode;
 {$ENDIF}
-      Mode := (X - 8) div 25;
-      if Mode >= 7 then Inc(Mode);
+      MenuMode := (X - 8) div 25;
+      if MenuMode >= 7 then Inc(MenuMode);
 {$IFDEF EXPANDED}
-      if PreviousMode <> Mode then Selected := 0;
+      if PreviousMode <> MenuMode then MenuSelectedIndex := 0;
 {$ENDIF}
-      DrawMenuModeHeader(Mode);
+      DrawMenuModeHeader(MenuMode);
       bild.Refresh;
     end;
     if (X >= 8) and (X <= 300) and (Y >= 48) and (Y <= 240) then
     begin
-      Selected := ((Y - 48) div 16) + ScrollBar.Value;
-      DrawMenuRows(Mode);
+      MenuSelectedIndex := ((Y - 48) div 16) + ScrollBar.Value;
+      DrawMenuRows(MenuMode);
       bild.Refresh;
     end;
     if ScrollBar.HandleMouseDown(X, Y, bild) or
@@ -723,76 +713,78 @@ begin
         end;
       VK_LEFT:
         begin
-          if Mode = 0 then
-            Mode := 11
+          if MenuMode = 0 then
+            MenuMode := 11
           else
-            Dec(Mode);
-          if Mode = 7 then Mode := 6;
+            Dec(MenuMode);
+          if MenuMode = 7 then MenuMode := 6;
 {$IFDEF EXPANDED}
           MenuForm.ScrollBar.Value := 0;
-          Selected := 0;
+          MenuSelectedIndex := 0;
 {$ENDIF}
-          DrawMenuModeHeader(Mode);
+          DrawMenuModeHeader(MenuMode);
           bild.Refresh;
         end;
       VK_RIGHT:
         begin
-          if Mode = 11 then
-            Mode := 0
+          if MenuMode = 11 then
+            MenuMode := 0
           else
-            Inc(Mode);
-          if Mode = 7 then Mode := 8;
+            Inc(MenuMode);
+          if MenuMode = 7 then MenuMode := 8;
 {$IFDEF EXPANDED}
           MenuForm.ScrollBar.Value := 0;
-          Selected := 0;
+          MenuSelectedIndex := 0;
 {$ENDIF}
-          DrawMenuModeHeader(Mode);
+          DrawMenuModeHeader(MenuMode);
           bild.Refresh;
         end;
       VK_UP:
         begin
-          if Selected > 0 then Dec(Selected);
-          DrawMenuModeHeader(Mode);
-          if LongInt(Selected) > MenuForm.ScrollBar.Value then
+          if MenuSelectedIndex > 0 then Dec(MenuSelectedIndex);
+          DrawMenuModeHeader(MenuMode);
+          if LongInt(MenuSelectedIndex) > MenuForm.ScrollBar.Value then
           begin
 {$IFDEF EXPANDED}
-            MenuForm.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected), LongInt(Limit - 11)));
+            MenuForm.ScrollBar.Value :=
+              MaxInt32(0, MinInt32(LongInt(MenuSelectedIndex), LongInt(MenuLastEntryIndex - 11)));
 {$ELSE}
-            MenuForm.ScrollBar.Value := MinInt32(LongInt(Selected), LongInt(Limit - 11));
+            MenuForm.ScrollBar.Value := MinInt32(LongInt(MenuSelectedIndex), LongInt(MenuLastEntryIndex - 11));
 {$ENDIF}
             MenuForm.ScrollBar.Draw(MenuForm.bild);
           end;
-          DrawMenuRows(Selected);
+          DrawMenuRows(MenuSelectedIndex);
           bild.Refresh;
         end;
       VK_DOWN:
         begin
-          if Selected < Limit then Inc(Selected);
-          DrawMenuModeHeader(Mode);
-          if Selected >= 11 then
+          if MenuSelectedIndex < MenuLastEntryIndex then Inc(MenuSelectedIndex);
+          DrawMenuModeHeader(MenuMode);
+          if MenuSelectedIndex >= 11 then
           begin
 {$IFDEF EXPANDED}
-            MenuForm.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected - 11), LongInt(Limit)));
+            MenuForm.ScrollBar.Value :=
+              MaxInt32(0, MinInt32(LongInt(MenuSelectedIndex - 11), LongInt(MenuLastEntryIndex)));
 {$ELSE}
-            MenuForm.ScrollBar.Value := MinInt32(LongInt(Selected - 11), LongInt(Limit));
+            MenuForm.ScrollBar.Value := MinInt32(LongInt(MenuSelectedIndex - 11), LongInt(MenuLastEntryIndex));
 {$ENDIF}
             MenuForm.ScrollBar.Draw(MenuForm.bild);
           end;
-          DrawMenuRows(Selected);
+          DrawMenuRows(MenuSelectedIndex);
           bild.Refresh;
         end;
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       UIBASE.VkOemPlus, VK_ADD:
         begin
           IncreaseButton.Activate;
-          DrawMenuModeHeader(Mode);
+          DrawMenuModeHeader(MenuMode);
           bild.Refresh;
         end;
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       UIBASE.VkOemMinus, VK_SUBTRACT:
         begin
           DecreaseButton.Activate;
-          DrawMenuModeHeader(Mode);
+          DrawMenuModeHeader(MenuMode);
           bild.Refresh;
         end;
       VK_RETURN:

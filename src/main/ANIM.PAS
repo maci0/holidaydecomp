@@ -1540,8 +1540,6 @@ var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   SourceDC: HDC;
   Frame: Byte;
-  Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionTables;
-  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
 begin
   SampleX := TileX;
@@ -1638,28 +1636,34 @@ begin
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
           SpriteRenderState.ClipHeight :=
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].Height;
+            MAP.GraphicResources.GroundPositionsPtr^[MAP.SpriteDescriptorIndex].Height;
           SpriteRenderState.ClipWidth :=
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].Width;
+            MAP.GraphicResources.GroundPositionsPtr^[MAP.SpriteDescriptorIndex].Width;
           SpriteRenderState.ClipSourceX :=
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].ImageX;
+            MAP.GraphicResources.GroundPositionsPtr^[MAP.SpriteDescriptorIndex].ImageX;
           SpriteRenderState.ClipSourceY :=
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].ImageY;
+            MAP.GraphicResources.GroundPositionsPtr^[MAP.SpriteDescriptorIndex].ImageY;
           SpriteRenderState.ClipMaskX :=
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].MaskX;
+            MAP.GraphicResources.GroundPositionsPtr^[MAP.SpriteDescriptorIndex].MaskX;
           SpriteRenderState.ClipMaskY :=
-            DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].MaskY;
+            MAP.GraphicResources.GroundPositionsPtr^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       1:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          SpriteRenderState.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
-          SpriteRenderState.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
-          SpriteRenderState.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
-          SpriteRenderState.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
-          SpriteRenderState.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
-          SpriteRenderState.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
+          SpriteRenderState.ClipHeight :=
+            MAP.TerrainPositionTables.RoadPositionsPtr^[MAP.SpriteDescriptorIndex].Height;
+          SpriteRenderState.ClipWidth :=
+            MAP.TerrainPositionTables.RoadPositionsPtr^[MAP.SpriteDescriptorIndex].Width;
+          SpriteRenderState.ClipSourceX :=
+            MAP.TerrainPositionTables.RoadPositionsPtr^[MAP.SpriteDescriptorIndex].ImageX;
+          SpriteRenderState.ClipSourceY :=
+            MAP.TerrainPositionTables.RoadPositionsPtr^[MAP.SpriteDescriptorIndex].ImageY;
+          SpriteRenderState.ClipMaskX :=
+            MAP.TerrainPositionTables.RoadPositionsPtr^[MAP.SpriteDescriptorIndex].MaskX;
+          SpriteRenderState.ClipMaskY :=
+            MAP.TerrainPositionTables.RoadPositionsPtr^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       2:
@@ -1684,12 +1688,18 @@ begin
       3:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          SpriteRenderState.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
-          SpriteRenderState.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
-          SpriteRenderState.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
-          SpriteRenderState.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
-          SpriteRenderState.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
-          SpriteRenderState.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
+          SpriteRenderState.ClipHeight :=
+            MAP.TerrainPositionTables.RiverPositionsPtr^[MAP.SpriteDescriptorIndex].Height;
+          SpriteRenderState.ClipWidth :=
+            MAP.TerrainPositionTables.RiverPositionsPtr^[MAP.SpriteDescriptorIndex].Width;
+          SpriteRenderState.ClipSourceX :=
+            MAP.TerrainPositionTables.RiverPositionsPtr^[MAP.SpriteDescriptorIndex].ImageX;
+          SpriteRenderState.ClipSourceY :=
+            MAP.TerrainPositionTables.RiverPositionsPtr^[MAP.SpriteDescriptorIndex].ImageY;
+          SpriteRenderState.ClipMaskX :=
+            MAP.TerrainPositionTables.RiverPositionsPtr^[MAP.SpriteDescriptorIndex].MaskX;
+          SpriteRenderState.ClipMaskY :=
+            MAP.TerrainPositionTables.RiverPositionsPtr^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       4:
@@ -1736,7 +1746,7 @@ begin
               SpriteRenderState.Pattern := MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FirstObjectIndex +
                 Frame mod MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> FlatTerrainSlopeKind) and
-                (Patterns^[SpriteRenderState.Pattern].Behind = 1) then
+                (MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Behind = 1) then
               begin
                 SpriteRenderState.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
                 SpriteRenderState.DrawHeight := TileData.Height;
@@ -1851,20 +1861,20 @@ begin
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
             SpriteRenderState.Pattern := MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FirstObjectIndex +
               Frame mod MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FramePeriod;
-            if (Patterns^[SpriteRenderState.Pattern].Occlusion <> 1) and
+            if (MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Occlusion <> 1) and
               not ((Slots^[SpriteOrActorIndex].Kind >= MAP.FirstRoadTrafficActorKind) and
                 (Slots^[SpriteOrActorIndex].Kind <= MAP.LastRoadTrafficActorKind) and
-                (Patterns^[SpriteRenderState.Pattern].Occlusion = 2)) then
+                (MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Occlusion = 2)) then
             begin
               SpriteRenderState.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
               SpriteRenderState.Sheet := SmallInt(MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].ObjectSheetIndex);
-              SpriteRenderState.DrawHeight := Patterns^[SpriteRenderState.Pattern].Height;
-              SpriteRenderState.MaskX := Patterns^[SpriteRenderState.Pattern].AndX;
-              SpriteRenderState.MaskY := Patterns^[SpriteRenderState.Pattern].AndY;
-              SpriteRenderState.SourceX := Patterns^[SpriteRenderState.Pattern].XorX;
-              SpriteRenderState.SourceY := Patterns^[SpriteRenderState.Pattern].XorY;
-              SpriteRenderState.Width := Patterns^[SpriteRenderState.Pattern].Width;
-              SpriteRenderState.OffsetX := Patterns^[SpriteRenderState.Pattern].ShiftX;
+              SpriteRenderState.DrawHeight := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Height;
+              SpriteRenderState.MaskX := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].AndX;
+              SpriteRenderState.MaskY := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].AndY;
+              SpriteRenderState.SourceX := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].XorX;
+              SpriteRenderState.SourceY := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].XorY;
+              SpriteRenderState.Width := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Width;
+              SpriteRenderState.OffsetX := MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].ShiftX;
               case DATEN.MapFacing of
                 0:
                   begin
@@ -1908,7 +1918,8 @@ begin
                     SpriteRenderState.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + SpriteRenderState.BaseY;
                   end;
               end;
-              SpriteRenderState.Elevation := (SpriteRenderState.Height - 1) * 9 + Patterns^[SpriteRenderState.Pattern].Lift;
+              SpriteRenderState.Elevation :=
+                (SpriteRenderState.Height - 1) * 9 + MAP.BuildingPositionsPtr^[SpriteRenderState.Pattern].Lift;
               SpriteRenderState.Top := SpriteRenderState.BaseY - SpriteRenderState.Elevation - 25;
               if (SpriteRenderState.ClipHeight + SpriteRenderState.ClipY > SpriteRenderState.Top) and
                 (SpriteRenderState.ClipX + SpriteRenderState.ClipWidth > SpriteRenderState.Left) and

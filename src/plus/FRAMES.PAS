@@ -365,8 +365,6 @@ end;
 
 procedure LookupOrBuildTileOcclusions(var A: TRenderActor);
 var
-  Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
-  TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   ModeFlags: LongWord;
   Key, TableSlot, StartSlot: LongWord;
@@ -514,9 +512,10 @@ begin
         begin
           Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@OccKind)^,
             DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-          Pattern := TileRenderDefs^[OccKind].FirstObjectIndex + Frame mod TileRenderDefs^[OccKind].FramePeriod;
+          Pattern := MAP.TileRenderDefinitionsPtr^[OccKind].FirstObjectIndex +
+            Frame mod MAP.TileRenderDefinitionsPtr^[OccKind].FramePeriod;
           if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> FlatTerrainSlopeKind) and
-             (Patterns^[Pattern].Behind = 1) then
+             (MAP.BuildingPositionsPtr^[Pattern].Behind = 1) then
           begin
             HeightVal := GFX.GetMaxCellHeight(SampleX, SampleY);
             DrawW := TileData.Width;
@@ -543,21 +542,22 @@ begin
       begin
         Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@OccKind)^,
           DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-        Pattern := TileRenderDefs^[OccKind].FirstObjectIndex + Frame mod TileRenderDefs^[OccKind].FramePeriod;
-        if (Patterns^[Pattern].Occlusion <> 1) and
-           not ((ModeFlags = OcclModeRoadTraffic) and (Patterns^[Pattern].Occlusion = 2)) then
+        Pattern := MAP.TileRenderDefinitionsPtr^[OccKind].FirstObjectIndex +
+          Frame mod MAP.TileRenderDefinitionsPtr^[OccKind].FramePeriod;
+        if (MAP.BuildingPositionsPtr^[Pattern].Occlusion <> 1) and
+           not ((ModeFlags = OcclModeRoadTraffic) and (MAP.BuildingPositionsPtr^[Pattern].Occlusion = 2)) then
         begin
           HeightVal := GFX.GetMaxCellHeight(SampleX, SampleY);
-          DrawW := Patterns^[Pattern].Width;
-          DrawH := Patterns^[Pattern].Height;
-          CalcOcclusionPos(OcclusionIndex, Patterns^[Pattern].ShiftX, Patterns^[Pattern].Lift,
-            HeightVal, CalcLeft, CalcTop);
-          AtlasIdx := MAPRENDER.SheetIndexToAtlas(TileRenderDefs^[OccKind].ObjectSheetIndex);
+          DrawW := MAP.BuildingPositionsPtr^[Pattern].Width;
+          DrawH := MAP.BuildingPositionsPtr^[Pattern].Height;
+          CalcOcclusionPos(OcclusionIndex, MAP.BuildingPositionsPtr^[Pattern].ShiftX,
+            MAP.BuildingPositionsPtr^[Pattern].Lift, HeightVal, CalcLeft, CalcTop);
+          AtlasIdx := MAPRENDER.SheetIndexToAtlas(MAP.TileRenderDefinitionsPtr^[OccKind].ObjectSheetIndex);
           if AtlasIdx >= 0 then
           begin
             Spr := MAPRENDER.GetOrBuildRle(AtlasIdx, RleOpXor,
-              Patterns^[Pattern].XorX, Patterns^[Pattern].XorY,
-              Patterns^[Pattern].AndX, Patterns^[Pattern].AndY, DrawW, DrawH);
+              MAP.BuildingPositionsPtr^[Pattern].XorX, MAP.BuildingPositionsPtr^[Pattern].XorY,
+              MAP.BuildingPositionsPtr^[Pattern].AndX, MAP.BuildingPositionsPtr^[Pattern].AndY, DrawW, DrawH);
             AppendOcclusion(Spr, CalcLeft, CalcTop, DrawW, DrawH);
           end;
         end;

@@ -812,7 +812,7 @@ _LINKED_DATA = {
     0x6F04: ('FinanceMenuFormPtr', 0),
     0x7050: ('EventCompensationAmount', 0), 0x7052: ('EventCompensationAmount', 2), 0x7054: ('EventCompensationEnabled', 0),
     0x705A: ('SabotageEventSlotsPtr', 0), 0x705C: ('SabotageEventSlotsPtr', 2),
-    0x7056: ('OilSpillCenterX', 0), 0x7058: ('OilSpillCenterY', 0),
+    0x7056: ('OilSpillCenter', 0), 0x7058: ('OilSpillCenter', 2),
     0x705E: ('BuildingEventSlotsPtr', 0), 0x6512: ('EconomyModelState', 0x1C),
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
