@@ -744,7 +744,7 @@ _LINKED_DATA = {
     0x6ED0: ('LoadGameFormPtr', 0),
     0x6F08: ('PlacementHeadOffset', 0), 0x6F0A: ('PlacementHeadSelector', 0),
     0x6514: ('EconomyModelStorage', 0x1E),
-    **{0x70A2 + offset: ('AIConstructionStorage', 0x22 + offset) for offset in range(0, 32, 2)},
+    **{0x70A2 + offset: ('AIConstruction', offset) for offset in range(0, 32, 2)},
     **{base + offset: (name, offset) for base, name in (
         (0x70C6, 'AIBuildStateTablePtr'), (0x70CA, 'AITaskStateTablePtr'), (0x70CE, 'AIChosenCategoryTablePtr'), (0x70D2, 'AIBuildBeforeCoverageFlags'),
         (0x70D6, 'AIInitialRouteFlags'), (0x70DA, 'AIChosenBuildingTablePtr'), (0x70DE, 'AIBuildStepStateTablePtr'),
@@ -752,7 +752,7 @@ _LINKED_DATA = {
     **{0x70E2 + offset: ('AIQueueAndChoiceStorage', offset) for offset in range(0, 12, 2)},
     0x66CA: ('StartFormPtr', 0),
     0x1341: ('ClassCategories', 1), 0x1322: ('SelectedMapFileName', 0),
-    0x70A2: ('AIConstructionStorage', 0x22), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
+    0x70A2: ('AIConstruction', 0), 0x70CE: ('AIChosenCategoryTablePtr', 0), 0x70D2: ('AIBuildBeforeCoverageFlags', 0),
     0x5528: ('TileRegionIdHalfMap', 0), 0x552C: ('HighestRegionId', 0),
     0x008E: ('TerrainPresetRow', 0), 0x0090: ('TerrainPresetColumn', 0),
     **{0x71F2 + 4 * index: ('MapWorkspacePointers', 4 * index) for index in range(11)},
@@ -811,9 +811,9 @@ _LINKED_DATA = {
     0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
     0x6F04: ('FinanceMenuFormPtr', 0),
     0x7050: ('EventCompensationAmount', 0), 0x7052: ('EventCompensationAmount', 2), 0x7054: ('EventCompensationEnabled', 0),
-    0x705A: ('SabotageEventSlotsOffset', 0), 0x705C: ('SabotageEventSlotsSelector', 0),
+    0x705A: ('SabotageEventSlotsPtr', 0), 0x705C: ('SabotageEventSlotsPtr', 2),
     0x7056: ('OilSpillCenterX', 0), 0x7058: ('OilSpillCenterY', 0),
-    0x705E: ('BuildingEventSlotsOffset', 0), 0x6512: ('EconomyModelStorage', 0x1C),
+    0x705E: ('BuildingEventSlotsPtr', 0), 0x6512: ('EconomyModelStorage', 0x1C),
     0x7372: ('BuildingAttributesPtr', 0), 0x6F24: ('ActorStatusPtr', 0),
     0x6042: ('WindowDragCursor', 0), 0x6044: ('WindowDragCursor', 2),
     0x6046: ('WindowDragOffset', 0), 0x6048: ('WindowDragOffset', 2),
@@ -4600,9 +4600,9 @@ class NativeRecoveryTest(unittest.TestCase):
         native_calls = decompile.internal_call_address_targets(native)
         calls = decompile.internal_call_address_targets(rebuilt)
         system = symbols['SYSTEM.FSafeDivide'][0]
-        buffers = {0x7062: ('AIWaitTicks', 2), 0x7072: ('AIWaitTicks', 18),
-                   0x7082: ('AIWaitTicks', 34), 0x7092: ('AIWaitTicks', 50),
-                   0x709A: ('AIWaitTicks', 58), 0x70C2: ('AIConstructionStorage', 0x42),
+        buffers = {0x7062: ('AIWaitTicks', 0), 0x7072: ('AIRedevelopmentTicks', 0),
+                   0x7082: ('AILevelingPhases', 0), 0x7092: ('AITargetHeights', 0),
+                   0x709A: ('AISampledTileOwners', 0), 0x70C2: ('AIConstruction', 0x20),
                    0x70F2: ('AIBuildStateText', 0)}
         roots = ((21, 0x3080, 620, 'WriteBuildState'),
                  (21, 0x32EC, 620, 'ReadBuildState'),

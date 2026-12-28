@@ -552,7 +552,6 @@ type
     DragStartTerrainKind, DragStartSlopeKind: Byte;
   end;
   TAIConstructionView = packed record
-    Prefix: array[0..33] of Byte;
     CandidatePoints, SearchSeedPoints: Pointer;
     RouteStartPoints, RouteStartDirections: Pointer;
     ConstructionActorWordTables: array[0..3] of Pointer;
@@ -594,7 +593,7 @@ type
   end;
 const
   PointerInputStateSizeCheck = 1 div Ord(SizeOf(TPointerInputState) = 12);
-  AIConstructionViewSizeCheck = 1 div Ord(SizeOf(TAIConstructionView) = 70);
+  AIConstructionViewSizeCheck = 1 div Ord(SizeOf(TAIConstructionView) = 36);
   AIQueueViewSizeCheck = 1 div Ord(SizeOf(TAIQueueView) = 12);
   InfoBoxTablePointersSizeCheck = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
   ScatterOddsSlot = 0;
@@ -1200,18 +1199,14 @@ var
   UnusedByteAfterCompensationFlag: Byte;
   OilSpillCenterX: Word;
   OilSpillCenterY: Word;
-{$IFDEF WIN32}
-  SabotageEventSlotsOffset, BuildingEventSlotsOffset: Pointer;
-{$ELSE}
-  SabotageEventSlotsOffset: Word;
-  SabotageEventSlotsSelector: Word;
-  { SOUND reads this word and the next as one far pointer, so its selector is AIWaitTicks[0]. }
-  BuildingEventSlotsOffset: Word;
-{$ENDIF}
-  AIWaitTicks: array[0..7] of Word;
-  AIRedevelopmentTicks: array[0..7] of Word;
-  AIConstructionStorage: array[0..69] of Byte;
-  AIConstruction: TAIConstructionView absolute AIConstructionStorage;
+  SabotageEventSlotsPtr: Pointer;
+  BuildingEventSlotsPtr: Pointer;
+  AIWaitTicks: array[1..8] of Word;
+  AIRedevelopmentTicks: array[1..8] of Word;
+  AILevelingPhases: array[1..8] of Word;
+  AITargetHeights: array[1..8] of Byte;
+  AISampledTileOwners: array[1..8] of Byte;
+  AIConstruction: TAIConstructionView;
   AIBuildStateTablePtr: Pointer;
   AITaskStateTablePtr: Pointer;
   AIChosenCategoryTablePtr: Pointer;

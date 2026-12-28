@@ -126,8 +126,8 @@ const
 var
   Footprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
   SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
-  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsOffset;
-  BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsOffset;
+  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsPtr;
+  BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsPtr;
 {$F-}
 { ADDRESS: ENGLISH 0x00150002 }
 { ADDRESS: ERWEITERT 0x00150002 }
@@ -683,8 +683,8 @@ const
 var
   EventIndex: Integer;
   Node: SCHLUSS.PPlacementNode;
-  SabotageEvents: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsOffset;
-  BuildingEvents: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsOffset;
+  SabotageEvents: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsPtr;
+  BuildingEvents: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsPtr;
 begin
   for EventIndex := 1 to SabotageEventSlotCount do
     with SabotageEvents^[EventIndex] do

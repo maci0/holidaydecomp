@@ -92,7 +92,6 @@ type
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
   PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;
   TAIConstructionPointers = packed record
-    Prefix: array[0..33] of Byte;
     CandidatePoints, SearchSeedPoints, RouteStartPoints: PConstructionActorPoints;
     RouteStartDirections: PActorByteTable;
     ConstructionActorWordTables: array[0..3] of Pointer;
@@ -101,14 +100,6 @@ type
   TAIQueuePointers = packed record
     FootprintRouteQueues, RouteCandidateQueues: PPlayerCoordinateQueues;
     BuildingChoiceBuckets: PConstructionChoices;
-  end;
-  TActorBuildFixedState = packed record
-    BuildingEventSlotsSelector: Word;
-    case Boolean of
-      False: (WaitTickBytes, RedevelopmentTickBytes, LevelingPhaseBytes: array[0..15] of Byte;
-        TargetHeightBytes, SampledTileOwnerBytes: array[0..7] of Byte);
-      True: (WaitTicks, RedevelopmentTicks, LevelingPhases: array[1..8] of Word;
-        TargetHeights, SampledTileOwners: array[1..8] of Byte);
   end;
 
 var
@@ -126,7 +117,6 @@ var
   ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
   AIConstructionPtrs: TAIConstructionPointers absolute MAP.AIConstruction;
   AIQueuePtrs: TAIQueuePointers absolute MAP.AIQueues;
-  BuildFixedState: TActorBuildFixedState absolute MAP.AIWaitTicks;
 
 {$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00160002 }
@@ -836,7 +826,7 @@ var
   LevelingResult: Word;
   RowAttempt, ColumnAttempt, ColumnCount, RowCount: Integer;
 begin
-  if BuildFixedState.LevelingPhases[Actor] = SelectLevelHeight then
+  if MAP.AILevelingPhases[Actor] = SelectLevelHeight then
   begin
     FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
     BuildingKind := ChosenBuildings^[Actor];
@@ -856,18 +846,18 @@ begin
         ((BytePlacementRules^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
         (BytePlacementRules^[BuildingKind].TerrainPlacementRule = 2)) then
     begin
-      BuildFixedState.TargetHeights[Actor] := TargetHeight;
-      BuildFixedState.LevelingPhases[Actor] := LevelFootprint;
+      MAP.AITargetHeights[Actor] := TargetHeight;
+      MAP.AILevelingPhases[Actor] := LevelFootprint;
       StepActorFootprintLeveling := False;
     end
     else
     begin
       { kept: the phase is already SelectLevelHeight here; dropping the store changes the generated code. }
-      BuildFixedState.LevelingPhases[Actor] := SelectLevelHeight;
+      MAP.AILevelingPhases[Actor] := SelectLevelHeight;
       StepActorFootprintLeveling := True;
     end;
   end
-  else if BuildFixedState.LevelingPhases[Actor] = LevelFootprint then
+  else if MAP.AILevelingPhases[Actor] = LevelFootprint then
   begin
     Cost := 0;
     FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
@@ -887,16 +877,16 @@ begin
         if (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> 0) and
           (TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <> Actor) then
         begin
-          BuildFixedState.SampledTileOwners[Actor] :=
+          MAP.AISampledTileOwners[Actor] :=
             TileOwnerIdMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1];
           TileHandled := True;
           LevelingResult := 1;
         end
         else if TerrainHeightMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <>
-          GFX.MinInt32(10, BuildFixedState.TargetHeights[Actor]) then
+          GFX.MinInt32(10, MAP.AITargetHeights[Actor]) then
         begin
           LevelingResult := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
-            GFX.MinInt32(10, BuildFixedState.TargetHeights[Actor]), Actor, Cost);
+            GFX.MinInt32(10, MAP.AITargetHeights[Actor]), Actor, Cost);
           TileHandled := True;
         end;
         Inc(RowAttempt);
@@ -908,7 +898,7 @@ begin
     if not TileHandled or (LevelingResult <> MAP.StatusSuccess) then
     begin
       StepActorFootprintLeveling := True;
-      BuildFixedState.LevelingPhases[Actor] := SelectLevelHeight;
+      MAP.AILevelingPhases[Actor] := SelectLevelHeight;
     end
     else
       StepActorFootprintLeveling := False;
@@ -1513,11 +1503,11 @@ var
   Actor: Byte;
 begin
   {$I-}
-  BlockWrite(StateFile, BuildFixedState.WaitTickBytes, SizeOf(BuildFixedState.WaitTickBytes));
-  BlockWrite(StateFile, BuildFixedState.RedevelopmentTickBytes, SizeOf(BuildFixedState.RedevelopmentTickBytes));
-  BlockWrite(StateFile, BuildFixedState.LevelingPhaseBytes, SizeOf(BuildFixedState.LevelingPhaseBytes));
-  BlockWrite(StateFile, BuildFixedState.TargetHeightBytes, SizeOf(BuildFixedState.TargetHeightBytes));
-  BlockWrite(StateFile, BuildFixedState.SampledTileOwnerBytes, SizeOf(BuildFixedState.SampledTileOwnerBytes));
+  BlockWrite(StateFile, MAP.AIWaitTicks, SizeOf(MAP.AIWaitTicks));
+  BlockWrite(StateFile, MAP.AIRedevelopmentTicks, SizeOf(MAP.AIRedevelopmentTicks));
+  BlockWrite(StateFile, MAP.AILevelingPhases, SizeOf(MAP.AILevelingPhases));
+  BlockWrite(StateFile, MAP.AITargetHeights, SizeOf(MAP.AITargetHeights));
+  BlockWrite(StateFile, MAP.AISampledTileOwners, SizeOf(MAP.AISampledTileOwners));
   BlockWrite(StateFile, MAP.AIConstruction.CandidatePoints^, SizeOf(TConstructionActorPoints));
   BlockWrite(StateFile, MAP.AIConstruction.SearchSeedPoints^, SizeOf(TConstructionActorPoints));
   BlockWrite(StateFile, MAP.AIConstruction.RouteStartPoints^, SizeOf(TConstructionActorPoints));
@@ -1553,11 +1543,11 @@ var
   Actor: Byte;
 begin
   {$I-}
-  BlockRead(StateFile, BuildFixedState.WaitTickBytes, SizeOf(BuildFixedState.WaitTickBytes));
-  BlockRead(StateFile, BuildFixedState.RedevelopmentTickBytes, SizeOf(BuildFixedState.RedevelopmentTickBytes));
-  BlockRead(StateFile, BuildFixedState.LevelingPhaseBytes, SizeOf(BuildFixedState.LevelingPhaseBytes));
-  BlockRead(StateFile, BuildFixedState.TargetHeightBytes, SizeOf(BuildFixedState.TargetHeightBytes));
-  BlockRead(StateFile, BuildFixedState.SampledTileOwnerBytes, SizeOf(BuildFixedState.SampledTileOwnerBytes));
+  BlockRead(StateFile, MAP.AIWaitTicks, SizeOf(MAP.AIWaitTicks));
+  BlockRead(StateFile, MAP.AIRedevelopmentTicks, SizeOf(MAP.AIRedevelopmentTicks));
+  BlockRead(StateFile, MAP.AILevelingPhases, SizeOf(MAP.AILevelingPhases));
+  BlockRead(StateFile, MAP.AITargetHeights, SizeOf(MAP.AITargetHeights));
+  BlockRead(StateFile, MAP.AISampledTileOwners, SizeOf(MAP.AISampledTileOwners));
   BlockRead(StateFile, MAP.AIConstruction.CandidatePoints^, SizeOf(TConstructionActorPoints));
   BlockRead(StateFile, MAP.AIConstruction.SearchSeedPoints^, SizeOf(TConstructionActorPoints));
   BlockRead(StateFile, MAP.AIConstruction.RouteStartPoints^, SizeOf(TConstructionActorPoints));
@@ -1599,11 +1589,11 @@ var
 begin
   for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
   begin
-    BuildFixedState.WaitTicks[Actor] := 0;
-    BuildFixedState.RedevelopmentTicks[Actor] := 0;
-    BuildFixedState.LevelingPhases[Actor] := 0;
-    BuildFixedState.TargetHeights[Actor] := 0;
-    BuildFixedState.SampledTileOwners[Actor] := 0;
+    MAP.AIWaitTicks[Actor] := 0;
+    MAP.AIRedevelopmentTicks[Actor] := 0;
+    MAP.AILevelingPhases[Actor] := 0;
+    MAP.AITargetHeights[Actor] := 0;
+    MAP.AISampledTileOwners[Actor] := 0;
     AIConstructionPtrs.CandidatePoints^[Actor].X := Random(200) + 25;
     AIConstructionPtrs.CandidatePoints^[Actor].Y := Random(200) + 25;
     AIConstructionPtrs.SearchSeedPoints^[Actor] :=
