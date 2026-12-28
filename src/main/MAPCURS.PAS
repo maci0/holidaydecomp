@@ -143,12 +143,12 @@ begin
 {$IFDEF PLUS}
   DARSTELL.HDColumnOrigin(Column, Parity, WorldX, WorldY);
 {$ELSE}
-  WorldX := MAP.PViewportColumnOffsets(MAP.ColumnTileXOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
+  WorldX := MAP.ColumnTileXOffsetsPtr^[DATEN.MapFacing, Parity, Column] +
     MAP.ViewportOriginXSigned +
-    MAP.PViewportRowOffsets(MAP.RowTileXOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
-  WorldY := MAP.PViewportColumnOffsets(MAP.ColumnTileYOffsetsPtr)^[DATEN.MapFacing, Parity, Column] +
+    MAP.RowTileXOffsetsPtr^[DATEN.MapFacing, Parity, 0];
+  WorldY := MAP.ColumnTileYOffsetsPtr^[DATEN.MapFacing, Parity, Column] +
     MAP.ViewportOriginYSigned +
-    MAP.PViewportRowOffsets(MAP.RowTileYOffsetsPtr)^[DATEN.MapFacing, Parity, 0];
+    MAP.RowTileYOffsetsPtr^[DATEN.MapFacing, Parity, 0];
 {$ENDIF}
   NextParity := 1 - Parity;
   repeat
@@ -170,8 +170,8 @@ begin
       Found := True;
       YOffset := YOffset - 16;
       NextParity := 1 - NextParity;
-      WorldX := WorldX - MAP.PViewportSteps(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
-      WorldY := WorldY - MAP.PViewportSteps(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
+      WorldX := WorldX - MAP.RowStepXTablePtr^[DATEN.MapFacing, NextParity];
+      WorldY := WorldY - MAP.RowStepYTablePtr^[DATEN.MapFacing, NextParity];
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
       begin
         CornerHeight := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
@@ -200,8 +200,8 @@ begin
         DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GraphicPositionsPtr)^[SlopeVariant].ImageY + PixelY) = 0 then
 {$ENDIF}
       begin
-        ResultPoint.X := WorldX - MAP.PViewportSteps(MAP.RowStepXTablePtr)^[DATEN.MapFacing, 1 - NextParity];
-        ResultPoint.Y := WorldY - MAP.PViewportSteps(MAP.RowStepYTablePtr)^[DATEN.MapFacing, 1 - NextParity];
+        ResultPoint.X := WorldX - MAP.RowStepXTablePtr^[DATEN.MapFacing, 1 - NextParity];
+        ResultPoint.Y := WorldY - MAP.RowStepYTablePtr^[DATEN.MapFacing, 1 - NextParity];
       end
       else
       begin
@@ -210,8 +210,8 @@ begin
       end;
     end;
     YOffset := YOffset + 16;
-    WorldX := WorldX + MAP.PViewportSteps(MAP.RowStepXTablePtr)^[DATEN.MapFacing, NextParity];
-    WorldY := WorldY + MAP.PViewportSteps(MAP.RowStepYTablePtr)^[DATEN.MapFacing, NextParity];
+    WorldX := WorldX + MAP.RowStepXTablePtr^[DATEN.MapFacing, NextParity];
+    WorldY := WorldY + MAP.RowStepYTablePtr^[DATEN.MapFacing, NextParity];
     NextParity := 1 - NextParity;
   until Found;
 end;

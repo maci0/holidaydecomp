@@ -431,7 +431,7 @@ type
     ImageName: string[12];
     Description, UsableOnText: string;
     Cost: LongInt;
-    AllowedBuildingKinds: array[0..5] of Word;
+    AllowedBuildingKinds: array[0..5] of SmallInt;
   end;
   TSabotageActions = array[0..8] of TSabotageAction;
   PSabotageActions = ^TSabotageActions;
@@ -841,7 +841,7 @@ var
   ViewportOriginY: Word;
   ViewportOriginYSigned: SmallInt absolute ViewportOriginY;
   PackedViewportOrigin: LongInt absolute ViewportOriginX;
-  ViewportParityBias: Word;
+  ViewportParityBias: SmallInt;
   IsometricGrid: TIsometricCoordinateGrid;
   SavedOnlyWord2: Word;
   SavedOnlyWord3: Word;
@@ -942,7 +942,7 @@ var
   SavedOnlyEventWord: Word;
   SavedMainWindowPosition: TSavedWindowPosition;
   AuctionDecisions: TAuctionDecisionView;
-  SabotageActionsPtr: Pointer;
+  SabotageActionsPtr: PSabotageActions;
   SabotageFormPtr: Pointer;
   SabotageBackgroundBitmap: Pointer;
   SabotagePreviewBitmap: Pointer;
@@ -993,12 +993,12 @@ var
   SlopeRotationTablePtr: Pointer;
   RotatedRiverTilesPtr: Pointer;
   RotatedRoadTilesPtr: Pointer;
-  RowStepXTablePtr: Pointer;
-  RowStepYTablePtr: Pointer;
-  ColumnTileXOffsetsPtr: Pointer;
-  RowTileXOffsetsPtr: Pointer;
-  ColumnTileYOffsetsPtr: Pointer;
-  RowTileYOffsetsPtr: Pointer;
+  RowStepXTablePtr: PViewportSteps;
+  RowStepYTablePtr: PViewportSteps;
+  ColumnTileXOffsetsPtr: PViewportColumnOffsets;
+  RowTileXOffsetsPtr: PViewportRowOffsets;
+  ColumnTileYOffsetsPtr: PViewportColumnOffsets;
+  RowTileYOffsetsPtr: PViewportRowOffsets;
   RenderSpanWidth: Word;
   RenderHalfWidth: Word;
   RenderObjectElevation: Word;

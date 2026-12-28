@@ -1159,9 +1159,6 @@ end;
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
 var
   Projection, FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight: Integer;
-  ViewX: SmallInt absolute ViewportOriginX;
-  ViewY: SmallInt absolute ViewportOriginY;
-  ViewBias: SmallInt absolute ViewportParityBias;
 begin
 {$IFDEF PLUS}
   NoteMapChange(TileX, TileY, TileWidth, TileHeight);
@@ -1169,19 +1166,21 @@ begin
   case Byte(DATEN.MapFacing) of
     0:
       begin
-        FirstColumn := TileX - ViewX - (TileY - ViewY) + ViewBias - TileHeight;
+        FirstColumn := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) +
+          ViewportParityBias - TileHeight;
         LastColumn := FirstColumn + TileWidth + TileHeight - 1;
-        LowerRow := TileX - ViewX + TileY - ViewY + 1;
+        LowerRow := TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
         UpperRow := LowerRow + TileWidth + TileHeight - 1 - 1;
         LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
         UpperBoundHeight := GetMaxCellHeight(TileX + TileWidth - 1, TileY + TileHeight - 1);
       end;
     2:
       begin
-        Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - TileHeight;
+        Projection := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) +
+          ViewportParityBias - TileHeight;
         FirstColumn := LastViewportColumn - (Projection + TileWidth + TileHeight - 1);
         LastColumn := LastViewportColumn - Projection;
-        Projection := TileX - ViewX + TileY - ViewY + 1;
+        Projection := TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
         UpperRow := 26 - Projection;
         LowerRow := 26 - (Projection + TileWidth + TileHeight - 1 - 1);
         LowerBoundHeight := GetMaxCellHeight(TileX + TileWidth - 1, TileY + TileHeight - 1);
@@ -1189,9 +1188,10 @@ begin
       end;
     1:
       begin
-        FirstColumn := TileX - ViewX + (TileY - ViewY) - 1;
+        FirstColumn := TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
         LastColumn := FirstColumn + TileWidth + TileHeight - 1;
-        Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - TileHeight;
+        Projection := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) +
+          ViewportParityBias - TileHeight;
         UpperRow := LastViewportColumn - Projection;
         LowerRow := UpperRow - TileWidth - TileHeight + 1;
         LowerBoundHeight := GetMaxCellHeight(TileX + TileWidth - 1, TileY);
@@ -1199,10 +1199,11 @@ begin
       end;
     3:
       begin
-        Projection := TileX - ViewX + (TileY - ViewY) - 1;
+        Projection := TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
         FirstColumn := 25 - (Projection + TileWidth + TileHeight - 1);
         LastColumn := 25 - Projection;
-        Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - TileHeight;
+        Projection := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) +
+          ViewportParityBias - TileHeight;
         LowerRow := Projection;
         UpperRow := Projection + TileWidth + TileHeight - 1;
         LowerBoundHeight := GetMaxCellHeight(TileX + TileWidth - 1, TileY);
@@ -1271,26 +1272,23 @@ end;
 function IsMapTileVisible(TileX, TileY: Integer): Boolean;
 var
   Projection, FirstColumn, LastColumn, LowerRow, UpperRow, LowerBoundHeight, UpperBoundHeight: Integer;
-  ViewX: SmallInt absolute ViewportOriginX;
-  ViewY: SmallInt absolute ViewportOriginY;
-  ViewBias: SmallInt absolute ViewportParityBias;
 begin
   case Byte(DATEN.MapFacing) of
     0:
       begin
-        FirstColumn := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
+        FirstColumn := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
         LastColumn := FirstColumn + 1;
-        LowerRow := TileX - ViewX + TileY - ViewY + 1;
+        LowerRow := TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
         UpperRow := LowerRow;
         LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
         UpperBoundHeight := GetMaxCellHeight(TileX, TileY);
       end;
     2:
       begin
-        Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
+        Projection := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
         FirstColumn := LastViewportColumn - (Projection + 1);
         LastColumn := LastViewportColumn - Projection;
-        Projection := TileX - ViewX + TileY - ViewY + 1;
+        Projection := TileX - ViewportOriginXSigned + TileY - ViewportOriginYSigned + 1;
         UpperRow := 26 - Projection;
         LowerRow := 26 - Projection;
         LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
@@ -1298,9 +1296,9 @@ begin
       end;
     1:
       begin
-        FirstColumn := TileX - ViewX + (TileY - ViewY) - 1;
+        FirstColumn := TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
         LastColumn := FirstColumn + 1;
-        Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
+        Projection := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
         UpperRow := LastViewportColumn - Projection;
         LowerRow := UpperRow - 1;
         LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
@@ -1308,10 +1306,10 @@ begin
       end;
     3:
       begin
-        Projection := TileX - ViewX + (TileY - ViewY) - 1;
+        Projection := TileX - ViewportOriginXSigned + (TileY - ViewportOriginYSigned) - 1;
         FirstColumn := 25 - (Projection + 1);
         LastColumn := 25 - Projection;
-        Projection := TileX - ViewX - (TileY - ViewY) + ViewBias - 1;
+        Projection := TileX - ViewportOriginXSigned - (TileY - ViewportOriginYSigned) + ViewportParityBias - 1;
         LowerRow := Projection;
         UpperRow := Projection + 1;
         LowerBoundHeight := GetMaxCellHeight(TileX, TileY);
@@ -1438,12 +1436,6 @@ var
   SlopeRotations: PSlopeRotationRows absolute SlopeRotationTablePtr;
   RiverRotations: PRiverRotations absolute RotatedRiverTilesPtr;
   RoadRotations: PRoadRotations absolute RotatedRoadTilesPtr;
-  RowStepsX: MAP.PViewportSteps absolute RowStepXTablePtr;
-  RowStepsY: MAP.PViewportSteps absolute RowStepYTablePtr;
-  ColumnOffsetsX: MAP.PViewportColumnOffsets absolute ColumnTileXOffsetsPtr;
-  RowOffsetsX: MAP.PViewportRowOffsets absolute RowTileXOffsetsPtr;
-  ColumnOffsetsY: MAP.PViewportColumnOffsets absolute ColumnTileYOffsetsPtr;
-  RowOffsetsY: MAP.PViewportRowOffsets absolute RowTileYOffsetsPtr;
   RatingMarkRectangleWords: PRatingMarkRectangleWords absolute RenderRatingMarkRectsPtr;
   OwnerMarkRectangleWords: POwnerMarkRectangleWords absolute RenderOwnerMarkRectsPtr;
 begin
@@ -1497,7 +1489,7 @@ begin
     for TableRow := 0 to 1 do
     begin
       Read(RenderDataFile, IntegerValue);
-      RowStepsX^[RotationIndex, TableRow] := IntegerValue;
+      RowStepXTablePtr^[RotationIndex, TableRow] := IntegerValue;
     end;
   ReadLn(RenderDataFile);
   if not Eof(RenderDataFile) then
@@ -1508,7 +1500,7 @@ begin
     for TableRow := 0 to 1 do
     begin
       Read(RenderDataFile, IntegerValue);
-      RowStepsY^[RotationIndex, TableRow] := IntegerValue;
+      RowStepYTablePtr^[RotationIndex, TableRow] := IntegerValue;
     end;
   ReadLn(RenderDataFile);
   if not Eof(RenderDataFile) then
@@ -1521,7 +1513,7 @@ begin
       for EntryIndex := 0 to LastViewportColumn do
       begin
         Read(RenderDataFile, IntegerValue);
-        ColumnOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+        ColumnTileXOffsetsPtr^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;
@@ -1535,7 +1527,7 @@ begin
       for EntryIndex := 0 to 26 do
       begin
         Read(RenderDataFile, IntegerValue);
-        RowOffsetsX^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+        RowTileXOffsetsPtr^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;
@@ -1549,7 +1541,7 @@ begin
       for EntryIndex := 0 to LastViewportColumn do
       begin
         Read(RenderDataFile, IntegerValue);
-        ColumnOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+        ColumnTileYOffsetsPtr^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;
@@ -1563,7 +1555,7 @@ begin
       for EntryIndex := 0 to 26 do
       begin
         Read(RenderDataFile, IntegerValue);
-        RowOffsetsY^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
+        RowTileYOffsetsPtr^[RotationIndex, TableRow, EntryIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;

@@ -321,7 +321,7 @@ begin
         if MAP.TileOwnerIdMap^[Origin.X, Origin.Y] <> ActiveCompany then
           { The "Boolean(1) and" and empty then-branch are kept: changing them alters the generated code. }
           if Boolean(1) and
-            (MAP.PSabotageActions(MAP.SabotageActionsPtr)^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
+            (MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].Cost >
               WORLDOBJ.GetActorBalance(ActiveCompany)) then
           else
             case MAP.AuctionDecisions.SelectedSabotageItem of
@@ -332,7 +332,7 @@ begin
                   while AllowedKindIndex <= 5 do
                   begin
                     if MAP.StructureTileKindMap^[Origin.X, Origin.Y] =
-                      MAP.PSabotageActions(MAP.SabotageActionsPtr)^[
+                      MAP.SabotageActionsPtr^[
                         MAP.AuctionDecisions.SelectedSabotageItem].AllowedBuildingKinds[AllowedKindIndex] then
                     begin
                       AllowedKindIndex := 5;

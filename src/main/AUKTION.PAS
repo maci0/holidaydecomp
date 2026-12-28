@@ -54,15 +54,6 @@ type
   end;
   TSabotageDetailLabels = array[0..1] of string[20];
   PSabotageDetailLabels = ^TSabotageDetailLabels;
-  TSabotageListEntry = packed record
-    Name: string[20];
-    ImageName: string[12];
-    Description, UsableOnText: string;
-    Cost: LongInt;
-    AllowedBuildingKinds: array[0..SabotageAllowedBuildingCount - 1] of SmallInt;
-  end;
-  TSabotageListEntries = array[0..SabotageActionCount - 1] of TSabotageListEntry;
-  PSabotageListEntries = ^TSabotageListEntries;
   TAuktionsform = class(TForm)
     AuktionsImage: TImage;
     Timer1: TTimer;

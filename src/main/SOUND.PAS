@@ -114,7 +114,6 @@ const
 
 var
   Footprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
-  SabotageActions: MAP.PSabotageActions absolute MAP.SabotageActionsPtr;
   SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsPtr;
   BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsPtr;
 {$F-}
@@ -871,13 +870,13 @@ begin
 {$IFDEF WIN32}
   XY := PackTile(X, Y);
 {$ENDIF}
-  WORLDOBJ.AdjustActorBalance(-SabotageActions^[Kind].Cost, Actor);
+  WORLDOBJ.AdjustActorBalance(-MAP.SabotageActionsPtr^[Kind].Cost, Actor);
   if Actor = ActiveCompany then
   begin
     GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
-      -SabotageActions^[Kind].Cost);
+      -MAP.SabotageActionsPtr^[Kind].Cost);
     GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
-    ANIM.SpawnFloatingValueIndicator(XY, SabotageActions^[Kind].Cost);
+    ANIM.SpawnFloatingValueIndicator(XY, MAP.SabotageActionsPtr^[Kind].Cost);
   end;
   if Random(100) < 30 then
   begin
@@ -929,7 +928,7 @@ begin
   else if TileOwnerIdMap^[X, Y] = Actor then
     GFX.ShowStatusMessage(MAP.StatusAlreadyYours)
   else if (Actor = ActiveCompany) and
-    (SabotageActions^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
+    (MAP.SabotageActionsPtr^[Kind].Cost > WORLDOBJ.GetActorBalance(Actor)) then
     GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford)
   else
     case Kind of
@@ -940,7 +939,7 @@ begin
           while AllowedKindIndex <= 5 do
           begin
             if StructureTileKindMap^[X, Y] =
-              SabotageActions^[Kind].AllowedBuildingKinds[AllowedKindIndex] then
+              MAP.SabotageActionsPtr^[Kind].AllowedBuildingKinds[AllowedKindIndex] then
             begin
               AllowedKindIndex := 5;
               GFX.NormalizeMapPoint(PackedTile, Coord);

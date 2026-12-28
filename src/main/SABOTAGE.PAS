@@ -80,7 +80,6 @@ var
   SabotagePreviewBitmap: Graphics.TBitmap absolute MAP.SabotagePreviewBitmap;
   SabotagePressedButtonBitmap: Graphics.TBitmap absolute MAP.SabotagePressedButtonBitmap;
   SabotageDetailLabels: PSabotageDetailLabels absolute MAP.SabotageDetailLabelsPtr;
-  SabotageActions: PSabotageListEntries absolute MAP.SabotageActionsPtr;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000601d9 }
@@ -297,13 +296,13 @@ begin
         DisplayRow * SabotageListRowHeight + SabotageControlBounds[SabotageListRegion].Top,
         SabotageControlBounds[SabotageListRegion].Right - SabotageControlBounds[SabotageListRegion].Left,
         0, TextAlignLeft,
-        SabotageActions^[ItemIndex].Name)
+        MAP.SabotageActionsPtr^[ItemIndex].Name)
     else
       GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageListRegion].Left,
         DisplayRow * SabotageListRowHeight + SabotageControlBounds[SabotageListRegion].Top,
         SabotageControlBounds[SabotageListRegion].Right - SabotageControlBounds[SabotageListRegion].Left,
         0, TextAlignLeft,
-        SabotageActions^[ItemIndex].Name);
+        MAP.SabotageActionsPtr^[ItemIndex].Name);
     Inc(DisplayRow);
   end;
   ErneuerFenster(SabotageNameRegion);
@@ -311,13 +310,13 @@ begin
     SabotageControlBounds[SabotageNameRegion].Top,
     SabotageControlBounds[SabotageNameRegion].Right - SabotageControlBounds[SabotageNameRegion].Left,
     0, TextAlignCenter,
-    SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].Name);
+    MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].Name);
   ErneuerFenster(SabotageDetailsRegion);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Top,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].Description);
+    MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].Description);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 4 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
@@ -327,7 +326,7 @@ begin
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 3 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].UsableOnText);
+    MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].UsableOnText);
   GFX.DrawBitmapText(Saboimage, GFX.FontBody, SabotageControlBounds[SabotageDetailsRegion].Left,
     SabotageControlBounds[SabotageDetailsRegion].Bottom - 2 * SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
@@ -337,11 +336,11 @@ begin
     SabotageControlBounds[SabotageDetailsRegion].Bottom - SabotageListRowHeight,
     SabotageControlBounds[SabotageDetailsRegion].Right -
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
-    GFX.FormatScaledInteger(SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].Cost) + ' ' +
+    GFX.FormatScaledInteger(MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].Cost) + ' ' +
       MAP.SharedTextPointers.CurrencyTextPtr^);
   SabotagePreviewBitmap := Graphics.TBitmap.Create;
   SabotagePreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
-    SabotageActions^[MAP.AuctionDecisions.SelectedSabotageItem].ImageName);
+    MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].ImageName);
   SourceDC := SabotagePreviewBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
@@ -440,7 +439,7 @@ begin
   GetMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(string));
   GetMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
   GetMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
-  GetMem(SabotageActions, SizeOf(TSabotageListEntries));
+  GetMem(MAP.SabotageActionsPtr, SizeOf(MAP.TSabotageActions));
   GetMem(SabotageDetailLabels, SizeOf(TSabotageDetailLabels));
   Assign(DataFile, MAP.TextDirectory + 'sabotage.txt');
   Reset(DataFile);
@@ -452,19 +451,19 @@ begin
     if not Eof(DataFile) then
     begin
       ReadLn(DataFile, Line);
-      SabotageActions^[ActionIndex].Name := Line;
+      MAP.SabotageActionsPtr^[ActionIndex].Name := Line;
       ReadLn(DataFile, Line);
-      SabotageActions^[ActionIndex].ImageName := Line;
+      MAP.SabotageActionsPtr^[ActionIndex].ImageName := Line;
       ReadLn(DataFile, Line);
-      SabotageActions^[ActionIndex].Description := Line;
+      MAP.SabotageActionsPtr^[ActionIndex].Description := Line;
       ReadLn(DataFile, Line);
-      SabotageActions^[ActionIndex].UsableOnText := Line;
+      MAP.SabotageActionsPtr^[ActionIndex].UsableOnText := Line;
       ReadLn(DataFile, Line);
-      SabotageActions^[ActionIndex].Cost := StrToInt(Line);
+      MAP.SabotageActionsPtr^[ActionIndex].Cost := StrToInt(Line);
       ReadLn(DataFile, Line);
       for AllowedKindIndex := 0 to SabotageAllowedBuildingCount - 1 do
       begin
-        SabotageActions^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] :=
+        MAP.SabotageActionsPtr^[ActionIndex].AllowedBuildingKinds[AllowedKindIndex] :=
           Integer(StrToInt(Copy(Line, 1, SabotageAllowedKindFieldWidth)));
         Delete(Line, 1, SabotageAllowedKindFieldWidth);
       end;
@@ -487,7 +486,7 @@ begin
   FreeMem(MAP.SharedTextPointers.SabotageHeadingPtr, SizeOf(string));
   FreeMem(MAP.SharedTextPointers.SabotageCancelPtr, SizeOf(string));
   FreeMem(MAP.SharedTextPointers.SabotageApplyPtr, SizeOf(string));
-  FreeMem(SabotageActions, SizeOf(TSabotageListEntries));
+  FreeMem(MAP.SabotageActionsPtr, SizeOf(MAP.TSabotageActions));
   FreeMem(SabotageDetailLabels, SizeOf(TSabotageDetailLabels));
 end;
 

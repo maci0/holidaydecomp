@@ -1825,7 +1825,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           height[0] + '\n' + '\n'.join(row[0] for row in math) +
                           '\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
                           'var MapFacingStorage:array[0..1]of Byte;MapFacing:ShortInt absolute MapFacingStorage;Gap007E:array[0..$5481]of Byte;\n'
-                          'TerrainHeightMap:PTileByteGrid;Gap5504:array[0..43]of Byte;ViewportOriginX,ViewportOriginY,ViewportParityBias,Anchor:Word;\n' +
+                          'TerrainHeightMap:PTileByteGrid;Gap5504:array[0..43]of Byte;\n'
+                          'ViewportOriginX,ViewportOriginY:Word;ViewportOriginXSigned:SmallInt absolute ViewportOriginX;\n'
+                          'ViewportOriginYSigned:SmallInt absolute ViewportOriginY;ViewportParityBias:SmallInt;Anchor:Word;\n' +
                           '\n'.join(row[1] for row in math) + '\n' + height[1] +
                           '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n' + gate[1] +
                           '\n{$F+}\n' + body.replace('DataVal.','') +
@@ -1895,7 +1897,9 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           height[0] + '\n' + span[0] + '\n' + '\n'.join(row[0] for row in math) +
                           '\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
                           'var MapFacingStorage:array[0..1]of Byte;MapFacing:ShortInt absolute MapFacingStorage;Gap007E:array[0..$5481]of Byte;\n'
-                          'TerrainHeightMap:PTileByteGrid;Gap5504:array[0..43]of Byte;ViewportOriginX,ViewportOriginY,ViewportParityBias,Anchor:Word;\n' +
+                          'TerrainHeightMap:PTileByteGrid;Gap5504:array[0..43]of Byte;\n'
+                          'ViewportOriginX,ViewportOriginY:Word;ViewportOriginXSigned:SmallInt absolute ViewportOriginX;\n'
+                          'ViewportOriginYSigned:SmallInt absolute ViewportOriginY;ViewportParityBias:SmallInt;Anchor:Word;\n' +
                           '\n'.join(row[1] for row in math) + '\n' + height[1] +
                           '\n{$F-}\nprocedure RenderMapColumns(A0,A1,A2:Word);begin end;\n' + gate[1] +
                           '\n{$F+}\n' + span[1] + '\n' + body.replace('DataVal.','') +
@@ -2207,9 +2211,10 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           source_types('MAP', 'PViewportSteps', 'PViewportColumnOffsets', 'PViewportRowOffsets') +
                           'var GameDataDirectory:string[144];\n'
                           'Gap4E74:array[0..$1809]of Byte;\n'
-                          'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr,\n'
-                          '  RowStepXTablePtr,RowStepYTablePtr,ColumnTileXOffsetsPtr,\n'
-                          '  RowTileXOffsetsPtr,ColumnTileYOffsetsPtr,RowTileYOffsetsPtr:Pointer;\n'
+                          'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr:Pointer;\n'
+                          '  RowStepXTablePtr,RowStepYTablePtr:PViewportSteps;\n'
+                          '  ColumnTileXOffsetsPtr:PViewportColumnOffsets;RowTileXOffsetsPtr:PViewportRowOffsets;\n'
+                          '  ColumnTileYOffsetsPtr:PViewportColumnOffsets;RowTileYOffsetsPtr:PViewportRowOffsets;\n'
                           'Gap66A2:array[0..31]of Byte;RenderRatingMarkRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body.replace('MAP.', '') +
                           '\nprocedure Run;begin LoadRenderTablesFromFile;Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-render-text-test', 'Run;', '-$S-')
