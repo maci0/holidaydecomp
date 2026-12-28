@@ -4,6 +4,9 @@
 
 # holidaydecomp
 
+[![Decompiled](https://decompilati.onl/badge/holiday-island.svg)](https://decompilati.onl/projects/holiday-island)
+[![Matching](https://decompilati.onl/badge/holiday-island/matching.svg)](https://decompilati.onl/projects/holiday-island)
+
 Build hotels, beach bars and roads on your own island, bid for landmarks, and keep the resort out of debt. **Holiday Island** came out in 1996 for Windows 3.1. This project reconstructs its Object Pascal source, builds all four known retail executables byte for byte, and adds a modern-screen version with LAN and internet two-player play.
 
 <a href="https://github.com/maci0/holidaydecomp/releases/latest"><img src="assets/get-launcher.svg" alt="Get the launcher for Windows and Linux" width="330"></a>
