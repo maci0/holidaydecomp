@@ -1056,7 +1056,7 @@ end;
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 var
   RegionId, ScanX, ScanY, Distance: Integer;
-  Found, UnusedFrameByte: Byte;
+  Found: Byte;
 begin
   RegionId := GetRegionIdAtCell(FirstX, FirstY);
   Found := 0;

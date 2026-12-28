@@ -760,7 +760,6 @@ const
   RecentSampleLimit = 12;
 var
   SampleIndex: Byte;
-  UnusedFrameByte: Byte;
   Total: LongInt;
 begin
   with FinanceHistoryGraphs^[FinanceViewGuests] do
