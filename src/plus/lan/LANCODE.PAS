@@ -8,7 +8,7 @@ unit LANCODE;
 
 interface
 
-uses SysUtils;
+uses Windows, SysUtils;
 
 const
   LanSide = 251;
@@ -22,7 +22,10 @@ const
   MaxTickSounds = 8;
   AheadTicks = 12;
   ScanParts = 24; { see ListChangedCells }
-  { The prices and building data in the header. }
+  { Exposed header offsets for compile-time layout assertions in LANWORLD. }
+  LanHeaderDayAt = 7;
+  LanHeaderMonthAt = 8;
+  LanHeaderYearAt = 275;
   LanRulesAt = 16332;
   LanRulesBytes = 4842;
   NoSea = -1;
@@ -114,6 +117,7 @@ type
 const
   LanGridBytes = LanCells * (Ord(High(TLanGrid)) + 1);
   LanMapBytes = LanGridBytes + LanCoarseBytes + LanRegionBytes;
+  LanCountsAt = LanHeaderBytes - SizeOf(TLanCounts);
   MostRecordBytes = 15;
   ConditionAt = 7; { in the record of a building }
   FullCondition = 127;
@@ -388,7 +392,9 @@ const
   PalmGrounds = [0, 1, 4];
   Decoration = 36;
   Bridges = 55; { ground kinds from here on }
-  MaxGrowths = 10000;
+  MaxGrowths = 10000; { max palm growth rounds replayed synchronously per message }
+  MaxTotalGrowths = 1000000000; { absolute palm growth counter over a full multi-decade match }
+  MaxTickRun = 2000000; { upper bound for a single decoded tick run }
   GrowthTicks = [3, 5]; { of a day; see SCHIRM.AnimationsTimerTimer }
   LongestDay = 100000; { ticks }
   UsualDay = 24; { ticks }
@@ -396,9 +402,16 @@ const
   MostStartDays = 1000;
   LongRun = 32; { ticks }
   SteadyRun = 3; { after so many ticks as expected the encoder looks ahead }
-  { Of sea animals (EREIGN.SpawnWorldAndViewportActors). }
+  { Actor kinds (MAP.PAS) used by deterministic rule prediction. }
   Whale = 2;
   Shark = 3;
+  Tennis = 4;
+  PowerPlant = 26;
+  SewagePlant = 27;
+  Elephant = 28;
+  Lion = 29;
+  ConstructionSite = 38;
+  Disco = 59;
   MostOfAKind = 10;
   FirstSlot = 47;
   LastCommonSlot = 1399;
@@ -407,9 +420,9 @@ const
   LongestReplay = 30000; { ticks }
   MaxSeaTicks = 1000000000;
   WorldVersion = 7;
-  HeaderDayAt = 7;
-  HeaderMonthAt = 8;
-  HeaderYearAt = 275;
+  HeaderDayAt = LanHeaderDayAt;
+  HeaderMonthAt = LanHeaderMonthAt;
+  HeaderYearAt = LanHeaderYearAt;
   StatusAt = 265; { the serial number, code and place of the status text, and the year }
   StatusBytes = 12;
   LedgerAt = 550;
@@ -567,27 +580,37 @@ begin
 end;
 
 function DetectSSE2: Boolean;
-asm
-  push ebx
-  pushfd
-  pop eax
-  mov ecx, eax
-  xor eax, $00200000
-  push eax
-  popfd
-  pushfd
-  pop eax
-  xor eax, ecx
-  jz @no
-  mov eax, 1
-  db $0F, $A2 { cpuid }
-  test edx, $04000000 { bit 26 = SSE2 }
-  setnz al
-  pop ebx
-  ret
-@no:
-  xor al, al
-  pop ebx
+const
+  PF_XMMI64_INSTRUCTIONS_AVAILABLE = 10;
+
+  function HasCpuSSE2: Boolean;
+  asm
+    push ebx
+    pushfd
+    pop eax
+    mov ecx, eax
+    xor eax, $00200000
+    push eax
+    popfd
+    pushfd
+    pop eax
+    push ecx
+    popfd { restore original EFLAGS ID bit }
+    xor eax, ecx
+    jz @no
+    mov eax, 1
+    db $0F, $A2 { cpuid }
+    test edx, $04000000 { bit 26 = SSE2 }
+    setnz al
+    pop ebx
+    ret
+  @no:
+    xor al, al
+    pop ebx
+  end;
+
+begin
+  Result := HasCpuSSE2 and IsProcessorFeaturePresent(PF_XMMI64_INSTRUCTIONS_AVAILABLE);
 end;
 
 function SameBytes(A, B: PChar; Size: Integer): Integer;
@@ -886,16 +909,16 @@ function RuleActorSprite(Kind, TileX, TileY, Counter: Integer; var Sprite: Small
 begin
   Result := True;
   case Kind of
-    1: Sprite := ((Counter + TileX + TileY) mod 10) + 24;
-    2: Sprite := WhaleSprites[Counter mod 28];
-    3: Sprite := ((Counter + TileX + TileY) mod 12) + 35;
-    4: Sprite := Counter + 227;
-    5: Sprite := Counter div 2 + 239;
-    28: Sprite := Counter + 259;
-    29: Sprite := Counter + 267;
+    Tennis: Sprite := ((Counter + TileX + TileY) mod 10) + 24;
+    Whale: Sprite := WhaleSprites[Counter mod 28];
+    Shark: Sprite := ((Counter + TileX + TileY) mod 12) + 35;
+    PowerPlant: Sprite := Counter + 227;
+    SewagePlant: Sprite := Counter div 2 + 239;
+    Elephant: Sprite := Counter + 259;
+    Lion: Sprite := Counter + 267;
     30: Sprite := Counter + 275;
     31: Sprite := Counter + 283;
-    38: Sprite := Counter + 339;
+    ConstructionSite: Sprite := Counter + 339;
     39: Sprite := Counter div 2 + 359;
     40: Sprite := Counter mod 8 + 364;
     41: Sprite := Counter + 372;
@@ -904,7 +927,7 @@ begin
     50: Sprite := Counter + 447;
     51: Sprite := Counter + 454;
     52: Sprite := Counter + 461;
-    59: Sprite := Counter mod 2 + 502;
+    Disco: Sprite := Counter mod 2 + 502;
   else
     Result := False;
   end;
@@ -967,9 +990,16 @@ begin
 end;
 
 procedure TLanCoder.GrowOutBuf(Need: Integer);
+var
+  NewCap: Integer;
 begin
-  while FOutCap < Need do FOutCap := FOutCap * 2;
-  ReallocMem(FOutBuf, FOutCap);
+  if Need < 0 then raise EOutOfMemory.Create('LAN output buffer overflow');
+  NewCap := FOutCap;
+  while NewCap < Need do
+    if NewCap > MaxInt div 2 then NewCap := Need
+    else NewCap := NewCap * 2;
+  ReallocMem(FOutBuf, NewCap);
+  FOutCap := NewCap;
 end;
 
 procedure TLanCoder.DescribeWorld;
@@ -1270,7 +1300,7 @@ begin
   end
   else
   begin
-    if At + 16 > FOutCap then GrowOutBuf(At + 16);
+    if At + 32 > FOutCap then GrowOutBuf(At + 32);
     for I := 7 downto 0 do
     begin
       Idx := (Base + Bits) and ModelMask;
@@ -1382,7 +1412,7 @@ begin
   end
   else
   begin
-    if At + 40 > FOutCap then GrowOutBuf(At + 40);
+    if At + 256 > FOutCap then GrowOutBuf(At + 256);
     if Value = MaxRangeWord then Shifted := 0 else Shifted := Value + 1;
     while Count < 32 do
     begin
@@ -1523,6 +1553,7 @@ var
   procedure CodeSpanRle(StartAt, EndAt: Integer);
   var
     I, Z, RLen: Integer;
+    RawLen: LongWord;
     B: Byte;
   begin
     I := StartAt;
@@ -1533,8 +1564,9 @@ var
         while (I + Z < EndAt) and (New[I + Z] = #0) do Inc(Z);
       if Bit(Hash1(cxLz, 1), Z > 0) then
       begin
-        Z := 1 + Integer(Digits(Hash1(cxLz, 2), Z - 1));
-        if (Z < 1) or (I + Z > EndAt) then Damaged;
+        RawLen := Digits(Hash1(cxLz, 2), Z - 1);
+        if RawLen >= LongWord(EndAt - I) then Damaged;
+        Z := 1 + Integer(RawLen);
         FillChar(FHeader[I], Z, 0);
         Inc(I, Z);
         Continue;
@@ -1548,8 +1580,9 @@ var
       end;
       if (I >= StartAt + 4) and (I + 4 <= EndAt) and Bit(Hash1(cxLz, 3), RLen >= 4) then
       begin
-        RLen := 4 + Integer(Digits(Hash1(cxLz, 4), RLen - 4));
-        if (RLen < 4) or (I + RLen > EndAt) then Damaged;
+        RawLen := Digits(Hash1(cxLz, 4), RLen - 4);
+        if RawLen > LongWord(EndAt - I - 4) then Damaged;
+        RLen := 4 + Integer(RawLen);
         for Z := 0 to RLen - 1 do FHeader[I + Z] := FHeader[I + Z - 4];
         Inc(I, RLen);
         Continue;
@@ -1800,6 +1833,7 @@ end;
 procedure TLanCoder.CodeHeaderChanges(New: PChar; At, EndAt: Integer);
 var
   Field, Last, Next, Size, Same, Company, I, Delta: Integer;
+  RawSkip, RawSize: LongWord;
   Spent: array[0..1] of Integer;
   Before: Byte;
 begin
@@ -1849,10 +1883,12 @@ begin
           if Same = 0 then Size := I - Next;
         end;
       end;
-      Next := At + Integer(Digits(Hash1(cxHeadGap, Last), Next - At));
-      if (Next < At) or (Next >= EndAt) then Damaged;
-      Size := 1 + Integer(Digits(Hash1(cxHeadGap, NoField), Size - 1));
-      if (Size < 1) or (Size > EndAt - Next) then Damaged;
+      RawSkip := Digits(Hash1(cxHeadGap, Last), Next - At);
+      if RawSkip >= LongWord(EndAt - At) then Damaged;
+      Next := At + Integer(RawSkip);
+      RawSize := Digits(Hash1(cxHeadGap, NoField), Size - 1);
+      if RawSize >= LongWord(EndAt - Next) then Damaged;
+      Size := 1 + Integer(RawSize);
       Before := 0;
       for I := Next to Next + Size - 1 do
       begin
@@ -2750,15 +2786,65 @@ begin
 end;
 
 procedure TLanCoder.CodeFirstMap(const New: TLanWorld);
+const
+  MaxSeedRivers = 20;
 var
   Grid: TLanGrids;
   Kind: TLanGrid;
   Seed: TLanIslandSeed;
-  X, Y, Cell, West, North, Lowest, RunLen, I, ParamCount: Integer;
+  X, Y, Cell, West, North, Lowest, RunLen, I, ParamCount, ParamVal: Integer;
   HeightHere, HeightWest, HeightNorth, HeightNorthWest, HeightSouthWest, PredH, DiffH: Integer;
   SlopeHere, PredSlope, GroundHere, StructureHere, WestValue, NorthValue: Integer;
   HasSeed, HasOwner, HasRating, Same: Boolean;
-  Place: LongWord;
+  Place, RawRun: LongWord;
+
+  function SeedParamCount(Mode: Byte): Integer;
+  begin
+    case Mode of
+      1: Result := 6;
+      2: Result := 2;
+      3: Result := 3;
+    else
+      Result := 0;
+    end;
+  end;
+
+  function ValidSeedParam(Mode: Byte; Index, Value: Integer): Boolean;
+  begin
+    Result := False;
+    case Mode of
+      1: { ClosedPath: count, jitter, radius for primary (0..2) and secondary (3..5) }
+        case Index of
+          0, 3: Result := (Value >= 0) and (Value <= 120);
+          1, 4: Result := (Value >= 0) and (Value <= 64);
+          2, 5: Result := (Value >= 0) and (Value <= 49);
+        end;
+      2: { Scattered: radius (0), odds (1) }
+        case Index of
+          0: Result := (Value >= 0) and (Value <= 32);
+          1: Result := (Value >= 1) and (Value <= 200);
+        end;
+      3: { Central: radius (0), odds (1), offset odds (2) }
+        case Index of
+          0: Result := (Value >= 0) and (Value <= 115);
+          1, 2: Result := (Value >= 1) and (Value <= 200);
+        end;
+    end;
+  end;
+
+  function ValidIslandSeed(const S: TLanIslandSeed): Boolean;
+  var
+    K: Integer;
+  begin
+    Result := (S.Mode in [1..3]) and (S.PalmChance <= 100) and (S.Rivers <= MaxSeedRivers);
+    if not Result then Exit;
+    for K := 0 to SeedParamCount(S.Mode) - 1 do
+      if not ValidSeedParam(S.Mode, K, S.Params[K]) then
+      begin
+        Result := False;
+        Exit;
+      end;
+  end;
 
   function At(Kind: TLanGrid; Neighbor: Integer): Integer;
   begin
@@ -2793,28 +2879,27 @@ var
   end;
 
 begin
-  HasSeed := Bit(Hash1(cxSeed, 0), not FDecoding and (New.IslandSeed.Mode in [1..3]));
+  HasSeed := Bit(Hash1(cxSeed, 0), not FDecoding and (FGrowths <= MaxGrowths) and ValidIslandSeed(New.IslandSeed));
   FSeeded := HasSeed;
   if HasSeed then
   begin
+    if FGrowths > MaxGrowths then Damaged;
     if not FDecoding then Seed := New.IslandSeed else FillChar(Seed, SizeOf(Seed), 0);
     Seed.Mode := ByteValue(Hash1(cxSeed, 1), Seed.Mode);
     if not (Seed.Mode in [1..3]) then Damaged;
     Seed.PalmChance := ByteValue(Hash1(cxSeed, 2), Seed.PalmChance);
+    if Seed.PalmChance > 100 then Damaged;
     { Any of its bits is as likely as another. }
     for I := 0 to SizeOf(Seed.TerrainSeed) - 1 do
       TSeedBytes(Seed.TerrainSeed)[I] := ByteValue(Hash2(cxSeed, 3, I), TSeedBytes(Seed.TerrainSeed)[I]);
     Seed.Rivers := ByteValue(Hash1(cxSeed, 6), Seed.Rivers);
-    case Seed.Mode of
-      1: ParamCount := 6;
-      2: ParamCount := 2;
-    else
-      ParamCount := 3;
-    end;
+    if Seed.Rivers > MaxSeedRivers then Damaged;
+    ParamCount := SeedParamCount(Seed.Mode);
     for I := 0 to ParamCount - 1 do
     begin
-      Seed.Params[I] := Signed(Hash2(cxSeed, 5, I), Seed.Params[I]);
-      if (Seed.Params[I] < 0) or (Seed.Params[I] > 500) then Damaged;
+      ParamVal := Signed(Hash2(cxSeed, 5, I), Seed.Params[I]);
+      if not ValidSeedParam(Seed.Mode, I, ParamVal) then Damaged;
+      Seed.Params[I] := SmallInt(ParamVal);
     end;
     GenerateSeededIsland(Seed);
     SetClasses;
@@ -2852,8 +2937,9 @@ begin
       RunLen := 1;
       if not FDecoding then
         while (Cell + RunLen < LanCells) and IsOceanCell(Cell + RunLen) do Inc(RunLen);
-      RunLen := 1 + Integer(Digits(Hash1(cxOcean, 1), RunLen - 1));
-      if (RunLen < 1) or (Cell + RunLen > LanCells) then Damaged;
+      RawRun := Digits(Hash1(cxOcean, 1), RunLen - 1);
+      if RawRun >= LongWord(LanCells - Cell) then Damaged;
+      RunLen := 1 + Integer(RawRun);
       if FDecoding then
         for I := Cell to Cell + RunLen - 1 do SetOceanCell(I);
       Inc(Cell, RunLen);
@@ -2940,6 +3026,7 @@ end;
 procedure TLanCoder.CodeRuns(Context: LongWord; Old, New: PChar; Size: Integer);
 var
   At, Next, Last: Integer;
+  RawSkip: LongWord;
   Value: Byte;
 begin
   Next := 0;
@@ -2952,8 +3039,9 @@ begin
     Next := At;
     if not FDecoding then Inc(Next, SameBytes(Old + At, New + At, Size - At));
     if not Bit(Mix(Context, 1), Next < Size) then Break;
-    Next := At + Integer(Digits(Mix(Context, 2 + Last), Next - At));
-    if (Next < At) or (Next >= Size) then Damaged;
+    RawSkip := Digits(Mix(Context, 2 + Last), Next - At);
+    if RawSkip >= LongWord(Size - At) then Damaged;
+    Next := At + Integer(RawSkip);
     if not FDecoding then Value := Ord(New[Next]);
     Old[Next] := Char(ByteValue(Mix(Context, 5 + Ord(Old[Next])), Value));
     Last := 1 + Ord(Next = At);
@@ -3149,7 +3237,7 @@ var
   Kind: TLanCellClass;
   Grid: TLanGrid;
   Cell, Previous, Next, I, J, CodedCount, Listed, At, Members, Gap, Spread, Last, Mask, OldStructure, Neighbor: Integer;
-  Place: LongWord;
+  Place, RawVal: LongWord;
   Changed, Across: Boolean;
 
   function Target(Grid: TLanGrid): Byte;
@@ -3175,9 +3263,10 @@ begin
   CodedCount := 0;
   for Kind := Low(Kind) to High(Kind) do
   begin
-    Counts[Kind] := Digits(Hash1(cxChanged, Ord(Kind)), Counts[Kind]);
+    RawVal := Digits(Hash1(cxChanged, Ord(Kind)), Counts[Kind]);
     Members := FClassTotals[Kind];
-    if (Counts[Kind] < 0) or (Counts[Kind] > Members) then Damaged;
+    if RawVal > LongWord(Members) then Damaged;
+    Counts[Kind] := Integer(RawVal);
     At := 0;
     Last := 0;
     Previous := 0;
@@ -3204,14 +3293,19 @@ begin
       Next := Previous + LanSide;
       Across := (Last > 0) and (Next < LanCells) and (FClass[Next] = Kind) and
         Bit(Hash1(cxNext, Ord(Kind)), not FDecoding and (Cell = Next));
-      if not Across then Gap := Digits(Place, Gap)
+      if not Across then
+      begin
+        RawVal := Digits(Place, Gap);
+        if RawVal >= LongWord(Members) then Damaged;
+        Gap := Integer(RawVal);
+      end
       else if FDecoding then
       begin
         Gap := CountMembers(Kind, At, Next);
         Cell := Next;
         At := Next + 1;
+        if (Gap < 0) or (Gap >= Members) then Damaged;
       end;
-      if (Gap < 0) or (Gap >= Members) then Damaged;
       if FDecoding and not Across then Cell := SkipMembers(Kind, At, Gap);
       Previous := Cell;
       Last := 1 + Ord(Gap = 0);
@@ -3317,6 +3411,7 @@ const
   KeyBytes: array[TLanList] of Integer = (4, 5, 5, 2); { what tells one record from another }
 var
   Size, Kept, Shorter, I, Column, Last, Pattern, LastSite: Integer;
+  RawDiff: LongWord;
   Steps: array[0..MostRecordBytes - 1] of Byte; { by which each column last changed }
   Before: AnsiString;
   Old, From, Neighbor: PChar;
@@ -3338,8 +3433,9 @@ begin
     Kept := 0;
     if not FDecoding then
       while (Kept < Shorter) and CompareMem(Old + Kept * Size, New + Kept * Size, KeyBytes[List]) do Inc(Kept);
-    Kept := Shorter - Integer(Digits(Hash1(cxWhere, Ord(List)), Shorter - Kept));
-    if (Kept < 0) or (Kept > Shorter) then Damaged;
+    RawDiff := Digits(Hash1(cxWhere, Ord(List)), Shorter - Kept);
+    if RawDiff > LongWord(Shorter) then Damaged;
+    Kept := Shorter - Integer(RawDiff);
   end;
   Before := StringOfChar(#0, NewCount * Size);
   if Before <> '' then
@@ -3391,21 +3487,27 @@ procedure TLanCoder.CodeWorld(const New: TLanWorld);
 var
   Counts, OldCounts: TLanCounts;
   List: TLanList;
-  Rounds: Integer;
+  Rounds, NewCount, I: Integer;
+  NextGrowths: Int64;
 begin
   if FHasWorld then CodeHeaderChanges(New.Header, 0, CountsAt) else CodeFirstHeader(New.Header);
   OldCounts := PLanCounts(@FHeader[CountsAt])^;
   if FDecoding then Counts := OldCounts else Counts := PLanCounts(New.Header + CountsAt)^;
   if Bit(Hash1(cxCounts, 0), not CompareMem(@Counts, @OldCounts, SizeOf(Counts))) then
     for List := Low(List) to High(List) do
-      Counts[List] := OldCounts[List] + Signed(Hash1(cxCount, Ord(List)), Integer(Counts[List]) - OldCounts[List]);
+    begin
+      NewCount := Integer(OldCounts[List]) +
+        Signed(Hash1(cxCount, Ord(List)), Integer(Counts[List]) - Integer(OldCounts[List]));
+      if (NewCount < 0) or (NewCount > High(Word)) then Damaged;
+      Counts[List] := Word(NewCount);
+    end;
   PLanCounts(@FHeader[CountsAt])^ := Counts;
   Rounds := New.Growths - FGrowths;
   FSiteCount := 0;
   if not FHasWorld then
   begin
     FGrowths := Signed(Hash1(cxGrowth, 0), Rounds);
-    if (FGrowths < 0) or (FGrowths > MaxGrowths) then Damaged;
+    if (FGrowths < 0) or (FGrowths > MaxTotalGrowths) then Damaged;
     CodeFirstMap(New);
   end
   else
@@ -3414,9 +3516,10 @@ begin
     if Bit(Hash1(cxGrowth, 1), Rounds <> 0) then
     begin
       Rounds := Signed(Hash1(cxGrowth, 2), Rounds);
-      if (Rounds + FGrowths < 0) or (Rounds > MaxGrowths) then Damaged;
-      if Rounds < 0 then Inc(FGrowths, Rounds);
-      for Rounds := 1 to Rounds do GrowPalms;
+      NextGrowths := Int64(FGrowths) + Rounds;
+      if (NextGrowths < 0) or (NextGrowths > MaxTotalGrowths) or (Rounds > MaxGrowths) then Damaged;
+      if Rounds < 0 then Inc(FGrowths, Rounds)
+      else for I := 1 to Rounds do GrowPalms;
     end;
     CodeCells(New);
     CodeRuns(Hash1(cxCoarse, 1), @FMap[CoarseAt], New.Coarse, LanCoarseBytes);
@@ -3612,7 +3715,7 @@ begin
         Target^.Parts[fpState] := NextState;
         RuleActorSprite(Figure^.Kind, Target^.Parts[fpTileX], Target^.Parts[fpTileY], NextState, NextSprite);
         Target^.Parts[fpSprite] := NextSprite;
-        if (Figure^.Kind = 4) and (NextState = 7) then
+        if (Figure^.Kind = PowerPlant) and (NextState = 7) then
         begin
           Target^.Parts[fpPixelX] := -11;
           Target^.Parts[fpPixelY] := -13;
@@ -3821,11 +3924,17 @@ begin
           else After^.Value := Value + Signed(Hash2(cxPart, Kind, -1), Now^.Value - Value);
           After^.Parts[fpTileX] := ByteValue(Hash2(cxPart, Kind, 100), Byte(Now^.Parts[fpTileX]));
           After^.Parts[fpTileY] := ByteValue(Hash2(cxPart, Kind, 101), Byte(Now^.Parts[fpTileY]));
+          if (After^.Parts[fpTileX] >= LanSide) or (After^.Parts[fpTileY] >= LanSide) then Damaged;
           After^.Parts[fpSelector] := 0;
           if Bit(Hash1(cxWrong, 280 + Kind), Now^.Parts[fpState] = 0) then After^.Parts[fpState] := 0
           else After^.Parts[fpState] := Signed(Hash2(cxPart, Kind, 102), Now^.Parts[fpState]);
-          RuleActorSprite(Kind, After^.Parts[fpTileX], After^.Parts[fpTileY], After^.Parts[fpState], After^.Parts[fpSprite]);
-          if not Bit(Hash2(cxWrong, Kind, 99), Now^.Parts[fpSprite] = After^.Parts[fpSprite]) then
+          if (After^.Parts[fpState] >= 0) and
+            RuleActorSprite(Kind, After^.Parts[fpTileX], After^.Parts[fpTileY], After^.Parts[fpState], After^.Parts[fpSprite]) then
+          begin
+            if not Bit(Hash2(cxWrong, Kind, 99), Now^.Parts[fpSprite] = After^.Parts[fpSprite]) then
+              After^.Parts[fpSprite] := Signed(Hash2(cxPart, Kind, 103), Now^.Parts[fpSprite]);
+          end
+          else
             After^.Parts[fpSprite] := Signed(Hash2(cxPart, Kind, 103), Now^.Parts[fpSprite]);
           After^.Parts[fpPixelX] := 0;
           After^.Parts[fpPixelY] := 0;
@@ -3875,6 +3984,7 @@ end;
 function TLanCoder.CodePlace(Kind, Place: Integer): Integer;
 var
   I, J: Integer;
+  RawIdx: LongWord;
 begin
   for I := 0 to PlaceCount - 1 do
     if Bit(Hash2(cxPlace, Kind, I), Place = FPlaces[Kind, I]) then
@@ -3893,8 +4003,9 @@ begin
       while (I >= 0) and (PLongInt(@FLists[llPlacements][1 + I * LanRecordBytes[llPlacements]])^ <> Place) do Dec(I);
     if Bit(Hash2(cxPlace, Kind, PlaceCount), I >= 0) then
     begin
-      I := Digits(Hash2(cxPlace, Kind, PlaceCount + 1), I);
-      if (I < 0) or (I >= J) then Damaged;
+      RawIdx := Digits(Hash2(cxPlace, Kind, PlaceCount + 1), I);
+      if RawIdx >= LongWord(J) then Damaged;
+      I := Integer(RawIdx);
       Result := PLongInt(@FLists[llPlacements][1 + I * LanRecordBytes[llPlacements]])^;
       for J := PlaceCount - 1 downto 1 do FPlaces[Kind, J] := FPlaces[Kind, J - 1];
       FPlaces[Kind, 0] := Result;
@@ -3911,6 +4022,7 @@ end;
 procedure TLanCoder.CodeNew(New: PLanFigures; Count: Integer);
 var
   I, J, K, Slot, Free, RK, RJ: Integer;
+  RawFree: LongWord;
   Figure: TLanFigure;
   Last: PLanStep;
   Part: TLanFigurePart;
@@ -3959,8 +4071,9 @@ begin
       FRecentKinds[0] := Figure.Kind;
     end;
     if Figure.Kind > LastLanKind then Damaged;
-    Free := Digits(Hash1(cxNewSlot, Figure.Kind), Free);
-    if (Free < 0) or (Free > LastLanSlot) then Damaged;
+    RawFree := Digits(Hash1(cxNewSlot, Figure.Kind), Free);
+    if RawFree > LongWord(LastLanSlot) then Damaged;
+    Free := Integer(RawFree);
     while (Free > 0) or ((J < FNext^.Count) and (FNext^.Items[J].Slot = Slot)) do
     begin
       if (J < FNext^.Count) and (FNext^.Items[J].Slot = Slot) then
@@ -3986,6 +4099,7 @@ begin
       Last^.Value := Figure.Value;
       Figure.Parts[fpTileX] := ByteValue(Hash2(cxNewPart, Figure.Kind, 100), Byte(Figure.Parts[fpTileX]));
       Figure.Parts[fpTileY] := ByteValue(Hash2(cxNewPart, Figure.Kind, 101), Byte(Figure.Parts[fpTileY]));
+      if (Figure.Parts[fpTileX] >= LanSide) or (Figure.Parts[fpTileY] >= LanSide) then Damaged;
       Figure.Parts[fpSelector] := 0;
       if Bit(Hash2(cxNewSame, Figure.Kind, Ord(fpState)), Figure.Parts[fpState] = Last^.Parts[fpState]) then
         Figure.Parts[fpState] := Last^.Parts[fpState]
@@ -4111,6 +4225,7 @@ end;
 procedure TLanCoder.CodeFigures(New: PLanFigures; Ticked: Boolean);
 var
   I, Count: Integer;
+  RawCount: LongWord;
 
   function Holds(const Figure: TLanFigure): Boolean;
   var
@@ -4138,8 +4253,10 @@ begin
     if Bit(Hash1(cxBirth, FBirths[I].Kind), (New <> nil) and Holds(FBirths[I])) then AddBirth(FBirths[I]);
   Count := 0;
   if New <> nil then Count := New^.Count - FNext^.Count;
-  Count := Digits(Hash1(cxNewCount, Ord(Ticked)), Count);
-  if (Count < 0) or (FNext^.Count + Count > LastLanSlot) then Damaged;
+  if FNext^.Count > LastLanSlot then Damaged;
+  RawCount := Digits(Hash1(cxNewCount, Ord(Ticked)), Count);
+  if RawCount > LongWord(LastLanSlot - FNext^.Count) then Damaged;
+  Count := Integer(RawCount);
   if Count > 0 then
   begin
     CodeNew(New, Count);
@@ -4239,9 +4356,12 @@ end;
 
 { Ticks as expected, before another one or the end. }
 procedure TLanCoder.CodeRun;
+var
+  RawRun: LongWord;
 begin
-  FRun := Digits(Hash1(cxRun, Ord(FLaterRun)), FRun);
-  if FRun < 0 then Damaged;
+  RawRun := Digits(Hash1(cxRun, Ord(FLaterRun)), FRun);
+  if RawRun > LongWord(MaxTickRun) then Damaged;
+  FRun := Integer(RawRun);
   if not FLaterRun then FLongRun := FRun >= LongRun;
   FLaterRun := True;
 end;
@@ -4384,7 +4504,8 @@ end;
 procedure TLanCoder.CodeReport(var Report: TLanReport; const New: TLanWorld; Moved: PLanFigures);
 var
   First: Boolean;
-  NextTurn: Integer;
+  NextTurn, Delta, DeltaLen: Integer;
+  NextSea, NextDayTicks, NextDayLen: Int64;
 begin
   First := not FHasWorld;
   FPredicted := False;
@@ -4412,15 +4533,21 @@ begin
   Report.TickTime := FTickTime;
   if Flag(lfSea, Report.Clock.SeaTicks <> FClock.SeaTicks) then
   begin
-    Inc(FClock.SeaTicks, Number(lnSea, Report.Clock.SeaTicks - FClock.SeaTicks));
-    if (FClock.SeaTicks < NoSea) or (FClock.SeaTicks > MaxSeaTicks) then Damaged;
+    Delta := Number(lnSea, Report.Clock.SeaTicks - FClock.SeaTicks);
+    NextSea := Int64(FClock.SeaTicks) + Delta;
+    if (NextSea < NoSea) or (NextSea > MaxSeaTicks) then Damaged;
+    FClock.SeaTicks := Integer(NextSea);
   end;
   if First and (FClock.SeaTicks > 0) then FClock.DayTicks := FClock.SeaTicks mod UsualDay;
   if Flag(lfCalendar, (Report.Clock.DayTicks <> FClock.DayTicks) or (Report.Clock.DayLength <> FClock.DayLength)) then
   begin
-    Inc(FClock.DayTicks, Number(lnDayTicks, Report.Clock.DayTicks - FClock.DayTicks));
-    Inc(FClock.DayLength, Number(lnDayLength, Report.Clock.DayLength - FClock.DayLength));
-    if (FClock.DayTicks < 0) or (FClock.DayTicks > LongestDay) or (FClock.DayLength < 0) or (FClock.DayLength > LongestDay) then Damaged;
+    Delta := Number(lnDayTicks, Report.Clock.DayTicks - FClock.DayTicks);
+    DeltaLen := Number(lnDayLength, Report.Clock.DayLength - FClock.DayLength);
+    NextDayTicks := Int64(FClock.DayTicks) + Delta;
+    NextDayLen := Int64(FClock.DayLength) + DeltaLen;
+    if (NextDayTicks < 0) or (NextDayTicks > LongestDay) or (NextDayLen < 0) or (NextDayLen > LongestDay) then Damaged;
+    FClock.DayTicks := Integer(NextDayTicks);
+    FClock.DayLength := Integer(NextDayLen);
   end;
   Report.Clock := FClock;
   Report.HasWorld := Flag(lfWorld, Report.HasWorld);

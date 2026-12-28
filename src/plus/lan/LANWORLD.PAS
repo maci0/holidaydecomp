@@ -162,7 +162,7 @@ type
   PFacilityNodeLink = ^PFacilityNode;
 
 const
-  { LANCODE knows these layouts only by their sizes. }
+  { Compile-time size assertions; field offsets verified in initialization below. }
   HeaderSizeCheck = 1 div Ord(SizeOf(TWorldHeader) = LanHeaderBytes);
   RulesSizeCheck = 1 div Ord(SizeOf(TWorldRules) = LanRulesBytes);
   MapSizeCheck = 1 div Ord(SizeOf(TWorldMap) = LanMapBytes);
@@ -170,6 +170,12 @@ const
   BuildingSizeCheck = 1 div Ord(SizeOf(TBuilding) = 15);
   RegionSizeCheck = 1 div Ord(SizeOf(TRegion) = 9);
   SlotSizeCheck = 1 div Ord(LastActorSlotIndex = LastLanSlot);
+
+  MonthLengths: array[0..3, 1..12] of Byte = (
+    (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31),
+    (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31),
+    (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31),
+    (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31));
 
 var
   ShownFigures: TLanFigures;
@@ -821,24 +827,56 @@ const
   PlaneBankFrames = 31;
   LastPlaneFrame = 16 * PlaneBankFrames - 1;
   ShadowSlots = 100; { a plane's or helicopter's shadow lies this far behind it }
+  NormalizeKinds = [PowerPlantActorKind, SewagePlantActorKind, ElephantActorKind, LionActorKind,
+    30, 31, 40, 49, 50, 51, 52, DiscoActorKind, 60..64, MissHolidayActorKind, 68, 69,
+    FirstGolfActorKind..LastGolfActorKind, FirstTennisEventActorKind..LastTennisEventActorKind];
+var
+  StructKind: Byte;
 begin
   with Figure do
   begin
-    Result := (Slot >= FirstWorldActor) and (Slot <= LastActorSlotIndex) and (Kind <> 0) and
-      (Word(Parts[fpSprite]) <= LastActorSprite);
-    if Result then
-      case Kind of
-        Airplane1ActorKind..Airplane3ActorKind:
-          Result := (Slot <= LastActorSlotIndex - ShadowSlots) and (Word(Parts[fpState]) < 16) and (Value >= 0) and
-          (Value <= LastPlaneFrame - Parts[fpState] * PlaneBankFrames);
-        FirstRoadTrafficActorKind..LastRoadTrafficActorKind:
-          Result := (Word(Parts[fpState]) <= High(TByteAnimationFrameTable)) and (Value >= 0) and
-          (Value <= High(TByteAnimationFrameRow));
-        Surfer1ActorKind..HarborShip3ActorKind, HelicopterActorKind:
-          Result := (Word(Parts[fpSelector]) < 8) and (Value >= 0) and (Value < 16) and
-          ((Kind <> HelicopterActorKind) or (Slot <= LastActorSlotIndex - ShadowSlots));
-        53..58: Result := Word(Parts[fpState]) <= 40;
+    Result := (Slot >= FirstWorldActor) and (Slot <= LastActorSlotIndex) and
+      (Kind <> 0) and (Kind <= LastLanKind) and
+      (Word(Parts[fpSprite]) <= LastActorSprite) and
+      (Parts[fpTileX] >= -LastMapTileIndex) and (Parts[fpTileX] <= 2 * LastMapTileIndex) and
+      (Parts[fpTileY] >= -LastMapTileIndex) and (Parts[fpTileY] <= 2 * LastMapTileIndex);
+    if not Result then Exit;
+    if Kind in NormalizeKinds then
+    begin
+      if (Parts[fpTileX] < 0) or (Parts[fpTileX] > LastMapTileIndex) or
+        (Parts[fpTileY] < 0) or (Parts[fpTileY] > LastMapTileIndex) then
+      begin
+        Result := False;
+        Exit;
       end;
+      StructKind := StructureTileKindMap^[Parts[fpTileX], Parts[fpTileY]];
+      if (Footprints^[StructKind].VariantSpan = 0) or (Footprints^[StructKind].Width = 0) then
+      begin
+        Result := False;
+        Exit;
+      end;
+    end;
+    case Kind of
+      Airplane1ActorKind..Airplane3ActorKind:
+        Result := (Slot <= LastActorSlotIndex - ShadowSlots) and (Word(Parts[fpState]) < 16) and (Value >= 0) and
+          (Value <= LastPlaneFrame - Parts[fpState] * PlaneBankFrames);
+      FirstRoadTrafficActorKind..LastRoadTrafficActorKind:
+        Result := (Parts[fpTileX] >= 0) and (Parts[fpTileX] <= LastMapTileIndex) and
+          (Parts[fpTileY] >= 0) and (Parts[fpTileY] <= LastMapTileIndex) and
+          (Word(Parts[fpState]) <= High(TByteAnimationFrameTable)) and (Value >= 0) and
+          (Value <= High(TByteAnimationFrameRow));
+      Surfer1ActorKind..HarborShip3ActorKind:
+        Result := (Parts[fpTileX] >= 0) and (Parts[fpTileX] <= LastMapTileIndex) and
+          (Parts[fpTileY] >= 0) and (Parts[fpTileY] <= LastMapTileIndex) and
+          (Word(Parts[fpSelector]) < 8) and (Value >= 0) and (Value < 16);
+      HelicopterActorKind:
+        Result := (Word(Parts[fpSelector]) < 8) and (Value >= 0) and (Value < 16) and
+          (Slot <= LastActorSlotIndex - ShadowSlots);
+      ShortTileHighlightActorKind, LongTileHighlightActorKind:
+        Result := (Parts[fpTileX] >= 0) and (Parts[fpTileX] <= LastMapTileIndex) and
+          (Parts[fpTileY] >= 0) and (Parts[fpTileY] <= LastMapTileIndex);
+      53..58: Result := Word(Parts[fpState]) <= 40;
+    end;
   end;
 end;
 
@@ -1108,7 +1146,7 @@ begin
     (IncomingHeader^.CompanyCount < IncomingHeader^.GuestCompany) or (IncomingHeader^.CompanyCount > MaxCompanyCount) or
     (IncomingHeader^.StormSurge > 1) or (IncomingHeader^.Locale > MAP.LocaleFrench) or
     (IncomingHeader^.Month < 1) or (IncomingHeader^.Month > 12) or
-    (IncomingHeader^.Day < 1) or (IncomingHeader^.Day > 31) or
+    (IncomingHeader^.Day < 1) or (IncomingHeader^.Day > MonthLengths[IncomingHeader^.Year and 3, IncomingHeader^.Month]) or
     (Integer(IncomingHeader^.RegionCount) > High(SmallInt)) or
     (Integer(IncomingHeader^.LodgingCount) + IncomingHeader^.FacilityCount + IncomingHeader^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
@@ -1148,12 +1186,8 @@ begin
             (((I <> RatingsGraphIndex) or (MinValue <= 0)) and (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] < MinValue)) or
             (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] > MaxValue) then Exit;
     end;
-  { The host chose what the guest plays. }
-  ActiveCompany := IncomingHeader^.GuestCompany;
-  LanCoop := ActiveCompany = 1;
   CaptureWorld(Live);
   Before := Pointer(Live.Header);
-  ActorSlotHighWater := LastCommonSlot; { dust finds a free slot behind the host's figures }
   WorldRulesChanged := not CompareMem(@Before^.Rules, @IncomingHeader^.Rules, SizeOf(IncomingHeader^.Rules));
   WorldError := 'game data';
   if WorldRulesChanged and not ValidRules(IncomingHeader^.Rules) then Exit;
@@ -1251,6 +1285,17 @@ begin
     end;
   end;
 
+  if SameKeys then
+  begin
+    WorldError := 'facility';
+    for I := 0 to Integer(IncomingHeader^.FacilityCount) - 1 do
+      if (FacilityData^[I].Count < 0) or (FacilityData^[I].Count > 255) then Exit;
+  end;
+
+  { All validation passed; commit live game state atomically. }
+  ActiveCompany := IncomingHeader^.GuestCompany;
+  LanCoop := ActiveCompany = 1;
+  ActorSlotHighWater := LastCommonSlot; { dust finds a free slot behind the host's figures }
   RemoveOldBuildings(World.Grids, ChangedCount);
   if not SameKeys then
   begin
@@ -1441,4 +1486,11 @@ begin
   Result := True;
 end;
 
+initialization
+  if (PChar(@Header.Day) - PChar(@Header) <> LanHeaderDayAt) or
+    (PChar(@Header.Month) - PChar(@Header) <> LanHeaderMonthAt) or
+    (PChar(@Header.Year) - PChar(@Header) <> LanHeaderYearAt) or
+    (PChar(@Header.Rules) - PChar(@Header) <> LanRulesAt) or
+    (PChar(@Header.PlacementCount) - PChar(@Header) <> LanCountsAt) then
+    raise Exception.Create('LANWORLD header layout mismatch with LANCODE constants');
 end.

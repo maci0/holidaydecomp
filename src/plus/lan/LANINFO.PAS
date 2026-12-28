@@ -15,7 +15,7 @@ implementation
 uses Controls, Graphics, Messages, SysUtils, DATEN, PLUSVIEW, LANPLAY, LANSTATE, MAP, PERFVIEW, SCHIRM;
 
 const
-  RateSeconds = 6; { most messages of the host come three seconds apart }
+  RateSeconds = 10; { matches LANPLAY.StateInterval }
   RateSamples = 4 * RateSeconds;
   KeySize = 25;
   { A piece of wood between two groups of tool buttons in BUTTOFF.BMP. }

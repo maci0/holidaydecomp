@@ -7,6 +7,11 @@ program LANREAD;
 
 uses Windows, SysUtils, LANCODE;
 
+const
+  MaxStateBytes = 1024 * 1024;
+  MaxTicks = 2000;
+  TurnMask = 127;
+
 type
   TReply = packed record
     Bytes, Turn, Figures: LongInt; { of the world, the guest's turn, and how many figures there are }
@@ -16,6 +21,7 @@ type
 
 var
   Coder: TLanCoder;
+  CoderBroken: Boolean;
   Reply: TReply;
 
 function ReadExactly(var Buffer; Bytes: DWORD): Boolean;
@@ -56,15 +62,18 @@ var
 begin
   FillChar(Reply, SizeOf(Reply), 0);
   FillChar(World, SizeOf(World), 0);
+  if CoderBroken then raise ELanData.Create('Decoder requires reset');
   Coder.StartDecoding(Body);
   while Coder.CodeTick(nil, Tick) do
   begin
+    if Reply.Ticks = MaxTicks then raise ELanData.Create('Too many ticks');
     Inc(Reply.Ticks);
     Inc(Reply.Sounds, Tick.SoundCount);
   end;
   Coder.CodeReport(Report, World, nil);
   Coder.FinishDecoding;
-  if not Coder.HasWorld then raise ELanData.Create('No world');
+  if not Coder.HasWorld or (Report.Turn < 0) or (Report.Turn > TurnMask) or
+    (Report.Answered < 0) or (Report.Ping < 0) then raise ELanData.Create('Invalid state report');
   Reply.Bytes := Coder.WorldBytes;
   Reply.Turn := Report.Turn;
   Reply.Figures := Coder.Figures^.Count;
@@ -77,13 +86,23 @@ var
   Start: array[0..LanHeaderBytes - 1] of Char;
 begin
   Coder := TLanCoder.Create;
+  CoderBroken := False;
   while ReadExactly(Size, SizeOf(Size)) do
-    if Size < 0 then
+    if Size = -1 then
     begin
       if not ReadExactly(Start, SizeOf(Start)) then Break;
       Coder.Free;
       Coder := TLanCoder.Create;
       Coder.KnowStart(Start);
+      CoderBroken := False;
+    end
+    else if (Size < 0) or (Size > MaxStateBytes) then
+    begin
+      CoderBroken := True;
+      FillChar(Reply, SizeOf(Reply), 0);
+      Reply.Bytes := -1;
+      WriteExactly(Reply, SizeOf(Reply));
+      Break;
     end
     else
     begin
@@ -92,7 +111,11 @@ begin
       try
         Decode(Body);
       except
-        on ELanData do Reply.Bytes := -1;
+        on ELanData do
+        begin
+          CoderBroken := True;
+          Reply.Bytes := -1;
+        end;
       end;
       WriteExactly(Reply, SizeOf(Reply));
       if Reply.Bytes > 0 then WriteExactly(PChar(Coder.CopyWorld)^, Reply.Bytes);

@@ -650,9 +650,315 @@ begin
   end;
 end;
 
+procedure CheckLateGameGrowthAndSeeds;
+var
+  Sender, Receiver: TLanCoder;
+  WorldStr: AnsiString;
+  World: TLanWorld;
+  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report, Got: TLanReport;
+  None: TLanWorld;
+  Body: AnsiString;
+  Mode, SavedSeed: Integer;
+begin
+  { Verify high absolute growth counts (> 10,000, i.e. 14+ game years) round-trip cleanly. }
+  Sender := TLanCoder.Create;
+  Receiver := TLanCoder.Create;
+  FillChar(None, SizeOf(None), 0);
+  FillChar(Figures, SizeOf(Figures), 0);
+  FillChar(Tick, SizeOf(Tick), 0);
+  FillChar(Report, SizeOf(Report), 0);
+  try
+    WorldStr := FirstWorld;
+    SetDate(WorldStr);
+    World := WorldIn(WorldStr, 25000);
+    World.IslandSeed.Mode := 3;
+    World.IslandSeed.PalmChance := 30;
+    World.IslandSeed.TerrainSeed := 424242;
+    World.IslandSeed.Rivers := 3;
+    World.IslandSeed.Params[0] := 84;
+    World.IslandSeed.Params[1] := 100;
+    World.IslandSeed.Params[2] := 60;
+    Report.HasWorld := True;
+    Report.TickTime := 1600;
+    Sender.StartEncoding;
+    Sender.CodeTick(nil, Tick);
+    Sender.CodeReport(Report, World, @Figures);
+    Body := Sender.FinishEncoding;
+    Receiver.StartDecoding(Body);
+    Require(not Receiver.CodeTick(nil, Tick), 'No ticks in late-game baseline');
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+    Require(Receiver.World.Growths = 25000, 'Absolute growths > 10000 preserved on fresh join');
+    Require(Receiver.CopyWorld = WorldStr, 'Late-game unseeded fallback reproduces exact world');
+
+    { Incremental growth delta from 25000 to 25005. }
+    World := WorldIn(WorldStr, 25005);
+    Sender.StartEncoding;
+    Sender.CodeTick(nil, Tick);
+    Sender.CodeReport(Report, World, @Figures);
+    Body := Sender.FinishEncoding;
+    Receiver.StartDecoding(Body);
+    Require(not Receiver.CodeTick(nil, Tick), 'No ticks in incremental growth update');
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+    Require(Receiver.World.Growths = 25005, 'Incremental growth delta applied above 10000');
+  finally
+    Receiver.Free;
+    Sender.Free;
+  end;
+
+  { Verify seeded island reconstruction for all 3 generator modes and RandSeed preservation. }
+  for Mode := 1 to 3 do
+  begin
+    Sender := TLanCoder.Create;
+    Receiver := TLanCoder.Create;
+    try
+      WorldStr := FirstWorld;
+      SetDate(WorldStr);
+      World := WorldIn(WorldStr, 12);
+      World.IslandSeed.Mode := Mode;
+      World.IslandSeed.PalmChance := 25;
+      World.IslandSeed.TerrainSeed := 1000 + Mode * 77;
+      World.IslandSeed.Rivers := 2;
+      case Mode of
+        1:
+          begin
+            World.IslandSeed.Params[0] := 10;
+            World.IslandSeed.Params[1] := 12;
+            World.IslandSeed.Params[2] := 8;
+            World.IslandSeed.Params[3] := 6;
+            World.IslandSeed.Params[4] := 10;
+            World.IslandSeed.Params[5] := 6;
+          end;
+        2:
+          begin
+            World.IslandSeed.Params[0] := 10;
+            World.IslandSeed.Params[1] := 25;
+          end;
+        3:
+          begin
+            World.IslandSeed.Params[0] := 80;
+            World.IslandSeed.Params[1] := 100;
+            World.IslandSeed.Params[2] := 60;
+          end;
+      end;
+      SavedSeed := 987654321;
+      RandSeed := SavedSeed;
+      Report.HasWorld := True;
+      Report.TickTime := 1600;
+      Sender.StartEncoding;
+      Sender.CodeTick(nil, Tick);
+      Sender.CodeReport(Report, World, @Figures);
+      Body := Sender.FinishEncoding;
+      Require(RandSeed = SavedSeed, 'Seeded encoding preserves RandSeed');
+      Receiver.StartDecoding(Body);
+      Require(not Receiver.CodeTick(nil, Tick), 'No ticks in seeded baseline');
+      Receiver.CodeReport(Got, None, nil);
+      Receiver.FinishDecoding;
+      Require(RandSeed = SavedSeed, 'Seeded decoding preserves RandSeed');
+      Require(Receiver.CopyWorld = WorldStr, 'Seeded mode ' + IntToStr(Mode) + ' round-trips exact world');
+      Require(Receiver.World.Growths = 12, 'Seeded mode ' + IntToStr(Mode) + ' preserves growths');
+    finally
+      Receiver.Free;
+      Sender.Free;
+    end;
+  end;
+end;
+
+procedure CheckActorRulesAndCalendar;
+var
+  Sender, Receiver: TLanCoder;
+  WorldStr: AnsiString;
+  World: TLanWorld;
+  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report, Got: TLanReport;
+  None: TLanWorld;
+  Body: AnsiString;
+  Day, Month: Byte;
+  Year: Word;
+begin
+  Sender := TLanCoder.Create;
+  Receiver := TLanCoder.Create;
+  FillChar(None, SizeOf(None), 0);
+  FillChar(Figures, SizeOf(Figures), 0);
+  FillChar(Tick, SizeOf(Tick), 0);
+  FillChar(Report, SizeOf(Report), 0);
+  try
+    { Leap-year rollover: Feb 28 1996 -> Feb 29 1996 -> Mar 1 1996. }
+    WorldStr := FirstWorld;
+    PWord(@WorldStr[1])^ := 7;
+    WorldStr[1 + LanHeaderDayAt] := Char(28);
+    WorldStr[1 + LanHeaderMonthAt] := Char(2);
+    PWord(@WorldStr[1 + LanHeaderYearAt])^ := 1996;
+    World := WorldIn(WorldStr, 0);
+
+    { Include Tennis (4), PowerPlant (26), SewagePlant (27), and FloatingValue (1). }
+    Figures.Count := 4;
+    Figures.Items[0].Slot := 50; Figures.Items[0].Kind := 1; Figures.Items[0].Value := 50;
+    Figures.Items[0].Parts[fpTileX] := 10; Figures.Items[0].Parts[fpTileY] := 10;
+    Figures.Items[0].Parts[fpState] := 0; Figures.Items[0].Parts[fpSprite] := 100;
+    Figures.Items[1].Slot := 51; Figures.Items[1].Kind := 4; Figures.Items[1].Value := 50;
+    Figures.Items[1].Parts[fpTileX] := 20; Figures.Items[1].Parts[fpTileY] := 20;
+    Figures.Items[1].Parts[fpState] := 0; Figures.Items[1].Parts[fpSprite] := 24;
+    Figures.Items[2].Slot := 52; Figures.Items[2].Kind := 26; Figures.Items[2].Value := 20;
+    Figures.Items[2].Parts[fpTileX] := 30; Figures.Items[2].Parts[fpTileY] := 30;
+    Figures.Items[2].Parts[fpState] := 6; Figures.Items[2].Parts[fpSprite] := 233;
+    Figures.Items[3].Slot := 53; Figures.Items[3].Kind := 27; Figures.Items[3].Value := 20;
+    Figures.Items[3].Parts[fpTileX] := 40; Figures.Items[3].Parts[fpTileY] := 40;
+    Figures.Items[3].Parts[fpState] := 4; Figures.Items[3].Parts[fpSprite] := 241;
+
+    Report.HasWorld := True;
+    Report.TickTime := 1600;
+    Report.Clock.DayLength := 24;
+    Report.Clock.SeaTicks := NoSea;
+    Sender.StartEncoding;
+    Sender.CodeTick(nil, Tick);
+    Sender.CodeReport(Report, World, @Figures);
+    Body := Sender.FinishEncoding;
+    Receiver.StartDecoding(Body);
+    Require(not Receiver.CodeTick(nil, Tick), 'Baseline tick list empty');
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+
+    { Foresee one tick: PowerPlant (26) advances to counter 7 with (-11, -13) offset; Tennis (4) advances sprite. }
+    Receiver.Foresee;
+    Require(Receiver.Figures^.Items[1].Parts[fpSprite] = ((1 + 20 + 20) mod 10) + 24, 'Tennis (kind 4) sprite rule exact');
+    Require((Receiver.Figures^.Items[2].Parts[fpSprite] = 234) and
+      (Receiver.Figures^.Items[2].Parts[fpPixelX] = -11) and
+      (Receiver.Figures^.Items[2].Parts[fpPixelY] = -13), 'PowerPlant (kind 26) sprite and offset rule exact');
+    Require(Receiver.Figures^.Items[3].Parts[fpSprite] = 241, 'SewagePlant (kind 27) sprite rule exact');
+    Require(Receiver.Figures^.Items[0].Parts[fpSprite] = 100, 'FloatingValue (kind 1) not mistaken for Tennis');
+    Receiver.ForgetForeseen;
+
+    { Two NewDay ticks advance header Feb 28 1996 -> Feb 29 1996 -> Mar 1 1996. }
+    Tick.NewDay := True;
+    Sender.StartEncoding;
+    Sender.CodeTick(@Figures, Tick);
+    Sender.CodeTick(@Figures, Tick);
+    Sender.CodeTick(nil, Tick);
+    Report.HasWorld := False;
+    Sender.CodeReport(Report, None, @Figures);
+    Body := Sender.FinishEncoding;
+    Receiver.StartDecoding(Body);
+    Require(Receiver.CodeTick(nil, Tick) and Tick.NewDay, 'First NewDay received');
+    Require(Receiver.CodeTick(nil, Tick) and Tick.NewDay, 'Second NewDay received');
+    Require(not Receiver.CodeTick(nil, Tick), 'Tick list ends');
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+    Day := Ord(Receiver.World.Header[LanHeaderDayAt]);
+    Month := Ord(Receiver.World.Header[LanHeaderMonthAt]);
+    Year := PWord(Receiver.World.Header + LanHeaderYearAt)^;
+    Require((Day = 1) and (Month = 3) and (Year = 1996), 'Calendar auto-advance handles leap day Feb 29 1996');
+  finally
+    Receiver.Free;
+    Sender.Free;
+  end;
+end;
+
+procedure CheckStatefulDamagedAndAllocBounds;
+var
+  Sender, Receiver, Victim: TLanCoder;
+  WorldStr, BaseBody, IncBody, Mutated: AnsiString;
+  Figures: TLanFigures;
+  Tick: TLanTick;
+  Report, Got: TLanReport;
+  None: TLanWorld;
+  I, J: Integer;
+begin
+  { Exercise encoder buffer growth across 4K/8K boundaries with extreme values. }
+  Sender := TLanCoder.Create;
+  Receiver := TLanCoder.Create;
+  FillChar(None, SizeOf(None), 0);
+  FillChar(Figures, SizeOf(Figures), 0);
+  FillChar(Tick, SizeOf(Tick), 0);
+  FillChar(Report, SizeOf(Report), 0);
+  try
+    WorldStr := FirstWorld;
+    SetDate(WorldStr);
+    Figures.Count := 1;
+    Figures.Items[0].Slot := 50;
+    Figures.Items[0].Kind := 1;
+    Report.HasWorld := True;
+    Report.TickTime := 1600;
+    Sender.StartEncoding;
+    Sender.CodeTick(nil, Tick);
+    Sender.CodeReport(Report, WorldIn(WorldStr, 0), @Figures);
+    BaseBody := Sender.FinishEncoding;
+
+    { Encode 600 ticks of alternating MinInt / MaxInt values to cross multiple output buffer doublings. }
+    Sender.StartEncoding;
+    for I := 0 to 599 do
+    begin
+      if Odd(I) then Figures.Items[0].Value := -2147483647 - 1
+      else Figures.Items[0].Value := 2147483647;
+      Figures.Items[0].Parts[fpTileX] := I and 255;
+      Sender.CodeTick(@Figures, Tick);
+    end;
+    Sender.CodeTick(nil, Tick);
+    Report.HasWorld := False;
+    Sender.CodeReport(Report, None, @Figures);
+    IncBody := Sender.FinishEncoding;
+
+    Receiver.StartDecoding(BaseBody);
+    while Receiver.CodeTick(nil, Tick) do;
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+    Receiver.StartDecoding(IncBody);
+    for I := 0 to 599 do
+    begin
+      Require(Receiver.CodeTick(nil, Tick), 'Alloc-boundary tick decoded');
+      if Odd(I) then Require(Receiver.Figures^.Items[0].Value = -2147483647 - 1, 'MinInt preserved')
+      else Require(Receiver.Figures^.Items[0].Value = 2147483647, 'MaxInt preserved');
+    end;
+    Require(not Receiver.CodeTick(nil, Tick), 'Alloc-boundary tick list ended');
+    Receiver.CodeReport(Got, None, nil);
+    Receiver.FinishDecoding;
+
+    { Stateful malformed-stream fuzzing: decode valid baseline, then corrupt incremental packet. }
+    for I := 1 to 60 do
+    begin
+      Victim := TLanCoder.Create;
+      try
+        Victim.StartDecoding(BaseBody);
+        while Victim.CodeTick(nil, Tick) do;
+        Victim.CodeReport(Got, None, nil);
+        Victim.FinishDecoding;
+        Mutated := IncBody;
+        for J := 1 to 1 + Random(6) do
+          if Mutated <> '' then Mutated[1 + Random(Length(Mutated))] := Char(Random(256));
+        if (Mutated <> '') and (Random(2) = 0) then SetLength(Mutated, Random(Length(Mutated)));
+        try
+          Victim.StartDecoding(Mutated);
+          J := 0;
+          while (J < 2000) and Victim.CodeTick(nil, Tick) do
+          begin
+            Require((Victim.Figures^.Count >= 0) and (Victim.Figures^.Count <= LastLanSlot + 1), 'Stateful damaged figure bounds');
+            Inc(J);
+          end;
+          Victim.CodeReport(Got, None, nil);
+          Victim.FinishDecoding;
+        except
+          on ELanData do;
+        end;
+      finally
+        Victim.Free;
+      end;
+    end;
+  finally
+    Receiver.Free;
+    Sender.Free;
+  end;
+end;
+
 begin
   try
     CheckExtremeSignedValues;
+    CheckLateGameGrowthAndSeeds;
+    CheckActorRulesAndCalendar;
+    CheckStatefulDamagedAndAllocBounds;
     CheckAll;
   except
     on E: Exception do

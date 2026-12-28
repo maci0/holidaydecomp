@@ -281,7 +281,7 @@
     {
       "to": "open",
       "doc": "Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 2,000 ticks leaves out the rest.",
-      "src": "LANPLAY.PAS:1189",
+      "src": "LANPLAY.PAS:1239",
       "from": "open",
       "event": "tick",
       "actions": [
@@ -296,7 +296,7 @@
     {
       "to": "open",
       "doc": "Count the action. The next message with a world answers it.",
-      "src": "LANPLAY.PAS:900",
+      "src": "LANPLAY.PAS:940",
       "from": "open",
       "event": "action",
       "actions": [
@@ -309,7 +309,7 @@
     {
       "to": "check",
       "doc": "Start a message for the guest's view or after ten seconds without one.",
-      "src": "LANPLAY.PAS:1496",
+      "src": "LANPLAY.PAS:1565",
       "from": "open",
       "guard": "FPublishNow || FWorldDue || Quiet",
       "event": "poll"
@@ -317,7 +317,7 @@
     {
       "to": "skipped",
       "doc": "Stop publishing when the capture marks the peer for teardown.",
-      "src": "LANPLAY.PAS:1246",
+      "src": "LANPLAY.PAS:1296",
       "from": "check",
       "guard": "(FWorldDue || WorldOld || FOpenTicks == 0) && Stopping",
       "calls": [
@@ -327,7 +327,7 @@
     {
       "to": "turn",
       "doc": "Capture the world and compare it with the last one sent.",
-      "src": "LANPLAY.PAS:1247",
+      "src": "LANPLAY.PAS:1297",
       "from": "check",
       "guard": "(FWorldDue || WorldOld || FOpenTicks == 0) && !Stopping",
       "actions": [
@@ -342,14 +342,14 @@
     {
       "to": "turn",
       "doc": "Send only the ticks.",
-      "src": "LANPLAY.PAS:1240",
+      "src": "LANPLAY.PAS:1290",
       "from": "check",
       "guard": "!(FWorldDue || WorldOld || FOpenTicks == 0)"
     },
     {
       "to": "compare",
       "doc": "Send a zero token when the guest may not act.",
-      "src": "LANPLAY.PAS:1228",
+      "src": "LANPLAY.PAS:1278",
       "from": "turn",
       "guard": "!CapturedTurn",
       "actions": [
@@ -359,14 +359,14 @@
     {
       "to": "compare",
       "doc": "Keep the token while the guest may act.",
-      "src": "LANPLAY.PAS:1235",
+      "src": "LANPLAY.PAS:1285",
       "from": "turn",
       "guard": "CapturedTurn && FTurn > 0"
     },
     {
       "to": "compare",
       "doc": "Issue the next token from 1 to 127.",
-      "src": "LANPLAY.PAS:1233",
+      "src": "LANPLAY.PAS:1283",
       "from": "turn",
       "guard": "CapturedTurn && FTurn == 0",
       "actions": [
@@ -377,14 +377,14 @@
     {
       "to": "skipped",
       "doc": "Send nothing when ticks, world, figures, token and answers are all unchanged.",
-      "src": "LANPLAY.PAS:1258",
+      "src": "LANPLAY.PAS:1308",
       "from": "compare",
       "guard": "FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn"
     },
     {
       "to": "queue-update",
       "doc": "Close the ticks and code the report. The first world is coded against an empty one.",
-      "src": "LANPLAY.PAS:1264",
+      "src": "LANPLAY.PAS:1314",
       "from": "compare",
       "guard": "!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)",
       "calls": [
@@ -396,7 +396,7 @@
     {
       "to": "sent",
       "doc": "Queue the message, write it to the socket and start an empty one.",
-      "src": "LANPLAY.PAS:1266",
+      "src": "LANPLAY.PAS:1321",
       "from": "queue-update",
       "event": "queue",
       "actions": [
@@ -415,7 +415,7 @@
   "notes": [
     "Experimental atlas of the multiplayer source.",
     "The coding is represented by its results. Run one publication attempt at a time.",
-    "A request for an answer, which measures the line, follows the first message, later at most once a minute.",
+    "A request for an answer, which measures the line, follows the first message, later at most every thirty seconds.",
     "News and the sounds of what the host's player does leave at once in messages of their own."
   ]
 }

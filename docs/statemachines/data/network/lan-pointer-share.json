@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "fsm",
-  "summary": "Each player sends the place on the island they point at when it changed: at once, at most every 120 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.",
+  "summary": "Each player sends the place on the island they point at when it changed: at once, at most every 50 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.",
   "sources": [
     {
       "file": "src/plus/lan/LANCURS.PAS",
@@ -35,7 +35,7 @@
       "name": "Elapsed",
       "role": "input",
       "type": "int",
-      "init": 120,
+      "init": 50,
       "doc": "Milliseconds since the last pointer message."
     },
     {
@@ -93,10 +93,10 @@
     {
       "from": "hidden",
       "to": "shown",
-      "src": "LANPLAY.PAS:1431",
+      "src": "LANPLAY.PAS:1500",
       "doc": "Send the tile and the place within it.",
       "event": "frame",
-      "guard": "Ready && (Along || InTheirView && Elapsed >= 120) && OnMap",
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 50) && OnMap",
       "actions": [
         "Elapsed = 0"
       ],
@@ -107,18 +107,18 @@
     {
       "from": "hidden",
       "to": "hidden",
-      "src": "LANPLAY.PAS:1424",
+      "src": "LANPLAY.PAS:1493",
       "doc": "Send nothing while the pointer stays off the map.",
       "event": "frame",
-      "guard": "Ready && (Along || InTheirView && Elapsed >= 120) && !OnMap"
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 50) && !OnMap"
     },
     {
       "from": "shown",
       "to": "shown",
-      "src": "LANPLAY.PAS:1431",
+      "src": "LANPLAY.PAS:1500",
       "doc": "Send the new place.",
       "event": "frame",
-      "guard": "Ready && (Along || InTheirView && Elapsed >= 120) && OnMap && Moved",
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 50) && OnMap && Moved",
       "actions": [
         "Elapsed = 0"
       ],
@@ -129,18 +129,18 @@
     {
       "from": "shown",
       "to": "shown",
-      "src": "LANPLAY.PAS:1424",
+      "src": "LANPLAY.PAS:1493",
       "doc": "Send nothing while the pointer rests.",
       "event": "frame",
-      "guard": "Ready && (Along || InTheirView && Elapsed >= 120) && OnMap && !Moved"
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 50) && OnMap && !Moved"
     },
     {
       "from": "shown",
       "to": "hidden",
-      "src": "LANPLAY.PAS:1431",
+      "src": "LANPLAY.PAS:1500",
       "doc": "Send an empty message once the pointer leaves the map.",
       "event": "frame",
-      "guard": "Ready && (Along || InTheirView && Elapsed >= 120) && !OnMap",
+      "guard": "Ready && (Along || InTheirView && Elapsed >= 50) && !OnMap",
       "actions": [
         "Elapsed = 0"
       ],
@@ -151,10 +151,10 @@
     {
       "from": "*",
       "to": "*",
-      "src": "LANPLAY.PAS:1427",
-      "doc": "Wait while the other player would not see it or the last message is under 120 milliseconds old.",
+      "src": "LANPLAY.PAS:1496",
+      "doc": "Wait while the other player would not see it or the last message is under 50 milliseconds old.",
       "event": "frame",
-      "guard": "!(Ready && (Along || InTheirView && Elapsed >= 120))"
+      "guard": "!(Ready && (Along || InTheirView && Elapsed >= 50))"
     }
   ],
   "notes": [

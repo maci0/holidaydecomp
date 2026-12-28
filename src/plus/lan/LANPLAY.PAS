@@ -130,7 +130,7 @@ const
   { The launcher finds this text in the program and lets only players with the same one start a game. The guest's first
     message has the number. Raise it, always three digits, when the messages, the world data or the host's handling of a
     guest's actions change. }
-  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN009';
+  WireHello: array[0..28] of Char = 'Holiday LAN protocol HILAN010';
   VersionAt = 26;
   MaxHelloBytes = 64;
   { What passes at once and is not part of the world; its size tells which: a pointer, nothing if it leaves the map,
@@ -165,11 +165,11 @@ const
   MostMeasured = 64;
   TickTimeUnits = 16; { in a millisecond }
   TickTimeDeadband = 2; { 0.125 ms jitter threshold before resending TickTime }
-  AskInterval = 60000;
+  AskInterval = 30000;
   FirstAsks = 1; { asked without waiting that long }
   OverdueTime = 2000;
   { Between two places of a pointer that the other player sees. }
-  CursorInterval = 120;
+  CursorInterval = 50;
   NearBits = 6;
   NearMask = 63;
   NearTiles = 32;
@@ -192,6 +192,9 @@ const
   TurnMask = 127; { of the byte before an action }
   UntriedMark = 128;
   MaxStateBytes = 1024 * 1024;
+  MaxSendQueueBytes = 2 * 1024 * 1024;
+  MaxInBufferBytes = MaxStateBytes + RecvBufferBytes + MaxHeaderBytes;
+  MaxPendingSounds = 128;
   IoBudget = 2 * 1024 * 1024;
 
 type
@@ -779,15 +782,45 @@ end;
 
 procedure TLanPeer.Queue(Kind: Integer; const Payload; Bytes: Integer);
 var
-  Rest, HeaderLen, Need: Integer;
+  Rest, HeaderLen, Unsent, Need, NewCap: Integer;
 begin
-  if FSendLen = 0 then FLastWrite := GetTickCount;
+  if (FSocket = INVALID_SOCKET) or (Bytes < 0) then Exit;
+  if FSent = FSendLen then
+  begin
+    FSent := 0;
+    FSendLen := 0;
+    FLastWrite := GetTickCount;
+  end
+  else if (FSent >= 4096) and (FSent >= FSendLen div 2) then
+  begin
+    Unsent := FSendLen - FSent;
+    Move(FSendBuf^[FSent], FSendBuf^[0], Unsent);
+    FSendLen := Unsent;
+    FSent := 0;
+  end;
   HeaderLen := PacketHeaderBytes(Kind, Bytes);
+  if (FSent > 0) and (FSendLen > FSendCap - HeaderLen - Bytes) then
+  begin
+    Unsent := FSendLen - FSent;
+    Move(FSendBuf^[FSent], FSendBuf^[0], Unsent);
+    FSendLen := Unsent;
+    FSent := 0;
+  end;
+  if (Bytes > MaxSendQueueBytes) or (FSendLen > MaxSendQueueBytes - HeaderLen - Bytes) then
+  begin
+    Drop(Local('LAN send queue overflow.', 'LAN-Sendepuffer '#252'berlaufen.'), True);
+    Exit;
+  end;
   Need := FSendLen + HeaderLen + Bytes;
   if Need > FSendCap then
   begin
-    while FSendCap < Need do FSendCap := FSendCap * 2;
-    ReallocMem(FSendBuf, FSendCap);
+    NewCap := FSendCap;
+    if NewCap < 1024 then NewCap := 1024;
+    while NewCap < Need do
+      if NewCap > MaxSendQueueBytes div 2 then NewCap := Need
+      else NewCap := NewCap * 2;
+    ReallocMem(FSendBuf, NewCap);
+    FSendCap := NewCap;
   end;
   Rest := Kind or (Bytes shl KindBits);
   while Rest > 127 do
@@ -813,7 +846,7 @@ end;
 
 procedure TLanPeer.Flush;
 var
-  Sent: Integer;
+  Sent, Unsent: Integer;
 begin
   if FSent = FSendLen then Exit;
   Sent := send(FSocket, FSendBuf^[FSent], Min(FSendLen - FSent, IoBudget), 0);
@@ -826,6 +859,13 @@ begin
     begin
       FSent := 0;
       FSendLen := 0;
+    end
+    else if (FSent >= 4096) and (FSent >= FSendLen div 2) then
+    begin
+      Unsent := FSendLen - FSent;
+      Move(FSendBuf^[FSent], FSendBuf^[0], Unsent);
+      FSendLen := Unsent;
+      FSent := 0;
     end;
   end
   else if (Sent = 0) or (WSAGetLastError <> WSAEWOULDBLOCK) then Drop(Local('Connection lost.', 'Verbindung unterbrochen.'), True);
@@ -1081,7 +1121,7 @@ end;
 
 procedure TLanPeer.ReadPackets;
 var
-  Received, Budget, Packets, Remain, Space: Integer;
+  Received, Budget, Packets, Remain, Space, NewCap: Integer;
 begin
   Budget := IoBudget;
   Packets := 0;
@@ -1109,8 +1149,18 @@ begin
     end;
     if FInCap - FInLen < RecvBufferBytes then
     begin
-      while FInCap - FInLen < RecvBufferBytes do FInCap := FInCap * 2;
-      ReallocMem(FInBuf, FInCap);
+      if FInLen > MaxInBufferBytes - RecvBufferBytes then
+      begin
+        Drop(Local('Invalid LAN message or incompatible version.', 'Ung'#252'ltige LAN-Nachricht oder falsche Version.'), False);
+        Exit;
+      end;
+      NewCap := FInCap;
+      if NewCap < RecvBufferBytes then NewCap := RecvBufferBytes;
+      while NewCap - FInLen < RecvBufferBytes do
+        if NewCap > MaxInBufferBytes div 2 then NewCap := FInLen + RecvBufferBytes
+        else NewCap := NewCap * 2;
+      ReallocMem(FInBuf, NewCap);
+      FInCap := NewCap;
     end;
     Space := Min(FInCap - FInLen, RecvBufferBytes);
     Received := recv(FSocket, FInBuf^[FInLen], Space, 0);
@@ -1263,6 +1313,11 @@ begin
   FCoder.CodeTick(nil, FTick);
   FCoder.CodeReport(Report, World, @Captured);
   FCoder.FinishEncodingBuf(BodyPtr, BodyBytes);
+  if BodyBytes > MaxStateBytes then
+  begin
+    Drop(Local('LAN state message exceeded maximum size.', 'LAN-Statusnachricht zu gro'#223'.'), False);
+    Exit;
+  end;
   Queue(MsgState, BodyPtr^, BodyBytes);
   ShareCursor(True);
   Traffic.UpdateBytes := BodyBytes + PacketHeaderBytes(MsgState, BodyBytes);
@@ -1278,6 +1333,8 @@ function TLanPeer.ApplyWorld(HasRead: Boolean): Boolean;
 begin
   FChanged := True;
   Result := FSide.Apply(FCoder.World, FOpenActions, HasRead);
+  { FCoder.World's header already reflects confirmed NewDay ticks via AdvanceHeaderDay. }
+  if Result then FNewDays := 0;
 end;
 
 { The coder's figures as they are now. }
@@ -1326,7 +1383,8 @@ var
   None: TLanWorld;
   First, HasRead: Boolean;
   Started: Int64;
-  Before, Added, Ahead, I: Integer;
+  Before, Added, Ahead, I, NewDays, PendingSoundCount: Integer;
+  PendingSounds: array[0..MaxPendingSounds - 1] of TLanSound;
   Lead: Extended;
 begin
   Result := False;
@@ -1334,6 +1392,8 @@ begin
   First := not FCoder.HasWorld;
   Before := FCoder.Foreseen;
   Added := 0;
+  NewDays := 0;
+  PendingSoundCount := 0;
   FStateAt := Milliseconds;
   FillChar(None, SizeOf(None), 0);
   try
@@ -1342,16 +1402,26 @@ begin
     begin
       if Added = LongestOpen then Exit;
       Inc(Added);
-      Inc(FNewDays, Ord(FTick.NewDay));
+      Inc(NewDays, Ord(FTick.NewDay));
       for I := 0 to FTick.SoundCount - 1 do
-        if not FSide.PlaySound(FTick.Sounds[I]) then Exit;
+        if PendingSoundCount < MaxPendingSounds then
+        begin
+          PendingSounds[PendingSoundCount] := FTick.Sounds[I];
+          Inc(PendingSoundCount);
+        end;
     end;
     FCoder.CodeReport(Report, None, nil);
     FCoder.FinishDecoding;
   except
     on ELanData do Exit;
   end;
-  if not FCoder.HasWorld or (Report.Turn < 0) or (Report.Answered < 0) or (Report.Answered > Length(FOpenActions)) then Exit;
+  if not FCoder.HasWorld or (Report.Turn < 0) or (Report.Turn > TurnMask) or
+    (Report.Answered < 0) or (Report.Answered > Length(FOpenActions)) or
+    (Report.Ping < 0) or (Report.TickTime <= 0) then Exit;
+  { Play sounds only after the full packet has decoded and validated cleanly. }
+  for I := 0 to PendingSoundCount - 1 do
+    if not FSide.PlaySound(PendingSounds[I]) then Exit;
+  Inc(FNewDays, NewDays);
   Traffic.WorldBytes := FCoder.WorldBytes;
   Traffic.UpdateBytes := FBytes + PacketHeaderBytes(FKind, FBytes);
   if Report.Ping > 0 then
@@ -1379,7 +1449,6 @@ begin
     if Added > Before then FTickWaits := True;
     for I := 1 to Ahead do FCoder.Foresee;
   end;
-  if Report.HasWorld then FNewDays := 0;
   if (Report.HasWorld or (Report.Answered > 0)) and not ApplyWorld(HasRead) then Exit;
   { A new tick shows its figures itself. }
   if not FTickWaits then
@@ -1606,7 +1675,7 @@ begin
   else Result := GuestError;
 end;
 
-{ The host is heard every three seconds at least, the guest when the host has asked. }
+{ The host is heard at least once per StateInterval, the guest when the host has asked. }
 function Silence: Integer;
 begin
   Result := 0;
@@ -1671,7 +1740,7 @@ var
 begin
   Result := 0;
   if not GuestTurn or (Data = '') or (Length(Data) > LanMaxActionBytes) then Exit;
-  if Peer.FSendLen > ActionQueueLimit then
+  if Peer.FSendLen - Peer.FSent > ActionQueueLimit then
   begin
     Peer.Drop(Peer.Local('Connection stalled while sending an action.',
       'Aktion konnte nicht gesendet werden.'), True);
@@ -1751,7 +1820,7 @@ end;
 
 function SendText(const Text: AnsiString): Boolean;
 begin
-  Result := Connected and (Text <> '') and (Length(Text) <= LanMaxTextLength) and (Peer.FSendLen <= ActionQueueLimit);
+  Result := Connected and (Text <> '') and (Length(Text) <= LanMaxTextLength) and (Peer.FSendLen - Peer.FSent <= ActionQueueLimit);
   if not Result then Exit;
   Peer.Queue(MsgNote, PChar(Text)^, Length(Text) + 1);
   if not Peer.FInTick then Peer.Flush;
