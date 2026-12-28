@@ -47,9 +47,9 @@ const
 implementation
 
 {$IFDEF EXPANDED}
-uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, CREDIT, SOUND, MAP;
+uses DUMMY, BACKGROU, DATEN, WAVEFX, SCHLUSS, ANIM, CREDIT, SOUND, MAP, UIBASE;
 {$ELSE}
-uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, CREDIT, SOUND, WAVEFX, MAP;
+uses BACKGROU, DUMMY, DATEN, SCHLUSS, ANIM, CREDIT, SOUND, WAVEFX, MAP, UIBASE;
 {$ENDIF}
 
 const
@@ -901,9 +901,9 @@ begin
                 Actors^[ActorIndex].TileY] :=
               Actors^[ActorIndex].Kind;
           end;
-          if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[Actors^[ActorIndex].Direction,
+          if (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
                 Integer(Actors^[ActorIndex].KindSpecificLimit)].X = 31) and
-            (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[Actors^[ActorIndex].Direction,
+            (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
                 Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
           begin
             MAP.ActorRouteMask := 0;
@@ -975,9 +975,9 @@ begin
                   Actors^[ActorIndex].TileY] :=
                 Actors^[ActorIndex].Kind;
             end;
-            if (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[Actors^[ActorIndex].Direction,
+            if (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
                   Integer(Actors^[ActorIndex].KindSpecificLimit)].X = 31) and
-              (ANIM.PAnimationFrames(CompactActorFrameTablePtr)^[Actors^[ActorIndex].Direction,
+              (CompactActorFrameTablePtr^[Actors^[ActorIndex].Direction,
                   Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
             begin
               if Actors^[ActorIndex].KindSpecificTailWord = 0 then
@@ -1124,10 +1124,10 @@ begin
                   Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].TileY :=
                     Actors^[ActorIndex].TileY;
                 end;
-                if (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+                if (ActorCoordinateFrameTablePtr^[
                       Actors^[ActorIndex].Direction,
                       Integer(Actors^[ActorIndex].KindSpecificLimit)].X = 31) and
-                  (ANIM.PCoordinateFrameBanks(ActorCoordinateFrameTablePtr)^[
+                  (ActorCoordinateFrameTablePtr^[
                       Actors^[ActorIndex].Direction,
                       Integer(Actors^[ActorIndex].KindSpecificLimit)].Y = 15) then
                 begin

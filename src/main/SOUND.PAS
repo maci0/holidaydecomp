@@ -5,7 +5,7 @@ unit SOUND;
 {$F+}
 interface
 
-uses SysUtils, MMSystem;
+uses SysUtils, MMSystem, UIBASE;
 
 const
   SabotageEventSlotCount = 5;
@@ -18,22 +18,12 @@ const
   WaveMixConfigChannels = 1;
   WaveMixUseLruChannel = 2;
 type
-  TBuildingEventSlot = packed record
-    Kind: Byte;
-    case Byte of
-      0: (Location: LongInt; Delay: Word; Used: Byte);
-      1: (LocationLowWord, LocationHighWord: Word);
-  end;
-  TBuildingEventSlots = array[1..BuildingEventSlotCount] of TBuildingEventSlot;
-  PBuildingEventSlots = ^TBuildingEventSlots;
-  TSabotageEventSlot = packed record
-    InitiatingActor, TargetOwner, Kind: Byte;
-    Location: LongInt;
-    Delay: Word;
-    Used: Byte;
-  end;
-  TSabotageEventSlots = array[1..SabotageEventSlotCount] of TSabotageEventSlot;
-  PSabotageEventSlots = ^TSabotageEventSlots;
+  TBuildingEventSlot = UIBASE.TBuildingEventSlot;
+  TBuildingEventSlots = UIBASE.TBuildingEventSlots;
+  PBuildingEventSlots = UIBASE.PBuildingEventSlots;
+  TSabotageEventSlot = UIBASE.TSabotageEventSlot;
+  TSabotageEventSlots = UIBASE.TSabotageEventSlots;
+  PSabotageEventSlots = UIBASE.PSabotageEventSlots;
   TPackedMapPointWords = packed record
     X: Word;
     Y: Word;
@@ -101,10 +91,10 @@ implementation
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
   WinProcs, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
-  SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2, UIBASE;
+  SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
-  SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2, UIBASE;
+  SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 
 const
@@ -114,8 +104,6 @@ const
 
 var
   Footprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
-  SabotageEvents: PSabotageEventSlots absolute MAP.SabotageEventSlotsPtr;
-  BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsPtr;
 {$F-}
 { ADDRESS: ENGLISH 0x00150002 }
 { ADDRESS: ERWEITERT 0x00150002 }
@@ -189,7 +177,7 @@ begin
   Queued := 0;
   while (EventIndex <= BuildingEventSlotCount) and (Queued = 0) do
   begin
-    with BuildingEvents^[EventIndex] do
+    with MAP.BuildingEventSlotsPtr^[EventIndex] do
       if Used = 0 then
       begin
         Queued := 1;
@@ -531,13 +519,13 @@ begin
   EventIndex := 1;
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
-    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, PackedOrigin) and
-      (SabotageEvents^[EventIndex].Kind = MAP.SabotageRunwaySoap) then
+    if PackedMapPositionsEqual(MAP.SabotageEventSlotsPtr^[EventIndex].Location, PackedOrigin) and
+      (MAP.SabotageEventSlotsPtr^[EventIndex].Kind = MAP.SabotageRunwaySoap) then
       Found := True
     else
       Inc(EventIndex);
   if Found then
-    SabotageEvents^[EventIndex].Delay := 1;
+    MAP.SabotageEventSlotsPtr^[EventIndex].Delay := 1;
 end;
 
 { ADDRESS: ENGLISH 0x00150ec8 }
@@ -559,8 +547,8 @@ begin
   Found := False;
   while (EventIndex <= SabotageEventSlotCount) and not Found do
   begin
-    if PackedMapPositionsEqual(SabotageEvents^[EventIndex].Location, PackedOrigin) and
-      (SabotageEvents^[EventIndex].Kind = Kind) then
+    if PackedMapPositionsEqual(MAP.SabotageEventSlotsPtr^[EventIndex].Location, PackedOrigin) and
+      (MAP.SabotageEventSlotsPtr^[EventIndex].Kind = Kind) then
       Found := True;
     Inc(EventIndex);
   end;
@@ -574,15 +562,15 @@ procedure AllocateSabotageAndBuildingEventBuffers;
 var
   EventIndex: Integer;
 begin
-  GetMem(SabotageEvents, SizeOf(TSabotageEventSlots));
-  GetMem(BuildingEvents, SizeOf(TBuildingEventSlots));
-  FillChar(SabotageEvents^, SizeOf(TSabotageEventSlots), 0);
-  FillChar(BuildingEvents^, SizeOf(TBuildingEventSlots), 0);
+  GetMem(MAP.SabotageEventSlotsPtr, SizeOf(TSabotageEventSlots));
+  GetMem(MAP.BuildingEventSlotsPtr, SizeOf(TBuildingEventSlots));
+  FillChar(MAP.SabotageEventSlotsPtr^, SizeOf(TSabotageEventSlots), 0);
+  FillChar(MAP.BuildingEventSlotsPtr^, SizeOf(TBuildingEventSlots), 0);
   { kept: FillChar already cleared every Used flag; dropping the loops changes the generated code. }
   for EventIndex := 1 to SabotageEventSlotCount do
-    SabotageEvents^[EventIndex].Used := 0;
+    MAP.SabotageEventSlotsPtr^[EventIndex].Used := 0;
   for EventIndex := 1 to BuildingEventSlotCount do
-    BuildingEvents^[EventIndex].Used := 0;
+    MAP.BuildingEventSlotsPtr^[EventIndex].Used := 0;
 end;
 
 { ADDRESS: ENGLISH 0x00150fec }
@@ -590,7 +578,7 @@ end;
 { ADDRESS: MAIN 0x00140fec }
 procedure FreeSabotageBuffer;
 begin
-  FreeMem(SabotageEvents, SizeOf(TSabotageEventSlots));
+  FreeMem(MAP.SabotageEventSlotsPtr, SizeOf(TSabotageEventSlots));
 end;
 
 {$F-}
@@ -645,40 +633,15 @@ end;
 { ADDRESS: ERWEITERT 0x0015117e }
 { ADDRESS: MAIN 0x0014117e }
 procedure AdvanceSabotageAndBuildingEvents;
-type
-  TSabotageEventDispatchView = packed record
-    InitiatingActor, TargetOwner: Byte;
-    Kind: ShortInt;
-    case Byte of
-      0: (X, Y: SmallInt; Delay: Word; Used: Byte);
-      { The native calls push Y:X as one LongInt. }
-      1: (XY: LongInt);
-  end;
-  TSabotageEventDispatchTable = array[1..SabotageEventSlotCount] of TSabotageEventDispatchView;
-  PSabotageEventDispatchTable = ^TSabotageEventDispatchTable;
-  TBuildingEventDispatchView = packed record
-    Kind: Byte;
-    case Byte of
-      0: (X, Y: SmallInt; Delay: Word; Used: Byte);
-      { The native calls push Y:X as one LongInt. }
-      1: (XY: LongInt);
-  end;
-  TBuildingEventDispatchTable = array[1..BuildingEventSlotCount] of TBuildingEventDispatchView;
-  PBuildingEventDispatchTable = ^TBuildingEventDispatchTable;
-const
-  SabotageDispatchSizeCheck = 1 div Ord(SizeOf(TSabotageEventDispatchView) = SizeOf(TSabotageEventSlot));
-  BuildingDispatchSizeCheck = 1 div Ord(SizeOf(TBuildingEventDispatchView) = SizeOf(TBuildingEventSlot));
 var
   EventIndex: Integer;
   Node: SCHLUSS.PPlacementNode;
-  SabotageEvents: PSabotageEventDispatchTable absolute MAP.SabotageEventSlotsPtr;
-  BuildingEvents: PBuildingEventDispatchTable absolute MAP.BuildingEventSlotsPtr;
 begin
   for EventIndex := 1 to SabotageEventSlotCount do
-    with SabotageEvents^[EventIndex] do
+    with MAP.SabotageEventSlotsPtr^[EventIndex] do
       if Used <> 0 then
       begin
-        case Kind of
+        case SignedKind of
           MAP.SabotagePiranhas:
             case Delay of
               120: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 1, 0);
@@ -686,14 +649,14 @@ begin
             end;
           MAP.SabotageSharkDiver:
             case Delay of
-              119: MONITOR.QueueNewsMessage(MAP.NewsKillerSharksSighted, InitiatingActor, 0, 0, 0, XY, False);
+              119: MONITOR.QueueNewsMessage(MAP.NewsKillerSharksSighted, InitiatingActor, 0, 0, 0, Location, False);
               118: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 0);
               0: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 60, 10, 1);
             end;
           MAP.SabotageBomb:
             { kept: a one-label case; an if test changes the generated code. }
             case Delay of
-              9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, InitiatingActor, TargetOwner, 0, 0, XY, False);
+              9: MONITOR.QueueNewsMessage(MAP.NewsGasExplosion, InitiatingActor, TargetOwner, 0, 0, Location, False);
             end;
           MAP.SabotageStinkBomb:
             case Delay of
@@ -708,7 +671,7 @@ begin
           MAP.SabotageRunwaySoap:
             case Delay of
               2: Delay := 1;
-              1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, InitiatingActor, 0, 0, 0, XY, False);
+              1: MONITOR.QueueNewsMessage(MAP.NewsPlaneCrash, InitiatingActor, 0, 0, 0, Location, False);
             end;
           MAP.SabotageConstructionDelay:
             { kept: a one-label case; an if test changes the generated code. }
@@ -736,7 +699,7 @@ begin
           Dec(Delay);
       end;
   for EventIndex := 1 to BuildingEventSlotCount do
-    with BuildingEvents^[EventIndex] do
+    with MAP.BuildingEventSlotsPtr^[EventIndex] do
       if Used <> 0 then
       begin
         case Kind of
@@ -749,7 +712,7 @@ begin
                   53:
                     ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                       GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
-                  52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                  52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, Location, True);
                   2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                   1: ReplaceBuildingFootprintKind(Y, X, MAP.TennisArenaIdleTileKind);
                 end;
@@ -768,7 +731,8 @@ begin
                 43:
                   ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                     GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
-                42: MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                42: MONITOR.QueueNewsMessage(MAP.NewsSurfChampionshipRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, Location,
+                  True);
                 36: SpawnSurfChampionshipActors(Y, X);
                 30: SpawnSurfChampionshipActors(Y, X);
                 20: SpawnSurfChampionshipActors(Y, X);
@@ -785,7 +749,8 @@ begin
                 23:
                   ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                     GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
-                20: MONITOR.QueueNewsMessage(MAP.NewsMissHolidayContestRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, XY, True);
+                20: MONITOR.QueueNewsMessage(MAP.NewsMissHolidayContestRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, Location,
+                  True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
               end;
@@ -891,15 +856,15 @@ begin
     Queued := False;
     while (EventIndex <= SabotageEventSlotCount) and not Queued do
     begin
-      if SabotageEvents^[EventIndex].Used = 0 then
+      if MAP.SabotageEventSlotsPtr^[EventIndex].Used = 0 then
       begin
         Queued := True;
-        SabotageEvents^[EventIndex].InitiatingActor := Actor;
-        SabotageEvents^[EventIndex].TargetOwner := TileOwnerIdMap^[X, Y];
-        SabotageEvents^[EventIndex].Kind := Kind;
-        SabotageEvents^[EventIndex].Location := XY;
-        SabotageEvents^[EventIndex].Delay := Delay;
-        SabotageEvents^[EventIndex].Used := 1;
+        MAP.SabotageEventSlotsPtr^[EventIndex].InitiatingActor := Actor;
+        MAP.SabotageEventSlotsPtr^[EventIndex].TargetOwner := TileOwnerIdMap^[X, Y];
+        MAP.SabotageEventSlotsPtr^[EventIndex].Kind := Kind;
+        MAP.SabotageEventSlotsPtr^[EventIndex].Location := XY;
+        MAP.SabotageEventSlotsPtr^[EventIndex].Delay := Delay;
+        MAP.SabotageEventSlotsPtr^[EventIndex].Used := 1;
       end;
       Inc(EventIndex);
     end;
@@ -1022,13 +987,13 @@ var
   ReservedSaveBytes: array[0..349] of Byte;
 begin
   {$I-}
-  BlockWrite(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
+  BlockWrite(StateFile, MAP.SabotageEventSlotsPtr^, SizeOf(TSabotageEventSlots));
   FillChar(ReservedSaveBytes, SizeOf(ReservedSaveBytes), 0);
   BlockWrite(StateFile, ReservedSaveBytes, SizeOf(ReservedSaveBytes));
   BlockWrite(StateFile, EventCompensationAmount, 4);
   BlockWrite(StateFile, EventCompensationEnabled, 1);
   BlockWrite(StateFile, OilSpillCenterX, 4);
-  BlockWrite(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
+  BlockWrite(StateFile, MAP.BuildingEventSlotsPtr^, SizeOf(TBuildingEventSlots));
   {$I+}
 end;
 
@@ -1040,12 +1005,12 @@ var
   ReservedSaveBytes: array[0..349] of Byte;
 begin
   {$I-}
-  BlockRead(StateFile, SabotageEvents^, SizeOf(TSabotageEventSlots));
+  BlockRead(StateFile, MAP.SabotageEventSlotsPtr^, SizeOf(TSabotageEventSlots));
   BlockRead(StateFile, ReservedSaveBytes, SizeOf(ReservedSaveBytes));
   BlockRead(StateFile, EventCompensationAmount, 4);
   BlockRead(StateFile, EventCompensationEnabled, 1);
   BlockRead(StateFile, OilSpillCenterX, 4);
-  BlockRead(StateFile, BuildingEvents^, SizeOf(TBuildingEventSlots));
+  BlockRead(StateFile, MAP.BuildingEventSlotsPtr^, SizeOf(TBuildingEventSlots));
   {$I+}
 end;
 end.

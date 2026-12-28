@@ -99,10 +99,10 @@ implementation
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
-  LADEN, WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
+  LADEN, WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, DATEN, BAUMENU, SCHIRM, ENDE, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
-  GELDMENU, WORLDOBJ, ANIM, SOUND, WAVEFX, BAUEN, MAP;
+  GELDMENU, WORLDOBJ, ANIM, SOUND, WAVEFX, BAUEN, MAP, UIBASE;
 {$ENDIF}
 
 const
@@ -431,8 +431,6 @@ end;
 { ADDRESS: ERWEITERT 0x00051d1c }
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
-var
-  MediaNames: MONITOR.PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
 begin
   BAUEN.InitializeAuctionBidLimits(Amount);
   if (Selector = MAP.NewsBuildingAuction) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then
@@ -504,7 +502,7 @@ begin
     Auction.AuctionAnimationBitmap := Graphics.TBitmap.Create;
     Auction.AuctionAnimationBitmap.LoadFromFile(MAP.BitmapDirectory + 'auktanim.BMP');
     Auction.WorkBitmap := Graphics.TBitmap.Create;
-    Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Integer(Selector)].Image);
+    Auction.WorkBitmap.LoadFromFile(MAP.BitmapDirectory + MAP.NewsMediaNamesPtr^[Integer(Selector)].Image);
     Auction.WorkBitmapDC := Auction.WorkBitmap.Canvas.Handle;
     Auction.BackgroundCopyDC := Auction.Form.AuktionsImage.Canvas.Handle;
     WinProcs.BitBlt(Auction.BackgroundCopyDC, 54, 42, 125, 125, Auction.WorkBitmapDC, 0, 0, SRCCOPY);

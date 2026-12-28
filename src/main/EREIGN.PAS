@@ -20,15 +20,14 @@ implementation
 {$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANCODE, LANSOUND, MAPRENDER, PLUSVIEW, {$ENDIF}
   WinProcs, WinTypes, DUMMY, BACKGROU, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ, UBERMENU,
-  ANIM, OBJEKT, SOUND, MAP;
+  ANIM, OBJEKT, SOUND, MAP, UIBASE;
 {$ELSE}
 uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, SCHLUSS, WORLDOBJ, UBERMENU, ANIM,
-  OBJEKT, SOUND, WAVEFX, MAP;
+  OBJEKT, SOUND, WAVEFX, MAP, UIBASE;
 {$ENDIF}
 
 var
   SignedSlots: ANIM.PSignedActorSlots absolute MAP.Slots;
-  CoordinateFrameBanks: ANIM.PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: ENGLISH 0x00130014 }
@@ -1302,9 +1301,9 @@ begin
                   Actors^[ActorIndex].KindSpecificValue := 0;
                 end;
             end;
-            if (CoordinateFrameBanks^[Actors^[ActorIndex].Motion,
+            if (MAP.ActorCoordinateFrameTablePtr^[Actors^[ActorIndex].Motion,
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX = 31) and
-              (CoordinateFrameBanks^[Actors^[ActorIndex].Motion,
+              (MAP.ActorCoordinateFrameTablePtr^[Actors^[ActorIndex].Motion,
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedY = 15) then
               case Actors^[ActorIndex].KindSpecificSelector of
                 0..24:
@@ -1349,7 +1348,7 @@ begin
                         Actors^[ActorIndex].SpriteIndex :=
                           ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                           ANIM.SpriteOffsets[DATEN.MapFacing,
-                            CoordinateFrameBanks^[
+                            MAP.ActorCoordinateFrameTablePtr^[
                               Actors^[ActorIndex].Motion,
                               Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                       end;
@@ -1407,7 +1406,7 @@ begin
                         Actors^[ActorIndex].SpriteIndex :=
                           ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                           ANIM.SpriteOffsets[DATEN.MapFacing,
-                            CoordinateFrameBanks^[
+                            MAP.ActorCoordinateFrameTablePtr^[
                               Actors^[ActorIndex].Motion,
                               Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                       end;
@@ -1455,7 +1454,7 @@ begin
                               Actors^[ActorIndex].SpriteIndex :=
                                 ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                                 ANIM.SpriteOffsets[DATEN.MapFacing,
-                                  CoordinateFrameBanks^[
+                                  MAP.ActorCoordinateFrameTablePtr^[
                                     Actors^[ActorIndex].Motion,
                                     Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                             end
@@ -1480,7 +1479,7 @@ begin
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                               ANIM.SpriteOffsets[DATEN.MapFacing,
-                                CoordinateFrameBanks^[
+                                MAP.ActorCoordinateFrameTablePtr^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end;
@@ -1500,7 +1499,7 @@ begin
                               Actors^[ActorIndex].SpriteIndex :=
                                 ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                                 ANIM.SpriteOffsets[DATEN.MapFacing,
-                                  CoordinateFrameBanks^[
+                                  MAP.ActorCoordinateFrameTablePtr^[
                                     Actors^[ActorIndex].Motion,
                                     Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                             end
@@ -1525,7 +1524,7 @@ begin
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                               ANIM.SpriteOffsets[DATEN.MapFacing,
-                                CoordinateFrameBanks^[
+                                MAP.ActorCoordinateFrameTablePtr^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end;
@@ -1621,7 +1620,7 @@ begin
                       Actors^[ActorIndex].SpriteIndex :=
                         ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                         ANIM.SpriteOffsets[DATEN.MapFacing,
-                          CoordinateFrameBanks^[
+                          MAP.ActorCoordinateFrameTablePtr^[
                             Actors^[ActorIndex].Motion,
                             Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                     end;
@@ -1684,7 +1683,7 @@ begin
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                               ANIM.SpriteOffsets[DATEN.MapFacing,
-                                CoordinateFrameBanks^[
+                                MAP.ActorCoordinateFrameTablePtr^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end
@@ -1696,7 +1695,7 @@ begin
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                               ANIM.SpriteOffsets[DATEN.MapFacing,
-                                CoordinateFrameBanks^[
+                                MAP.ActorCoordinateFrameTablePtr^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end;
@@ -1710,7 +1709,7 @@ begin
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                               ANIM.SpriteOffsets[DATEN.MapFacing,
-                                CoordinateFrameBanks^[
+                                MAP.ActorCoordinateFrameTablePtr^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end
@@ -1722,7 +1721,7 @@ begin
                             Actors^[ActorIndex].SpriteIndex :=
                               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                               ANIM.SpriteOffsets[DATEN.MapFacing,
-                                CoordinateFrameBanks^[
+                                MAP.ActorCoordinateFrameTablePtr^[
                                   Actors^[ActorIndex].Motion,
                                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                           end;
@@ -1742,7 +1741,7 @@ begin
                     Actors^[ActorIndex].SpriteIndex :=
                       ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                       ANIM.SpriteOffsets[DATEN.MapFacing,
-                        CoordinateFrameBanks^[
+                        MAP.ActorCoordinateFrameTablePtr^[
                           Actors^[ActorIndex].Motion,
                           Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                   end;
@@ -1752,7 +1751,7 @@ begin
                     Actors^[ActorIndex].SpriteIndex :=
                       ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                       ANIM.SpriteOffsets[DATEN.MapFacing,
-                        CoordinateFrameBanks^[
+                        MAP.ActorCoordinateFrameTablePtr^[
                           Actors^[ActorIndex].Motion,
                           Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                   end;
@@ -1798,7 +1797,7 @@ begin
                       Actors^[ActorIndex].SpriteIndex :=
                         ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                         ANIM.SpriteOffsets[DATEN.MapFacing,
-                          CoordinateFrameBanks^[
+                          MAP.ActorCoordinateFrameTablePtr^[
                             Actors^[ActorIndex].Motion,
                             Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                     end;
@@ -1818,7 +1817,7 @@ begin
                   Actors^[ActorIndex].SpriteIndex :=
                     ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                     ANIM.SpriteOffsets[DATEN.MapFacing,
-                      CoordinateFrameBanks^[
+                      MAP.ActorCoordinateFrameTablePtr^[
                         Actors^[ActorIndex].Motion,
                         Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                 end;
@@ -1833,7 +1832,7 @@ begin
                   Actors^[ActorIndex].SpriteIndex :=
                     ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 107 +
                     ANIM.SpriteOffsets[DATEN.MapFacing,
-                      CoordinateFrameBanks^[
+                      MAP.ActorCoordinateFrameTablePtr^[
                         Actors^[ActorIndex].Motion,
                         Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
                 end;
@@ -1842,17 +1841,17 @@ begin
             (Actors^[ActorIndex].KindSpecificSelector <> 35) and not SkipSpriteUpdate then
           begin
             MAP.ActorSpriteHalfWidth :=
-              ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[
+              MAP.ActorSpriteMetricsTablePtr^[
                 Actors^[ActorIndex].SpriteIndex].Width div 2;
             MAP.SpriteHalfHeight :=
-              ANIM.PAnimationSpriteMetricsTable(MAP.ActorSpriteMetricsTablePtr)^[
+              MAP.ActorSpriteMetricsTablePtr^[
                 Actors^[ActorIndex].SpriteIndex].Height div 2;
             Actors^[ActorIndex].PixelOffsetX :=
-              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - MAP.ActorSpriteHalfWidth;
             Actors^[ActorIndex].PixelOffsetY :=
-              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedY) -
               Actors^[ActorIndex].ElevationPixels - 5 +
@@ -1863,14 +1862,14 @@ begin
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex :=
               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 131 +
               ANIM.SpriteOffsets[DATEN.MapFacing,
-                CoordinateFrameBanks^[Actors^[ActorIndex].Motion,
+                MAP.ActorCoordinateFrameTablePtr^[Actors^[ActorIndex].Motion,
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedDirection];
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetX :=
-              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedX) - MAP.ActorSpriteHalfWidth;
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetY :=
-              Integer(CoordinateFrameBanks^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
+              Integer(MAP.ActorCoordinateFrameTablePtr^[ANIM.UnsignedMotionRows[DATEN.MapFacing,
                     Actors^[ActorIndex].Motion],
                   Word(Actors^[ActorIndex].KindSpecificValue)].UnsignedY) - MAP.SpriteHalfHeight;
           end

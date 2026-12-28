@@ -6743,13 +6743,13 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_queue_insert_keeps_shift_fields_and_category_gates(self) -> None:
         import decompile
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure QueueNewsMessage('))
-        self.assertIn('(Queue^[SlotIndex].Stamp = -1) or (SlotIndex = LastNewsQueueIndex)',
+        self.assertIn('(MAP.NewsQueuePtr^[SlotIndex].Stamp = -1) or (SlotIndex = LastNewsQueueIndex)',
                       ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('for ShiftIndex := 0 to LastNewsQueueIndex - 1 do', body)
-        self.assertIn('Queue^[ShiftIndex].DateText := Queue^[ShiftIndex + 1].DateText;', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsQueuePtr^[ShiftIndex].DateText := MAP.NewsQueuePtr^[ShiftIndex + 1].DateText;', ' '.join(body.split()).replace('] .', '].'))
         for field in ('Stamp', 'FirstNameIndex', 'SecondNameIndex', 'FirstAmount', 'SecondAmount',
                       'TemplateCode', 'Kind', 'EventPoint', 'PreviousViewportOrigin'):
-            self.assertIn(f'Queue^[ShiftIndex].{field} := Queue^[ShiftIndex + 1].{field};', ' '.join(body.split()).replace('] .', '].'))
+            self.assertIn(f'MAP.NewsQueuePtr^[ShiftIndex].{field} := MAP.NewsQueuePtr^[ShiftIndex + 1].{field};', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('Integer(MessageKind * 3) + LongInt(Random(3))', ' '.join(body.split()).replace('] .', '].'))
         self.assertTrue(all(len(line) <= 126 for line in body.splitlines()))
         self.assertNotIn('TGetter9', body)
@@ -6782,16 +6782,16 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_media_timer_preserves_deadlines_and_video_sound_fields(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d == 'procedure UpdateNewsMonitorPlayback;')
-        self.assertIn('  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', (ROOT / 'src/main/MONITOR.PAS').read_text())
+        self.assertIn('  NewsMediaNamesPtr: PSharedMonitorMediaNames;', (ROOT / 'src/main/MAP.PAS').read_text())
         self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
                       '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
-                      (ROOT / 'src/main/MONITOR.PAS').read_text())
+                      (ROOT / 'src/main/UIBASE.PAS').read_text())
         self.assertIn('WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000', body)
         self.assertIn('WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 6000', body)
         self.assertEqual(body.count(".Video <> 'kein'"), 2)
         self.assertEqual(body.count(".Sound <> 'kein'"), 1)
         self.assertEqual(body.count('WinProcs.BitBlt('), 9)
-        self.assertEqual(body.count('PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
+        self.assertEqual(body.count('PlayMonitorVideo(MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
         self.assertEqual(
             ' '.join(body.split()).count(
                 '(MAP.NewsPlaybackPhase <> NewsPlaybackVideoStopped) and (MAP.NewsPlaybackPhase <> NewsPlaybackManualBrowse) and (MAP.NewsVideoPlaying = 1)'
@@ -6813,7 +6813,7 @@ class NativeRecoveryTest(unittest.TestCase):
     def test_house_queue_open_preserves_footprint_and_window_gate(self) -> None:
         body = _german(next(b for d, b in _segment_routines(9) if d.startswith('procedure ShowNewsEntry(')))
         self.assertIn('if MAP.NewsQueueEmptyFlag = 0 then', body)
-        self.assertIn('GFX.NormalizeMapPoint(Queue^[NewsIndex].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('GFX.NormalizeMapPoint(MAP.NewsQueuePtr^[NewsIndex].EventPoint, Base);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1', body)
         self.assertIn('GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
@@ -6831,8 +6831,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('PlaySoundEffect(SoundButtonLow);'), 5)
         self.assertIn('Integer(MAP.SelectedNewsIndex) > 0', body)
         self.assertIn('Integer(MAP.SelectedNewsIndex) < Integer(MAP.LatestNewsSlotIndex)', body)
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('MAP.NewsMonitorInputReady := 1;\n  if MAP.NewsMonitorCloseRequested = 1 then\n    CloseNewsMonitor;\n  if MAP.NewsMonitorCloseRequested = 0 then', body)
 
     def test_house_button_press_keeps_independent_regions_and_sprite_columns(self) -> None:
@@ -6857,8 +6857,8 @@ class NativeRecoveryTest(unittest.TestCase):
         )
         self.assertIn('if MAP.NewsPressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};', body)
         self.assertIn('MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,', body)
-        self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
-        self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
+        self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/UIBASE.PAS').read_text())
+        self.assertIn('MAP.NewsTitleTextPtr^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 1;\nend;'))
 
@@ -6867,13 +6867,13 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('MAP.NewsEntryPhotoPtr := Graphics.TBitmap.Create;', body)
         self.assertLess(body.index('MAP.NewsEntryPhotoPtr.LoadFromFile('), body.index('MAP.NewsEntryPhotoPtr.Free;'))
         self.assertLess(body.index('MAP.NewsEntryPhotoPtr.Free;'), body.index('if MAP.NewsCenterOnEvent = 1 then'))
-        self.assertIn('  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;', (ROOT / 'src/main/MONITOR.PAS').read_text())
+        self.assertIn('  NewsMediaNamesPtr: PSharedMonitorMediaNames;', (ROOT / 'src/main/MAP.PAS').read_text())
         self.assertIn('  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;\n'
                       '  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;\n',
-                      (ROOT / 'src/main/MONITOR.PAS').read_text())
+                      (ROOT / 'src/main/UIBASE.PAS').read_text())
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('GFX.DrawBitmapText('), 2)
-        self.assertIn('Queue^[NewsIndex].DateText);', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsQueuePtr^[NewsIndex].DateText);', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('FormatNewsMessage(NewsIndex));', body)
         self.assertIn('54, 72, 125, 125', body)
         self.assertIn('TV.tvimage.Refresh;', body)
@@ -6899,10 +6899,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('IntToStr(', body)
         self.assertEqual(body.count('Inc(TemplateCharIndex)'), 8)
         self.assertEqual(body.count("FormattedMessage := FormattedMessage + ' ';"), 3)
-        self.assertIn('until Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('until MAP.NewsTemplateTablePtrs[MAP.NewsQueuePtr^[NewsIndex].TemplateCode mod 3]^[MAP.NewsQueuePtr^[NewsIndex].TemplateCode div 3][TemplateCharIndex] =', ' '.join(body.split()).replace('] .', '].').replace('^[ ', '^['))
         self.assertIn('TileOwnerDisplayNames: array[0..8] of string[255]', (ROOT / 'src/data/DATEN.INC').read_text())
-        self.assertIn('TSharedMonitorTemplateTable = array[0..89] of string;', (ROOT / 'src/main/MONITOR.PAS').read_text())
-        self.assertIn('Templates: array[0..2] of PSharedMonitorTemplateTable', (ROOT / 'src/main/MONITOR.PAS').read_text())
+        self.assertIn('TSharedMonitorTemplateTable = array[0..89] of string;', (ROOT / 'src/main/UIBASE.PAS').read_text())
+        self.assertIn('NewsTemplateTablePtrs: array[0..2] of PSharedMonitorTemplateTable;', (ROOT / 'src/main/MAP.PAS').read_text())
         self.assertIn('FormatNewsMessage := FormattedMessage;', body)
 
     def test_house_keyboard_keeps_static_links_and_alt_f4_key_value(self) -> None:
@@ -6921,8 +6921,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)
         self.assertIn('Key := MAP.KeyConsumed;', body)
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
-        self.assertIn('Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportY', ' '.join(body.split()).replace('] .', '].'))
+        self.assertIn('MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY', ' '.join(body.split()).replace('] .', '].'))
 
     def test_overview_refresh_calls_preserve_native_image_receivers(self) -> None:
         import collections
@@ -7873,7 +7873,7 @@ class NativeRecoveryTest(unittest.TestCase):
         for field, parameter in (('FirstNameIndex', 'FirstNameIndex'), ('SecondNameIndex', 'SecondNameIndex'),
                                  ('FirstAmount', 'FirstAmount'), ('SecondAmount', 'SecondAmount'),
                                  ('EventPoint', 'EventPoint'), ('Kind', 'MessageKind')):
-            self.assertIn(f'Queue^[MAP.SelectedNewsIndex].{field} := {parameter};', ' '.join(body.split()).replace('] .', '].'))
+            self.assertIn(f'MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].{field} := {parameter};', ' '.join(body.split()).replace('] .', '].'))
         self.assertIn('MAP.NewsCenterOnEvent := Ord(CenterOnEvent);', ' '.join(body.split()).replace('] .', '].'))
 
 

@@ -241,6 +241,68 @@ type
     FootprintRouteQueues, RouteCandidateQueues: PPlayerCoordinateQueues;
     BuildingChoiceBuckets: PConstructionChoices;
   end;
+  TAnimationSpriteMetrics = packed record
+    case Byte of
+      0: (Height, Width, SourceX, SourceY, MaskX, MaskY: SmallInt;
+        UnusedBytes: array[0..7] of Byte; SheetIndex: SmallInt);
+      1: (UnsignedHeight, UnsignedWidth, UnsignedSourceX, UnsignedSourceY: Word);
+      2: (Values: array[0..10] of SmallInt);
+  end;
+  TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
+  PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
+  TAnimationFrame = packed record
+    case Boolean of
+      False: (X, Y, Direction: SmallInt);
+      True: (UnsignedX, UnsignedY, UnsignedDirection: Word);
+  end;
+  TAnimationFrames = array[0..7, 0..15] of TAnimationFrame;
+  PAnimationFrames = ^TAnimationFrames;
+  TCoordinateFrameBanks = array[0..15, 0..30] of TAnimationFrame;
+  PCoordinateFrameBanks = ^TCoordinateFrameBanks;
+const
+  SabotageEventSlotCount = 5;
+  BuildingEventSlotCount = 3;
+type
+  TBuildingEventSlot = packed record
+    Kind: Byte;
+    case Byte of
+      0: (Location: LongInt; Delay: Word; Used: Byte);
+      1: (LocationLowWord, LocationHighWord: Word);
+      2: (X, Y: SmallInt);
+  end;
+  TBuildingEventSlots = array[1..BuildingEventSlotCount] of TBuildingEventSlot;
+  PBuildingEventSlots = ^TBuildingEventSlots;
+  TSabotageEventSlot = packed record
+    InitiatingActor, TargetOwner: Byte;
+    case Byte of
+      0: (Kind: Byte; Location: LongInt; Delay: Word; Used: Byte);
+      1: (SignedKind: ShortInt; X, Y: SmallInt);
+  end;
+  TSabotageEventSlots = array[1..SabotageEventSlotCount] of TSabotageEventSlot;
+  PSabotageEventSlots = ^TSabotageEventSlots;
+  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
+  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
+  PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
+  TSharedMonitorHeader = string[30];
+  PSharedMonitorHeader = ^TSharedMonitorHeader;
+  TSharedMonitorTemplateTable = array[0..89] of string;
+  PSharedMonitorTemplateTable = ^TSharedMonitorTemplateTable;
+  TNewsQueueEntry = packed record
+    Stamp: LongInt;
+    FirstNameIndex, SecondNameIndex: Word;
+    FirstAmount, SecondAmount: LongInt;
+    TemplateCode: SmallInt;
+    Kind: Word;
+    DateText: string;
+    case Boolean of
+      False: (EventPoint, PreviousViewportOrigin: LongInt);
+      True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
+  end;
+  TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
+  PNewsQueueStorage = ^TNewsQueueStorage;
+const
+  NewsQueueEntrySizeCheck = 1 div Ord(SizeOf(TNewsQueueEntry) = 284);
+type
   PBitmapReference = ^TBitmap;
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object

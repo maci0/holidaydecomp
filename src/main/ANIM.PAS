@@ -32,24 +32,14 @@ type
   end;
   TEventSiteTable = array[0..11] of TEventSite;
   TOcclusionTileOffset = packed record TileX, TileY, GridX, GridY: SmallInt; end;
-  TAnimationSpriteMetrics = packed record
-    case Byte of
-      0: (Height, Width, SourceX, SourceY, MaskX, MaskY: SmallInt;
-        UnusedBytes: array[0..7] of Byte; SheetIndex: SmallInt);
-      1: (UnsignedHeight, UnsignedWidth, UnsignedSourceX, UnsignedSourceY: Word);
-      2: (Values: array[0..10] of SmallInt);
-  end;
-  TAnimationSpriteMetricsTable = array[0..682] of TAnimationSpriteMetrics;
-  PAnimationSpriteMetricsTable = ^TAnimationSpriteMetricsTable;
-  TAnimationFrame = packed record
-    case Boolean of
-      False: (X, Y, Direction: SmallInt);
-      True: (UnsignedX, UnsignedY, UnsignedDirection: Word);
-  end;
-  TAnimationFrames = array[0..7, 0..15] of TAnimationFrame;
-  PAnimationFrames = ^TAnimationFrames;
-  TCoordinateFrameBanks = array[0..15, 0..30] of TAnimationFrame;
-  PCoordinateFrameBanks = ^TCoordinateFrameBanks;
+  TAnimationSpriteMetrics = UIBASE.TAnimationSpriteMetrics;
+  TAnimationSpriteMetricsTable = UIBASE.TAnimationSpriteMetricsTable;
+  PAnimationSpriteMetricsTable = UIBASE.PAnimationSpriteMetricsTable;
+  TAnimationFrame = UIBASE.TAnimationFrame;
+  TAnimationFrames = UIBASE.TAnimationFrames;
+  PAnimationFrames = UIBASE.PAnimationFrames;
+  TCoordinateFrameBanks = UIBASE.TCoordinateFrameBanks;
+  PCoordinateFrameBanks = UIBASE.PCoordinateFrameBanks;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: SmallInt; end;
 
 const
@@ -287,9 +277,6 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, SCHIRM, GFX, DARSTELL, SCHLUSS, EREIGN, O
 
 var
   SignedSlots: PSignedActorSlots absolute MAP.Slots;
-  SpriteMetrics: PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
-  CoordinateFrameBanks: PCoordinateFrameBanks absolute MAP.ActorCoordinateFrameTablePtr;
-  CompactActorFrames: PAnimationFrames absolute MAP.CompactActorFrameTablePtr;
   TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: ENGLISH 0x00120002 }
@@ -939,9 +926,9 @@ begin
               Slots^[ActorIndex].KindSpecificValue := 8;
               Slots^[ActorIndex].SpriteIndex := 219;
               Slots^[ActorIndex].PixelOffsetX :=
-                31 - SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
+                31 - MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Width div 2;
               Slots^[ActorIndex].PixelOffsetY :=
-                16 - SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Height div 2;
+                16 - MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                 case Random(2) of
                   0: PlaySoundEffect(SoundExplosion1);
@@ -959,9 +946,9 @@ begin
               Slots^[ActorIndex].KindSpecificValue := 8;
               Slots^[ActorIndex].SpriteIndex := 331;
               Slots^[ActorIndex].PixelOffsetX :=
-                31 - SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
+                31 - MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Width div 2;
               Slots^[ActorIndex].PixelOffsetY :=
-                16 - SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Height div 2;
+                16 - MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Height div 2;
               if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                 case Random(2) of
                   0: PlaySoundEffect(SoundCrash);
@@ -1272,7 +1259,7 @@ end;
 procedure RecordActorSortEntry(ActorIndex: Word);
 begin
   VisibleActorsPtr^[VisibleActorCount].ActorIndex := ActorIndex;
-  VisibleActorsPtr^[VisibleActorCount].Key := MAP.SpriteRenderState.ScreenY;
+  VisibleActorsPtr^[VisibleActorCount].Key := SpriteRenderState.ScreenY;
 end;
 
 { ADDRESS: ENGLISH 0x001230ba }
@@ -1377,14 +1364,14 @@ begin
 {$ENDIF}
   TileX := MAP.Slots^[ActorIndex].TileX;
   TileY := MAP.Slots^[ActorIndex].TileY;
-  MAP.SpriteRenderState.BackgroundHeight :=
-    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
-  MAP.SpriteRenderState.BackgroundWidth :=
-    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
-  MAP.SpriteRenderState.BackgroundSourceX :=
-    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceX;
-  MAP.SpriteRenderState.BackgroundSourceY :=
-    SpriteMetrics^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
+  SpriteRenderState.BackgroundHeight :=
+    MAP.ActorSpriteMetricsTablePtr^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedHeight;
+  SpriteRenderState.BackgroundWidth :=
+    MAP.ActorSpriteMetricsTablePtr^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedWidth;
+  SpriteRenderState.BackgroundSourceX :=
+    MAP.ActorSpriteMetricsTablePtr^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceX;
+  SpriteRenderState.BackgroundSourceY :=
+    MAP.ActorSpriteMetricsTablePtr^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
   case MAP.Slots^[ActorIndex].Kind of
     MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
       MAP.ConstructionSiteActorKind, 39, 40, 41, MAP.HelicopterActorKind, MAP.HelicopterShadowActorKind, 48, 49, 50,
@@ -1404,34 +1391,34 @@ begin
     if ActorIndex = 0 then
       MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
   end;
-  ProjectActorToScreenCoords(MAP.SpriteRenderState.ScreenX, MAP.SpriteRenderState.ScreenY, ActorIndex);
+  ProjectActorToScreenCoords(SpriteRenderState.ScreenX, SpriteRenderState.ScreenY, ActorIndex);
   MAP.Slots^[ActorIndex].UnusedSlotFlag := 0;
-  MAP.Slots^[ActorIndex].ScreenLeft := MAP.SpriteRenderState.ScreenX;
-  MAP.Slots^[ActorIndex].ScreenTop := MAP.SpriteRenderState.ScreenY;
-  MAP.Slots^[ActorIndex].ScreenWidth := MAP.SpriteRenderState.BackgroundWidth;
-  MAP.Slots^[ActorIndex].ScreenHeight := MAP.SpriteRenderState.BackgroundHeight;
+  MAP.Slots^[ActorIndex].ScreenLeft := SpriteRenderState.ScreenX;
+  MAP.Slots^[ActorIndex].ScreenTop := SpriteRenderState.ScreenY;
+  MAP.Slots^[ActorIndex].ScreenWidth := SpriteRenderState.BackgroundWidth;
+  MAP.Slots^[ActorIndex].ScreenHeight := SpriteRenderState.BackgroundHeight;
 {$IFDEF PLUS}
   if not MAPRENDER.MapReady then
     PLUSVIEW.MapSurfaceBlt(
-      MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteRenderState.ScreenX,
-      MAP.SpriteRenderState.ScreenY, MAP.SpriteRenderState.BackgroundWidth, MAP.SpriteRenderState.BackgroundHeight,
-      MAP.MainMapCanvasHandle, MAP.SpriteRenderState.ScreenX, MAP.SpriteRenderState.ScreenY, SRCCOPY);
+      MAP.SharedBitmapSlots.BackgroundCanvasDC, SpriteRenderState.ScreenX,
+      SpriteRenderState.ScreenY, SpriteRenderState.BackgroundWidth, SpriteRenderState.BackgroundHeight,
+      MAP.MainMapCanvasHandle, SpriteRenderState.ScreenX, SpriteRenderState.ScreenY, SRCCOPY);
 {$ELSE}
   WinProcs.BitBlt(
-    MAP.SharedBitmapSlots.BackgroundCanvasDC, MAP.SpriteRenderState.ScreenX,
-    MAP.SpriteRenderState.ScreenY, MAP.SpriteRenderState.BackgroundWidth, MAP.SpriteRenderState.BackgroundHeight,
-    MAP.MainMapCanvasHandle, MAP.SpriteRenderState.ScreenX, MAP.SpriteRenderState.ScreenY, SRCCOPY);
+    MAP.SharedBitmapSlots.BackgroundCanvasDC, SpriteRenderState.ScreenX,
+    SpriteRenderState.ScreenY, SpriteRenderState.BackgroundWidth, SpriteRenderState.BackgroundHeight,
+    MAP.MainMapCanvasHandle, SpriteRenderState.ScreenX, SpriteRenderState.ScreenY, SRCCOPY);
 {$ENDIF}
   if (MAP.Slots^[ActorIndex].Kind = MAP.Airplane1ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.Airplane2ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.Airplane3ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.HelicopterActorKind) then
-    MAP.SpriteRenderState.ScreenY := MAP.SpriteRenderState.ScreenY + 2000;
+    SpriteRenderState.ScreenY := SpriteRenderState.ScreenY + 2000;
   if (MAP.Slots^[ActorIndex].Kind = MAP.AirplaneShadow1ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.AirplaneShadow2ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.AirplaneShadow3ActorKind) or
     (MAP.Slots^[ActorIndex].Kind = MAP.HelicopterShadowActorKind) then
-    MAP.SpriteRenderState.ScreenY := MAP.SpriteRenderState.ScreenY + 1000;
+    SpriteRenderState.ScreenY := SpriteRenderState.ScreenY + 1000;
   if Integer(ActorIndex) > LastReservedActorSlot then
     RecordActorSortEntry(ActorIndex);
 end;
@@ -1554,7 +1541,6 @@ var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   SourceDC: HDC;
   Frame: Byte;
-  Draw: MAP.TSpriteRenderStateView absolute MAP.SpriteRenderState;
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionTables;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
@@ -1628,8 +1614,8 @@ begin
       (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights[MAP.ProjectedSlopeKind];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
-  Draw.ClipX := SmallInt(Slots^[SpriteOrActorIndex].ScreenLeft);
-  Draw.ClipY := SmallInt(Slots^[SpriteOrActorIndex].ScreenTop);
+  SpriteRenderState.ClipX := SmallInt(Slots^[SpriteOrActorIndex].ScreenLeft);
+  SpriteRenderState.ClipY := SmallInt(Slots^[SpriteOrActorIndex].ScreenTop);
   if Slots^[SpriteOrActorIndex].Kind <> MAP.FloatingValueActorKind then
   begin
     case SpriteSourceMode of
@@ -1652,86 +1638,88 @@ begin
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight :=
+          SpriteRenderState.ClipHeight :=
             DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].Height;
-          Draw.ClipWidth :=
+          SpriteRenderState.ClipWidth :=
             DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipSourceX :=
+          SpriteRenderState.ClipSourceX :=
             DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipSourceY :=
+          SpriteRenderState.ClipSourceY :=
             DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipMaskX :=
+          SpriteRenderState.ClipMaskX :=
             DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipMaskY :=
+          SpriteRenderState.ClipMaskY :=
             DARSTELL.PGroundSpritePositions(MAP.GraphicResources.GroundPositionsPtr)^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       1:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
-          Draw.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
+          SpriteRenderState.ClipHeight := Terrain.Road^[MAP.SpriteDescriptorIndex].Height;
+          SpriteRenderState.ClipWidth := Terrain.Road^[MAP.SpriteDescriptorIndex].Width;
+          SpriteRenderState.ClipSourceX := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageX;
+          SpriteRenderState.ClipSourceY := Terrain.Road^[MAP.SpriteDescriptorIndex].ImageY;
+          SpriteRenderState.ClipMaskX := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskX;
+          SpriteRenderState.ClipMaskY := Terrain.Road^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       2:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
-          Draw.ClipWidth :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-          Draw.ClipSourceX :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
-          Draw.ClipSourceY :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
-          Draw.ClipMaskX :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-          Draw.ClipMaskY :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+          SpriteRenderState.ClipHeight :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+          SpriteRenderState.ClipWidth :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+          SpriteRenderState.ClipSourceX :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+          SpriteRenderState.ClipSourceY :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          SpriteRenderState.ClipMaskX :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          SpriteRenderState.ClipMaskY :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Slots^[SpriteOrActorIndex].UnusedSlotFlag := 0;
-          SourceDC := MAP.BitmapCanvases.Values[SpriteMetrics^[
+          SourceDC := MAP.BitmapCanvases.Values[MAP.ActorSpriteMetricsTablePtr^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
       3:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
-          Draw.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
-          Draw.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
-          Draw.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
-          Draw.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
-          Draw.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
+          SpriteRenderState.ClipHeight := Terrain.River^[MAP.SpriteDescriptorIndex].Height;
+          SpriteRenderState.ClipWidth := Terrain.River^[MAP.SpriteDescriptorIndex].Width;
+          SpriteRenderState.ClipSourceX := Terrain.River^[MAP.SpriteDescriptorIndex].ImageX;
+          SpriteRenderState.ClipSourceY := Terrain.River^[MAP.SpriteDescriptorIndex].ImageY;
+          SpriteRenderState.ClipMaskX := Terrain.River^[MAP.SpriteDescriptorIndex].MaskX;
+          SpriteRenderState.ClipMaskY := Terrain.River^[MAP.SpriteDescriptorIndex].MaskY;
           SourceDC := MAP.GroundAtlasDC;
         end;
       4:
         begin
           MAP.SpriteDescriptorIndex := SpriteOrActorIndex;
-          Draw.ClipHeight :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
-          Draw.ClipWidth :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
-          Draw.ClipSourceX :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
-          Draw.ClipSourceY :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
-          Draw.ClipMaskX :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
-          Draw.ClipMaskY :=
-            SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-          SourceDC := MAP.BitmapCanvases.Values[SpriteMetrics^[
+          SpriteRenderState.ClipHeight :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].Height;
+          SpriteRenderState.ClipWidth :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].Width;
+          SpriteRenderState.ClipSourceX :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceX;
+          SpriteRenderState.ClipSourceY :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].SourceY;
+          SpriteRenderState.ClipMaskX :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
+          SpriteRenderState.ClipMaskY :=
+            MAP.ActorSpriteMetricsTablePtr^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
+          SourceDC := MAP.BitmapCanvases.Values[MAP.ActorSpriteMetricsTablePtr^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
     end;
     BitBlt(
-      MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      SourceDC, Draw.ClipMaskX, Draw.ClipMaskY, SRCAND);
+      MAP.MainMapCanvasHandle, SpriteRenderState.ClipX, SpriteRenderState.ClipY, SpriteRenderState.ClipWidth,
+        SpriteRenderState.ClipHeight,
+      SourceDC, SpriteRenderState.ClipMaskX, SpriteRenderState.ClipMaskY, SRCAND);
     BitBlt(
-      MAP.MainMapCanvasHandle, Draw.ClipX, Draw.ClipY, Draw.ClipWidth, Draw.ClipHeight,
-      SourceDC, Draw.ClipSourceX, Draw.ClipSourceY, SRCINVERT);
+      MAP.MainMapCanvasHandle, SpriteRenderState.ClipX, SpriteRenderState.ClipY, SpriteRenderState.ClipWidth,
+        SpriteRenderState.ClipHeight,
+      SourceDC, SpriteRenderState.ClipSourceX, SpriteRenderState.ClipSourceY, SRCINVERT);
     if DrawTerrainOcclusion = 1 then
     begin
       if Slots^[SpriteOrActorIndex].Kind <> MAP.DiscoActorKind then
@@ -1741,97 +1729,111 @@ begin
           SampleY := OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].TileY + TileY;
           if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
           begin
-            Draw.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
-            if Draw.Kind < 254 then
+            SpriteRenderState.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
+            if SpriteRenderState.Kind < 254 then
             begin
-              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
+              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@SpriteRenderState.Kind)^,
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-              Draw.Pattern := TileRenderDefs^[Draw.Kind].FirstObjectIndex +
-                Frame mod TileRenderDefs^[Draw.Kind].FramePeriod;
+              SpriteRenderState.Pattern := TileRenderDefs^[SpriteRenderState.Kind].FirstObjectIndex +
+                Frame mod TileRenderDefs^[SpriteRenderState.Kind].FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> FlatTerrainSlopeKind) and
-                (Patterns^[Draw.Pattern].Behind = 1) then
+                (Patterns^[SpriteRenderState.Pattern].Behind = 1) then
               begin
-                Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
-                Draw.DrawHeight := TileData.Height;
-                Draw.MaskX := TileData.MaskX;
-                Draw.MaskY := TileData.MaskY;
-                Draw.SourceX := TileData.SourceX;
-                Draw.SourceY := TileData.SourceY;
-                Draw.Width := TileData.Width;
-                Draw.OffsetX := TileData.OffsetX;
+                SpriteRenderState.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
+                SpriteRenderState.DrawHeight := TileData.Height;
+                SpriteRenderState.MaskX := TileData.MaskX;
+                SpriteRenderState.MaskY := TileData.MaskY;
+                SpriteRenderState.SourceX := TileData.SourceX;
+                SpriteRenderState.SourceY := TileData.SourceY;
+                SpriteRenderState.Width := TileData.Width;
+                SpriteRenderState.OffsetX := TileData.OffsetX;
                 case DATEN.MapFacing of
                   0:
                     begin
-                      Draw.Left :=
+                      SpriteRenderState.Left :=
                         MAP.ProjectedTileColumn * 64 +
                         (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (MAP.ProjectedTileRow and 1)) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                      Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
+                      SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                        MAP.ProjectedTileRow) * 16;
+                      SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX +
+                        Integer(MAP.ViewportParityBias) * 32;
                     end;
                   2:
                     begin
-                      Draw.Left :=
+                      SpriteRenderState.Left :=
                         MAP.ProjectedTileColumn * 64 +
                         (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                      Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
+                      SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                        MAP.ProjectedTileRow) * 16;
+                      SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX -
+                        Integer(MAP.ViewportParityBias) * 32;
                     end;
                   3:
                     begin
-                      Draw.Left :=
+                      SpriteRenderState.Left :=
                         MAP.ProjectedTileColumn * 64 +
                         (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                      Draw.Left := Draw.Left + Draw.OffsetX;
-                      Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
+                      SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                        MAP.ProjectedTileRow) * 16;
+                      SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX;
+                      SpriteRenderState.BaseY := Integer(MAP.ViewportParityBias) * 16 + SpriteRenderState.BaseY;
                     end;
                   1:
                     begin
-                      Draw.Left :=
+                      SpriteRenderState.Left :=
                         MAP.ProjectedTileColumn * 64 +
                         (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX +
                           (1 - (MAP.ProjectedTileRow and 1))) * 32;
-                      Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                      Draw.Left := Draw.Left + Draw.OffsetX;
-                      Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
+                      SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                        MAP.ProjectedTileRow) * 16;
+                      SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX;
+                      SpriteRenderState.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + SpriteRenderState.BaseY;
                     end;
                 end;
-                Draw.Elevation := (Draw.Height - 1) * 9 + TileData.HeightBias;
-                Draw.Top := Draw.BaseY - Draw.Elevation - 25;
-                if (Draw.ClipHeight + Draw.ClipY > Draw.Top) and (Draw.ClipX + Draw.ClipWidth > Draw.Left) and
-                  (Draw.Left + Draw.Width > Draw.ClipX) then
+                SpriteRenderState.Elevation := (SpriteRenderState.Height - 1) * 9 + TileData.HeightBias;
+                SpriteRenderState.Top := SpriteRenderState.BaseY - SpriteRenderState.Elevation - 25;
+                if (SpriteRenderState.ClipHeight + SpriteRenderState.ClipY > SpriteRenderState.Top) and
+                  (SpriteRenderState.ClipX + SpriteRenderState.ClipWidth > SpriteRenderState.Left) and
+                  (SpriteRenderState.Left + SpriteRenderState.Width > SpriteRenderState.ClipX) then
                 begin
-                  if Draw.Left > Draw.ClipX then
-                    Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX)
-                  else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
+                  if SpriteRenderState.Left > SpriteRenderState.ClipX then
+                    SpriteRenderState.Width := SpriteRenderState.ClipWidth - (SpriteRenderState.Left -
+                      SpriteRenderState.ClipX)
+                  else if SpriteRenderState.Left + SpriteRenderState.Width < SpriteRenderState.ClipX +
+                    SpriteRenderState.ClipWidth then
                   begin
-                    Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;
-                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
-                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
-                    Draw.Left := Draw.ClipX;
+                    SpriteRenderState.Width := SpriteRenderState.Width + SpriteRenderState.Left - SpriteRenderState.ClipX;
+                    SpriteRenderState.MaskX := SpriteRenderState.MaskX + SpriteRenderState.ClipX - SpriteRenderState.Left;
+                    SpriteRenderState.SourceX := SpriteRenderState.SourceX + SpriteRenderState.ClipX -
+                      SpriteRenderState.Left;
+                    SpriteRenderState.Left := SpriteRenderState.ClipX;
                   end
                   else
                   begin
-                    Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
-                    Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
-                    Draw.Width := Draw.ClipWidth;
-                    Draw.Left := Draw.ClipX;
+                    SpriteRenderState.MaskX := SpriteRenderState.MaskX + SpriteRenderState.ClipX - SpriteRenderState.Left;
+                    SpriteRenderState.SourceX := SpriteRenderState.SourceX + SpriteRenderState.ClipX -
+                      SpriteRenderState.Left;
+                    SpriteRenderState.Width := SpriteRenderState.ClipWidth;
+                    SpriteRenderState.Left := SpriteRenderState.ClipX;
                   end;
-                  if Draw.Top > Draw.ClipY then
-                    Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY)
+                  if SpriteRenderState.Top > SpriteRenderState.ClipY then
+                    SpriteRenderState.DrawHeight := SpriteRenderState.ClipHeight - (SpriteRenderState.Top -
+                      SpriteRenderState.ClipY)
                   else
                   begin
-                    Draw.DrawHeight := Draw.ClipHeight;
-                    Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
-                    Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
-                    Draw.Top := Draw.ClipY;
+                    SpriteRenderState.DrawHeight := SpriteRenderState.ClipHeight;
+                    SpriteRenderState.MaskY := SpriteRenderState.MaskY + SpriteRenderState.ClipY - SpriteRenderState.Top;
+                    SpriteRenderState.SourceY := SpriteRenderState.SourceY + SpriteRenderState.ClipY - SpriteRenderState.Top;
+                    SpriteRenderState.Top := SpriteRenderState.ClipY;
                   end;
                   BitBlt(
-                    MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.MaskX, Draw.MaskY, SRCAND);
+                    MAP.MainMapCanvasHandle, SpriteRenderState.Left, SpriteRenderState.Top, SpriteRenderState.Width,
+                      SpriteRenderState.DrawHeight,
+                    MAP.HouseAtlasDC, SpriteRenderState.MaskX, SpriteRenderState.MaskY, SRCAND);
                   BitBlt(
-                    MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                    MAP.HouseAtlasDC, Draw.SourceX, Draw.SourceY, SRCINVERT);
+                    MAP.MainMapCanvasHandle, SpriteRenderState.Left, SpriteRenderState.Top, SpriteRenderState.Width,
+                      SpriteRenderState.DrawHeight,
+                    MAP.HouseAtlasDC, SpriteRenderState.SourceX, SpriteRenderState.SourceY, SRCINVERT);
                 end;
               end;
             end;
@@ -1843,121 +1845,139 @@ begin
         SampleY := OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].TileY + TileY;
         if (SampleX > 0) and (SampleX < MAP.LastMapTileIndex) and (SampleY > 0) and (SampleY < MAP.LastMapTileIndex) then
         begin
-          Draw.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
-          if Draw.Kind < 254 then
+          SpriteRenderState.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
+          if SpriteRenderState.Kind < 254 then
           begin
-            Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Draw.Kind)^,
+            Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@SpriteRenderState.Kind)^,
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-            Draw.Pattern := TileRenderDefs^[Draw.Kind].FirstObjectIndex +
-              Frame mod TileRenderDefs^[Draw.Kind].FramePeriod;
-            if (Patterns^[Draw.Pattern].Occlusion <> 1) and
+            SpriteRenderState.Pattern := TileRenderDefs^[SpriteRenderState.Kind].FirstObjectIndex +
+              Frame mod TileRenderDefs^[SpriteRenderState.Kind].FramePeriod;
+            if (Patterns^[SpriteRenderState.Pattern].Occlusion <> 1) and
               not ((Slots^[SpriteOrActorIndex].Kind >= MAP.FirstRoadTrafficActorKind) and
                 (Slots^[SpriteOrActorIndex].Kind <= MAP.LastRoadTrafficActorKind) and
-                (Patterns^[Draw.Pattern].Occlusion = 2)) then
+                (Patterns^[SpriteRenderState.Pattern].Occlusion = 2)) then
             begin
-              Draw.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
-              Draw.Sheet := SmallInt(TileRenderDefs^[Draw.Kind].ObjectSheetIndex);
-              Draw.DrawHeight := Patterns^[Draw.Pattern].Height;
-              Draw.MaskX := Patterns^[Draw.Pattern].AndX;
-              Draw.MaskY := Patterns^[Draw.Pattern].AndY;
-              Draw.SourceX := Patterns^[Draw.Pattern].XorX;
-              Draw.SourceY := Patterns^[Draw.Pattern].XorY;
-              Draw.Width := Patterns^[Draw.Pattern].Width;
-              Draw.OffsetX := Patterns^[Draw.Pattern].ShiftX;
+              SpriteRenderState.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
+              SpriteRenderState.Sheet := SmallInt(TileRenderDefs^[SpriteRenderState.Kind].ObjectSheetIndex);
+              SpriteRenderState.DrawHeight := Patterns^[SpriteRenderState.Pattern].Height;
+              SpriteRenderState.MaskX := Patterns^[SpriteRenderState.Pattern].AndX;
+              SpriteRenderState.MaskY := Patterns^[SpriteRenderState.Pattern].AndY;
+              SpriteRenderState.SourceX := Patterns^[SpriteRenderState.Pattern].XorX;
+              SpriteRenderState.SourceY := Patterns^[SpriteRenderState.Pattern].XorY;
+              SpriteRenderState.Width := Patterns^[SpriteRenderState.Pattern].Width;
+              SpriteRenderState.OffsetX := Patterns^[SpriteRenderState.Pattern].ShiftX;
               case DATEN.MapFacing of
                 0:
                   begin
-                    Draw.Left :=
+                    SpriteRenderState.Left :=
                       MAP.ProjectedTileColumn * 64 +
                       (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX + (MAP.ProjectedTileRow and 1)) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX + Integer(MAP.ViewportParityBias) * 32;
+                    SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                      MAP.ProjectedTileRow) * 16;
+                    SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX +
+                      Integer(MAP.ViewportParityBias) * 32;
                   end;
                 2:
                   begin
-                    Draw.Left :=
+                    SpriteRenderState.Left :=
                       MAP.ProjectedTileColumn * 64 +
                       (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX - Integer(MAP.ViewportParityBias) * 32;
+                    SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                      MAP.ProjectedTileRow) * 16;
+                    SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX -
+                      Integer(MAP.ViewportParityBias) * 32;
                   end;
                 3:
                   begin
-                    Draw.Left :=
+                    SpriteRenderState.Left :=
                       MAP.ProjectedTileColumn * 64 +
                       (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX - (MAP.ProjectedTileRow and 1)) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX;
-                    Draw.BaseY := Integer(MAP.ViewportParityBias) * 16 + Draw.BaseY;
+                    SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                      MAP.ProjectedTileRow) * 16;
+                    SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX;
+                    SpriteRenderState.BaseY := Integer(MAP.ViewportParityBias) * 16 + SpriteRenderState.BaseY;
                   end;
                 1:
                   begin
-                    Draw.Left :=
+                    SpriteRenderState.Left :=
                       MAP.ProjectedTileColumn * 64 +
                       (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridX +
                         (1 - (MAP.ProjectedTileRow and 1))) * 32;
-                    Draw.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY + MAP.ProjectedTileRow) * 16;
-                    Draw.Left := Draw.Left + Draw.OffsetX;
-                    Draw.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + Draw.BaseY;
+                    SpriteRenderState.BaseY := (OcclusionTileOffsets[DATEN.MapFacing, OcclusionIndex].GridY +
+                      MAP.ProjectedTileRow) * 16;
+                    SpriteRenderState.Left := SpriteRenderState.Left + SpriteRenderState.OffsetX;
+                    SpriteRenderState.BaseY := (1 - Integer(MAP.ViewportParityBias)) * 16 + SpriteRenderState.BaseY;
                   end;
               end;
-              Draw.Elevation := (Draw.Height - 1) * 9 + Patterns^[Draw.Pattern].Lift;
-              Draw.Top := Draw.BaseY - Draw.Elevation - 25;
-              if (Draw.ClipHeight + Draw.ClipY > Draw.Top) and (Draw.ClipX + Draw.ClipWidth > Draw.Left) and
-                (Draw.Left + Draw.Width > Draw.ClipX) then
+              SpriteRenderState.Elevation := (SpriteRenderState.Height - 1) * 9 + Patterns^[SpriteRenderState.Pattern].Lift;
+              SpriteRenderState.Top := SpriteRenderState.BaseY - SpriteRenderState.Elevation - 25;
+              if (SpriteRenderState.ClipHeight + SpriteRenderState.ClipY > SpriteRenderState.Top) and
+                (SpriteRenderState.ClipX + SpriteRenderState.ClipWidth > SpriteRenderState.Left) and
+                (SpriteRenderState.Left + SpriteRenderState.Width > SpriteRenderState.ClipX) then
               begin
-                if Draw.Left > Draw.ClipX then
+                if SpriteRenderState.Left > SpriteRenderState.ClipX then
                 begin
-                  if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
+                  if SpriteRenderState.Left + SpriteRenderState.Width < SpriteRenderState.ClipX +
+                    SpriteRenderState.ClipWidth then
                   begin
                     { Already inside the clip. }
                   end
                   else
-                    Draw.Width := Draw.ClipWidth - (Draw.Left - Draw.ClipX);
+                    SpriteRenderState.Width := SpriteRenderState.ClipWidth - (SpriteRenderState.Left -
+                      SpriteRenderState.ClipX);
                 end
-                else if Draw.Left + Draw.Width < Draw.ClipX + Draw.ClipWidth then
+                else if SpriteRenderState.Left + SpriteRenderState.Width < SpriteRenderState.ClipX +
+                  SpriteRenderState.ClipWidth then
                 begin
-                  Draw.Width := Draw.Width + Draw.Left - Draw.ClipX;
-                  Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
-                  Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
-                  Draw.Left := Draw.ClipX;
+                  SpriteRenderState.Width := SpriteRenderState.Width + SpriteRenderState.Left - SpriteRenderState.ClipX;
+                  SpriteRenderState.MaskX := SpriteRenderState.MaskX + SpriteRenderState.ClipX - SpriteRenderState.Left;
+                  SpriteRenderState.SourceX := SpriteRenderState.SourceX + SpriteRenderState.ClipX - SpriteRenderState.Left;
+                  SpriteRenderState.Left := SpriteRenderState.ClipX;
                 end
                 else
                 begin
-                  Draw.MaskX := Draw.MaskX + Draw.ClipX - Draw.Left;
-                  Draw.SourceX := Draw.SourceX + Draw.ClipX - Draw.Left;
-                  Draw.Width := Draw.ClipWidth;
-                  Draw.Left := Draw.ClipX;
+                  SpriteRenderState.MaskX := SpriteRenderState.MaskX + SpriteRenderState.ClipX - SpriteRenderState.Left;
+                  SpriteRenderState.SourceX := SpriteRenderState.SourceX + SpriteRenderState.ClipX - SpriteRenderState.Left;
+                  SpriteRenderState.Width := SpriteRenderState.ClipWidth;
+                  SpriteRenderState.Left := SpriteRenderState.ClipX;
                 end;
-                if Draw.Top > Draw.ClipY then
+                if SpriteRenderState.Top > SpriteRenderState.ClipY then
                 begin
-                  if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then
+                  if SpriteRenderState.Top + SpriteRenderState.DrawHeight < SpriteRenderState.ClipY +
+                    SpriteRenderState.ClipHeight then
                   begin
                     { Already inside the clip. }
                   end
                   else
-                    Draw.DrawHeight := Draw.ClipHeight - (Draw.Top - Draw.ClipY);
+                    SpriteRenderState.DrawHeight := SpriteRenderState.ClipHeight - (SpriteRenderState.Top -
+                      SpriteRenderState.ClipY);
                 end
-                else if Draw.Top + Draw.DrawHeight < Draw.ClipY + Draw.ClipHeight then
+                else if SpriteRenderState.Top + SpriteRenderState.DrawHeight < SpriteRenderState.ClipY +
+                  SpriteRenderState.ClipHeight then
                 begin
-                  Draw.DrawHeight := Draw.DrawHeight + Draw.Top - Draw.ClipY;
-                  Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
-                  Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
-                  Draw.Top := Draw.ClipY;
+                  SpriteRenderState.DrawHeight := SpriteRenderState.DrawHeight + SpriteRenderState.Top -
+                    SpriteRenderState.ClipY;
+                  SpriteRenderState.MaskY := SpriteRenderState.MaskY + SpriteRenderState.ClipY - SpriteRenderState.Top;
+                  SpriteRenderState.SourceY := SpriteRenderState.SourceY + SpriteRenderState.ClipY - SpriteRenderState.Top;
+                  SpriteRenderState.Top := SpriteRenderState.ClipY;
                 end
                 else
                 begin
-                  Draw.DrawHeight := Draw.ClipHeight;
-                  Draw.MaskY := Draw.MaskY + Draw.ClipY - Draw.Top;
-                  Draw.SourceY := Draw.SourceY + Draw.ClipY - Draw.Top;
-                  Draw.Top := Draw.ClipY;
+                  SpriteRenderState.DrawHeight := SpriteRenderState.ClipHeight;
+                  SpriteRenderState.MaskY := SpriteRenderState.MaskY + SpriteRenderState.ClipY - SpriteRenderState.Top;
+                  SpriteRenderState.SourceY := SpriteRenderState.SourceY + SpriteRenderState.ClipY - SpriteRenderState.Top;
+                  SpriteRenderState.Top := SpriteRenderState.ClipY;
                 end;
                 BitBlt(
-                  MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                  MAP.BitmapCanvases.Values[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCAND);
+                  MAP.MainMapCanvasHandle, SpriteRenderState.Left, SpriteRenderState.Top, SpriteRenderState.Width,
+                    SpriteRenderState.DrawHeight,
+                  MAP.BitmapCanvases.Values[SpriteRenderState.Sheet], SpriteRenderState.MaskX, SpriteRenderState.MaskY,
+                    SRCAND);
                 BitBlt(
-                  MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                  MAP.BitmapCanvases.Values[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCINVERT);
+                  MAP.MainMapCanvasHandle, SpriteRenderState.Left, SpriteRenderState.Top, SpriteRenderState.Width,
+                    SpriteRenderState.DrawHeight,
+                  MAP.BitmapCanvases.Values[SpriteRenderState.Sheet], SpriteRenderState.SourceX,
+                    SpriteRenderState.SourceY, SRCINVERT);
               end;
             end;
           end;
@@ -1966,7 +1986,8 @@ begin
     end;
   end
   else
-    GFX.DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild, GFX.FontTitle, Draw.ClipX, Draw.ClipY,
+    GFX.DrawBitmapText(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild, GFX.FontTitle, SpriteRenderState.ClipX,
+      SpriteRenderState.ClipY,
       100, 0, TextAlignLeft, GFX.FormatScaledInteger(Slots^[SpriteOrActorIndex].KindSpecificValue) +
         ' ' + MAP.SharedTextPointers.CurrencyTextPtr^);
 end;
@@ -2044,9 +2065,9 @@ begin
         Word(Slots^[ActorIndex].KindSpecificValue)].Direction] +
     155 + (Integer(Slots^[ActorIndex].Kind) - MAP.FirstRoadTrafficActorKind) * 8;
   ActorSpriteHalfWidth :=
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Height div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX :=
     Integer(ActorFrameTable^[FacingFrameRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificState],
         Word(Slots^[ActorIndex].KindSpecificValue)].PixelOffsetX) - Integer(ActorSpriteHalfWidth);
@@ -2548,26 +2569,26 @@ begin
   case Slots^[ActorIndex].Kind of
     MAP.HarborShip1ActorKind:
       Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-        CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+        MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
           Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 307;
     MAP.HarborShip2ActorKind:
       Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-        CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+        MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
           Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 307 + 8;
     MAP.HarborShip3ActorKind:
       Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-        CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+        MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
           Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 307 + 16;
   end;
   ActorSpriteHalfWidth :=
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Height div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX :=
-    CompactActorFrames^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
+    MAP.CompactActorFrameTablePtr^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   Slots^[ActorIndex].PixelOffsetY :=
-    CompactActorFrames^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
+    MAP.CompactActorFrameTablePtr^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].Y - MAP.SpriteHalfHeight;
 end;
 
@@ -2579,21 +2600,21 @@ begin
   case Slots^[ActorIndex].Kind of
     MAP.Surfer1ActorKind:
       Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-        CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+        MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
           Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 291;
     MAP.Surfer2ActorKind:
       Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-        CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+        MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
           Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 291 + 8;
   end;
   Slots^[ActorIndex].PixelOffsetX :=
-    CompactActorFrames^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
+    MAP.CompactActorFrameTablePtr^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].X -
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   Slots^[ActorIndex].PixelOffsetY :=
-    CompactActorFrames^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
+    MAP.CompactActorFrameTablePtr^[SpriteOffsets[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].Y -
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Height div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Height div 2;
 end;
 
 {$F-}
@@ -2608,23 +2629,23 @@ begin
         MAP.Airplane1ActorKind:
           begin
             Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[10, 0].Direction] + 107;
+              MAP.ActorCoordinateFrameTablePtr^[10, 0].Direction] + 107;
             Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[10, 0].Direction] + 131;
+              MAP.ActorCoordinateFrameTablePtr^[10, 0].Direction] + 131;
           end;
         MAP.Airplane2ActorKind:
           begin
             Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[10, 0].Direction] + 107 + 8;
+              MAP.ActorCoordinateFrameTablePtr^[10, 0].Direction] + 107 + 8;
             Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[10, 0].Direction] + 131 + 8;
+              MAP.ActorCoordinateFrameTablePtr^[10, 0].Direction] + 131 + 8;
           end;
         MAP.Airplane3ActorKind:
           begin
             Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[10, 0].Direction] + 107 + 16;
+              MAP.ActorCoordinateFrameTablePtr^[10, 0].Direction] + 107 + 16;
             Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[10, 0].Direction] + 131 + 16;
+              MAP.ActorCoordinateFrameTablePtr^[10, 0].Direction] + 131 + 16;
           end;
       end;
     35:
@@ -2632,23 +2653,23 @@ begin
         MAP.Airplane1ActorKind:
           begin
             Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[13, 0].Direction] + 107;
+              MAP.ActorCoordinateFrameTablePtr^[13, 0].Direction] + 107;
             Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[13, 0].Direction] + 131;
+              MAP.ActorCoordinateFrameTablePtr^[13, 0].Direction] + 131;
           end;
         MAP.Airplane2ActorKind:
           begin
             Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[13, 0].Direction] + 107 + 8;
+              MAP.ActorCoordinateFrameTablePtr^[13, 0].Direction] + 107 + 8;
             Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[13, 0].Direction] + 131 + 8;
+              MAP.ActorCoordinateFrameTablePtr^[13, 0].Direction] + 131 + 8;
           end;
         MAP.Airplane3ActorKind:
           begin
             Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[13, 0].Direction] + 107 + 16;
+              MAP.ActorCoordinateFrameTablePtr^[13, 0].Direction] + 107 + 16;
             Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-              CoordinateFrameBanks^[13, 0].Direction] + 131 + 16;
+              MAP.ActorCoordinateFrameTablePtr^[13, 0].Direction] + 131 + 16;
           end;
       end;
   else
@@ -2656,28 +2677,28 @@ begin
       MAP.Airplane1ActorKind:
         begin
           Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-            CoordinateFrameBanks^[Slots^[ActorIndex].KindSpecificState,
+            MAP.ActorCoordinateFrameTablePtr^[Slots^[ActorIndex].KindSpecificState,
               Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 107;
           Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-            CoordinateFrameBanks^[Slots^[ActorIndex].KindSpecificState,
+            MAP.ActorCoordinateFrameTablePtr^[Slots^[ActorIndex].KindSpecificState,
               Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 131;
         end;
       MAP.Airplane2ActorKind:
         begin
           Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-            CoordinateFrameBanks^[Slots^[ActorIndex].KindSpecificState,
+            MAP.ActorCoordinateFrameTablePtr^[Slots^[ActorIndex].KindSpecificState,
               Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 107 + 8;
           Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-            CoordinateFrameBanks^[Slots^[ActorIndex].KindSpecificState,
+            MAP.ActorCoordinateFrameTablePtr^[Slots^[ActorIndex].KindSpecificState,
               Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 131 + 8;
         end;
       MAP.Airplane3ActorKind:
         begin
           Slots^[ActorIndex].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-            CoordinateFrameBanks^[Slots^[ActorIndex].KindSpecificState,
+            MAP.ActorCoordinateFrameTablePtr^[Slots^[ActorIndex].KindSpecificState,
               Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 107 + 16;
           Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex := SpriteOffsets[DATEN.MapFacing,
-            CoordinateFrameBanks^[Slots^[ActorIndex].KindSpecificState,
+            MAP.ActorCoordinateFrameTablePtr^[Slots^[ActorIndex].KindSpecificState,
               Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 131 + 16;
         end;
     end;
@@ -2691,22 +2712,22 @@ end;
 procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 begin
   Slots^[ActorIndex].SpriteIndex :=
-    SpriteOffsets[DATEN.MapFacing, CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+    SpriteOffsets[DATEN.MapFacing, MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
         Word(Slots^[ActorIndex].KindSpecificValue)].Direction] +
     408 + ((Slots^[ActorIndex].KindSpecificValue +
         LongInt(Integer(Slots^[ActorIndex].KindSpecificTailWord))) and 1) * 8;
   ActorSpriteHalfWidth :=
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Width div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Width div 2;
   MAP.SpriteHalfHeight :=
-    SpriteMetrics^[Slots^[ActorIndex].SpriteIndex].Height div 2;
+    MAP.ActorSpriteMetricsTablePtr^[Slots^[ActorIndex].SpriteIndex].Height div 2;
   Slots^[ActorIndex].PixelOffsetX :=
-    CoordinateFrameBanks^[
+    MAP.ActorCoordinateFrameTablePtr^[
       MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   { kept: both arms store the same PixelOffsetY, but merging them changes the generated code. }
   if Slots^[ActorIndex].KindSpecificFirstWord = 1 then
     Slots^[ActorIndex].PixelOffsetY :=
-      CoordinateFrameBanks^[
+      MAP.ActorCoordinateFrameTablePtr^[
         MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
         Word(Slots^[ActorIndex].KindSpecificValue)].Y -
       Integer(Slots^[ActorIndex].KindSpecificTailWord) - 5 +
@@ -2714,21 +2735,21 @@ begin
           SignedSlots^[ActorIndex].TileY)) - MAP.SpriteHalfHeight
   else
     Slots^[ActorIndex].PixelOffsetY :=
-      CoordinateFrameBanks^[
+      MAP.ActorCoordinateFrameTablePtr^[
         MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
         Word(Slots^[ActorIndex].KindSpecificValue)].Y -
       Integer(Slots^[ActorIndex].KindSpecificTailWord) - 5 +
       Integer(GFX.GetMaxCellHeight(SignedSlots^[ActorIndex].TileX,
           SignedSlots^[ActorIndex].TileY)) - MAP.SpriteHalfHeight;
   Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex :=
-    SpriteOffsets[DATEN.MapFacing, CompactActorFrames^[Slots^[ActorIndex].KindSpecificSelector,
+    SpriteOffsets[DATEN.MapFacing, MAP.CompactActorFrameTablePtr^[Slots^[ActorIndex].KindSpecificSelector,
         Word(Slots^[ActorIndex].KindSpecificValue)].Direction] + 408 + 16;
   Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetX :=
-    CoordinateFrameBanks^[
+    MAP.ActorCoordinateFrameTablePtr^[
       MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].X - Integer(ActorSpriteHalfWidth);
   Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].PixelOffsetY :=
-    CoordinateFrameBanks^[
+    MAP.ActorCoordinateFrameTablePtr^[
       MotionRows[DATEN.MapFacing, Slots^[ActorIndex].KindSpecificSelector],
       Word(Slots^[ActorIndex].KindSpecificValue)].Y - MAP.SpriteHalfHeight + 5;
 end;
@@ -2954,7 +2975,7 @@ begin
       Halt(0);
     for SpriteWordIndex := 0 to SpriteWordCount - 1 do
     begin
-      SpriteMetrics^[RowIndex].Values[SpriteWordIndex] :=
+      MAP.ActorSpriteMetricsTablePtr^[RowIndex].Values[SpriteWordIndex] :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
@@ -3007,13 +3028,13 @@ begin
         ReadLn(AnimationFile, DataLine)
       else
         Halt(0);
-      CoordinateFrameBanks^[RowIndex, EntryIndex].X :=
+      MAP.ActorCoordinateFrameTablePtr^[RowIndex, EntryIndex].X :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      CoordinateFrameBanks^[RowIndex, EntryIndex].Y :=
+      MAP.ActorCoordinateFrameTablePtr^[RowIndex, EntryIndex].Y :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      CoordinateFrameBanks^[RowIndex, EntryIndex].Direction :=
+      MAP.ActorCoordinateFrameTablePtr^[RowIndex, EntryIndex].Direction :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;
@@ -3027,13 +3048,13 @@ begin
         ReadLn(AnimationFile, DataLine)
       else
         Halt(0);
-      CompactActorFrames^[RowIndex, EntryIndex].X :=
+      MAP.CompactActorFrameTablePtr^[RowIndex, EntryIndex].X :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      CompactActorFrames^[RowIndex, EntryIndex].Y :=
+      MAP.CompactActorFrameTablePtr^[RowIndex, EntryIndex].Y :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
-      CompactActorFrames^[RowIndex, EntryIndex].Direction :=
+      MAP.CompactActorFrameTablePtr^[RowIndex, EntryIndex].Direction :=
         StrToInt(Copy(DataLine, 1, AnimationFieldWidth));
       Delete(DataLine, 1, AnimationFieldWidth);
     end;

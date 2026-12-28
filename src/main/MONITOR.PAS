@@ -7,34 +7,20 @@ unit Monitor;
   Ownership and language partitions: docs/source-layout.md. }
 {$F+}
 interface
-uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
+uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UIBASE;
 type
-  TSharedMonitorMediaName = packed record Image, Video, Sound: string[12]; end;
-  TSharedMonitorMediaNames = array[0..89] of TSharedMonitorMediaName;
-  PSharedMonitorMediaNames = ^TSharedMonitorMediaNames;
-  TSharedMonitorHeader = string[30];
-  PSharedMonitorHeader = ^TSharedMonitorHeader;
-  TSharedMonitorTemplateTable = array[0..89] of string;
-  PSharedMonitorTemplateTable = ^TSharedMonitorTemplateTable;
-  { One of the 26 news queue entries (284 bytes). LoadNewsMonitorResources marks every entry
-    free (Stamp = -1, DateText 'kein Datum'). QueueNewsMessage writes the first free entry;
-    when none before the last is free it shifts entries 1..25 down one and writes entry 25. }
-  TNewsQueueEntry = packed record
-    Stamp: LongInt;
-    FirstNameIndex, SecondNameIndex: Word;
-    FirstAmount, SecondAmount: LongInt;
-    TemplateCode: SmallInt;
-    Kind: Word;
-    DateText: string;
-    case Boolean of
-      False: (EventPoint, PreviousViewportOrigin: LongInt);
-      True: (EventX, EventY, PreviousViewportX, PreviousViewportY: Word);
-  end;
+  TSharedMonitorMediaName = UIBASE.TSharedMonitorMediaName;
+  TSharedMonitorMediaNames = UIBASE.TSharedMonitorMediaNames;
+  PSharedMonitorMediaNames = UIBASE.PSharedMonitorMediaNames;
+  TSharedMonitorHeader = UIBASE.TSharedMonitorHeader;
+  PSharedMonitorHeader = UIBASE.PSharedMonitorHeader;
+  TSharedMonitorTemplateTable = UIBASE.TSharedMonitorTemplateTable;
+  PSharedMonitorTemplateTable = UIBASE.PSharedMonitorTemplateTable;
+  TNewsQueueEntry = UIBASE.TNewsQueueEntry;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
-  TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
-  PNewsQueueStorage = ^TNewsQueueStorage;
+  TNewsQueueStorage = UIBASE.TNewsQueueStorage;
+  PNewsQueueStorage = UIBASE.PNewsQueueStorage;
 const
-  NewsQueueEntrySizeCheck = 1 div Ord(SizeOf(TNewsQueueEntry) = 284);
   NewsCategoryByMessageKind: array[0..89] of Word = (
     0, 0, 0, 255, 2, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 255, 255,
@@ -118,12 +104,12 @@ uses {$IFDEF PLUS}ACHIEVE, PLUSVIEW, LANGAME, LANSTATE, {$ENDIF}
   WINPROCS, STATEIO, SESSION, MODEBAR, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPCURS, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM,
-  OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE;
+  OBJEKT, SOUND, BAUEN, MAP, UEMAP2;
 {$ELSE}
 uses WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, SESSION, DATEN, MODEBAR, TIMEEVNT, BAUMENU,
   MIDIPLAY, MAPCURS, SCHIRM, ENDE, COMMONTX, AUKTION, SABOTAGE, MAPTOOLS, GFX, INFOBOXU, DATMENU,
   KOMPASS, DARSTELL, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP,
-  ANIM, OBJEKT, SOUND, WAVEFX, BAUEN, MAP, UEMAP2, UIBASE;
+  ANIM, OBJEKT, SOUND, WAVEFX, BAUEN, MAP, UEMAP2;
 {$ENDIF}
 const
   LastNewsQueueIndex = 25;
@@ -145,9 +131,6 @@ const
 var
   TV: TFernseher absolute MAP.MonitorFormPtr;
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
-  Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
-  MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
-  Templates: array[0..2] of PSharedMonitorTemplateTable absolute MAP.NewsTemplateTablePtrs;
 {$IFDEF PLUS}
   LastAutoSave: LongWord;
 {$ENDIF}
@@ -245,19 +228,23 @@ begin
   Unused.UnusedSecondWord := 0;
   Unused.UnusedFirstWord := 0;
   repeat
-    case Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] of
+    case MAP.NewsTemplateTablePtrs[MAP.NewsQueuePtr^[NewsIndex].TemplateCode mod 3]^[MAP.NewsQueuePtr^[
+      NewsIndex].TemplateCode div 3][TemplateCharIndex] of
       '&':
         begin
           Inc(TemplateCharIndex);
-          case Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] of
+          case MAP.NewsTemplateTablePtrs[MAP.NewsQueuePtr^[NewsIndex].TemplateCode mod 3]^[MAP.NewsQueuePtr^[
+            NewsIndex].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
-                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[NewsIndex].FirstNameIndex];
+                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[MAP.NewsQueuePtr^[
+                  NewsIndex].FirstNameIndex];
                 Inc(TemplateCharIndex);
               end;
             '2':
               begin
-                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[Queue^[NewsIndex].SecondNameIndex];
+                FormattedMessage := FormattedMessage + DATEN.TileOwnerDisplayNames[MAP.NewsQueuePtr^[
+                  NewsIndex].SecondNameIndex];
                 Inc(TemplateCharIndex);
               end;
           end;
@@ -266,15 +253,16 @@ begin
       '}':
         begin
           Inc(TemplateCharIndex);
-          case Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] of
+          case MAP.NewsTemplateTablePtrs[MAP.NewsQueuePtr^[NewsIndex].TemplateCode mod 3]^[MAP.NewsQueuePtr^[
+            NewsIndex].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
-                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[NewsIndex].FirstAmount);
+                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(MAP.NewsQueuePtr^[NewsIndex].FirstAmount);
                 Inc(TemplateCharIndex);
               end;
             '2':
               begin
-                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(Queue^[NewsIndex].SecondAmount);
+                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(MAP.NewsQueuePtr^[NewsIndex].SecondAmount);
                 Inc(TemplateCharIndex);
               end;
           end;
@@ -288,10 +276,12 @@ begin
         end;
     else
       FormattedMessage := FormattedMessage +
-        Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex];
+        MAP.NewsTemplateTablePtrs[MAP.NewsQueuePtr^[NewsIndex].TemplateCode mod 3]^[MAP.NewsQueuePtr^[
+          NewsIndex].TemplateCode div 3][TemplateCharIndex];
     end;
     Inc(TemplateCharIndex);
-  until Templates[Queue^[NewsIndex].TemplateCode mod 3]^[Queue^[NewsIndex].TemplateCode div 3][TemplateCharIndex] = '*';
+  until MAP.NewsTemplateTablePtrs[MAP.NewsQueuePtr^[NewsIndex].TemplateCode mod 3]^[MAP.NewsQueuePtr^[
+    NewsIndex].TemplateCode div 3][TemplateCharIndex] = '*';
   FormatNewsMessage := FormattedMessage;
 end;
 {$F+}
@@ -349,7 +339,7 @@ begin
   WinProcs.BitBlt(MAP.NewsDestCanvasHandle, 0, 0, MonitorWindowWidth, MonitorImageHeight,
     MAP.NewsBackCanvasHandle, 0, 0, SRCCOPY);
   MAP.NewsEntryPhotoPtr := Graphics.TBitmap.Create;
-  MAP.NewsEntryPhotoPtr.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
+  MAP.NewsEntryPhotoPtr.LoadFromFile(MAP.BitmapDirectory + MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[NewsIndex].Kind].Image);
   MAP.NewsSourceCanvasHandle := MAP.NewsEntryPhotoPtr.Canvas.Handle;
 {$IFDEF PLUS}
   MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvimage).Handle;
@@ -364,7 +354,7 @@ begin
     WinProcs.BitBlt(MAP.NewsDestCanvasHandle, MonitorControlBounds[MonitorRegionJumpToEvent].MinX,
       MonitorControlBounds[MonitorRegionJumpToEvent].MinY, 32, 32, MAP.NewsButtonStripCanvasHandle, 0, 0, SRCCOPY);
   end;
-  GFX.DrawBitmapText(TV.tvimage, GFX.FontBody, 192, 38, 135, 0, TextAlignCenter, Queue^[NewsIndex].DateText);
+  GFX.DrawBitmapText(TV.tvimage, GFX.FontBody, 192, 38, 135, 0, TextAlignCenter, MAP.NewsQueuePtr^[NewsIndex].DateText);
   GFX.DrawBitmapText(TV.tvimage, GFX.FontHighlight, 24, 214, 305, 0, TextAlignCenter, FormatNewsMessage(NewsIndex));
   TV.tvimage.Refresh;
 end;
@@ -387,23 +377,23 @@ begin
 {$ENDIF}
   MAP.NewsQueueEmptyFlag := 0;
   for SlotIndex := 0 to LastNewsQueueIndex do
-    if (Queue^[SlotIndex].Stamp = -1) or (SlotIndex = LastNewsQueueIndex) then
+    if (MAP.NewsQueuePtr^[SlotIndex].Stamp = -1) or (SlotIndex = LastNewsQueueIndex) then
     begin
       MAP.SelectedNewsIndex := SlotIndex;
       MAP.LatestNewsSlotIndex := SlotIndex;
       if SlotIndex = LastNewsQueueIndex then
         for ShiftIndex := 0 to LastNewsQueueIndex - 1 do
         begin
-          Queue^[ShiftIndex].Stamp := Queue^[ShiftIndex + 1].Stamp;
-          Queue^[ShiftIndex].FirstNameIndex := Queue^[ShiftIndex + 1].FirstNameIndex;
-          Queue^[ShiftIndex].SecondNameIndex := Queue^[ShiftIndex + 1].SecondNameIndex;
-          Queue^[ShiftIndex].FirstAmount := Queue^[ShiftIndex + 1].FirstAmount;
-          Queue^[ShiftIndex].SecondAmount := Queue^[ShiftIndex + 1].SecondAmount;
-          Queue^[ShiftIndex].TemplateCode := Queue^[ShiftIndex + 1].TemplateCode;
-          Queue^[ShiftIndex].Kind := Queue^[ShiftIndex + 1].Kind;
-          Queue^[ShiftIndex].DateText := Queue^[ShiftIndex + 1].DateText;
-          Queue^[ShiftIndex].EventPoint := Queue^[ShiftIndex + 1].EventPoint;
-          Queue^[ShiftIndex].PreviousViewportOrigin := Queue^[ShiftIndex + 1].PreviousViewportOrigin;
+          MAP.NewsQueuePtr^[ShiftIndex].Stamp := MAP.NewsQueuePtr^[ShiftIndex + 1].Stamp;
+          MAP.NewsQueuePtr^[ShiftIndex].FirstNameIndex := MAP.NewsQueuePtr^[ShiftIndex + 1].FirstNameIndex;
+          MAP.NewsQueuePtr^[ShiftIndex].SecondNameIndex := MAP.NewsQueuePtr^[ShiftIndex + 1].SecondNameIndex;
+          MAP.NewsQueuePtr^[ShiftIndex].FirstAmount := MAP.NewsQueuePtr^[ShiftIndex + 1].FirstAmount;
+          MAP.NewsQueuePtr^[ShiftIndex].SecondAmount := MAP.NewsQueuePtr^[ShiftIndex + 1].SecondAmount;
+          MAP.NewsQueuePtr^[ShiftIndex].TemplateCode := MAP.NewsQueuePtr^[ShiftIndex + 1].TemplateCode;
+          MAP.NewsQueuePtr^[ShiftIndex].Kind := MAP.NewsQueuePtr^[ShiftIndex + 1].Kind;
+          MAP.NewsQueuePtr^[ShiftIndex].DateText := MAP.NewsQueuePtr^[ShiftIndex + 1].DateText;
+          MAP.NewsQueuePtr^[ShiftIndex].EventPoint := MAP.NewsQueuePtr^[ShiftIndex + 1].EventPoint;
+          MAP.NewsQueuePtr^[ShiftIndex].PreviousViewportOrigin := MAP.NewsQueuePtr^[ShiftIndex + 1].PreviousViewportOrigin;
         end;
 {$IFDEF WIN32}
       Break;
@@ -412,16 +402,16 @@ begin
 {$ENDIF}
     end;
   MAP.NewsCenterOnEvent := Ord(CenterOnEvent);
-  Queue^[MAP.SelectedNewsIndex].Stamp := MAP.EventClock;
-  Queue^[MAP.SelectedNewsIndex].FirstNameIndex := FirstNameIndex;
-  Queue^[MAP.SelectedNewsIndex].SecondNameIndex := SecondNameIndex;
-  Queue^[MAP.SelectedNewsIndex].FirstAmount := FirstAmount;
-  Queue^[MAP.SelectedNewsIndex].SecondAmount := SecondAmount;
-  Queue^[MAP.SelectedNewsIndex].TemplateCode := Integer(MessageKind * 3) + LongInt(Random(3));
-  Queue^[MAP.SelectedNewsIndex].Kind := MessageKind;
-  Queue^[MAP.SelectedNewsIndex].DateText := GFX.PCalendarState(MAP.GameCalendar)^.FormatDate;
-  Queue^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
-  Queue^[MAP.SelectedNewsIndex].EventPoint := EventPoint;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Stamp := MAP.EventClock;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].FirstNameIndex := FirstNameIndex;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].SecondNameIndex := SecondNameIndex;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].FirstAmount := FirstAmount;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].SecondAmount := SecondAmount;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode := Integer(MessageKind * 3) + LongInt(Random(3));
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind := MessageKind;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].DateText := GFX.PCalendarState(MAP.GameCalendar)^.FormatDate;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportOrigin := MAP.PackedViewportOrigin;
+  MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventPoint := EventPoint;
 {$IFDEF PLUS}
   if LanDialogOpen then Exit; { the news button shows it later }
 {$ENDIF}
@@ -432,16 +422,16 @@ begin
         if CenterOnEvent then
         begin
           Main.RecenterMainMapViewport(
-            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
+            MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
-          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+          (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+            MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -456,16 +446,16 @@ begin
         if CenterOnEvent then
         begin
           Main.RecenterMainMapViewport(
-            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
+            MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
-          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+          (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+            MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -480,16 +470,16 @@ begin
         if CenterOnEvent then
         begin
           Main.RecenterMainMapViewport(
-            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
+            MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
-          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+          (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+            MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -504,16 +494,16 @@ begin
         if CenterOnEvent then
         begin
           Main.RecenterMainMapViewport(
-            Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
+            MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY);
           Main.Hauptbild.Refresh;
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
-          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+          (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+            MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -527,10 +517,10 @@ begin
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
         if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
-          (MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
+          (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[Queue^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
-            MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound;
+          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+            MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
         end
@@ -560,9 +550,9 @@ begin
     MAP.NewsPlaybackPhase := NewsPlaybackIdle;
     TV.Top := Integer(MAP.NewsWindowTop);
     TV.Left := Integer(MAP.NewsWindowLeft);
-    if Queue^[NewsIndex].Kind = MAP.NewsBuildingAuction then
+    if MAP.NewsQueuePtr^[NewsIndex].Kind = MAP.NewsBuildingAuction then
     begin
-      GFX.NormalizeMapPoint(Queue^[NewsIndex].EventPoint, Base);
+      GFX.NormalizeMapPoint(MAP.NewsQueuePtr^[NewsIndex].EventPoint, Base);
       StructureKind := DUMMY.ReadBoundedStructureTileKind(Integer(Base.X), Integer(Base.Y));
       for OffsetX := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Width - 1 do
         for OffsetY := 0 to GFX.PMultiTileFootprintTable(MAP.TileRenderDefinitionsPtr)^[StructureKind].Height - 1 do
@@ -605,7 +595,7 @@ begin
       MAP.NewsSourceCanvasHandle, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
       MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,
-      0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
+      0, TextAlignCenter, MAP.NewsTitleTextPtr^);
     MAP.NewsButtonStripCanvasHandle := MAP.NewsButtonStripBitmap.Canvas.Handle;
     INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
     TV.Enabled := True;
@@ -720,7 +710,8 @@ begin
     begin
       MAP.NewsCenterOnEvent := 0;
       Main.RecenterMainMapViewport(
-        Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY);
+        MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportX,
+        MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportY);
       Main.Hauptbild.Refresh;
       PlaySoundEffect(SoundButtonLow);
     end
@@ -728,7 +719,7 @@ begin
     begin
       MAP.NewsCenterOnEvent := 1;
       Main.RecenterMainMapViewport(
-        Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
+        MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY);
       Main.Hauptbild.Refresh;
       PlaySoundEffect(SoundButtonLow);
     end;
@@ -811,7 +802,7 @@ begin
     MAP.NewsSourceCanvasHandle, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
     MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,
-    0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
+    0, TextAlignCenter, MAP.NewsTitleTextPtr^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then
     DrawNewsEntry(MAP.SelectedNewsIndex);
@@ -826,7 +817,7 @@ begin
   if MAP.NewsAutoPlaybackActive = 1 then
   begin
     if (WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 3000) and (MAP.NewsSpeechStarted = 0) then
-      if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
+      if MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein' then
       begin
         if MAP.NewsSpeechOpen = 1 then
         begin
@@ -884,10 +875,10 @@ begin
     begin
       if TV.MediaPlayer2.Length = TV.MediaPlayer2.Position then
       begin
-        if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
+        if MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
         begin
           if MAP.NewsPlaybackPhase = NewsPlaybackIdle then
-            PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+            PlayMonitorVideo(MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Video);
           { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
           if (MAP.NewsPlaybackPhase <> NewsPlaybackVideoStopped) and
             (MAP.NewsPlaybackPhase <> NewsPlaybackManualBrowse) and (MAP.NewsVideoPlaying = 1) then
@@ -907,10 +898,10 @@ begin
     end
     else if WinProcs.GetTickCount - MAP.NewsPlaybackStartTick >= 6000 then
     begin
-      if MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
+      if MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Video <> 'kein' then
       begin
         if MAP.NewsPlaybackPhase = NewsPlaybackIdle then
-          PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);
+          PlayMonitorVideo(MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Video);
         { kept: the inner test repeats "NewsVideoPlaying = 1"; dropping it changes the generated code. }
         if (MAP.NewsPlaybackPhase <> NewsPlaybackVideoStopped) and
           (MAP.NewsPlaybackPhase <> NewsPlaybackManualBrowse) and (MAP.NewsVideoPlaying = 1) then
@@ -941,17 +932,17 @@ var
   DataFile: Text;
 begin
   {$I-}
-  for EntryIndex := 0 to 2 do GetMem(Templates[EntryIndex], SizeOf(TSharedMonitorTemplateTable));
+  for EntryIndex := 0 to 2 do GetMem(MAP.NewsTemplateTablePtrs[EntryIndex], SizeOf(TSharedMonitorTemplateTable));
   GetMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
   Assign(DataFile, MAP.TextDirectory + 'nachrich.txt');
   Reset(DataFile);
   ReadLn(DataFile, Line);
-  PSharedMonitorHeader(MAP.NewsTitleTextPtr)^ := Line;
+  MAP.NewsTitleTextPtr^ := Line;
   for EntryIndex := 0 to LastNewsMessageKind do
     for TemplateIndex := 0 to 2 do
     begin
       ReadLn(DataFile, Line);
-      Templates[TemplateIndex]^[EntryIndex] := Line;
+      MAP.NewsTemplateTablePtrs[TemplateIndex]^[EntryIndex] := Line;
     end;
   Close(DataFile);
   GetMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
@@ -965,7 +956,7 @@ begin
     { DOS ignored the blanks before some extensions; Win32 looks for them. }
     while Pos(' .', Line) > 0 do Delete(Line, Pos(' .', Line), 1);
 {$ENDIF}
-    MediaNames^[EntryIndex].Image := Line;
+    MAP.NewsMediaNamesPtr^[EntryIndex].Image := Line;
   end;
   Close(DataFile);
   Assign(DataFile, MAP.GameDataDirectory + 'filmname.dat');
@@ -973,7 +964,7 @@ begin
   for EntryIndex := 0 to LastNewsMessageKind do
   begin
     ReadLn(DataFile, Line);
-    MediaNames^[EntryIndex].Video := Line;
+    MAP.NewsMediaNamesPtr^[EntryIndex].Video := Line;
   end;
   Close(DataFile);
   Assign(DataFile, MAP.GameDataDirectory + 'sounname.dat');
@@ -981,19 +972,19 @@ begin
   for EntryIndex := 0 to LastNewsMessageKind do
   begin
     ReadLn(DataFile, Line);
-    MediaNames^[EntryIndex].Sound := Line;
+    MAP.NewsMediaNamesPtr^[EntryIndex].Sound := Line;
   end;
   Close(DataFile);
   for EntryIndex := 0 to LastNewsQueueIndex do
   begin
-    Queue^[EntryIndex].Stamp := -1;
-    Queue^[EntryIndex].FirstNameIndex := 0;
-    Queue^[EntryIndex].SecondNameIndex := 0;
-    Queue^[EntryIndex].FirstAmount := 0;
-    Queue^[EntryIndex].SecondAmount := 0;
-    Queue^[EntryIndex].TemplateCode := 0;
-    Queue^[EntryIndex].Kind := 0;
-    Queue^[EntryIndex].DateText := 'kein Datum';
+    MAP.NewsQueuePtr^[EntryIndex].Stamp := -1;
+    MAP.NewsQueuePtr^[EntryIndex].FirstNameIndex := 0;
+    MAP.NewsQueuePtr^[EntryIndex].SecondNameIndex := 0;
+    MAP.NewsQueuePtr^[EntryIndex].FirstAmount := 0;
+    MAP.NewsQueuePtr^[EntryIndex].SecondAmount := 0;
+    MAP.NewsQueuePtr^[EntryIndex].TemplateCode := 0;
+    MAP.NewsQueuePtr^[EntryIndex].Kind := 0;
+    MAP.NewsQueuePtr^[EntryIndex].DateText := 'kein Datum';
   end;
   MAP.NewsWindowTop := (MAP.DisplayHeight - 334) div 2;
   MAP.NewsWindowLeft := (MAP.DisplayWidth - MonitorWindowWidth) div 2;
@@ -1040,7 +1031,7 @@ begin
   BlockWrite(StateFile, MAP.LatestNewsSlotIndex, 2);
   BlockWrite(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockWrite(StateFile, MAP.SelectedNewsIndex, 2);
-  BlockWrite(StateFile, Queue^, SizeOf(TNewsQueueStorage));
+  BlockWrite(StateFile, MAP.NewsQueuePtr^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
 {$IFDEF WIN32}
   BlockWrite(StateFile, MAP.NewsWindowLeft, 2);
@@ -1064,7 +1055,7 @@ begin
   BlockRead(StateFile, MAP.LatestNewsSlotIndex, 2);
   BlockRead(StateFile, MAP.NewsQueueEmptyFlag, 1);
   BlockRead(StateFile, MAP.SelectedNewsIndex, 2);
-  BlockRead(StateFile, Queue^, SizeOf(TNewsQueueStorage));
+  BlockRead(StateFile, MAP.NewsQueuePtr^, SizeOf(TNewsQueueStorage));
   { Four bytes: NewsWindowLeft then NewsWindowTop. }
 {$IFDEF WIN32}
   BlockRead(StateFile, MAP.NewsWindowLeft, 2);
@@ -1150,7 +1141,8 @@ begin
             MAP.NewsCenterOnEvent := 0;
             DrawNewsEntry(MAP.SelectedNewsIndex);
             Main.RecenterMainMapViewport(
-              Queue^[MAP.SelectedNewsIndex].PreviousViewportX, Queue^[MAP.SelectedNewsIndex].PreviousViewportY);
+              MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportX,
+              MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].PreviousViewportY);
             Main.Hauptbild.Refresh;
             PlaySoundEffect(SoundButtonMid);
           end
@@ -1159,7 +1151,7 @@ begin
             MAP.NewsCenterOnEvent := 1;
             DrawNewsEntry(MAP.SelectedNewsIndex);
             Main.RecenterMainMapViewport(
-              Queue^[MAP.SelectedNewsIndex].EventX, Queue^[MAP.SelectedNewsIndex].EventY);
+              MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventX, MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].EventY);
             Main.Hauptbild.Refresh;
             PlaySoundEffect(SoundButtonMid);
           end;
