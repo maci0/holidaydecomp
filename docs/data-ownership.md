@@ -18,9 +18,9 @@ Nine consecutive `string[144]` globals (`InstallationDirectory`, `GameDataDirect
 
 `EconomyModelState` (32 B): 16 B `EconomyStatistics`, road divisor, conversions `-1..4`, 3 decay probabilities, category-cost pointer, explicit 1 B gaps (`MODATYP.DAT`).
 
-English allocates `ModuleHandleWord` before 108 B `ProgramAndAccountingStorage`; `SavedErrorMode` aliases its first 2 B (`SetErrorMode($8001)` saved/restored inside module guard).
+English allocates `SavedErrorModeWord` after `ModuleHandleWord` (`SetErrorMode($8001)` saved/restored inside module guard), followed by the direct accounting globals (`AccountingTick`..`AccountingCategoryUpperTargets`, 108 B German).
 
-`ABRECHNE` reads/writes 384 B at German DGROUP `$4AEE` via `AccountingSaveBlockHead`..`$4C6E`, overlapping the first 60 B of 76 B `AccountingSaveTailAndBoundStorage` (`$4C32`, ending with 4 far pointers at `+60/+64/+68/+72` to 152 B bounds tables). The 12×8 LongInt owner ledger (`array[0..11, 1..8]`) starts at `ProgramAndAccountingStorage+108` (`AccountingSaveBlockHead`); the 384 B save covers all 96 values (81 backed by `AccountingSaveBlockHead`, 60 B overlapping `AccountingSaveTailAndBoundStorage`).
+`ABRECHNE` reads/writes 384 B at German DGROUP `$4AEE` via `AccountingOwnerLedgerRows` (`array[0..11, 1..8]` of LongInt, 96 values), followed by four far pointers (`AccountingWeightNumerators`, `AccountingWeightDenominators`, `AccountingPercentLower`, `AccountingPercentUpper`) to 152 B bounds tables.
 
 Save header (6 B): `1.000` German, `1.100` English (4th byte only; format string, not release version).
 
@@ -44,7 +44,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Actor ledger and shared options storage
 
-`ActorLedgerAndWave` (132 B): four 8-actor LongInt arrays (balances, loans, loan charges, class-0 counts; 4×32 B) + two Integer sine-wave divisors (2×2 B), keeping index-0 overlapping views. `MapFileCacheStorage` (8 B: 7 B map list/count/loaded flag for `LADEN`, 1 B alignment) precedes `OptionsFormPtr` (4 B).
+`ActorLedgerAndWave` (132 B): four 8-actor LongInt arrays (balances, loans, loan charges, class-0 counts; 4×32 B) + two Integer sine-wave divisors (2×2 B), keeping index-0 overlapping views. `MapFileCacheHead`/`MapFileCacheCount`/`MapFileCacheLoaded` (7 B + 1 B alignment for `LADEN`) precede `OptionsFormPtr` (4 B).
 
 ## Position table resources
 
@@ -56,7 +56,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Menu state storage
 
-`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionDecisions` (120 B `TAuctionDecisionView`, exposing `FormPtr`, actor-indexed LongInt bid limits, selector Word, bitmap/DC pointers, timing fields, and signed sabotage-selection byte) and `SabotageWindowStorage` (22 B).
+`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionDecisions` (120 B `TAuctionDecisionView`, exposing `FormPtr`, actor-indexed LongInt bid limits, selector Word, bitmap/DC pointers, timing fields, and signed sabotage-selection byte) and direct sabotage window globals (`SabotageActionsPtr`..`SabotageDetailLabelsPtr`, 26 B).
 
 ## Shared caption pointers
 
@@ -67,7 +67,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 - `SharedBitmapSlots` (70 B): cached background DC Word + 17 far bitmap pointers (`EREIGN` aliases the bank directly since Delphi 1 rejects unit-qualified record fields in `absolute`); `AdditionalBitmapSlots` (16 B): 4 B prefix + `groundan`/`granim2`/`auto` pointers ([bitmap probes](../tools/test_path_owners.py)).
 - `BitmapCanvases`: 36 B span from `PalmAtlasDC` through `MainMapCanvasHandle`.
 - `EndMenuResources` (10 B): `Exitform`/`BilButPr` pointers, pressed byte, 1 B unresolved.
-- `LocaleMode` (1 B, from `MODATYP.DAT` `D`/`A`/`E`/`F`); `WaveMixerStorage` (252 B) precedes `ContextHintFormPtr` (4 B) and `CurrencyFactor` (LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B `HDC`).
+- `LocaleMode` (1 B, from `MODATYP.DAT` `D`/`A`/`E`/`F`); wave mixer globals (`SoundReplayCountdowns`, `WaveEffectHandles`, `WaveMixSession`, `WaveMixerActive`, `WaveStereoVolume`, 252 B) precede `ContextHintFormPtr` (4 B) and `CurrencyFactor` (LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B `HDC`).
 - `MAP` tile/byte/word grids, actor views and animation tables keep native bounds, strides and signedness.
 
 ## Sprite scratch and slope heights
@@ -80,7 +80,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 - `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers in `SCHIRM.INC`.
 - `MAP.FileMenuState` (18 B `TFileMenuStorageView`): 2 far pointers, 2 action bytes, map-name list pointer, Word `MapCount`, cache byte, 1 B unresolved.
-- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word); `PreviewOrigin` (`TMapTilePoint`); `OptionsFormPtr` (4 B).
+- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word); `PreviewOrigin` (`TIsometricGridPoint`); `OptionsFormPtr` (4 B).
 - `TDateimenue` (`DATMENU.PAS`): declares `FileNameInput` (`UIBASE.TTextInput`), file list, and up/down button fields directly.
 
 ## Start-screen caption owners
@@ -95,7 +95,7 @@ Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main
 
 ## Storage versus views
 
-- `GameSaveVersionBytes` (6 B incl. length) + `ActorProcessingOptionBytes` (2 B: `ActorUpdatesEnabled`, `AnimationsEnabled` via `ActorProcessingOptions`).
+- `GameSaveVersionBytes` (6 B incl. length) + `ActorProcessingOptions` (2 B: `ActorUpdatesEnabled`, `AnimationsEnabled`).
 - `MapFacingStorage` (2 B: signed `MapFacing` + 1 B unresolved; terrain cases cast to `Byte`).
 - `GameSpeedPeriod` (4 B LongInt view over separate 2 B low/high owners).
 - `WindowActivationRestoreStorage` (2 B: `RestoreGameWindowsOnActivate` + 1 B unresolved).
@@ -103,7 +103,7 @@ Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main
 - Shared unsigned Word views (reused by state IO/options, duplicate aliases retired): economy difficulty, kind-12 chance, status ticks (timer keeps signed view), event phase, terrain mode, river count, `UnusedHelpSetting`, leveling seed (`LevelingMinHeightSeedSaveWord`), terrain presets.
 - `FacingRotationTables` (8 B over `FacingRotationKeyBytes`: `NextFacing`/`PreviousFacing`).
 - `MusicOptionsView` (2 B `TMusicOptionsState` over `MusicOptionBytes`: `SavedOnlyByte` + `Enabled`, transferred separately).
-- `TerrainEventFlags` (3 B: 2 B `TerrainEventFlagBytes` for low-terrain/random-tile damage + 1st byte of `TerrainEventTailStorage` for kind 43–45; state IO saves first 2 B; renderer keeps signed `StormSurgeActive`).
+- `TerrainEventFlags` (3 B: `StormSurgeActive`, `EarthquakeActive`, `OilSpillActive` for kind 43–45; state IO saves first 2 B; renderer keeps signed `StormSurgeActive`).
 - `MAP.TMapDataGrid` (5×5 Word = 50 B): `InitializeMapDataGrids`/`LoadMapDataGrids` (`Maperste.dat`)/`ReleaseMapDataGrids` manage 11 grids in `MapWorkspacePointers[ScatterOddsSlot..SecondaryPolygonJitterSlot]` (later slots hold temp workspaces; nested reader captures parent `Text`).
 - Construction classifier/queue read DS:13D8 and DS:13F8 via `DATEN.BuildRouteSlopeKinds` (`BuildRouteSlopeKindBytes`) and `DATEN.RestrictedLineTerrainKinds`.
 
@@ -137,13 +137,13 @@ Eliminated duplicate initialized bytes/adapters: `UBERMENU` row colors DS:337C +
 
 Owning units declare their initialized tables directly as typed Pascal constants (no cross-unit `UNIT_VIEWS` wrappers remain in [gen_data.py](../tools/gen_data.py)): `DATEN.ClassSlotIndices` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), `ANIM.FacingSpawnOffsets`/`EventSites` (`0x34B0`/`0x36A0`), `OBJEKT.TerrainPathPointBounds` (`0x3CF4`), and `SOUND.OverviewOutlineGeometry`/`SoundReplayDelays`/`SoundLoadedFlags` (`0x3D80`/`0x3DD0`/`0x3E24`).
 
-BSS follows in unit order from `0x4A82`: `MAP.ProgramAndAccountingStorage` `[0x4A82, 0x4AEE)` (108 B; `ABRECHNE`/`ModuleState` pad from `0x4A82`) through `BuildingAttributesPtr`, `UnusedTextBuffer` (`DS:7376`, 1224 B heap) and `ContextHints` (`DS:737A`, 1085 B heap = 35 strings; freed/allocated by shared `COMMONTX`; read by `MAP.ContextHints` in GELDMENU). Stock BSS starts at `0x737E`; game reads library `Application` (`DS:74CA`) directly.
+BSS follows in unit order from `0x4A82`: `MAP.ModuleHandleWord` and accounting globals (`AccountingTick`..`AccountingPercentUpper`) through `BuildingAttributesPtr`, `UnusedTextBuffer` (`DS:7376`, 1224 B heap) and `ContextHints` (`DS:737A`, 1085 B heap = 35 strings; freed/allocated by shared `COMMONTX`; read by `MAP.ContextHints` in GELDMENU). Stock BSS starts at `0x737E`; game reads library `Application` (`DS:74CA`) directly.
 
 `LoadData` is unused. Because DCC omits publics for code-free units, operand checks compile a `DATAREG` calibration probe (no runtime root in game) and transfer only views inside the verified shared pool.
 
 ## Compiler-owned label table
 
-DS:1492 (28 B): empty `TNativeTextLabel` descendant of `DATEN.TLabelCallbacks` with zero-size `LabelVMT2Anchor` (`LabelVMT2`/`BytesLabelVMT2` views; managed as compiler literal; retained in `DATAREG`; saved 4 B initialized data).
+DS:1492 (28 B): empty `TNativeTextLabel` descendant of `DATEN.TLabelCallbacks` with zero-size `LabelVMT2Anchor` (`LabelVMT2` view; managed as compiler literal; retained in `DATAREG`; saved 4 B initialized data).
 
 ## Compiler-owned finance tables
 
@@ -191,7 +191,7 @@ Uninitialized `MAP` storage owners (order/widths from native accesses, original 
 | SavedMusicPosition | 4 | 6EFC | 7728 |
 | ScaledMidiVolume | 4 | 6F00 | 772C |
 
-DCC adds alignment gaps before caption pointer and selected track; `FinanceMenuFormPtr` follows at `6F04`/`7730`. `EndingMusicStateView` (26 B) overlays from `HighScoreCaptionsPtr` (MAIN) or `AdditionalHighScoreCaptionsPtr` (English).
+DCC adds alignment gaps before caption pointer and selected track; `FinanceMenuFormPtr` follows at `6F04`/`7730`.
 
 `THighScoreEntry` (67 B packed): `+0` `EntryLabelText` (`string[20]`, role unresolved), `+21` `RecordedDateText` (`string[20]`, `DateToStr(Date)`), `+42` `RatingScore` (LongInt), `+46` `NetWorthText` (`string[20]`, `FormatScaledInteger(ComputeActorNetWorth(1))`). Heap allocs/frees: MAIN 4690 B (10×7) + 4096 B captions; English 4096 B + 9380 B (10×14) + 4690 B legacy + 1536 B extra captions.
 
