@@ -38,9 +38,8 @@ type
     Deltas: array[0..4] of TAnimationDirectionDelta;
     MissHolidayActorSpawned: Byte;
   end;
-  { Non-owning typed view of logical SCHLUSS.Data3200 and the bytes after it, 3200..361F. }
+  { Non-owning typed view of logical UBERMENU.AnimationLookupSpan and the bytes after it, 3380..361F. }
   TAnimationLookupSpan = packed record
-    Prefix: array[0..383] of Byte;
     StructureOffsets: array[0..3, 104..107] of TAnimationDirectionDelta;
     FacingSpriteBases: array[0..3, 53..58] of SmallInt;
     SpriteOffsets: array[0..3, 0..7] of SmallInt;
@@ -157,7 +156,7 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, GFX, DARSTELL, SCHLUSS, UBERMENU, EREIGN,
 
 var
   ControlData: TAnimationControlView absolute UBERMENU.Data3C00;
-  Maps: TAnimationLookupSpan absolute SCHLUSS.Data3200;
+  Maps: TAnimationLookupSpan absolute UBERMENU.AnimationLookupSpan;
   MissHolidayActorOffsets: TMissHolidayActorOffsetSpan absolute UBERMENU.Data3600;
   CoordinateFrameRanges: TAnimationMovementData absolute UBERMENU.Data3600;
   PreviewKind: Word absolute PreviewKindStorage;
@@ -257,7 +256,7 @@ type
     SecondOffsetX, SecondOffsetY, UnusedSecondWord1, UnusedSecondWord2: SmallInt;
   end;
   TSpawnVehicles = packed record
-    Prefix: array[0..463] of Byte;
+    Prefix: array[0..79] of Byte;
     Rows: array[-40..215] of TSpawnVehicle;
   end;
 var
@@ -267,7 +266,7 @@ var
   StructureKind: Word;
   Point: GFX.TMapPoint absolute Position;
   SpawnLookup: TSpawnLookupView absolute UBERMENU.Data3A00;
-  Vehicles: TSpawnVehicles absolute SCHLUSS.Data3200;
+  Vehicles: TSpawnVehicles absolute UBERMENU.AnimationLookupSpan;
 begin
   if (Kind <> MAP.Airplane1ActorKind) and (Kind <> MAP.Airplane2ActorKind) and (Kind <> MAP.Airplane3ActorKind) and
     (Kind <> MAP.HelicopterActorKind) then

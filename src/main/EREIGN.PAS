@@ -960,18 +960,17 @@ type
     TrailingTableBytes: array[0..411] of Byte;
   end;
   TSpawnOffsetQuadView = packed record
-    LeadingTableBytes: array[0..383] of Byte;
     Directions: TSpawnOffsetQuad;
     TrailingTableBytes: array[0..63] of Byte;
   end;
 const
   SpawnOffsetPairViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetPairView) = 512);
-  SpawnOffsetQuadViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 512);
+  SpawnOffsetQuadViewSizeCheck = 1 div Ord(SizeOf(TSpawnOffsetQuadView) = 128);
 var
   GridRow, GridColumn, Y, X, OffsetTileY, OffsetTileX, UnusedFrameWordA, UnusedFrameWordB, UnusedFrameWordC: Integer;
   PackedTile: LongInt{$IFNDEF WIN32} absolute X{$ENDIF};
   PairOffsets: TSpawnOffsetPairView absolute UBERMENU.Data3C00;
-  QuadOffsets: TSpawnOffsetQuadView absolute SCHLUSS.Data3200;
+  QuadOffsets: TSpawnOffsetQuadView absolute UBERMENU.AnimationLookupSpan;
 {$IFDEF PLUS}
   SavedSeed: LongInt;
 {$ENDIF}
@@ -1282,13 +1281,13 @@ const
   SpriteMetricsSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
   MovementDataSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationMovementData) = 512);
-  LookupSpanSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 1056);
+  LookupSpanSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationLookupSpan) = 672);
   RenderOptionStorageSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
   SkipSpriteUpdate: Boolean;
   MovementData: ANIM.TAnimationMovementData absolute UBERMENU.Data3600;
-  Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
+  Sprites: ANIM.TAnimationLookupSpan absolute UBERMENU.AnimationLookupSpan;
   SpriteHalfWidth: SmallInt absolute MAP.ActorSpriteHalfWidth;
   Actors: PActorEventSlots absolute MAP.Slots;
 begin

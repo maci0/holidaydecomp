@@ -352,8 +352,6 @@ type
   end;
 var
   Music: PBackgroundMusicPlayerView absolute MAP.BackgroundFormPtr;
-  { Logical $31d6..$3231 is seven 13-byte rows in adjacent DATAVAL chunks. }
-  Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 begin
   if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
@@ -378,7 +376,7 @@ begin
 {$ENDIF}
     end;
     SelectedTrack := TrackNumber - 1;
-    Music^.Player.FileName := MAP.MusicDirectoryView.Directory + Playlist.TrackFileNames[TrackNumber - 1];
+    Music^.Player.FileName := MAP.MusicDirectoryView.Directory + SCHLUSS.MidiPlaylistNames[TrackNumber - 1];
     if DATEN.MusicOptionsView.Enabled <> 0 then
     begin
 {$IFDEF WIN32}

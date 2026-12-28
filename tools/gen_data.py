@@ -150,7 +150,6 @@ COMPILER_CONTROL_TYPES = {
 
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
-    0x328E: ('FinanceModeNameIndices', 'array[0..5] of ShortInt', 6),
     0x0040: ("GameModuleNameChars", "array[0..11] of Char", 12),
     0x0070: ('OwnerColorState', 'DATEN.TOwnerColorState', 12),
     0x007E: ('FacingRotationTables', 'DATEN.TFacingRotationTables', 8),
@@ -763,7 +762,7 @@ def chunks(image) -> list[tuple[int, bytes]]:
     found = []
     offset = 0
     while offset < len(data):
-        size = 9 * CHUNK if offset == 0x1400 else CHUNK
+        size = 16 * CHUNK if offset == 0x1400 else CHUNK
         found.append((offset, data[offset:offset + size]))
         offset += size
     return found
@@ -907,7 +906,21 @@ SPLITS = {
              (0x1A52, 56, "MonitorControlBounds", None),
              (0x1A8A, 4, "RenderTileHalfWidths", None),
              (0x1A8E, 16, "FourColumnFrameRotations", None),
-             (0x1A9E, 24, "SixColumnFrameRotations", None)],
+             (0x1A9E, 24, "SixColumnFrameRotations", None),
+             (0x25D6, 256, "SavedGameMarkerText", None),
+             (0x26D6, 2304, "SavedGameSectionHeaders", None),
+             (0x2FD6, 256, "StartMapHeaderText", None),
+             (0x30D6, 256, "StartMapFooterText", None),
+             (0x31D6, 92, "MidiPlaylistNames", None),
+             (0x3232, 6, "FinanceModePrevious", None),
+             (0x3238, 6, "FinanceModeNext", None),
+             (0x323E, 6, "FinanceModeByItem", None),
+             (0x3244, 6, "FinanceModeSelectedItem", None),
+             (0x328E, 6, "FinanceModeNameIndices", None),
+             (0x3294, 6, "RenovationCyclePrevious", None),
+             (0x329A, 6, "RenovationCycleNext", None),
+             (0x337C, 4, "MenuRowColors", None),
+             (0x3380, 128, "AnimationLookupHeadBytes", None)],
 }
 
 
@@ -950,8 +963,6 @@ NAMED_DATA_PIECES = {
     0x14E6: "ModeActivationButtonIndexBytes",
     0x14F8: "ModeDeactivationButtonIndexBytes",
     0x18D0: "EndMenuBoundsContinuationBytes",
-    0x25D6: "SavedGameMarkerText",
-    0x328E: "FinanceModeAndTaxCycleBytes",
     0x34B0: "SpawnOffsetBackingBytes",
     0x36A0: "EventSiteBackingBytes",
     0x3CF4: "TerrainPathPointBoundsBytes",
@@ -1075,6 +1086,7 @@ def _data_layout(image):
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
     aliases.append("  ClassSlotIndices: GFX.TClassSlotIndices absolute ClassSlotIndexBytes;")
+    aliases.append("  AnimationLookupSpan: array[0..127] of Byte absolute AnimationLookupHeadBytes;")
     aliases.append('  ModeBarGeometry: TModeBarGeometry absolute MapImageHeightAndMenuBytes;')
     aliases.append('  BuildMenuCycleKeys: TBuildMenuCycleKeys absolute BuildMenuCycleKeyBytes;')
     aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute TerrainSlopeTableOffsetBytes;')
@@ -1160,6 +1172,7 @@ def distributed_data(image):
         (0x177C, 'INFOBOXU'),
         (0x199E, 'MONITOR'),
         (0x1A8A, 'DARSTELL'),
+        (0x3232, 'GELDMENU'),
     ))
     intervals = []
     for address, unit in sorted(owner_starts):

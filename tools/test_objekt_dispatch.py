@@ -77,9 +77,9 @@ class ObjektDispatchTest(unittest.TestCase):
                             if line.startswith("  ActorProcessingOptions: ")))
         # This body does not dispatch through menu VMTs. Freeze their opaque
         # bytes here; the linked pool regression checks all relocated providers.
-        pool = decompile.Image(ORIGINAL).data_segment().at(0x3200, 512)
-        constants.append("Data3200:array[0..511]of Byte=(\n" + ",\n".join(
-            ",".join(str(b) for b in pool[start:start + 16]) for start in range(0, 512, 16)) + ");")
+        pool = decompile.Image(ORIGINAL).data_segment().at(0x3380, 128)
+        constants.append("AnimationLookupSpan:array[0..127]of Byte=(\n" + ",\n".join(
+            ",".join(str(b) for b in pool[start:start + 16]) for start in range(0, 128, 16)) + ");")
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\nvar MapFacing:ShortInt absolute MapFacingStorage;\n" + "\n".join(aliases)
                                           + "\nimplementation\nend.\n")
@@ -90,7 +90,7 @@ class ObjektDispatchTest(unittest.TestCase):
         (work / "WAVEFX.PAS").write_text("unit WAVEFX;{$F+}interface\n" + declaration
                                         + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]
-        arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "MapFacingStorage", "Data3200", "Data3600", "Data3A00", "Data3C00")]
+        arguments += ["DataVal." + name for name in ("ActorProcessingOptionBytes", "MapFacingStorage", "AnimationLookupSpan", "Data3600", "Data3A00", "Data3C00")]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;\nprocedure Inspect(var "
                            + ",".join("A" + str(i) for i in range(13)) + ");far;begin end;\nbegin Inspect(\n"
@@ -164,8 +164,8 @@ class ObjektDispatchTest(unittest.TestCase):
         bases = [i.operands[1].imm for i in decompile.engine().disasm(segment.data[:entry], 0)
                  if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][:13]
         native_bases = [0x6FD6, 0x6FEE, 0x6FF0, 0x551C, 0x6FC6, 0x6FCA, 0x6FE2, 0x54, 0x7C,
-                        0x3200, 0x3600, 0x3A00, 0x3C00]
-        sizes = [4, 2, 2, 4, 4, 2, 2, 2, 2, 0x200, 0x200, 0x200, 0x200]
+                        0x3380, 0x3600, 0x3A00, 0x3C00]
+        sizes = [4, 2, 2, 4, 4, 2, 2, 2, 2, 0x80, 0x200, 0x200, 0x200]
         operands = 0
         for a, b in zip(native_ins[1:], probe_ins[1:]):
             if a.bytes == b.bytes or a.mnemonic in ("lcall", "call") or "cs:" in a.op_str:

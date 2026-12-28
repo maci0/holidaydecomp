@@ -31,15 +31,16 @@ type
   PNativeMenuCloseButton = ^TNativeMenuCloseButton;
   TNativeMenuCloseButton = object(TMenuCloseButton) end;
 const
-  Data3200_L017C: array[0..131] of Byte = (
-    $09, $00, $07, $00, $00, $00, $02, $00, $02, $00, $01, $00, $01, $00, $02, $00, $02, $00,
-    $00, $00, $00, $00, $02, $00, $00, $00, $01, $00, $01, $00, $02, $00, $00, $00, $00, $00,
-    $00, $00, $00, $00, $00, $00, $01, $00, $01, $00, $00, $00, $00, $00, $00, $00, $00, $00,
-    $00, $00, $02, $00, $01, $00, $01, $00, $00, $00, $02, $00, $00, $00, $DE, $01, $E2, $01,
-    $E6, $01, $EA, $01, $EE, $01, $F2, $01, $E2, $01, $DE, $01, $EA, $01, $E6, $01, $F2, $01,
-    $EE, $01, $DE, $01, $E2, $01, $E6, $01, $EA, $01, $EE, $01, $F2, $01, $E2, $01, $DE, $01,
-    $EA, $01, $E6, $01, $F2, $01, $EE, $01, $00, $00, $01, $00, $02, $00, $03, $00, $04, $00,
-    $05, $00, $06, $00, $07, $00);
+  MenuRowColors: array[Boolean] of Word = (9, 7);
+  AnimationLookupHeadBytes: array[0..127] of Byte = (
+    $00, $00, $02, $00, $02, $00, $01, $00, $01, $00, $02, $00, $02, $00, $00, $00, $00, $00,
+    $02, $00, $00, $00, $01, $00, $01, $00, $02, $00, $00, $00, $00, $00, $00, $00, $00, $00,
+    $00, $00, $01, $00, $01, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $02, $00,
+    $01, $00, $01, $00, $00, $00, $02, $00, $00, $00, $DE, $01, $E2, $01, $E6, $01, $EA, $01,
+    $EE, $01, $F2, $01, $E2, $01, $DE, $01, $EA, $01, $E6, $01, $F2, $01, $EE, $01, $DE, $01,
+    $E2, $01, $E6, $01, $EA, $01, $EE, $01, $F2, $01, $E2, $01, $DE, $01, $EA, $01, $E6, $01,
+    $F2, $01, $EE, $01, $00, $00, $01, $00, $02, $00, $03, $00, $04, $00, $05, $00, $06, $00,
+    $07, $00);
   Data3400_L0000: array[0..175] of Byte = (
     $06, $00, $07, $00, $00, $00, $01, $00, $02, $00, $03, $00, $04, $00, $05, $00, $04, $00,
     $05, $00, $06, $00, $07, $00, $00, $00, $01, $00, $02, $00, $03, $00, $02, $00, $03, $00,
@@ -199,9 +200,11 @@ var
   MenuCloseButtonVMT: UIBASE.TControlVMT7 absolute MenuCloseButtonVMTAnchor;
   BytesMenuCloseButtonVMT: array[0..35] of Byte absolute MenuCloseButtonVMTAnchor;
 {$IFDEF WIN32}
+  AnimationLookupSpan: array[0..2723] of Byte;
   Data3600: array[0..2083] of Byte;
   Data3C00: array[0..547] of Byte; { assembled by SPANDATA }
 {$ELSE}
+  AnimationLookupSpan: array[0..127] of Byte absolute AnimationLookupHeadBytes;
   Data3600: array[0..511] of Byte absolute Data3600_L0000;
   Data3C00: array[0..511] of Byte absolute Data3C00_L0000;
 {$ENDIF}

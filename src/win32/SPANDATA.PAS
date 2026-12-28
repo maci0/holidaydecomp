@@ -5,13 +5,11 @@ unit SPANDATA;
 interface
 
 implementation
-uses SysUtils, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
+uses SysUtils, DATEN, UBERMENU, CREDIT;
 
 const
   ChunkBlockBytes = 512;
-  Data3200BaseOffset = $3200;
-  FinanceModeAndTaxCycleOffset = $328E;
-  Data3200L017COffset = $337C;
+  AnimationLookupBaseOffset = $3380;
   Data3400BaseOffset = $3400;
   SpawnOffsetBackingOffset = $34B0;
   Data3600BaseOffset = $3600;
@@ -32,7 +30,7 @@ begin
   Move(Chunk, PChar(@Table)[Offset], ChunkSize);
 end;
 
-{ The chunks at 3200 to 3E24. The method tables between them stay zero. }
+{ The chunks at 3380 to 3E24. The method tables between them stay zero. }
 procedure CopyAnimationChunks(var Table; TableSize, TableStart: Integer);
 
   procedure Copy(const Chunk; ChunkSize, ChunkStart: Integer);
@@ -42,9 +40,7 @@ procedure CopyAnimationChunks(var Table; TableSize, TableStart: Integer);
   end;
 
 begin
-  Copy(SCHLUSS.Data3200_L0000, SizeOf(SCHLUSS.Data3200_L0000), Data3200BaseOffset);
-  Copy(GELDMENU.FinanceModeAndTaxCycleBytes, SizeOf(GELDMENU.FinanceModeAndTaxCycleBytes), FinanceModeAndTaxCycleOffset);
-  Copy(UBERMENU.Data3200_L017C, SizeOf(UBERMENU.Data3200_L017C), Data3200L017COffset);
+  Copy(UBERMENU.AnimationLookupHeadBytes, SizeOf(UBERMENU.AnimationLookupHeadBytes), AnimationLookupBaseOffset);
   Copy(UBERMENU.Data3400_L0000, SizeOf(UBERMENU.Data3400_L0000), Data3400BaseOffset);
   Copy(UBERMENU.SpawnOffsetBackingBytes, SizeOf(UBERMENU.SpawnOffsetBackingBytes), SpawnOffsetBackingOffset);
   Copy(UBERMENU.Data3600_L0000, SizeOf(UBERMENU.Data3600_L0000), Data3600BaseOffset);
@@ -58,7 +54,7 @@ begin
   Copy(CREDIT.Data3E00_L0000, SizeOf(CREDIT.Data3E00_L0000), Data3E00BaseOffset);
 end;
 
-{ The map header, playlist and actor lookup tables run on from a full 512-byte chunk, which the linker does not pad. }
+{ The actor lookup tables run on from a full 512-byte chunk, which the linker does not pad. }
 procedure CheckAdjacent(const First, Second);
 begin
   if PChar(@Second) - PChar(@First) <> ChunkBlockBytes then raise Exception.Create('Data chunks are not adjacent');
@@ -70,12 +66,10 @@ initialization
   CopyChunk(DATEN.PadData1200_00CA_L0000, SizeOf(DATEN.PadData1200_00CA_L0000),
     DATEN.ModeBarGeometry, SizeOf(DATEN.ModeBarGeometry), SizeOf(DATEN.MapImageHeightAndMenuBytes));
 
-  CopyAnimationChunks(SCHLUSS.Data3200, SizeOf(SCHLUSS.Data3200), Data3200BaseOffset);
+  CopyAnimationChunks(UBERMENU.AnimationLookupSpan, SizeOf(UBERMENU.AnimationLookupSpan), AnimationLookupBaseOffset);
   CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), Data3600BaseOffset);
   CopyAnimationChunks(UBERMENU.Data3C00, SizeOf(UBERMENU.Data3C00), Data3C00BaseOffset);
   CopyAnimationChunks(CREDIT.SoundReplayDelayBytes, SizeOf(CREDIT.SoundReplayDelayBytes), SoundReplayDelayOffset);
 
-  CheckAdjacent(SCHLUSS.Data2E00, SCHLUSS.Data3000);
-  CheckAdjacent(SCHLUSS.Data3000, SCHLUSS.Data3200_L0000);
   CheckAdjacent(UBERMENU.Data3A00, UBERMENU.Data3C00_L0000);
 end.

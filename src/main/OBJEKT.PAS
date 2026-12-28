@@ -684,7 +684,7 @@ var
   SpriteCycle: TActorSpriteCycleView absolute UBERMENU.Data3A00;
   Rotations: TActorProbeRotationView absolute UBERMENU.Data3C00;
   Timings: TActorMotionTimings absolute UBERMENU.Data3C00;
-  Sprites: ANIM.TAnimationLookupSpan absolute SCHLUSS.Data3200;
+  Sprites: ANIM.TAnimationLookupSpan absolute UBERMENU.AnimationLookupSpan;
   Actors: PActorStateDispatchSlots absolute MAP.Slots;
 begin
   if DATEN.ActorProcessingOptions.AnimationsEnabled <> 0 then

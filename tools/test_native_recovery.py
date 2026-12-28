@@ -835,7 +835,7 @@ _LINKED_DATA = {
     0x6F14: ('FacilityHeadOffset', 0), 0x6F16: ('FacilityHeadSelector', 0),
     0x6F18: ('PlacementNodeCount', 0), 0x6F1A: ('LodgingCount', 0), 0x6F1C: ('FacilityCount', 0),
     0x7366: ('BuildingShortNamesPtr', 0), 0x736E: ('BuildingPricesPtr', 0),
-    0x337C: ('Data3200', 0x17C),
+    0x337C: ('MenuRowColors', 0),
     0x3C2E: ('Data3C00', 0x2E), 0x3C30: ('Data3C00', 0x30),
     0x6F2C: ('ActorLedgerAndWaveStorage', -4), 0x6F2E: ('ActorLedgerAndWaveStorage', -2),
     0x6F30: ('ActorLedgerAndWaveStorage', 0), 0x6F32: ('ActorLedgerAndWaveStorage', 2),
@@ -2424,14 +2424,13 @@ class NativeRecoveryTest(unittest.TestCase):
         from rebrew.metadata.functions import load_metadata
         native, rebuilt = _image(), decompile.Image(REBUILT)
         symbols, data_segment = _linked_symbols()
-        self.assertEqual(symbols['Data3200'], (data_segment, 0x3200))
         data = load_data_metadata(ROOT)
-        parent = data['MAIN', 0x223200]
-        self.assertEqual((parent['storage_kind'], parent['size'], parent['file']),
-                         ('literal', 74, 'src/main/SCHLUSS.PAS'))
-        for address in (0x3232, 0x3238, 0x323E, 0x3244):
+        for address, name in ((0x3232, 'FinanceModePrevious'), (0x3238, 'FinanceModeNext'),
+                              (0x323E, 'FinanceModeByItem'), (0x3244, 'FinanceModeSelectedItem')):
+            self.assertEqual(symbols[name], (data_segment, address))
             row = data['MAIN', 0x220000 + address]
-            self.assertEqual((row['storage_kind'], row['backing'], row['size']), ('alias', 'Data3200_L0000', 6))
+            self.assertEqual((row['storage_kind'], row['size'], row['file']),
+                             ('literal', 6, 'src/main/GELDMENU.PAS'))
             self.assertEqual(rebuilt.data_segment().at(address, 6), native.data_segment().at(address, 6))
         metadata = load_metadata(ROOT)
         discoveries = {}
@@ -6710,9 +6709,8 @@ class NativeRecoveryTest(unittest.TestCase):
         body = next(b for d, b in _segment_routines(12) if d.startswith('procedure SelectMusicTrack('))
         choices = re.findall(r'if TrackNumber <> ([1-7]) then Track([1-7])SelectionToggle\.ClearSelection\(bild\);', body)
         self.assertEqual(choices, [(str(i), str(i)) for i in range(1, 8)])
-        self.assertIn('TrackFileNames: array[0..6] of string[12];', (ROOT / 'src/main/SCHLUSS.PAS').read_text())
-        self.assertIn('Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;', body)
-        self.assertIn('Playlist.TrackFileNames[TrackNumber - 1];', body)
+        self.assertIn('MidiPlaylistNames: array[0..6] of string[12] = (', (ROOT / 'src/data/SCHLUSS.INC').read_text())
+        self.assertIn('SCHLUSS.MidiPlaylistNames[TrackNumber - 1];', body)
         self.assertTrue(body.endswith('  else\n    Selected := 0;\nend;'))
         operations = ['Music^.Player.Stop;', 'Music^.Player.Eject;', 'Music^.Player.Close;',
                       'SelectedTrack := TrackNumber - 1;', 'Music^.Player.FileName :=',
@@ -6727,14 +6725,13 @@ class NativeRecoveryTest(unittest.TestCase):
 
     def test_house_map_writer_keeps_header_extents_and_file_order(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure SaveTerrainMapToFile('))
-        self.assertIn('TMonitorMapHeader = packed array[0..255] of Byte;', body)
-        self.assertIn('Headers: TMonitorMapHeaders absolute SCHLUSS.Data2E00;', body)
         self.assertEqual(0x2E00 + 0x1D6, 0x2FD6)
         self.assertEqual(0x2FD6 + 256, 0x30D6)
         operations = ['Assign(StateFile, FileName);', 'Rewrite(StateFile, 1);',
-                      'BlockWrite(StateFile, Headers.BeforeMap, SizeOf(TMonitorMapHeader));',
+                      'BlockWrite(StateFile, SCHLUSS.StartMapHeaderText, SizeOf(SCHLUSS.StartMapHeaderText));',
                       'STATEIO.WriteTerrainSnapshot(StateFile);',
-                      'BlockWrite(StateFile, Headers.AfterMap, SizeOf(TMonitorMapHeader));', 'Close(StateFile);']
+                      'BlockWrite(StateFile, SCHLUSS.StartMapFooterText, SizeOf(SCHLUSS.StartMapFooterText));',
+                      'Close(StateFile);']
         self.assertEqual([body.index(x) for x in operations], sorted(body.index(x) for x in operations))
         self.assertIn('{$I-}', body)
         original = _image().data_segment().data

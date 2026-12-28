@@ -24,55 +24,55 @@ note = "Single MAP storage owner at native DS:737A; COMMONTX allocates 1085 heap
 updated_by = "data"
 updated_at = "2026-12-27T05:39:15+00:00"
 ["MAIN.0x0022323e"]
-storage_kind = "alias"
+storage_kind = "literal"
 type = "TFinanceModeByItem"
 name = "FinanceModeByItem"
 size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte FinanceModeTables.ModeByItem view at SCHLUSS.Data3200+0x3e; storage is emitted by SCHLUSS through its local data include."
+note = "Six-byte FinanceModeByItem typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223232"]
-storage_kind = "alias"
+storage_kind = "literal"
 type = "TFinanceModeCycle"
 name = "FinanceModePrevious"
 size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte FinanceModeTables.PreviousMode view at SCHLUSS.Data3200+0x32; storage is emitted by SCHLUSS through its local data include."
+note = "Six-byte FinanceModePrevious typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223238"]
-storage_kind = "alias"
+storage_kind = "literal"
 type = "TFinanceModeCycle"
 name = "FinanceModeNext"
 size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte FinanceModeTables.NextMode view at SCHLUSS.Data3200+0x38; storage is emitted by SCHLUSS through its local data include."
+note = "Six-byte FinanceModeNext typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223244"]
-storage_kind = "alias"
+storage_kind = "literal"
 type = "TFinanceSelectedItems"
 name = "FinanceModeSelectedItem"
 size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six-byte FinanceModeTables.SelectedItem view at SCHLUSS.Data3200+0x44; storage is emitted by SCHLUSS through its local data include."
+note = "Six-byte FinanceModeSelectedItem typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 backing = "Data3200_L0000"
 
 ["MAIN.0x00223d5c"]
@@ -212,7 +212,7 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022328e"]
-storage_kind = "alias"
+storage_kind = "literal"
 backing = "FinanceModeAndTaxCycleBytes"
 type = "array[0..5] of ShortInt"
 name = "FinanceModeNameIndices"
@@ -220,12 +220,12 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Six signed mode-name indices at native DS:328E, values 29 through 34. The alias views the first six bytes of the existing 18-byte GELDMENU literal through DS:329F. The finance caption reader retains that literal directly. The alias allocates no new storage and earns no stored byte verdict."
+note = "Six-byte FinanceModeNameIndices typed constant emitted in GELDMENU.INC after FinanceValueToggleVMT."
 updated_by = "data"
-updated_at = "2026-12-27T10:02:56+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 
 ["MAIN.0x00223294"]
-storage_kind = "alias"
+storage_kind = "literal"
 backing = "Data3200"
 type = "array[0..5] of Byte"
 name = "RenovationCyclePrevious"
@@ -233,12 +233,12 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Zero-storage RenovationCycles.Previous view of existing logical Data3200+148; native 04D3 indexes all six initialized bytes 5,1,1,2,3,4. No new allocation or data verdict."
+note = "Six-byte RenovationCyclePrevious typed constant emitted in GELDMENU.INC after FinanceModeNameIndices."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 
 ["MAIN.0x0022329a"]
-storage_kind = "alias"
+storage_kind = "literal"
 backing = "Data3200"
 type = "array[0..5] of Byte"
 name = "RenovationCycleNext"
@@ -246,9 +246,9 @@ size = 6
 section = ".data"
 file = "src/main/GELDMENU.PAS"
 kind = "DATA"
-note = "Zero-storage RenovationCycles.Next view of existing logical Data3200+154; six initialized bytes 0,2,3,4,5,0 from native 04D3. No copied private mutable state."
+note = "Six-byte RenovationCycleNext typed constant emitted in GELDMENU.INC after RenovationCyclePrevious."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-28T12:42:30+00:00"
 
 ["MAIN.0x00223c00"]
 storage_kind = "span"

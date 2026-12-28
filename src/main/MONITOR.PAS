@@ -1645,23 +1645,15 @@ end;
 { ADDRESS: ERWEITERT 0x00092d72 }
 { ADDRESS: MAIN 0x00092d72 }
 procedure SaveTerrainMapToFile(FileName: string);
-type
-  TMonitorMapHeader = packed array[0..255] of Byte;
-  TMonitorMapHeaders = packed record
-    Prefix: array[0..469] of Byte;
-    BeforeMap, AfterMap: TMonitorMapHeader;
-  end;
 var
   StateFile: file;
-  { Logical $2e00..$31d6 spans adjacent DATAVAL chunks; no second storage. }
-  Headers: TMonitorMapHeaders absolute SCHLUSS.Data2E00;
 begin
   {$I-}
   Assign(StateFile, FileName);
   Rewrite(StateFile, 1);
-  BlockWrite(StateFile, Headers.BeforeMap, SizeOf(TMonitorMapHeader));
+  BlockWrite(StateFile, SCHLUSS.StartMapHeaderText, SizeOf(SCHLUSS.StartMapHeaderText));
   STATEIO.WriteTerrainSnapshot(StateFile);
-  BlockWrite(StateFile, Headers.AfterMap, SizeOf(TMonitorMapHeader));
+  BlockWrite(StateFile, SCHLUSS.StartMapFooterText, SizeOf(SCHLUSS.StartMapFooterText));
   Close(StateFile);
   {$I+}
 end;

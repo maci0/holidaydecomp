@@ -97,14 +97,6 @@ type
   TFinanceModeCycle = array[0..5] of Byte;
   TFinanceModeByItem = array[9..14] of Byte;
   TFinanceSelectedItems = array[0..5] of ShortInt;
-  TFinanceModeTables = packed record
-    MidiPlaylistTail: array[0..49] of Byte; { Tail of SCHLUSS.TMidiPlaylistNamesView plus 1 pad byte. }
-    PreviousMode, NextMode: TFinanceModeCycle;
-    ModeByItem: TFinanceModeByItem;
-    SelectedItem: TFinanceSelectedItems;
-  end;
-const
-  FinanceModeTablesSizeCheck = 1 div Ord(SizeOf(TFinanceModeTables) = 74);
 
 {$IFDEF PLUS}
 procedure SelectLanFinanceCompany;
@@ -247,7 +239,6 @@ type
   TFinanceAllocatedItemBounds = array[0..FinanceItemBoundsCount - 1] of TFinanceItemBounds;
 var
   FinanceMenuForm: TGeldmenuform absolute MAP.FinanceMenuFormPtr;
-  FinanceModeTables: TFinanceModeTables absolute SCHLUSS.Data3200;
 
 { ADDRESS: ENGLISH 0x000f01e8 }
 { ADDRESS: ERWEITERT 0x000f01e8 }
@@ -342,25 +333,14 @@ begin
       end;
 end;
 
-type
-  TRenovationCycles = packed record
-    LeadingTableBytes: array[0..147] of Byte;
-    Previous, Next: array[0..5] of Byte;
-    TrailingTableBytes: array[0..351] of Byte;
-  end;
-const
-  RenovationCyclesSizeCheck = 1 div Ord(SizeOf(TRenovationCycles) = 512);
-var
-  RenovationCycles: TRenovationCycles absolute SCHLUSS.Data3200;
-
 {$IFDEF PLUS}
 procedure ApplyLanFinanceAction(Button: Byte);
 begin
   case Button of
     FinanceItemNextRenovation:
-      DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
+      DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycleNext[DATEN.RenovationPeriods[ActiveCompany - 1]];
     FinanceItemPrevRenovation:
-      DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
+      DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCyclePrevious[DATEN.RenovationPeriods[ActiveCompany - 1]];
     FinanceItemLessAdvertising:
       with MAP.ActorStatusPtr^ do
         if AdvertisingLevels[ActiveCompany] > 0 then Dec(AdvertisingLevels[ActiveCompany]);
@@ -437,7 +417,7 @@ begin
           RestoreFinanceReleasedItem(FinanceItemNextRenovation);
           if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
           begin
-            DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycles.Next[DATEN.RenovationPeriods[ActiveCompany - 1]];
+            DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycleNext[DATEN.RenovationPeriods[ActiveCompany - 1]];
             DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
               MAP.WindowUiState.RenovationCaptionsPtr^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
@@ -450,7 +430,7 @@ begin
           if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) <> 0 then
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] :=
-              RenovationCycles.Previous[DATEN.RenovationPeriods[ActiveCompany - 1]];
+              RenovationCyclePrevious[DATEN.RenovationPeriods[ActiveCompany - 1]];
             DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
               MAP.WindowUiState.RenovationCaptionsPtr^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
@@ -578,9 +558,9 @@ begin
     else
       for ItemIndex := FinanceItemFirstModeButton to FinanceItemLastModeButton do
         if HitTestFinanceItem(Word(X), Word(Y), ItemIndex) <> 0 then
-          if FinanceModeTables.ModeByItem[ItemIndex] <> FinanceViewMode then
+          if FinanceModeByItem[ItemIndex] <> FinanceViewMode then
           begin
-            SetFinanceViewMode(FinanceModeTables.ModeByItem[ItemIndex]);
+            SetFinanceViewMode(FinanceModeByItem[ItemIndex]);
             PlaySoundEffect(SoundButtonMid);
           end;
 end;
@@ -1101,7 +1081,7 @@ begin
 {$ELSE}
   DestinationDC := MenuImage.Canvas.Handle;
 {$ENDIF}
-  SelectedItemIndex := FinanceModeTables.SelectedItem[ShortInt(FinanceViewMode)];
+  SelectedItemIndex := FinanceModeSelectedItem[ShortInt(FinanceViewMode)];
   WinProcs.BitBlt(DestinationDC, FinanceItemBounds^[SelectedItemIndex].Left, FinanceItemBounds^[SelectedItemIndex].Top,
     FinanceItemBounds^[SelectedItemIndex].Right - FinanceItemBounds^[SelectedItemIndex].Left + 1,
     FinanceItemBounds^[SelectedItemIndex].Bottom - FinanceItemBounds^[SelectedItemIndex].Top + 1,
@@ -1644,8 +1624,8 @@ begin
 {$ELSE}
       VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
 {$ENDIF}
-      VK_LEFT: SetFinanceViewMode(FinanceModeTables.PreviousMode[ShortInt(FinanceViewMode)]);
-      VK_RIGHT: SetFinanceViewMode(FinanceModeTables.NextMode[ShortInt(FinanceViewMode)]);
+      VK_LEFT: SetFinanceViewMode(FinanceModePrevious[ShortInt(FinanceViewMode)]);
+      VK_RIGHT: SetFinanceViewMode(FinanceModeNext[ShortInt(FinanceViewMode)]);
       Ord('1'):
         if FinanceViewMode <> FinanceViewAccounts then
           SetFinanceViewMode(FinanceViewAccounts);
