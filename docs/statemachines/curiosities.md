@@ -18,7 +18,7 @@ Target a rival building outside the piranha sabotage allowlist and the action do
 
 After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:963-985` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:966-997` · recovered Object Pascal source
 
 ## Oddities (8)
 
@@ -56,13 +56,13 @@ The sabotage charge is taken before the outcome roll and before reserving an eve
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1668-1715`, `src/main/EREIGN.PAS:1877-1898`, `src/main/SOUND.PAS:474-496`, `src/main/SOUND.PAS:651-655` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1683-1730`, `src/main/EREIGN.PAS:1892-1913`, `src/main/SOUND.PAS:474-496`, `src/main/SOUND.PAS:651-655` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 
 Every 28 animation steps, a whale takes a map step selected by the current view facing. If the next tile is outside the interior, occupied in the primary actor layer, or anything other than flat water, the whale disappears.
 
-[Whale actor](machines/objects/whale-actor.md) · `src/main/OBJEKT.PAS:674-723` · recovered Object Pascal source
+[Whale actor](machines/objects/whale-actor.md) · `src/main/OBJEKT.PAS:674-731` · recovered Object Pascal source
 
 ### An oil spill can fall back to the last random tile
 

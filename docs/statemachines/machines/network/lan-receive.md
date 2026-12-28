@@ -30,8 +30,8 @@ stateDiagram-v2
     s2 --> s0: [(HasWorld || Answered ＞ 0) && Applied]
     s2 --> s0: [!(HasWorld || Answered ＞ 0)]
     s0 --> s0: tick [FTickWaits == 1]
-    s0 --> s0: tick [FTickWaits == 0 && Foreseen ＜ 62]
-    s0 --> s0: tick [FTickWaits == 0 && Foreseen ≥ 62]
+    s0 --> s0: tick [FTickWaits == 0 && !Alone]
+    s0 --> s0: tick [FTickWaits == 0 && Alone]
     s3 --> [*]
 ```
 
@@ -48,15 +48,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | receive |  | Decode | Decode the ticks, then token, answers, world and last figures. |  | `TLanPeer.ReceiveState` `TLanCoder.CodeTick` `TLanCoder.CodeReport` | [`LANPLAY.PAS:1200`](../../../../src/plus/lan/LANPLAY.PAS#L1200) |
-| 1 | Decode | automatic | `!Decodes` | Rejected | Reject a damaged message. | returns `False` |  | [`LANPLAY.PAS:1212`](../../../../src/plus/lan/LANPLAY.PAS#L1212) |
-| 2 | Decode | automatic | `Decodes` | Apply | Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead. | `FTurn = Turn`<br>`FTickWaits = Added > Foreseen ? 1 : FTickWaits`<br>`Foreseen = Foreseen > Added ? Foreseen - Added : 0` | `TLanCoder.ForgetForeseen` `TLanPeer.SetClock` `TLanCoder.Foresee` | [`LANPLAY.PAS:1231`](../../../../src/plus/lan/LANPLAY.PAS#L1231) |
-| 3 | Apply | automatic | `(HasWorld \|\| Answered > 0) && !Applied` | Rejected | Return failure when the world or its figures are rejected. | returns `False` | `TGameSide.Apply` | [`LANPLAY.PAS:1241`](../../../../src/plus/lan/LANPLAY.PAS#L1241) |
-| 4 | Apply | automatic | `(HasWorld \|\| Answered > 0) && Applied` | Ready | Install the changed world and repeat the open actions on it. | returns `True` | `TGameSide.Apply` `LANCMD.RepeatLanCommands` | [`LANPLAY.PAS:1241`](../../../../src/plus/lan/LANPLAY.PAS#L1241) |
-| 5 | Apply | automatic | `!(HasWorld \|\| Answered > 0)` | Ready | Keep the world as it is. | returns `True` |  | [`LANPLAY.PAS:1243`](../../../../src/plus/lan/LANPLAY.PAS#L1243) |
-| 6 | Ready | tick | `FTickWaits == 1` | Ready | Show the figures of the tick that has arrived. | `FTickWaits = 0` | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1270`](../../../../src/plus/lan/LANPLAY.PAS#L1270) |
-| 7 | Ready | tick | `FTickWaits == 0 && Foreseen < 62` | Ready | Foresee the tick and show it. | `Foreseen += 1` | `TLanPeer.PlayTick` `TLanCoder.Foresee` | [`LANPLAY.PAS:1268`](../../../../src/plus/lan/LANPLAY.PAS#L1268) |
-| 8 | Ready | tick | `FTickWaits == 0 && Foreseen >= 62` | Ready | Leave the figures where they are: the host's game stands still or the line is down. |  | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1267`](../../../../src/plus/lan/LANPLAY.PAS#L1267) |
+| 0 | Ready | receive |  | Decode | Decode the ticks, then token, answers, world and last figures. |  | `TLanPeer.ReceiveState` `TLanCoder.CodeTick` `TLanCoder.CodeReport` | [`LANPLAY.PAS:1340`](../../../../src/plus/lan/LANPLAY.PAS#L1340) |
+| 1 | Decode | automatic | `!Decodes` | Rejected | Reject a damaged message. | returns `False` |  | [`LANPLAY.PAS:1352`](../../../../src/plus/lan/LANPLAY.PAS#L1352) |
+| 2 | Decode | automatic | `Decodes` | Apply | Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead. | `FTurn = Turn`<br>`FTickWaits = Added > Foreseen ? 1 : FTickWaits`<br>`Foreseen = Foreseen > Added ? Foreseen - Added : 0` | `TLanCoder.ForgetForeseen` `TLanPeer.SetClock` `TLanCoder.Foresee` | [`LANPLAY.PAS:1371`](../../../../src/plus/lan/LANPLAY.PAS#L1371) |
+| 3 | Apply | automatic | `(HasWorld \|\| Answered > 0) && !Applied` | Rejected | Return failure when the world or its figures are rejected. | returns `False` | `TGameSide.Apply` | [`LANPLAY.PAS:1383`](../../../../src/plus/lan/LANPLAY.PAS#L1383) |
+| 4 | Apply | automatic | `(HasWorld \|\| Answered > 0) && Applied` | Ready | Install the changed world and repeat the open actions on it. | returns `True` | `TGameSide.Apply` `LANCMD.RepeatLanCommands` | [`LANPLAY.PAS:1383`](../../../../src/plus/lan/LANPLAY.PAS#L1383) |
+| 5 | Apply | automatic | `!(HasWorld \|\| Answered > 0)` | Ready | Keep the world as it is. | returns `True` |  | [`LANPLAY.PAS:1385`](../../../../src/plus/lan/LANPLAY.PAS#L1385) |
+| 6 | Ready | tick | `FTickWaits == 1` | Ready | Show the figures of the tick that has arrived. | `FTickWaits = 0` | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1412`](../../../../src/plus/lan/LANPLAY.PAS#L1412) |
+| 7 | Ready | tick | `FTickWaits == 0 && !Alone` | Ready | Foresee the tick and show it. | `Foreseen += 1` | `TLanPeer.PlayTick` `TLanCoder.Foresee` | [`LANPLAY.PAS:1410`](../../../../src/plus/lan/LANPLAY.PAS#L1410) |
+| 8 | Ready | tick | `FTickWaits == 0 && Alone` | Ready | Leave the figures where they are: the host's game stands still or the line is down. |  | `TLanPeer.PlayTick` | [`LANPLAY.PAS:1409`](../../../../src/plus/lan/LANPLAY.PAS#L1409) |
 
 ## Events
 
@@ -75,8 +75,9 @@ stateDiagram-v2
 | `HasWorld` | input | bool | 1 |  | Whether the message changes the world. |
 | `Answered` | input | int | 0 | 0.. | How many of the oldest open actions the host has carried out or refused. |
 | `Applied` | input | bool | 1 |  | Whether the world and figures passed their checks. |
-| `Added` | input | int | 1 | 0..200 | Ticks in the message. |
-| `Foreseen` | internal | int | 0 | 0..62 | Ticks that the guest made and the host has not told of. |
+| `Added` | input | int | 1 | 0..2000 | Ticks in the message. |
+| `Foreseen` | internal | int | 0 | 0.. | Ticks that the guest made and the host has not told of. |
+| `Alone` | input | bool | 0 |  | Whether the host's game stands still or has sent nothing for twelve seconds. |
 | `FTickWaits` | internal | int | 0 | 0..1 | Whether a tick of the host's has arrived that the guest has not made. |
 
 ## Sources
@@ -104,4 +105,4 @@ stateDiagram-v2
 
 - Experimental atlas of the multiplayer source.
 - Start after framing accepted a state message. The simulator takes the verdicts of the coder and of the game as input. ReadPackets handles a false result.
-- The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick half the shortest measured way there and back before that tick could arrive.
+- The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick before that tick could arrive, by half the measured way there and back. A shorter way counts at once, a longer one by a quarter.

@@ -14,7 +14,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
 - Retail: line numbers cite the {$IFDEF ENGLISH} case (BACKGROU.PAS:206-748). The German retail case (BACKGROU.PAS:749-759) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:749) and goes 420 -> 422 (BACKGROU.PAS:749) instead of 420 -> 100.
-- Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:140) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
+- Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:143) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
 
@@ -70,7 +70,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Pause window](machines/app/app-pause-window.md)
 
-- Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:73) to clear ModeButtonStates[1].
+- Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:72) to clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:63).
 - SaveAndDisableOtherWindows(11) (DATEN.PAS:1158) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
 
@@ -176,7 +176,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Projected map rectangle redraw](machines/media/map-rect-redraw.md)
 
-- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1065.
+- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1111.
 
 ### [Shared MIDI playlist](machines/media/english-midi-playlist.md)
 
@@ -203,7 +203,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Experimental atlas of the multiplayer source.
 - Start after framing accepted a state message. The simulator takes the verdicts of the coder and of the game as input. ReadPackets handles a false result.
-- The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick half the shortest measured way there and back before that tick could arrive.
+- The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick before that tick could arrive, by half the measured way there and back. A shorter way counts at once, a longer one by a quarter.
 
 ### [Guest world commands](machines/network/lan-command.md) (Plus only)
 
@@ -226,7 +226,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Experimental atlas of the multiplayer source.
 - The coding is represented by its results. Run one publication attempt at a time.
-- A request for an answer, which measures the line, follows the first message, later at most every thirty seconds.
+- A request for an answer, which measures the line, follows the first message, later at most once a minute.
 - News and the sounds of what the host's player does leave at once in messages of their own.
 
 ### [LAN match outcome](machines/network/lan-outcome.md) (Plus only)
@@ -268,9 +268,9 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Animated actor slot](machines/objects/actor-slot-lifecycle.md)
 
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
-- Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1512), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:662) and the whale are inside it and freeze when animations are off.
-- Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1557).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1098). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1927); see plane-landing and road-traffic-step.
+- Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1520), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:662) and the whale are inside it and freeze when animations are off.
+- Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1565).
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1098). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1942); see plane-landing and road-traffic-step.
 - The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:231). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1344).
 
 ### [Company bank loan](machines/objects/company-loan.md)
@@ -307,15 +307,15 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1886).
-- EREIGN.PAS:1547 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1311); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1641 that checks runway variants and SabotageRunwaySoap.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1901).
+- EREIGN.PAS:1562 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1326); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1656 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:880); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:874).
-- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1246) holds for both.
+- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1261) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2232); the simulator folds them into the segment-end transition.
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2247); the simulator folds them into the segment-end transition.
 - In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2264), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1101).
 - The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1344).
@@ -336,7 +336,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Whale actor](machines/objects/whale-actor.md)
 
-- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:691).
+- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:698).
 - On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:682).
 
 ### [Core game records](machines/storage/core-state-stream.md)

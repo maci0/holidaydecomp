@@ -81,15 +81,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with the game's side of the connection. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:650`](../../../../src/plus/lan/LANGAME.PAS#L650) |
-| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1354`](../../../../src/plus/lan/LANPLAY.PAS#L1354) |
-| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:912`](../../../../src/plus/lan/LANPLAY.PAS#L912) |
-| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:930`](../../../../src/plus/lan/LANPLAY.PAS#L930) |
-| 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:565`](../../../../src/plus/lan/LANGAME.PAS#L565) |
-| 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:591`](../../../../src/plus/lan/LANGAME.PAS#L591) |
+| 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with the game's side of the connection. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:695`](../../../../src/plus/lan/LANGAME.PAS#L695) |
+| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1516`](../../../../src/plus/lan/LANPLAY.PAS#L1516) |
+| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:1029`](../../../../src/plus/lan/LANPLAY.PAS#L1029) |
+| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:1047`](../../../../src/plus/lan/LANPLAY.PAS#L1047) |
+| 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:610`](../../../../src/plus/lan/LANGAME.PAS#L610) |
+| 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:636`](../../../../src/plus/lan/LANGAME.PAS#L636) |
 | 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:357`](../../../../src/main/ABRECHNE.PAS#L357) |
 | 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1332`](../../../../src/main/MONITOR.PAS#L1332) |
-| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:435`](../../../../src/plus/lan/LANGAME.PAS#L435) |
+| 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:473`](../../../../src/plus/lan/LANGAME.PAS#L473) |
 | 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:185`](../../../../src/plus/lan/LANCURS.PAS#L185) |
 | 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:998`](../../../../src/plus/FRAMES.PAS#L998) |
 | 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:218`](../../../../src/main/WAVEFX.PAS#L218) |
@@ -129,6 +129,7 @@ stateDiagram-v2
 | `ApplyWorld` | Object Pascal source |  | [`LANWORLD.PAS`](../../../../src/plus/lan/LANWORLD.PAS) |
 | `CheckScenarioOutcome` | Object Pascal source |  | [`ABRECHNE.PAS`](../../../../src/main/ABRECHNE.PAS) |
 | `LoadSavedGame` | Object Pascal source |  | [`MONITOR.PAS`](../../../../src/main/MONITOR.PAS) |
+| `PlaySoundEffect` | Object Pascal source |  | [`WAVEFX.PAS`](../../../../src/main/WAVEFX.PAS) |
 
 ## Sub-machines
 
@@ -137,7 +138,7 @@ stateDiagram-v2
 - [Guest world commands](lan-command.md) (Plus only) · A command of up to six bytes runs by the same rules in the guest's game and, for the guest's company, in the host's. The guest sends it first and then carries it out. It names an operation and up to two map points.
 - [Guest world validation and install](lan-world.md) (Plus only) · The guest validates what differs between a world snapshot and its own world, replaces the building lists if buildings came or went, and installs the changed tiles and fields before refreshing its views.
 - [Host action delivery](lan-action.md) (Plus only) · Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game does already. The host answers at once if the guest does not see the result yet.
-- [Host state publication](lan-publish.md) (Plus only) · The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 50 ticks, together with the world's changes and a report.
+- [Host state publication](lan-publish.md) (Plus only) · The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after ten seconds, together with the world's changes and a report.
 - [LAN match outcome](lan-outcome.md) (Plus only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
 - [LAN peer connection](lan-peer.md) (Plus only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
 - [LAN save envelope](lan-save-check.md) (Plus only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.

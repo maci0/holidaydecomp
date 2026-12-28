@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "protocol",
-  "summary": "The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after 50 ticks, together with the world's changes and a report.",
+  "summary": "The host codes the figures of every game tick into an open message. The guest foresees most ticks by itself, so the message leaves at once only if the guest would see something else, and otherwise after ten seconds, together with the world's changes and a report.",
   "sources": [
     {
       "file": "src/plus/lan/LANPLAY.PAS",
@@ -111,22 +111,28 @@
       "init": 0,
       "doc": "Ticks in the open message.",
       "min": 0,
-      "max": 200
+      "max": 2000
     },
     {
-      "name": "FWorldTicks",
-      "role": "internal",
-      "type": "int",
+      "name": "WorldOld",
+      "role": "input",
+      "type": "bool",
       "init": 0,
-      "doc": "Ticks since the host last compared the world.",
-      "min": 0
+      "doc": "Whether ten seconds have passed since the host last compared the world."
+    },
+    {
+      "name": "Compared",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether this message compares the world."
     },
     {
       "name": "FPublishNow",
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Whether the guest has no world yet, foresees something else than the last tick brought, misses a sound or a new day of it, or waits for an answer that it needs at once."
+      "doc": "Whether the guest has no world yet, foresees something else than the last tick brought, misses a sound or a new day of it, waits for an answer that it needs at once, or was told that the host's game stands still."
     },
     {
       "name": "FWorldDue",
@@ -140,7 +146,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "Whether five seconds have passed without a game tick or a message."
+      "doc": "Whether ten seconds have passed since the last message, or the host's game has just stopped ticking."
     },
     {
       "name": "CapturedTurn",
@@ -274,13 +280,12 @@
   "transitions": [
     {
       "to": "open",
-      "doc": "Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 200 ticks leaves out the rest.",
-      "src": "LANPLAY.PAS:1062",
+      "doc": "Code the figures, a new day and the sounds of the tick into the open message. A line that is stuck for 2,000 ticks leaves out the rest.",
+      "src": "LANPLAY.PAS:1189",
       "from": "open",
       "event": "tick",
       "actions": [
-        "FOpenTicks = FOpenTicks < 200 ? FOpenTicks + 1 : 200",
-        "FWorldTicks += 1"
+        "FOpenTicks = FOpenTicks < 2000 ? FOpenTicks + 1 : 2000"
       ],
       "calls": [
         "TLanCoder.CodeTick",
@@ -291,7 +296,7 @@
     {
       "to": "open",
       "doc": "Count the action. The next message with a world answers it.",
-      "src": "LANPLAY.PAS:835",
+      "src": "LANPLAY.PAS:900",
       "from": "open",
       "event": "action",
       "actions": [
@@ -303,18 +308,18 @@
     },
     {
       "to": "check",
-      "doc": "Start a message for the guest's view, after 50 ticks without a world, or after five quiet seconds.",
-      "src": "LANPLAY.PAS:1335",
+      "doc": "Start a message for the guest's view or after ten seconds without one.",
+      "src": "LANPLAY.PAS:1496",
       "from": "open",
-      "guard": "FPublishNow || FWorldDue || FWorldTicks >= 50 || Quiet",
+      "guard": "FPublishNow || FWorldDue || Quiet",
       "event": "poll"
     },
     {
       "to": "skipped",
       "doc": "Stop publishing when the capture marks the peer for teardown.",
-      "src": "LANPLAY.PAS:1108",
+      "src": "LANPLAY.PAS:1246",
       "from": "check",
-      "guard": "(FWorldDue || FWorldTicks >= 50 || FOpenTicks == 0) && Stopping",
+      "guard": "(FWorldDue || WorldOld || FOpenTicks == 0) && Stopping",
       "calls": [
         "TGameSide.Capture"
       ]
@@ -322,11 +327,12 @@
     {
       "to": "turn",
       "doc": "Capture the world and compare it with the last one sent.",
-      "src": "LANPLAY.PAS:1109",
+      "src": "LANPLAY.PAS:1247",
       "from": "check",
-      "guard": "(FWorldDue || FWorldTicks >= 50 || FOpenTicks == 0) && !Stopping",
+      "guard": "(FWorldDue || WorldOld || FOpenTicks == 0) && !Stopping",
       "actions": [
-        "FWorldTicks = 0"
+        "Compared = 1",
+        "WorldOld = 0"
       ],
       "calls": [
         "TGameSide.Capture",
@@ -336,14 +342,14 @@
     {
       "to": "turn",
       "doc": "Send only the ticks.",
-      "src": "LANPLAY.PAS:1103",
+      "src": "LANPLAY.PAS:1240",
       "from": "check",
-      "guard": "!(FWorldDue || FWorldTicks >= 50 || FOpenTicks == 0)"
+      "guard": "!(FWorldDue || WorldOld || FOpenTicks == 0)"
     },
     {
       "to": "compare",
       "doc": "Send a zero token when the guest may not act.",
-      "src": "LANPLAY.PAS:1091",
+      "src": "LANPLAY.PAS:1228",
       "from": "turn",
       "guard": "!CapturedTurn",
       "actions": [
@@ -353,14 +359,14 @@
     {
       "to": "compare",
       "doc": "Keep the token while the guest may act.",
-      "src": "LANPLAY.PAS:1098",
+      "src": "LANPLAY.PAS:1235",
       "from": "turn",
       "guard": "CapturedTurn && FTurn > 0"
     },
     {
       "to": "compare",
       "doc": "Issue the next token from 1 to 127.",
-      "src": "LANPLAY.PAS:1096",
+      "src": "LANPLAY.PAS:1233",
       "from": "turn",
       "guard": "CapturedTurn && FTurn == 0",
       "actions": [
@@ -371,14 +377,14 @@
     {
       "to": "skipped",
       "doc": "Send nothing when ticks, world, figures, token and answers are all unchanged.",
-      "src": "LANPLAY.PAS:1121",
+      "src": "LANPLAY.PAS:1258",
       "from": "compare",
       "guard": "FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn"
     },
     {
       "to": "queue-update",
       "doc": "Close the ticks and code the report. The first world is coded against an empty one.",
-      "src": "LANPLAY.PAS:1124",
+      "src": "LANPLAY.PAS:1264",
       "from": "compare",
       "guard": "!(FOpenTicks == 0 && !WorldDiffers && !Moved && FAnswered == 0 && FTurn == PublishedTurn)",
       "calls": [
@@ -390,12 +396,13 @@
     {
       "to": "sent",
       "doc": "Queue the message, write it to the socket and start an empty one.",
-      "src": "LANPLAY.PAS:1126",
+      "src": "LANPLAY.PAS:1266",
       "from": "queue-update",
       "event": "queue",
       "actions": [
         "FOpenTicks = 0",
-        "FAnswered = FWorldTicks == 0 ? 0 : FAnswered",
+        "FAnswered = Compared ? 0 : FAnswered",
+        "Compared = 0",
         "PublishedTurn = FTurn"
       ],
       "calls": [
@@ -408,7 +415,7 @@
   "notes": [
     "Experimental atlas of the multiplayer source.",
     "The coding is represented by its results. Run one publication attempt at a time.",
-    "A request for an answer, which measures the line, follows the first message, later at most every thirty seconds.",
+    "A request for an answer, which measures the line, follows the first message, later at most once a minute.",
     "News and the sounds of what the host's player does leave at once in messages of their own."
   ]
 }

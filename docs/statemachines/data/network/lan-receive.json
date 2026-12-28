@@ -143,7 +143,7 @@
       "init": 1,
       "doc": "Ticks in the message.",
       "min": 0,
-      "max": 200
+      "max": 2000
     },
     {
       "name": "Foreseen",
@@ -151,8 +151,14 @@
       "type": "int",
       "init": 0,
       "doc": "Ticks that the guest made and the host has not told of.",
-      "min": 0,
-      "max": 62
+      "min": 0
+    },
+    {
+      "name": "Alone",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Whether the host's game stands still or has sent nothing for twelve seconds."
     },
     {
       "name": "FTickWaits",
@@ -206,7 +212,7 @@
     {
       "to": "decode",
       "doc": "Decode the ticks, then token, answers, world and last figures.",
-      "src": "LANPLAY.PAS:1200",
+      "src": "LANPLAY.PAS:1340",
       "from": "ready",
       "event": "receive",
       "calls": [
@@ -218,7 +224,7 @@
     {
       "to": "rejected",
       "doc": "Reject a damaged message.",
-      "src": "LANPLAY.PAS:1212",
+      "src": "LANPLAY.PAS:1352",
       "from": "decode",
       "guard": "!Decodes",
       "returns": "False"
@@ -226,7 +232,7 @@
     {
       "to": "apply",
       "doc": "Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead.",
-      "src": "LANPLAY.PAS:1231",
+      "src": "LANPLAY.PAS:1371",
       "from": "decode",
       "guard": "Decodes",
       "actions": [
@@ -243,7 +249,7 @@
     {
       "to": "rejected",
       "doc": "Return failure when the world or its figures are rejected.",
-      "src": "LANPLAY.PAS:1241",
+      "src": "LANPLAY.PAS:1383",
       "from": "apply",
       "guard": "(HasWorld || Answered > 0) && !Applied",
       "calls": [
@@ -254,7 +260,7 @@
     {
       "to": "ready",
       "doc": "Install the changed world and repeat the open actions on it.",
-      "src": "LANPLAY.PAS:1241",
+      "src": "LANPLAY.PAS:1383",
       "from": "apply",
       "guard": "(HasWorld || Answered > 0) && Applied",
       "calls": [
@@ -266,7 +272,7 @@
     {
       "to": "ready",
       "doc": "Keep the world as it is.",
-      "src": "LANPLAY.PAS:1243",
+      "src": "LANPLAY.PAS:1385",
       "from": "apply",
       "guard": "!(HasWorld || Answered > 0)",
       "returns": "True"
@@ -274,7 +280,7 @@
     {
       "to": "ready",
       "doc": "Show the figures of the tick that has arrived.",
-      "src": "LANPLAY.PAS:1270",
+      "src": "LANPLAY.PAS:1412",
       "from": "ready",
       "guard": "FTickWaits == 1",
       "event": "tick",
@@ -288,9 +294,9 @@
     {
       "to": "ready",
       "doc": "Foresee the tick and show it.",
-      "src": "LANPLAY.PAS:1268",
+      "src": "LANPLAY.PAS:1410",
       "from": "ready",
-      "guard": "FTickWaits == 0 && Foreseen < 62",
+      "guard": "FTickWaits == 0 && !Alone",
       "event": "tick",
       "actions": [
         "Foreseen += 1"
@@ -303,9 +309,9 @@
     {
       "to": "ready",
       "doc": "Leave the figures where they are: the host's game stands still or the line is down.",
-      "src": "LANPLAY.PAS:1267",
+      "src": "LANPLAY.PAS:1409",
       "from": "ready",
-      "guard": "FTickWaits == 0 && Foreseen >= 62",
+      "guard": "FTickWaits == 0 && Alone",
       "event": "tick",
       "calls": [
         "TLanPeer.PlayTick"
@@ -315,6 +321,6 @@
   "notes": [
     "Experimental atlas of the multiplayer source.",
     "Start after framing accepted a state message. The simulator takes the verdicts of the coder and of the game as input. ReadPackets handles a false result.",
-    "The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick half the shortest measured way there and back before that tick could arrive."
+    "The guest's clock runs by the tick length that the host measures and sends. It follows the least late of four messages and makes each tick before that tick could arrive, by half the measured way there and back. A shorter way counts at once, a longer one by a quarter."
   ]
 }

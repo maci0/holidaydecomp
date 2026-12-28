@@ -135,7 +135,7 @@
         "PlaySoundEffect"
       ],
       "doc": "Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen.",
-      "src": "OBJEKT.PAS:704"
+      "src": "OBJEKT.PAS:712"
     },
     {
       "from": "swimming",
@@ -150,7 +150,7 @@
         "RemoveActorSlot"
       ],
       "doc": "Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away.",
-      "src": "OBJEKT.PAS:711"
+      "src": "OBJEKT.PAS:719"
     },
     {
       "from": "swimming",
@@ -164,7 +164,7 @@
     }
   ],
   "notes": [
-    "The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:691).",
+    "The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:698).",
     "On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:682)."
   ]
 }

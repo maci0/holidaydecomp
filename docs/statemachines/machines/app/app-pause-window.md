@@ -40,8 +40,8 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Game running | pause-button |  | Pause picture shown | The pause window is created and shown with Pause1.BMP. | `animation_running = 0`<br>`pause_button = 1` | `PAUSE.TPauseform.Create` `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` | [`PAUSE.PAS:45`](../../../../src/main/PAUSE.PAS#L45) |
-| 1 | Pause picture shown | key |  | Pause form freed | Any key ends the pause. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` `DATEN.RestoreWindowEnabledStates` `SCHIRM.ResumeMainAnimationTimer` | [`PAUSE.PAS:90`](../../../../src/main/PAUSE.PAS#L90) |
-| 2 | Pause picture shown | click |  | Pause form freed | A click on the picture ends the pause. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` | [`PAUSE.PAS:84`](../../../../src/main/PAUSE.PAS#L84) |
+| 1 | Pause picture shown | key |  | Pause form freed | Any key ends the pause. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` `DATEN.RestoreWindowEnabledStates` `SCHIRM.ResumeMainAnimationTimer` | [`PAUSE.PAS:89`](../../../../src/main/PAUSE.PAS#L89) |
+| 2 | Pause picture shown | click |  | Pause form freed | A click on the picture ends the pause. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` | [`PAUSE.PAS:83`](../../../../src/main/PAUSE.PAS#L83) |
 | 3 | Pause picture shown | pause-button-again |  | Pause form freed | Toggling the pause mode button off closes the window through the same routine. | `animation_running = 1`<br>`pause_button = 0` | `ClosePauseWindow` | [`MODEBAR.PAS:160`](../../../../src/main/MODEBAR.PAS#L160) |
 
 ## Events
@@ -73,6 +73,6 @@ stateDiagram-v2
 
 ## Notes
 
-- Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:73) to clear ModeButtonStates[1].
+- Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:72) to clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:63).
 - SaveAndDisableOtherWindows(11) (DATEN.PAS:1158) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.

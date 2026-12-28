@@ -95,6 +95,7 @@ Game functions cited as the source of a machine.
 | `HasPlayerLostScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `HasPlayerWonScenario` | [Scenario outcome check](machines/economy/scenario-outcome-check.md) | source |
 | `HeardAt` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
+| `HoldFromHost` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `HOLIDAY` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `HOLIDAY` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `HOLIDAY` | [HOLIDAY.DPR program block: single instance, form creation, Run](machines/app/app-program-entry.md) | source |
@@ -141,10 +142,11 @@ Game functions cited as the source of a machine.
 | `PlaceConstruction` | [Holiday Island](machines/app/holiday-island.md) | source |
 | `PlaceConstruction` | [Island objects and events](machines/objects/objects-overview.md) | source |
 | `PlayActorSoundWithRemovalChance` | [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md) | source |
-| `PlayFromHost` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
+| `PlayHeldSounds` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `PlayMonitorVideo` | [News monitor queue and playback](machines/storage/news-monitor-playback.md) | source |
 | `PlaysHere` | [Sounds of both players](machines/network/lan-sound.md) (Plus only) | source |
 | `PlaySoundEffect` | [Holiday Island](machines/app/holiday-island.md) | source |
+| `PlaySoundEffect` | [LAN multiplayer](machines/network/network-overview.md) (Plus only) | source |
 | `PlaySoundEffect` | [Wave effect replay gate](machines/media/wave-effect-cooldown.md) | source |
 | `Publish` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |
 | `PublishSoon` | [Host state publication](machines/network/lan-publish.md) (Plus only) | source |

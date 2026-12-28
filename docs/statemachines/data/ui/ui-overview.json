@@ -248,7 +248,7 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1210",
+      "src": "BAUMENU.PAS:1211",
       "event": "visit-build-menu"
     },
     {
@@ -262,7 +262,7 @@
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:102",
+      "src": "CREDIT.PAS:101",
       "event": "visit-bitmap-button"
     },
     {

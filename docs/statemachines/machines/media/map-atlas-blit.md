@@ -39,10 +39,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | blit | `scale == 1` | Ready | Copy the original sprite at its native size. | `path = 1` | `BitBlt` | [`PLUSVIEW.PAS:498`](../../../../src/plus/PLUSVIEW.PAS#L498) |
-| 1 | Ready | blit | `scale == 2` | Scaled | Double the destination origin before looking up an atlas. |  |  | [`PLUSVIEW.PAS:501`](../../../../src/plus/PLUSVIEW.PAS#L501) |
-| 2 | Scaled | automatic | `bound && copy_ok` | Ready | Copy the doubled source rectangle from the matching atlas. | `path = 2` | `BitBlt` | [`PLUSVIEW.PAS:508`](../../../../src/plus/PLUSVIEW.PAS#L508) |
-| 3 | Scaled | automatic | `!bound \|\| !copy_ok` | Ready | Stretch the native bitmap when no scaled copy succeeds. | `path = 3` | `SetStretchBltMode` `StretchBlt` | [`PLUSVIEW.PAS:510`](../../../../src/plus/PLUSVIEW.PAS#L510) |
+| 0 | Ready | blit | `scale == 1` | Ready | Copy the original sprite at its native size. | `path = 1` | `BitBlt` | [`PLUSVIEW.PAS:501`](../../../../src/plus/PLUSVIEW.PAS#L501) |
+| 1 | Ready | blit | `scale == 2` | Scaled | Double the destination origin before looking up an atlas. |  |  | [`PLUSVIEW.PAS:504`](../../../../src/plus/PLUSVIEW.PAS#L504) |
+| 2 | Scaled | automatic | `bound && copy_ok` | Ready | Copy the doubled source rectangle from the matching atlas. | `path = 2` | `BitBlt` | [`PLUSVIEW.PAS:511`](../../../../src/plus/PLUSVIEW.PAS#L511) |
+| 3 | Scaled | automatic | `!bound \|\| !copy_ok` | Ready | Stretch the native bitmap when no scaled copy succeeds. | `path = 3` | `SetStretchBltMode` `StretchBlt` | [`PLUSVIEW.PAS:513`](../../../../src/plus/PLUSVIEW.PAS#L513) |
 
 ## Events
 

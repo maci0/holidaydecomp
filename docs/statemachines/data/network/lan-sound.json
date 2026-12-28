@@ -19,7 +19,12 @@
     },
     {
       "file": "src/plus/lan/LANSOUND.PAS",
-      "function": "PlayFromHost",
+      "function": "HoldFromHost",
+      "basis": "source"
+    },
+    {
+      "file": "src/plus/lan/LANSOUND.PAS",
+      "function": "PlayHeldSounds",
       "basis": "source"
     },
     {
@@ -119,7 +124,7 @@
     {
       "from": "quiet",
       "to": "sender",
-      "src": "LANSOUND.PAS:42",
+      "src": "LANSOUND.PAS:45",
       "doc": "Remember the tile. The sound goes on even if only the guest may see it.",
       "event": "island-sound",
       "guard": "Hosting",
@@ -133,7 +138,7 @@
     {
       "from": "quiet",
       "to": "quiet",
-      "src": "LANSOUND.PAS:41",
+      "src": "LANSOUND.PAS:44",
       "doc": "Play it by what this player sees, as without a guest.",
       "event": "island-sound",
       "guard": "!Hosting",
@@ -144,7 +149,7 @@
     {
       "from": "quiet",
       "to": "sender",
-      "src": "LANSOUND.PAS:81",
+      "src": "LANSOUND.PAS:91",
       "doc": "A sound of the guest's own command goes to the guest without a tile.",
       "event": "other-sound",
       "guard": "GuestActs",
@@ -155,7 +160,7 @@
     {
       "from": "quiet",
       "to": "quiet",
-      "src": "LANSOUND.PAS:80",
+      "src": "LANSOUND.PAS:90",
       "doc": "Play a sound of this player's own windows and commands here only.",
       "event": "other-sound",
       "guard": "!GuestActs"
@@ -163,7 +168,7 @@
     {
       "from": "sender",
       "to": "guest",
-      "src": "LANSOUND.PAS:73",
+      "src": "LANSOUND.PAS:76",
       "doc": "An island sound joins the tick it belongs to, up to eight per tick and only if the guest's view holds its tile. Any other leaves at once.",
       "guard": "!Placed || Elapsed >= 300",
       "actions": [
@@ -176,15 +181,15 @@
     {
       "from": "sender",
       "to": "host",
-      "src": "LANSOUND.PAS:69",
+      "src": "LANSOUND.PAS:72",
       "doc": "Do not send the same island sound again within 300 milliseconds.",
       "guard": "Placed && Elapsed < 300"
     },
     {
       "from": "guest",
       "to": "host",
-      "src": "LANSOUND.PAS:108",
-      "doc": "The guest plays the sound if it sees the tile, and always one without a tile.",
+      "src": "LANSOUND.PAS:115",
+      "doc": "The guest plays the sound once its picture shows the tick, if it sees the tile, and always one without a tile.",
       "guard": "!Placed || GuestSees",
       "calls": [
         "WAVEFX.PlaySoundEffect"
@@ -193,14 +198,14 @@
     {
       "from": "guest",
       "to": "host",
-      "src": "LANSOUND.PAS:107",
+      "src": "LANSOUND.PAS:115",
       "doc": "The guest stays silent.",
       "guard": "Placed && !GuestSees"
     },
     {
       "from": "host",
       "to": "quiet",
-      "src": "LANSOUND.PAS:80",
+      "src": "LANSOUND.PAS:90",
       "doc": "The host plays the sound only for a tile its own player sees.",
       "guard": "Placed && HostSees",
       "actions": [
@@ -210,7 +215,7 @@
     {
       "from": "host",
       "to": "quiet",
-      "src": "LANSOUND.PAS:80",
+      "src": "LANSOUND.PAS:90",
       "doc": "The host stays silent.",
       "guard": "!(Placed && HostSees)",
       "actions": [

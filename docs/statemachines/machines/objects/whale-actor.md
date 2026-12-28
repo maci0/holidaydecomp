@@ -40,8 +40,8 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Swimming | frame | `!animations_enabled` | Swimming | Animations off: the whale does not advance. |  |  | [`OBJEKT.PAS:660`](../../../../src/main/OBJEKT.PAS#L660) |
 | 1 | Swimming | frame | `counter + 1 >= limit` | Gone | Its lifetime is over. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:680`](../../../../src/main/OBJEKT.PAS#L680) |
-| 2 | Swimming | frame | `(counter + 1) % 28 == 0 && probe_inside && probe_open_water` | Swimming | Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen. | `counter = counter + 1`<br>`moves = moves + 1` | `IsPackedPositionVisible` `PlaySoundEffect` | [`OBJEKT.PAS:704`](../../../../src/main/OBJEKT.PAS#L704) |
-| 3 | Swimming | frame | `(counter + 1) % 28 == 0` | Gone | Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:711`](../../../../src/main/OBJEKT.PAS#L711) |
+| 2 | Swimming | frame | `(counter + 1) % 28 == 0 && probe_inside && probe_open_water` | Swimming | Start of a cycle with open water ahead: the whale moves one tile and splashes if on screen. | `counter = counter + 1`<br>`moves = moves + 1` | `IsPackedPositionVisible` `PlaySoundEffect` | [`OBJEKT.PAS:712`](../../../../src/main/OBJEKT.PAS#L712) |
+| 3 | Swimming | frame | `(counter + 1) % 28 == 0` | Gone | Start of a cycle but the tile ahead is land, shallow, occupied or off the map: the whale dives away. | `counter = counter + 1`<br>`whale_count = whale_count - 1` | `RemoveActorSlot` | [`OBJEKT.PAS:719`](../../../../src/main/OBJEKT.PAS#L719) |
 | 4 | Swimming | frame |  | Swimming | Mid-cycle frame: the sprite follows the counter. | `counter = counter + 1` |  | [`OBJEKT.PAS:687`](../../../../src/main/OBJEKT.PAS#L687) |
 
 ## Events
@@ -71,5 +71,5 @@ stateDiagram-v2
 
 ## Notes
 
-- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:691).
+- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:698).
 - On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:682).

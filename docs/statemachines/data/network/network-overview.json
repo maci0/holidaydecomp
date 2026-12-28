@@ -76,6 +76,11 @@
       "file": "src/main/MONITOR.PAS",
       "function": "LoadSavedGame",
       "basis": "source"
+    },
+    {
+      "file": "src/main/WAVEFX.PAS",
+      "function": "PlaySoundEffect",
+      "basis": "source"
     }
   ],
   "variables": [],
@@ -237,7 +242,7 @@
     {
       "to": "lan-peer",
       "doc": "Start the LAN peer with the game's side of the connection.",
-      "src": "LANGAME.PAS:650",
+      "src": "LANGAME.PAS:695",
       "from": "lan",
       "event": "lan-peer",
       "calls": [
@@ -247,7 +252,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:1354",
+      "src": "LANPLAY.PAS:1516",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -257,7 +262,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:912",
+      "src": "LANPLAY.PAS:1029",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -267,7 +272,7 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action of the guest.",
-      "src": "LANPLAY.PAS:930",
+      "src": "LANPLAY.PAS:1047",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -277,7 +282,7 @@
     {
       "to": "lan-command",
       "doc": "Apply a guest gameplay command.",
-      "src": "LANGAME.PAS:565",
+      "src": "LANGAME.PAS:610",
       "from": "lan",
       "event": "lan-command",
       "calls": [
@@ -287,7 +292,7 @@
     {
       "to": "lan-control",
       "doc": "Wire the state button to its click handler.",
-      "src": "LANGAME.PAS:591",
+      "src": "LANGAME.PAS:636",
       "from": "lan",
       "event": "lan-control",
       "calls": [
@@ -317,7 +322,7 @@
     {
       "to": "lan-world",
       "doc": "Validate the snapshot and copy its changes onto the guest world.",
-      "src": "LANGAME.PAS:435",
+      "src": "LANGAME.PAS:473",
       "from": "lan",
       "event": "lan-world",
       "calls": [
