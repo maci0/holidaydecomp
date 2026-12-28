@@ -86,7 +86,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(pool(untyped), game)
         self.assertIn("MapImageHeightWord: Word absolute ModeBarGeometry;", source)
         self.assertIn("OwnerColorState: DATEN.TOwnerColorState absolute EndingFinanceColorState;", source)
-        self.assertIn("GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;", source)
+        self.assertIn("GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptions;", source)
         with mock.patch.object(gen_data, "LOGICAL_VIEWS", {19074: ("Bad", "Word", 2)}):
             with self.assertRaises(AssertionError):
                 gen_data.unit_source(image)

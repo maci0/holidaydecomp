@@ -975,10 +975,8 @@ end;
 { ADDRESS: ERWEITERT 0x000e1d66 }
 { ADDRESS: MAIN 0x000d19ac }
 procedure ResetLodgingList;
-var
-  Head: Pointer absolute MAP.LodgingHeadOffset;
 begin
-  Head := nil;
+  MAP.LodgingHeadOffset := nil;
   MAP.LodgingCount := 0;
 end;
 
@@ -986,10 +984,8 @@ end;
 { ADDRESS: ERWEITERT 0x000e1d78 }
 { ADDRESS: MAIN 0x000d19be }
 procedure ResetFacilityList;
-var
-  Head: Pointer absolute MAP.FacilityHeadOffset;
 begin
-  Head := nil;
+  MAP.FacilityHeadOffset := nil;
   MAP.FacilityCount := 0;
 end;
 
@@ -997,10 +993,8 @@ end;
 { ADDRESS: ERWEITERT 0x000e1d8a }
 { ADDRESS: MAIN 0x000d19d0 }
 procedure ResetPlacementList;
-var
-  Head: Pointer absolute MAP.PlacementHeadOffset;
 begin
-  Head := nil;
+  MAP.PlacementHeadOffset := nil;
   MAP.PlacementNodeCount := 0;
 end;
 

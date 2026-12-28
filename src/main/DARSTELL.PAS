@@ -657,7 +657,6 @@ type
     Graphic: PGraphicPositionView;
     Ground: PGroundSpritePositions;
   end;
-  TRenderDCs = array[0..16] of HDC;
 const
   GroundSpriteSizeCheck = 1 div Ord(SizeOf(TGroundSpritePositions) = SizeOf(MAP.TGroundPositionTable));
   RoadSpriteSizeCheck = 1 div Ord(SizeOf(TRoadSpritePositions) = SizeOf(MAP.TRoadPositionTable));
@@ -677,7 +676,6 @@ var
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
-  DCs: TRenderDCs absolute PalmAtlasDC;
   SpriteIndex: SmallInt absolute SpriteDescriptorIndex;
   ImageTop: SmallInt absolute ElevationPixelOffset;
   TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
@@ -956,11 +954,11 @@ begin
           begin
             BitBlt
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[RenderedObjectSheet],
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), BitmapCanvases.Values[RenderedObjectSheet],
               Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].MaskY, SRCAND);
             BitBlt
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), DCs[RenderedObjectSheet],
+              MinInt32(R.LimitY - R.DestinationY, Objects^[SpriteIndex].Height), BitmapCanvases.Values[RenderedObjectSheet],
               Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity, Objects^[SpriteIndex].SourceY, SRCINVERT);
             RenderedTilePainted := 1;
           end;
@@ -1071,7 +1069,7 @@ begin
 {$ELSE}
               R.LimitY - R.DestinationY,
 {$ENDIF}
-              DCs[RenderedObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
+              BitmapCanvases.Values[RenderedObjectSheet], Objects^[SpriteIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].MaskY, SRCAND);
             BitBlt
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
@@ -1080,7 +1078,7 @@ begin
 {$ELSE}
               R.LimitY - R.DestinationY,
 {$ENDIF}
-              DCs[RenderedObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
+              BitmapCanvases.Values[RenderedObjectSheet], Objects^[SpriteIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
               Objects^[SpriteIndex].SourceY, SRCPAINT);
           end;
         end;

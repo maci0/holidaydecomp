@@ -49,7 +49,6 @@ var
   StartY: SmallInt absolute MAP.DragPreviewStartY;
   Endpoint: GFX.TSignedMapPoint absolute MAP.DragPreviewEnd;
   Origin: GFX.TSignedMapPoint absolute MAP.PreviewOrigin;
-  PreviewKind: Word absolute MAP.PreviewKind;
 begin
   if (MAP.ActiveMapToolMode = MapToolConstructionLine) and (MAP.DragPreviewActiveFlag = 1) then
   begin
@@ -280,15 +279,15 @@ begin
         (DUMMY.ReadBoundedStructureTileKind(MAP.HoveredTileX, MAP.HoveredTileY) <> PalmTreeTileKind) then
       begin
         GFX.NormalizeMapPoint(MAP.HoveredTilePosition, GFX.PMapPoint(@Origin)^);
-        PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
+        MAP.PreviewKind := DUMMY.ReadBoundedStructureTileKind(Origin.X, Origin.Y);
       end;
     MAP.ToolPreviewState.ActorCount := 0;
     PreviewInvalid := False;
     if (MAP.ActiveMapToolMode <> MapToolDemolish) and (MAP.ActiveMapToolMode <> MapToolConstructionLine) and
       (MAP.ActiveMapToolMode <> MapToolSabotage) then
     begin
-      PreviewKind := MAP.SelectedConstructionKindWord;
-      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(PreviewKind), ActiveCompany,
+      MAP.PreviewKind := MAP.SelectedConstructionKindWord;
+      if GFX.ValidateTilePlacement(Origin.X, Origin.Y, Byte(MAP.PreviewKind), ActiveCompany,
         ConstructionCost) = MAP.StatusSuccess then
         PreviewInvalid := False
       else
@@ -296,7 +295,7 @@ begin
     end
     else if MAP.ActiveMapToolMode = MapToolConstructionLine then
     begin
-      PreviewKind := 0;
+      MAP.PreviewKind := 0;
       if GFX.IsValidPackedMapPoint(LongInt(Origin)) then
       begin
         if (UBERMENU.CanPlaceConstructionCrossingTile(Origin.X, Origin.Y) or
@@ -372,11 +371,11 @@ begin
                   PreviewInvalid := False;
             end;
     end;
-    for ScanX := 0 to Word(Footprints^[PreviewKind].Width) - 1 do
-      for ScanY := 0 to Word(Footprints^[PreviewKind].Height) - 1 do
+    for ScanX := 0 to Word(Footprints^[MAP.PreviewKind].Width) - 1 do
+      for ScanY := 0 to Word(Footprints^[MAP.PreviewKind].Height) - 1 do
       begin
         SlotIndex := ScanY + 1 +
-          Integer(Word(Footprints^[PreviewKind].Height) * Word(ScanX));
+          Integer(Word(Footprints^[MAP.PreviewKind].Height) * Word(ScanX));
         case MAP.ActiveMapToolMode of
           MapToolDemolish, MapToolSabotage:
             if not (MAP.StructureTileKindMap^[Origin.X, Origin.Y] in DATEN.TerrainLikeStructureKinds) then
@@ -421,8 +420,8 @@ begin
 {$IFDEF WIN32}
               Exit;
 {$ELSE}
-              ScanX := Word(Footprints^[PreviewKind].Width) - 1;
-              ScanY := Word(Footprints^[PreviewKind].Height) - 1;
+              ScanX := Word(Footprints^[MAP.PreviewKind].Width) - 1;
+              ScanY := Word(Footprints^[MAP.PreviewKind].Height) - 1;
 {$ENDIF}
             end;
         else

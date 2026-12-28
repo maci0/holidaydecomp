@@ -6794,7 +6794,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('PlayMonitorVideo(MediaNames^[Queue^[MAP.SelectedNewsIndex].Kind].Video);'), 2)
         self.assertEqual(
             ' '.join(body.split()).count(
-                '(Playback.Phase <> NewsPlaybackVideoStopped) and (Playback.Phase <> NewsPlaybackManualBrowse) and (MAP.NewsVideoPlaying = 1)'
+                '(MAP.NewsPlaybackPhase <> NewsPlaybackVideoStopped) and (MAP.NewsPlaybackPhase <> NewsPlaybackManualBrowse) and (MAP.NewsVideoPlaying = 1)'
             ),
             2,
         )
@@ -6845,17 +6845,17 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('WinProcs.BitBlt('), 3)
         self.assertEqual(body.count('PlaySoundEffect(SoundButtonHigh);'), 4)
         for column in (36, 72, 108):
-            self.assertIn(f'ButtonStripHandle, {column}, 0, SRCCOPY', body)
+            self.assertIn(f'MAP.NewsButtonStripCanvasHandle, {column}, 0, SRCCOPY', body)
         self.assertNotIn('else if', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 
     def test_house_title_release_keeps_close_gate_and_latch(self) -> None:
         body = next(b for d, b in _segment_routines(9) if d.startswith('procedure HandleMonitorTitleMouseUp('))
         self.assertIn(
-            'IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 0) and (PressedRegion = MonitorRegionTitleClose)',
+            'IsMonitorControlHit(X, Y, MonitorRegionTitleClose) and (MAP.NewsMonitorInputReady = 0) and (MAP.NewsPressedRegion = MonitorRegionTitleClose)',
             ' '.join(body.split()),
         )
-        self.assertIn('if PressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};', body)
+        self.assertIn('if MAP.NewsPressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};', body)
         self.assertIn('MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,', body)
         self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
@@ -8061,7 +8061,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl == 'procedure StopMonitorVideo;')
         self.assertEqual(re.findall(r'TV\.([A-Za-z0-9]+\.[A-Za-z0-9]+);', body),
                          ['Panel1.Hide', 'MediaPlayer1.Eject', 'MediaPlayer1.Close', 'MediaPlayer2.Close'])
-        self.assertIn('Playback.Phase := NewsPlaybackVideoStopped;', body)
+        self.assertIn('MAP.NewsPlaybackPhase := NewsPlaybackVideoStopped;', body)
         self.assertIn('if MAP.NewsSpeechOpen = 1 then', body)
         self.assertIn('SetWaveOutputVolume(MAP.WaveEffectsVolume);', body)
 

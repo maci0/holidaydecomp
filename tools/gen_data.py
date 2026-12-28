@@ -151,10 +151,8 @@ COMPILER_CONTROL_TYPES = {
 # Logical DS views share the emitted byte pool; they never allocate another copy.
 LOGICAL_VIEWS = {
     0x0070: ('OwnerColorState', 'DATEN.TOwnerColorState', 12),
-    0x00A2: ('LevelingMinHeightSeedSaveWord', 'Word', 2),
     0x12BE: ('MapImageHeightWord', 'Word', 2),
     0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
-    0x0086: ("TerrainEventFlags", "DATEN.TTerrainEventFlags", 3),
     0x005A: ("MusicOptionsView", "DATEN.TMusicOptionsState", 2),
     0x1340: ("ClassCategories", "array[-1..11] of Byte", 13),
 }
@@ -769,7 +767,7 @@ def _decl(name, blob) -> str:
 #: absolute data-segment offset: (start, length, name, scalar-alias, type),
 #: the fifth element naming the alias's type (default ShortInt). Round 713:
 #: TerrainGeneratorMode/TerrainPresetRow/TerrainPresetColumn/GeneratedRiverCount land at the index the original occupied, so the
-#: identifier pays the +0xCE class like 0x00A2 (LevelingMinHeightSeedBytes);
+#: identifier pays the +0xCE class like 0x00A2 (LevelingMinHeightSeed);
 #: chunk 0x1200's odd start (0x1273) puts G1341 on 0x1341 exactly.
 #: Round 718 scope: the class is the whole early DATAVAL block, not only the
 #: named views. seg0-24's landing check (107-immediate census) shows every
@@ -785,7 +783,7 @@ SPLITS = {
     0x0000: [(0x0040, 12, "GameModuleNameChars", None),
              (0x004C, 2, "AccountingScoreBytes", "AccountingScoreInput"),
              (0x004E, 6, "GameSaveVersionBytes", None),
-             (0x0054, 2, "ActorProcessingOptionBytes", None),
+             (0x0054, 2, "ActorProcessingOptions", None),
              (0x0056, 2, "ActorUpdateFlags", "ActorFrameEnabled"),
              (0x0058, 2, "MapOverlayFlags", "OwnershipOverlayFlag"),
              (0x005A, 2, "MusicOptionBytes", None),
@@ -798,7 +796,7 @@ SPLITS = {
              (0x0070, 12, "EndingFinanceColorState", None),
              (0x007C, 2, "MapFacing", None),
              (0x007E, 8, "FacingRotationTables", None),
-             (0x0086, 4, "TerrainEventFlagBytes", "StormSurgeActive"),
+             (0x0086, 4, "TerrainEventFlags", "StormSurgeActive"),
              (0x008A, 2, "TerrainGeneratorMode", None),
              (0x008C, 2, "EconomyDifficulty", None),
              (0x008E, 2, "TerrainPresetRow", None),
@@ -806,11 +804,11 @@ SPLITS = {
              (0x0092, 2, "GeneratedRiverCount", None),
              (0x0094, 2, "InitialPalmTreeChance", None),
              (0x0096, 4, "GameSpeedPeriod", None),
-             (0x009A, 2, "StatusMessageTicksBytes", "StatusMessageTicks", "Word"),
+             (0x009A, 2, "StatusMessageTicks", None),
              (0x009C, 2, "UnusedHelpSetting", None),
-             (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
+             (0x009E, 2, "ScheduledEventPhase", None),
              (0x00A0, 2, "RestoreGameWindowsOnActivate", None),
-             (0x00A2, 2, "LevelingMinHeightSeedBytes", None),
+             (0x00A2, 2, "LevelingMinHeightSeed", None),
              (0x00A4, 2, "SavedRenderOptionWord", None),
              (0x00A6, 2, "SavedRenderOptionFlag", None),
              (0x00A8, 4, "SavedRenderOptionScale", None),
@@ -1027,8 +1025,6 @@ def _data_layout(image):
         aliases.append(f"  {{ Logical DS ${address:04X}, {size} byte(s), shared storage. }}")
         aliases.append(f"  {name}: {view_type} absolute {owner};")
     aliases.append('  ConstructionPreviewSprites: TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;')
-    aliases.append("  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end"
-                   " absolute ActorProcessingOptionBytes;")
     aliases.append("  StockInitializedBuildingKinds: TByteSet absolute RevenueRateCappedBuildingKinds;")
     aliases.append("  PackedMapImageDimensions: LongInt absolute MapImageWidthWord;")
     cells = {owner for _, _, owner in owners}

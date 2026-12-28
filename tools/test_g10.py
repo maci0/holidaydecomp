@@ -1071,6 +1071,7 @@ Gap5FC4:array[0..9]of Byte;
 GroundAtlasDC:Word;
 Gap5FD0:array[0..17]of Byte;
 MainMapCanvasHandle:Word;
+BitmapCanvases:packed record Values:array[0..17]of HDC;end absolute PalmAtlasDC;
 Gap5FE4:array[0..145]of Byte;
 SpriteDescriptorIndex:Word;
 Gap6078:array[0..11]of Byte;

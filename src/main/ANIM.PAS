@@ -1550,8 +1550,6 @@ end;
 { ADDRESS: MAIN 0x00113a19 }
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
-type
-  TRenderHandles = array[0..17] of HDC;
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
   SourceDC: HDC;
@@ -1562,7 +1560,6 @@ var
   Terrain: DARSTELL.TTerrainSprites absolute MAP.TerrainPositionTables;
   Patterns: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
   TileData: DARSTELL.TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
-  Handles: TRenderHandles absolute MAP.PalmAtlasDC;
 begin
   SampleX := TileX;
   SampleY := TileY;
@@ -1695,7 +1692,7 @@ begin
           Draw.ClipMaskY :=
             SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
           Slots^[SpriteOrActorIndex].UnusedSlotFlag := 0;
-          SourceDC := Handles[SpriteMetrics^[
+          SourceDC := MAP.BitmapCanvases.Values[SpriteMetrics^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
       3:
@@ -1724,7 +1721,7 @@ begin
             SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskX;
           Draw.ClipMaskY :=
             SpriteMetrics^[Slots^[SpriteOrActorIndex].SpriteIndex].MaskY;
-          SourceDC := Handles[SpriteMetrics^[
+          SourceDC := MAP.BitmapCanvases.Values[SpriteMetrics^[
             Slots^[SpriteOrActorIndex].SpriteIndex].SheetIndex];
         end;
     end;
@@ -1954,10 +1951,10 @@ begin
                 end;
                 BitBlt(
                   MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                  Handles[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCAND);
+                  MAP.BitmapCanvases.Values[Draw.Sheet], Draw.MaskX, Draw.MaskY, SRCAND);
                 BitBlt(
                   MAP.MainMapCanvasHandle, Draw.Left, Draw.Top, Draw.Width, Draw.DrawHeight,
-                  Handles[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCINVERT);
+                  MAP.BitmapCanvases.Values[Draw.Sheet], Draw.SourceX, Draw.SourceY, SRCINVERT);
               end;
             end;
           end;

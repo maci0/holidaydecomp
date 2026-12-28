@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
-from native_test_data import flat_data_references, flat_data_source
+from native_test_data import flat_data_references
 from rebrew.compiler.delphi16 import compile_ne
 from rebrew.metadata.functions import load_metadata
 
@@ -71,26 +71,22 @@ class ObjektDispatchTest(unittest.TestCase):
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n" + slot_type
                                       + "\nTActorStates=array[0..0]of TActorRuntimeStateView;PActorStates=^TActorStates;PLongIntValue=^LongInt;\nvar\n"
                                       + "\n".join(variables) + "\nimplementation\nend.\n")
-        data = flat_data_source()
-        data_names = ("ActorProcessingOptionBytes",)
-        constants = [p for name in data_names for p in re.findall(r"^  " + name + r"(?:_L[0-9A-F]{4})?: [^=\n]*= \(.*?\);", data, re.M | re.S)]
-        aliases = [next(line for line in data.splitlines()
-                        if line.startswith("  ActorProcessingOptions: "))]
         anim_types = re.search(r"(?ms)^  TSignedActorSlotView = .*?^  TAnimationFrameRange = [^\n]+$", animation)[0]
         anim_consts_start = animation.index("  QuadSpawnOffsets: array[0..3, 104..107]")
         anim_consts = animation[anim_consts_start:animation.index("\n\nvar\n  UnsignedMotionRows:", anim_consts_start)]
         (work / "ANIM.PAS").write_text("unit ANIM;interface\ntype\n" + anim_types
                                        + "\nimplementation\nend.\n")
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nuses ANIM;\nconst\n" + "\n".join(constants)
-                                          + "\n  MapFacing: ShortInt = 0;\n" + anim_consts
-                                          + "\nvar\n" + "\n".join(aliases)
+        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nuses ANIM;\nconst\n"
+                                          "  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end =\n"
+                                          "    (ActorUpdatesEnabled: 1; AnimationsEnabled: 1);\n"
+                                          "  MapFacing: ShortInt = 0;\n" + anim_consts
                                           + "\nimplementation\nend.\n")
         wavefx = (ROOT / "src/main/WAVEFX.PAS").read_text()
         declaration = next(line for line in wavefx.splitlines() if line.startswith("procedure PlaySoundEffect("))
         (work / "WAVEFX.PAS").write_text("unit WAVEFX;{$F+}interface\n" + declaration
                                         + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         arguments = ["MAP." + name for name in names]
-        arguments += ["DataVal.ActorProcessingOptionBytes", "DataVal.MapFacing",
+        arguments += ["DataVal.ActorProcessingOptions", "DataVal.MapFacing",
                       "DataVal.FacingSpriteBases", "DataVal.CoordinateFrameRanges", "DataVal.MotionDeltas",
                       "DataVal.DirectionToMotion", "DataVal.TennisSpriteCycleOffsets",
                       "BMATCHU.ActorDirectionStepLimits", "BMATCHU.ActorProbeRotationSteps"]
