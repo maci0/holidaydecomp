@@ -1546,8 +1546,8 @@ var
   Structured: Boolean;
   PVal: array[0..3] of LongInt;
   BVal: array[0..9] of SmallInt;
-  Prev32, Cur32, D32: LongInt;
-  Prev16, Cur16, D16, PrevD16: Integer;
+  Prev32, Cur32, Delta32: LongInt;
+  Prev16, Cur16, Delta16, PrevDelta16: Integer;
   R, C: Integer;
 
   procedure CodeSpanRle(StartAt, EndAt: Integer);
@@ -1626,14 +1626,14 @@ begin
         Move((New + RulesPricesAt + R * RulesPriceStride)^, PVal, 16);
         Cur32 := PVal[C];
         if C = 3 then Dec(Cur32, PVal[2]);
-        D32 := Cur32 - Prev32;
+        Delta32 := Cur32 - Prev32;
       end
       else
-        D32 := 0;
-      if Bit(Hash2(cxLz, 10, C), D32 = 0) then
+        Delta32 := 0;
+      if Bit(Hash2(cxLz, 10, C), Delta32 = 0) then
         Cur32 := Prev32
       else
-        Cur32 := Prev32 + Signed(Hash2(cxLz, 11, C), D32);
+        Cur32 := Prev32 + Signed(Hash2(cxLz, 11, C), Delta32);
       Prev32 := Cur32;
       if FDecoding then
       begin
@@ -1651,7 +1651,7 @@ begin
   for C := 0 to 9 do
   begin
     Prev16 := 0;
-    PrevD16 := 0;
+    PrevDelta16 := 0;
     for R := 0 to RulesBuildingCount - 1 do
     begin
       if not FDecoding then
@@ -1659,19 +1659,19 @@ begin
         Move((New + RulesBuildingsAt + R * RulesBuildingStride)^, BVal, 20);
         Cur16 := BVal[C];
         if C = 1 then Dec(Cur16, BVal[0]);
-        D16 := Cur16 - Prev16;
+        Delta16 := Cur16 - Prev16;
       end
       else
-        D16 := 0;
-      if Bit(Hash2(cxLz, 20, C), D16 = 0) then
-        D16 := 0
-      else if Bit(Hash2(cxLz, 21, C), D16 = PrevD16) then
-        D16 := PrevD16
+        Delta16 := 0;
+      if Bit(Hash2(cxLz, 20, C), Delta16 = 0) then
+        Delta16 := 0
+      else if Bit(Hash2(cxLz, 21, C), Delta16 = PrevDelta16) then
+        Delta16 := PrevDelta16
       else
-        D16 := Signed(Hash2(cxLz, 22, C), D16);
-      Cur16 := SmallInt(Prev16 + D16);
+        Delta16 := Signed(Hash2(cxLz, 22, C), Delta16);
+      Cur16 := SmallInt(Prev16 + Delta16);
       Prev16 := Cur16;
-      PrevD16 := D16;
+      PrevDelta16 := Delta16;
       if C = 1 then Inc(Cur16, PSmallInt(@FHeader[RulesBuildingsAt + R * RulesBuildingStride])^);
       PSmallInt(@FHeader[RulesBuildingsAt + R * RulesBuildingStride + C * 2])^ := SmallInt(Cur16);
     end;
@@ -1683,12 +1683,12 @@ begin
   for R := 0 to RulesStatsCount - 1 do
   begin
     if not FDecoding then
-      D16 := PSmallInt(New + RulesStatsAt + R * 2)^ - Prev16
+      Delta16 := PSmallInt(New + RulesStatsAt + R * 2)^ - Prev16
     else
-      D16 := 0;
-    if Bit(Hash1(cxLz, 30), D16 = 0) then D16 := 0
-    else D16 := Signed(Hash1(cxLz, 31), D16);
-    Cur16 := SmallInt(Prev16 + D16);
+      Delta16 := 0;
+    if Bit(Hash1(cxLz, 30), Delta16 = 0) then Delta16 := 0
+    else Delta16 := Signed(Hash1(cxLz, 31), Delta16);
+    Cur16 := SmallInt(Prev16 + Delta16);
     Prev16 := Cur16;
     PSmallInt(@FHeader[RulesStatsAt + R * 2])^ := SmallInt(Cur16);
   end;
@@ -1919,25 +1919,27 @@ begin
 end;
 
 { Deterministic terrain slope lookup from 4 corner heights (MAP.UpdateAllTerrainSlopes). }
-function ComputeSlopeFromCorners(H00, H01, H10, H11: Integer): Byte;
+function ComputeSlopeFromCorners(HeightNW, HeightW, HeightN, HeightCenter: Integer): Byte;
 var
-  D0, D1, D2: Integer;
+  DeltaNorth, DeltaNorthWest, DeltaWest: Integer;
 begin
-  if (H00 or H01 or H10 or H11) = 0 then
+  if (HeightNW or HeightW or HeightN or HeightCenter) = 0 then
   begin
     Result := WaterSlope;
     Exit;
   end;
-  D0 := H10 - H11; { [X, Y-1] - [X, Y] }
-  D1 := H00 - H11; { [X-1, Y-1] - [X, Y] }
-  D2 := H01 - H11; { [X-1, Y] - [X, Y] }
-  if (D0 >= -1) and (D0 <= 1) and (D1 >= -1) and (D1 <= 1) and (D2 >= -1) and (D2 <= 1) then
+  DeltaNorth := HeightN - HeightCenter; { [X, Y-1] - [X, Y] }
+  DeltaNorthWest := HeightNW - HeightCenter; { [X-1, Y-1] - [X, Y] }
+  DeltaWest := HeightW - HeightCenter; { [X-1, Y] - [X, Y] }
+  if (DeltaNorth >= -1) and (DeltaNorth <= 1) and
+     (DeltaNorthWest >= -1) and (DeltaNorthWest <= 1) and
+     (DeltaWest >= -1) and (DeltaWest <= 1) then
   begin
-    Result := SlopeLut[D0, D1, D2];
+    Result := SlopeLut[DeltaNorth, DeltaNorthWest, DeltaWest];
     Exit;
   end;
-  if (D0 = 1) and (D1 = 2) and (D2 = 1) then Result := 8
-  else if (D0 = -1) and (D1 = -2) and (D2 = -1) then Result := 10
+  if (DeltaNorth = 1) and (DeltaNorthWest = 2) and (DeltaWest = 1) then Result := 8
+  else if (DeltaNorth = -1) and (DeltaNorthWest = -2) and (DeltaWest = -1) then Result := 10
   else Result := MaxSlopeKind + 1;
 end;
 
@@ -4604,14 +4606,14 @@ end;
 
 procedure InitTables;
 var
-  D0, D1, D2: Integer;
+  DeltaNorth, DeltaNorthWest, DeltaWest: Integer;
   K: Byte;
 begin
   HasSSE2 := DetectSSE2;
-  for D0 := -1 to 1 do
-    for D1 := -1 to 1 do
-      for D2 := -1 to 1 do
-        SlopeLut[D0, D1, D2] := MaxSlopeKind + 1;
+  for DeltaNorth := -1 to 1 do
+    for DeltaNorthWest := -1 to 1 do
+      for DeltaWest := -1 to 1 do
+        SlopeLut[DeltaNorth, DeltaNorthWest, DeltaWest] := MaxSlopeKind + 1;
   for K := 0 to MaxSlopeKind do
     if (SlopeCornerDeltas[K, 0] >= -1) and (SlopeCornerDeltas[K, 0] <= 1) and
        (SlopeCornerDeltas[K, 1] >= -1) and (SlopeCornerDeltas[K, 1] <= 1) and

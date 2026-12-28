@@ -637,7 +637,7 @@ var
   Outer, Inner, CircleRect, TextRect: TRect;
   Brush, OldBrush: HBRUSH;
   Pen, OldPen: HPEN;
-  Pad, MedSize, TextLeft: Integer;
+  Margin, MedSize, TextLeft: Integer;
   Kicker, TitleText, DescText, PtsText: AnsiString;
 begin
   EnsureResources;
@@ -648,9 +648,9 @@ begin
   Inner := Classes.Rect(1, 1, Width - 1, Height - 1);
   if UIScale > 1 then FrameSolid(DC, Inner, ColCardBorder);
 
-  Pad := 8 * UIScale;
+  Margin := 8 * UIScale;
   MedSize := 34 * UIScale;
-  CircleRect := Classes.Rect(Pad, (Height - MedSize) div 2, Pad + MedSize, (Height + MedSize) div 2);
+  CircleRect := Classes.Rect(Margin, (Height - MedSize) div 2, Margin + MedSize, (Height + MedSize) div 2);
   Brush := CreateSolidBrush(ColGold);
   Pen := CreatePen(PS_SOLID, UIScale, ColText);
   OldBrush := SelectObject(DC, Brush);
@@ -665,20 +665,20 @@ begin
   DrawTextBox(DC, FontBadge, ColCardBg, CircleRect, PtsText,
     DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
 
-  TextLeft := CircleRect.Right + Pad;
+  TextLeft := CircleRect.Right + Margin;
   Kicker := PLUSVIEW.LocalText('ACHIEVEMENT UNLOCKED', 'ERFOLG FREIGESCHALTET');
   TitleText := AchievementTitle(CurrentId);
   DescText := AchievementDesc(CurrentId);
 
-  TextRect := Classes.Rect(TextLeft, 5 * UIScale, Width - Pad, 17 * UIScale);
+  TextRect := Classes.Rect(TextLeft, 5 * UIScale, Width - Margin, 17 * UIScale);
   DrawTextBox(DC, FontKicker, ColGold, TextRect, Kicker,
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  TextRect := Classes.Rect(TextLeft, 17 * UIScale, Width - Pad, 34 * UIScale);
+  TextRect := Classes.Rect(TextLeft, 17 * UIScale, Width - Margin, 34 * UIScale);
   DrawTextBox(DC, FontTitle, ColText, TextRect, TitleText,
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  TextRect := Classes.Rect(TextLeft, 34 * UIScale, Width - Pad, Height - 4 * UIScale);
+  TextRect := Classes.Rect(TextLeft, 34 * UIScale, Width - Margin, Height - 4 * UIScale);
   DrawTextBox(DC, FontDesc, ColMuted, TextRect, DescText,
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
   FDirty := False;
@@ -762,14 +762,14 @@ procedure TAchievementHeader.Paint;
 var
   DC: HDC;
   R, Bar, FillBar: TRect;
-  Pad, Done, Pts, FillW: Integer;
+  Margin, Done, Pts, FillW: Integer;
   TitleText, SubText: AnsiString;
 begin
   EnsureFonts;
   DC := Canvas.Handle;
   R := Classes.Rect(0, 0, Width, Height);
   FillSolid(DC, R, ColHeaderBg);
-  Pad := 12 * UIScale;
+  Margin := 12 * UIScale;
   Done := UnlockedCount(Progress);
   Pts := UnlockedPoints(Progress);
 
@@ -782,14 +782,14 @@ begin
       [Done, AchievementCount, Pts, TotalAchievementPoints]);
 
   DrawTextBox(DC, FontTitle, ColGold,
-    Classes.Rect(Pad, 6 * UIScale, Width - Pad, 28 * UIScale), TitleText,
+    Classes.Rect(Margin, 6 * UIScale, Width - Margin, 28 * UIScale), TitleText,
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
 
   DrawTextBox(DC, FontSub, ColText,
-    Classes.Rect(Pad, 28 * UIScale, Width - Pad, 44 * UIScale), SubText,
+    Classes.Rect(Margin, 28 * UIScale, Width - Margin, 44 * UIScale), SubText,
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
 
-  Bar := Classes.Rect(Pad, 48 * UIScale, Width - Pad, 56 * UIScale);
+  Bar := Classes.Rect(Margin, 48 * UIScale, Width - Margin, 56 * UIScale);
   FillSolid(DC, Bar, ColBarTrack);
   FillW := ((Bar.Right - Bar.Left) * Done) div AchievementCount;
   if FillW > 0 then
@@ -805,7 +805,7 @@ end;
 constructor TAchievementForm.CreateViewer(AOwner: TComponent);
 var
   F: TAchievementFilter;
-  W, H, Pad, BtnW, BtnH, TopBarY: Integer;
+  W, H, Margin, BtnW, BtnH, TopBarY: Integer;
 begin
   inherited CreateNew(AOwner);
   BorderStyle := bsDialog;
@@ -826,7 +826,7 @@ begin
   Header.Parent := Self;
   Header.SetBounds(0, 0, W, 64 * UIScale);
 
-  Pad := 12 * UIScale;
+  Margin := 12 * UIScale;
   BtnW := 96 * UIScale;
   BtnH := 24 * UIScale;
   TopBarY := 68 * UIScale;
@@ -836,21 +836,21 @@ begin
     FilterButtons[F] := TButton.Create(Self);
     FilterButtons[F].Parent := Self;
     FilterButtons[F].Tag := Ord(F);
-    FilterButtons[F].SetBounds(Pad + Ord(F) * (BtnW + 6 * UIScale), TopBarY, BtnW, BtnH);
+    FilterButtons[F].SetBounds(Margin + Ord(F) * (BtnW + 6 * UIScale), TopBarY, BtnW, BtnH);
     FilterButtons[F].OnClick := FilterClick;
     FilterButtons[F].Font.Size := 8 * UIScale;
   end;
 
   CloseButton := TButton.Create(Self);
   CloseButton.Parent := Self;
-  CloseButton.SetBounds(W - Pad - BtnW, TopBarY, BtnW, BtnH);
+  CloseButton.SetBounds(W - Margin - BtnW, TopBarY, BtnW, BtnH);
   CloseButton.OnClick := CloseClick;
   CloseButton.Font.Size := 8 * UIScale;
 
   ListBox := TListBox.Create(Self);
   ListBox.Parent := Self;
-  ListBox.SetBounds(Pad, TopBarY + BtnH + 8 * UIScale, W - 2 * Pad,
-    H - (TopBarY + BtnH + 8 * UIScale + Pad));
+  ListBox.SetBounds(Margin, TopBarY + BtnH + 8 * UIScale, W - 2 * Margin,
+    H - (TopBarY + BtnH + 8 * UIScale + Margin));
   ListBox.Style := lbOwnerDrawFixed;
   ListBox.ItemHeight := 48 * UIScale;
   ListBox.Color := ColRowBg;
@@ -965,7 +965,7 @@ var
   DC: HDC;
   Id: TAchievementId;
   Unlocked: Boolean;
-  Pad, MedSize, TextLeft, RightW: Integer;
+  Margin, MedSize, TextLeft, RightW: Integer;
   BgColor, TitleColor, DescColor: TColorRef;
   CircleRect, TextRect, RightRect: TRect;
   Brush, OldBrush: HBRUSH;
@@ -983,11 +983,11 @@ begin
   else BgColor := ColRowBg;
   FillSolid(DC, Rect, BgColor);
 
-  Pad := 8 * UIScale;
+  Margin := 8 * UIScale;
   MedSize := 28 * UIScale;
-  CircleRect := Classes.Rect(Rect.Left + Pad,
+  CircleRect := Classes.Rect(Rect.Left + Margin,
     Rect.Top + (Rect.Bottom - Rect.Top - MedSize) div 2,
-    Rect.Left + Pad + MedSize,
+    Rect.Left + Margin + MedSize,
     Rect.Top + (Rect.Bottom - Rect.Top + MedSize) div 2);
 
   if Unlocked then
@@ -1014,7 +1014,7 @@ begin
     DT_CENTER or DT_VCENTER or DT_SINGLELINE or DT_NOPREFIX);
 
   RightW := 130 * UIScale;
-  TextLeft := CircleRect.Right + Pad;
+  TextLeft := CircleRect.Right + Margin;
 
   if Unlocked then
   begin
@@ -1027,19 +1027,19 @@ begin
     DescColor := ColLockedDesc;
   end;
 
-  TextRect := Classes.Rect(TextLeft, Rect.Top + 6 * UIScale, Rect.Right - RightW - Pad, Rect.Top + 24 * UIScale);
+  TextRect := Classes.Rect(TextLeft, Rect.Top + 6 * UIScale, Rect.Right - RightW - Margin, Rect.Top + 24 * UIScale);
   DrawTextBox(DC, FontTitle, TitleColor, TextRect, AchievementTitle(Id),
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  TextRect := Classes.Rect(TextLeft, Rect.Top + 24 * UIScale, Rect.Right - RightW - Pad, Rect.Bottom - 4 * UIScale);
+  TextRect := Classes.Rect(TextLeft, Rect.Top + 24 * UIScale, Rect.Right - RightW - Margin, Rect.Bottom - 4 * UIScale);
   DrawTextBox(DC, FontDesc, DescColor, TextRect, AchievementDesc(Id),
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  RightRect := Classes.Rect(Rect.Right - RightW - Pad, Rect.Top + 6 * UIScale, Rect.Right - Pad, Rect.Top + 22 * UIScale);
+  RightRect := Classes.Rect(Rect.Right - RightW - Margin, Rect.Top + 6 * UIScale, Rect.Right - Margin, Rect.Top + 22 * UIScale);
   DrawTextBox(DC, FontMeta, ColGoldDim, RightRect, CategoryName(Achievements[Id].Category),
     DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  RightRect := Classes.Rect(Rect.Right - RightW - Pad, Rect.Top + 24 * UIScale, Rect.Right - Pad, Rect.Bottom - 4 * UIScale);
+  RightRect := Classes.Rect(Rect.Right - RightW - Margin, Rect.Top + 24 * UIScale, Rect.Right - Margin, Rect.Bottom - 4 * UIScale);
   if Unlocked then
     MetaText := Copy(Progress.UnlockedAt[Id], 1, 10)
   else
