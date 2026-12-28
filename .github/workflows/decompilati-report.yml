@@ -1,0 +1,26 @@
+name: decompilati report
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate report.json
+        run: python3 tools/gen_decompilati_report.py --output report.json
+      - name: Validate report.json
+        run: python3 tools/gen_decompilati_report.py --check --output report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report
+          path: report.json
+          if-no-files-found: error
