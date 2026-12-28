@@ -25,15 +25,15 @@ Performs two file-local passes (with/without `EXPANDED` and `ENGLISH`), reading 
 
 ## Naming snapshot
 
-4 December 2026 scan (66 tracked Pascal files, including SDK declarations and probes):
+28 December 2026 scan (85 tracked Pascal files, including SDK declarations, Plus units and probes):
 
 | Category | Combined | German define pass | English define pass |
 | --- | ---: | ---: | ---: |
 | Address or positional placeholders | 0 | 0 | 0 |
-| Unknown or layout names | 1,130 | 1,086 | 1,091 |
-| Conventional loop or coordinate names | 1,142 | 1,136 | 1,128 |
-| Descriptive candidates | 17,928 | 17,645 | 17,481 |
-| Total | 20,200 | 19,867 | 19,700 |
+| Unknown or layout names | 196 | 196 | 196 |
+| Conventional loop or coordinate names | 928 | 928 | 928 |
+| Descriptive candidates | 18,555 | 18,377 | 18,532 |
+| Total | 19,679 | 19,501 | 19,656 |
 
 Classifier-rule changes can shift counts without Pascal renames (current rules catch more address-encoded types/members and avoid `Head1`/`Head2` false positives; under these rules `v0.17.0` had 2,248 placeholders vs 0 here). Positional type names outside these patterns and explicit unknown storage still require review; rerun after edits.
 

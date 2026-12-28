@@ -34,11 +34,11 @@ Save header (6 B): `1.000` German, `1.100` English (4th byte only; format string
 
 ## Canonical gameplay flags
 
-`PlayerRatingPenaltyFlag` (difficulty/options) and `MapOrientationSetFlag` (scroll/redraw) come from canonical includes; overview state keeps its 6 B unresolved tail (4 B + 2 B transfers). `ScenarioKindSets` views 64 B as two 32 B sets (second = English scenario-11 filter). `TEndingScoreStateView` overlays `DATEN.INC`'s 6 B `EndingScoreState` (4 B rating, recorded-high-score flag, 1 B tail). Start-screen input and high scores share `DATEN.TileOwnerDisplayNames[1]` (255-char player name at DS `0A02`).
+`PlayerRatingPenaltyFlag` (difficulty/options) and `MapOrientationSetFlag` (scroll/redraw) come from canonical includes; overview state keeps its 6 B unresolved tail (4 B + 2 B transfers). `ResetAmountBuildingKinds` (DS `1438`) and `Scenario11ObjectKinds` (DS `1458`, English scenario-11 filter) are typed 32 B sets in `DATEN.INC`. `TEndingScoreStateView` overlays `DATEN.INC`'s 6 B `EndingScoreState` (4 B rating, recorded-high-score flag, 1 B tail). Start-screen input and high scores share `DATEN.TileOwnerDisplayNames[1]` (255-char player name at DS `0A02`).
 
 ## Control lookup tables
 
-Zero-storage views: `ModeBarGeometry` (image-height word + 23×4 B signed Left/Right bounds across backing fragments), `BuildMenuCycleKeys` (2 signed visible-row limits for layouts 1/2 + two 12 B arrow maps indexed `9..20`), and `ConstructionPreviewSprites` (sprite-base byte after 9 B prefix).
+Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B signed Left/Right bounds), `BuildMenuCycleKeys` (2 signed visible-row limits for layouts 1/2 + two 12 B arrow maps indexed `9..20`), and zero-storage `ConstructionPreviewSprites` (sprite-base byte after 9 B prefix of `TerrainSlopeTableOffsets`).
 
 ## Isometric coordinate grid
 
@@ -46,7 +46,7 @@ Zero-storage views: `ModeBarGeometry` (image-height word + 23×4 B signed Left/R
 
 ## Actor ledger and shared options storage
 
-`ActorLedgerAndWave` (132 B): four 8-actor LongInt arrays (balances, loans, loan charges, class-0 counts; 4×32 B) + two Integer sine-wave divisors (2×2 B), keeping index-0 overlapping views. `MapFileCacheAndOptionsStorage` (12 B): 7 B map list/count/loaded flag (`LADEN`), 1 B unexposed, 4 B options form pointer.
+`ActorLedgerAndWave` (132 B): four 8-actor LongInt arrays (balances, loans, loan charges, class-0 counts; 4×32 B) + two Integer sine-wave divisors (2×2 B), keeping index-0 overlapping views. `MapFileCacheStorage` (8 B: 7 B map list/count/loaded flag for `LADEN`, 1 B alignment) precedes `OptionsFormPtr` (4 B).
 
 ## Position table resources
 
@@ -58,7 +58,7 @@ Zero-storage views: `ModeBarGeometry` (image-height word + 23×4 B signed Left/R
 
 ## Menu state storage
 
-`ModeButtonStates` (24 B); `AuctionStateStorage` (126 B) and `SabotageWindowStorage` (22 B) back scheduling/selection/window/cleanup views. `AuctionDecisions` exposes actor-indexed LongInt bid limits, selector Word and signed sabotage-selection byte. First 6 B keep unresolved timed-event Word + saved signed main-window pos (2 B + 4 B transfers), followed by 4 B auction form pointer.
+`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionStateStorage` (120 B) and `SabotageWindowStorage` (22 B), which back scheduling/selection/window/cleanup views. `AuctionDecisions` exposes `FormPtr`, actor-indexed LongInt bid limits, selector Word and signed sabotage-selection byte.
 
 ## Shared caption pointers
 
@@ -69,20 +69,20 @@ Zero-storage views: `ModeBarGeometry` (image-height word + 23×4 B signed Left/R
 - `SharedBitmapStorage` (70 B) / `SharedBitmapSlots`: cached background DC Word + 17 far bitmap pointers (`EREIGN` aliases the bank directly since Delphi 1 rejects unit-qualified record fields in `absolute`); `AdditionalBitmapStorage` (16 B): 4 B prefix + `groundan`/`granim2`/`auto` pointers ([bitmap probes](../tools/test_path_owners.py)).
 - `BitmapCanvases`: 36 B span from `PalmAtlasDC` through `MainMapCanvasHandle`.
 - `EndMenuResources` (10 B over `EndMenuResourceStorage`): `Exitform`/`BilButPr` pointers, pressed byte, 1 B unresolved.
-- `LocaleMode` (1 B over `LocaleModeStorage`, from `MODATYP.DAT` `D`/`A`/`E`/`F`); `CurrencyDisplayState` (256 B prefix + LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B over `ModeButtonCanvasStorage`).
+- `LocaleMode` (1 B over `LocaleModeStorage`, from `MODATYP.DAT` `D`/`A`/`E`/`F`); `WaveMixerStorage` (252 B) precedes `ContextHintFormPtr` (4 B) and `CurrencyFactor` (LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B over `ModeButtonCanvasStorage`).
 - `MAP` tile/byte/word grids, actor views and animation tables keep native bounds, strides and signedness.
 
 ## Sprite scratch and slope heights
 
 `SpriteRenderScratchStorage` (60 B): signed 58 B `TSpriteRenderStateView` + `SpriteBackgroundScratch` (Word clip dims, Integer screen coords) + 2 B unresolved tail.
 
-`DATEN.TerrainSlopeHeights` (46 B over 94 B `RenderOptionStorage`): `LeadWord`, `ThirdByte`, `GapByte`, `MidLongInt`, 19 Integer offsets (state IO saves 3 B prefix). `MAP.ConstructionCosts` (8 B over `DemolitionAndLineCostStorage`): two signed LongInts (demolition + line cost/tile; state IO saves first 4 B).
+`DATEN.INC` owns `SavedRenderOptionWord` (2 B), `SavedRenderOptionFlag` (1 B, saved/loaded by state IO), `SavedRenderOptionScale` (4 B), `TerrainSlopeHeights` (19 signed Integer offsets at DS `00AC`), `UnusedClassOrderTable` (12 SmallInts), and `ClassToBuildMenuMode` (12 SmallInts at DS `00EA`). `MAP.ConstructionCosts` (8 B over `DemolitionAndLineCostStorage`): two signed LongInts (demolition + line cost/tile; state IO saves first 4 B).
 
 ## Main layout and file menu views
 
-- `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers (110 of 142 B in `MainControlLayoutRowBytes`, `Data1400` owner; last 32 B outside).
+- `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers in `SCHIRM.INC`.
 - `MAP.FileMenuState` (18 B over `FileMenuStorage`): 2 far pointers, 2 action bytes, map-name list pointer, Word `MapCount`, cache byte, 1 B unresolved.
-- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word over `PreviewKindStorage`); `OptionsFormSlot` (far pointer at `MapFileCacheAndOptionsStorage+8`).
+- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word over `PreviewKindStorage`); `OptionsFormPtr` (4 B).
 - `TDateimenue` (`DATMENU.PAS`): declares `FileNameInput` (`UIBASE.TTextInput`), file list, and up/down button fields directly.
 
 ## Start-screen caption owners
@@ -115,7 +115,7 @@ DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `RevenueR
 
 ## Variant menu bounds
 
-`DATMENU` owns `FileEndMenuBoundsBytes` (at DS:1812): 190 B German (21 rows = 168 B), 206 B English (23 rows = 184 B; inserts two `(8,158,85,176)` rects = 16 B at byte 136). `DATEN.EndMenuBoundsOffset` derives the 64 B (8-row) end-menu base spanning the last 22 B of `FileEndMenuBoundsBytes` + all 42 B of `EndMenuBoundsContinuationBytes` (unchanged across editions; `EndMenuBoundsContinuation` adds no storage).
+`DATMENU` owns `FileMenuBounds` (DS `1812`: 21 rows = 168 B German; 23 rows = 184 B English, inserting two `(8,158,85,176)` rects = 16 B at byte 136) followed by `EndMenuBounds` (8 rows = 64 B, unchanged across editions).
 
 ## Concrete boundaries
 
@@ -123,7 +123,7 @@ DataVal's `TerrainLikeStructureKinds`, `TerrainDisplayStructureKinds`, `RevenueR
 - `MAP.WaveEffectsVolume` (formerly `P6334`) is numeric LongInt state.
 - `SharedButtonBitmaps` (`MAP`, freed by `BACKGROU`) is a reconstruction array grouping over observed release sites.
 - Opaque packed records exposing one field do not prove total pointee size/class.
-- `GELDMENU` 6 B tables at DS `0x3232`, `0x3238`, `0x323E`, `0x3244` sit inside 74 B `FinanceModeTables` over DataVal's `Data3200` (backed by `Data3200_L0000`).
+- `GELDMENU.INC` owns the four 6 B finance-mode tables at DS `0x3232`, `0x3238`, `0x323E`, `0x3244` (`FinanceModeTables`), `FinanceModeNameIndices` (DS `0x328E`), and `RenovationCyclePrevious`/`RenovationCycleNext` (DS `0x3294`, `0x329A`).
 
 See [MAP.PAS](../src/main/MAP.PAS), [BACKGROU.PAS](../src/main/BACKGROU.PAS) and [WAVEFX.PAS](../src/main/WAVEFX.PAS) (`MAP.WaveEffectsVolume`).
 
@@ -137,7 +137,7 @@ DCC writes a 64 B header, then typed constants in reverse unit-init order (progr
 
 Eliminated duplicate initialized bytes/adapters: `UBERMENU` row colors DS:337C + 2 direct formatters (-8 B), `ABRECHNE` score/expiry (-20 B) and phase direct providers (-24 B; `WORLDOBJ` drops stack adapters), `KOMPASS` (-12 B), `EREIGN` (-32 B), `SCHIRM` main-window VMT aliases at DS:150A/152A/154E (-104 B), `GELDMENU` direct queries + `UIBASE` receiver view for near-VMT calls.
 
-DataVal-held cells are declared as `absolute` views ([gen_data.py](../tools/gen_data.py) `UNIT_VIEWS`): `DataVal.ClassSlotIndices` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), `EREIGN.SpawnOffsets` (`0x34B0`), `EREIGN.EventSites` (`0x36A0`), `OBJEKT.TerrainPathPointBounds` (`0x3CF4`), `SOUND.ReplayDelayTableBase` (`0x3DCE`), `SOUND.SoundLoadedFlags` (`0x3E24`).
+Owning units declare their initialized tables directly as typed Pascal constants (no cross-unit `UNIT_VIEWS` wrappers remain in [gen_data.py](../tools/gen_data.py)): `DATEN.ClassSlotIndices` (`0x134C`, also read by DATEN `2:2493` via `[di+0x134C]`), `ANIM.FacingSpawnOffsets`/`EventSites` (`0x34B0`/`0x36A0`), `OBJEKT.TerrainPathPointBounds` (`0x3CF4`), and `SOUND.OverviewOutlineGeometry`/`SoundReplayDelays`/`SoundLoadedFlags` (`0x3D80`/`0x3DD0`/`0x3E24`).
 
 BSS follows in unit order from `0x4A82`: `MAP.ProgramAndAccountingStorage` `[0x4A82, 0x4AEE)` (108 B; `ABRECHNE`/`ModuleState` pad from `0x4A82`) through `BuildingAttributesPtr`, `UnusedTextBuffer` (`DS:7376`, 1224 B heap) and `ContextHints` (`DS:737A`, 1085 B heap = 35 strings; freed/allocated by shared `COMMONTX`; read by `MAP.ContextHints` in GELDMENU). Stock BSS starts at `0x737E`; game reads library `Application` (`DS:74CA`) directly.
 
@@ -207,7 +207,7 @@ DCC adds alignment gaps before caption pointer and selected track; `FinanceMenuF
 
 ## Options form fields and dispatch
 
-`TOptionenform` declares all 45 typed controls, 15 bitmap refs and 12 B packed drag state at verified offsets/size; lifecycle/track helpers use `OptionsFormSlot`, typed main-window view and bounded short-string caption helper (legacy dispatch view retained for other units).
+`TOptionenform` declares all 45 typed controls, 15 bitmap refs and 12 B packed drag state at verified offsets/size; lifecycle/track helpers use `MAP.OptionsFormPtr`, typed main-window view and bounded short-string caption helper (legacy dispatch view retained for other units).
 
 ## Native calendar, credit and progress tables
 

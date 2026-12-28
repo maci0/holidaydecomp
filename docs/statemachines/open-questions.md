@@ -7,7 +7,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ## Findings
 
 - [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) · Rival resorts renovate for free at the new year (ABRECHNE.PAS:2089 charges only the player).
-- [Auction lifecycle](machines/economy/auction-lifecycle.md) · Escape, Space, or Alt+F4 during the hammer delay settles the lot twice (AUKTION.PAS:652, 999): CloseAuctionWindow sets Timer1.Tag := 1 without disabling Timer1, so ResolveAuctionWithComputerBid settles once and Timer1Timer settles again.
+- [Auction lifecycle](machines/economy/auction-lifecycle.md) · Escape, Space, or Alt+F4 during the hammer delay settles the lot twice (AUKTION.PAS:651, 998): CloseAuctionWindow sets Timer1.Tag := 1 without disabling Timer1, so ResolveAuctionWithComputerBid settles once and Timer1Timer settles again.
 
 ## Notes and unverified parts
 
@@ -95,21 +95,21 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Auction bidding and hammer](machines/economy/auction-hammer.md)
 
 - The bidder variable uses 2 for any rival; the source picks Random(7) + 2.
-- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:679), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:712). The model lets a stroke win.
+- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:678), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:711). The model lets a stroke win.
 - RaiseAuctionBid animates the bidder's paddle with a busy-wait loop on GetTickCount (25 ms steps) while Timer3 is disabled.
 - Rivals do not bid while the player holds a button (PressedRegion <> 0).
 
 ### [Auction lifecycle](machines/economy/auction-lifecycle.md)
 
 - The pass and close-box buttons call ResolveAuctionWithComputerBid on mouse-down and CloseAuctionWindow on mouse-up, so the lot can go to a rival even if the player releases outside the button.
-- Timer1Timer always calls SettleWinningAuctionBid; CloseAuctionWindow sets Timer1.Tag := 1 (AUKTION.PAS:219) and disables Timer3, never Timer1. FormKeyDown (AUKTION.PAS:999) handles Escape, Space and Alt+F4 without checking Timer1.Enabled (unlike knopfimageMouseDown), calling CloseAuctionWindow and ResolveAuctionWithComputerBid; when Timer1 subsequently fires, it skips CloseAuctionWindow (Tag = 1) and calls SettleWinningAuctionBid a second time on the updated Auction.Bidder and Auction.Amounts[0].
+- Timer1Timer always calls SettleWinningAuctionBid; CloseAuctionWindow sets Timer1.Tag := 1 (AUKTION.PAS:218) and disables Timer3, never Timer1. FormKeyDown (AUKTION.PAS:998) handles Escape, Space and Alt+F4 without checking Timer1.Enabled (unlike knopfimageMouseDown), calling CloseAuctionWindow and ResolveAuctionWithComputerBid; when Timer1 subsequently fires, it skips CloseAuctionWindow (Tag = 1) and calls SettleWinningAuctionBid a second time on the updated Auction.Bidder and Auction.Amounts[0].
 - ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.
 - Bid window scaling under {$IFDEF HD} is experimental only.
-- The expanded German game (ERWEITERT) draws a rival's bid budget in 20 steps instead of 1000 (BAUEN.PAS:215).
+- The expanded German game (ERWEITERT) draws a rival's bid budget in 20 steps instead of 1000 (BAUEN.PAS:205).
 
 ### [Auction settlement](machines/economy/auction-settlement.md)
 
-- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:445) does not run. Because ABRECHNE.PAS:1972 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
+- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:444) does not run. Because ABRECHNE.PAS:1972 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
 - The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.
 - Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break.
 
@@ -272,7 +272,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1547), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:689) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1592).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1234). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1918); see plane-landing and road-traffic-step.
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1234). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1917); see plane-landing and road-traffic-step.
 - The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:374). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1443).
 
 ### [Company bank loan](machines/objects/company-loan.md)
@@ -309,15 +309,15 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1875).
-- EREIGN.PAS:1536 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1300); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1630 that checks runway variants and SabotageRunwaySoap.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1874).
+- EREIGN.PAS:1535 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1299); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1629 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:1008); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:1002).
 - Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1239) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2223); the simulator folds them into the segment-end transition.
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2222); the simulator folds them into the segment-end transition.
 - In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2436), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1237).
 - The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1443).

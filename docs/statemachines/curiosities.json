@@ -13,7 +13,7 @@
     "category": "odd",
     "machine": "auction-settlement",
     "text": "Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.",
-    "evidence": ["src/main/AUKTION.PAS:309-343", "src/main/AUKTION.PAS:353-363", "src/main/SOUND.PAS:278-305"],
+    "evidence": ["src/main/AUKTION.PAS:308-342", "src/main/AUKTION.PAS:352-362", "src/main/SOUND.PAS:278-305"],
     "basis": "source"
   },
   {
@@ -55,7 +55,7 @@
     "machine": "plane-landing",
     "machines": ["sabotage-attempt"],
     "text": "A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.",
-    "evidence": ["src/main/EREIGN.PAS:1657-1704", "src/main/EREIGN.PAS:1866-1887", "src/main/SOUND.PAS:512-538", "src/main/SOUND.PAS:705-709"],
+    "evidence": ["src/main/EREIGN.PAS:1656-1703", "src/main/EREIGN.PAS:1865-1886", "src/main/SOUND.PAS:512-538", "src/main/SOUND.PAS:705-709"],
     "basis": "source"
   },
   {

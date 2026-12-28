@@ -49,8 +49,8 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1412`](../../../../src/main/SCHIRM.PAS#L1412) |
 | 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2192`](../../../../src/main/ABRECHNE.PAS#L2192) |
-| 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:302`](../../../../src/main/AUKTION.PAS#L302) |
-| 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:237`](../../../../src/main/AUKTION.PAS#L237) |
+| 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:301`](../../../../src/main/AUKTION.PAS#L301) |
+| 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:236`](../../../../src/main/AUKTION.PAS#L236) |
 | 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`MODEBAR.PAS:239`](../../../../src/main/MODEBAR.PAS#L239) |
 | 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1410`](../../../../src/main/GELDMENU.PAS#L1410) |
 | 6 | Island economy at rest | to-finance-ledger |  | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |  |  | [`ABRECHNE.PAS:2053`](../../../../src/main/ABRECHNE.PAS#L2053) |

@@ -32,7 +32,7 @@ Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matche
 
 Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.
 
-[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:309-343`, `src/main/AUKTION.PAS:353-363`, `src/main/SOUND.PAS:278-305` · recovered Object Pascal source
+[Auction settlement](machines/economy/auction-settlement.md) · `src/main/AUKTION.PAS:308-342`, `src/main/AUKTION.PAS:352-362`, `src/main/SOUND.PAS:278-305` · recovered Object Pascal source
 
 ### Bankruptcy is tested differently for the player
 
@@ -56,7 +56,7 @@ The sabotage charge is taken before the outcome roll and before reserving an eve
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1657-1704`, `src/main/EREIGN.PAS:1866-1887`, `src/main/SOUND.PAS:512-538`, `src/main/SOUND.PAS:705-709` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1656-1703`, `src/main/EREIGN.PAS:1865-1886`, `src/main/SOUND.PAS:512-538`, `src/main/SOUND.PAS:705-709` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 
