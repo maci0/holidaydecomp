@@ -280,7 +280,6 @@ var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
   OverviewMapForm: UEMAP2.TUebersichtsmap2 absolute MAP.OverviewMapFormPtr;
   BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;
-  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 
 {$IFDEF PLUS}
 function HumanCompanies: Byte;
@@ -695,8 +694,8 @@ begin
         GFX.MinInt32(LongInt(SignedTicksRemaining),
           GFX.MaxInt32(LongInt(SignedTicksRemaining - 10),
             GFX.ClampNonNegative(LongInt((SignedTicksRemaining -
-                  PlacementRules^[Kind].InitialCountdown div 4) div 2)) +
-              LongInt(PlacementRules^[Kind].InitialCountdown div 4)));
+                  MAP.BuildingAttributesPtr^[Kind].InitialCountdown div 4) div 2)) +
+              LongInt(MAP.BuildingAttributesPtr^[Kind].InitialCountdown div 4)));
       WORLDOBJ.AdjustActorBalance(-SpeedupPrice, Actor);
 {$IFDEF PLUS}
       ACHIEVE.OnRushOrder(Actor);
@@ -730,7 +729,7 @@ begin
     SteppedPrice := Price + 10240
   else
     SteppedPrice := GFX.MinInt32(1000000, Price + 40960);
-  case SmallInt(PlacementRules^[Kind].ClassID) of
+  case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
     MAP.AirportBuildingClassId, MAP.HarborBuildingClassId, MAP.UtilityBuildingClassId:
       SteppedPrice := GFX.MinInt32(SteppedPrice, GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].RevenueRate);
   else
@@ -1026,13 +1025,13 @@ end;
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 begin
-  case ClassCategories[SmallInt(PlacementRules^[TileKind].ClassID)] of
+  case ClassCategories[SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID)] of
     1..2:
-      if (SmallInt(PlacementRules^[TileKind].ClassID) >= 2) and
-        (SmallInt(PlacementRules^[TileKind].ClassID) <= MAP.HarborBuildingClassId) then
+      if (SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID) >= 2) and
+        (SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID) <= MAP.HarborBuildingClassId) then
         GetTileStatisticsCategory :=
-          ClassSlotIndices[SmallInt(PlacementRules^[TileKind].ClassID)]
-      else if SmallInt(PlacementRules^[TileKind].ClassID) = MAP.UtilityBuildingClassId then
+          ClassSlotIndices[SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID)]
+      else if SmallInt(MAP.BuildingAttributesPtr^[TileKind].ClassID) = MAP.UtilityBuildingClassId then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
           MAP.PowerPlantTileKind: GetTileStatisticsCategory := 7;

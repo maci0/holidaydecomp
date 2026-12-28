@@ -63,10 +63,6 @@ type
   TConstructionActorCells = array[2..8, 0..11] of Byte;
   TBuildingRuleRows = array[0..12, 0..6] of Byte;
 
-var
-  BuildFootprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
-  BytePlacementRules: GFX.PByteIndexedPlacementRules absolute MAP.BuildingAttributesPtr;
-  ByteBuildingPrices: GFX.PByteIndexedBuildingPrices absolute MAP.BuildingPricesPtr;
 
 {$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00160002 }
@@ -220,13 +216,13 @@ begin
   MatchesBuildingChoiceRule :=
     ((MAP.AIBuildingRulesTablePtr^[RuleIndex].RequiredBaseScore = UnusedBuildingRuleValue) or
       (MAP.AIBuildingRulesTablePtr^[RuleIndex].RequiredBaseScore =
-        Word(BytePlacementRules^[BuildingKind].BaseScore.Value))) and
+        Word(MAP.BuildingAttributesPtr^[BuildingKind].BaseScore.Value))) and
     ((MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass1 = UnusedBuildingRuleValue) or
       (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass1 =
-        BytePlacementRules^[BuildingKind].ClassID) or
+        MAP.BuildingAttributesPtr^[BuildingKind].ClassID) or
       (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass2 = UnusedBuildingRuleValue) or
       (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedClass2 =
-        BytePlacementRules^[BuildingKind].ClassID)) and
+        MAP.BuildingAttributesPtr^[BuildingKind].ClassID)) and
     ((MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding1 = UnusedBuildingRuleValue) or
       (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding1 = BuildingKind) or
       (MAP.AIBuildingRulesTablePtr^[RuleIndex].AllowedBuilding2 = UnusedBuildingRuleValue) or
@@ -573,8 +569,8 @@ var
       ScanX, ScanY: Integer;
     begin
       IsBuildFootprintTerrainClear := True;
-      for ScanX := SiteX to BuildFootprints^[BuildingKind].Width + SiteX - 1 do
-        for ScanY := SiteY to BuildFootprints^[BuildingKind].Height + SiteY - 1 do
+      for ScanX := SiteX to MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + SiteX - 1 do
+        for ScanY := SiteY to MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + SiteY - 1 do
           if not IsValidMapPoint(ScanX, ScanY) then
             IsBuildFootprintTerrainClear := False
           else if not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) then
@@ -605,17 +601,17 @@ var
         HasNearbyOwnedClass01Tile := False;
         MatchingTileFound := False;
         ScanX := SiteX - 1 - 1;
-        while (BuildFootprints^[BuildingKind].Width + SiteX - 1 + 2 >= ScanX) and
+        while (MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + SiteX - 1 + 2 >= ScanX) and
           not MatchingTileFound do
         begin
           ScanY := SiteY - 1 - 1;
-          while (BuildFootprints^[BuildingKind].Height + SiteY - 1 + 2 >= ScanY) and
+          while (MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + SiteY - 1 + 2 >= ScanY) and
             not MatchingTileFound do
           begin
             if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
               (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
-              ((SmallInt(BytePlacementRules^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
-                (SmallInt(BytePlacementRules^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
+              ((SmallInt(MAP.BuildingAttributesPtr^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
+                (SmallInt(MAP.BuildingAttributesPtr^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
             begin
               HasNearbyOwnedClass01Tile := True;
               MatchingTileFound := True;
@@ -633,7 +629,7 @@ var
           if GetCoarseMapValue(SiteX, SiteY) < 180 then
             MeetsActorBuildSiteRules := False;
       end;
-      case SmallInt(BytePlacementRules^[BuildingKind].ClassID) of
+      case SmallInt(MAP.BuildingAttributesPtr^[BuildingKind].ClassID) of
         { kept: this label order is the native compare order; sorting the labels changes the generated code. }
         MAP.UtilityBuildingClassId, MAP.AirportBuildingClassId:
           if HasNearbyOwnedClass01Tile then
@@ -647,8 +643,8 @@ var
         if MAP.AIBuildBeforeCoverageFlags^[Actor] <> 0 then
           IsValidActorBuildSite := True
         else if HasActorRoadCoverage(Actor, SiteX, SiteY,
-          Byte(BuildFootprints^[BuildingKind].Width),
-          Byte(BuildFootprints^[BuildingKind].Height)) then
+          Byte(MAP.TileRenderDefinitionsPtr^[BuildingKind].Width),
+          Byte(MAP.TileRenderDefinitionsPtr^[BuildingKind].Height)) then
           if MeetsActorBuildSiteRules then
             IsValidActorBuildSite := True;
   end;
@@ -663,9 +659,9 @@ begin
     while not SiteFound and (Attempts <= 50) do
     begin
       CandidateX := Random(SearchSpan) +
-        (SeedX - SearchRadius - BuildFootprints^[BuildingKind].Width + 1);
+        (SeedX - SearchRadius - MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + 1);
       CandidateY := Random(SearchSpan) +
-        (SeedY - SearchRadius - BuildFootprints^[BuildingKind].Height + 1);
+        (SeedY - SearchRadius - MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + 1);
       if IsValidActorBuildSite(CandidateX, CandidateY) then
       begin
         SiteFound := True;
@@ -715,8 +711,8 @@ var
   FootprintMaxY, FootprintMaxX, TileY, TileX: Integer;
 begin
   GFX.ClearCoordinateQueue(MAP.AIQueues.FootprintRouteQueues^[Actor]);
-  FootprintMaxX := BuildFootprints^[BuildingKind].Width + FootprintOrigin.X - 1;
-  FootprintMaxY := BuildFootprints^[BuildingKind].Height + FootprintOrigin.Y - 1;
+  FootprintMaxX := MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + FootprintOrigin.X - 1;
+  FootprintMaxY := MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + FootprintOrigin.Y - 1;
   for TileX := FootprintOrigin.X - 2 to FootprintMaxX + 2 do
     for TileY := FootprintOrigin.Y - 2 to FootprintMaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
@@ -783,18 +779,18 @@ begin
     LowestHeight := Byte(DATEN.LevelingMinHeightSeed);
     HighestHeight := 0;
     for TileX := FootprintOrigin.X - 1 to
-      BuildFootprints^[BuildingKind].Width + FootprintOrigin.X - 1 do
+      MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + FootprintOrigin.X - 1 do
       for TileY := FootprintOrigin.Y - 1 to
-        BuildFootprints^[BuildingKind].Height + FootprintOrigin.Y - 1 do
+        MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + FootprintOrigin.Y - 1 do
       begin
         LowestHeight := GFX.MinInt32(LowestHeight, TerrainHeightMap^[TileX, TileY]);
         HighestHeight := GFX.MaxInt32(HighestHeight, TerrainHeightMap^[TileX, TileY]);
       end;
     TargetHeight := (HighestHeight + LowestHeight) div 2;
     if (TargetHeight > 0) and (TargetHeight < 10) and
-      (((BytePlacementRules^[BuildingKind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
-        ((BytePlacementRules^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
-        (BytePlacementRules^[BuildingKind].TerrainPlacementRule = 2)) then
+      (((MAP.BuildingAttributesPtr^[BuildingKind].TerrainPlacementRule = 0) and (TargetHeight <= 2)) or
+        ((MAP.BuildingAttributesPtr^[BuildingKind].TerrainPlacementRule = 1) and (TargetHeight >= 3)) or
+        (MAP.BuildingAttributesPtr^[BuildingKind].TerrainPlacementRule = 2)) then
     begin
       MAP.AITargetHeights[Actor] := TargetHeight;
       MAP.AILevelingPhases[Actor] := LevelFootprint;
@@ -815,12 +811,12 @@ begin
     TileHandled := False;
     LevelingResult := MAP.StatusSuccess;
     ColumnAttempt := 1;
-    ColumnCount := BuildFootprints^[BuildingKind].Width + 1;
+    ColumnCount := MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + 1;
     TileX := Random(ColumnCount);
     while (ColumnAttempt <= ColumnCount) and not TileHandled do
     begin
       RowAttempt := 1;
-      RowCount := BuildFootprints^[BuildingKind].Height + 1;
+      RowCount := MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + 1;
       TileY := Random(RowCount);
       while (RowAttempt <= RowCount) and not TileHandled do
       begin
@@ -1175,7 +1171,7 @@ begin
         AIBuildStateText := FindBuildSeedText;
         Inc(MAP.AIBuildStepStateTablePtr^[Actor].SeedAttempts);
         if MAP.AIBuildStepStateTablePtr^[Actor].SeedAttempts > MinInt32(8,
-            BuildFootprints^[MAP.AIChosenBuildingTablePtr^[Actor]].VariantSpan)
+            MAP.TileRenderDefinitionsPtr^[MAP.AIChosenBuildingTablePtr^[Actor]].VariantSpan)
           * 4 then
         begin
           MAP.AIBuildStateTablePtr^[Actor] := BuildStateFindRoadStart;
@@ -1305,11 +1301,11 @@ begin
   begin
     with LodgingNode^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
-        if ByteBuildingPrices^[Kind].MaintenanceCost > OccupiedGuests * Fee then
-          if OccupiedGuests * 100 div BytePlacementRules^[Kind].Capacity < BestPercent then
+        if MAP.BuildingPricesPtr^[Kind].MaintenanceCost > OccupiedGuests * Fee then
+          if OccupiedGuests * 100 div MAP.BuildingAttributesPtr^[Kind].Capacity < BestPercent then
           begin
             LongInt(SelectedCoord) := PackedPosition;
-            BestPercent := OccupiedGuests * 100 div BytePlacementRules^[Kind].Capacity;
+            BestPercent := OccupiedGuests * 100 div MAP.BuildingAttributesPtr^[Kind].Capacity;
           end;
     LodgingNode := LodgingNode^.Next;
   end;
@@ -1318,9 +1314,9 @@ begin
   begin
     with FacilityNode^ do
       if TileOwnerIdMap^[TileX, TileY] = Actor then
-        if ByteBuildingPrices^[Kind].MaintenanceCost > AllocatedPercent * Price div 100 then
+        if MAP.BuildingPricesPtr^[Kind].MaintenanceCost > AllocatedPercent * Price div 100 then
           if AllocatedPercent < BestPercent then
-            if BytePlacementRules^[Kind].BuildChoiceExclusionCode <> 1 then
+            if MAP.BuildingAttributesPtr^[Kind].BuildChoiceExclusionCode <> 1 then
             begin
               LongInt(SelectedCoord) := PackedPosition;
               BestPercent := AllocatedPercent;
@@ -1391,13 +1387,13 @@ begin
               NormalizeMapPoint(LongInt(DemolitionTarget), BuildingOrigin);
               BuildingKind := StructureTileKindMap^[BuildingOrigin.X, BuildingOrigin.Y];
               if BuildingKind <> EmptyStructureTileKind then
-                if ByteBuildingPrices^[BuildingKind].BasePrice <= 10 then
+                if MAP.BuildingPricesPtr^[BuildingKind].BasePrice <= 10 then
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
-                    ByteBuildingPrices^[BuildingKind].RevenueRate * 2, 0,
+                    MAP.BuildingPricesPtr^[BuildingKind].RevenueRate * 2, 0,
                     BuildingOrigin.Y, BuildingOrigin.X)
                 else
                   ArmTimedEvent(MAP.BuildingAuctionEventIndex, Actor, 0,
-                    ByteBuildingPrices^[BuildingKind].BasePrice div 4, 0,
+                    MAP.BuildingPricesPtr^[BuildingKind].BasePrice div 4, 0,
                     BuildingOrigin.Y, BuildingOrigin.X);
             end
             else
@@ -1638,7 +1634,7 @@ begin
     ChoiceCount := 0;
     for BuildingKind := 0 to GFX.BuildingKindCount - 1 do
       if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) and
-        (BytePlacementRules^[BuildingKind].BuildChoiceExclusionCode = 0) then
+        (MAP.BuildingAttributesPtr^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
         Inc(ChoiceCount);
         MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex, ChoiceCount] := BuildingKind;

@@ -41,10 +41,13 @@ class BaumenuChoicesTest(unittest.TestCase):
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("BuildingAttributesPtr", "TileRenderDefinitionsPtr")]
-        (work / "MAP.PAS").write_text("unit MAP;interface\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
-        graphics = (ROOT / "src/main/GFX.PAS").read_text()
-        rules = graphics[graphics.index("  TMultiTileFootprintView = "):graphics.index("  { The 16-byte record behind MAP.BuildingPricesPtr")]
-        (work / "GFX.PAS").write_text("unit GFX;interface\ntype\n" + rules + "implementation\nend.\n")
+        uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
+        rules = uibase[uibase.index("  TMultiTileFootprintView = "):uibase.index("  TBuildingPriceView = ")]
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + rules + "var\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
+        (work / "GFX.PAS").write_text("unit GFX;interface\nuses MAP;\ntype\n"
+                                      "  PFootprintViews = MAP.PFootprintViews;\n"
+                                      "  PPlacementTileRuleTable = MAP.PPlacementTileRuleTable;\n"
+                                      "implementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
                            "Inspect(DataVal.ClassToBuildMenuMode,MAP.BuildingAttributesPtr,\n  MAP.TileRenderDefinitionsPtr,DataVal.ClassToBuildMenuMode[11]);\n"

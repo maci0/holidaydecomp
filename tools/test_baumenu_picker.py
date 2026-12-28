@@ -39,7 +39,11 @@ class BaumenuPickerTest(unittest.TestCase):
         assert resource_type is not None
         positions = re.search(r"(?m)^  TViewportColumnOffsets = (?:.*\n)*?  PGraphicPositionTable = .*$", maps)
         assert positions is not None
+        uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
+        slope_map_types = "\n".join(line for line in uibase.splitlines()
+                                    if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows =")))
         (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
+                                      + slope_map_types + "\n"
                                       + positions[0] + "\n" + resource_type[0] + "\nvar\n" + "\n".join(variables) + '\n'
             'ViewportOriginXSigned:Integer absolute ViewportOriginX;\n'
             'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'
@@ -54,14 +58,15 @@ class BaumenuPickerTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\n  MapFacing: ShortInt = 0;\nimplementation\nend.\n")
         (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses DataVal;\nimplementation\nend.\n")
+        uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
-        signed_map_point = re.search(r"(?ms)^  TSignedMapPoint = packed record\n.*?^  end;", gfx)
+        signed_map_point = re.search(r"(?ms)^  TBuildCoordinate = packed record\n.*?^  end;", uibase)
         assert signed_map_point is not None
         math = []
         for name in ("MaxInt32", "MinInt32"):
             start = gfx.index("function " + name + "(", gfx.index("\nimplementation\n"))
             math.append(gfx[start:gfx.index("\nend;", start) + 5])
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + signed_map_point[0]
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\ntype\n" + signed_map_point[0].replace("TBuildCoordinate", "TSignedMapPoint")
                                       + "\nprocedure CacheBitmapCanvasHandles;\n"
                                       + "\n".join(b.splitlines()[0] for b in math)
                                       + "\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + "\n".join(math) + "\nend.\n")
@@ -69,7 +74,7 @@ class BaumenuPickerTest(unittest.TestCase):
         declaration = next(line for line in renderer.splitlines() if line.startswith(("procedure GetViewCornerHeight(", "function GetViewCornerHeight(")))
         sprite_position = re.search(r"(?ms)^  TGroundSpritePosition = packed record.*?^  end;", renderer)
         assert sprite_position is not None
-        slope_types = "type\n" + "\n".join(line for line in renderer.splitlines()
+        slope_types = "type\n" + "\n".join(line for line in uibase.splitlines()
                                            if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows ="))) + "\n" + sprite_position[0] + "\n" + "\n".join(
             line for line in renderer.splitlines() if line.strip().startswith(("TGroundSpritePositions =", "PGroundSpritePositions ="))) + "\n"
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration

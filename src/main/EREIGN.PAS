@@ -28,7 +28,6 @@ uses WinProcs, WinTypes, BACKGROU, DUMMY, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL
 
 var
   SignedSlots: ANIM.PSignedActorSlots absolute MAP.Slots;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: ENGLISH 0x00130014 }
 { ADDRESS: ERWEITERT 0x00130014 }
@@ -382,11 +381,11 @@ begin
                   PreviewInvalid := False;
             end;
     end;
-    for ScanX := 0 to Word(Footprints^[MAP.PreviewKind].Width) - 1 do
-      for ScanY := 0 to Word(Footprints^[MAP.PreviewKind].Height) - 1 do
+    for ScanX := 0 to Word(MAP.TileRenderDefinitionsPtr^[MAP.PreviewKind].Width) - 1 do
+      for ScanY := 0 to Word(MAP.TileRenderDefinitionsPtr^[MAP.PreviewKind].Height) - 1 do
       begin
         SlotIndex := ScanY + 1 +
-          Integer(Word(Footprints^[MAP.PreviewKind].Height) * Word(ScanX));
+          Integer(Word(MAP.TileRenderDefinitionsPtr^[MAP.PreviewKind].Height) * Word(ScanX));
         case MAP.ActiveMapToolMode of
           MapToolDemolish, MapToolSabotage:
             if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
@@ -432,8 +431,8 @@ begin
 {$IFDEF WIN32}
               Exit;
 {$ELSE}
-              ScanX := Word(Footprints^[MAP.PreviewKind].Width) - 1;
-              ScanY := Word(Footprints^[MAP.PreviewKind].Height) - 1;
+              ScanX := Word(MAP.TileRenderDefinitionsPtr^[MAP.PreviewKind].Width) - 1;
+              ScanY := Word(MAP.TileRenderDefinitionsPtr^[MAP.PreviewKind].Height) - 1;
 {$ENDIF}
             end;
         else

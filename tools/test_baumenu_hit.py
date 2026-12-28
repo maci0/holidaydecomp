@@ -145,9 +145,13 @@ class BaumenuHitTest(unittest.TestCase):
         state += "\n" + name_types[0]
         sound_consts = "\n".join(line for line in map_source.splitlines()
                                  if re.match(r"  (?:Sound\w+|StereoVolumeHighWordScale|VolumePercentToWordScale|LastMidiTrack|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+) = ", line))
+        uibase_source = (ROOT / "src/main/UIBASE.PAS").read_text()
+        rule_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PByteIndexedPlacementRules = \^TByteIndexedPlacementRules;", uibase_source)
+        self.assertIsNotNone(rule_types)
         (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts
                                       + "\ntype PByteValue=^Byte;PHighScoreTable=Pointer;PLegacyHighScoreTable=Pointer;\n"
                                       + "  PScoreCaptionRows=Pointer;PAdditionalHighScoreCaptions=Pointer;\n"
+                                      + rule_types[0] + "\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()
@@ -178,11 +182,8 @@ class BaumenuHitTest(unittest.TestCase):
         form = background[start:background.index("\n  public", start)] + "\n  end;\n"
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                           + form + "implementation\nend.\n")
-        gfx_source = (ROOT / "src/main/GFX.PAS").read_text()
-        rule_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PPlacementTileRuleTable = \^TPlacementTileRuleTable;", gfx_source)
-        self.assertIsNotNone(rule_types)
         (work / "GFX.PAS").write_text(
-            "unit GFX;\n{$F+}\ninterface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n" + rule_types[0] + "\n" + predicate.splitlines()[0] + "\n" + draw_decl
+            "unit GFX;\n{$F+}\ninterface\nuses MAP;\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n  PPlacementTileRuleTable=MAP.PPlacementTileRuleTable;\n" + predicate.splitlines()[0] + "\n" + draw_decl
             + "\n" + "\n".join(body.splitlines()[0] for body in math)
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")

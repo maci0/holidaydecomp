@@ -277,7 +277,6 @@ uses WinProcs, BACKGROU, DUMMY, DATEN, SCHIRM, GFX, DARSTELL, SCHLUSS, EREIGN, O
 
 var
   SignedSlots: PSignedActorSlots absolute MAP.Slots;
-  TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: ENGLISH 0x00120002 }
 { ADDRESS: ERWEITERT 0x00120002 }
@@ -1630,7 +1629,7 @@ begin
               Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[TileData.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
-              TileRenderDefs^[DUMMY.ReadBoundedStructureTileKind(TileX,
+              MAP.TileRenderDefinitionsPtr^[DUMMY.ReadBoundedStructureTileKind(TileX,
                   TileY)].FramePeriod
           else
             SpriteOrActorIndex :=
@@ -1734,8 +1733,8 @@ begin
             begin
               Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@SpriteRenderState.Kind)^,
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-              SpriteRenderState.Pattern := TileRenderDefs^[SpriteRenderState.Kind].FirstObjectIndex +
-                Frame mod TileRenderDefs^[SpriteRenderState.Kind].FramePeriod;
+              SpriteRenderState.Pattern := MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FirstObjectIndex +
+                Frame mod MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FramePeriod;
               if (DUMMY.ReadBoundedTerrainSlopeKind(SampleX, SampleY) <> FlatTerrainSlopeKind) and
                 (Patterns^[SpriteRenderState.Pattern].Behind = 1) then
               begin
@@ -1850,15 +1849,15 @@ begin
           begin
             Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@SpriteRenderState.Kind)^,
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
-            SpriteRenderState.Pattern := TileRenderDefs^[SpriteRenderState.Kind].FirstObjectIndex +
-              Frame mod TileRenderDefs^[SpriteRenderState.Kind].FramePeriod;
+            SpriteRenderState.Pattern := MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FirstObjectIndex +
+              Frame mod MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FramePeriod;
             if (Patterns^[SpriteRenderState.Pattern].Occlusion <> 1) and
               not ((Slots^[SpriteOrActorIndex].Kind >= MAP.FirstRoadTrafficActorKind) and
                 (Slots^[SpriteOrActorIndex].Kind <= MAP.LastRoadTrafficActorKind) and
                 (Patterns^[SpriteRenderState.Pattern].Occlusion = 2)) then
             begin
               SpriteRenderState.Height := GFX.GetMaxCellHeight(SampleX, SampleY);
-              SpriteRenderState.Sheet := SmallInt(TileRenderDefs^[SpriteRenderState.Kind].ObjectSheetIndex);
+              SpriteRenderState.Sheet := SmallInt(MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].ObjectSheetIndex);
               SpriteRenderState.DrawHeight := Patterns^[SpriteRenderState.Pattern].Height;
               SpriteRenderState.MaskX := Patterns^[SpriteRenderState.Pattern].AndX;
               SpriteRenderState.MaskY := Patterns^[SpriteRenderState.Pattern].AndY;

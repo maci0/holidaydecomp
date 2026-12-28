@@ -39,18 +39,19 @@ class BaumenuDetailsTest(unittest.TestCase):
             + "\n".join(h.replace("procedure ", "procedure TBaumenue.", 1) + "\nbegin end;" for h in helpers)
             + "\n" + body + "\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
+        uibase = (ROOT / "src/main/UIBASE.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
                     for name in ("SelectedConstructionKindWord", "SelectedConstructionKindByte", "BuildingLongNamesPtr", "BuildingPricesPtr", "BuildingAttributesPtr", "BuildingCategoryNamesPtr")]
         name_types = re.search(r"(?ms)^  TBuildingNameRows =.*?^  PBuildingCategoryNameRows = \^TBuildingCategoryNameRows;", maps)
         self.assertIsNotNone(name_types)
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + name_types[0] +
+        rule_and_price_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PByteIndexedBuildingPrices = \^TByteIndexedBuildingPrices;", uibase)
+        self.assertIsNotNone(rule_and_price_types)
+        (work / "MAP.PAS").write_text("unit MAP;interface\ntype\n" + name_types[0] + "\n" + rule_and_price_types[0] +
                                       "\nvar\n" + "\n".join(globals_) + "\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         self.assertIn("\nfunction FormatScaledInteger(Value: LongInt): string;\n", gfx)
-        rule_and_price_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;", gfx)
-        self.assertIsNotNone(rule_and_price_types)
         formatter = "function FormatScaledInteger(Value:LongInt):string;"
-        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n" + rule_and_price_types[0] + "\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
+        (work / "GFX.PAS").write_text("unit GFX;{$F+}interface\nuses MAP;\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n  PPlacementTileRuleTable=MAP.PPlacementTileRuleTable;\n  PBuildingPriceTable=MAP.PBuildingPriceTable;\n" + formatter + "\nprocedure KeepFormat;\nimplementation\n"
                                       + formatter + "begin FormatScaledInteger:='';end;\n"
                                       "procedure KeepFormat;begin FormatScaledInteger($12345678);end;\nend.\n")
         program = work / "PROBE.DPR"

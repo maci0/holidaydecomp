@@ -27,19 +27,11 @@ type
   TMonthName = string[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
-  TStatusMessageTable = array[1..31] of string;
-  PStatusMessageTable = ^TStatusMessageTable;
-  { NormalizeMapPoint divides by signed words at +6 and +10 (cdq/idiv).
-    DARSTELL splits +6 and +8 into bytes in TTileRenderDefinitionView. }
-  TMultiTileFootprintView = packed record
-    VariantCount, QuarterTurnKind: Word;
-    FirstObjectIndex: SmallInt;
-    Width, Height: SmallInt;
-    VariantSpan, FramePeriod: SmallInt;
-    ObjectSheetIndex: Word;
-  end;
-  TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
-  PMultiTileFootprintTable = ^TMultiTileFootprintTable;
+  TStatusMessageTable = UIBASE.TStatusMessageTable;
+  PStatusMessageTable = UIBASE.PStatusMessageTable;
+  TMultiTileFootprintView = UIBASE.TMultiTileFootprintView;
+  TMultiTileFootprintTable = UIBASE.TMultiTileFootprintTable;
+  PMultiTileFootprintTable = UIBASE.PMultiTileFootprintTable;
   { The two-Word record NormalizeMapPoint writes through its var parameter: same shape
     as MAP's TMapTilePoint, kept local so the interface needs no new uses edge. }
   TMapPoint = packed record
@@ -47,48 +39,25 @@ type
     Y: Word;
   end;
   PMapPoint = ^TMapPoint;
-  { Native 16-byte footprint view; signed dimensions at +6 and +8. }
-  TFootprintView = TMultiTileFootprintView;
-  TFootprintViews = array[0..126] of TFootprintView;
-  PFootprintViews = ^TFootprintViews;
-  TPlacementBaseScore = packed record
-    case Byte of
-      0: (Value: SmallInt);
-      1: (LowByte, HighByte: Byte);
-  end;
-  { The 20-byte tile rule record behind MAP.BuildingAttributesPtr:
-    127 records, terrain rule at +$E and slope rule at +$10 for the two
-    placement checks, and coarse-map scale at +$12. }
-  TPlacementTileRuleView = packed record
-    InitialCountdown: SmallInt;
-    BuildTime: SmallInt;
-    Category: Word;
-    Capacity: SmallInt;
-    BaseScore: TPlacementBaseScore;
-    ClassID: Word;
-    BuildChoiceExclusionCode: Word;
-    TerrainPlacementRule, SlopePlacementRule: Word;
-    CoarseMapScalePercent: SmallInt;
-  end;
-  TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
-  PPlacementTileRuleTable = ^TPlacementTileRuleTable;
-  { The 16-byte record behind MAP.BuildingPricesPtr: ValidateTilePlacement reads
-    the LongInt at +0 into its var parameter Cost, shl ax,4 stride. }
-  TBuildingPriceView = packed record
-    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
-  end;
-  TBuildingPriceTable = array[0..126] of TBuildingPriceView;
-  PBuildingPriceTable = ^TBuildingPriceTable;
+  TFootprintView = UIBASE.TFootprintView;
+  TFootprintViews = UIBASE.TFootprintViews;
+  PFootprintViews = UIBASE.PFootprintViews;
+  TPlacementBaseScore = UIBASE.TPlacementBaseScore;
+  TPlacementTileRuleView = UIBASE.TPlacementTileRuleView;
+  TPlacementTileRuleTable = UIBASE.TPlacementTileRuleTable;
+  PPlacementTileRuleTable = UIBASE.PPlacementTileRuleTable;
+  TBuildingPriceView = UIBASE.TBuildingPriceView;
+  TBuildingPriceTable = UIBASE.TBuildingPriceTable;
+  PBuildingPriceTable = UIBASE.PBuildingPriceTable;
   TAllocatedFootprintTable = TFootprintViews;
   TAllocatedBuildingPriceTable = TBuildingPriceTable;
   TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
-  { Byte-indexed access views; allocation still uses the TAllocated* tables. }
-  TByteIndexedFootprints = array[0..255] of TFootprintView;
-  PByteIndexedFootprints = ^TByteIndexedFootprints;
-  TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
-  PByteIndexedBuildingPrices = ^TByteIndexedBuildingPrices;
-  TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
-  PByteIndexedPlacementRules = ^TByteIndexedPlacementRules;
+  TByteIndexedFootprints = UIBASE.TByteIndexedFootprints;
+  PByteIndexedFootprints = UIBASE.PByteIndexedFootprints;
+  TByteIndexedBuildingPrices = UIBASE.TByteIndexedBuildingPrices;
+  PByteIndexedBuildingPrices = UIBASE.PByteIndexedBuildingPrices;
+  TByteIndexedPlacementRules = UIBASE.TByteIndexedPlacementRules;
+  PByteIndexedPlacementRules = UIBASE.PByteIndexedPlacementRules;
   TBuildingSpritePosition = packed record
     Height: SmallInt;
     case Byte of
@@ -229,8 +198,6 @@ uses WinProcs, WinTypes, STATEIO, BACKGROU, DUMMY, ABRECHNE, TIMEEVNT, BAUMENU, 
 {$ENDIF}
 
 var
-  PlacementRules: PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  Footprints: PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
 
 { ADDRESS: ENGLISH 0x00061175 }
@@ -420,8 +387,8 @@ var
 begin
   ResultCode := MAP.StatusSuccess;
   if (OriginX < 0) or (OriginY < 0) or
-    (Footprints^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
-    (Footprints^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
+    (MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + OriginX - 1 > MAP.LastMapTileIndex) or
+    (MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + OriginY - 1 > MAP.LastMapTileIndex) then
     ResultCode := MAP.StatusOutsideMap
   else
   begin
@@ -432,11 +399,11 @@ begin
     begin
       BaseHeight := GetMaxCellHeight(OriginX, OriginY);
       ScanY := OriginY;
-      while (Footprints^[BuildingKind].Height + OriginY - 1 >= ScanY) and
+      while (MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + OriginY - 1 >= ScanY) and
         (ResultCode = MAP.StatusSuccess) do
       begin
         ScanX := OriginX;
-        while (Footprints^[BuildingKind].Width + OriginX - 1 >= ScanX) and
+        while (MAP.TileRenderDefinitionsPtr^[BuildingKind].Width + OriginX - 1 >= ScanX) and
           (ResultCode = MAP.StatusSuccess) do
         begin
 {$IFDEF PLUS}
@@ -447,7 +414,7 @@ begin
 {$ENDIF}
           begin
             if GetMaxCellHeight(ScanX, ScanY) > GetMinCellHeight(ScanX, ScanY) then
-              if (PlacementRules^[BuildingKind].TerrainPlacementRule = 2) and
+              if (MAP.BuildingAttributesPtr^[BuildingKind].TerrainPlacementRule = 2) and
                 (BuildingKind <> MAP.PalmTreeTileKind) then
               begin
                 Cost := Cost + MAP.EconomyModelState.Statistics.UnevenGroundCost;
@@ -475,7 +442,7 @@ begin
               else if GetMaxCellHeight(ScanX, ScanY) <> BaseHeight then
                 ResultCode := MAP.StatusTerrainTooUneven
               else
-                case PlacementRules^[BuildingKind].TerrainPlacementRule of
+                case MAP.BuildingAttributesPtr^[BuildingKind].TerrainPlacementRule of
                   0: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.SandTerrainKind then
                       ResultCode := MAP.StatusSandOnly;
                   1: if MAP.TerrainBaseKindMap^[ScanX, ScanY] <> MAP.GrassTerrainKind then
@@ -520,7 +487,7 @@ begin
             end;
           end;
           if ResultCode = MAP.StatusSuccess then
-            case PlacementRules^[BuildingKind].SlopePlacementRule of
+            case MAP.BuildingAttributesPtr^[BuildingKind].SlopePlacementRule of
               0: if MAP.TerrainSlopeKindMap^[ScanX, ScanY] <> MAP.FlatTerrainSlopeKind then
                   ResultCode := MAP.StatusLevelGroundRequired;
               1:
@@ -1019,8 +986,8 @@ begin
       (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True
     else if (MAP.StructureTileKindMap^[TileX, TileY] <= BuildingKindCount) and
-      ((PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.AirportBuildingClassId) or
-        (PlacementRules^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.HarborBuildingClassId)) then
+      ((MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.AirportBuildingClassId) or
+        (MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[TileX, TileY]].ClassID = MAP.HarborBuildingClassId)) then
       Eligible := True;
   IsRegionTileEligible := Eligible;
 end;
@@ -1155,11 +1122,11 @@ end;
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamond(
-    Footprints^[BuildingKind].Width div 2 + TileX,
-    Footprints^[BuildingKind].Height div 2 + TileY,
-    PlacementRules^[BuildingKind].CoarseMapScalePercent,
+    MAP.TileRenderDefinitionsPtr^[BuildingKind].Width div 2 + TileX,
+    MAP.TileRenderDefinitionsPtr^[BuildingKind].Height div 2 + TileY,
+    MAP.BuildingAttributesPtr^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-        Abs(PlacementRules^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
+        Abs(MAP.BuildingAttributesPtr^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 
@@ -1180,11 +1147,11 @@ end;
 procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
   ScaleCoarseMapDiamondAndRedraw(
-    Footprints^[BuildingKind].Width div 2 + TileX,
-    Footprints^[BuildingKind].Height div 2 + TileY,
-    PlacementRules^[BuildingKind].CoarseMapScalePercent,
+    MAP.TileRenderDefinitionsPtr^[BuildingKind].Width div 2 + TileX,
+    MAP.TileRenderDefinitionsPtr^[BuildingKind].Height div 2 + TileY,
+    MAP.BuildingAttributesPtr^[BuildingKind].CoarseMapScalePercent,
     MaxInt32(1, MinInt32(MAP.CoarseMapEffectExtent shr 1,
-        Abs(PlacementRules^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
+        Abs(MAP.BuildingAttributesPtr^[BuildingKind].CoarseMapScalePercent - PercentIdentity) div 6)),
     ReverseScale);
 end;
 

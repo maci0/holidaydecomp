@@ -114,9 +114,8 @@ def add_accounting_probe_types(source):
 
 
 def add_tourist_tile_probe_types(source):
-    gfx = (ROOT / 'src/main/GFX.PAS').read_text()
     uibase = (ROOT / 'src/main/UIBASE.PAS').read_text()
-    footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx, re.S).group()
+    footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', uibase, re.S).group()
     nodes = re.search(r'  TRegionTilePoint = packed record\n.*?  PPlacementNode =', uibase, re.S).group()
     nodes = nodes.rsplit('  PPlacementNode =', 1)[0]
     text = source.read_text().replace('GFX.TByteIndexedFootprints', 'TByteIndexedFootprints')
@@ -191,15 +190,21 @@ def add_types(source, declarations):
     text = source.read_text()
     assert text.count('\nimplementation\n') == 1
     source.write_text(text.replace('\nimplementation\n', '\nimplementation\n' + declarations, 1))
+    add_accounting_aliases(source)
 
 
-RENDER_TABLE_TYPES = 'type\n' + source_types('DARSTELL', 'TSlopeRotationRows', 'TRiverRotations',
+RENDER_TABLE_TYPES = 'type\n' + source_types('UIBASE', 'TSlopeRotationRows', 'TRiverRotations',
                                               'TRoadRotations', 'TRatingMarkRectangleTableWords',
-                                              'TOwnerMarkRectangleTableWords', 'PSlopeRotationRows') + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
+                                              'TOwnerMarkRectangleTableWords', 'PSlopeRotationRows',
+                                              'PRiverRotations', 'PRoadRotations',
+                                              'PRatingMarkRectangleWords', 'POwnerMarkRectangleWords') + source_types('MAP', 'TViewportColumnOffsets', 'TViewportRowOffsets', 'TViewportSteps')
 # Unit-level ABRECHNE, SCHLUSS and UBERMENU types that recovered bodies name.
-ACCOUNTING_TYPES = 'type\n' + (source_types('GFX', 'TPlacementBaseScore', 'TPlacementTileRuleView',
-                                            'TPlacementTileRuleTable', 'TAllocatedPlacementRuleTable',
-                                            'TBuildingPriceView', 'TByteIndexedBuildingPrices') +
+ACCOUNTING_TYPES = 'type\n' + (source_types('UIBASE', 'TPlacementBaseScore', 'TPlacementTileRuleView',
+                                            'TPlacementTileRuleTable', 'PPlacementTileRuleTable',
+                                            'TByteIndexedPlacementRules', 'PByteIndexedPlacementRules',
+                                            'TBuildingPriceView', 'TBuildingPriceTable', 'PBuildingPriceTable',
+                                            'TByteIndexedBuildingPrices', 'PByteIndexedBuildingPrices') +
+                               '  TAllocatedPlacementRuleTable = TPlacementTileRuleTable;\n' +
                                source_types('ABRECHNE', 'TAccountingKind', 'TAccountingKinds', 'PAccountingKinds',
                                             'TBuildingBasePrices', 'PBuildingBasePrices')
                                ).replace('GFX.', '')
@@ -254,6 +259,17 @@ def add_accounting_aliases(source):
             (r'LodgingReferenceCursor\s*:\s*Pointer;', 'PRegionChildReference', 'LodgingReferenceCursor:PRegionChildReference;'),
             (r'FacilityReferenceCursor\s*:\s*Pointer;', 'PRegionChildReference', 'FacilityReferenceCursor:PRegionChildReference;'),
             (r'GlobalStatisticsPtr\s*:\s*Pointer;', 'PGlobalStatistics', 'GlobalStatisticsPtr:PGlobalStatistics;'),
+            (r'BuildingPricesPtr\s*,\s*BuildingAttributesPtr\s*:\s*Pointer;', 'PByteIndexedBuildingPrices',
+             'BuildingPricesPtr:PByteIndexedBuildingPrices;\n  BuildingAttributesPtr:PByteIndexedPlacementRules;'),
+            (r'BuildingPricesPtr\s*,\s*BuildingAttributesPtr\s*:\s*Pointer;', 'PBuildingPriceTable',
+             'BuildingPricesPtr:PBuildingPriceTable;\n  BuildingAttributesPtr:PPlacementTileRuleTable;'),
+            (r'BuildingPricesPtr\s*:\s*Pointer;', 'PByteIndexedBuildingPrices', 'BuildingPricesPtr:PByteIndexedBuildingPrices;'),
+            (r'BuildingPricesPtr\s*:\s*Pointer;', 'PBuildingPriceTable', 'BuildingPricesPtr:PBuildingPriceTable;'),
+            (r'BuildingAttributesPtr\s*:\s*Pointer;', 'PByteIndexedPlacementRules', 'BuildingAttributesPtr:PByteIndexedPlacementRules;'),
+            (r'BuildingAttributesPtr\s*:\s*Pointer;', 'PPlacementTileRuleTable', 'BuildingAttributesPtr:PPlacementTileRuleTable;'),
+            (r'TileRenderDefinitionsPtr\s*:\s*Pointer;', 'PTileRenderDefinitions', 'TileRenderDefinitionsPtr:PTileRenderDefinitions;'),
+            (r'TileRenderDefinitionsPtr\s*:\s*Pointer;', 'PByteIndexedFootprints', 'TileRenderDefinitionsPtr:PByteIndexedFootprints;'),
+            (r'TileRenderDefinitionsPtr\s*:\s*Pointer;', 'PFootprintViews', 'TileRenderDefinitionsPtr:PFootprintViews;'),
         ]
         for pattern, typ, new in typed_patterns:
             if re.search(rf'\b{typ}\b', prefix):
@@ -611,7 +627,7 @@ class LaneBodiesTest(unittest.TestCase):
         placement = re.search(r'  PPlacementNode =.*?\n  end;',
                               (ROOT / 'src/main/UIBASE.PAS').read_text(), re.S).group()
         footprint = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;',
-                              (ROOT / 'src/main/GFX.PAS').read_text(), re.S).group()
+                              (ROOT / 'src/main/UIBASE.PAS').read_text(), re.S).group()
         probe_source = source.read_text().replace('SCHLUSS.PPlacementNode', 'PPlacementNode')
         probe_source = probe_source.replace('GFX.PFootprintViews', 'PFootprintViews')
         source.write_text(probe_source.replace('implementation\ntype\n',
@@ -893,12 +909,12 @@ class LaneBodiesTest(unittest.TestCase):
                           '  FreeBuildModeFlag=0;ScenarioWonFlag=1;FinanceAutoCompensationFlag=2;\n'
                           'procedure Run;\nimplementation\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;PByteValue=^Byte;\nvar\nGap0000:array[0..75]of Byte;\nAccountingScoreBytes:array[0..1]of Byte;\nGap004E:array[0..7]of Byte;\nActorUpdateFlags:array[0..1]of Byte;\nMapOverlayFlags:array[0..3]of Byte;\nGap005C:array[0..17]of Byte;\nScenarioStateFlags:array[0..1]of Byte;\nEndingFinanceColorState:array[0..11]of Byte;\nGap007C:array[0..4685]of Byte;\nPadData1200_00CA:array[0..127]of Byte;\nClassCategoryView:packed record Prefix:array[0..$75]of Byte;\n Categories:array[-1..11]of Byte;end absolute PadData1200_00CA;\nGap134A:array[0..181]of Byte;\nData1400:array[0..511]of Byte;\nGap1600:array[0..13441]of Byte;\nProgramAndAccountingStorage:array[0..717]of Byte;\nGap4D50:array[0..1953]of Byte;\nTileRenderDefinitionsPtr:Pointer;\nGap54F6:array[0..29]of Byte;\nTileOwnerIdMap:PTileByteGrid;\nTileRatingMap:PTileByteGrid;\nGap551C:array[0..19]of Byte;\nViewportOriginX:Word;\nViewportOriginY:Word;\nGap5534:array[0..4033]of Byte;\nEconomyModelStorage:array[0..31]of Byte;\nGap6516:array[0..31]of Byte;\nTimedEventTableStorage:array[0..3]of Byte;\nGap653A:array[0..2505]of Byte;\nFinanceMenuFormPtr:Pointer;\nGap6F08:array[0..3]of Byte;\nRegionHeadOffset:array[0..3]of Byte;\nLodgingHeadOffset:array[0..3]of Byte;\nFacilityHeadOffset:array[0..3]of Byte;\nGap6F18:array[0..7]of Byte;\nGlobalStatisticsPtr:Pointer;\nActorStatusPtr:Pointer;\nGap6F28:array[0..785]of Byte;\nOverviewMapFormPtr:Pointer;\nGap723E:array[0..303]of Byte;\nBuildingPricesPtr:Pointer;\nBuildingAttributesPtr:Pointer;\nAnchor,Marker:Word;AccountingScoreInput:ShortInt absolute AccountingScoreBytes;\nfunction ComputeActorCompanyCharge(A0: Byte): LongInt;\nbegin Marker:=$05D9;ComputeActorCompanyCharge:=0;end;\nfunction ComputeSelectedPropertyValueCharge: LongInt;\nbegin Marker:=$062C;ComputeSelectedPropertyValueCharge:=0;end;\nfunction GetActorLoanInterestCharge(Actor: Byte): LongInt;\nbegin Marker:=$05A0;GetActorLoanInterestCharge:=0;end;\nprocedure AdjustActorBalance(A0: LongInt; A1: Byte);\nbegin Marker:=$01E7;end;\nprocedure TGeldmenuform.AddFinanceAccountValue(I: ShortInt; N: LongInt);\nbegin Marker:=$1419;end;\nprocedure TGeldmenuform.RefreshFinanceTotalsIfVisible;\nbegin Marker:=$2617;end;\nfunction GetCoarseMapValue(Row, Col: Integer): Byte;\nbegin Marker:=$180D;GetCoarseMapValue:=0;end;\nfunction MinInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F53;MinInt32:=0;end;\nprocedure RefreshMenu;\nbegin Marker:=$0123;end;\nprocedure TUebersichtsmap2.RefreshOverviewTileRatingArea(A0, A1, A2, A3: Word);\nbegin Marker:=$1534;end;\nprocedure RedrawMapBetweenPoints(A0, A1, A2, A3: Integer);\nbegin Marker:=$264D;end;\nprocedure SetActorGuestCount(Count: LongInt; Actor: Byte);\nbegin Marker:=$0172;end;\nfunction GetActorGuestCount(Actor: Byte): LongInt;\nbegin Marker:=$014C;GetActorGuestCount:=0;end;\nprocedure TransformStatisticsVector(Vector: Pointer);\nbegin Marker:=$0780;end;\nfunction GetTileStatisticsCategory(A0: Byte): Byte;\nbegin Marker:=$2493;GetTileStatisticsCategory:=0;end;\nfunction MaxInt32(A, B: LongInt): LongInt;\nbegin Marker:=$0F19;MaxInt32:=0;end;\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nbegin Marker:=$0B0B;ComputeActorPropertyValue:=0;end;\nprocedure ArmTimedEvent(A0: Word; A1, A2, A3, A4: LongInt; A5, A6: Word);\nbegin Marker:=$3006;end;\nfunction ComputeActorNetWorth(A0: Byte): LongInt;\nbegin Marker:=$0C6E;ComputeActorNetWorth:=0;end;\nfunction StepFeeUp(N: LongInt): LongInt;\nbegin Marker:=$1D62;StepFeeUp:=0;end;\nfunction StepFeeDown(N: LongInt): LongInt;\nbegin Marker:=$1E05;StepFeeDown:=0;end;\nfunction StepPriceUp(A0: LongInt; A1: Byte): LongInt;\nbegin Marker:=$1AE2;StepPriceUp:=0;end;\nfunction StepPriceDown(A0: LongInt): LongInt;\nbegin Marker:=$1C86;StepPriceDown:=0;end;\nprocedure TGeldmenuform.RecordFinanceHistorySample;\nbegin Marker:=$210A;end;\nprocedure StepNextActorTask;\nbegin Marker:=$302E;end;\n{$F-}\nfunction QuantizeBaseValueBand(A0: LongInt): Byte;\nbegin Marker:=$097F;QuantizeBaseValueBand:=0;end;\nprocedure UpdateRegionCompositeScores(A0:Pointer);\nbegin Marker:=$0F37;end;\nfunction NormalizeScorePercent(A0: LongInt; A1: ShortInt): LongInt;\nbegin Marker:=$0D10;NormalizeScorePercent:=0;end;\nfunction ApplyWeightedScoreFactor(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0DE9;ApplyWeightedScoreFactor:=0;end;\nfunction ComputeBaseValueRatioScore(N: LongInt; B: Byte): Byte;\nbegin Marker:=$0863;ComputeBaseValueRatioScore:=0;end;\nfunction ComputeCategoryValueRatioScore(N: LongInt; A0, A1: Byte): Byte;\nbegin Marker:=$0776;ComputeCategoryValueRatioScore:=0;end;\nfunction QuantizeCategoryValueBand(A0: LongInt; A1: ShortInt): Byte;\nbegin Marker:=$0907;QuantizeCategoryValueBand:=0;end;\nprocedure ClearAccountingBoardTail(P: PAccountingBoard);\nbegin Marker:=$09C8;end;\nfunction ComputeClampedHalfPercentRatio(A0, A1: LongInt): Byte;\nbegin Marker:=$06B6;ComputeClampedHalfPercentRatio:=0;end;\nfunction BlendTowardTargetScore(A0, A1: LongInt; A2: ShortInt): LongInt;\nbegin Marker:=$0EA1;BlendTowardTargetScore:=0;end;\nfunction IsActorNewlyBankrupt(A0: Byte): Boolean;\nbegin Marker:=$0002;IsActorNewlyBankrupt:=False;end;\nprocedure AdjustOriginActorsNearClearRegionRoadTile(A0: Word);\nbegin Marker:=$15DD;end;\nprocedure AdjustOriginActorsNearClearFlatWaterTile(A0: Word);\nbegin Marker:=$16BE;end;\n'+fixture+'\n{$F+}\nprocedure Run;begin RunAccountingPhase(2);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
-        gfx_source = (ROOT / 'src/main/GFX.PAS').read_text()
+        uibase_source = (ROOT / 'src/main/UIBASE.PAS').read_text()
         actor_types = re.search(r'  TActorStatusTable = packed record\n.*?  PActorStatusTable = \^TActorStatusTable;', map_source, re.S).group()
         event_types = re.search(r'  TTimedEventWordPair = packed record\n.*?\nconst', map_source, re.S).group().rsplit('\nconst', 1)[0]
         event_types += '\n  TTimedEventRows = array[0..40] of TTimedEventRow;\n  PTimedEventRows = ^TTimedEventRows;\n'
-        footprint_type = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', gfx_source, re.S).group()
-        rule_types = re.search(r'  TPlacementBaseScore = packed record\n.*?  PBuildingPriceTable = \^TBuildingPriceTable;', gfx_source, re.S).group()
+        footprint_type = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', uibase_source, re.S).group()
+        rule_types = re.search(r'  TPlacementBaseScore = packed record\n.*?  PByteIndexedBuildingPrices = \^TByteIndexedBuildingPrices;', uibase_source, re.S).group()
         accounting_types = source_types('UIBASE', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
                                         'TRegionTilePoint', 'PLodgingNode', 'TLodgingNode',
                                         'PFacilityNode', 'TFacilityNode', 'PPlacementNode',
@@ -1064,8 +1080,9 @@ type
     Kind: Byte;
   end;
   PTileKindView = ^TTileKindView;
-"""+source_types('DARSTELL', 'TTileRenderDefinitionView')+r"""  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
-  PTileRenderDefinitions = ^TTileRenderDefinitions;
+"""+source_types('UIBASE', 'TMultiTileFootprintView', 'TFootprintView', 'TByteIndexedFootprints', 'PByteIndexedFootprints')+r"""  TTileRenderDefinitionView = TMultiTileFootprintView;
+  TTileRenderDefinitions = TByteIndexedFootprints;
+  PTileRenderDefinitions = PByteIndexedFootprints;
 const
   MapOverlayRating = 1;
 procedure Run;
@@ -1151,7 +1168,6 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                   source_types('GFX', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
                                'PAllocatedBuildingSpritePositions') +
                   source_types('DARSTELL',
-                               'PRiverRotations', 'PRoadRotations',
                                'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TRoadSpritePositions', 'PRoadSpritePositions',
                                'TRiverSpritePositions', 'PRiverSpritePositions',
@@ -1279,8 +1295,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           '\nprocedure Run;begin DrawMenuRows(0);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         map_source = (ROOT / 'src/main/MAP.PAS').read_text()
         name_types = re.search(r'(?ms)^  TBuildingNameRows =.*?^  PBuildingNameRows = \^TBuildingNameRows;', map_source).group()
-        gfx_source = (ROOT / 'src/main/GFX.PAS').read_text()
-        rule_types = re.search(r'(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;', gfx_source).group()
+        uibase_source = (ROOT / 'src/main/UIBASE.PAS').read_text()
+        rule_types = re.search(r'(?ms)^  TPlacementBaseScore = packed record\n.*?^  PBuildingPriceTable = \^TBuildingPriceTable;', uibase_source).group()
         menu_source = (ROOT / 'src/main/UBERMENU.PAS').read_text()
         entry_types = re.search(r'(?ms)^  PMenuEntryView =.*?^  PMenuEntryTable = \^TMenuEntryTable;', menu_source).group()
         probe_source = source.read_text().replace('BuildingShortNamesPtr:Pointer;', 'BuildingShortNamesPtr:PBuildingNameRows;')
@@ -1690,7 +1706,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                           body.replace('INFOBOXU.','').replace('WORLDOBJ.','').replace('GFX.','')+'\n{$F+}\nbegin AdvancePlacementCountdowns;Anchor:=Ofs(PlacementHeadOffset);end;\n'
                           'procedure Run;begin TestCountdowns;end;\nend.\n')
         add_region_types(source)
-        add_types(source, 'type\n' + source_types('GFX', 'TMultiTileFootprintView', 'TFootprintView',
+        add_types(source, 'type\n' + source_types('UIBASE', 'TMultiTileFootprintView', 'TFootprintView',
                                                   'TFootprintViews', 'PFootprintViews'))
         probes = byte_match.compile_probe(source,'g10-expiry-loop-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -2257,15 +2273,16 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-render-text-test.pas'
         source.write_text('unit BMATCHU;\ninterface\nprocedure Run;\nprocedure LoadRenderTablesFromFile;\n'
                           'implementation\n' + RENDER_TABLE_TYPES + 'type\n' +
-                          source_types('DARSTELL', 'PRiverRotations', 'PRoadRotations') +
                           source_types('MAP', 'PViewportSteps', 'PViewportColumnOffsets', 'PViewportRowOffsets') +
                           'var GameDataDirectory:string[144];\n'
                           'Gap4E74:array[0..$1809]of Byte;\n'
-                          'SlopeRotationTablePtr,RotatedRiverTilesPtr,RotatedRoadTilesPtr:Pointer;\n'
+                          'SlopeRotationTablePtr:PSlopeRotationRows;\n'
+                          'RotatedRiverTilesPtr:PRiverRotations;RotatedRoadTilesPtr:PRoadRotations;\n'
                           '  RowStepXTablePtr,RowStepYTablePtr:PViewportSteps;\n'
                           '  ColumnTileXOffsetsPtr:PViewportColumnOffsets;RowTileXOffsetsPtr:PViewportRowOffsets;\n'
                           '  ColumnTileYOffsetsPtr:PViewportColumnOffsets;RowTileYOffsetsPtr:PViewportRowOffsets;\n'
-                          'Gap66A2:array[0..31]of Byte;RenderRatingMarkRectsPtr,RenderOwnerMarkRectsPtr:Pointer;Anchor:Word;\n' + body.replace('MAP.', '') +
+                          'Gap66A2:array[0..31]of Byte;RenderRatingMarkRectsPtr:PRatingMarkRectangleWords;\n'
+                          'RenderOwnerMarkRectsPtr:POwnerMarkRectangleWords;Anchor:Word;\n' + body.replace('MAP.', '') +
                           '\nprocedure Run;begin LoadRenderTablesFromFile;Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         probes = byte_match.compile_probe(source, 'g10-render-text-test', 'Run;', '-$S-')
         self.assertTrue(probes)

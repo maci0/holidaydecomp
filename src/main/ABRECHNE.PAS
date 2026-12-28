@@ -988,9 +988,6 @@ const
   LedgerOwner = 1;
 {$ENDIF}
 var
-  BuildingRules: PAccountingKinds absolute BuildingAttributesPtr;
-  BuildingPrices: GFX.PBuildingPriceTable absolute BuildingPricesPtr;
-  Footprints: GFX.PFootprintViews absolute TileRenderDefinitionsPtr;
 {$IFDEF WIN32}
   LoopIndex, FootprintX, FootprintY: SmallInt;
   CategoryIndex: ShortInt;
@@ -1082,7 +1079,7 @@ begin
             begin
               with LodgingReferenceCursor^.LodgingNode^ do
                 Boards[0].Bands[QuantizeBaseValueBand(Fee)] :=
-                  Boards[0].Bands[QuantizeBaseValueBand(Fee)] + BuildingRules^[Kind].Capacity;
+                  Boards[0].Bands[QuantizeBaseValueBand(Fee)] + BuildingAttributesPtr^[Kind].Capacity;
               LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
             for LoopIndex := 0 to 9 do Boards[0].Total := Boards[0].Total + Boards[0].Bands[LoopIndex];
@@ -1121,7 +1118,7 @@ begin
           with LodgingAccountingCursor^ do
             WeightedTargetPercent := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
-                ApplyWeightedScoreFactor(BuildingRules^[Kind].BaseScore.Value,
+                ApplyWeightedScoreFactor(BuildingAttributesPtr^[Kind].BaseScore.Value,
                   NormalizeScorePercent(LongInt(Condition), 0), 0),
                 NormalizeScorePercent(LongInt(DistanceLookupValue), 1), 1),
               NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX, TileY)), 2), 2);
@@ -1160,8 +1157,8 @@ begin
                 MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                       MAP.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
-                RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
-                  (BuildingRules^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
+                RequestedQuantity := MinInt32(BuildingAttributesPtr^[Kind].Capacity,
+                  (BuildingAttributesPtr^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
               end;
               LodgingReferenceCursor := LodgingReferenceCursor^.Next;
             end;
@@ -1221,7 +1218,7 @@ begin
                       Inc(OccupiedGuests);
                       MAP.AccountingRemainder := MAP.AccountingRemainder - RegionAccountingCursor^.RequestedTotal;
                     end;
-                    OccupiedGuests := MinInt32(OccupiedGuests, BuildingRules^[Kind].Capacity);
+                    OccupiedGuests := MinInt32(OccupiedGuests, BuildingAttributesPtr^[Kind].Capacity);
                   end
                   else
                     OccupiedGuests := 0;
@@ -1250,7 +1247,7 @@ begin
         while LodgingAccountingCursor <> nil do
         begin
           with LodgingAccountingCursor^ do
-            if BuildingRules^[Kind].ClassID = 0 then
+            if BuildingAttributesPtr^[Kind].ClassID = 0 then
               AccountingOwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[0, TileOwnerIdMap^[TileX, TileY]] + LongInt(OccupiedGuests) * Fee
             else
@@ -1265,12 +1262,12 @@ begin
         while LodgingAccountingCursor <> nil do
         begin
           with LodgingAccountingCursor^ do
-            if BuildingRules^[Kind].ClassID = 0 then
+            if BuildingAttributesPtr^[Kind].ClassID = 0 then
               AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] :=
-                AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
+                AccountingOwnerLedgerRows[4, TileOwnerIdMap^[TileX, TileY]] + BuildingPricesPtr^[Kind].MaintenanceCost
             else
               AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] :=
-                AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
+                AccountingOwnerLedgerRows[5, TileOwnerIdMap^[TileX, TileY]] + BuildingPricesPtr^[Kind].MaintenanceCost;
           LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
       end;
@@ -1282,21 +1279,21 @@ begin
         begin
           with LodgingAccountingCursor^ do
           begin
-            MAP.AccountingTileRating := (OccupiedGuests * MaximumPercent) div BuildingRules^[Kind].Capacity;
+            MAP.AccountingTileRating := (OccupiedGuests * MaximumPercent) div BuildingAttributesPtr^[Kind].Capacity;
             if MAP.AccountingTileRating div 10 <> Integer(TileRatingMap^[TileX, TileY]) div 10 then
               MAP.AccountingRatingBandChanged := True
             else
               MAP.AccountingRatingBandChanged := False;
-            for FootprintX := TileX to Footprints^[Kind].Width + TileX - 1 do
-              for FootprintY := TileY to Footprints^[Kind].Height + TileY - 1 do
+            for FootprintX := TileX to TileRenderDefinitionsPtr^[Kind].Width + TileX - 1 do
+              for FootprintY := TileY to TileRenderDefinitionsPtr^[Kind].Height + TileY - 1 do
                 TileRatingMap^[FootprintX, FootprintY] := MAP.AccountingTileRating;
             if MAP.AccountingRatingBandChanged then
             begin
               UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
-                Footprints^[Kind].Width + TileX - 1, Footprints^[Kind].Height + TileY - 1);
+                TileRenderDefinitionsPtr^[Kind].Width + TileX - 1, TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
               if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
-                DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                  Footprints^[Kind].Height + TileY - 1);
+                DARSTELL.RedrawMapBetweenPoints(TileX, TileY, TileRenderDefinitionsPtr^[Kind].Width + TileX - 1,
+                  TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
             end;
           end;
           LodgingAccountingCursor := LodgingAccountingCursor^.Next;
@@ -1430,7 +1427,7 @@ begin
           with FacilityAccountingCursor^ do
             WeightedTargetPercent := ApplyWeightedScoreFactor(
               ApplyWeightedScoreFactor(
-                ApplyWeightedScoreFactor(BuildingRules^[Kind].BaseScore.Value,
+                ApplyWeightedScoreFactor(BuildingAttributesPtr^[Kind].BaseScore.Value,
                   NormalizeScorePercent(LongInt(Condition), 10), 10),
                 NormalizeScorePercent(LongInt(DistanceLookupValue), 11), 11),
               NormalizeScorePercent(LongInt(GetCoarseMapValue(TileX, TileY)), 12), 12);
@@ -1445,10 +1442,11 @@ begin
           with FacilityAccountingCursor^ do
           begin
             ValueRatioScore :=
-              ComputeCategoryValueRatioScore((Price * MaximumPercent) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
+              ComputeCategoryValueRatioScore((Price *
+                MaximumPercent) div (LongInt(BuildingAttributesPtr^[Kind].Capacity) * 30),
                 WeightedTargetPercent, ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
             ValueBand :=
-              QuantizeCategoryValueBand((Price * MaximumPercent) div (LongInt(BuildingRules^[Kind].Capacity) * 30),
+              QuantizeCategoryValueBand((Price * MaximumPercent) div (LongInt(BuildingAttributesPtr^[Kind].Capacity) * 30),
                 ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
           end;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
@@ -1466,14 +1464,14 @@ begin
             while FacilityReferenceCursor <> nil do
             begin
               with FacilityReferenceCursor^.FacilityNode^ do
-                if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
+                if DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] = 1 then
                   Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] :=
                     Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand] +
-                    BuildingRules^[Kind].Capacity
-                else if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 2 then
+                    BuildingAttributesPtr^[Kind].Capacity
+                else if DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] = 2 then
                   Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
                     Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
-                    BuildingRules^[Kind].Capacity;
+                    BuildingAttributesPtr^[Kind].Capacity;
               FacilityReferenceCursor := FacilityReferenceCursor^.Next;
             end;
             for CategoryIndex := 0 to 2 do
@@ -1496,7 +1494,7 @@ begin
             begin
               with FacilityReferenceCursor^.FacilityNode^ do
               begin
-                if DATEN.ClassCategories[BuildingRules^[Kind].ClassID] = 1 then
+                if DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] = 1 then
                   MAP.FirstWeightedScore := ApplyWeightedScoreFactor(
                     ApplyWeightedScoreFactor(
                       ApplyWeightedScoreFactor(
@@ -1525,8 +1523,8 @@ begin
                 MAP.SecondWeightedScore :=
                   ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
                       LongInt(ValueRatioScore), 22), MAP.FirstWeightedScore, 23);
-                RequestedQuantity := MinInt32(BuildingRules^[Kind].Capacity,
-                  (BuildingRules^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
+                RequestedQuantity := MinInt32(BuildingAttributesPtr^[Kind].Capacity,
+                  (BuildingAttributesPtr^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
               end;
               FacilityReferenceCursor := FacilityReferenceCursor^.Next;
             end;
@@ -1560,7 +1558,7 @@ begin
               with FacilityReferenceCursor^.FacilityNode^ do
               begin
                 CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
-                case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
+                case DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] of
                   1:
                     begin
                       Boards[2].CategoryRows[CategoryIndex].Total :=
@@ -1636,7 +1634,7 @@ begin
                 if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
                 begin
                   CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
-                  case DATEN.ClassCategories[BuildingRules^[Kind].ClassID] of
+                  case DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] of
                     1:
                       if Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] =
                         Boards[3].CategoryRows[CategoryIndex].Bands[ValueBand] then
@@ -1657,7 +1655,7 @@ begin
                             MAP.CategoryBandRemainders[CategoryIndex, ValueBand] -
                             Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand];
                         end;
-                        AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
+                        AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingAttributesPtr^[Kind].Capacity);
                       end;
                     2:
                       if Boards[2].CategoryValues[CategoryIndex] =
@@ -1676,7 +1674,7 @@ begin
                           MAP.CategoryRemainders[CategoryIndex] :=
                             MAP.CategoryRemainders[CategoryIndex] - Boards[2].CategoryValues[CategoryIndex];
                         end;
-                        AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingRules^[Kind].Capacity);
+                        AllocatedQuantity := MinInt32(AllocatedQuantity, BuildingAttributesPtr^[Kind].Capacity);
                       end;
                   end;
                 end;
@@ -1692,7 +1690,7 @@ begin
         while FacilityAccountingCursor <> nil do
         begin
           with FacilityAccountingCursor^ do
-            AllocatedPercent := (AllocatedQuantity * MaximumPercent) div BuildingRules^[Kind].Capacity;
+            AllocatedPercent := (AllocatedQuantity * MaximumPercent) div BuildingAttributesPtr^[Kind].Capacity;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
@@ -1709,16 +1707,16 @@ begin
               MAP.AccountingRatingBandChanged := True
             else
               MAP.AccountingRatingBandChanged := False;
-            for FootprintX := TileX to Footprints^[Kind].Width + TileX - 1 do
-              for FootprintY := TileY to Footprints^[Kind].Height + TileY - 1 do
+            for FootprintX := TileX to TileRenderDefinitionsPtr^[Kind].Width + TileX - 1 do
+              for FootprintY := TileY to TileRenderDefinitionsPtr^[Kind].Height + TileY - 1 do
                 TileRatingMap^[FootprintX, FootprintY] := MAP.AccountingTileRating;
             if MAP.AccountingRatingBandChanged then
             begin
               UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
-                Footprints^[Kind].Width + TileX - 1, Footprints^[Kind].Height + TileY - 1);
+                TileRenderDefinitionsPtr^[Kind].Width + TileX - 1, TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
               if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
-                DARSTELL.RedrawMapBetweenPoints(TileX, TileY, Footprints^[Kind].Width + TileX - 1,
-                  Footprints^[Kind].Height + TileY - 1);
+                DARSTELL.RedrawMapBetweenPoints(TileX, TileY, TileRenderDefinitionsPtr^[Kind].Width + TileX - 1,
+                  TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
             end;
           end;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
@@ -1730,7 +1728,7 @@ begin
         while FacilityAccountingCursor <> nil do
         begin
           with FacilityAccountingCursor^ do
-            if BuildingRules^[Kind].ClassID = 2 then
+            if BuildingAttributesPtr^[Kind].ClassID = 2 then
               AccountingOwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] :=
                 AccountingOwnerLedgerRows[2, TileOwnerIdMap^[TileX, TileY]] +
                 (LongInt(AllocatedPercent) * Price + 50) div PercentDivisor
@@ -1747,12 +1745,12 @@ begin
         while FacilityAccountingCursor <> nil do
         begin
           with FacilityAccountingCursor^ do
-            if BuildingRules^[Kind].ClassID = 2 then
+            if BuildingAttributesPtr^[Kind].ClassID = 2 then
               AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] :=
-                AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost
+                AccountingOwnerLedgerRows[6, TileOwnerIdMap^[TileX, TileY]] + BuildingPricesPtr^[Kind].MaintenanceCost
             else
               AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] :=
-                AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPrices^[Kind].MaintenanceCost;
+                AccountingOwnerLedgerRows[7, TileOwnerIdMap^[TileX, TileY]] + BuildingPricesPtr^[Kind].MaintenanceCost;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
@@ -1807,7 +1805,8 @@ begin
         begin
           with FacilityAccountingCursor^ do
             if (Condition > 0) and
-              (MAP.EconomyModelState.DecayProbabilities[ShortInt(DATEN.ClassCategories[BuildingRules^[Kind].ClassID])] >
+              (MAP.EconomyModelState.DecayProbabilities[ShortInt(
+                DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID])] >
                 Random(PercentDivisor)) then
               Dec(Condition);
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
@@ -1826,7 +1825,7 @@ begin
         begin
           with LodgingAccountingCursor^ do
             ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
-              ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingRules^[Kind].Capacity;
+              ClassZeroValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingAttributesPtr^[Kind].Capacity;
           LodgingAccountingCursor := LodgingAccountingCursor^.Next;
         end;
         FacilityAccountingCursor := FacilityHeadOffset;
@@ -1834,7 +1833,7 @@ begin
         begin
           with FacilityAccountingCursor^ do
             ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] :=
-              ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingRules^[Kind].Capacity;
+              ClassOneOrTwoValueTotals[TileOwnerIdMap^[TileX, TileY]] + BuildingAttributesPtr^[Kind].Capacity;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
       end;
@@ -1848,7 +1847,7 @@ begin
           with FacilityAccountingCursor^ do
             ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX, TileY]] :=
               ActorStatusPtr^.WeightedValueRatioAverages[TileOwnerIdMap^[TileX, TileY]] +
-              LongInt(ValueRatioScore) * BuildingRules^[Kind].Capacity;
+              LongInt(ValueRatioScore) * BuildingAttributesPtr^[Kind].Capacity;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
         for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
@@ -1946,7 +1945,7 @@ begin
           with LodgingAccountingCursor^ do
             if {$IFDEF PLUS}not IsHumanCompany(TileOwnerIdMap^[TileX, TileY]){$ELSE}
               TileOwnerIdMap^[TileX, TileY] <> 1{$ENDIF} then
-              if BuildingRules^[Kind].Capacity = OccupiedGuests then
+              if BuildingAttributesPtr^[Kind].Capacity = OccupiedGuests then
                 Fee := DATEN.StepFeeUp(Fee)
               else if ValueRatioScore < MaximumPercent then
                 Fee := DATEN.StepFeeDown(Fee);

@@ -303,6 +303,64 @@ type
 const
   NewsQueueEntrySizeCheck = 1 div Ord(SizeOf(TNewsQueueEntry) = 284);
 type
+  TStatusMessageTable = array[1..31] of string;
+  PStatusMessageTable = ^TStatusMessageTable;
+  TMultiTileFootprintView = packed record
+    VariantCount: Word;
+    case Byte of
+      0: (QuarterTurnKind: Word;
+          FirstObjectIndex: SmallInt;
+          Width, Height: SmallInt;
+          VariantSpan, FramePeriod: SmallInt;
+          ObjectSheetIndex: Word);
+      1: (QuarterTurnKindByte, QuarterTurnKindHighByte: Byte;
+          FirstObjectIndexByteView: SmallInt;
+          FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte);
+  end;
+  TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
+  PMultiTileFootprintTable = ^TMultiTileFootprintTable;
+  TFootprintView = TMultiTileFootprintView;
+  TFootprintViews = array[0..126] of TFootprintView;
+  PFootprintViews = ^TFootprintViews;
+  TByteIndexedFootprints = array[0..255] of TFootprintView;
+  PByteIndexedFootprints = ^TByteIndexedFootprints;
+  TPlacementBaseScore = packed record
+    case Byte of
+      0: (Value: SmallInt);
+      1: (LowByte, HighByte: Byte);
+  end;
+  TPlacementTileRuleView = packed record
+    InitialCountdown: SmallInt;
+    BuildTime: SmallInt;
+    Category: Word;
+    Capacity: SmallInt;
+    BaseScore: TPlacementBaseScore;
+    ClassID: Word;
+    BuildChoiceExclusionCode: Word;
+    TerrainPlacementRule, SlopePlacementRule: Word;
+    CoarseMapScalePercent: SmallInt;
+  end;
+  TPlacementTileRuleTable = array[0..126] of TPlacementTileRuleView;
+  PPlacementTileRuleTable = ^TPlacementTileRuleTable;
+  TByteIndexedPlacementRules = array[0..255] of TPlacementTileRuleView;
+  PByteIndexedPlacementRules = ^TByteIndexedPlacementRules;
+  TBuildingPriceView = packed record
+    BasePrice, MaintenanceCost, RevenueRate, InitialRevenueRate: LongInt;
+  end;
+  TBuildingPriceTable = array[0..126] of TBuildingPriceView;
+  PBuildingPriceTable = ^TBuildingPriceTable;
+  TByteIndexedBuildingPrices = array[0..255] of TBuildingPriceView;
+  PByteIndexedBuildingPrices = ^TByteIndexedBuildingPrices;
+  TSlopeRotationRows = array[0..3, 0..18] of Byte;
+  TRiverRotations = array[0..3, 0..39] of Byte;
+  TRoadRotations = array[0..3, 0..44] of Byte;
+  TRatingMarkRectangleTableWords = array[1..3, 0..10, 0..11] of SmallInt;
+  TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of SmallInt;
+  PSlopeRotationRows = ^TSlopeRotationRows;
+  PRiverRotations = ^TRiverRotations;
+  PRoadRotations = ^TRoadRotations;
+  PRatingMarkRectangleWords = ^TRatingMarkRectangleTableWords;
+  POwnerMarkRectangleWords = ^TOwnerMarkRectangleTableWords;
   PBitmapReference = ^TBitmap;
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object

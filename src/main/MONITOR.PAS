@@ -2008,7 +2008,6 @@ var
   MessageIndex: Integer;
   DataFile: Text;
   DataLine: string;
-  Lines: GFX.PStatusMessageTable absolute MAP.StatusMessagesPtr;
 begin
   {$I-}
   Assign(DataFile, MAP.TextDirectory + 'Fehler.txt');
@@ -2018,7 +2017,7 @@ begin
     begin
       ReadLn(DataFile, DataLine);
       Delete(DataLine, 1, 3);
-      Lines^[MessageIndex] := DataLine;
+      MAP.StatusMessagesPtr^[MessageIndex] := DataLine;
     end
     else
       Halt(0);

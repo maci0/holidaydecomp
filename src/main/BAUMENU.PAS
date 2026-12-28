@@ -444,7 +444,6 @@ var
 {$ENDIF}
   Tile: Word;
   Kind: Byte;
-  Defs: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
   Frames: GFX.PAllocatedBuildingSpritePositions absolute MAP.BuildingPositionsPtr;
 
 {$F-}
@@ -522,16 +521,16 @@ begin
 {$ENDIF}
   Kind := MAP.SelectedConstructionKindByte;
   DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
-  FirstTile := Word(Defs^[Kind].FirstObjectIndex);
+  FirstTile := Word(MAP.TileRenderDefinitionsPtr^[Kind].FirstObjectIndex);
   { kept: VariantSpan is not read; dropping the store changes the generated code. }
-  VariantSpan := Word(Defs^[Kind].VariantSpan);
+  VariantSpan := Word(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
   ClipWidth := ControlBounds^[LayoutIndex, BuildCtrlPreview].Right - ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1;
   ClipHeight := ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom - ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1;
   { kept: the original never reads CenterX/CenterY; dropping the stores changes the generated code. }
   CenterX := ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + ClipWidth div 2;
   CenterY := ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + ClipHeight div 2;
-  ColumnCount := Word(Defs^[Kind].Width);
-  RowCount := Word(Defs^[Kind].Height);
+  ColumnCount := Word(MAP.TileRenderDefinitionsPtr^[Kind].Width);
+  RowCount := Word(MAP.TileRenderDefinitionsPtr^[Kind].Height);
   Sum := ColumnCount + RowCount;
   WholeWidth := Sum * 31;
   WholeHeight := Sum * 16 + Frames^[FirstTile].Lift;
@@ -560,7 +559,7 @@ begin
     for Row := 0 to RowCount - 1 do
     begin
       Tile := FirstTile + Word(Column) + Word(Row) * ColumnCount;
-      BlitBuildPreviewTile(Tile, Defs^[Kind].ObjectSheetIndex,
+      BlitBuildPreviewTile(Tile, MAP.TileRenderDefinitionsPtr^[Kind].ObjectSheetIndex,
         (Integer(RowCount) - 1 - Row + Column) * 31 + XBase + Frames^[Tile].ShiftX,
         YBase - Frames^[Tile].Lift + (Column + Row) * 16);
     end;
@@ -578,10 +577,9 @@ var
 {$IFNDEF PLUS}
   SourceDC, DestinationDC: HDC;
 {$ENDIF}
-  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 begin
 {$IFDEF PLUS}
-  if PlacementRules^[MAP.SelectedConstructionKindWord].TerrainPlacementRule = 0 then
+  if MAP.BuildingAttributesPtr^[MAP.SelectedConstructionKindWord].TerrainPlacementRule = 0 then
     BlitScaledUI(Baumenuebild,
       ControlBounds^[LayoutIndex, BuildCtrlPreview].Left,
       ControlBounds^[LayoutIndex, BuildCtrlPreview].Top,
@@ -601,7 +599,7 @@ begin
       MenuBitmaps.GrassBackground, 0, 0);
 {$ELSE}
   { The terrain placement rule also selects the preview background. }
-  if PlacementRules^[MAP.SelectedConstructionKindWord].TerrainPlacementRule = 0 then
+  if MAP.BuildingAttributesPtr^[MAP.SelectedConstructionKindWord].TerrainPlacementRule = 0 then
     SourceDC := MenuBitmaps.SandBackground.Canvas.Handle
   else
     SourceDC := MenuBitmaps.GrassBackground.Canvas.Handle;

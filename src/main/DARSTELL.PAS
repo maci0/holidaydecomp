@@ -7,27 +7,19 @@ unit DARSTELL;
 
 interface
 
-uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils;
+uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils, UIBASE;
 
 type
   TTileKindView = packed record
     Kind: Byte;
   end;
   PTileKindView = ^TTileKindView;
-  TTileRenderDefinitionView = packed record
-    VariantCount: Word;
-    QuarterTurnKind, QuarterTurnKindHighByte: Byte;
-    FirstObjectIndex: SmallInt;
-    FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte;
-    VariantSpan: SmallInt;
-    FramePeriod: SmallInt;
-    ObjectSheetIndex: Word;
-  end;
-  TTileRenderDefinitions = array[0..255] of TTileRenderDefinitionView;
-  PTileRenderDefinitions = ^TTileRenderDefinitions;
-  TSlopeRotationRows = array[0..3, 0..18] of Byte;
-  TRiverRotations = array[0..3, 0..39] of Byte;
-  TRoadRotations = array[0..3, 0..44] of Byte;
+  TTileRenderDefinitionView = UIBASE.TMultiTileFootprintView;
+  TTileRenderDefinitions = UIBASE.TByteIndexedFootprints;
+  PTileRenderDefinitions = UIBASE.PByteIndexedFootprints;
+  TSlopeRotationRows = UIBASE.TSlopeRotationRows;
+  TRiverRotations = UIBASE.TRiverRotations;
+  TRoadRotations = UIBASE.TRoadRotations;
   TGroundSpritePosition = packed record
     Height, ImageX, ImageY, Width, MaskX, MaskY: SmallInt;
   end;
@@ -37,11 +29,11 @@ type
   PRoadSpritePositions = ^TRoadSpritePositions;
   TRiverSpritePositions = array[0..39] of TGroundSpritePosition;
   PRiverSpritePositions = ^TRiverSpritePositions;
-  TRatingMarkRectangleTableWords = array[1..3, 0..10, 0..11] of SmallInt;
-  TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of SmallInt;
-  PSlopeRotationRows = ^TSlopeRotationRows;
-  PRiverRotations = ^TRiverRotations;
-  PRoadRotations = ^TRoadRotations;
+  TRatingMarkRectangleTableWords = UIBASE.TRatingMarkRectangleTableWords;
+  TOwnerMarkRectangleTableWords = UIBASE.TOwnerMarkRectangleTableWords;
+  PSlopeRotationRows = UIBASE.PSlopeRotationRows;
+  PRiverRotations = UIBASE.PRiverRotations;
+  PRoadRotations = UIBASE.PRoadRotations;
   TTerrainSprites = packed record
     Road: PRoadSpritePositions;
     River: PRiverSpritePositions;
@@ -109,7 +101,7 @@ procedure ReadRenderState(var StateFile: file);
 
 implementation
 
-uses WinProcs, {$IFDEF PLUS}FRAMES, MAPRENDER, PLUSVIEW, {$ENDIF}SCHIRM, DATEN, GFX, KOMPASS, START, MAP, UIBASE;
+uses WinProcs, {$IFDEF PLUS}FRAMES, MAPRENDER, PLUSVIEW, {$ENDIF}SCHIRM, DATEN, GFX, KOMPASS, START, MAP;
 
 const
   LastViewportColumn = 19;
@@ -479,8 +471,6 @@ end;
 { ADDRESS: ERWEITERT 0x000a0997 }
 { ADDRESS: MAIN 0x000a0997 }
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
-var
-  TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
 begin
   case Tile.Kind of
     MAP.RiverBridgeTileKind: RotateTileKindAndFrame := FourColumnFrameRotations[MapFacing, Frame];
@@ -489,11 +479,11 @@ begin
       MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     RotateTileKindAndFrame :=
-      RotateTileFrameIndex(TileDefs^[Tile.Kind].FootprintWidth,
-        TileDefs^[Tile.Kind].FootprintHeight,
-        Frame mod TileDefs^[Tile.Kind].FramePeriod);
+      RotateTileFrameIndex(TileRenderDefinitionsPtr^[Tile.Kind].FootprintWidth,
+        TileRenderDefinitionsPtr^[Tile.Kind].FootprintHeight,
+        Frame mod TileRenderDefinitionsPtr^[Tile.Kind].FramePeriod);
     case MapFacing of
-      1, 3: Tile.Kind := TileDefs^[Tile.Kind].QuarterTurnKind;
+      1, 3: Tile.Kind := TileRenderDefinitionsPtr^[Tile.Kind].QuarterTurnKindByte;
     end;
     case MapFacing of
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
@@ -676,7 +666,6 @@ var
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
-  TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
   MainMapWindow: SCHIRM.THauptschirm absolute MainScreenFormPtr;
 begin
 {$IFDEF WIN32}
@@ -691,8 +680,8 @@ begin
   R.RowOffsetX := RowTileXOffsetsPtr;
   R.ColumnOffsetY := ColumnTileYOffsetsPtr;
   R.RowOffsetY := RowTileYOffsetsPtr;
-  R.RatingMarks := RenderRatingMarkRectsPtr;
-  R.OwnerMarks := RenderOwnerMarkRectsPtr;
+  R.RatingMarks := PRenderRatingRects(RenderRatingMarkRectsPtr);
+  R.OwnerMarks := PRenderOwnerRects(RenderOwnerMarkRectsPtr);
 {$ENDIF}
   DATEN.ActorFrameEnabled := 0;
 {$IFDEF PLUS}
@@ -795,7 +784,7 @@ begin
                 end
                 else
                   R.TileVariant :=
-                    Integer(R.TileVariant) mod TileDefs^[R.StructureKind].FramePeriod;
+                    Integer(R.TileVariant) mod TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
               end;
             1:
               begin
@@ -814,7 +803,7 @@ begin
                 end
                 else
                   R.TileVariant :=
-                    Integer(R.TileVariant) mod TileDefs^[R.StructureKind].FramePeriod;
+                    Integer(R.TileVariant) mod TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
               end;
           end;
 {$IFDEF PLUS}
@@ -830,9 +819,9 @@ begin
         begin
           HasObject := True;
           ObjectIndex :=
-            TileDefs^[R.StructureKind].FirstObjectIndex +
+            TileRenderDefinitionsPtr^[R.StructureKind].FirstObjectIndex +
             Integer(RotateTileKindAndFrame(PTileKindView(@R.StructureKind)^, R.TileVariant)) mod
-            TileDefs^[R.StructureKind].FramePeriod;
+            TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
           if Objects^[ObjectIndex].Ground = 1 then
             AllowGround := True
           else
@@ -899,7 +888,7 @@ begin
                 Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.TileVariant
             else
               SpriteDescriptorIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
-                Integer(R.TileVariant) div TileDefs^[R.StructureKind].FramePeriod;
+                Integer(R.TileVariant) div TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
             ElevationPixelOffset := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights[R.SlopeKind];
             R.DestinationY := R.ScreenY - ElevationPixelOffset;
             if R.DestinationY <= R.LimitY then
@@ -948,7 +937,7 @@ begin
               RenderedTilePainted := 1;
             end;
           end;
-          RenderedObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
+          RenderedObjectSheet := TileRenderDefinitionsPtr^[R.StructureKind].ObjectSheetIndex;
           SpriteDescriptorIndex := ObjectIndex;
           ElevationPixelOffset := R.ObjectElevation * 9 + Objects^[SpriteDescriptorIndex].Top;
           R.HalfWidth := Objects^[SpriteDescriptorIndex].HalfWidth;
@@ -1062,9 +1051,9 @@ begin
         begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           SpriteDescriptorIndex :=
-            TileDefs^[R.StructureKind].FirstObjectIndex +
+            TileRenderDefinitionsPtr^[R.StructureKind].FirstObjectIndex +
             Integer(RotateTileKindAndFrame(PTileKindView(@R.StructureKind)^, R.TileVariant)) mod
-            TileDefs^[R.StructureKind].FramePeriod;
+            TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
           ElevationPixelOffset := R.ObjectElevation * 9 + Objects^[SpriteDescriptorIndex].Top;
           R.DestinationY := R.ScreenY - ElevationPixelOffset;
           if R.DestinationY <= R.LimitY then
@@ -1072,7 +1061,7 @@ begin
             R.HalfWidth := Objects^[SpriteDescriptorIndex].HalfWidth;
             R.SpanWidth := (1 - R.RowParity * 2) *
               (32 - R.HalfWidth - Objects^[SpriteDescriptorIndex].UnsignedWidth * R.RowParity);
-            RenderedObjectSheet := TileDefs^[R.StructureKind].ObjectSheetIndex;
+            RenderedObjectSheet := TileRenderDefinitionsPtr^[R.StructureKind].ObjectSheetIndex;
             BitBlt
               (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
 {$IFDEF PLUS}
@@ -1236,7 +1225,6 @@ end;
 {$IFDEF PLUS}
 procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
 var
-  Defs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
   Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionsPtr;
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
 
@@ -1248,7 +1236,8 @@ var
     Result := MaxInt32(Background.HeightBias, 32);
     if Kind = EmptyStructureTileKind then Exit;
     Variant := RotateTileKindAndFrame(PTileKindView(@Kind)^, Variant);
-    Picture := @Objects^[Defs^[Kind].FirstObjectIndex + Variant mod Defs^[Kind].FramePeriod];
+    Picture := @Objects^[TileRenderDefinitionsPtr^[Kind].FirstObjectIndex +
+      Variant mod TileRenderDefinitionsPtr^[Kind].FramePeriod];
     Result := MaxInt32(Result, Picture^.Top);
     if (Picture^.Overlay < 1) or (DATEN.OwnershipOverlayFlag or DATEN.MapOverlayFlags[DATEN.MapOverlayRating] = 0) then Exit;
     { The marks of a building's size, of which it may lose one and get another. }
@@ -1436,9 +1425,6 @@ end;
 { ADDRESS: ERWEITERT 0x000a271b }
 { ADDRESS: MAIN 0x000a271b }
 procedure LoadRenderTablesFromFile;
-type
-  PRatingMarkRectangleWords = ^TRatingMarkRectangleTableWords;
-  POwnerMarkRectangleWords = ^TOwnerMarkRectangleTableWords;
 var
   RotationIndex: ShortInt;
   TableRow, EntryIndex: Integer;
@@ -1446,11 +1432,6 @@ var
   RenderDataFile: Text;
   ByteValue: Byte;
   IntegerValue: Integer;
-  SlopeRotations: PSlopeRotationRows absolute SlopeRotationTablePtr;
-  RiverRotations: PRiverRotations absolute RotatedRiverTilesPtr;
-  RoadRotations: PRoadRotations absolute RotatedRoadTilesPtr;
-  RatingMarkRectangleWords: PRatingMarkRectangleWords absolute RenderRatingMarkRectsPtr;
-  OwnerMarkRectangleWords: POwnerMarkRectangleWords absolute RenderOwnerMarkRectsPtr;
 begin
   {$I-}
   Assign(RenderDataFile, MAP.GameDataDirectory + 'darstell.dat');
@@ -1464,7 +1445,7 @@ begin
     for TableRow := 0 to 18 do
     begin
       Read(RenderDataFile, ByteValue);
-      SlopeRotations^[RotationIndex, TableRow] := ByteValue;
+      SlopeRotationTablePtr^[RotationIndex, TableRow] := ByteValue;
     end;
     ReadLn(RenderDataFile);
   end;
@@ -1477,7 +1458,7 @@ begin
     for TableRow := 0 to 39 do
     begin
       Read(RenderDataFile, ByteValue);
-      RiverRotations^[RotationIndex, TableRow] := ByteValue;
+      RotatedRiverTilesPtr^[RotationIndex, TableRow] := ByteValue;
     end;
     ReadLn(RenderDataFile);
   end;
@@ -1490,7 +1471,7 @@ begin
     for TableRow := 0 to 44 do
     begin
       Read(RenderDataFile, ByteValue);
-      RoadRotations^[RotationIndex, TableRow] := ByteValue;
+      RotatedRoadTilesPtr^[RotationIndex, TableRow] := ByteValue;
     end;
     ReadLn(RenderDataFile);
   end;
@@ -1582,7 +1563,7 @@ begin
       for RectangleWordIndex := 0 to 11 do
       begin
         Read(RenderDataFile, IntegerValue);
-        RatingMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+        RenderRatingMarkRectsPtr^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;
@@ -1596,7 +1577,7 @@ begin
       for RectangleWordIndex := 0 to 11 do
       begin
         Read(RenderDataFile, IntegerValue);
-        OwnerMarkRectangleWords^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+        RenderOwnerMarkRectsPtr^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;

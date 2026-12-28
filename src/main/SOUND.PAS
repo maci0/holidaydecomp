@@ -102,8 +102,6 @@ const
   BuildingEventSurfChampionship = 1;
   BuildingEventMissHoliday = 2;
 
-var
-  Footprints: GFX.PByteIndexedFootprints absolute MAP.TileRenderDefinitionsPtr;
 {$F-}
 { ADDRESS: ENGLISH 0x00150002 }
 { ADDRESS: ERWEITERT 0x00150002 }
@@ -138,8 +136,8 @@ begin
           ANIM.RemoveActorSlot(ActorIndex);
   end;
   Node := SCHLUSS.PFacilityNode(WORLDOBJ.FindClassifiedNodeAtPoint(OriginY, OriginX));
-  for TileX := Byte(OriginX) to Byte(Word(Footprints^[Kind].Width) + OriginX - 1) do
-    for TileY := Byte(OriginY) to Byte(Word(Footprints^[Kind].Height) + OriginY - 1) do
+  for TileX := Byte(OriginX) to Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + OriginX - 1) do
+    for TileY := Byte(OriginY) to Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + OriginY - 1) do
       StructureTileKindMap^[TileX, TileY] := Kind;
   Node^.Kind := Kind;
   if Kind in DATEN.StockInitializedBuildingKinds then
@@ -157,11 +155,11 @@ begin
       AllocatedPercent := 0;
     end;
   DARSTELL.RedrawMapRect(OriginX, OriginY,
-    Word(Footprints^[Kind].Width) + OriginX - 1,
-    Word(Footprints^[Kind].Height) + OriginY - 1);
+    Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + OriginX - 1,
+    Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + OriginY - 1);
   UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(OriginX, OriginY,
-    Word(Footprints^[Kind].Width) + OriginX - 1,
-    Word(Footprints^[Kind].Height) + OriginY - 1);
+    Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + OriginX - 1,
+    Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + OriginY - 1);
 end;
 {$F+}
 
@@ -234,33 +232,33 @@ begin
     with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Coord.Y, Coord.X))^ do
     begin
       for TileX := Byte(Coord.X) to
-        Byte(Word(Footprints^[Kind].Width) + Coord.X - 1) do
+        Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + Coord.X - 1) do
         for TileY := Byte(Coord.Y) to
-          Byte(Word(Footprints^[Kind].Height) + Coord.Y - 1) do
+          Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + Coord.Y - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
       DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-        Word(Footprints^[Kind].Width) + Coord.X - 1,
-        Word(Footprints^[Kind].Height) + Coord.Y - 1);
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + Coord.X - 1,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + Coord.Y - 1);
       UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-        Word(Footprints^[Kind].Width) + Coord.X - 1,
-        Word(Footprints^[Kind].Height) + Coord.Y - 1);
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + Coord.X - 1,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + Coord.Y - 1);
     end
   else if StructureTileKindMap^[Coord.X, Coord.Y] <> EmptyStructureTileKind then
   begin
     for TileX := Byte(Coord.X) to
-      Byte(Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
+      Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) +
         Coord.X - 1) do
       for TileY := Byte(Coord.Y) to
-        Byte(Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+        Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
           Coord.Y - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
     DARSTELL.RedrawMapRect(Coord.X, Coord.Y,
-      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
     UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(Coord.X, Coord.Y,
-      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
-      Word(Footprints^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Width) + Coord.X - 1,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[Coord.X, Coord.Y]].Height) +
         Coord.Y - 1);
   end;
 end;
@@ -598,8 +596,8 @@ begin
   DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(X, Y)){$ELSE}PackedTile{$ENDIF}, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
-    for TileX := X to Footprints^[Kind].Width + X - 1 do
-      for TileY := Y to Footprints^[Kind].Height + Y - 1 do
+    for TileX := X to MAP.TileRenderDefinitionsPtr^[Kind].Width + X - 1 do
+      for TileY := Y to MAP.TileRenderDefinitionsPtr^[Kind].Height + Y - 1 do
         { kept: original binary passes actor kind 219 here (unused/out-of-range in ANIMDAT1). }
         SpawnActorAtPosition({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}MAP.PLongIntValue(@TileX)^{$ENDIF}, 219);
 end;

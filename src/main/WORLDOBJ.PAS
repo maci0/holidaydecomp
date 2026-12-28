@@ -49,8 +49,6 @@ uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}{$IFDEF EXPANDED}SESSION, {$ENDIF}
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
-  Rules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
 
 { ADDRESS: ENGLISH 0x00100002 }
 { ADDRESS: ERWEITERT 0x00100002 }
@@ -69,7 +67,7 @@ begin
     with LodgingNode^ do
       if LongInt(FramePhase) = (LongInt(TileX) + LongInt(TileY)) mod SpawnPhaseCount then
         if Random(ChancePercentRange) < (LongInt(OccupiedGuests) * ChancePercentRange) div
-          LongInt(Rules^[Kind].Capacity) then
+          LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity) then
           EREIGN.SpawnActorsForTileKind(PackedPosition);
     LodgingNode := LodgingNode^.Next;
   end;
@@ -460,24 +458,24 @@ begin
   if RegionId <> 0 then
   begin
     Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
-    case SmallInt(Rules^[Kind].ClassID) of
+    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
       6:
         Region^.PalmAndFootprintCount :=
-          Region^.PalmAndFootprintCount + LongInt(Footprints^[Kind].VariantSpan);
+          Region^.PalmAndFootprintCount + LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
     else
       Region^.SecondaryRegionCount :=
-        Region^.SecondaryRegionCount + LongInt(Footprints^[Kind].VariantSpan);
+        Region^.SecondaryRegionCount + LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
     end;
-    case DATEN.ClassCategories[SmallInt(Rules^[Kind].ClassID)] of
+    case DATEN.ClassCategories[SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID)] of
       0:
         begin
           SCHLUSS.AddLodgingNode(TileX, TileY, Kind);
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
-              CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
+              CapacityBoard.Groups[-1].Total + LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
           with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[-1].Total :=
-              CapacityBoard.Groups[-1].Total + LongInt(Rules^[Kind].Capacity);
+              CapacityBoard.Groups[-1].Total + LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
       1:
         begin
@@ -485,11 +483,11 @@ begin
           with Region^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
           with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total +
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
       2:
         begin
@@ -497,14 +495,14 @@ begin
           with Region^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
           with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] +
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
     end;
-    case SmallInt(Rules^[Kind].ClassID) of
+    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
       MAP.AirportBuildingClassId:
         begin
           Inc(Region^.ClassNineOrTenTileCount);
@@ -538,24 +536,24 @@ begin
   if RegionId <> 0 then
   begin
     Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
-    case SmallInt(Rules^[Kind].ClassID) of
+    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
       6:
         Region^.PalmAndFootprintCount :=
-          Region^.PalmAndFootprintCount - LongInt(Footprints^[Kind].VariantSpan);
+          Region^.PalmAndFootprintCount - LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
     else
       Region^.SecondaryRegionCount :=
-        Region^.SecondaryRegionCount - LongInt(Footprints^[Kind].VariantSpan);
+        Region^.SecondaryRegionCount - LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
     end;
-    case DATEN.ClassCategories[SmallInt(Rules^[Kind].ClassID)] of
+    case DATEN.ClassCategories[SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID)] of
       0:
         begin
           SCHLUSS.RemoveLodgingNodeAtTile(TileX, TileY);
           with Region^ do
             CapacityBoard.Groups[-1].Total :=
-              CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
+              CapacityBoard.Groups[-1].Total - LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
           with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[-1].Total :=
-              CapacityBoard.Groups[-1].Total - LongInt(Rules^[Kind].Capacity);
+              CapacityBoard.Groups[-1].Total - LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
       1:
         begin
@@ -563,11 +561,11 @@ begin
           with Region^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
           with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total :=
               CapacityBoard.Groups[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Total -
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
       2:
         begin
@@ -575,14 +573,14 @@ begin
           with Region^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
           with MAP.GlobalStatisticsPtr^ do
             CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] :=
               CapacityBoard.Details[ShortInt(DATEN.GetTileStatisticsCategory(Kind))] -
-              LongInt(Rules^[Kind].Capacity);
+              LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
         end;
     end;
-    case SmallInt(Rules^[Kind].ClassID) of
+    case SmallInt(MAP.BuildingAttributesPtr^[Kind].ClassID) of
       MAP.AirportBuildingClassId:
         begin
           Dec(Region^.ClassNineOrTenTileCount);
@@ -615,7 +613,7 @@ begin
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
     MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] :=
       MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] +
-      Rules^[TileKind].Capacity;
+      MAP.BuildingAttributesPtr^[TileKind].Capacity;
 end;
 
 { ADDRESS: ENGLISH 0x00101684 }
@@ -645,7 +643,7 @@ begin
 {$ENDIF}
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
-  case DATEN.ClassCategories[Rules^[MAP.StructureTileKindMap^[Point.X,
+  case DATEN.ClassCategories[MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
       begin
@@ -691,7 +689,7 @@ begin
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
   CountOrPercent := 0;
-  case DATEN.ClassCategories[Rules^[MAP.StructureTileKindMap^[Point.X,
+  case DATEN.ClassCategories[MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
       begin
@@ -754,8 +752,8 @@ begin
     begin
       with Current^ do
         if (CellX <= TileX) and (CellY <= TileY) and
-          (Footprints^[Kind].Width + CellX > TileX) and
-          (Footprints^[Kind].Height + CellY > TileY) then
+          (MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX > TileX) and
+          (MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY > TileY) then
         begin
           Found := True;
           FindPlacementContainingPoint := Current;
@@ -781,7 +779,7 @@ var
 begin
   Found := False;
   GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Point);
-  case DATEN.ClassCategories[Rules^[MAP.StructureTileKindMap^[Point.X,
+  case DATEN.ClassCategories[MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[Point.X,
         Point.Y]].ClassID] of
     0:
       begin
@@ -821,8 +819,8 @@ var
   TileX, TileY: Byte;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(OriginX, OriginY));
-  for TileX := Byte(OriginX) to Byte(Footprints^[Kind].Width + OriginX - 1) do
-    for TileY := Byte(OriginY) to Byte(Footprints^[Kind].Height + OriginY - 1) do
+  for TileX := Byte(OriginX) to Byte(MAP.TileRenderDefinitionsPtr^[Kind].Width + OriginX - 1) do
+    for TileY := Byte(OriginY) to Byte(MAP.TileRenderDefinitionsPtr^[Kind].Height + OriginY - 1) do
     begin
       if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
       begin
@@ -832,12 +830,13 @@ begin
       MAP.StructureTileKindMap^[TileX, TileY] := MAP.ConstructionSiteTileKind;
       GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 0);
       MAP.TileVisualVariantMap^[TileX, TileY] :=
-        Random(Footprints^[MAP.ConstructionSiteTileKind].VariantCount);
+        Random(MAP.TileRenderDefinitionsPtr^[MAP.ConstructionSiteTileKind].VariantCount);
       MAP.TileOwnerIdMap^[TileX, TileY] := Actor;
     end;
-  DARSTELL.RedrawMapRect(OriginX, OriginY, Footprints^[Kind].Width, Footprints^[Kind].Height);
+  DARSTELL.RedrawMapRect(OriginX, OriginY, MAP.TileRenderDefinitionsPtr^[Kind].Width,
+    MAP.TileRenderDefinitionsPtr^[Kind].Height);
   UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewChangedArea(OriginX, OriginY,
-    Footprints^[Kind].Width + OriginX - 1, Footprints^[Kind].Height + OriginY - 1);
+    MAP.TileRenderDefinitionsPtr^[Kind].Width + OriginX - 1, MAP.TileRenderDefinitionsPtr^[Kind].Height + OriginY - 1);
   RegisterPendingPlacement(Byte(OriginX), Byte(OriginY), Kind, CategoryIndex);
 end;
 {$F+}
@@ -865,7 +864,7 @@ begin
     ANIM.SpawnFloatingValueIndicator(Position, Amount);
   end;
   { Exclusion code 1 also removes the choice after placement. }
-  if (Rules^[Kind].BuildChoiceExclusionCode = 1) and
+  if (MAP.BuildingAttributesPtr^[Kind].BuildChoiceExclusionCode = 1) and
     (Actor = ActiveCompany){$IFDEF PLUS} and not GFX.ActsForGuest{$ENDIF} then
   begin
     BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).RemoveBuildMenuChoice(Kind);
@@ -885,13 +884,13 @@ var
 begin
   with SCHLUSS.PPlacementNode(PlacementPtr)^ do
   begin
-    if SmallInt(Footprints^[Kind].VariantCount) > 1 then
+    if SmallInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantCount) > 1 then
       case Kind of
         { kept: this label order is the native compare order; sorting the labels changes the generated code. }
         MAP.PalmTreeTileKind, MAP.CampingSiteTileKind, MAP.KioskTileKind:
           Variant :=
-            Byte(LongInt(Footprints^[Kind].VariantSpan) *
-              LongInt(Random(SmallInt(Footprints^[Kind].VariantCount))));
+            Byte(LongInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan) *
+              LongInt(Random(SmallInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantCount))));
         59:
           if MAP.TerrainBaseKindMap^[CellX, CellY] = MAP.SandTerrainKind then
             Variant := 1
@@ -902,18 +901,19 @@ begin
       end
     else
       Variant := 0;
-    for TileY := Byte(CellY) to Byte(Footprints^[Kind].Height + CellY - 1) do
-      for TileX := Byte(CellX) to Byte(Footprints^[Kind].Width + CellX - 1) do
+    for TileY := Byte(CellY) to Byte(MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1) do
+      for TileX := Byte(CellX) to Byte(MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1) do
       begin
         GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.ConstructionSiteTileKind, 1);
         MAP.StructureTileKindMap^[TileX, TileY] := Kind;
         MAP.TileVisualVariantMap^[TileX, TileY] := Byte(Word(Variant + TileX - CellX) +
-            Word(Footprints^[Kind].Width) * Word(TileY - CellY));
+            Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) * Word(TileY - CellY));
       end;
     AddTileToRegionStatistics(Byte(CellX), Byte(CellY), Kind);
-    DARSTELL.RedrawMapRect(CellX, CellY, Footprints^[Kind].Width, Footprints^[Kind].Height);
+    DARSTELL.RedrawMapRect(CellX, CellY, MAP.TileRenderDefinitionsPtr^[Kind].Width,
+      MAP.TileRenderDefinitionsPtr^[Kind].Height);
     UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewLayers1To4Area(CellX, CellY,
-      Footprints^[Kind].Width, Footprints^[Kind].Height);
+      MAP.TileRenderDefinitionsPtr^[Kind].Width, MAP.TileRenderDefinitionsPtr^[Kind].Height);
     UBERMENU.RefreshMenu;
   end;
 end;
@@ -934,7 +934,7 @@ begin
       (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
-        LongInt(Rules^[Kind].Capacity);
+        LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
     ANIM.RemoveConstructionSiteActorsInFootprint(CellY, CellX, Kind);
     if Kind in [MAP.TennisArenaIdleTileKind..MAP.LastMissHolidayActiveTileKind] then
       SOUND.QueueBuildingSpecialEvent(PackedPosition, Kind)
@@ -969,8 +969,8 @@ begin
         SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX,
           MAP.EconomyModelState.RoadConnectionConversions[SmallInt
             (GFX.FindEligibleRegionTileDistance(TileX, TileY,
-              Footprints^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
-              Footprints^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
+              MAP.TileRenderDefinitionsPtr^[MAP.StructureTileKindMap^[TileX, TileY]].Width + TileX - 1,
+              MAP.TileRenderDefinitionsPtr^[MAP.StructureTileKindMap^[TileX, TileY]].Height +
                 TileY - 1))]);
 end;
 {$F+}
@@ -1047,7 +1047,7 @@ var
   Current: SCHLUSS.PLodgingNode;
   TileIndex: Byte;
 begin
-  case Rules^[MAP.StructureTileKindMap^[TargetX, TargetY]].ClassID of
+  case MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[TargetX, TargetY]].ClassID of
     0, 1:
       begin
         Current := MAP.LodgingHeadOffset;
@@ -1152,8 +1152,8 @@ begin
             RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
             ANIM.ClearTileActorsAndSpawnDemolition(Origin.Y, Origin.X);
             RemoveTileRegionContributions(Byte(Origin.X), Byte(Origin.Y), Kind);
-            for TileX := Byte(Origin.X) to Byte(Footprints^[Kind].Width + Origin.X - 1) do
-              for TileY := Byte(Origin.Y) to Byte(Footprints^[Kind].Height + Origin.Y - 1) do
+            for TileX := Byte(Origin.X) to Byte(MAP.TileRenderDefinitionsPtr^[Kind].Width + Origin.X - 1) do
+              for TileY := Byte(Origin.Y) to Byte(MAP.TileRenderDefinitionsPtr^[Kind].Height + Origin.Y - 1) do
               begin
                 MAP.StructureTileKindMap^[TileX, TileY] := MAP.EmptyStructureTileKind;
                 MAP.TileVisualVariantMap^[TileX, TileY] := 0;
@@ -1161,9 +1161,11 @@ begin
                 MAP.TileOwnerIdMap^[TileX, TileY] := 0;
                 MAP.TileRatingMap^[TileX, TileY] := 0;
               end;
-            DARSTELL.RedrawMapRect(Origin.X, Origin.Y, Footprints^[Kind].Width, Footprints^[Kind].Height);
+            DARSTELL.RedrawMapRect(Origin.X, Origin.Y, MAP.TileRenderDefinitionsPtr^[Kind].Width,
+              MAP.TileRenderDefinitionsPtr^[Kind].Height);
             UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(Origin.X, Origin.Y,
-              Footprints^[Kind].Width + Origin.X - 1, Footprints^[Kind].Height + Origin.Y - 1);
+              MAP.TileRenderDefinitionsPtr^[Kind].Width + Origin.X - 1, MAP.TileRenderDefinitionsPtr^[Kind].Height +
+                Origin.Y - 1);
             ANIM.ClearToolPreviewActorSlots(Origin.Y, Origin.X);
           end;
         end;
@@ -1173,8 +1175,8 @@ begin
         Node := SCHLUSS.PPlacementNode(FindPlacementContainingPoint(TargetPoint.Y, TargetPoint.X));
         with Node^ do
         begin
-          for ScanX := CellX to Footprints^[Kind].Width + CellX - 1 do
-            for ScanY := CellY to Footprints^[Kind].Height + CellY - 1 do
+          for ScanX := CellX to MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1 do
+            for ScanY := CellY to MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1 do
             begin
               ANIM.ClearTileActorsAndSpawnDemolition(ScanY, ScanX);
               MAP.StructureTileKindMap^[ScanX, ScanY] := MAP.EmptyStructureTileKind;
@@ -1185,7 +1187,7 @@ begin
               ANIM.ClearToolPreviewActorSlots(ScanY, ScanX);
             end;
           Cost := (-GFX.PBuildingPriceTable(MAP.BuildingPricesPtr)^[Kind].BasePrice * LongInt(SignedTicksRemaining)) div
-            LongInt(Rules^[Kind].InitialCountdown);
+            LongInt(MAP.BuildingAttributesPtr^[Kind].InitialCountdown);
           AdjustActorBalance(-Cost, Actor);
           if Actor = ActiveCompany then
           begin
@@ -1194,10 +1196,10 @@ begin
             ANIM.SpawnFloatingValueIndicator(PackedPosition, Cost);
           end;
           DARSTELL.RedrawMapBetweenPoints(CellX, CellY,
-            Footprints^[Kind].Width + CellX - 1,
-            Footprints^[Kind].Height + CellY - 1);
+            MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1,
+            MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1);
           UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(CellX, CellY,
-            Footprints^[Kind].Width + CellX - 1, Footprints^[Kind].Height + CellY - 1);
+            MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1, MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1);
         end;
         SCHLUSS.RemovePlacementNode(Node);
       end;

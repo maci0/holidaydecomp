@@ -802,7 +802,7 @@ var
   GraphicResources: TGraphicResourceStateView;
   GroundNumberTablePtr: PGroundNumberWords;
   TerrainPositionTables: TTerrainPositionPointers;
-  TileRenderDefinitionsPtr: Pointer;
+  TileRenderDefinitionsPtr: PByteIndexedFootprints;
   BuildingPositionsPtr: PBuildingPositionWords;
   SabotageTargetSelectionFlag: Byte;
   DisplayWidth: SmallInt;
@@ -971,9 +971,9 @@ var
   NewsSpeechStateByte: Byte;
   NewsQueueEmptyFlag: Byte;
   NewsAutoPlaybackActive: Byte;
-  SlopeRotationTablePtr: Pointer;
-  RotatedRiverTilesPtr: Pointer;
-  RotatedRoadTilesPtr: Pointer;
+  SlopeRotationTablePtr: PSlopeRotationRows;
+  RotatedRiverTilesPtr: PRiverRotations;
+  RotatedRoadTilesPtr: PRoadRotations;
   RowStepXTablePtr: PViewportSteps;
   RowStepYTablePtr: PViewportSteps;
   ColumnTileXOffsetsPtr: PViewportColumnOffsets;
@@ -999,8 +999,8 @@ var
   RenderGroundKind: Byte;
   RenderStructureKind: Byte;
   RenderTileVariant: Byte;
-  RenderRatingMarkRectsPtr: Pointer;
-  RenderOwnerMarkRectsPtr: Pointer;
+  RenderRatingMarkRectsPtr: PRatingMarkRectangleWords;
+  RenderOwnerMarkRectsPtr: POwnerMarkRectangleWords;
   StartFormPtr: Pointer;
   StartNormalModeCaption: string;
   StartScenarioModeCaption: string;
@@ -1104,13 +1104,13 @@ var
   WaveStereoVolume: LongInt;
   ContextHintFormPtr: Pointer;
   CurrencyFactor: LongInt;
-  StatusMessagesPtr: Pointer;
+  StatusMessagesPtr: PStatusMessageTable;
   SharedTextPointers: TSharedTextPointerView;
   BuildingCategoryNamesPtr: PBuildingCategoryNameRows;
   BuildingShortNamesPtr: PBuildingNameRows;
   BuildingLongNamesPtr: PBuildingNameRows;
-  BuildingPricesPtr: Pointer;
-  BuildingAttributesPtr: Pointer;
+  BuildingPricesPtr: PByteIndexedBuildingPrices;
+  BuildingAttributesPtr: PByteIndexedPlacementRules;
   { ADDRESS: MAIN 0x00227376 }
   UnusedTextBuffer: Pointer;
   { ADDRESS: MAIN 0x0022737a }
