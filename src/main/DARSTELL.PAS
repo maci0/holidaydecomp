@@ -1231,7 +1231,7 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
     Result := MaxInt32(Result, Picture^.Top);
     if (Picture^.Overlay < 1) or (DATEN.OwnershipOverlayFlag or DATEN.MapOverlayFlags[DATEN.MapOverlayRating] = 0) then Exit;
     { The marks of a building's size, of which it may lose one and get another. }
-    Mark := RenderRatingMarkRectsPtr;
+    Mark := Pointer(RenderRatingMarkRectsPtr);
     Inc(Mark, (Picture^.Overlay - 1) * RatingMarkCount);
     for I := 1 to RatingMarkCount do
     begin
@@ -1239,7 +1239,7 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
       Inc(Mark);
     end;
     if DATEN.OwnershipOverlayFlag = 0 then Exit;
-    Mark := RenderOwnerMarkRectsPtr;
+    Mark := Pointer(RenderOwnerMarkRectsPtr);
     Inc(Mark, (Picture^.Overlay - 1) * OwnerMarkCount);
     for I := 1 to OwnerMarkCount do
     begin

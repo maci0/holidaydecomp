@@ -581,8 +581,8 @@ end;
 { ADDRESS: ERWEITERT 0x000310be }
 { ADDRESS: MAIN 0x000310a9 }
 procedure TBaumenue.DrawBuildingPreviewBackground;
-var
 {$IFNDEF PLUS}
+var
   SourceDC, DestinationDC: HDC;
 {$ENDIF}
 begin

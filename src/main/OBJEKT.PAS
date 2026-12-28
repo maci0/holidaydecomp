@@ -660,10 +660,6 @@ procedure AdvanceActorSlotState(ActorIndex: Word);
 type
   { Native reserves BP-6 without reading or writing it. }
   TActorStepProbeFrame = packed record Reserved: Word; ProbeTileX, ProbeTileY: SmallInt; end;
-{$IFDEF WIN32}
-const
-  ActorStrideCheck = 1 div Ord(SizeOf(TActorStateDispatchSlot) = SizeOf(MAP.TActorRuntimeStateView));
-{$ENDIF}
 var
   Frame: TActorStepProbeFrame;
 begin
