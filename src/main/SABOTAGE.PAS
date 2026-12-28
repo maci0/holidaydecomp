@@ -80,7 +80,6 @@ var
   SabotagePreviewBitmap: Graphics.TBitmap absolute MAP.SabotagePreviewBitmap;
   SabotagePressedButtonBitmap: Graphics.TBitmap absolute MAP.SabotagePressedButtonBitmap;
   SabotageDetailLabels: PSabotageDetailLabels absolute MAP.SabotageDetailLabelsPtr;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
   SabotageActions: PSabotageListEntries absolute MAP.SabotageActionsPtr;
 
 {$F-}
@@ -191,9 +190,9 @@ begin
   else if PointInSabotageControl(X, Y, SabotageTitleRegion) then
   begin
     MAP.SabotagePressedControlIndex := SabotageTitleRegion;
-    GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - SaboForm.Left;
-    DragOffset.Y := DragOffset.Y - SaboForm.Top;
+    GetCursorPos(MAP.WindowDragOffset);
+    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - SaboForm.Left;
+    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - SaboForm.Top;
     SaboForm.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
   end
   else if PointInSabotageControl(X, Y, SabotageListRegion) then
@@ -214,16 +213,14 @@ end;
 { ADDRESS: ERWEITERT 0x000605ce }
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  CursorPoint: TPoint absolute MAP.WindowDragCursor;
 begin
   if (MAP.SabotagePressedControlIndex = SabotageTitleRegion) and (ssLeft in Shift) then
   begin
-    GetCursorPos(CursorPoint);
+    GetCursorPos(MAP.WindowDragCursor);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOffset.X))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
     Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOffset.Y))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
   end;
 end;
 

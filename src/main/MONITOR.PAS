@@ -152,7 +152,6 @@ var
   ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
   TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Templates: array[0..2] of PSharedMonitorTemplateTable absolute MAP.NewsTemplateTablePtrs;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 {$IFDEF PLUS}
   LastAutoSave: LongWord;
 {$ENDIF}
@@ -784,9 +783,9 @@ begin
   if IsMonitorControlHit(X, Y, MonitorRegionTitleBar) and (MAP.NewsMonitorInputReady = 1) then
   begin
     MAP.NewsPressedRegion := MonitorRegionTitleBar;
-    WinProcs.GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - TV.Left;
-    DragOffset.Y := DragOffset.Y - TV.Top;
+    WinProcs.GetCursorPos(MAP.WindowDragOffset);
+    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - TV.Left;
+    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - TV.Top;
 {$IFDEF PLUS}
     TV.ClientHeight := MonitorTitleBarHeight * UIScale;
 {$ELSE}

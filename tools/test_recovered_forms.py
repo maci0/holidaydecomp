@@ -122,10 +122,10 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
     def test_heading_mouse_down_records_double_click_and_relative_cursor(self) -> None:
         body = _method("THauptschirm", "UeberschriftbildMouseDown")
         self.assertIn("TitleDoubleClick := Byte(ssDouble in Shift);", body)
-        self.assertIn("WinProcs.GetCursorPos(DragOffset);", body)
+        self.assertIn("WinProcs.GetCursorPos(MAP.WindowDragOffset);", body)
         normalized = " ".join(body.split())
-        self.assertIn("DragOffset.X - MainScreenForm.Left;", normalized)
-        self.assertIn("DragOffset.Y - MainScreenForm.Top;", normalized)
+        self.assertIn("MAP.WindowDragOffset.X - MainScreenForm.Left;", normalized)
+        self.assertIn("MAP.WindowDragOffset.Y - MainScreenForm.Top;", normalized)
         self.assertIn("MainScreenForm.ClientHeight := 16;", body)
 
     def test_heading_mouse_move_keeps_signed_subtraction_before_clamping(self) -> None:

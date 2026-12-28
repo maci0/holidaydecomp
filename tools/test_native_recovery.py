@@ -7704,9 +7704,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('IsMonitorControlHit(X, Y, MonitorRegionTitleBar) and (MAP.NewsMonitorInputReady = 1)', body)
         self.assertIn('Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;', body)
         self.assertIn('TV.tvleiimage.Canvas.Handle;', body)
-        self.assertIn('WinProcs.GetCursorPos(DragOffset);', body)
-        self.assertIn('DragOffset.X := DragOffset.X - TV.Left;', body)
-        self.assertIn('DragOffset.Y := DragOffset.Y - TV.Top;', body)
+        self.assertIn('WinProcs.GetCursorPos(MAP.WindowDragOffset);', body)
+        self.assertIn('MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - TV.Left;', body)
+        self.assertIn('MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - TV.Top;', body)
         self.assertIn('TV.ClientHeight := MonitorTitleBarHeight;', body)
         self.assertTrue(body.endswith('  MAP.NewsMonitorInputReady := 0;\nend;'))
 

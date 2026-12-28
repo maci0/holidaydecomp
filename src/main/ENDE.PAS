@@ -41,9 +41,6 @@ uses WinProcs, WinTypes, ABRECHNE, BAUMENU, COMMONTX, AUKTION, SABOTAGE, GFX, IN
   PAUSE, HELP, ANIM, EREIGN, SOUND, WAVEFX, MAP, UEMAP2;
 {$ENDIF}
 
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
-
 {$F-}
 { ADDRESS: ENGLISH 0x00043418 }
 { ADDRESS: ERWEITERT 0x00043423 }
@@ -209,9 +206,9 @@ begin
     else if PointInEndMenuRegion(X, Y, EndMenuRegionTitleBar) then
     begin
       MAP.EndMenuResources.PressedControlId := EndMenuRegionTitleBar;
-      WinProcs.GetCursorPos(DragOffset);
-      DragOffset.X := DragOffset.X - Left;
-      DragOffset.Y := DragOffset.Y - Top;
+      WinProcs.GetCursorPos(MAP.WindowDragOffset);
+      MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - Left;
+      MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - Top;
       Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
 end;
@@ -220,16 +217,14 @@ end;
 { ADDRESS: ERWEITERT 0x0004387a }
 { ADDRESS: MAIN 0x000438d4 }
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  CursorPos: TPoint absolute MAP.WindowDragCursor;
 begin
   if (MAP.EndMenuResources.PressedControlId = EndMenuRegionTitleBar) and (ssLeft in Shift) then
   begin
-    WinProcs.GetCursorPos(CursorPos);
+    WinProcs.GetCursorPos(MAP.WindowDragCursor);
     Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
     Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
   end;
 end;
 

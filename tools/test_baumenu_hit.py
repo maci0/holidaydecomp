@@ -114,8 +114,7 @@ class BaumenuHitTest(unittest.TestCase):
             + "var ProbeForm:TBaumenue;\n"
             + "implementation\nuses GFX,MAP,DataVal,WinProcs,WinTypes,BACKGROU,MMSystem,SOUND,WAVEFX,DATEN,MODEBAR;\n"
             + "const ChoiceRowHeight=15; InitialSavedMusicPosition=12345;\n"
-            + "var DragOffset: TPoint absolute MAP.WindowDragOffset;\n"
-            + "  BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;\n"
+            + "var BackgroundForm: BACKGROU.THintergrund absolute MAP.BackgroundFormPtr;\n"
             + "procedure TBaumenue.DrawSelectedBuildingDetails;begin end;\n"
             + "procedure TBaumenue.LoadBuildMenuCaptionsAndBounds;begin end;\n"
             + "procedure InspectLayout(var A,B,C);begin end;\n"
@@ -146,7 +145,7 @@ class BaumenuHitTest(unittest.TestCase):
         state += "\n" + name_types[0]
         sound_consts = "\n".join(line for line in map_source.splitlines()
                                  if re.match(r"  (?:Sound\w+|StereoVolumeHighWordScale|VolumePercentToWordScale|LastMidiTrack|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+) = ", line))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nconst\n" + sound_consts + "\ntype PByteValue=^Byte;\n"
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes;\nconst\n" + sound_consts + "\ntype PByteValue=^Byte;\n"
                                       + state + "\nvar\n" + "\n".join(declarations)
                                       + "\nimplementation\nend.\n")
         data = flat_data_source()

@@ -868,12 +868,8 @@ var
   LeftScrollPressedBitmap: Pointer;
   RightScrollPressedBitmap: Pointer;
   AdditionalBitmapSlots: TAdditionalBitmapSlots;
-{$IFDEF WIN32}
-  WindowDragCursor, WindowDragOffset: Windows.TPoint;
-{$ELSE}
-  WindowDragCursor: Pointer;
-  WindowDragOffset: Pointer;
-{$ENDIF}
+  WindowDragCursor: TPoint;
+  WindowDragOffset: TPoint;
   ModeButtonCanvasHandle: HDC;
   SavedMapPoint: TIsometricGridPoint;
   SavedOnlyCell: Pointer;

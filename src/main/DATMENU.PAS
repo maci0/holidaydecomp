@@ -146,7 +146,6 @@ const
 
 var
   FileMenuForm: TDateimenue absolute MAP.FileMenuState;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 { ADDRESS: ENGLISH 0x00080180 }
 { ADDRESS: ERWEITERT 0x00080180 }
@@ -411,9 +410,9 @@ begin
   else if IsFileMenuRegionHit(X, Y, FileMenuRegionTitleBar) then
   begin
     MAP.FileMenuState.PressedRegion := FileMenuRegionTitleBar;
-    WinProcs.GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - FileMenuForm.Left;
-    DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
+    WinProcs.GetCursorPos(MAP.WindowDragOffset);
+    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - FileMenuForm.Left;
+    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - FileMenuForm.Top;
     FileMenuForm.ClientHeight := 16 * UIScale;
   end;
 end;
@@ -670,9 +669,9 @@ begin
     else if IsFileMenuRegionHit(X, Y, FileMenuRegionTitleBar) then
     begin
       MAP.FileMenuState.PressedRegion := FileMenuRegionTitleBar;
-      WinProcs.GetCursorPos(DragOffset);
-      DragOffset.X := DragOffset.X - FileMenuForm.Left;
-      DragOffset.Y := DragOffset.Y - FileMenuForm.Top;
+      WinProcs.GetCursorPos(MAP.WindowDragOffset);
+      MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - FileMenuForm.Left;
+      MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - FileMenuForm.Top;
       FileMenuForm.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
   if FileList.HandlePointerEvent(X, Y, Byte(Shift), Dateimenuebild) or
@@ -686,17 +685,15 @@ end;
 { ADDRESS: ERWEITERT 0x00080a45 }
 { ADDRESS: MAIN 0x000809ca }
 procedure TDateimenue.DateimenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  CursorPos: TPoint absolute MAP.WindowDragCursor;
 begin
   if MAP.FileMenuState.PressedRegion = FileMenuRegionTitleBar then
     if ssLeft in Shift then
     begin
-      WinProcs.GetCursorPos(CursorPos);
+      WinProcs.GetCursorPos(MAP.WindowDragCursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
     end;
 end;
 

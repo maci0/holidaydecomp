@@ -162,9 +162,6 @@ uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, MODEBAR, MIDIPLAY, MAPCURS, 
   WAVEFX, MAP;
 {$ENDIF}
 
-var
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
-
 {$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x0003015f }
 { ADDRESS: ERWEITERT 0x0003015f }
@@ -245,9 +242,9 @@ begin
   if HitTestBuildMenuControl(X, Y, BuildCtrlTitleBar) then
   begin
     PressedControl := BuildCtrlTitleBar;
-    WinProcs.GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
-    DragOffset.Y := DragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
+    WinProcs.GetCursorPos(MAP.WindowDragOffset);
+    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
+    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
     TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     TitleDoubleClick := Byte(ssDouble in Shift);
   end;
@@ -257,17 +254,15 @@ end;
 { ADDRESS: ERWEITERT 0x00030476 }
 { ADDRESS: MAIN 0x00030461 }
 procedure TBaumenue.BaumenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  CursorPos: TPoint absolute MAP.WindowDragCursor;
 begin
   if PressedControl = BuildCtrlTitleBar then
     if ssLeft in Shift then
     begin
-      WinProcs.GetCursorPos(CursorPos);
+      WinProcs.GetCursorPos(MAP.WindowDragCursor);
       Left := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayWidth) - Width),
-        GFX.MaxInt32(0, LongInt(CursorPos.X - DragOffset.X))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
       Top := Integer(GFX.MinInt32(LongInt(Integer(MAP.DisplayHeight) - Height),
-        GFX.MaxInt32(0, LongInt(CursorPos.Y - DragOffset.Y))));
+        GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
     end;
 end;
 

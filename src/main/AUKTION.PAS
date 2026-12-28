@@ -135,7 +135,6 @@ const
   AuctionPanelHeight = 65;
 var
   Auction: TAuctionStateView absolute MAP.AuctionDecisions;
-  DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00051112 }
@@ -738,9 +737,9 @@ begin
   if PointInAuctionRegion(X, Y, AuctionRegionTitleBar) then
   begin
     Auction.PressedRegion := AuctionRegionTitleBar;
-    GetCursorPos(DragOffset);
-    DragOffset.X := DragOffset.X - Auction.Form.Left;
-    DragOffset.Y := DragOffset.Y - Auction.Form.Top;
+    GetCursorPos(MAP.WindowDragOffset);
+    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - Auction.Form.Left;
+    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - Auction.Form.Top;
     Auction.Form.ClientHeight := AuctionTitleBarHeight{$IFDEF PLUS} * UIScale{$ENDIF};
     Auction.TitleCollapsed := Byte(ssDouble in Shift);
   end;
@@ -750,18 +749,16 @@ end;
 { ADDRESS: ERWEITERT 0x00052b8b }
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-var
-  CursorPoint: TPoint absolute MAP.WindowDragCursor;
 begin
   if (Auction.PressedRegion = AuctionRegionTitleBar) and (ssLeft in Shift) then
   begin
-    GetCursorPos(CursorPoint);
+    GetCursorPos(MAP.WindowDragCursor);
     Auction.Form.Left := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.DisplayWidth) - Auction.Form.Width),
-      GFX.MaxInt32(0, LongInt(CursorPoint.X - DragOffset.X))));
+      GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.X - MAP.WindowDragOffset.X))));
     Auction.Form.Top := Integer(GFX.MinInt32(
       LongInt(Integer(MAP.DisplayHeight) - Auction.Form.Height),
-      GFX.MaxInt32(0, LongInt(CursorPoint.Y - DragOffset.Y))));
+      GFX.MaxInt32(0, LongInt(MAP.WindowDragCursor.Y - MAP.WindowDragOffset.Y))));
   end;
 end;
 
