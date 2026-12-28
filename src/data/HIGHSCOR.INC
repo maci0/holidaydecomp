@@ -46,7 +46,7 @@ type
   PNativeHighScoreCategory6Toggle = ^TNativeHighScoreCategory6Toggle;
   TNativeHighScoreCategory6Toggle = object(THighScoreCategory6Toggle) end;
 const
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   ScoreCategory8VMTAnchor: packed record end = ();
 type
   PNativeHighScoreCategory8Toggle = ^TNativeHighScoreCategory8Toggle;
@@ -102,7 +102,7 @@ var
   BytesScoreCategory5VMT: array[0..31] of Byte absolute ScoreCategory5VMTAnchor;
   ScoreCategory6VMT: UIBASE.TControlVMT6 absolute ScoreCategory6VMTAnchor;
   BytesScoreCategory6VMT: array[0..31] of Byte absolute ScoreCategory6VMTAnchor;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   ScoreCategory8VMT: UIBASE.TControlVMT6 absolute ScoreCategory8VMTAnchor;
   ScoreCategory9VMT: UIBASE.TControlVMT6 absolute ScoreCategory9VMTAnchor;
   ScoreCategory10VMT: UIBASE.TControlVMT6 absolute ScoreCategory10VMTAnchor;

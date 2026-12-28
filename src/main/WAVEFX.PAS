@@ -12,7 +12,7 @@ procedure WriteWaveFxStateHook(var StateFile: file);
 procedure ReadWaveFxStateHook(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANSOUND, {$ENDIF}
   SysUtils, MMSystem, WinProcs, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX,
   MONITOR, DARSTELL, OPTIONEN, SCHLUSS, GELDMENU, WORLDOBJ, CREDIT, ANIM, SOUND, BAUEN, MAP,
@@ -40,6 +40,7 @@ var
   WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
 
 { ADDRESS: ENGLISH 0x00083128 }
+{ ADDRESS: ERWEITERT 0x00083128 }
 { ADDRESS: MAIN 0x00142453 }
 procedure SetWaveOutputVolume(Volume: LongInt);
 var
@@ -56,6 +57,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00083191 }
+{ ADDRESS: ERWEITERT 0x00083191 }
 { ADDRESS: MAIN 0x001424bc }
 procedure ApplyNewsVolume(UnusedFirstWord, UnusedSecondWord: Word);
 var
@@ -72,6 +74,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000831ed }
+{ ADDRESS: ERWEITERT 0x000831ed }
 { ADDRESS: MAIN 0x00142518 }
 procedure DeactivateWaveMixer;
 begin
@@ -85,6 +88,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00083224 }
+{ ADDRESS: ERWEITERT 0x00083224 }
 { ADDRESS: MAIN 0x0014254f }
 procedure ActivateWaveMixer;
 begin
@@ -95,6 +99,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0008324c }
+{ ADDRESS: ERWEITERT 0x0008324c }
 { ADDRESS: MAIN 0x00142577 }
 procedure ShutdownWaveMixer;
 var
@@ -115,6 +120,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000834f9 }
+{ ADDRESS: ERWEITERT 0x000834f9 }
 { ADDRESS: MAIN 0x00142824 }
 function GetSoundEffectFilePath(WaveIndex: Byte): string;
 var
@@ -169,6 +175,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00083c33 }
+{ ADDRESS: ERWEITERT 0x00083c33 }
 { ADDRESS: MAIN 0x00142f5e }
 procedure InitializeWaveMixer;
 var
@@ -217,6 +224,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00083d8b }
+{ ADDRESS: ERWEITERT 0x00083d8b }
 { ADDRESS: MAIN 0x001430b6 }
 procedure PlaySoundEffect(EffectIndex: Word);
 var
@@ -247,6 +255,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00083e1a }
+{ ADDRESS: ERWEITERT 0x00083e1a }
 { ADDRESS: MAIN 0x00143145 }
 procedure WriteWaveFxStateHook(var StateFile: file);
 begin
@@ -254,6 +263,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00083e21 }
+{ ADDRESS: ERWEITERT 0x00083e21 }
 { ADDRESS: MAIN 0x0014314c }
 procedure ReadWaveFxStateHook(var StateFile: file);
 begin

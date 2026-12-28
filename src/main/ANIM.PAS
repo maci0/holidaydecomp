@@ -147,7 +147,7 @@ procedure ReadAnimationState(var StateFile: file);
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANWORLD, LANSOUND, MAPRENDER, PLUSVIEW, FRAMES, {$ENDIF}
   WinProcs, DUMMY, BACKGROU, DATEN, GFX, DARSTELL, WAVEFX, SCHLUSS, UBERMENU, EREIGN, OBJEKT, SOUND, MAP;
 {$ELSE}
@@ -168,6 +168,7 @@ var
   TileRenderDefs: DARSTELL.PTileRenderDefinitions absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: ENGLISH 0x00120002 }
+{ ADDRESS: ERWEITERT 0x00120002 }
 { ADDRESS: MAIN 0x00110002 }
 procedure ClearMissHolidayActorSpawned;
 begin
@@ -175,6 +176,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0012000c }
+{ ADDRESS: ERWEITERT 0x0012000c }
 { ADDRESS: MAIN 0x0011000c }
 function IsPackedPositionVisible(Position: LongInt): Byte;
 var
@@ -187,6 +189,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00120025 }
+{ ADDRESS: ERWEITERT 0x00120025 }
 { ADDRESS: MAIN 0x00110025 }
 procedure AssignActorSlotFields(ActorIndex: Word;
   TileX, TileY: Word; PixelOffsetX, PixelOffsetY: SmallInt; KindSpecificSelector, SpriteIndex: Word;
@@ -216,6 +219,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00120153 }
+{ ADDRESS: ERWEITERT 0x00120153 }
 { ADDRESS: MAIN 0x00110153 }
 procedure SpawnFloatingValueIndicator(Position, Value: LongInt);
 var
@@ -238,6 +242,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00120324 }
+{ ADDRESS: ERWEITERT 0x00120324 }
 { ADDRESS: MAIN 0x00110324 }
 procedure SpawnActorAtPosition(Position: LongInt; Kind: Word);
 type
@@ -1026,6 +1031,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00122c04 }
+{ ADDRESS: ERWEITERT 0x00122c04 }
 { ADDRESS: MAIN 0x00112c04 }
 function TrySpawnOriginLinkedActor(OriginPosition: LongInt; SpawnY, SpawnX, ActorKind: Word): Boolean;
 begin
@@ -1038,6 +1044,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00122c3b }
+{ ADDRESS: ERWEITERT 0x00122c3b }
 { ADDRESS: MAIN 0x00112c3b }
 function RemoveFirstOriginLinkedActor(OriginY, OriginX: Word): Boolean;
 var
@@ -1070,6 +1077,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00122d2a }
+{ ADDRESS: ERWEITERT 0x00122d2a }
 { ADDRESS: MAIN 0x00112d2a }
 function RemoveOriginLinkedActors(OriginY, OriginX: Word): Boolean;
 var
@@ -1099,6 +1107,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00122df2 }
+{ ADDRESS: ERWEITERT 0x00122df2 }
 { ADDRESS: MAIN 0x00112df2 }
 procedure RemoveActorSlot(ActorIndex: Word);
 begin
@@ -1150,6 +1159,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00123083 }
+{ ADDRESS: ERWEITERT 0x00123083 }
 { ADDRESS: MAIN 0x00113083 }
 procedure RecordActorSortEntry(ActorIndex: Word);
 begin
@@ -1158,6 +1168,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001230ba }
+{ ADDRESS: ERWEITERT 0x001230ba }
 { ADDRESS: MAIN 0x001130ba }
 procedure ProjectActorToScreenCoords(var ScreenX, ScreenY: SmallInt; ActorIndex: Word);
 begin
@@ -1239,6 +1250,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00123496 }
+{ ADDRESS: ERWEITERT 0x00123496 }
 { ADDRESS: MAIN 0x00113496 }
 procedure SaveActorBackgroundForDrawing(ActorIndex: Word);
 var
@@ -1318,6 +1330,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00123727 }
+{ ADDRESS: ERWEITERT 0x00123727 }
 { ADDRESS: MAIN 0x00113727 }
 procedure SortVisibleActorSlots;
 var
@@ -1357,6 +1370,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x0012385d }
+{ ADDRESS: ERWEITERT 0x0012385d }
 { ADDRESS: MAIN 0x0011385d }
 procedure CollectAndSortVisibleActors;
 const
@@ -1400,6 +1414,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001238c4 }
+{ ADDRESS: ERWEITERT 0x001238c4 }
 { ADDRESS: MAIN 0x001138c4 }
 procedure RenderSortedVisibleActors;
 var
@@ -1423,6 +1438,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00123a19 }
+{ ADDRESS: ERWEITERT 0x00123a19 }
 { ADDRESS: MAIN 0x00113a19 }
 procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
@@ -1854,6 +1870,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124ae2 }
+{ ADDRESS: ERWEITERT 0x00124ae2 }
 { ADDRESS: MAIN 0x00114ae2 }
 function HasActorSpawnConflict(TileY, TileX, Kind, Unused: Word): Boolean;
 var
@@ -1877,6 +1894,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124b93 }
+{ ADDRESS: ERWEITERT 0x00124b93 }
 { ADDRESS: MAIN 0x00114b93 }
 function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
 var
@@ -1890,6 +1908,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124bfa }
+{ ADDRESS: ERWEITERT 0x00124bfa }
 { ADDRESS: MAIN 0x00114bfa }
 function GetRotatedSlopeKind(TileX, TileY: Word): Byte;
 type
@@ -1901,6 +1920,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124c27 }
+{ ADDRESS: ERWEITERT 0x00124c27 }
 { ADDRESS: MAIN 0x00114c27 }
 function GetViewCornerHeightOrZero(TileX, TileY: Word): Byte;
 begin
@@ -1911,6 +1931,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124c55 }
+{ ADDRESS: ERWEITERT 0x00124c55 }
 { ADDRESS: MAIN 0x00114c55 }
 procedure UpdateRoadTrafficSpriteOffsets(ActorIndex: Word);
 var
@@ -1937,6 +1958,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124e18 }
+{ ADDRESS: ERWEITERT 0x00124e18 }
 { ADDRESS: MAIN 0x00114e18 }
 function MatchesActorStepTerrain(Direction: Byte; ActorIndex: Word): Boolean;
 begin
@@ -1954,6 +1976,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00124f4f }
+{ ADDRESS: ERWEITERT 0x00124f4f }
 { ADDRESS: MAIN 0x00114f4f }
 function NextTileMatchesAnyLayerState(Direction, ActorIndex: Word;
   State1, State2, State3, State4, State5, State6: Byte): Boolean;
@@ -2006,6 +2029,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00125386 }
+{ ADDRESS: ERWEITERT 0x00125386 }
 { ADDRESS: MAIN 0x00115386 }
 function IsNextActorStepBlocked(Direction, ActorIndex: Word): Boolean;
 var
@@ -2064,6 +2088,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0012571e }
+{ ADDRESS: ERWEITERT 0x0012571e }
 { ADDRESS: MAIN 0x0011571e }
 procedure ClearActorTileLayers(ActorIndex: Word);
 begin
@@ -2079,6 +2104,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00125841 }
+{ ADDRESS: ERWEITERT 0x00125841 }
 { ADDRESS: MAIN 0x00115841 }
 procedure ClearActorTransitionTileLayers(ActorIndex: Word);
 begin
@@ -2142,6 +2168,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00125e73 }
+{ ADDRESS: ERWEITERT 0x00125e73 }
 { ADDRESS: MAIN 0x00115e73 }
 procedure PlaceActorStateInTileLayer(ActorIndex: Word);
 begin
@@ -2152,6 +2179,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00125f3e }
+{ ADDRESS: ERWEITERT 0x00125f3e }
 { ADDRESS: MAIN 0x00115f3e }
 procedure ReserveNextActorTileState(ActorIndex, Direction: Word);
 var
@@ -2254,6 +2282,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126769 }
+{ ADDRESS: ERWEITERT 0x00126769 }
 { ADDRESS: MAIN 0x00116769 }
 procedure UpdateActorMotionForTerrain(ActorIndex, MotionState, Direction: Word);
 begin
@@ -2286,6 +2315,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001268f1 }
+{ ADDRESS: ERWEITERT 0x001268f1 }
 { ADDRESS: MAIN 0x001168f1 }
 procedure PlayActorSoundWithRemovalChance(ActorIndex: Word);
 begin
@@ -2308,6 +2338,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126975 }
+{ ADDRESS: ERWEITERT 0x00126975 }
 { ADDRESS: MAIN 0x00116975 }
 procedure ClearTileActorsAndSpawnDemolition(TileY, TileX: Integer);
 var
@@ -2364,6 +2395,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126bac }
+{ ADDRESS: ERWEITERT 0x00126bac }
 { ADDRESS: MAIN 0x00116bac }
 procedure RemoveConstructionSiteActorsInFootprint(TileY, TileX: SmallInt; TileKind: Byte);
 var
@@ -2381,6 +2413,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126c5a }
+{ ADDRESS: ERWEITERT 0x00126c5a }
 { ADDRESS: MAIN 0x00116c5a }
 procedure ClearToolPreviewActorSlots(UnusedFirst, UnusedSecond: Word);
 var
@@ -2393,6 +2426,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126c8b }
+{ ADDRESS: ERWEITERT 0x00126c8b }
 { ADDRESS: MAIN 0x00116c8b }
 procedure ClearToolPreviewActors;
 var
@@ -2405,6 +2439,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126cba }
+{ ADDRESS: ERWEITERT 0x00126cba }
 { ADDRESS: MAIN 0x00116cba }
 procedure UpdateHarborActorSpriteOffsets(ActorIndex: Word);
 begin
@@ -2435,6 +2470,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00126ee7 }
+{ ADDRESS: ERWEITERT 0x00126ee7 }
 { ADDRESS: MAIN 0x00116ee7 }
 procedure UpdateSurfChampionshipSpriteOffsets(ActorIndex: Word);
 begin
@@ -2460,6 +2496,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x001270ab }
+{ ADDRESS: ERWEITERT 0x001270ab }
 { ADDRESS: MAIN 0x001170ab }
 procedure UpdatePlaneAndShadowSprites(ActorIndex: Word);
 begin
@@ -2547,6 +2584,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x001275de }
+{ ADDRESS: ERWEITERT 0x001275de }
 { ADDRESS: MAIN 0x001175de }
 procedure UpdateHelicopterSpritesAndOffsets(ActorIndex: Word);
 begin
@@ -2595,6 +2633,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00127a14 }
+{ ADDRESS: ERWEITERT 0x00127a14 }
 { ADDRESS: MAIN 0x00117a14 }
 procedure RefreshActorsForViewRotation;
 var
@@ -2702,6 +2741,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00127ee3 }
+{ ADDRESS: ERWEITERT 0x00127ee3 }
 { ADDRESS: MAIN 0x00117ee3 }
 procedure HideFilteredActorKinds;
 var
@@ -2719,6 +2759,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00127f4a }
+{ ADDRESS: ERWEITERT 0x00127f4a }
 { ADDRESS: MAIN 0x00117f4a }
 procedure ShowFilteredActorKinds;
 var
@@ -2736,6 +2777,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00127fb1 }
+{ ADDRESS: ERWEITERT 0x00127fb1 }
 { ADDRESS: MAIN 0x00117fb1 }
 procedure RenderAnimationFrame;
 begin
@@ -2783,6 +2825,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x001280a7 }
+{ ADDRESS: ERWEITERT 0x001280a7 }
 { ADDRESS: MAIN 0x001180a7 }
 procedure LoadAnimationDataTables;
 const
@@ -2898,6 +2941,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x0012868c }
+{ ADDRESS: ERWEITERT 0x0012868c }
 { ADDRESS: MAIN 0x0011868c }
 procedure InitializeAnimationSubsystem;
 const
@@ -2952,6 +2996,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001288bb }
+{ ADDRESS: ERWEITERT 0x001288bb }
 { ADDRESS: MAIN 0x001188bb }
 procedure ReleaseAnimationSubsystem;
 begin
@@ -2967,6 +3012,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00128950 }
+{ ADDRESS: ERWEITERT 0x00128950 }
 { ADDRESS: MAIN 0x00118950 }
 procedure WriteAnimationState(var StateFile: file);
 begin
@@ -2983,6 +3029,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00128a07 }
+{ ADDRESS: ERWEITERT 0x00128a07 }
 { ADDRESS: MAIN 0x00118a07 }
 procedure ReadAnimationState(var StateFile: file);
 begin

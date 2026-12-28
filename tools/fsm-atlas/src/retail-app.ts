@@ -8,10 +8,10 @@ export function retail(m: Machine): Machine | null {
       m.states = m.states.filter((s) => s.id !== "network");
       m.transitions = m.transitions.filter((t) => t.from !== "network" && t.to !== "network");
       m.sources = m.sources.filter((s) => s.function !== "StartLanGame");
-      m.notes = [notes[0], "The diagrams follow the reconstructed German and English Win16 editions."];
+      m.notes = [notes[0], "The diagrams follow the reconstructed Win16 editions of 1996 and 1997."];
       break;
     case "app-overview":
-      m.notes = ["The diagrams follow the reconstructed German and English Win16 editions.", ...notes.slice(1)];
+      m.notes = ["The diagrams follow the reconstructed Win16 editions of 1996 and 1997.", ...notes.slice(1)];
       break;
     case "app-end-menu":
       m.notes = [...notes.slice(0, 2), "The caller that shows TEndeform is outside this slice."];
@@ -27,12 +27,12 @@ export function retail(m: Machine): Machine | null {
       }
       for (const s of m.states) {
         if (s.id === "already-running") s.doc = "The program exits before creating any windows.";
-        if (s.id === "shutdown") s.doc = "Application.Run returned. The English edition restores the saved error mode.";
+        if (s.id === "shutdown") s.doc = "Application.Run returned. The 1997 editions restore the saved error mode.";
       }
       m.transitions = m.transitions.filter((t) => t.guard !== "other_copy && win32");
       for (const t of m.transitions) {
         if (t.guard === "other_copy && !win32") t.guard = "other_copy";
-        if (t.to === "shutdown") t.doc = "The message loop ended. The English edition restores the saved error mode.";
+        if (t.to === "shutdown") t.doc = "The message loop ended. The 1997 editions restore the saved error mode.";
       }
       break;
   }

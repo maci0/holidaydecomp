@@ -31,7 +31,7 @@ const
 {$ENDIF}
 
 const
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   CommonMenuCaptionCount = 25;
   FileMenuBoundsCount = 23;
 {$ELSE}
@@ -201,7 +201,7 @@ type
     procedure Draw(Image: Pointer); virtual;
     procedure OnStateChange; virtual;
   end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   { Scenario selectors use the native narrow caption inset; no fields added. }
   TScenarioToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
     procedure Draw(Image: Pointer); virtual;
@@ -274,7 +274,7 @@ procedure RestoreAndFocusGameWindows;
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
   DIALOGS, SESSION, MODEBAR, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
   AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL,
@@ -328,6 +328,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00021e06 }
+{ ADDRESS: ERWEITERT 0x00021e18 }
 { ADDRESS: MAIN 0x00020faa }
 function ComputePlayerRatingScore(UnusedActor: Word): LongInt;
 var
@@ -348,6 +349,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021f85 }
+{ ADDRESS: ERWEITERT 0x00021f97 }
 { ADDRESS: MAIN 0x00021129 }
 procedure PlacePalmTree(TileY, TileX: Word);
 var
@@ -366,6 +368,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022029 }
+{ ADDRESS: ERWEITERT 0x0002203b }
 { ADDRESS: MAIN 0x000211cd }
 procedure PlaceTouristTile(TileY, TileX: Word; UnusedOwner: Byte);
 begin
@@ -378,6 +381,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002208b }
+{ ADDRESS: ERWEITERT 0x0002209d }
 { ADDRESS: MAIN 0x0002122f }
 procedure ClearTouristTileAtPosition(Position: LongInt);
 var
@@ -392,6 +396,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000220fa }
+{ ADDRESS: ERWEITERT 0x0002210c }
 { ADDRESS: MAIN 0x0002129e }
 procedure UpdatePalmTreeGrowth;
 var
@@ -431,6 +436,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002228e }
+{ ADDRESS: ERWEITERT 0x000222a0 }
 { ADDRESS: MAIN 0x00021432 }
 procedure TButtonCallbacks.Draw(Image: Pointer);
 begin
@@ -442,6 +448,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002231d }
+{ ADDRESS: ERWEITERT 0x0002232f }
 { ADDRESS: MAIN 0x000214c1 }
 function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
@@ -455,6 +462,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022353 }
+{ ADDRESS: ERWEITERT 0x00022365 }
 { ADDRESS: MAIN 0x000214f7 }
 function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
 begin
@@ -468,6 +476,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022389 }
+{ ADDRESS: ERWEITERT 0x0002239b }
 { ADDRESS: MAIN 0x0002152d }
 procedure TLabelCallbacks.Draw(Image: Pointer);
 begin
@@ -476,6 +485,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000223ce }
+{ ADDRESS: ERWEITERT 0x000223e0 }
 { ADDRESS: MAIN 0x00021572 }
 procedure TToggleCallbacks.Draw(Image: Pointer);
 begin
@@ -485,6 +495,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002242e }
+{ ADDRESS: ERWEITERT 0x00022440 }
 { ADDRESS: MAIN 0x000215d2 }
 procedure TToggleCallbacks.OnStateChange;
 begin
@@ -493,6 +504,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022446 }
+{ ADDRESS: ERWEITERT 0x00022458 }
 { ADDRESS: MAIN 0x000215ea }
 procedure TExtendedToggleCallbacks.Draw(Image: Pointer);
 begin
@@ -506,6 +518,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000224f9 }
+{ ADDRESS: ERWEITERT 0x0002250b }
 { ADDRESS: MAIN 0x0002169d }
 procedure TExtendedToggleCallbacks.OnStateChange;
 begin
@@ -513,8 +526,9 @@ begin
   PlaySoundEffect(SoundButtonMid);
 end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00022511 }
+{ ADDRESS: ERWEITERT 0x00022523 }
 procedure TScenarioToggleCallbacks.Draw(Image: Pointer);
 begin
   inherited Draw(Image);
@@ -527,6 +541,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000225c4 }
+{ ADDRESS: ERWEITERT 0x000225d6 }
 procedure TScenarioToggleCallbacks.OnStateChange;
 begin
   inherited OnStateChange;
@@ -535,6 +550,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000225dc }
+{ ADDRESS: ERWEITERT 0x000225ee }
 { ADDRESS: MAIN 0x000216b5 }
 procedure TAlternateToggleCallbacks.Draw(Image: Pointer);
 begin
@@ -544,6 +560,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002263c }
+{ ADDRESS: ERWEITERT 0x0002264e }
 { ADDRESS: MAIN 0x00021715 }
 procedure TAlternateToggleCallbacks.OnStateChange;
 begin
@@ -552,6 +569,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022656 }
+{ ADDRESS: ERWEITERT 0x00022668 }
 { ADDRESS: MAIN 0x0002172f }
 procedure TTextInputCallbacks.Draw(Image: Pointer);
 var
@@ -569,6 +587,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022717 }
+{ ADDRESS: ERWEITERT 0x00022729 }
 { ADDRESS: MAIN 0x000217f0 }
 procedure TSliderCallbacks.OnArrowPress;
 begin
@@ -577,6 +596,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002272f }
+{ ADDRESS: ERWEITERT 0x00022741 }
 { ADDRESS: MAIN 0x00021808 }
 procedure TSliderCallbacks.OnRelease;
 begin
@@ -585,6 +605,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022747 }
+{ ADDRESS: ERWEITERT 0x00022759 }
 { ADDRESS: MAIN 0x00021820 }
 procedure TSliderCallbacks.OnPageStep;
 begin
@@ -593,6 +614,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002275f }
+{ ADDRESS: ERWEITERT 0x00022771 }
 { ADDRESS: MAIN 0x00021838 }
 procedure TListCallbacks.Draw(Image: Pointer);
 type
@@ -639,6 +661,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022840 }
+{ ADDRESS: ERWEITERT 0x00022852 }
 { ADDRESS: MAIN 0x00021919 }
 procedure TListCallbacks.OnSelectionChange;
 begin
@@ -647,6 +670,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022858 }
+{ ADDRESS: ERWEITERT 0x0002286a }
 { ADDRESS: MAIN 0x00021931 }
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
 type
@@ -675,6 +699,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022918 }
+{ ADDRESS: ERWEITERT 0x0002292a }
 { ADDRESS: MAIN 0x000219f1 }
 procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
 const
@@ -704,6 +729,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022a09 }
+{ ADDRESS: ERWEITERT 0x00022a1b }
 { ADDRESS: MAIN 0x00021ae2 }
 function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 var
@@ -734,6 +760,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022bad }
+{ ADDRESS: ERWEITERT 0x00022bbf }
 { ADDRESS: MAIN 0x00021c86 }
 function StepPriceDown(Price: LongInt): LongInt;
 begin
@@ -752,6 +779,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022c89 }
+{ ADDRESS: ERWEITERT 0x00022c9b }
 { ADDRESS: MAIN 0x00021d62 }
 function StepFeeUp(Fee: LongInt): LongInt;
 begin
@@ -768,6 +796,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022d2c }
+{ ADDRESS: ERWEITERT 0x00022d3e }
 { ADDRESS: MAIN 0x00021e05 }
 function StepFeeDown(Fee: LongInt): LongInt;
 begin
@@ -785,6 +814,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00022dcc }
+{ ADDRESS: ERWEITERT 0x00022dde }
 { ADDRESS: MAIN 0x00021ea5 }
 function AreMapTileLayersClear(TileX, TileY: Word): Boolean;
 begin
@@ -796,6 +826,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022e21 }
+{ ADDRESS: ERWEITERT 0x00022e33 }
 { ADDRESS: MAIN 0x00021efa }
 function IsClearRegionRoadTile(RegionId, TileX, TileY: Word): Boolean;
 begin
@@ -803,6 +834,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00022e54 }
+{ ADDRESS: ERWEITERT 0x00022e66 }
 { ADDRESS: MAIN 0x00021f2d }
 function IsClearFlatWaterTile(TileX, TileY: Word): Boolean;
 begin
@@ -815,6 +847,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00022eb6 }
+{ ADDRESS: ERWEITERT 0x00022ec8 }
 { ADDRESS: MAIN 0x00021f8f }
 function FindClearRegionRoadTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
@@ -888,6 +921,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023007 }
+{ ADDRESS: ERWEITERT 0x00023019 }
 { ADDRESS: MAIN 0x000220e0 }
 function FindClearFlatWaterTileDistance(MaxRadius, MinX, MinY, MaxX, MaxY: SmallInt; FoundX, FoundY: PWordValue): Word;
 var
@@ -961,6 +995,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002314c }
+{ ADDRESS: ERWEITERT 0x0002315e }
 { ADDRESS: MAIN 0x00022225 }
 function AddRegionStatistics(Left, Right: TRegionStatistics): TRegionStatistics;
 var
@@ -980,6 +1015,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000232fd }
+{ ADDRESS: ERWEITERT 0x0002330f }
 { ADDRESS: MAIN 0x000223d6 }
 procedure ClearRegionStatistics(Statistics: PRegionStatistics);
 var
@@ -1003,6 +1039,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000233ba }
+{ ADDRESS: ERWEITERT 0x000233cc }
 { ADDRESS: MAIN 0x00022493 }
 function GetTileStatisticsCategory(TileKind: Byte): Byte;
 begin
@@ -1028,6 +1065,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023474 }
+{ ADDRESS: ERWEITERT 0x00023486 }
 { ADDRESS: MAIN 0x0002254d }
 procedure SetMapOrientation(Orientation: Byte);
 begin
@@ -1046,11 +1084,12 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023582 }
+{ ADDRESS: ERWEITERT 0x00023594 }
 { ADDRESS: MAIN 0x000225dc }
 procedure ReturnToStartMenu;
 var
   WindowIndex: ShortInt;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   RequiredMediaPresent: Boolean;
   MessageText: string;
 {$ENDIF}
@@ -1068,13 +1107,13 @@ begin
       PStateWindows(@MAP.WindowUiState.References)^[WindowIndex].Hide;
   ReleaseGameSession;
   TControl(MAP.BackgroundFormPtr).Refresh;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   repeat
     RequiredMediaPresent := True;
     if not FileExists(MAP.MovieDirectoryView.Directory + 'surfwm.avi') then
     begin
       RequiredMediaPresent := False;
-      case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+      case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.BuildLocale){$ENDIF} of
         MAP.LocaleGerman: MessageText := 'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk.';
         MAP.LocaleFrench: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
         MAP.LocaleAmerican, MAP.LocaleBritish: MessageText := 'Please put the HOLIDAY ISLAND CD in the CD-Rom Drive.';
@@ -1096,7 +1135,7 @@ begin
   BackgroundForm.MusikMediaPlayer.Open;
   BackgroundForm.MusikMediaPlayer.Play;
 {$ENDIF}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   TControl(MAP.BackgroundFormPtr).Enabled := False;
   BackgroundForm.backgroundimage.Enabled := False;
 {$ELSE}
@@ -1109,6 +1148,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023744 }
+{ ADDRESS: ERWEITERT 0x00023756 }
 { ADDRESS: MAIN 0x000226ea }
 procedure RestoreMainMapScrollbarBackgrounds;
 begin
@@ -1116,6 +1156,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023754 }
+{ ADDRESS: ERWEITERT 0x00023766 }
 { ADDRESS: MAIN 0x000226fa }
 procedure RefreshGameWindowState;
 begin
@@ -1152,6 +1193,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0002387a }
+{ ADDRESS: ERWEITERT 0x0002388c }
 { ADDRESS: MAIN 0x00022820 }
 procedure ApplyAudioAndRefreshWindows;
 begin
@@ -1195,6 +1237,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000239ca }
+{ ADDRESS: ERWEITERT 0x000239dc }
 { ADDRESS: MAIN 0x00022970 }
 procedure SaveAndDisableOtherWindows(KeepEnabledIndex: Word);
 var
@@ -1215,6 +1258,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023a26 }
+{ ADDRESS: ERWEITERT 0x00023a38 }
 { ADDRESS: MAIN 0x000229cc }
 procedure RestoreWindowEnabledStates;
 var
@@ -1231,6 +1275,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023a66 }
+{ ADDRESS: ERWEITERT 0x00023a78 }
 { ADDRESS: MAIN 0x00022a0c }
 procedure EnableGameWindowsIfUnblocked;
 var
@@ -1251,6 +1296,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023ab4 }
+{ ADDRESS: ERWEITERT 0x00023ac6 }
 { ADDRESS: MAIN 0x00022a5a }
 procedure RestoreAndFocusGameWindows;
 var

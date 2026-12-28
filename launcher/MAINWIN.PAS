@@ -63,6 +63,7 @@ type
     FInstaller: TInstaller;
     FOriginal: TAssetTypes;
     FMix: Boolean; { choose by type }
+    FEdition: TEdition; { chosen on the Install page, or edAll for the best one }
     FPreferOriginal: Boolean; { no source was chosen before the search }
     FWantOriginal, FChoseKind: Boolean; { the choice of the first start }
     FThenPlay: Boolean; { after the installation }
@@ -135,6 +136,7 @@ type
     { Install }
     FSourceButtons: array[TSourceKind] of TFlat;
     FAdders: array[0..1] of TFlat;
+    FEditionDrop: TFlat;
     FUses: array[0..2] of TFlat;
     FAssets: array[TAssetType, Boolean] of TFlat;
     FTargetText: TField;
@@ -198,13 +200,18 @@ type
     procedure CodeShared(Sender: TObject);
     { Games }
     function Current: Integer;
+    function SameInstall: Integer;
     function ExistingInstall: Integer;
     function LanGame: Integer;
     function GameLanguage(const Game: TGame; Build: TBuild; var German: Boolean): Boolean;
     function HasOriginal: Boolean;
+    function Editions: TEditions;
+    function InstallEdition: TEdition;
     function FirstStart: Boolean;
     function PlayJob: Boolean;
     function Searching: Boolean;
+    function MixTop: Double;
+    function MixRow: Double;
     procedure Wish(Original: TAssetTypes);
     procedure Decide;
     function NewFolder(Original: TAssetTypes): string;
@@ -255,6 +262,8 @@ type
     procedure SourceButtonClick(Sender: TObject);
     procedure ArchiveClick(Sender: TObject);
     procedure ArchiveChosen(Index: Integer);
+    procedure EditionClick(Sender: TObject);
+    procedure EditionChosen(Index: Integer);
     procedure UseClick(Sender: TObject);
     procedure AssetClick(Sender: TObject);
     procedure TargetChange(Sender: TObject);
@@ -303,7 +312,7 @@ const
   UnitsHigh = 648;
   Inner = PassLeft + Padding; { left end of what is printed }
   MixStep = 45; { between the types of files on the Play page }
-  MixTop = 206; { on the Install page }
+  SourceStep = 44; { between the sources on the Install page }
   Sizes: array[0..9] of string = ('', '1024x768', '1280x720', '1280x960', '1600x1000', '1920x1080', '2560x1440',
     '3440x1440', '3840x2160', '7680x4320');
   FrameChoices: array[0..6] of Integer = (0, 10, 30, 60, 120, 144, 240);
@@ -657,6 +666,7 @@ begin
 
   for Kind := Low(TSourceKind) to High(TSourceKind) do
     AddFlat(FSourceButtons[Kind], fkQuiet, SourceButtonClick, Ord(Kind));
+  AddFlat(FEditionDrop, fkDrop, EditionClick);
   AddFlat(FAdders[0], fkPlain, ImageClick);
   AddFlat(FAdders[1], fkPlain, SourceClick);
   AddField(FTargetText, MAX_PATH, TargetChange, nil);
@@ -889,6 +899,8 @@ begin
         KeyInt(Result, Ord(FTargetText.Enabled) or (Ord(FBrowse.Visible) shl 1) or (Ord(FCancel.Visible) shl 2) or
           (Ord(FUses[0].Enabled) shl 3) or (Ord(FUses[1].Enabled) shl 4) or (Ord(FUses[2].Enabled) shl 5) or
           (Ord(FUses[0].Checked) shl 6) or (Ord(FUses[1].Checked) shl 7) or (Ord(FUses[2].Checked) shl 8));
+        KeyInt(Result, Ord(FEditionDrop.Visible) or (Ord(FEditionDrop.Enabled) shl 1));
+        KeyStr(Result, FEditionDrop.Caption);
         for Kind := Low(TSourceKind) to High(TSourceKind) do
         begin
           KeyInt(Result, Ord(FSourceButtons[Kind].Enabled));
@@ -1130,7 +1142,8 @@ begin
   for I := 0 to High(FChecks) do FChecks[I].Place(Inner, 362 + I * 26, 412, 24);
 
   for Kind := Low(TSourceKind) to High(TSourceKind) do
-    FSourceButtons[Kind].Place(Inner + 262, 156 + Ord(Kind) * 56, 158, 36);
+    FSourceButtons[Kind].Place(Inner + 262, 156 + Ord(Kind) * SourceStep, 158, 36);
+  FEditionDrop.Place(Inner + 448, 200, 256, 36);
   FAdders[0].Place(Inner, 334, 205, 36);
   FAdders[1].Place(Inner + 215, 334, 205, 36);
   FTargetText.Place(Inner, 410, 278);
@@ -1242,12 +1255,13 @@ begin
       begin
         KeyStr(Result, FProblem);
         KeyInt(Result, 30 or (Ord(FWork <> nil) shl 5) or (Ord(FSearch <> nil) shl 6) or (Ord(FMix) shl 7) or
-          (Ord(FOriginal = []) shl 8) or (Ord(HasOriginal) shl 9) or (Ord(FWork is TSetUpTunnel) shl 10));
+          (Ord(FOriginal = []) shl 8) or (Ord(HasOriginal) shl 9) or (Ord(FWork is TSetUpTunnel) shl 10) or
+          (Ord(FEditionDrop.Visible) shl 11));
         KeyStr(Result, FInstaller.Languages(FOriginal));
         for Kind := Low(TSourceKind) to High(TSourceKind) do KeyStr(Result, FInstaller.SourcePath(Kind));
         if not FMix then
         begin
-          Index := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German);
+          Index := SameInstall;
           if Index >= 0 then KeyStr(Result, FGames[Index].Folder);
         end;
       end;
@@ -1554,7 +1568,10 @@ begin
       if (FGames[I].Missing[Build] = 'German game files') or (FGames[I].Missing[Build] = 'deutsche Spieldateien') then
         FGames[I].Missing[Build] := T('German game files', 'deutsche Spieldateien')
       else if (FGames[I].Missing[Build] = 'English game files') or (FGames[I].Missing[Build] = 'englische Spieldateien') then
-        FGames[I].Missing[Build] := T('English game files', 'englische Spieldateien');
+        FGames[I].Missing[Build] := T('English game files', 'englische Spieldateien')
+      else if (FGames[I].Missing[Build] = 'German expanded game files') or
+        (FGames[I].Missing[Build] = 'Spieldateien der Erweiterten Version') then
+        FGames[I].Missing[Build] := T('German expanded game files', 'Spieldateien der Erweiterten Version');
   Changed;
   { The same files in the new language may be installed, too. }
   if FNew then Decide
@@ -1809,11 +1826,51 @@ begin
   Result := BestGame(FGames, FSettings.Folder, FSettings.Build);
 end;
 
+{ The editions that the added CDs can give, once there is a choice. }
+function TMainForm.Editions: TEditions;
+begin
+  Result := [];
+  if FInstaller.SourcePath(skGerman) <> '' then Include(Result, edGerman);
+  if FInstaller.SourcePath(skExpanded) <> '' then Include(Result, edExpanded);
+  if FInstaller.SourcePath(skEnglish) <> '' then Include(Result, edEnglish);
+  if (edEnglish in Result) and (Result <> [edEnglish]) then Include(Result, edAll)
+  else if Result <> [edGerman, edExpanded] then Result := [];
+end;
+
+{ The one to install: with one CD, or without a choice, whatever there is. }
+function TMainForm.InstallEdition: TEdition;
+var
+  Offered: TEditions;
+begin
+  Offered := Editions;
+  if FEdition in Offered then Result := FEdition
+  else if (Offered = []) or (edAll in Offered) then Result := edAll
+  else Result := edExpanded;
+end;
+
+{ An installed game that the choices of the Install page would only repeat, or -1. }
+function TMainForm.SameInstall: Integer;
+var
+  Edition: TEdition;
+begin
+  Edition := edAll;
+  if atRules in FOriginal then Edition := InstallEdition;
+  if (Edition = edAll) and (atRules in FOriginal) and (edAll in Editions) then
+  begin
+    { Both languages were chosen. }
+    for Result := 0 to High(FGames) do
+      if FGames[Result].Data.English and FGames[Result].Data.German and
+        (FindMix(Copy(FGames, Result, 1), -1, FOriginal, FSettings.Build, FSettings.German, True) = 0) then Exit;
+    Result := -1;
+  end
+  else Result := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German, False, Edition);
+end;
+
 { An already-installed game matching the Install page's selection when the player did not type a custom folder, or -1. }
 function TMainForm.ExistingInstall: Integer;
 begin
   if (FTarget <> '') or (FProblem <> '') then Result := -1
-  else Result := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German);
+  else Result := SameInstall;
 end;
 
 { The one for the lobby, or -1. }
@@ -1866,6 +1923,7 @@ var
 begin
   { The installer belongs to the job. }
   if FWork is TInstall then Exit;
+  FInstaller.Edition := edAll;
   FChoice := FInstaller.Choose(FGames, Current, FWish, FSettings.Build, FSettings.German, Game, FLack);
   FNew := FChoice <> chInstalled;
   if FChoice = chNew then
@@ -1937,12 +1995,14 @@ var
   Index: Integer;
   Build: TBuild;
   Asset: TAssetType;
+  GermanCD: string;
 begin
   Page := FPage = pgPlay;
   if not Page and not FPlayShown and ((FPage = pgInstall) or
     (not FUses[0].Visible and not FAssets[Low(TAssetType), False].Visible)) then Exit;
   FPlayShown := Page;
   Working := FWork <> nil;
+  if Page and not (FWork is TInstall) then FInstaller.Edition := edAll;
   Index := Current;
   { With both kinds of files at hand the first start offers a mix, too. }
   if FirstStart and not FNew and not Working and (FLost = '') and HasOriginal and (FInstaller.SourcePath(skFree) <> '') then
@@ -2024,11 +2084,12 @@ begin
   FKinds[False].Caption := T('The free version', 'Die freie Fassung');
   if HasOriginal then
   begin
-    if FInstaller.SourcePath(skGerman) = '' then FKinds[True].Detail := T('English CD: ', 'Englische CD: ')
+    GermanCD := FInstaller.SourcePath(skExpanded);
+    if GermanCD = '' then GermanCD := FInstaller.SourcePath(skGerman);
+    if GermanCD = '' then FKinds[True].Detail := T('English CD: ', 'Englische CD: ')
     else if FInstaller.SourcePath(skEnglish) = '' then FKinds[True].Detail := T('German CD: ', 'Deutsche CD: ')
     else FKinds[True].Detail := T('Both CDs: ', 'Beide CDs: ') + ShortPath(FInstaller.SourcePath(skEnglish)) + ', ';
-    if FInstaller.SourcePath(skGerman) <> '' then
-      FKinds[True].Detail := FKinds[True].Detail + ShortPath(FInstaller.SourcePath(skGerman))
+    if GermanCD <> '' then FKinds[True].Detail := FKinds[True].Detail + ShortPath(GermanCD)
     else FKinds[True].Detail := FKinds[True].Detail + ShortPath(FInstaller.SourcePath(skEnglish));
   end
   else if FSearch <> nil then FKinds[True].Detail := T('Looking for a CD or its ISO image...', 'CD oder ISO-Abbild wird gesucht...')
@@ -2115,9 +2176,9 @@ begin
       if (Length(Lack) > 2) and (Lack[2] = ':') then
         Line := Line + T('This copy reads files from the CD. Insert it, or install the whole game.',
           'Diese Kopie liest Dateien von der CD. Legen Sie sie ein oder installieren Sie das ganze Spiel.')
-      else if (Build in [gbEnglish32, gbGerman32]) and (Game.Missing[gbPlus] = '') then
-        Line := T('32-bit Classic needs game files of its language. Choose Plus.',
-          '32-bit Classic braucht Spieldateien seiner Sprache. W'#228'hlen Sie Plus.')
+      else if (Build in Classic32) and (Game.Missing[gbPlus] = '') then
+        Line := T('32-bit Classic needs game files of its edition. Choose Plus.',
+          '32-bit Classic braucht Spieldateien seiner Ausgabe. W'#228'hlen Sie Plus.')
       else Line := Line + T('This copy is incomplete. Install the game again.',
         'Diese Kopie ist unvollst'#228'ndig. Installieren Sie das Spiel noch einmal.');
     end
@@ -2354,8 +2415,10 @@ begin
     ((FPage in [pgPlay, pgSettings]) and FNew) then Build := gbPlus;
   case Build of
     gbEnglish32: FStub.Code := '32EN';
+    gbExpanded32: FStub.Code := '32DX';
     gbGerman32: FStub.Code := '32DE';
     gbEnglish16: FStub.Code := '16EN';
+    gbExpanded16: FStub.Code := '16DX';
     gbGerman16:
       if (Index >= 0) and (gbGerman16 in FGames[Index].English) then FStub.Code := '16EN'
       else FStub.Code := '16DE';
@@ -3456,14 +3519,25 @@ var
   Asset: TAssetType;
   I: Integer;
   Key: string;
+
+  procedure RefreshEdition;
+  begin
+    { In a mix it stays, so that the first original type does not move the rows. }
+    Show_(FEditionDrop, (Editions <> []) and (FMix or (FOriginal <> [])));
+    FEditionDrop.Caption := EditionTitle(FInstaller.Edition);
+    FEditionDrop.Enabled := not Working;
+  end;
+
 begin
   Page := FPage = pgInstall;
   if not Page and not FInstallShown then Exit;
   FInstallShown := Page;
   Working := FWork <> nil;
+  if Page and not (FWork is TInstall) then FInstaller.Edition := InstallEdition;
   FProblem := FPlanProblem;
   for Kind := Low(TSourceKind) to High(TSourceKind) do Show_(FSourceButtons[Kind], Page);
   for I := 0 to High(FAdders) do Show_(FAdders[I], Page);
+  if not Page then Show_(FEditionDrop, False);
   Show_(FTargetText, Page);
   Show_(FBrowse, Page and (not Working or (FWork is TSetUpTunnel)));
   if Page then FCancel.Place(Inner + 288, 410, 132, FieldHigh) else FCancel.Place(Inner, 408, 132, FieldHigh);
@@ -3472,6 +3546,7 @@ begin
     for Kind := Low(TSourceKind) to High(TSourceKind) do
       if FInstaller.SourcePath(Kind) <> '' then FSourceButtons[Kind].Caption := T('Remove', 'Entfernen')
       else if Kind = skFree then FSourceButtons[Kind].Caption := T('Download, ', 'Laden, ') + FreeSize
+      else if Kind = skExpanded then FSourceButtons[Kind].Caption := T('ISO image...', 'ISO-Abbild...')
       else FSourceButtons[Kind].Caption := T('Find on archive.org', 'Auf archive.org');
     FAdders[0].Caption := T('ISO image...', 'ISO-Abbild...');
     FAdders[1].Caption := T('CD or folder...', 'CD oder Ordner...');
@@ -3486,7 +3561,8 @@ begin
     if Page then
     begin
       HasFree := FInstaller.SourcePath(skFree) <> '';
-      RefreshChoices(True, FMix, Inner + 448, 152, 254 / 3, MixTop, 36, FOriginal);
+      RefreshEdition;
+      RefreshChoices(True, FMix, Inner + 448, 152, 254 / 3, MixTop, MixRow, FOriginal);
       FUses[0].Checked := HasOriginal and not FMix and (FOriginal = AllAssets);
       FUses[1].Checked := HasFree and not FMix and (FOriginal = []);
       FUses[2].Checked := HasOriginal and HasFree and FMix;
@@ -3518,7 +3594,8 @@ begin
     { The search could find a source again that is removed before its end. }
     FSourceButtons[Kind].Enabled := (FSearch = nil) or (FInstaller.SourcePath(Kind) = '');
   for I := 0 to High(FAdders) do FAdders[I].Enabled := True;
-  RefreshChoices(True, FMix, Inner + 448, 152, 254 / 3, MixTop, 36, FOriginal);
+  RefreshEdition;
+  RefreshChoices(True, FMix, Inner + 448, 152, 254 / 3, MixTop, MixRow, FOriginal);
   FUses[0].Enabled := HasOriginal;
   FUses[1].Enabled := HasFree;
   FUses[2].Enabled := HasOriginal and HasFree;
@@ -3533,7 +3610,7 @@ begin
       FAssets[Asset, Original].Checked := Possible and ((Asset in FOriginal) = Original);
     end;
   FTargetText.Enabled := True;
-  Key := '';
+  Key := IntToStr(Ord(FInstaller.Edition));
   for Kind := Low(TSourceKind) to High(TSourceKind) do Key := Key + '|' + FInstaller.SourcePath(Kind);
   for Asset := Low(TAssetType) to High(TAssetType) do Key := Key + Char(Ord('0') + Ord(Asset in FOriginal));
   if Key <> FProblemKey then
@@ -3559,6 +3636,17 @@ begin
     FProblem := T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
 end;
 
+{ The choice of an edition takes some of the room of the choice by type. }
+function TMainForm.MixTop: Double;
+begin
+  if FEditionDrop.Visible then Result := 244 else Result := 206;
+end;
+
+function TMainForm.MixRow: Double;
+begin
+  if FEditionDrop.Visible then Result := 30 else Result := 36;
+end;
+
 procedure TMainForm.ComposeInstall;
 const
   Column = Inner + 448;
@@ -3573,13 +3661,14 @@ var
 begin
   Working := FWork <> nil;
   Titles[skGerman] := T('Original, German', 'Original, deutsch');
+  Titles[skExpanded] := T('Original, German expanded', 'Original, deutsch erweitert');
   Titles[skEnglish] := T('Original, English', 'Original, englisch');
   Titles[skFree] := T('Free assets', 'Freie Daten');
   PrintBlock(Stage, ikInk, Column - 14, 126, 1, 326, 0);
   PrintLine(Stage, tsSection, ikInk, Inner, 126, T('Take the game from', 'Quellen f'#252'r das Spiel'));
   for Kind := Low(TSourceKind) to High(TSourceKind) do
   begin
-    Y := 154 + Ord(Kind) * 56;
+    Y := 154 + Ord(Kind) * SourceStep;
     PrintLine(Stage, tsStrong, ikInk, Inner, Y + 1, Titles[Kind], 250);
     if FInstaller.SourcePath(Kind) <> '' then
       PrintLine(Stage, tsSmall, ikDeep, Inner, Y + 23, ShortPath(FInstaller.SourcePath(Kind)), 250, True)
@@ -3590,7 +3679,7 @@ begin
   PrintLine(Stage, tsSection, ikInk, Column, 126, T('Use', 'Verwenden'));
   if FMix then
     for Asset := Low(TAssetType) to High(TAssetType) do
-      PrintLine(Stage, tsSmall, ikInk, Column, MixTop + 5 + Ord(Asset) * 36, AssetTitle(Asset), 120);
+      PrintLine(Stage, tsSmall, ikInk, Column, MixTop + 5 + Ord(Asset) * MixRow, AssetTitle(Asset), 120);
   Line := FNote;
   Plain := not FNoteIsError;
   if Working and (Line = '') and (FWork is TSetUpTunnel) then
@@ -3606,6 +3695,7 @@ begin
     Plain := not HasOriginal and (FInstaller.SourcePath(skFree) = '');
   end;
   Y := 210;
+  if FEditionDrop.Visible then Y := 250;
   if FMix then Y := 426;
   if Line <> '' then
   begin
@@ -3628,7 +3718,7 @@ begin
     else Line := T('The game as it was on the CD, with the Plus version. ',
       'Das Spiel wie auf der CD, dazu die Version Plus. ') + Line;
     Y := Y + 10 + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 256, Line, 5);
-    I := FindMix(FGames, -1, FOriginal, FSettings.Build, FSettings.German);
+    I := SameInstall;
     if I >= 0 then
     begin
       PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 256);
@@ -3699,7 +3789,8 @@ end;
 
 function TMainForm.HasOriginal: Boolean;
 begin
-  Result := (FInstaller.SourcePath(skGerman) <> '') or (FInstaller.SourcePath(skEnglish) <> '');
+  Result := (FInstaller.SourcePath(skGerman) <> '') or (FInstaller.SourcePath(skExpanded) <> '') or
+    (FInstaller.SourcePath(skEnglish) <> '');
 end;
 
 { Go installs what is found and starts the game. }
@@ -3792,6 +3883,7 @@ begin
     Exit;
   end;
   if FWantOriginal then FOriginal := AllAssets else FOriginal := [];
+  FInstaller.Edition := edAll;
   Install(FOriginal, NewFolder(FOriginal), True);
 end;
 
@@ -3812,7 +3904,42 @@ begin
     Refresh_;
   end
   else if Kind = skFree then Download(False)
-  else ArchiveChosen(Ord(Kind));
+  { archive.org does not have this CD. }
+  else if Kind = skExpanded then ImageClick(nil)
+  else ArchiveChosen(Ord(Kind = skEnglish));
+end;
+
+procedure TMainForm.EditionClick(Sender: TObject);
+var
+  Items: array of string;
+  Edition: TEdition;
+  Offered: TEditions;
+  Selected: Integer;
+begin
+  Offered := Editions;
+  Selected := -1;
+  for Edition := Low(TEdition) to High(TEdition) do
+    if Edition in Offered then
+    begin
+      SetLength(Items, Length(Items) + 1);
+      Items[High(Items)] := EditionTitle(Edition);
+      if Edition = InstallEdition then Selected := High(Items);
+    end;
+  if Items <> nil then Offer(FEditionDrop, Items, Selected, EditionChosen);
+end;
+
+procedure TMainForm.EditionChosen(Index: Integer);
+var
+  Edition: TEdition;
+begin
+  for Edition := Low(TEdition) to High(TEdition) do
+    if Edition in Editions then
+    begin
+      if Index = 0 then FEdition := Edition;
+      Dec(Index);
+    end;
+  FNote := '';
+  Refresh_;
 end;
 
 procedure TMainForm.ArchiveClick(Sender: TObject);
@@ -3828,7 +3955,7 @@ end;
 
 procedure TMainForm.ArchiveChosen(Index: Integer);
 const
-  Pages: array[0..1] of string = ('Holiday_Island_1996_Bomico_DE', 'holiday_island_iso_eng'); { as in TSourceKind }
+  Pages: array[0..1] of string = ('Holiday_Island_1996_Bomico_DE', 'holiday_island_iso_eng');
 var
   Browse: TBrowse;
 begin

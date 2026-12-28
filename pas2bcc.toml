@@ -26,4 +26,4 @@ exe = "HOLIDAYE.EXE"
 [editions.english]
 exe = "original/holiday_en.exe"
 map_file = "bin/english/HOLIDAY.MAP"
-defines = ["ENGLISH", "SPLICE"]
+defines = ["EXPANDED", "ENGLISH", "SPLICE"]

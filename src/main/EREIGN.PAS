@@ -39,7 +39,7 @@ procedure AdvanceEventActors;
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANCODE, LANSOUND, MAPRENDER, PLUSVIEW, {$ENDIF}
   WinProcs, WinTypes, DUMMY, BACKGROU, DATEN, BAUMENU, MAPCURS, GFX, DARSTELL, WAVEFX, SCHLUSS, WORLDOBJ,
   ANIM, OBJEKT, SOUND, MAP;
@@ -54,6 +54,7 @@ var
   Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
 { ADDRESS: ENGLISH 0x00130014 }
+{ ADDRESS: ERWEITERT 0x00130014 }
 { ADDRESS: MAIN 0x00120014 }
 procedure UpdateConstructionPreview;
 const
@@ -487,6 +488,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0013124f }
+{ ADDRESS: ERWEITERT 0x0013124f }
 { ADDRESS: MAIN 0x0012124f }
 procedure UpdateMapToolPreview;
 begin
@@ -583,6 +585,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0013155b }
+{ ADDRESS: ERWEITERT 0x0013155b }
 { ADDRESS: MAIN 0x0012155b }
 procedure RenderMapToolPreview;
 var
@@ -663,6 +666,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00131836 }
+{ ADDRESS: ERWEITERT 0x00131836 }
 { ADDRESS: MAIN 0x00121836 }
 procedure RestoreObjectBackgroundRects;
 var
@@ -692,6 +696,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00131919 }
+{ ADDRESS: ERWEITERT 0x00131919 }
 { ADDRESS: MAIN 0x00121919 }
 procedure RestoreSortedObjectBackgroundRects;
 var
@@ -715,6 +720,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00131a25 }
+{ ADDRESS: ERWEITERT 0x00131a25 }
 { ADDRESS: MAIN 0x00121a25 }
 procedure SpawnActorsForTileKind(Coord: LongInt);
 type
@@ -942,6 +948,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00132373 }
+{ ADDRESS: ERWEITERT 0x00132373 }
 { ADDRESS: MAIN 0x00122373 }
 procedure SpawnWorldAndViewportActors;
 type
@@ -1217,6 +1224,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00132c1f }
+{ ADDRESS: ERWEITERT 0x00132c1f }
 { ADDRESS: MAIN 0x00122c1f }
 function MatchesActorEventSite(ActorIndex: Word): Boolean;
 var
@@ -1244,6 +1252,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00132ce5 }
+{ ADDRESS: ERWEITERT 0x00132ce5 }
 { ADDRESS: MAIN 0x00122ce5 }
 procedure AdvanceActorEventState(ActorIndex: Word);
 type
@@ -1927,6 +1936,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00135293 }
+{ ADDRESS: ERWEITERT 0x00135293 }
 { ADDRESS: MAIN 0x00125293 }
 procedure AdvanceEventActors;
 type

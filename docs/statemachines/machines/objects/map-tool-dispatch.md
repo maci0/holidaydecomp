@@ -50,25 +50,25 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Waiting for a click | click | `mode == 6` | Terrain edit | The raise tool lifts the vertex under the cursor. |  | `TryRaiseTerrainAtCursor` `MAP.RaiseTerrainVertexWithCost` | [`MAPTOOLS.PAS:201`](../../../../src/main/MAPTOOLS.PAS#L201) |
-| 1 | Waiting for a click | click | `mode == 7` | Terrain edit | The lower tool sinks the vertex under the cursor. |  | `TryLowerTerrainAtCursor` `MAP.LowerTerrainVertexWithCost` | [`MAPTOOLS.PAS:202`](../../../../src/main/MAPTOOLS.PAS#L202) |
-| 2 | Waiting for a click | click | `mode == 8` | Waiting for a click | Demolish whatever is at the cursor cell for company 1. |  | `DemolishAtCursor` `WORLDOBJ.DemolishTileOrBuilding` | [`MAPTOOLS.PAS:203`](../../../../src/main/MAPTOOLS.PAS#L203) |
-| 3 | Waiting for a click | click | `(mode >= 9 && mode <= 15) \|\| (mode >= 17 && mode <= 20)` | Build check | Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind. |  | `TryConstructionAtCursor` `GFX.ValidateTilePlacement` | [`MAPTOOLS.PAS:204`](../../../../src/main/MAPTOOLS.PAS#L204) |
-| 4 | Waiting for a click | click | `mode == 21` | Waiting for a click | Sabotage tool: ask the sabotage logic to act on the hovered tile. |  | `RequestSelectedSabotageAtCursor` `SOUND.RequestSabotageAtTile` | [`MAPTOOLS.PAS:216`](../../../../src/main/MAPTOOLS.PAS#L216) |
-| 5 | Waiting for a click | click |  | Waiting for a click | Mode 16 has an empty case arm; other modes have none. |  |  | [`MAPTOOLS.PAS:211`](../../../../src/main/MAPTOOLS.PAS#L211) |
-| 6 | Terrain edit | automatic |  | Edit outcome | The edit result is evaluated. |  |  | [`MAPTOOLS.PAS:31`](../../../../src/main/MAPTOOLS.PAS#L31) |
-| 7 | Build check | automatic | `result == 0` | Waiting for a click | Placement accepted: sound 31 and the construction is placed in category 11. |  | `WORLDOBJ.PlaceConstruction` | [`MAPTOOLS.PAS:95`](../../../../src/main/MAPTOOLS.PAS#L95) |
-| 8 | Build check | automatic | `result == 1` | Waiting for a click | A building is in the way: its tile is reported. |  | `GFX.ShowTileStatusMessage` | [`MAPTOOLS.PAS:101`](../../../../src/main/MAPTOOLS.PAS#L101) |
-| 9 | Build check | automatic |  | Waiting for a click | Other rejection: a status text is shown. |  | `GFX.ShowStatusMessage` | [`MAPTOOLS.PAS:103`](../../../../src/main/MAPTOOLS.PAS#L103) |
-| 10 | Edit outcome | automatic | `result == 0` | Waiting for a click | Terrain changed: cost charged, booked and shown, sound 31. | `balance = balance - cost` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `ANIM.SpawnFloatingValueIndicator` | [`MAPTOOLS.PAS:33`](../../../../src/main/MAPTOOLS.PAS#L33) |
-| 11 | Edit outcome | automatic | `result == 1` | Waiting for a click | A building blocks the vertex. |  | `GFX.ShowTileStatusMessage` | [`MAPTOOLS.PAS:40`](../../../../src/main/MAPTOOLS.PAS#L40) |
-| 12 | Edit outcome | automatic |  | Waiting for a click | Other failure, shown as a status message. |  | `GFX.ShowStatusMessage` | [`MAPTOOLS.PAS:42`](../../../../src/main/MAPTOOLS.PAS#L42) |
+| 0 | Waiting for a click | click | `mode == 6` | Terrain edit | The raise tool lifts the vertex under the cursor. |  | `TryRaiseTerrainAtCursor` `MAP.RaiseTerrainVertexWithCost` | [`MAPTOOLS.PAS:218`](../../../../src/main/MAPTOOLS.PAS#L218) |
+| 1 | Waiting for a click | click | `mode == 7` | Terrain edit | The lower tool sinks the vertex under the cursor. |  | `TryLowerTerrainAtCursor` `MAP.LowerTerrainVertexWithCost` | [`MAPTOOLS.PAS:219`](../../../../src/main/MAPTOOLS.PAS#L219) |
+| 2 | Waiting for a click | click | `mode == 8` | Waiting for a click | Demolish whatever is at the cursor cell for company 1. |  | `DemolishAtCursor` `WORLDOBJ.DemolishTileOrBuilding` | [`MAPTOOLS.PAS:220`](../../../../src/main/MAPTOOLS.PAS#L220) |
+| 3 | Waiting for a click | click | `(mode >= 9 && mode <= 15) \|\| (mode >= 17 && mode <= 20)` | Build check | Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind. |  | `TryConstructionAtCursor` `GFX.ValidateTilePlacement` | [`MAPTOOLS.PAS:221`](../../../../src/main/MAPTOOLS.PAS#L221) |
+| 4 | Waiting for a click | click | `mode == 21` | Waiting for a click | Sabotage tool: ask the sabotage logic to act on the hovered tile. |  | `RequestSelectedSabotageAtCursor` `SOUND.RequestSabotageAtTile` | [`MAPTOOLS.PAS:233`](../../../../src/main/MAPTOOLS.PAS#L233) |
+| 5 | Waiting for a click | click |  | Waiting for a click | Mode 16 has an empty case arm; other modes have none. |  |  | [`MAPTOOLS.PAS:228`](../../../../src/main/MAPTOOLS.PAS#L228) |
+| 6 | Terrain edit | automatic |  | Edit outcome | The edit result is evaluated. |  |  | [`MAPTOOLS.PAS:32`](../../../../src/main/MAPTOOLS.PAS#L32) |
+| 7 | Build check | automatic | `result == 0` | Waiting for a click | Placement accepted: sound 31 and the construction is placed in category 11. |  | `WORLDOBJ.PlaceConstruction` | [`MAPTOOLS.PAS:99`](../../../../src/main/MAPTOOLS.PAS#L99) |
+| 8 | Build check | automatic | `result == 1` | Waiting for a click | A building is in the way: its tile is reported. |  | `GFX.ShowTileStatusMessage` | [`MAPTOOLS.PAS:105`](../../../../src/main/MAPTOOLS.PAS#L105) |
+| 9 | Build check | automatic |  | Waiting for a click | Other rejection: a status text is shown. |  | `GFX.ShowStatusMessage` | [`MAPTOOLS.PAS:107`](../../../../src/main/MAPTOOLS.PAS#L107) |
+| 10 | Edit outcome | automatic | `result == 0` | Waiting for a click | Terrain changed: cost charged, booked and shown, sound 31. | `balance = balance - cost` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` `ANIM.SpawnFloatingValueIndicator` | [`MAPTOOLS.PAS:34`](../../../../src/main/MAPTOOLS.PAS#L34) |
+| 11 | Edit outcome | automatic | `result == 1` | Waiting for a click | A building blocks the vertex. |  | `GFX.ShowTileStatusMessage` | [`MAPTOOLS.PAS:41`](../../../../src/main/MAPTOOLS.PAS#L41) |
+| 12 | Edit outcome | automatic |  | Waiting for a click | Other failure, shown as a status message. |  | `GFX.ShowStatusMessage` | [`MAPTOOLS.PAS:43`](../../../../src/main/MAPTOOLS.PAS#L43) |
 
 ## Events
 
 | Event | Label | Notes |
 | --- | --- | --- |
-| `click` | ApplySelectedMapTool | The player clicks the island map with a tool selected (SCHIRM.PAS:938). |
+| `click` | ApplySelectedMapTool | The player clicks the island map with a tool selected (SCHIRM.PAS:981). |
 
 ## Variables
 
@@ -92,7 +92,7 @@ stateDiagram-v2
 
 ## Notes
 
-- Both retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:938).
+- The retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:981).
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.

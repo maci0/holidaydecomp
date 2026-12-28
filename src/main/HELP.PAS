@@ -6,7 +6,7 @@ unit Help;
 {$F+}
 interface
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
@@ -28,7 +28,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, DIALOGS, ABRECHNE, BACKGROU, DATEN, SCHIRM, ENDE, GFX, DATMENU, MONITOR, ANIM,
   SOUND, MAP, UIBASE;
@@ -37,6 +37,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, ANIM, SOUND, MAP;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00003e00 }
+{ ADDRESS: ERWEITERT 0x00003e00 }
 { ADDRESS: MAIN 0x00083d02 }
 procedure THelpform.InitializeContextHintWindow;
 begin
@@ -60,6 +61,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003eaf }
+{ ADDRESS: ERWEITERT 0x00003eaf }
 { ADDRESS: MAIN 0x00083db1 }
 procedure THelpform.ReleaseContextHintBitmap;
 begin
@@ -67,6 +69,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003ec5 }
+{ ADDRESS: ERWEITERT 0x00003ec5 }
 { ADDRESS: MAIN 0x00083dc7 }
 procedure THelpform.ShowContextHint(X, Y: Integer; Kind: ShortInt);
 begin
@@ -91,6 +94,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003fab }
+{ ADDRESS: ERWEITERT 0x00003fab }
 { ADDRESS: MAIN 0x00083ead }
 procedure THelpform.CollapseControlHeight;
 begin

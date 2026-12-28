@@ -48,7 +48,7 @@ type
   TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
-  TStartScenarioToggleBase = {$IFDEF ENGLISH}DATEN.TScenarioToggleCallbacks{$ELSE}DATEN.TExtendedToggleCallbacks{$ENDIF};
+  TStartScenarioToggleBase = {$IFDEF EXPANDED}DATEN.TScenarioToggleCallbacks{$ELSE}DATEN.TExtendedToggleCallbacks{$ENDIF};
   TStartScenario1Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
@@ -67,7 +67,7 @@ type
   TStartScenario6Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   TStartScenario8Toggle = object(DATEN.TScenarioToggleCallbacks)
     procedure Activate; virtual;
   end;
@@ -143,7 +143,7 @@ type
     ButtonPressedBitmap: TBitmap;
     ModeToggleBitmap: TBitmap;
     ModeToggleSelectedBitmap: TBitmap;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     ScenarioToggleBitmap: TBitmap;
     ScenarioToggleSelectedBitmap: TBitmap;
 {$ENDIF}
@@ -212,7 +212,7 @@ type
     Scenario4Toggle: TStartScenario4Toggle;
     Scenario5Toggle: TStartScenario5Toggle;
     Scenario6Toggle: TStartScenario6Toggle;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle: TStartScenario8Toggle;
     Scenario9Toggle: TStartScenario9Toggle;
     Scenario10Toggle: TStartScenario10Toggle;
@@ -242,7 +242,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, Dialogs, MONITOR, {$ENDIF}
   GFX, INFOBOXU, GAMELOAD, KOMPASS, LADEN, MAP;
 {$ELSE}
@@ -254,6 +254,7 @@ var
   StartForm: TStartform absolute MAP.StartFormPtr;
 
 { ADDRESS: ENGLISH 0x000b014d }
+{ ADDRESS: ERWEITERT 0x000b014d }
 { ADDRESS: MAIN 0x000b014d }
 procedure TStartTerrainPresetRowSlider.Activate;
 begin
@@ -261,6 +262,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b015e }
+{ ADDRESS: ERWEITERT 0x000b015e }
 { ADDRESS: MAIN 0x000b015e }
 procedure TStartTerrainPresetColumnSlider.Activate;
 begin
@@ -268,6 +270,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b016f }
+{ ADDRESS: ERWEITERT 0x000b016f }
 { ADDRESS: MAIN 0x000b016f }
 procedure TStartOpponentCountSlider.Activate;
 begin
@@ -281,6 +284,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b01f8 }
+{ ADDRESS: ERWEITERT 0x000b01f8 }
 { ADDRESS: MAIN 0x000b01f8 }
 procedure TStartRiverCountSlider.Activate;
 begin
@@ -288,6 +292,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b0209 }
+{ ADDRESS: ERWEITERT 0x000b0209 }
 { ADDRESS: MAIN 0x000b0209 }
 procedure TStartEconomyLevelSlider.Activate;
 begin
@@ -340,6 +345,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000b021a }
+{ ADDRESS: ERWEITERT 0x000b021a }
 { ADDRESS: MAIN 0x000b021a }
 procedure TStartGameButton.Activate;
 begin
@@ -357,12 +363,14 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b02b0 }
+{ ADDRESS: ERWEITERT 0x000b02b0 }
 { ADDRESS: MAIN 0x000b02b0 }
 procedure TStartAuxiliaryButton.Activate;
 begin
 end;
 
 { ADDRESS: ENGLISH 0x000b02cf }
+{ ADDRESS: ERWEITERT 0x000b02cf }
 { ADDRESS: MAIN 0x000b02cf }
 procedure TStartScenarioModeButton.Activate;
 var
@@ -419,7 +427,7 @@ begin
       LogicalCanvas(Bild).Draw(0, 0, BackgroundBitmap);
 {$ELSE}
       BackgroundBitmap.LoadFromFile(
-        {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath + 'startsz1.bmp'{$ELSE}MAP.BitmapDirectory + 'startsze.bmp'{$ENDIF});
+        {$IFDEF EXPANDED}MAP.UpgradeDirectoryPath + 'startsz1.bmp'{$ELSE}MAP.BitmapDirectory + 'startsze.bmp'{$ENDIF});
       Bild.Canvas.Draw(0, 0, BackgroundBitmap);
 {$ENDIF}
       ScenarioDescriptionLabel.Enable(Bild);
@@ -429,7 +437,7 @@ begin
       Scenario4Toggle.Enable(Bild);
       Scenario5Toggle.Enable(Bild);
       Scenario6Toggle.Enable(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
       if not MAP.GermanRetailMedia then
 {$ENDIF}
@@ -454,7 +462,7 @@ begin
       Scenario4Toggle.Disable(Bild, BackgroundBitmap);
       Scenario5Toggle.Disable(Bild, BackgroundBitmap);
       Scenario6Toggle.Disable(Bild, BackgroundBitmap);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
       if not MAP.GermanRetailMedia then
 {$ENDIF}
@@ -521,6 +529,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b0deb }
+{ ADDRESS: ERWEITERT 0x000b0deb }
 { ADDRESS: MAIN 0x000b0c7d }
 procedure TStartLoadButton.Activate;
 {$IFDEF PLUS}
@@ -562,6 +571,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b0e29 }
+{ ADDRESS: ERWEITERT 0x000b0e29 }
 { ADDRESS: MAIN 0x000b0cbb }
 procedure TStartExitButton.Activate;
 begin
@@ -571,6 +581,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b0e4b }
+{ ADDRESS: ERWEITERT 0x000b0e4b }
 { ADDRESS: MAIN 0x000b0cdd }
 procedure TStartMode0Toggle.Activate;
 begin
@@ -580,6 +591,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b0e91 }
+{ ADDRESS: ERWEITERT 0x000b0e91 }
 { ADDRESS: MAIN 0x000b0d23 }
 procedure TStartMode1Toggle.Activate;
 begin
@@ -589,6 +601,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b0ed8 }
+{ ADDRESS: ERWEITERT 0x000b0ed8 }
 { ADDRESS: MAIN 0x000b0d6a }
 procedure TStartMode2Toggle.Activate;
 begin
@@ -599,6 +612,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000b0f1f }
+{ ADDRESS: ERWEITERT 0x000b0f1f }
 { ADDRESS: MAIN 0x000b0db1 }
 procedure SelectStartColor(SelectedColor: Byte);
 var
@@ -615,6 +629,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000b0f5b }
+{ ADDRESS: ERWEITERT 0x000b0f5b }
 { ADDRESS: MAIN 0x000b0ded }
 procedure TStartYellowToggle.Activate;
 begin
@@ -629,6 +644,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1032 }
+{ ADDRESS: ERWEITERT 0x000b1032 }
 { ADDRESS: MAIN 0x000b0ec4 }
 procedure TStartOrangeToggle.Activate;
 begin
@@ -643,6 +659,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1109 }
+{ ADDRESS: ERWEITERT 0x000b1109 }
 { ADDRESS: MAIN 0x000b0f9b }
 procedure TStartRedToggle.Activate;
 begin
@@ -657,6 +674,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b11e0 }
+{ ADDRESS: ERWEITERT 0x000b11e0 }
 { ADDRESS: MAIN 0x000b1072 }
 procedure TStartPurpleToggle.Activate;
 begin
@@ -671,6 +689,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b12b7 }
+{ ADDRESS: ERWEITERT 0x000b12b7 }
 { ADDRESS: MAIN 0x000b1149 }
 procedure TStartPinkToggle.Activate;
 begin
@@ -685,6 +704,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b138e }
+{ ADDRESS: ERWEITERT 0x000b138e }
 { ADDRESS: MAIN 0x000b1220 }
 procedure TStartCyanToggle.Activate;
 begin
@@ -699,6 +719,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1465 }
+{ ADDRESS: ERWEITERT 0x000b1465 }
 { ADDRESS: MAIN 0x000b12f7 }
 procedure TStartBlueToggle.Activate;
 begin
@@ -713,6 +734,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b153c }
+{ ADDRESS: ERWEITERT 0x000b153c }
 { ADDRESS: MAIN 0x000b13ce }
 procedure TStartGreenToggle.Activate;
 begin
@@ -727,6 +749,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1613 }
+{ ADDRESS: ERWEITERT 0x000b1613 }
 { ADDRESS: MAIN 0x000b14a5 }
 procedure TStartScenario1Toggle.Activate;
 begin
@@ -738,7 +761,7 @@ begin
     Scenario4Toggle.ClearSelection(Bild);
     Scenario5Toggle.ClearSelection(Bild);
     Scenario6Toggle.ClearSelection(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle.ClearSelection(Bild);
     Scenario9Toggle.ClearSelection(Bild);
     Scenario10Toggle.ClearSelection(Bild);
@@ -753,6 +776,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1782 }
+{ ADDRESS: ERWEITERT 0x000b1782 }
 { ADDRESS: MAIN 0x000b1584 }
 procedure TStartScenario2Toggle.Activate;
 begin
@@ -764,7 +788,7 @@ begin
     Scenario4Toggle.ClearSelection(Bild);
     Scenario5Toggle.ClearSelection(Bild);
     Scenario6Toggle.ClearSelection(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle.ClearSelection(Bild);
     Scenario9Toggle.ClearSelection(Bild);
     Scenario10Toggle.ClearSelection(Bild);
@@ -779,6 +803,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b18f1 }
+{ ADDRESS: ERWEITERT 0x000b18f1 }
 { ADDRESS: MAIN 0x000b1663 }
 procedure TStartScenario3Toggle.Activate;
 begin
@@ -790,7 +815,7 @@ begin
     Scenario4Toggle.ClearSelection(Bild);
     Scenario5Toggle.ClearSelection(Bild);
     Scenario6Toggle.ClearSelection(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle.ClearSelection(Bild);
     Scenario9Toggle.ClearSelection(Bild);
     Scenario10Toggle.ClearSelection(Bild);
@@ -805,6 +830,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1a60 }
+{ ADDRESS: ERWEITERT 0x000b1a60 }
 { ADDRESS: MAIN 0x000b1742 }
 procedure TStartScenario4Toggle.Activate;
 begin
@@ -816,7 +842,7 @@ begin
     Scenario3Toggle.ClearSelection(Bild);
     Scenario5Toggle.ClearSelection(Bild);
     Scenario6Toggle.ClearSelection(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle.ClearSelection(Bild);
     Scenario9Toggle.ClearSelection(Bild);
     Scenario10Toggle.ClearSelection(Bild);
@@ -831,6 +857,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1bcf }
+{ ADDRESS: ERWEITERT 0x000b1bcf }
 { ADDRESS: MAIN 0x000b1821 }
 procedure TStartScenario5Toggle.Activate;
 begin
@@ -842,7 +869,7 @@ begin
     Scenario3Toggle.ClearSelection(Bild);
     Scenario4Toggle.ClearSelection(Bild);
     Scenario6Toggle.ClearSelection(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle.ClearSelection(Bild);
     Scenario9Toggle.ClearSelection(Bild);
     Scenario10Toggle.ClearSelection(Bild);
@@ -857,6 +884,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b1d3e }
+{ ADDRESS: ERWEITERT 0x000b1d3e }
 { ADDRESS: MAIN 0x000b1900 }
 procedure TStartScenario6Toggle.Activate;
 begin
@@ -868,7 +896,7 @@ begin
     Scenario3Toggle.ClearSelection(Bild);
     Scenario4Toggle.ClearSelection(Bild);
     Scenario5Toggle.ClearSelection(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Scenario8Toggle.ClearSelection(Bild);
     Scenario9Toggle.ClearSelection(Bild);
     Scenario10Toggle.ClearSelection(Bild);
@@ -882,8 +910,9 @@ begin
   end;
 end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x000b1ead }
+{ ADDRESS: ERWEITERT 0x000b1ead }
 procedure TStartScenario8Toggle.Activate;
 begin
   DATEN.ScenarioIndex := DATEN.ScenarioEastFrisia;
@@ -907,6 +936,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b201c }
+{ ADDRESS: ERWEITERT 0x000b201c }
 procedure TStartScenario9Toggle.Activate;
 begin
   DATEN.ScenarioIndex := DATEN.ScenarioCamper;
@@ -930,6 +960,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b218b }
+{ ADDRESS: ERWEITERT 0x000b218b }
 procedure TStartScenario10Toggle.Activate;
 begin
   DATEN.ScenarioIndex := DATEN.ScenarioBedAndBreakfast;
@@ -953,6 +984,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b22fa }
+{ ADDRESS: ERWEITERT 0x000b22fa }
 procedure TStartScenario11Toggle.Activate;
 begin
   DATEN.ScenarioIndex := DATEN.ScenarioPrMiracle;
@@ -976,6 +1008,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b2469 }
+{ ADDRESS: ERWEITERT 0x000b2469 }
 procedure TStartScenario12Toggle.Activate;
 begin
   DATEN.ScenarioIndex := DATEN.ScenarioHurry;
@@ -999,6 +1032,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b25d8 }
+{ ADDRESS: ERWEITERT 0x000b25d8 }
 procedure TStartScenario13Toggle.Activate;
 begin
   DATEN.ScenarioIndex := DATEN.ScenarioChallenge;
@@ -1023,6 +1057,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000b2747 }
+{ ADDRESS: ERWEITERT 0x000b2747 }
 { ADDRESS: MAIN 0x000b19df }
 procedure TStartform.MaperstButtonClick(Sender: TObject);
 begin
@@ -1033,12 +1068,14 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b2791 }
+{ ADDRESS: ERWEITERT 0x000b2791 }
 { ADDRESS: MAIN 0x000b1a29 }
 procedure TStartform.SprachButtonClick(Sender: TObject);
 begin
 end;
 
 { ADDRESS: ENGLISH 0x000b2798 }
+{ ADDRESS: ERWEITERT 0x000b2798 }
 { ADDRESS: MAIN 0x000b1a30 }
 procedure TStartform.ShowStartWindow;
 begin
@@ -1094,6 +1131,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b2c38 }
+{ ADDRESS: ERWEITERT 0x000b2c38 }
 { ADDRESS: MAIN 0x000b1ed0 }
 procedure TStartform.LoadStartWindowText;
 var
@@ -1157,7 +1195,7 @@ begin
   EconomyLevelRightLabel.Text := Line;
   System.Close(CaptionFile);
   System.Assign(CaptionFile,
-    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF} + 'szenario.txt');
+    {$IFDEF EXPANDED}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF} + 'szenario.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile, Line);
   Scenario1Toggle.Text := Line;
@@ -1185,7 +1223,7 @@ begin
   MAP.StartScenarioDescriptions[5] := Line;
   ReadLn(CaptionFile, Line);
   MAP.StartScenarioModeCaption := Line;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
 {$ENDIF}
@@ -1221,6 +1259,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b378f }
+{ ADDRESS: ERWEITERT 0x000b378f }
 { ADDRESS: MAIN 0x000b27e6 }
 procedure TStartform.InitializeStartWindow;
 begin
@@ -1235,7 +1274,7 @@ begin
   ButtonPressedBitmap := TBitmap.Create;
   ModeToggleBitmap := TBitmap.Create;
   ModeToggleSelectedBitmap := TBitmap.Create;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   ScenarioToggleBitmap := TBitmap.Create;
   ScenarioToggleSelectedBitmap := TBitmap.Create;
 {$ENDIF}
@@ -1266,7 +1305,7 @@ begin
   ButtonPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
   ModeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'strakn.bmp');
   ModeToggleSelectedBitmap.LoadFromFile(MAP.BitmapDirectory + 'straknpr.bmp');
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
   begin
@@ -1394,7 +1433,7 @@ begin
     @BlueToggleBitmap, @BlueToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 194, 194, 16, 16);
   PNativeStartGreenToggle(@GreenToggle)^.Initialize(
     @GreenToggleBitmap, @GreenToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 214, 194, 16, 16);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
@@ -1557,6 +1596,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b4ce9 }
+{ ADDRESS: ERWEITERT 0x000b4ce9 }
 { ADDRESS: MAIN 0x000b3b61 }
 procedure TStartform.ReleaseStartWindowBitmaps;
 begin
@@ -1571,7 +1611,7 @@ begin
   ButtonPressedBitmap.Free;
   ModeToggleBitmap.Free;
   ModeToggleSelectedBitmap.Free;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   ScenarioToggleBitmap.Free;
   ScenarioToggleSelectedBitmap.Free;
 {$ENDIF}
@@ -1594,6 +1634,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b4ea3 }
+{ ADDRESS: ERWEITERT 0x000b4ea3 }
 { ADDRESS: MAIN 0x000b3cfd }
 procedure TStartform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1625,7 +1666,7 @@ begin
       Scenario4Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario5Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario6Toggle.SelectAtPoint(X, Y, Bild) or
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       {$IFDEF PLUS}((not MAP.GermanRetailMedia) and ({$ENDIF}Scenario8Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario9Toggle.SelectAtPoint(X, Y, Bild) or
       Scenario10Toggle.SelectAtPoint(X, Y, Bild) or
@@ -1638,6 +1679,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b53b3 }
+{ ADDRESS: ERWEITERT 0x000b53b3 }
 { ADDRESS: MAIN 0x000b412f }
 procedure TStartform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1651,6 +1693,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b547f }
+{ ADDRESS: ERWEITERT 0x000b547f }
 { ADDRESS: MAIN 0x000b41fb }
 procedure TStartform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1668,6 +1711,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000b5605 }
+{ ADDRESS: ERWEITERT 0x000b5605 }
 { ADDRESS: MAIN 0x000b4381 }
 procedure TStartform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 const

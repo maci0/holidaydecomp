@@ -20,6 +20,9 @@ import unit_names
 ROOT = Path(__file__).resolve().parent.parent
 DIRECTORY = ROOT / "src/forms"
 MODEL = DIRECTORY / "layouts.json"
+# Per target, the overrides of a property it reads: the 1997 games share "expanded".
+OVERRIDES = {"main": (), "english": ("expanded", "english"), "erweitert": ("expanded", "erweitert"),
+             "japan": ("expanded", "japan")}
 
 
 def form_directory(target: str = "main") -> Path:
@@ -42,31 +45,36 @@ def import_node(node: dfm.Component, omitted: list[dict], form: str) -> dict:
             "children": [import_node(child, omitted, form) for child in node.kids]}
 
 
-def merge_models(main: dict, english: dict) -> dict:
-    """Merge two native imports with identical ordered component and property trees."""
-    def merge_rows(base_rows, other_rows):
+def merge_models(models: dict[str, dict]) -> dict:
+    """Merge the native imports of all targets, which have identical ordered component and property trees."""
+    def merge_rows(variants):
         result = []
-        for base, other in zip(base_rows, other_rows, strict=True):
-            if (base["class"], base["name"]) != (other["class"], other["name"]):
+        for rows in zip(*variants, strict=True):
+            base = rows[0]
+            if any((row["class"], row["name"]) != (base["class"], base["name"]) for row in rows):
                 raise ValueError("Form variants have different ordered components")
             properties = []
-            for base_prop, other_prop in zip(base["properties"], other["properties"], strict=True):
-                if base_prop["name"] != other_prop["name"]:
+            for props in zip(*(row["properties"] for row in rows), strict=True):
+                original, english, erweitert, _ = props
+                if any(prop["name"] != original["name"] for prop in props):
                     raise ValueError("Form variants have different ordered properties")
-                override = {key: other_prop[key] for key in ("wire_type", "value")
-                            if base_prop[key] != other_prop[key]}
-                properties.append({**base_prop, "english": override} if override else base_prop)
+                expanded = english if english == erweitert else original
+                overrides = {name: {key: prop[key] for key in ("wire_type", "value") if prop[key] != inherited[key]}
+                             for name, prop, inherited in (("expanded", expanded, original), *zip(
+                                 list(OVERRIDES)[1:], props[1:], [expanded] * 3, strict=True)) if prop != inherited}
+                properties.append({**original, **overrides})
             result.append({**base, "properties": properties,
-                           "children": merge_rows(base["children"], other["children"])})
+                           "children": merge_rows([row["children"] for row in rows])})
         return result
 
-    if main["omitted_binary_properties"] != english["omitted_binary_properties"]:
+    imports = [models[target] for target in OVERRIDES]
+    if any(model["omitted_binary_properties"] != imports[0]["omitted_binary_properties"] for model in imports):
         raise ValueError("Form variants have different omitted binary properties")
     return {
-        "format": 2,
-        "reference_sha256": {"main": main["reference_sha256"], "english": english["reference_sha256"]},
-        "omitted_binary_properties": main["omitted_binary_properties"],
-        "forms": merge_rows(main["forms"], english["forms"]),
+        "format": 3,
+        "reference_sha256": {target: models[target]["reference_sha256"] for target in OVERRIDES},
+        "omitted_binary_properties": imports[0]["omitted_binary_properties"],
+        "forms": merge_rows([model["forms"] for model in imports]),
     }
 
 
@@ -78,11 +86,14 @@ def component(row: dict, *, target: str = "main") -> dfm.Component:
                     7: dfm.Identifier, 11: dfm.SetOfIdentifiers}
     properties = []
     for prop in row["properties"]:
-        if "english" in prop:
-            override = prop["english"]
+        base = prop
+        for variant in ("expanded", *list(OVERRIDES)[1:]):
+            if variant not in base:
+                continue
+            override = base[variant]
             if not isinstance(override, dict) or not override or override.keys() - {"wire_type", "value"}:
-                raise ValueError(f"Invalid English override for {row['name']}.{prop['name']}")
-            if target == "english":
+                raise ValueError(f"Invalid {variant} override for {row['name']}.{prop['name']}")
+            if variant in OVERRIDES[target]:
                 prop = prop | override
         kind, value = prop["wire_type"], prop["value"]
         if type(kind) is not int:
@@ -106,9 +117,9 @@ def component(row: dict, *, target: str = "main") -> dfm.Component:
 
 
 def forms_from_model(data: dict, *, target: str = "main") -> list[dfm.Component]:
-    if target not in ("main", "english"):
+    if target not in OVERRIDES:
         raise ValueError(f"Unknown form target {target!r}")
-    if data.get("format") != 2:
+    if data.get("format") != 3:
         raise ValueError("Unsupported form source format")
     forms = [component(row, target=target) for row in data["forms"]]
     classes = [form.cls for form in forms]
@@ -133,8 +144,9 @@ def render_index(forms: list[dfm.Component], *, target: str = "main", directory:
     metadata = load_metadata(ROOT)
     bindings = {row.get("name", "").casefold(): (va, row.get("file"))
                 for (owner, va), row in metadata.items() if owner == module}
-    resource_name = "HOLIDAY.RES" if target == "main" else "HOLIDAYE.RES"
-    build_command = "make build" if target == "main" else "./build.sh english"
+    resource_name = {"main": "HOLIDAY.RES", "english": "HOLIDAYE.RES", "erweitert": "HOLIDAYX.RES",
+                     "japan": "HOLIDAYE.RES"}[target]
+    build_command = "make build" if target == "main" else f"./build.sh {target}"
     lines = ["# Form sources", "",
              f"Edit the shared [layouts.json]({link(MODEL)}) model. `.DFM` files are generated snapshots.",
              f"Run `make forms` after editing the model. `{build_command}` compiles these layouts into local `{resource_name}`.",
@@ -231,10 +243,10 @@ def resource(forms: list[dfm.Component], reference: bytes | None = None) -> byte
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=("main", "english"), default="main")
+    parser.add_argument("--target", choices=tuple(OVERRIDES), default="main")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--resource", type=Path, help="write local compiled form resources")
-    parser.add_argument("--import-reference", action="store_true", help="explicitly import both reference layouts, omitting binary properties")
+    parser.add_argument("--import-reference", action="store_true", help="explicitly import all reference layouts, omitting binary properties")
     parser.add_argument("--force", action="store_true", help="replace an existing model during import")
     args = parser.parse_args()
     if args.check and args.resource:
@@ -247,15 +259,15 @@ def main() -> int:
             parser.error("--import-reference excludes --check and --resource")
         if model.exists() and not args.force:
             parser.error("form model already exists; --force is required to replace source edits")
-        imports = []
-        for target in ("main", "english"):
+        imports = {}
+        for target in OVERRIDES:
             data = load_config(root=ROOT, target=target).target_binary.read_bytes()
             omitted = []
             rows = [import_node(root, omitted, root.cls) for _, root, _ in dfm.parse_forms(data)]
-            imports.append({"reference_sha256": hashlib.sha256(data).hexdigest(),
-                            "omitted_binary_properties": omitted, "forms": rows})
-        value = merge_models(*imports)
-        for target in ("main", "english"):
+            imports[target] = {"reference_sha256": hashlib.sha256(data).hexdigest(),
+                               "omitted_binary_properties": omitted, "forms": rows}
+        value = merge_models(imports)
+        for target in OVERRIDES:
             forms_from_model(value, target=target)
         model.parent.mkdir(parents=True, exist_ok=True)
         model.write_text(json.dumps(value, indent=2) + "\n")

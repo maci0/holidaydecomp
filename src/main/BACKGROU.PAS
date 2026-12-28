@@ -16,7 +16,7 @@ procedure CloseOpenMidiPlayer;
 function AVIPlaybackFinished(Player: TMediaPlayer): Boolean;
 {$ENDIF}
 
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
 procedure WriteSessionStateHook(var StateFile: file);
 procedure ReadSessionStateHook(var StateFile: file);
 {$ENDIF}
@@ -50,7 +50,7 @@ const
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   STATEIO, DUMMY, HELP, DATEN, MIDIPLAY, BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN,
   PAUSE, SABOTAGE, GFX, INFOBOXU, GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN,
@@ -129,8 +129,9 @@ end;
 {$ENDIF}
 
 {$F-}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x000201d5 }
+{ ADDRESS: ERWEITERT 0x000201d5 }
 procedure RemoveEventVenueBuildingChoices;
 begin
   BuildMenuForm.RemoveBuildMenuChoice(MAP.TennisArenaIdleTileKind);
@@ -140,6 +141,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00020201 }
+{ ADDRESS: ERWEITERT 0x00020201 }
 { ADDRESS: MAIN 0x000021a0 }
 procedure RemoveScenarioBuildingChoices;
 begin
@@ -173,6 +175,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000202a2 }
+{ ADDRESS: ERWEITERT 0x000202a2 }
 { ADDRESS: MAIN 0x00002241 }
 procedure THintergrund.AppOnActivate(Sender: TObject);
 begin
@@ -182,6 +185,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000202b5 }
+{ ADDRESS: ERWEITERT 0x000202b5 }
 { ADDRESS: MAIN 0x00002254 }
 procedure THintergrund.FormShow(Sender: TObject);
 begin
@@ -190,13 +194,14 @@ begin
     FilmPanel.Hide;
     backgroundimage.Hide;
     Timer1.Interval := 1;
-    Timer1.Tag := {$IFDEF ENGLISH}DATEN.StartupStageConfigureDisplay{$ELSE}DATEN.StartupStageInitResources{$ENDIF};
+    Timer1.Tag := {$IFDEF EXPANDED}DATEN.StartupStageConfigureDisplay{$ELSE}DATEN.StartupStageInitResources{$ENDIF};
     Timer1.Enabled := True;
     DATEN.DeferBackgroundShowToTimer := 0;
   end;
 end;
 
 { ADDRESS: ENGLISH 0x00020591 }
+{ ADDRESS: ERWEITERT 0x00020591 }
 { ADDRESS: MAIN 0x00002466 }
 procedure THintergrund.Timer1Timer(Sender: TObject);
 type
@@ -231,15 +236,15 @@ begin
         TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUp]).LoadFromFile(MAP.BitmapDirectory + 'datUp.bmp');
         TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapScrollUpPressed]).LoadFromFile(
           MAP.BitmapDirectory + 'datUpPr.bmp');
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
         DeactivateWaveMixer;
 {$ENDIF}
-        Timer1.Tag := {$IFDEF ENGLISH}DATEN.StartupStageOpenTitleMidi{$ELSE}DATEN.StartupStageConfigureDisplay{$ENDIF};
+        Timer1.Tag := {$IFDEF EXPANDED}DATEN.StartupStageOpenTitleMidi{$ELSE}DATEN.StartupStageConfigureDisplay{$ENDIF};
         Timer1.Interval := 1;
       end;
     DATEN.StartupStageConfigureDisplay:
       begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
         DeactivateWaveMixer;
 {$ENDIF}
 {$IFDEF PLUS}
@@ -352,12 +357,12 @@ begin
         FilmPanel.Hide;
         Enabled := False;
         backgroundimage.Enabled := False;
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
         GFX.ReleaseFontResources;
         GFX.InitializeFontResources;
 {$ENDIF}
         Timer1.Interval := 10;
-        Timer1.Tag := {$IFDEF ENGLISH}DATEN.StartupStageInitResources{$ELSE}DATEN.StartupStageOpenTitleMidi{$ENDIF};
+        Timer1.Tag := {$IFDEF EXPANDED}DATEN.StartupStageInitResources{$ELSE}DATEN.StartupStageOpenTitleMidi{$ENDIF};
       end;
     DATEN.StartupStageOpenTitleMidi:
       begin
@@ -618,7 +623,7 @@ begin
             DATEN.ScenarioLuxury: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Luxus.his');
             DATEN.ScenarioSurfer: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Surfer.his');
             DATEN.ScenarioEco: LoadSavedGame(MAP.MapScenarioSoundPaths.ScenarioDirectory + 'Oeko.his');
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
             DATEN.ScenarioEastFrisia: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Weltwund.his');
             DATEN.ScenarioCamper: LoadSavedGame(MAP.UpgradeDirectoryPath + 'Camper.his');
             DATEN.ScenarioBedAndBreakfast: LoadSavedGame(MAP.UpgradeDirectoryPath + 'BBonly.his');
@@ -691,8 +696,13 @@ begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
+{$IFDEF ERWEITERT}
+                DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] := 0;
+                MAP.ActorStatusPtr^.AdvertisingLevels[1] := 0;
+                DATEN.RenovationPeriods[0] := 0;
+{$ENDIF}
               end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
             DATEN.ScenarioEastFrisia:
               begin
                 DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
@@ -740,7 +750,7 @@ begin
           GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ClearFinanceAccountValues;
           DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] := 1;
           DATEN.MusicOptionsView.Enabled := 1;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
           case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
             DATEN.ScenarioMoney, DATEN.ScenarioGuests, DATEN.ScenarioKing,
             DATEN.ScenarioLuxury, DATEN.ScenarioSurfer, DATEN.ScenarioEco,
@@ -762,6 +772,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021c3f }
+{ ADDRESS: ERWEITERT 0x00021c51 }
 { ADDRESS: MAIN 0x00003938 }
 procedure THintergrund.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -776,6 +787,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021cbe }
+{ ADDRESS: ERWEITERT 0x00021cd0 }
 { ADDRESS: MAIN 0x000039b7 }
 procedure THintergrund.FilmPanelClick(Sender: TObject);
 begin
@@ -792,6 +804,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021d3d }
+{ ADDRESS: ERWEITERT 0x00021d4f }
 { ADDRESS: MAIN 0x00003a36 }
 procedure THintergrund.backgroundimageClick(Sender: TObject);
 begin
@@ -799,6 +812,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021d54 }
+{ ADDRESS: ERWEITERT 0x00021d66 }
 { ADDRESS: MAIN 0x00003a4d }
 procedure THintergrund.FormCreate(Sender: TObject);
 begin
@@ -806,6 +820,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021d7e }
+{ ADDRESS: ERWEITERT 0x00021d90 }
 { ADDRESS: MAIN 0x00003a77 }
 procedure THintergrund.FormActivate(Sender: TObject);
 begin
@@ -813,6 +828,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00021d95 }
+{ ADDRESS: ERWEITERT 0x00021da7 }
 { ADDRESS: MAIN 0x00003a8e }
 procedure THintergrund.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
@@ -828,7 +844,7 @@ begin
   Action := caFree;
 end;
 
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
 { ADDRESS: MAIN 0x00003aff }
 procedure WriteSessionStateHook(var StateFile: file);
 begin

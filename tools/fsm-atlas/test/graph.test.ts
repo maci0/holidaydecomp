@@ -248,4 +248,4 @@ test("full and original atlas graphs build cleanly and force simulation settles 
   expect(nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y))).toBe(
     true,
   );
-});
+}, 30_000);

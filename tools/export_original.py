@@ -6,7 +6,7 @@
 Resolves the FEATURES conditionals in the Pascal source, keeps the units
 HOLIDAY.DPR still reaches or the function metadata names, and adds the files in
 INCLUDED. DIRECTORY must be new or empty. Fails when feature text is left.
-Unless --no-build is given, a copy of the export then builds both editions and
+Unless --no-build is given, a copy of the export then builds all editions and
 compares them with the original hashes.
 """
 from __future__ import annotations
@@ -27,9 +27,9 @@ FEATURES = {"PLUS", "WIN32"}
 INCLUDED = (
     ".gitignore", ".python-version", "pyproject.toml", "uv.lock", "original/README.md", "layout/main",
     "rebrew-project.toml", "rebrew-functions.toml", "rebrew-data.toml",
-    "src/main", "src/data", "src/forms", "src/runtime", "src/english", "src/holiuvbe",
+    "src/main", "src/data", "src/forms", "src/runtime", "src/english", "src/erweitert", "src/holiuvbe",
     "tools/prepare_build_inputs.py", "tools/gen_forms.py", "tools/unit_names.py",
-    "tools/optimize_executable.py", "tools/build_holiuvbe.py",
+    "tools/optimize_executable.py", "tools/delphi_disc.py", "tools/build_holiuvbe.py",
     "docs/native-format.md", "docs/game-binaries.md", "docs/units.md", "docs/source-layout.md", "docs/forms.md",
     "docs/data-ownership.md", "docs/calling-convention.md", "docs/codegen-patterns.md",
 )
@@ -168,7 +168,7 @@ def unlink_missing(text: str, page: str, files: dict[str, str]) -> str:
 
 
 def build(tree: Path) -> None:
-    """Build both editions in a copy of TREE and compare them with SHA256SUMS."""
+    """Build all editions in a copy of TREE and compare them with SHA256SUMS."""
     (ROOT / "build").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "build", prefix="original-") as temporary:
         copy = Path(temporary) / "tree"

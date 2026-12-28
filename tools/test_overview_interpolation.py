@@ -112,7 +112,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls,Forms;\n"
                                                  + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         daten_source = (ROOT / "src/main/DATEN.PAS").read_text()
-        captions = daten_source[daten_source.index("const\n{$IFDEF ENGLISH}"):daten_source.index("  TContextHintRows =")]
+        captions = daten_source[daten_source.index("const\n{$IFDEF EXPANDED}"):daten_source.index("  TContextHintRows =")]
         (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses Classes,Controls,Forms;\n" + captions + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProbeForm.GetOverviewVerticalThumbY;\n"

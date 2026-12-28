@@ -31,7 +31,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, SESSION, MODEBAR, DATEN, BAUMENU, SCHIRM, ENDE, GFX, INFOBOXU, KOMPASS, MONITOR, LADEN,
   WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
@@ -63,6 +63,7 @@ var
 
 {$F-}
 { ADDRESS: ENGLISH 0x000601d9 }
+{ ADDRESS: ERWEITERT 0x000601d9 }
 { ADDRESS: MAIN 0x00052ad7 }
 function PointInSabotageControl(X, Y: Integer; ControlIndex: ShortInt): Boolean;
 begin
@@ -75,6 +76,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00060226 }
+{ ADDRESS: ERWEITERT 0x00060226 }
 { ADDRESS: MAIN 0x00052b24 }
 procedure TSabowin.Schreibaufpressedbutton(ControlIndex: ShortInt; Caption: string);
 begin
@@ -86,6 +88,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000602a1 }
+{ ADDRESS: ERWEITERT 0x000602a1 }
 { ADDRESS: MAIN 0x00052b9f }
 procedure TSabowin.Schreibaufunpressedbutton(ControlIndex: ShortInt; Caption: string);
 begin
@@ -97,6 +100,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006031a }
+{ ADDRESS: ERWEITERT 0x0006031a }
 { ADDRESS: MAIN 0x00052c18 }
 procedure TSabowin.Malbuttonunpressed(ControlIndex: ShortInt);
 begin
@@ -108,6 +112,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060364 }
+{ ADDRESS: ERWEITERT 0x00060364 }
 { ADDRESS: MAIN 0x00052c62 }
 procedure TSabowin.Malbuttonpressed(ControlIndex: ShortInt);
 var
@@ -134,6 +139,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060469 }
+{ ADDRESS: ERWEITERT 0x00060469 }
 { ADDRESS: MAIN 0x00052d67 }
 procedure TSabowin.SaboimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -183,6 +189,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000605ce }
+{ ADDRESS: ERWEITERT 0x000605ce }
 { ADDRESS: MAIN 0x00052ecc }
 procedure TSabowin.SaboimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -199,6 +206,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060650 }
+{ ADDRESS: ERWEITERT 0x00060650 }
 { ADDRESS: MAIN 0x00052f4e }
 procedure TSabowin.SaboimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -247,6 +255,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006077b }
+{ ADDRESS: ERWEITERT 0x0006077b }
 { ADDRESS: MAIN 0x00053079 }
 procedure TSabowin.Textefestlegen;
 var
@@ -330,6 +339,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060ad2 }
+{ ADDRESS: ERWEITERT 0x00060ad2 }
 { ADDRESS: MAIN 0x000533d0 }
 procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var
@@ -349,6 +359,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060ba4 }
+{ ADDRESS: ERWEITERT 0x00060ba4 }
 { ADDRESS: MAIN 0x000534a2 }
 procedure TSabowin.FormShow(Sender: TObject);
 var
@@ -385,6 +396,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060cf0 }
+{ ADDRESS: ERWEITERT 0x00060cf0 }
 { ADDRESS: MAIN 0x000535ee }
 procedure TSabowin.FormHide(Sender: TObject);
 begin
@@ -394,6 +406,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060d21 }
+{ ADDRESS: ERWEITERT 0x00060d21 }
 { ADDRESS: MAIN 0x0005361f }
 procedure LoadSabotageData;
 var
@@ -448,6 +461,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00060ffa }
+{ ADDRESS: ERWEITERT 0x00060ffa }
 { ADDRESS: MAIN 0x000538f8 }
 procedure FreeSabotageData;
 begin
@@ -459,6 +473,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006104e }
+{ ADDRESS: ERWEITERT 0x0006104e }
 { ADDRESS: MAIN 0x0005394c }
 procedure TSabowin.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin

@@ -46,11 +46,11 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `COMMONTX.InitializeCommonTextResources` | [`GAMELOAD.PAS:263`](../../../../src/main/GAMELOAD.PAS#L263) |
-| 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GAMELOAD.PAS:303`](../../../../src/main/GAMELOAD.PAS#L303) |
-| 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GAMELOAD.PAS:246`](../../../../src/main/GAMELOAD.PAS#L246) |
-| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `MIDIPLAY.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:248`](../../../../src/main/GAMELOAD.PAS#L248) |
-| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `MIDIPLAY.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GAMELOAD.PAS:318`](../../../../src/main/GAMELOAD.PAS#L318) |
+| 0 | Unallocated | initialize |  | Base resources | Initialize grids, the coordinate mapping, fonts and the wave mixer. |  | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` `COMMONTX.InitializeCommonTextResources` | [`GAMELOAD.PAS:273`](../../../../src/main/GAMELOAD.PAS#L273) |
+| 1 | Base resources | load |  | Session bitmaps | Load game data tables and bitmap assets, then report 50 percent. |  | `LoadGameDataTables` `LoadGameBitmaps` | [`GAMELOAD.PAS:316`](../../../../src/main/GAMELOAD.PAS#L316) |
+| 2 | Session bitmaps | automatic |  | Session renderer | Allocate render tables after the subsystem initialization reaches the rendering stage. |  | `DARSTELL.AllocateAndLoadRenderTables` | [`GAMELOAD.PAS:255`](../../../../src/main/GAMELOAD.PAS#L255) |
+| 3 | Session renderer | automatic |  | Session ready | Finish subsystem startup and report 100 percent. |  | `SOUND.AllocateSabotageAndBuildingEventBuffers` `MIDIPLAY.ResetMidiPlaylist` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:257`](../../../../src/main/GAMELOAD.PAS#L257) |
+| 4 | Session ready | release |  | Released | Close MIDI, free render tables and bitmaps, and shut down the application resources. |  | `MIDIPLAY.CloseMidiPlayer` `SOUND.FreeSabotageBuffer` `DARSTELL.FreeRenderTables` `ReleaseGameResources` | [`GAMELOAD.PAS:332`](../../../../src/main/GAMELOAD.PAS#L332) |
 
 ## Events
 

@@ -243,7 +243,7 @@ function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, DARSTELL, {$ENDIF}
   WINPROCS, SESSION, MODEBAR, DATEN, SCHIRM, ENDE, GFX, WAVEFX, SOUND, MAP;
 {$ELSE}
@@ -257,6 +257,7 @@ var
   OwnerPaletteIndices: array[-3..8] of Byte absolute EndingFinanceColorState;
 
 { ADDRESS: ENGLISH 0x001802e9 }
+{ ADDRESS: ERWEITERT 0x001802e9 }
 { ADDRESS: MAIN 0x001702e9 }
 function TUebersichtsmap2.HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt): Byte;
 begin
@@ -268,6 +269,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018038d }
+{ ADDRESS: ERWEITERT 0x0018038d }
 { ADDRESS: MAIN 0x0017038d }
 procedure TUebersichtsmap2.OverviewPixelsToMapCell(PixelX, PixelY: Integer;
   var CellX, CellY, PixelRemainderX, PixelRemainderY: Integer);
@@ -282,6 +284,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180422 }
+{ ADDRESS: ERWEITERT 0x00180422 }
 { ADDRESS: MAIN 0x00170422 }
 function TUebersichtsmap2.ProjectOverviewPixelX(CellX, CellY: Word): Word;
 begin
@@ -289,6 +292,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180443 }
+{ ADDRESS: ERWEITERT 0x00180443 }
 { ADDRESS: MAIN 0x00170443 }
 function TUebersichtsmap2.ProjectOverviewPixelY(CellX, CellY: Word): Word;
 begin
@@ -296,6 +300,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018045f }
+{ ADDRESS: ERWEITERT 0x0018045f }
 { ADDRESS: MAIN 0x0017045f }
 function GetOwnershipReliefAtlasX(CellX, CellY: Word): Word;
 begin
@@ -307,6 +312,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001804b1 }
+{ ADDRESS: ERWEITERT 0x001804b1 }
 { ADDRESS: MAIN 0x001704b1 }
 function GetOwnershipReliefAtlasY(CellX, CellY: Word): Word;
 begin
@@ -327,6 +333,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001805f8 }
+{ ADDRESS: ERWEITERT 0x001805f8 }
 { ADDRESS: MAIN 0x001705f8 }
 function GetOwnershipSlopeAtlasX(CellX, CellY: Word): Word;
 begin
@@ -345,6 +352,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180684 }
+{ ADDRESS: ERWEITERT 0x00180684 }
 { ADDRESS: MAIN 0x00170684 }
 function GetOwnershipSlopeAtlasY(CellX, CellY: Word): Word;
 begin
@@ -363,6 +371,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180786 }
+{ ADDRESS: ERWEITERT 0x00180786 }
 { ADDRESS: MAIN 0x00170786 }
 function GetTerrainReliefAtlasX(CellX, CellY: Word): Word;
 begin
@@ -375,6 +384,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001807df }
+{ ADDRESS: ERWEITERT 0x001807df }
 { ADDRESS: MAIN 0x001707df }
 function GetTerrainReliefAtlasY(CellX, CellY: Word): Word;
 begin
@@ -390,6 +400,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001808a8 }
+{ ADDRESS: ERWEITERT 0x001808a8 }
 { ADDRESS: MAIN 0x001708a8 }
 function GetTerrainSlopeAtlasX(CellX, CellY: Word): Word;
 begin
@@ -405,6 +416,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180934 }
+{ ADDRESS: ERWEITERT 0x00180934 }
 { ADDRESS: MAIN 0x00170934 }
 function GetTerrainSlopeAtlasY(CellX, CellY: Word): Word;
 begin
@@ -416,6 +428,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018098c }
+{ ADDRESS: ERWEITERT 0x0018098c }
 { ADDRESS: MAIN 0x0017098c }
 function GetStructureReliefAtlasX(CellX, CellY: Word): Word;
 begin
@@ -429,6 +442,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180a0a }
+{ ADDRESS: ERWEITERT 0x00180a0a }
 { ADDRESS: MAIN 0x00170a0a }
 function GetStructureReliefAtlasY(CellX, CellY: Word): Word;
 begin
@@ -456,6 +470,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180b57 }
+{ ADDRESS: ERWEITERT 0x00180b57 }
 { ADDRESS: MAIN 0x00170b57 }
 function GetStructureSlopeAtlasX(CellX, CellY: Word): Word;
 begin
@@ -476,6 +491,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180c10 }
+{ ADDRESS: ERWEITERT 0x00180c10 }
 { ADDRESS: MAIN 0x00170c10 }
 function GetStructureSlopeAtlasY(CellX, CellY: Word): Word;
 begin
@@ -501,6 +517,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180d18 }
+{ ADDRESS: ERWEITERT 0x00180d18 }
 { ADDRESS: MAIN 0x00170d18 }
 function GetCoarseValuesAtlasX(CellX, CellY: Word): Word;
 begin
@@ -508,6 +525,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180d28 }
+{ ADDRESS: ERWEITERT 0x00180d28 }
 { ADDRESS: MAIN 0x00170d28 }
 function GetCoarseValuesAtlasY(CellX, CellY: Word): Word;
 begin
@@ -515,6 +533,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180d53 }
+{ ADDRESS: ERWEITERT 0x00180d53 }
 { ADDRESS: MAIN 0x00170d53 }
 function GetTileRatingAtlasX(CellX, CellY: Word): Word;
 begin
@@ -522,6 +541,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180d63 }
+{ ADDRESS: ERWEITERT 0x00180d63 }
 { ADDRESS: MAIN 0x00170d63 }
 function GetTileRatingAtlasY(CellX, CellY: Word): Word;
 begin
@@ -532,6 +552,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180dc2 }
+{ ADDRESS: ERWEITERT 0x00180dc2 }
 { ADDRESS: MAIN 0x00170dc2 }
 function GetStructureClassesAtlasX(CellX, CellY: Word): Word;
 begin
@@ -539,6 +560,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180dd2 }
+{ ADDRESS: ERWEITERT 0x00180dd2 }
 { ADDRESS: MAIN 0x00170dd2 }
 function GetStructureClassesAtlasY(CellX, CellY: Word): Word;
 begin
@@ -573,6 +595,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00180eeb }
+{ ADDRESS: ERWEITERT 0x00180eeb }
 { ADDRESS: MAIN 0x00170eeb }
 procedure TUebersichtsmap2.BlitOverviewTiles(LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
   AtlasX, AtlasY: TOverviewAtlasLookup);
@@ -641,6 +664,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001811b4 }
+{ ADDRESS: ERWEITERT 0x001811b4 }
 { ADDRESS: MAIN 0x001711b4 }
 procedure TUebersichtsmap2.DrawOverviewOwnershipRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -649,6 +673,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001811e1 }
+{ ADDRESS: ERWEITERT 0x001811e1 }
 { ADDRESS: MAIN 0x001711e1 }
 procedure TUebersichtsmap2.DrawOverviewStructureRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -657,6 +682,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018120e }
+{ ADDRESS: ERWEITERT 0x0018120e }
 { ADDRESS: MAIN 0x0017120e }
 procedure TUebersichtsmap2.DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -665,6 +691,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018123b }
+{ ADDRESS: ERWEITERT 0x0018123b }
 { ADDRESS: MAIN 0x0017123b }
 procedure TUebersichtsmap2.DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -673,6 +700,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181268 }
+{ ADDRESS: ERWEITERT 0x00181268 }
 { ADDRESS: MAIN 0x00171268 }
 procedure TUebersichtsmap2.DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -681,6 +709,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181295 }
+{ ADDRESS: ERWEITERT 0x00181295 }
 { ADDRESS: MAIN 0x00171295 }
 procedure TUebersichtsmap2.DrawOverviewTerrainRelief(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -689,6 +718,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001812c2 }
+{ ADDRESS: ERWEITERT 0x001812c2 }
 { ADDRESS: MAIN 0x001712c2 }
 procedure TUebersichtsmap2.DrawOverviewStructureSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -697,6 +727,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001812ef }
+{ ADDRESS: ERWEITERT 0x001812ef }
 { ADDRESS: MAIN 0x001712ef }
 procedure TUebersichtsmap2.DrawOverviewOwnershipSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -705,6 +736,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018131c }
+{ ADDRESS: ERWEITERT 0x0018131c }
 { ADDRESS: MAIN 0x0017131c }
 procedure TUebersichtsmap2.DrawOverviewTerrainSlopes(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -787,6 +819,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00181349 }
+{ ADDRESS: ERWEITERT 0x00181349 }
 { ADDRESS: MAIN 0x00171349 }
 procedure TUebersichtsmap2.DrawOverviewViewportOutline;
 var
@@ -835,6 +868,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181485 }
+{ ADDRESS: ERWEITERT 0x00181485 }
 { ADDRESS: MAIN 0x00171485 }
 procedure TUebersichtsmap2.EraseOverviewViewportOutline;
 var
@@ -860,6 +894,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181504 }
+{ ADDRESS: ERWEITERT 0x00181504 }
 { ADDRESS: MAIN 0x00171504 }
 procedure TUebersichtsmap2.RefreshOverviewMapArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -868,6 +903,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181534 }
+{ ADDRESS: ERWEITERT 0x00181534 }
 { ADDRESS: MAIN 0x00171534 }
 procedure TUebersichtsmap2.RefreshOverviewTileRatingArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -879,6 +915,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181564 }
+{ ADDRESS: ERWEITERT 0x00181564 }
 { ADDRESS: MAIN 0x00171564 }
 procedure TUebersichtsmap2.RefreshOverviewPlacementArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -887,6 +924,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181594 }
+{ ADDRESS: ERWEITERT 0x00181594 }
 { ADDRESS: MAIN 0x00171594 }
 procedure TUebersichtsmap2.RefreshOverviewRemovalArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -895,6 +933,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001815c4 }
+{ ADDRESS: ERWEITERT 0x001815c4 }
 { ADDRESS: MAIN 0x001715c4 }
 procedure TUebersichtsmap2.RefreshOverviewCoarseValueArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -903,6 +942,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001815f4 }
+{ ADDRESS: ERWEITERT 0x001815f4 }
 { ADDRESS: MAIN 0x001715f4 }
 procedure TUebersichtsmap2.RefreshOverviewRouteArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -911,6 +951,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181624 }
+{ ADDRESS: ERWEITERT 0x00181624 }
 { ADDRESS: MAIN 0x00171624 }
 procedure TUebersichtsmap2.RefreshOverviewChangedArea(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -919,6 +960,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181654 }
+{ ADDRESS: ERWEITERT 0x00181654 }
 { ADDRESS: MAIN 0x00171654 }
 procedure TUebersichtsmap2.RefreshOverviewLayers1To4Area(FirstCellX, FirstCellY, LastCellX, LastCellY: Word);
 begin
@@ -927,6 +969,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181684 }
+{ ADDRESS: ERWEITERT 0x00181684 }
 { ADDRESS: MAIN 0x00171684 }
 procedure TUebersichtsmap2.RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
   ExpandLayerBounds: Byte);
@@ -970,6 +1013,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001816fa }
+{ ADDRESS: ERWEITERT 0x001816fa }
 { ADDRESS: MAIN 0x001716fa }
 procedure TUebersichtsmap2.DrawOverviewPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -978,6 +1022,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018171b }
+{ ADDRESS: ERWEITERT 0x0018171b }
 { ADDRESS: MAIN 0x0017171b }
 procedure TUebersichtsmap2.DrawOverviewExposedPixels(LeftPixel, TopPixel, RightPixel, BottomPixel: Word);
 begin
@@ -986,6 +1031,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018173e }
+{ ADDRESS: ERWEITERT 0x0018173e }
 { ADDRESS: MAIN 0x0017173e }
 procedure TUebersichtsmap2.RedrawOverviewPixelRect(LayerMask: Byte; LeftPixel, TopPixel, RightPixel, BottomPixel: Word;
   ExpandLayerBounds: Byte);
@@ -995,6 +1041,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181765 }
+{ ADDRESS: ERWEITERT 0x00181765 }
 { ADDRESS: MAIN 0x00171765 }
 procedure TUebersichtsmap2.RedrawOverviewPixelsWithOutline(Layers: TOverviewLayerMask;
   LeftPixel, TopPixel, RightPixel, BottomPixel: Word; ExpandLayerBounds, EraseOldOutline: Byte);
@@ -1029,6 +1076,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001817cf }
+{ ADDRESS: ERWEITERT 0x001817cf }
 { ADDRESS: MAIN 0x001717cf }
 procedure TUebersichtsmap2.DrawOverviewPixelsForActiveLayer(Layers: TOverviewLayerMask;
   LeftPixel, TopPixel, RightPixel, BottomPixel: Word; ExpandLayerBounds: Byte);
@@ -1077,6 +1125,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181a49 }
+{ ADDRESS: ERWEITERT 0x00181a49 }
 { ADDRESS: MAIN 0x00171a49 }
 procedure TUebersichtsmap2.RedrawWholeOverview;
 begin
@@ -1085,6 +1134,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181a6e }
+{ ADDRESS: ERWEITERT 0x00181a6e }
 { ADDRESS: MAIN 0x00171a6e }
 procedure TUebersichtsmap2.PanOverviewMap(DeltaX, DeltaY: Integer);
 var
@@ -1118,6 +1168,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181c74 }
+{ ADDRESS: ERWEITERT 0x00181c74 }
 { ADDRESS: MAIN 0x00171c74 }
 procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1138,6 +1189,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181d21 }
+{ ADDRESS: ERWEITERT 0x00181d21 }
 { ADDRESS: MAIN 0x00171d21 }
 procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1168,6 +1220,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181e25 }
+{ ADDRESS: ERWEITERT 0x00181e25 }
 { ADDRESS: MAIN 0x00171e25 }
 procedure TUebersichtsmap2.SyncOverviewScrollThumbs;
 begin
@@ -1176,6 +1229,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181e4a }
+{ ADDRESS: ERWEITERT 0x00181e4a }
 { ADDRESS: MAIN 0x00171e4a }
 procedure TUebersichtsmap2.InitializeOverviewVerticalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Word);
 begin
@@ -1186,6 +1240,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181e73 }
+{ ADDRESS: ERWEITERT 0x00181e73 }
 { ADDRESS: MAIN 0x00171e73 }
 procedure TUebersichtsmap2.SetOverviewVerticalThumb(Value: Word);
 begin
@@ -1195,6 +1250,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181e96 }
+{ ADDRESS: ERWEITERT 0x00181e96 }
 { ADDRESS: MAIN 0x00171e96 }
 function TUebersichtsmap2.GetOverviewVerticalThumbY: LongInt;
 var
@@ -1211,6 +1267,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00181f52 }
+{ ADDRESS: ERWEITERT 0x00181f52 }
 { ADDRESS: MAIN 0x00171f52 }
 function TUebersichtsmap2.OverviewVerticalThumbYToScrollValue(ThumbY: LongInt): LongInt;
 var
@@ -1227,6 +1284,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018200e }
+{ ADDRESS: ERWEITERT 0x0018200e }
 { ADDRESS: MAIN 0x0017200e }
 procedure TUebersichtsmap2.DrawOverviewVerticalThumb;
 var
@@ -1240,6 +1298,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001820a5 }
+{ ADDRESS: ERWEITERT 0x001820a5 }
 { ADDRESS: MAIN 0x001720a5 }
 procedure TUebersichtsmap2.EraseOverviewVerticalThumb;
 begin
@@ -1250,6 +1309,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001820f2 }
+{ ADDRESS: ERWEITERT 0x001820f2 }
 { ADDRESS: MAIN 0x001720f2 }
 procedure TUebersichtsmap2.StepOverviewVerticalScroll(ScrollDelta: Integer);
 var
@@ -1267,6 +1327,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018216e }
+{ ADDRESS: ERWEITERT 0x0018216e }
 { ADDRESS: MAIN 0x0017216e }
 procedure TUebersichtsmap2.NSScrolltimerTimer(Sender: TObject);
 begin
@@ -1280,6 +1341,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001821c7 }
+{ ADDRESS: ERWEITERT 0x001821c7 }
 { ADDRESS: MAIN 0x001721c7 }
 procedure TUebersichtsmap2.StartOverviewVerticalScroll(Direction: Integer);
 begin
@@ -1289,6 +1351,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001821fa }
+{ ADDRESS: ERWEITERT 0x001821fa }
 { ADDRESS: MAIN 0x001721fa }
 procedure TUebersichtsmap2.StopOverviewVerticalScroll;
 begin
@@ -1298,6 +1361,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018222b }
+{ ADDRESS: ERWEITERT 0x0018222b }
 { ADDRESS: MAIN 0x0017222b }
 procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1347,6 +1411,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00182421 }
+{ ADDRESS: ERWEITERT 0x00182421 }
 { ADDRESS: MAIN 0x00172421 }
 procedure TUebersichtsmap2.NSScrollbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -1370,6 +1435,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001824a1 }
+{ ADDRESS: ERWEITERT 0x001824a1 }
 { ADDRESS: MAIN 0x001724a1 }
 procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1398,6 +1464,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018257f }
+{ ADDRESS: ERWEITERT 0x0018257f }
 { ADDRESS: MAIN 0x0017257f }
 procedure TUebersichtsmap2.InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Integer);
 begin
@@ -1408,6 +1475,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001825a8 }
+{ ADDRESS: ERWEITERT 0x001825a8 }
 { ADDRESS: MAIN 0x001725a8 }
 procedure TUebersichtsmap2.SetOverviewHorizontalThumb(Value: Integer);
 begin
@@ -1417,6 +1485,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001825cb }
+{ ADDRESS: ERWEITERT 0x001825cb }
 { ADDRESS: MAIN 0x001725cb }
 function TUebersichtsmap2.GetOverviewHorizontalThumbX: LongInt;
 var
@@ -1434,6 +1503,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001826a8 }
+{ ADDRESS: ERWEITERT 0x001826a8 }
 { ADDRESS: MAIN 0x001726a8 }
 function TUebersichtsmap2.OverviewHorizontalThumbXToScrollValue(ThumbX: LongInt): LongInt;
 var
@@ -1451,6 +1521,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00182785 }
+{ ADDRESS: ERWEITERT 0x00182785 }
 { ADDRESS: MAIN 0x00172785 }
 procedure TUebersichtsmap2.DrawOverviewHorizontalThumb;
 var
@@ -1468,6 +1539,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018281c }
+{ ADDRESS: ERWEITERT 0x0018281c }
 { ADDRESS: MAIN 0x0017281c }
 procedure TUebersichtsmap2.EraseOverviewHorizontalThumb;
 begin
@@ -1478,6 +1550,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00182869 }
+{ ADDRESS: ERWEITERT 0x00182869 }
 { ADDRESS: MAIN 0x00172869 }
 procedure TUebersichtsmap2.StepOverviewHorizontalScroll(ScrollDelta: Integer);
 var
@@ -1495,6 +1568,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001828e5 }
+{ ADDRESS: ERWEITERT 0x001828e5 }
 { ADDRESS: MAIN 0x001728e5 }
 procedure TUebersichtsmap2.WOScrolltimerTimer(Sender: TObject);
 begin
@@ -1508,6 +1582,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018293e }
+{ ADDRESS: ERWEITERT 0x0018293e }
 { ADDRESS: MAIN 0x0017293e }
 procedure TUebersichtsmap2.StartOverviewHorizontalScroll(Direction: Integer);
 begin
@@ -1517,6 +1592,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00182971 }
+{ ADDRESS: ERWEITERT 0x00182971 }
 { ADDRESS: MAIN 0x00172971 }
 procedure TUebersichtsmap2.StopOverviewHorizontalScroll;
 begin
@@ -1526,6 +1602,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001829a2 }
+{ ADDRESS: ERWEITERT 0x001829a2 }
 { ADDRESS: MAIN 0x001729a2 }
 procedure TUebersichtsmap2.MenubildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1635,6 +1712,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00182e01 }
+{ ADDRESS: ERWEITERT 0x00182e01 }
 { ADDRESS: MAIN 0x00172e01 }
 procedure TUebersichtsmap2.MenubildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -1655,6 +1733,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00182e99 }
+{ ADDRESS: ERWEITERT 0x00182e99 }
 { ADDRESS: MAIN 0x00172e99 }
 procedure TUebersichtsmap2.MenubildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1698,6 +1777,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018303e }
+{ ADDRESS: ERWEITERT 0x0018303e }
 { ADDRESS: MAIN 0x0017303e }
 procedure TUebersichtsmap2.SelectOverviewLayer(ControlIndex: ShortInt);
 var
@@ -1743,6 +1823,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001831f8 }
+{ ADDRESS: ERWEITERT 0x001831f8 }
 { ADDRESS: MAIN 0x001731f8 }
 procedure TUebersichtsmap2.RestoreOverviewControlBitmap(var Image: TImage; ControlIndex: ShortInt; var Bitmap: TBitmap);
 var
@@ -1765,6 +1846,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183363 }
+{ ADDRESS: ERWEITERT 0x00183363 }
 { ADDRESS: MAIN 0x00173363 }
 procedure TUebersichtsmap2.SetOverviewImageBounds(Image: TImage; ControlIndex: ShortInt);
 begin
@@ -1782,6 +1864,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0018346a }
+{ ADDRESS: ERWEITERT 0x0018346a }
 { ADDRESS: MAIN 0x0017346a }
 procedure TUebersichtsmap2.CopyOverviewImageBackground(var Image: TImage; ControlIndex: ShortInt; var Bitmap: TBitmap);
 var
@@ -1802,6 +1885,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183553 }
+{ ADDRESS: ERWEITERT 0x00183553 }
 { ADDRESS: MAIN 0x00173553 }
 procedure TUebersichtsmap2.LayoutOverviewControls;
 begin
@@ -1841,6 +1925,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001837f5 }
+{ ADDRESS: ERWEITERT 0x001837f5 }
 { ADDRESS: MAIN 0x001737f5 }
 procedure TUebersichtsmap2.MapBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
@@ -1888,6 +1973,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001839b1 }
+{ ADDRESS: ERWEITERT 0x001839b1 }
 { ADDRESS: MAIN 0x001739b1 }
 procedure TUebersichtsmap2.MapBildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -1919,6 +2005,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183aab }
+{ ADDRESS: ERWEITERT 0x00183aab }
 { ADDRESS: MAIN 0x00173aab }
 procedure TUebersichtsmap2.MapBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1926,6 +2013,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183ac3 }
+{ ADDRESS: ERWEITERT 0x00183ac3 }
 { ADDRESS: MAIN 0x00173ac3 }
 procedure TUebersichtsmap2.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
@@ -1980,6 +2068,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183c9b }
+{ ADDRESS: ERWEITERT 0x00183c9b }
 { ADDRESS: MAIN 0x00173c9b }
 procedure TUebersichtsmap2.UeberschriftbildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1995,6 +2084,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183d2b }
+{ ADDRESS: ERWEITERT 0x00183d2b }
 { ADDRESS: MAIN 0x00173d2b }
 procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -2031,6 +2121,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183e73 }
+{ ADDRESS: ERWEITERT 0x00183e73 }
 { ADDRESS: MAIN 0x00173e73 }
 procedure TUebersichtsmap2.ResizeOverviewForLayout;
 begin
@@ -2043,6 +2134,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183eee }
+{ ADDRESS: ERWEITERT 0x00183eee }
 { ADDRESS: MAIN 0x00173eee }
 procedure TUebersichtsmap2.DrawOverviewCloseCaption;
 begin
@@ -2055,6 +2147,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183f7f }
+{ ADDRESS: ERWEITERT 0x00183f7f }
 { ADDRESS: MAIN 0x00173f7f }
 procedure TUebersichtsmap2.CloseOverviewWindow;
 begin
@@ -2065,6 +2158,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00183fab }
+{ ADDRESS: ERWEITERT 0x00183fab }
 { ADDRESS: MAIN 0x00173fab }
 procedure TUebersichtsmap2.ResetOverviewToLargeLayout;
 begin
@@ -2088,6 +2182,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00184079 }
+{ ADDRESS: ERWEITERT 0x00184079 }
 { ADDRESS: MAIN 0x00174079 }
 procedure TUebersichtsmap2.ActivateOverviewWindow;
 begin
@@ -2113,6 +2208,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001841ad }
+{ ADDRESS: ERWEITERT 0x001841ad }
 { ADDRESS: MAIN 0x001741ad }
 procedure TUebersichtsmap2.LoadOverviewCaptionsAndBounds;
 type
@@ -2188,6 +2284,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00184538 }
+{ ADDRESS: ERWEITERT 0x00184538 }
 { ADDRESS: MAIN 0x00174538 }
 procedure TUebersichtsmap2.InitializeOverviewWindow;
 begin
@@ -2255,6 +2352,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00184b29 }
+{ ADDRESS: ERWEITERT 0x00184b29 }
 { ADDRESS: MAIN 0x00174b29 }
 procedure TUebersichtsmap2.ReleaseOverviewWindowAssets;
 begin
@@ -2280,11 +2378,13 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00184c95 }
+{ ADDRESS: ERWEITERT 0x00184c95 }
 { ADDRESS: MAIN 0x00174c95 }
 procedure TUebersichtsmap2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 
 {$F-}
   { ADDRESS: ENGLISH 0x00184c59 }
+  { ADDRESS: ERWEITERT 0x00184c59 }
   { ADDRESS: MAIN 0x00174c59 }
   procedure PanOverviewFromKeyboard(DeltaX, DeltaY: Integer);
   begin
@@ -2331,6 +2431,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00184e34 }
+{ ADDRESS: ERWEITERT 0x00184e34 }
 { ADDRESS: MAIN 0x00174e34 }
 procedure TUebersichtsmap2.WriteOverviewWindowState(var Stream: file);
 begin
@@ -2371,6 +2472,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001850de }
+{ ADDRESS: ERWEITERT 0x001850de }
 { ADDRESS: MAIN 0x001750de }
 procedure TUebersichtsmap2.ReadOverviewWindowState(var Stream: file);
 begin

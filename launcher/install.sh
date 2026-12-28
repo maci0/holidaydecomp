@@ -5,11 +5,14 @@ set -eu
 
 usage() {
     cat >&2 <<'TEXT'
-Usage: launcher/install.sh TARGET SOURCE [SOURCE...] [--TYPE=original|free ...]
+Usage: launcher/install.sh TARGET SOURCE [SOURCE...] [--edition=NAME] [--TYPE=original|free ...]
 
 TARGET   a new folder for the game
 SOURCE   an ISO image, a CD's folder, an installed copy, or the free assets
          (a holiday-free-data checkout or a folder prepared from it)
+--edition
+         the CD to use of several: german (1996), expanded (German, 1997),
+         english, or all for both languages (default)
 --TYPE   graphics, movies, sound, music, speech, rules or all
          Original files are the default when a SOURCE has them.
 TEXT
@@ -20,7 +23,7 @@ for tool in wine winepath realpath mktemp; do
     command -v "$tool" >/dev/null 2>&1 || { echo "Missing required command: $tool" >&2; exit 1; }
 done
 programs=$(CDPATH='' cd -- "$(dirname -- "$0")/../dist" && pwd) || { echo 'Run make win32 and make launcher first.' >&2; exit 1; }
-for name in INSTALL.EXE HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
+for name in INSTALL.EXE HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32X.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     [ -f "$programs/$name" ] || { echo "dist/$name is missing. Run make win32 and make launcher first." >&2; exit 1; }
 done
 export WINEDEBUG="${WINEDEBUG:--all}"
@@ -37,7 +40,7 @@ while [ "$count" -gt 0 ]; do
     shift
     count=$((count - 1))
     case "$argument" in
-        --graphics=*|--movies=*|--sound=*|--music=*|--speech=*|--rules=*|--all=*)
+        --edition=*|--graphics=*|--movies=*|--sound=*|--music=*|--speech=*|--rules=*|--all=*)
             set -- "$@" "/${argument#--}"
             ;;
         -*) usage ;;

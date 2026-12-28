@@ -171,7 +171,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIsNotNone(body)
         self.assertIn(
             "begin\n  {$I-}\n  Assign(CaptionFile, "
-            "{$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF}"
+            "{$IFDEF EXPANDED}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF}"
             " + 'Sonstige.txt');\n  Reset(CaptionFile);",
             body,
         )
@@ -186,7 +186,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_common_menu_caption_views_share_target_counts_without_storage(self) -> None:
         types = _unit("DATEN")
-        self.assertIn("{$IFDEF ENGLISH}\n  CommonMenuCaptionCount = 25;\n  FileMenuBoundsCount = 23;\n"
+        self.assertIn("{$IFDEF EXPANDED}\n  CommonMenuCaptionCount = 25;\n  FileMenuBoundsCount = 23;\n"
                       "{$ELSE}\n  CommonMenuCaptionCount = 24;\n  FileMenuBoundsCount = 21;\n{$ENDIF}", types)
         self.assertIn("EndMenuBoundsOffset = FileMenuBoundsCount * 8;", types)
         map_types = _unit("MAP")
@@ -221,7 +221,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                     elif all(parent and active for parent, active in stack):
                         out.append(line)
                 return "\n".join(out)
-            return eval_for({"ENGLISH"}), eval_for(set())
+            return eval_for({"EXPANDED", "ENGLISH"}), eval_for(set())
 
         datmenu_en, datmenu_de = variants(_unit("DATMENU"))
 
@@ -258,7 +258,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("DeleteSelectedMapFile", main_up)
         self.assertIn("if IsFileMenuRegionHit(X, Y, FileMenuRegionNewGameHit) then DATEN.ReturnToStartMenu;", up)
         key_body = _method("TDateimenue", "FormKeyDown")
-        guarded_delete = "{$IFDEF ENGLISH}\n      Ord('D'): DeleteSelectedMapFile;\n{$ENDIF}"
+        guarded_delete = "{$IFDEF EXPANDED}\n      Ord('D'): DeleteSelectedMapFile;\n{$ENDIF}"
         self.assertEqual(key_body.count(guarded_delete), 1)
         key = key_body.replace(guarded_delete, "      Ord('D'): DeleteSelectedMapFile;")
         main_key = key_body.replace(guarded_delete, "")

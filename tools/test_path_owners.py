@@ -161,7 +161,7 @@ begin
  Captured[0]:=Ofs(MAP.MapScenarioSoundPathStorage); Captured[1]:=SizeOf(MAP.MapScenarioSoundPathStorage);
  Captured[2]:=Ofs(MAP.MapScenarioSoundPathStorage[$2C]); Captured[3]:=Ofs(MAP.MapScenarioSoundPathStorage[$BE]);
  Captured[4]:=Ofs(MAP.MapScenarioSoundPathStorage[$150]);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
  Captured[5]:=Ofs(MAP.UpgradeDirectoryPath); Captured[6]:=SizeOf(MAP.UpgradeDirectoryPath);
 {$ELSE}
  Captured[5]:=$FFFF; Captured[6]:=$FFFF;
@@ -287,7 +287,7 @@ begin
  StartCaptured[16]:=Ofs(MAP.StartScenarioDescriptions[3]);
  StartCaptured[17]:=Ofs(MAP.StartScenarioDescriptions[4]);
  StartCaptured[18]:=Ofs(MAP.StartScenarioDescriptions[5]);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
  StartCaptured[19]:=Ofs(MAP.StartScenarioDescriptions[6]);
  StartCaptured[20]:=Ofs(MAP.StartScenarioDescriptions[7]);
  StartCaptured[21]:=Ofs(MAP.StartScenarioDescriptions[8]);
@@ -309,7 +309,7 @@ begin
  MAP.StartScenarioDescriptions[3]:=PathText;
  MAP.StartScenarioDescriptions[4]:=PathText;
  MAP.StartScenarioDescriptions[5]:=PathText;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
  MAP.StartScenarioDescriptions[6]:=PathText;
  MAP.StartScenarioDescriptions[7]:=PathText;
  MAP.StartScenarioDescriptions[8]:=PathText;
@@ -342,7 +342,7 @@ begin
  PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$2C])^:=PathText;
  PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$BE])^:=PathText;
  PDirectoryPath(@MAP.MapScenarioSoundPathStorage[$150])^:=PathText;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
  MAP.UpgradeDirectoryPath:=PathText;
 {$ENDIF}
  MAP.PendingGeneratedMapFileName:=PathText;

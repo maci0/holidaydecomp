@@ -21,7 +21,7 @@ type
   PNativeFileNameInput = ^TNativeFileNameInput;
   TNativeFileNameInput = object(TFileNameInput) end;
 const
-  FileEndMenuBoundsBytes: array[0..{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}] of Byte = (
+  FileEndMenuBoundsBytes: array[0..{$IFDEF EXPANDED}205{$ELSE}189{$ENDIF}] of Byte = (
     $00, $00, $00, $00, $C9, $00, $D1, $00, $00, $00, $00, $00, $0F, $00, $0F, $00, $10, $00,
     $00, $00, $C9, $00, $0F, $00, $61, $00, $2E, $00, $C0, $00, $92, $00, $82, $00, $19, $00,
     $9D, $00, $29, $00, $82, $00, $19, $00, $9D, $00, $29, $00, $82, $00, $9F, $00, $9D, $00,
@@ -30,7 +30,7 @@ const
     $47, $00, $55, $00, $59, $00, $08, $00, $5A, $00, $58, $00, $6C, $00, $08, $00, $72, $00,
     $55, $00, $84, $00, $08, $00, $72, $00, $55, $00, $84, $00, $08, $00, $88, $00, $55, $00,
     $9A, $00, $08, $00, $88, $00, $55, $00, $9A, $00,
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     $08, $00, $9E, $00, $55, $00, $B0, $00, $08, $00, $9E, $00, $55, $00, $B0, $00,
 {$ENDIF}
     $08, $00, $BA, $00, $55, $00, $CC, $00, $08, $00, $BA, $00, $55, $00, $CC, $00, $6A, $00,

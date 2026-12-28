@@ -45,10 +45,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | construct |  | Check | Read the cursor and ask placement validation for status and cost. |  | `ReadCursorMapCell` `ValidateTilePlacement` | [`MAPTOOLS.PAS:94`](../../../../src/main/MAPTOOLS.PAS#L94) |
-| 1 | Check | automatic | `placementResult == 0` | Placed | Confirm the allowed placement with sound and create construction. |  | `PlaySoundEffect(31)` `PlaceConstruction (mode 11)` | [`MAPTOOLS.PAS:95`](../../../../src/main/MAPTOOLS.PAS#L95) |
-| 2 | Check | automatic | `placementResult == 1` | Blocked | Show a tile-specific status using the blocking coordinates. |  | `ShowTileStatusMessage` | [`MAPTOOLS.PAS:101`](../../../../src/main/MAPTOOLS.PAS#L101) |
-| 3 | Check | automatic | `placementResult != 0 && placementResult != 1` | Rejected | Report the placement status unchanged for other validation failures. |  | `ShowStatusMessage` | [`MAPTOOLS.PAS:104`](../../../../src/main/MAPTOOLS.PAS#L104) |
+| 0 | Ready | construct |  | Check | Read the cursor and ask placement validation for status and cost. |  | `ReadCursorMapCell` `ValidateTilePlacement` | [`MAPTOOLS.PAS:98`](../../../../src/main/MAPTOOLS.PAS#L98) |
+| 1 | Check | automatic | `placementResult == 0` | Placed | Confirm the allowed placement with sound and create construction. |  | `PlaySoundEffect(31)` `PlaceConstruction (mode 11)` | [`MAPTOOLS.PAS:99`](../../../../src/main/MAPTOOLS.PAS#L99) |
+| 2 | Check | automatic | `placementResult == 1` | Blocked | Show a tile-specific status using the blocking coordinates. |  | `ShowTileStatusMessage` | [`MAPTOOLS.PAS:105`](../../../../src/main/MAPTOOLS.PAS#L105) |
+| 3 | Check | automatic | `placementResult != 0 && placementResult != 1` | Rejected | Report the placement status unchanged for other validation failures. |  | `ShowStatusMessage` | [`MAPTOOLS.PAS:108`](../../../../src/main/MAPTOOLS.PAS#L108) |
 
 ## Events
 

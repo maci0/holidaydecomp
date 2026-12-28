@@ -30,7 +30,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU,
   WORLDOBJ, UBERMENU, SOUND, BAUEN, MAP, UEMAP2;
@@ -41,6 +41,7 @@ uses BACKGROU, ABRECHNE, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, SABOTAGE, GFX, I
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000039ca }
+{ ADDRESS: ERWEITERT 0x000039ca }
 { ADDRESS: MAIN 0x00003c01 }
 procedure TDummyForm.InitializeDummyCloseImage;
 begin
@@ -62,6 +63,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003ab5 }
+{ ADDRESS: ERWEITERT 0x00003ab5 }
 { ADDRESS: MAIN 0x00003cec }
 procedure TDummyForm.ReleaseDummyCloseImage;
 begin
@@ -70,6 +72,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003ad5 }
+{ ADDRESS: ERWEITERT 0x00003ad5 }
 { ADDRESS: MAIN 0x00003d0c }
 procedure TDummyForm.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -80,6 +83,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003b1d }
+{ ADDRESS: ERWEITERT 0x00003b1d }
 { ADDRESS: MAIN 0x00003d54 }
 function ReadBoundedActorTileState(LayerIndex: Word; TileY, TileX: Integer): Word;
 type
@@ -93,6 +97,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003b67 }
+{ ADDRESS: ERWEITERT 0x00003b67 }
 { ADDRESS: MAIN 0x00003d9e }
 function RandomRollBelowThreshold(Threshold: LongInt): Boolean;
 const
@@ -104,6 +109,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003b92 }
+{ ADDRESS: ERWEITERT 0x00003b92 }
 { ADDRESS: MAIN 0x00003dc9 }
 function ReadBoundedStructureTileKind(TileX, TileY: Integer): Integer;
 begin
@@ -114,6 +120,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003bd6 }
+{ ADDRESS: ERWEITERT 0x00003bd6 }
 { ADDRESS: MAIN 0x00003e0d }
 function ReadBoundedTerrainBaseKind(TileX, TileY: Integer): Integer;
 begin
@@ -124,6 +131,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003c1a }
+{ ADDRESS: ERWEITERT 0x00003c1a }
 { ADDRESS: MAIN 0x00003e51 }
 function ReadBoundedMaxCellHeight(TileX, TileY: Integer): Word;
 begin
@@ -134,6 +142,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003c56 }
+{ ADDRESS: ERWEITERT 0x00003c56 }
 { ADDRESS: MAIN 0x00003e8d }
 function ReadBoundedTerrainSlopeKind(TileX, TileY: Integer): Integer;
 begin
@@ -144,6 +153,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003c9a }
+{ ADDRESS: ERWEITERT 0x00003c9a }
 { ADDRESS: MAIN 0x00003ed1 }
 function ReadBoundedTileVisualVariant(TileX, TileY: Integer): Integer;
 begin
@@ -154,6 +164,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003cde }
+{ ADDRESS: ERWEITERT 0x00003cde }
 { ADDRESS: MAIN 0x00003f15 }
 function ReadBoundedTileOwnerId(TileX, TileY: Integer): Integer;
 begin

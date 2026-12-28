@@ -2,6 +2,8 @@
 
 [rebrew-data.toml](../rebrew-data.toml) tracks selected globals, literals and views. Pascal names are working identities; views add no storage and do not prove original unit ownership.
 
+Where storage differs, "German" is the 1996 game and "English" stands for all 1997 games (`EXPANDED`).
+
 ## Object slot view and background rectangles
 
 `MAP.TActorRuntimeStateView` (40 B non-owning view over `Slots`): `TileX`/`TileY` (two words, compared to viewport X/Y), `ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` (`+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), rest opaque.

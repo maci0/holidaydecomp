@@ -12,7 +12,7 @@ procedure LoadAndValidateInstallationPaths;
 procedure GameResourceShutdownHook;
 procedure InitializeGameOptions;
 implementation
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, Dialogs, SESSION,
   HELP, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ,
@@ -24,6 +24,7 @@ uses MPlayer, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, D
   SOUND, BAUEN, MAP, UEMAP2, UIBASE;
 {$ENDIF}
 { ADDRESS: ENGLISH 0x00000257 }
+{ ADDRESS: ERWEITERT 0x00000257 }
 { ADDRESS: MAIN 0x00000243 }
 procedure WriteTerrainSnapshot(var StateFile: file);
 begin
@@ -42,6 +43,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00000342 }
+{ ADDRESS: ERWEITERT 0x00000342 }
 { ADDRESS: MAIN 0x0000032e }
 procedure WriteCoreGameState(var StateFile: file);
 begin
@@ -166,6 +168,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00000c7e }
+{ ADDRESS: ERWEITERT 0x00000c7e }
 { ADDRESS: MAIN 0x00000c6a }
 procedure ReadCoreGameState(var StateFile: file);
 begin
@@ -297,6 +300,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x0000196d }
+{ ADDRESS: ERWEITERT 0x0000196d }
 { ADDRESS: MAIN 0x000017bc }
 procedure LoadAndValidateInstallationPaths;
 const
@@ -305,7 +309,7 @@ const
 var
   SetupFile: Text;
   SetupLine: string;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   MessageText: string;
   AdditionalEndingMoviesAvailable: Boolean;
 {$ENDIF}
@@ -313,15 +317,15 @@ begin
   if not FileExists('setup.dat') then
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
-{$IFDEF ENGLISH}
-    case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+{$IFDEF EXPANDED}
+    case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.BuildLocale){$ENDIF} of
       MAP.LocaleGerman: MessageText := MissingSetupMessage;
       MAP.LocaleFrench: MessageText := 'D''abord commencez SETUP.EXE de la CD HOLIDAY ISLAND s''il vous pla'#238't.';
       MAP.LocaleAmerican, MAP.LocaleBritish: MessageText := 'Please start first SETUP.EXE on the HOLIDAY ISLAND CD.';
     end;
 {$ENDIF}
     { The original tests the dialog result although both branches halt. }
-    if MessageDlg({$IFDEF ENGLISH}MessageText{$ELSE}MissingSetupMessage{$ENDIF},
+    if MessageDlg({$IFDEF EXPANDED}MessageText{$ELSE}MissingSetupMessage{$ENDIF},
       mtInformation, [mbOK], 0) = mrOK then
       Halt(0)
     else
@@ -335,17 +339,19 @@ begin
   MAP.GameDataDirectory := MAP.InstallationDirectory + 'Data\';
   MAP.TextDirectory := MAP.InstallationDirectory + 'Texte\';
   MAP.MapScenarioSoundPaths.MapDirectory := 'Maps\';
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   MAP.UpgradeDirectoryPath := 'Upgrade\';
 {$IFDEF PLUS}
   if MAP.LocaleMode = MAP.LocaleGerman then
   begin
     MAP.GermanRetailMedia :=
       FileExists(MAP.InstallationDirectory + 'Texte\Start.txt') and
-      not FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt');
+      not FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt') and
+      not FileExists(MAP.UpgradeDirectoryPath + 'Szenario.txt');
     if MAP.GermanRetailMedia then
       MAP.UpgradeDirectoryPath := MAP.InstallationDirectory + 'Texte\'
-    else
+    { The German expanded CD has all scenarios in the folders of the English one. }
+    else if FileExists(MAP.InstallationDirectory + 'Deutsch\Start.txt') then
     begin
       MAP.TextDirectory := MAP.InstallationDirectory + 'Deutsch\';
       MAP.UpgradeDirectoryPath := 'Deutsch\';
@@ -357,8 +363,8 @@ begin
   MAP.MapScenarioSoundPaths.SoundDirectory := 'Sound\';
   MAP.MusicDirectoryView.Directory := 'Musik\';
   ReadLn(SetupFile, SetupLine);
-{$IFDEF ENGLISH}
-  case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+{$IFDEF EXPANDED}
+  case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.BuildLocale){$ENDIF} of
     MAP.LocaleGerman:
       if SetupLine = '0' then
       begin
@@ -421,7 +427,7 @@ begin
     end;
   CloseFile(SetupFile);
   {$I+}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   { The repeated store is kept: dropping it changes the generated code. }
   AdditionalEndingMoviesAvailable := True;
   AdditionalEndingMoviesAvailable :=
@@ -462,8 +468,8 @@ begin
       FileExists(MAP.MovieDirectoryView.Directory + 'abrente.avi')) then
   begin
     THintergrund(MAP.BackgroundFormPtr).Timer1.Enabled := False;
-{$IFDEF ENGLISH}
-    case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.LocaleAmerican){$ENDIF} of
+{$IFDEF EXPANDED}
+    case {$IFDEF PLUS}MAP.LocaleMode{$ELSE}Byte(MAP.BuildLocale){$ENDIF} of
       MAP.LocaleGerman: MessageText := MissingMediaMessage;
       MAP.LocaleFrench:
         MessageText := 'Mettre le CDROM HOLIDAY ISLAND dans le lecteur de CD et relancer le jeu s''il vous pla'#238't.';
@@ -484,12 +490,14 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000022af }
+{ ADDRESS: ERWEITERT 0x000022af }
 { ADDRESS: MAIN 0x00001e9b }
 procedure GameResourceShutdownHook;
 begin
 end;
 
 { ADDRESS: ENGLISH 0x000022b4 }
+{ ADDRESS: ERWEITERT 0x000022b4 }
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
 var

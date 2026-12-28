@@ -40,9 +40,9 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Uninitialized | initialize-text |  | Loading | Allocate storage for common captions, currency text, the retained unused buffer and context hints. |  | `GetMem` `LoadCommonTextResources` | [`COMMONTX.PAS:64`](../../../../src/main/COMMONTX.PAS#L64) |
-| 1 | Loading | automatic |  | Ready | After reading the factor and caption tables, copy currency text from the common caption row. |  | `LoadCommonTextResources` | [`COMMONTX.PAS:65`](../../../../src/main/COMMONTX.PAS#L65) |
-| 2 | Ready | release-text |  | Released | Free common text allocations during resource teardown. |  | `FreeMem` | [`COMMONTX.PAS:72`](../../../../src/main/COMMONTX.PAS#L72) |
+| 0 | Uninitialized | initialize-text |  | Loading | Allocate storage for common captions, currency text, the retained unused buffer and context hints. |  | `GetMem` `LoadCommonTextResources` | [`COMMONTX.PAS:66`](../../../../src/main/COMMONTX.PAS#L66) |
+| 1 | Loading | automatic |  | Ready | After reading the factor and caption tables, copy currency text from the common caption row. |  | `LoadCommonTextResources` | [`COMMONTX.PAS:67`](../../../../src/main/COMMONTX.PAS#L67) |
+| 2 | Ready | release-text |  | Released | Free common text allocations during resource teardown. |  | `FreeMem` | [`COMMONTX.PAS:75`](../../../../src/main/COMMONTX.PAS#L75) |
 
 ## Events
 
@@ -60,5 +60,5 @@ stateDiagram-v2
 
 ## Notes
 
-- COMMONTX is shared across both retail editions, with a conditional text directory branch for German versus English.
+- COMMONTX is shared across the retail editions. Those of 1997 read the captions from the upgrade directory instead of the text directory.
 - Loading uses disabled I/O checking and this code defines no missing-file recovery. The state hooks have empty bodies.

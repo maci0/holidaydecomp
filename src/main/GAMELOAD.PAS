@@ -8,7 +8,7 @@ procedure LoadGameResources;
 procedure ReleaseGameSession;
 
 implementation
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}ACHIEVE, LANGAME, {$ENDIF}
   ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs, WinTypes, STATEIO, SESSION, MODEBAR,
   DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX, BAUMENU, SCHIRM, ENDE, TIMEEVNT,
@@ -23,6 +23,7 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, WinProcs, WinTypes,
 
 {$F-}
 { ADDRESS: ENGLISH 0x000728bf }
+{ ADDRESS: ERWEITERT 0x000728bf }
 { ADDRESS: MAIN 0x00062bdc }
 procedure InitializeIsometricCoordinateGrid;
 var
@@ -44,6 +45,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00072942 }
+{ ADDRESS: ERWEITERT 0x00072942 }
 { ADDRESS: MAIN 0x00062c5f }
 procedure AllocateMapLayers;
 begin
@@ -59,6 +61,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000729ce }
+{ ADDRESS: ERWEITERT 0x000729ce }
 { ADDRESS: MAIN 0x00062ceb }
 procedure ReleaseMapLayers;
 begin
@@ -74,6 +77,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00072a63 }
+{ ADDRESS: ERWEITERT 0x00072a63 }
 { ADDRESS: MAIN 0x00062d80 }
 procedure AllocateGameDataTables;
 begin
@@ -93,6 +97,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00072b2b }
+{ ADDRESS: ERWEITERT 0x00072b2b }
 { ADDRESS: MAIN 0x00062e48 }
 procedure LoadGameDataTables;
 begin
@@ -111,6 +116,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00072b6c }
+{ ADDRESS: ERWEITERT 0x00072b6c }
 { ADDRESS: MAIN 0x00062e89 }
 procedure InitializeGameDataTables;
 begin
@@ -119,6 +125,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00072b77 }
+{ ADDRESS: ERWEITERT 0x00072b77 }
 { ADDRESS: MAIN 0x00062e94 }
 procedure ReleaseGameDataTables;
 begin
@@ -138,6 +145,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00072d5d }
+{ ADDRESS: ERWEITERT 0x00072d5d }
 { ADDRESS: MAIN 0x0006307a }
 procedure LoadGameBitmaps;
 begin
@@ -209,6 +217,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000733c8 }
+{ ADDRESS: ERWEITERT 0x000733c8 }
 { ADDRESS: MAIN 0x000636e5 }
 procedure InitializeGameSubsystems;
 begin
@@ -259,6 +268,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00073586 }
+{ ADDRESS: ERWEITERT 0x00073586 }
 { ADDRESS: MAIN 0x000638a3 }
 procedure InitializeGameResources;
 begin
@@ -275,6 +285,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000735bd }
+{ ADDRESS: ERWEITERT 0x000735bd }
 { ADDRESS: MAIN 0x000638da }
 procedure ReleaseGameResources;
 begin
@@ -290,6 +301,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000735f1 }
+{ ADDRESS: ERWEITERT 0x000735f1 }
 { ADDRESS: MAIN 0x0006390e }
 procedure GenerateMapWithBusyCursor;
 begin
@@ -299,6 +311,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00073615 }
+{ ADDRESS: ERWEITERT 0x00073615 }
 { ADDRESS: MAIN 0x00063932 }
 procedure LoadGameResources;
 begin
@@ -314,6 +327,7 @@ end;
 { The original frees neither StatusStripBackgroundBitmap nor GroundAnimation2Bitmap here, although
   LoadGameBitmaps creates both; they stay allocated until the program exits. }
 { ADDRESS: ENGLISH 0x00073657 }
+{ ADDRESS: ERWEITERT 0x00073657 }
 { ADDRESS: MAIN 0x00063974 }
 procedure ReleaseGameSession;
 begin

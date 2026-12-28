@@ -12,7 +12,7 @@ class OptimizerFailureTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             tool = Path(temporary) / 'W8LOSS.EXE'
             tool.write_bytes(b'wrong tool')
-            with mock.patch.object(optimizer, 'urlopen') as fetch:
+            with mock.patch('delphi_disc.urlopen') as fetch:
                 with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                     optimizer.tool_bytes(tool)
                 fetch.assert_not_called()
@@ -21,7 +21,7 @@ class OptimizerFailureTest(unittest.TestCase):
     def test_bad_download_is_not_cached(self):
         with tempfile.TemporaryDirectory() as temporary:
             tool = Path(temporary) / 'W8LOSS.EXE'
-            with mock.patch.object(optimizer, 'urlopen') as fetch:
+            with mock.patch('delphi_disc.urlopen') as fetch:
                 fetch.return_value.__enter__.return_value.read.return_value = b'wrong download'
                 with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                     optimizer.tool_bytes(tool)

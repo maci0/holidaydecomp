@@ -10,7 +10,7 @@ procedure ReadTimedEventsState(var StateFile: file);
 procedure WriteTimedEventsState(var StateFile: file);
 
 implementation
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses MPlayer, Controls, Forms, SysUtils, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
   START, LADEN, OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, SOUND, MAP,
@@ -23,6 +23,7 @@ uses MPlayer, Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUME
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00050002 }
+{ ADDRESS: ERWEITERT 0x00050002 }
 { ADDRESS: MAIN 0x00023006 }
 procedure ArmTimedEvent(EventIndex: Word; FirstNamePair, Unused2, Amount, Unused4: LongInt; PositionY, PositionX: Word);
 begin
@@ -34,6 +35,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00050080 }
+{ ADDRESS: ERWEITERT 0x00050080 }
 { ADDRESS: MAIN 0x00023084 }
 procedure AdvanceTimedEvents;
 var
@@ -185,6 +187,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000506f4 }
+{ ADDRESS: ERWEITERT 0x000506f4 }
 { ADDRESS: MAIN 0x000236f8 }
 procedure LoadTimedEventsFromFile(FilePath: string);
 var
@@ -231,6 +234,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00050ab0 }
+{ ADDRESS: ERWEITERT 0x00050ab0 }
 { ADDRESS: MAIN 0x00023ab4 }
 procedure AllocateAndLoadTimedEvents;
 var
@@ -279,6 +283,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00050e71 }
+{ ADDRESS: ERWEITERT 0x00050e71 }
 { ADDRESS: MAIN 0x00023e75 }
 procedure FreeTimedEventsTable;
 begin
@@ -286,6 +291,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00050e86 }
+{ ADDRESS: ERWEITERT 0x00050e86 }
 { ADDRESS: MAIN 0x00023e8a }
 procedure ReadTimedEventsState(var StateFile: file);
 begin
@@ -298,6 +304,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00050ee3 }
+{ ADDRESS: ERWEITERT 0x00050ee3 }
 { ADDRESS: MAIN 0x00023ee7 }
 procedure WriteTimedEventsState(var StateFile: file);
 begin

@@ -78,7 +78,7 @@ def _segment_routines(segment):
     # Probes compile the German arm of one-line call-owner guards, declare the unit-level
     # names above, and bind flat data globals through `DataVal.`, as flat_data_references does.
     return {routine_name(header): (header, flat_data_references(
-                re.sub(r'\{\$IFDEF ENGLISH\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1',
+                re.sub(r'\{\$IFDEF EXPANDED\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1',
                        _probe_text(segment, text))))
             for header, text in pascal_source.segment_routines(segment)}
 

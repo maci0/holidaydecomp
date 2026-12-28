@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "rebrew-project.toml").is_file())
 SEED = 1996
-EDITIONS = {"main": ("HOLIDAY", ""), "english": ("HOLIDAYE", "ENGLISH")}
+EDITIONS = {"main": ("HOLIDAY", ""), "english": ("HOLIDAYE", "EXPANDED;ENGLISH")}
 SYSTEMS = {"win16": "", "win32": "WIN32"}
 
 

@@ -47,13 +47,13 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | initialize |  | Base resources allocated | Seed randomness and initialize the economy, map, font, audio and text resources. | `percent = 0` | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` | [`GAMELOAD.PAS:265`](../../../../src/main/GAMELOAD.PAS#L265) |
-| 1 | Base resources allocated | generate |  | Base resources allocated | Set the busy cursor, generate map terrain and reset the cursor. |  | `MAP.InitializeMapTerrain` | [`GAMELOAD.PAS:296`](../../../../src/main/GAMELOAD.PAS#L296) |
-| 2 | Base resources allocated | load |  | Tables loaded | Report one percent, load the game data tables, then report seven percent. | `percent = 7` | `LoadGameDataTables` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:306`](../../../../src/main/GAMELOAD.PAS#L306) |
-| 3 | Tables loaded | automatic |  | Bitmaps loaded | Load the bitmaps and update progress to fifty percent. | `percent = 50` | `LoadGameBitmaps` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:308`](../../../../src/main/GAMELOAD.PAS#L308) |
-| 4 | Bitmaps loaded | automatic |  | Subsystems ready | Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent. | `percent = 100` | `InitializeGameSubsystems` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:310`](../../../../src/main/GAMELOAD.PAS#L310) |
-| 5 | Subsystems ready | release |  | Releasing session | Disable actor frames, pause animation, hide the file menu and release session subsystems. |  | `SCHIRM.PauseMainAnimationTimer` `MONITOR.FreeNewsMonitorResources` `DARSTELL.FreeRenderTables` | [`GAMELOAD.PAS:324`](../../../../src/main/GAMELOAD.PAS#L324) |
-| 6 | Releasing session | automatic |  | Unallocated | After freeing the session bitmaps, release shared tables, grids, audio and text resources. |  | `ReleaseGameResources` | [`GAMELOAD.PAS:373`](../../../../src/main/GAMELOAD.PAS#L373) |
+| 0 | Unallocated | initialize |  | Base resources allocated | Seed randomness and initialize the economy, map, font, audio and text resources. | `percent = 0` | `InitializeMapDataGrids` `AllocateMapLayers` `InitializeGameDataTables` `InitializeIsometricCoordinateGrid` `InitializeFontResources` `InitializeWaveMixer` | [`GAMELOAD.PAS:275`](../../../../src/main/GAMELOAD.PAS#L275) |
+| 1 | Base resources allocated | generate |  | Base resources allocated | Set the busy cursor, generate map terrain and reset the cursor. |  | `MAP.InitializeMapTerrain` | [`GAMELOAD.PAS:308`](../../../../src/main/GAMELOAD.PAS#L308) |
+| 2 | Base resources allocated | load |  | Tables loaded | Report one percent, load the game data tables, then report seven percent. | `percent = 7` | `LoadGameDataTables` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:319`](../../../../src/main/GAMELOAD.PAS#L319) |
+| 3 | Tables loaded | automatic |  | Bitmaps loaded | Load the bitmaps and update progress to fifty percent. | `percent = 50` | `LoadGameBitmaps` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:321`](../../../../src/main/GAMELOAD.PAS#L321) |
+| 4 | Bitmaps loaded | automatic |  | Subsystems ready | Initialize calendar, accounting, animation and remaining subsystems before reporting one hundred percent. | `percent = 100` | `InitializeGameSubsystems` `WASNUN.UpdateProgressPercent` | [`GAMELOAD.PAS:323`](../../../../src/main/GAMELOAD.PAS#L323) |
+| 5 | Subsystems ready | release |  | Releasing session | Disable actor frames, pause animation, hide the file menu and release session subsystems. |  | `SCHIRM.PauseMainAnimationTimer` `MONITOR.FreeNewsMonitorResources` `DARSTELL.FreeRenderTables` | [`GAMELOAD.PAS:338`](../../../../src/main/GAMELOAD.PAS#L338) |
+| 6 | Releasing session | automatic |  | Unallocated | After freeing the session bitmaps, release shared tables, grids, audio and text resources. |  | `ReleaseGameResources` | [`GAMELOAD.PAS:387`](../../../../src/main/GAMELOAD.PAS#L387) |
 
 ## Events
 
@@ -83,4 +83,4 @@ stateDiagram-v2
 
 ## Notes
 
-- Both retail editions share GAMELOAD for these entry points. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.
+- The retail editions share GAMELOAD for these entry points. PLUS calls ACHIEVE.OnSessionRelease and StopLanGame on release, clears MAP.GameCalendar after freeing it, and frees two additional bitmap slots which the retail cleanup leaves allocated. Terrain generation and session loading are separate caller operations.

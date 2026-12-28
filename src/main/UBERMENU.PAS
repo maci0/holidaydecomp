@@ -96,7 +96,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANCMD, LANPLAY, PLUSVIEW, {$ENDIF}
   WINPROCS, DUMMY, BACKGROU, BAUMENU, MAPCURS, SCHIRM, ENDE, GFX, WAVEFX, SCHLUSS, WORLDOBJ, CREDIT,
   SOUND, MAP;
@@ -114,6 +114,7 @@ var
   Texts: PMenuTextLines absolute MenuTextTablePointer;
 
 { ADDRESS: ENGLISH 0x00110123 }
+{ ADDRESS: ERWEITERT 0x00110123 }
 { ADDRESS: MAIN 0x00100123 }
 procedure RefreshMenu;
 begin
@@ -125,6 +126,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0011014c }
+{ ADDRESS: ERWEITERT 0x0011014c }
 { ADDRESS: MAIN 0x0010014c }
 procedure TMenuRepairButton.Activate;
 begin
@@ -149,6 +151,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0011017f }
+{ ADDRESS: ERWEITERT 0x0011017f }
 { ADDRESS: MAIN 0x0010017f }
 procedure TMenuLocateButton.Activate;
 begin
@@ -158,6 +161,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001101b2 }
+{ ADDRESS: ERWEITERT 0x001101b2 }
 { ADDRESS: MAIN 0x001001b2 }
 procedure TMenuDecreaseButton.Activate;
 begin
@@ -189,6 +193,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00110235 }
+{ ADDRESS: ERWEITERT 0x00110235 }
 { ADDRESS: MAIN 0x00100235 }
 procedure TMenuIncreaseButton.Activate;
 begin
@@ -220,6 +225,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001102bc }
+{ ADDRESS: ERWEITERT 0x001102bc }
 { ADDRESS: MAIN 0x001002bc }
 procedure TMenuCloseButton.Activate;
 begin
@@ -228,6 +234,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001102d9 }
+{ ADDRESS: ERWEITERT 0x001102d9 }
 { ADDRESS: MAIN 0x001002d9 }
 procedure DrawMenuRows(UnusedMode: Word);
 type
@@ -364,6 +371,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00110be9 }
+{ ADDRESS: ERWEITERT 0x00110be9 }
 { ADDRESS: MAIN 0x00100be9 }
 procedure TMenuScrollBar.Activate;
 begin
@@ -372,6 +380,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00110bfb }
+{ ADDRESS: ERWEITERT 0x00110bfb }
 { ADDRESS: MAIN 0x00100bfb }
 procedure DrawMenuModeHeader(SelectedMode: Integer);
 var
@@ -434,12 +443,14 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00110e8b }
+{ ADDRESS: ERWEITERT 0x00110e8b }
 { ADDRESS: MAIN 0x00100e8b }
 procedure Tumenuform.MenuControlNoOp;
 begin
 end;
 
 { ADDRESS: ENGLISH 0x00110e92 }
+{ ADDRESS: ERWEITERT 0x00110e92 }
 { ADDRESS: MAIN 0x00100e92 }
 procedure Tumenuform.HideMenu;
 begin
@@ -447,6 +458,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00110ea8 }
+{ ADDRESS: ERWEITERT 0x00110ea8 }
 { ADDRESS: MAIN 0x00100ea8 }
 procedure Tumenuform.ShowMenu;
 begin
@@ -478,6 +490,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00111141 }
+{ ADDRESS: ERWEITERT 0x00111141 }
 { ADDRESS: MAIN 0x00101141 }
 procedure Tumenuform.LoadMenuText;
 var
@@ -515,6 +528,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0011145f }
+{ ADDRESS: ERWEITERT 0x0011145f }
 { ADDRESS: MAIN 0x0010145f }
 procedure Tumenuform.InitializeMenu;
 const
@@ -592,6 +606,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00111b24 }
+{ ADDRESS: ERWEITERT 0x00111b24 }
 { ADDRESS: MAIN 0x00101b24 }
 procedure Tumenuform.ReleaseMenuResources;
 begin
@@ -616,9 +631,10 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00111c3b }
+{ ADDRESS: ERWEITERT 0x00111c3b }
 { ADDRESS: MAIN 0x00101c3b }
 procedure Tumenuform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 var
   PreviousMode: Integer;
 {$ENDIF}
@@ -626,14 +642,14 @@ begin
   TitleDragging := 0;
   if ssLeft in Shift then
   begin
-    if (X >= 8) and (X <= {$IFDEF ENGLISH}282{$ELSE}283{$ENDIF}) and (Y >= 287) and (Y <= 312) then
+    if (X >= 8) and (X <= {$IFDEF EXPANDED}282{$ELSE}283{$ENDIF}) and (Y >= 287) and (Y <= 312) then
     begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       PreviousMode := Mode;
 {$ENDIF}
       Mode := (X - 8) div 25;
       if Mode >= 7 then Inc(Mode);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       if PreviousMode <> Mode then Selected := 0;
 {$ENDIF}
       DrawMenuModeHeader(Mode);
@@ -669,6 +685,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00111e69 }
+{ ADDRESS: ERWEITERT 0x00111e69 }
 { ADDRESS: MAIN 0x00101e54 }
 procedure Tumenuform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -683,6 +700,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00111f2d }
+{ ADDRESS: ERWEITERT 0x00111f2d }
 { ADDRESS: MAIN 0x00101f18 }
 procedure Tumenuform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -698,6 +716,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00112040 }
+{ ADDRESS: ERWEITERT 0x00112040 }
 { ADDRESS: MAIN 0x0010202b }
 procedure Tumenuform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -716,7 +735,7 @@ begin
           else
             Dec(Mode);
           if Mode = 7 then Mode := 6;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
           MenuForm.ScrollBar.Value := 0;
           Selected := 0;
 {$ENDIF}
@@ -730,7 +749,7 @@ begin
           else
             Inc(Mode);
           if Mode = 7 then Mode := 8;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
           MenuForm.ScrollBar.Value := 0;
           Selected := 0;
 {$ENDIF}
@@ -743,7 +762,7 @@ begin
           DrawMenuModeHeader(Mode);
           if LongInt(Selected) > MenuForm.ScrollBar.Value then
           begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
             MenuForm.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected), LongInt(Limit - 11)));
 {$ELSE}
             MenuForm.ScrollBar.Value := MinInt32(LongInt(Selected), LongInt(Limit - 11));
@@ -759,7 +778,7 @@ begin
           DrawMenuModeHeader(Mode);
           if Selected >= 11 then
           begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
             MenuForm.ScrollBar.Value := MaxInt32(0, MinInt32(LongInt(Selected - 11), LongInt(Limit)));
 {$ELSE}
             MenuForm.ScrollBar.Value := MinInt32(LongInt(Selected - 11), LongInt(Limit));
@@ -798,6 +817,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00112316 }
+{ ADDRESS: ERWEITERT 0x00112316 }
 { ADDRESS: MAIN 0x001022be }
 function GetConstructionBankOffset(TileX, TileY: Word): Word;
 begin
@@ -813,6 +833,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00112382 }
+{ ADDRESS: ERWEITERT 0x00112382 }
 { ADDRESS: MAIN 0x0010232a }
 function SelectConnectedConstructionTile(TileX, TileY: Word): Word;
 var
@@ -897,6 +918,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00112672 }
+{ ADDRESS: ERWEITERT 0x00112672 }
 { ADDRESS: MAIN 0x0010261a }
 function SelectConstructionCrossingTile(TileX, TileY: Word): Word;
 var
@@ -956,6 +978,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00112889 }
+{ ADDRESS: ERWEITERT 0x00112889 }
 { ADDRESS: MAIN 0x00102831 }
 function CanExtendConstructionDragLine(TileX, TileY: Word): Boolean;
 begin
@@ -1029,6 +1052,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00112a30 }
+{ ADDRESS: ERWEITERT 0x00112a30 }
 { ADDRESS: MAIN 0x001029d8 }
 function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
@@ -1047,6 +1071,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00112ada }
+{ ADDRESS: ERWEITERT 0x00112ada }
 { ADDRESS: MAIN 0x00102a82 }
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 begin
@@ -1063,6 +1088,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00112b64 }
+{ ADDRESS: ERWEITERT 0x00112b64 }
 { ADDRESS: MAIN 0x00102b0c }
 procedure PlaceConstructionGroundTile(TileX, TileY: Word);
 begin
@@ -1121,6 +1147,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00112ec2 }
+{ ADDRESS: ERWEITERT 0x00112ec2 }
 { ADDRESS: MAIN 0x00102e6a }
 procedure PlaceConstructionCrossingTile(TileX, TileY: Word);
 begin
@@ -1150,6 +1177,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00113082 }
+{ ADDRESS: ERWEITERT 0x00113082 }
 { ADDRESS: MAIN 0x0010302a }
 procedure RefreshAdjacentConstructionTiles(TileX, TileY: Word);
 begin
@@ -1172,6 +1200,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001131ed }
+{ ADDRESS: ERWEITERT 0x001131ed }
 { ADDRESS: MAIN 0x00103195 }
 procedure BeginConstructionLineDrag;
 begin
@@ -1189,6 +1218,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00113245 }
+{ ADDRESS: ERWEITERT 0x00113245 }
 { ADDRESS: MAIN 0x001031ed }
 procedure PlaceSelectedConstructionLine;
 var
@@ -1200,6 +1230,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0011326e }
+{ ADDRESS: ERWEITERT 0x0011326e }
 { ADDRESS: MAIN 0x00103216 }
 function TryPlaceOwnedTileLine(Owner, StartX, StartY, EndX, EndY: Byte;
   var LastX, LastY: Byte; var NewlyOwnedTileCount: LongInt): Boolean;
@@ -1406,6 +1437,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00113c94 }
+{ ADDRESS: ERWEITERT 0x00113c94 }
 { ADDRESS: MAIN 0x00103c3c }
 procedure WriteConstructionDragState(var Stream: file);
 begin
@@ -1416,6 +1448,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00113cc5 }
+{ ADDRESS: ERWEITERT 0x00113cc5 }
 { ADDRESS: MAIN 0x00103c6d }
 procedure ReadConstructionDragState(var Stream: file);
 begin

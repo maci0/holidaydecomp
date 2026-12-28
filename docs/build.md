@@ -15,7 +15,7 @@ uv run --frozen rebrew doctor --json
 
 Skip the pull if `uv run --frozen rebrew toolchain status delphi-1.0` shows the image present. `rebrew doctor` warnings about optional analysis tools or missing PE layout (`rebrew build layout` is PE-only; see [layout notes](../layout/main/README.md)) do not affect the Delphi build.
 
-## Build either edition from source
+## Build the retail editions from source
 
 Follow [fresh-checkout commands](../README.md#build) (tested on Linux x86-64). The first build needs network access for Python packages, compiler image and optimizer; later builds use local caches.
 `make build` requires no original EXE: it stages [initial-data source](../src/data/README.md), encodes the form model and text icon, compiles `HOLIDAY.DPR` with `-$S-`, and runs stock W8LOSS. Raw output stays in `bin/main/HOLIDAY.EXE`; packaged output is `dist/HOLIDAY.EXE`.
@@ -24,16 +24,28 @@ Follow [fresh-checkout commands](../README.md#build) (tested on Linux x86-64). T
 | --- | --- | --- |
 | `dist/HOLIDAY.EXE` | 672,992 | `dfdfe07f7cc34cc1717c1a1419f2ab773a13d074e8bbcb0d33659c3e6575dd07` |
 | `dist/HOLIDAYE.EXE` | 689,392 | `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9` |
+| `dist/HOLIDAYX.EXE` | 689,424 | `27dade6abba98b4ee3da776a79864a00b345bae63ad95546d1cf5c91cb05c997` |
+| `dist/HOLIDAYJ.EXE` | 688,624 | `c9b24b2c5a25f2909d249ccfb726d3876827614261e8a67184869ed62713ba5d` |
 
 If a hash differs, do not change pinned versions to troubleshoot. The [pre-HD tag](https://github.com/maci0/holidaydecomp/tree/pre-hd) preserves the pre-HD reconstruction. See [Build from C](c-build.md) for regenerating C via `pas2bcc`.
 
-`./build.sh english` compiles the same Pascal source with `-DENGLISH` and the English form model/icon into raw `bin/english/HOLIDAY.EXE` and packaged `dist/HOLIDAYE.EXE`. Each build writes a `.MAP` beside its raw EXE. Both packaged builds are byte-identical to retail.
+The other editions compile the same Pascal source with these defines and their own form values:
 
-To compare against local references (`original/holiday.exe`, `original/holiday_en.exe`):
+| Command | Edition | Defines | Packaged file |
+| --- | --- | --- | --- |
+| `./build.sh main` (`make build`) | German, 1996 | none | `dist/HOLIDAY.EXE` |
+| `./build.sh english` | English, September 1997 | `EXPANDED`, `ENGLISH` | `dist/HOLIDAYE.EXE` |
+| `./build.sh erweitert` | German *Erweiterte Version*, October 1997 | `EXPANDED`, `ERWEITERT` | `dist/HOLIDAYX.EXE` |
+| `./build.sh japan` | English game of the Japanese disc, August 1997 | `EXPANDED`, `ENGLISH` | `dist/HOLIDAYJ.EXE` |
+
+`EXPANDED` is the code all 1997 games share, `ENGLISH` the language and `ERWEITERT` the [changes of October 1997](game-binaries.md#german-erweiterte-version). Raw output and its `.MAP` go to `bin/<target>/`. All four packaged builds are byte-identical to retail.
+
+`japan` also needs the English message strings of Delphi 1. The first build takes them from the pinned [Delphi 1 CD repository](https://github.com/archaic-toolchains/delphi10-cd) into the ignored `toolchain/`.
+
+To compare against local references (`holiday.exe`, `holiday_en.exe`, `holiday_erw.exe` and `holiday_jp.exe` in `original/`):
 
 ```sh
 make compare
-uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
 ```
 
 ## Export the original source
@@ -42,25 +54,26 @@ uv run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --wi
 make original OUT=../holiday-original
 ```
 
-Exports the Win16 retail decompilation (both editions, retaining `ENGLISH`, stripping HD/Win32/LAN/free-data/bilingual code and feature-only units) to a new or empty directory using tracked files plus uncommitted edits, then builds both editions in a copy and verifies original hashes (originals not required). `uv run --frozen python tools/export_original.py --no-build DIRECTORY` skips building.
+Exports the Win16 retail decompilation (all four editions, retaining `EXPANDED`, `ENGLISH` and `ERWEITERT`, stripping HD/Win32/LAN/free-data/bilingual code and feature-only units) to a new or empty directory using tracked files plus uncommitted edits, then builds them in a copy and verifies original hashes (originals not required). `uv run --frozen python tools/export_original.py --no-build DIRECTORY` skips building.
 
 The exporter resolves `FEATURES` conditionals in [export_original.py](../tools/export_original.py) and fails if any feature symbol remains, so new feature code must use an existing or newly listed conditional. `INCLUDED` lists other exported files; README, Makefile and build script come from `tools/original`. Tests, C sources, launcher and state machine atlas are omitted.
 
 ## Build Holiday Island Plus
 
-With both references in `original/`, `make win32` builds the three experimental PE32 EXEs with maps in `dist/`. It first rebuilds the retail EXEs and aborts on any byte mismatch.
+With all four references in `original/`, `make win32` builds the four experimental PE32 EXEs with maps in `dist/`. It first rebuilds the retail EXEs and aborts on any byte mismatch.
 
 | Program | Defines |
 | --- | --- |
-| `HOLIDAYPLUS.EXE` | `ENGLISH`, `WIN32`, `PLUS` |
+| `HOLIDAYPLUS.EXE` | `EXPANDED`, `ENGLISH`, `WIN32`, `PLUS` |
 | `HOLIDAY32.EXE` | `WIN32` |
-| `HOLIDAY32E.EXE` | `ENGLISH`, `WIN32` |
+| `HOLIDAY32X.EXE` | `EXPANDED`, `ERWEITERT`, `WIN32` |
+| `HOLIDAY32E.EXE` | `EXPANDED`, `ENGLISH`, `WIN32` |
 
-`HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German) and `HOLIDAY32E.EXE` (English) are Win32 ports of each retail edition using the original Classic data shape, forms and icon, with no options or HD fixes; they fill the desktop and open windows at original size. [Mission replays](#mission-replays) compare them against retail.
+`HOLIDAYPLUS.EXE` includes all additions (HD, LAN, both languages, terrain fixes), configurable via CLI or launcher. `HOLIDAY32.EXE` (German, 1996), `HOLIDAY32X.EXE` (German, 1997) and `HOLIDAY32E.EXE` (English) are Win32 ports of the retail editions using the original Classic data shape, forms and icon, with no options or HD fixes; they fill the desktop and open windows at original size. [Mission replays](#mission-replays) compare them against retail.
 
 Win32 builds require `i686-w64-mingw32-windres` and either Docker image `rebrew/borland:5.6-win32` (default, override via `BORLAND_IMAGE`) or Wine with a local Delphi 6 SDK (`BIN/DCC32.EXE`, `LIB/Obj`) at `DELPHI32`. Tracked forms compile as Win32 resources. `SPANDATA` (Win32-only) assembles multi-chunk retail tables into single arrays at startup. (An earlier Free Pascal 3.2.2 attempt stopped at Delphi 1 `Forms`.)
 
-`HOLIDAYPLUS.EXE` loads [original German media](install.md#assemble-a-german-plus-directory) (six scenarios) with `/de` and English media with `/en`.
+`HOLIDAYPLUS.EXE` loads [original German media](install.md#assemble-a-german-plus-directory) with `/de` (six scenarios from the 1996 CD, twelve from the expanded one) and English media with `/en`.
 
 `blender -b --factory-startup --python-exit-code 1 --python tools/render_hd_art.py` renders the HD wood and network keys in `src/art` again; builds use the tracked files without Blender.
 
@@ -142,7 +155,7 @@ Two companies share a calendar with separate land, buildings, balances, loans an
 
 Host sends its 4842-byte `TWorldRules` (`LANWORLD.PAS`: prices, building data, economic rules) so both sides see identical economics regardless of local data; guest rejects a host whose building classes or placement rules differ, because it draws and places buildings itself.
 
-`WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN009`), whose number opens the guest's hello. Hosts and the launcher lobby reject mismatched versions. Bump the tag (and sync `VERSION` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
+`WireHello` (`LANPLAY.PAS`) ends with an 8-char protocol tag (e.g. `HILAN010`), whose number opens the guest's hello. Hosts and the launcher lobby reject mismatched versions. Bump the tag (and sync `VERSION` in `tools/lan/wire.py`) when messages, world data or guest-action handling change; keep it otherwise for cross-release compatibility.
 
 If the guest disconnects, the host continues and the guest can rejoin; the host lets in the address it accepted before without asking.
 
@@ -154,7 +167,7 @@ No window stops the game for the other player. LAN games have no pause, only the
 
 Limits: a generated island; no scenarios, auctions, scripted disasters or insurance. Traffic is unencrypted; use a trusted LAN.
 
-Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps. `LANCURS.PAS` sends it as a place on the island, at most every 120 ms and only while the other player's view shows it; otherwise it travels with the next message. Host sends island sounds in the guest's view with their place (3 bytes, `LANSOUND.PAS`) in the tick they belong to.
+Each player sees the other's pointer and name unless `/fps` caps to 1–10 fps. `LANCURS.PAS` sends it as a place on the island, at most every 50 ms and only while the other player's view shows it; otherwise it travels with the next message. Host sends island sounds in the guest's view with their place (3 bytes, `LANSOUND.PAS`) in the tick they belong to.
 
 The strip beside the lower scrollbar shows connection state, B/s and the time a message takes there and back in ms; it turns yellow if a message from the other computer is 2 seconds late. The network key at the right end of the tool buttons shows a tick when connected, dots while waiting and a cross when the connection is gone. Clicking either toggles Ctrl+F8: directional B/s, network jitter (guest: how far ticks arrive from when they were due; host: how much the time there and back varies), time there and back, work per game tick for the connection, and time from a message's arrival to the frame that shows it.
 

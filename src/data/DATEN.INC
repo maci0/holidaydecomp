@@ -7,7 +7,7 @@ const
     $50, $00);
   GameSaveVersionBytes: array[0..5] of Byte = (
     $05, $31, $2E,
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     $31,
 {$ELSE}
     $30,

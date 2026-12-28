@@ -75,6 +75,7 @@ const
   CompassWestPressedBitmap = 8;
 
 { ADDRESS: ENGLISH 0x00081b62 }
+{ ADDRESS: ERWEITERT 0x00081b62 }
 { ADDRESS: MAIN 0x000729e3 }
 procedure TCompassSouthToggle.Activate;
 begin
@@ -88,6 +89,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081bc0 }
+{ ADDRESS: ERWEITERT 0x00081bc0 }
 { ADDRESS: MAIN 0x00072a41 }
 procedure TCompassEastToggle.Activate;
 begin
@@ -101,6 +103,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081c1e }
+{ ADDRESS: ERWEITERT 0x00081c1e }
 { ADDRESS: MAIN 0x00072a9f }
 procedure TCompassNorthToggle.Activate;
 begin
@@ -114,6 +117,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081c7c }
+{ ADDRESS: ERWEITERT 0x00081c7c }
 { ADDRESS: MAIN 0x00072afd }
 procedure TCompassWestToggle.Activate;
 begin
@@ -127,6 +131,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081cda }
+{ ADDRESS: ERWEITERT 0x00081cda }
 { ADDRESS: MAIN 0x00072b5b }
 procedure TCompassCollapseButton.Activate;
 begin
@@ -137,6 +142,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081d83 }
+{ ADDRESS: ERWEITERT 0x00081d83 }
 { ADDRESS: MAIN 0x00072c04 }
 procedure TKompassform.InitializeCompass;
 const
@@ -196,6 +202,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00082236 }
+{ ADDRESS: ERWEITERT 0x00082236 }
 { ADDRESS: MAIN 0x000730b7 }
 procedure TKompassform.ReleaseCompassWindowResources;
 begin
@@ -212,6 +219,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000822ce }
+{ ADDRESS: ERWEITERT 0x000822ce }
 { ADDRESS: MAIN 0x0007314f }
 procedure TKompassform.ExpandCompass;
 begin
@@ -237,6 +245,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000823c2 }
+{ ADDRESS: ERWEITERT 0x000823c2 }
 { ADDRESS: MAIN 0x00073243 }
 procedure TKompassform.CollapseCompass;
 begin
@@ -244,6 +253,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000823d5 }
+{ ADDRESS: ERWEITERT 0x000823d5 }
 { ADDRESS: MAIN 0x00073256 }
 procedure TKompassform.RefreshCompassModeSelection;
 begin
@@ -265,6 +275,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000824a8 }
+{ ADDRESS: ERWEITERT 0x000824a8 }
 { ADDRESS: MAIN 0x00073329 }
 procedure TKompassform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -291,6 +302,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000825ee }
+{ ADDRESS: ERWEITERT 0x000825ee }
 { ADDRESS: MAIN 0x0007346f }
 procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
@@ -303,6 +315,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0008267b }
+{ ADDRESS: ERWEITERT 0x0008267b }
 { ADDRESS: MAIN 0x000734fc }
 procedure TKompassform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -313,6 +326,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000826d6 }
+{ ADDRESS: ERWEITERT 0x000826d6 }
 { ADDRESS: MAIN 0x00073557 }
 procedure TKompassform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin

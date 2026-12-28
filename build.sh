@@ -7,7 +7,11 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     cmp original/holiday.exe dist/HOLIDAY.EXE
     ./build.sh english
     cmp original/holiday_en.exe dist/HOLIDAYE.EXE
-    echo 'Both retail executables match.'
+    ./build.sh erweitert
+    cmp original/holiday_erw.exe dist/HOLIDAYX.EXE
+    ./build.sh japan
+    cmp original/holiday_jp.exe dist/HOLIDAYJ.EXE
+    echo 'All four retail executables match.'
     if [ -n "${DELPHI32:-}" ]; then
         compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
         units=$(winepath -w "$DELPHI32/LIB/Obj")
@@ -28,7 +32,7 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     mkdir -p build dist
     work=$(mktemp -d "build/$1.XXXXXX")
     trap 'rm -rf -- "$work"' EXIT
-    # HOLIDAY32 and HOLIDAY32E are the original German and English game, HOLIDAYPLUS has every addition.
+    # HOLIDAY32, HOLIDAY32E and HOLIDAY32X are the original German, English and German expanded game; HOLIDAYPLUS has every addition.
     build_win32() {
         uv run --frozen python tools/prepare_feature_inputs.py "$2" "$work/$1" "$3"
         (
@@ -41,8 +45,9 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
         )
     }
     build_win32 HOLIDAY32 win32 main HOLIDAY 'WIN32'
-    build_win32 HOLIDAY32E win32 english HOLIDAYE 'ENGLISH;WIN32'
-    build_win32 HOLIDAYPLUS plus english HOLIDAYE 'ENGLISH;WIN32;PLUS'
+    build_win32 HOLIDAY32X win32 erweitert HOLIDAYX 'EXPANDED;ERWEITERT;WIN32'
+    build_win32 HOLIDAY32E win32 english HOLIDAYE 'EXPANDED;ENGLISH;WIN32'
+    build_win32 HOLIDAYPLUS plus english HOLIDAYE 'EXPANDED;ENGLISH;WIN32;PLUS'
     cp tools/lan/LANREAD.DPR src/probes/lan/LANSTATECHECK.DPR src/probes/ACHIEVECHECK.DPR "$work/HOLIDAYPLUS/"
     (
         cd "$work/HOLIDAYPLUS"
@@ -59,15 +64,19 @@ fi
 
 target=${1:-main}
 case "$target" in
-    main|english) ;;
-    *) echo 'Usage: ./build.sh win32 | ./build.sh [main|english]' >&2; exit 2 ;;
+    main|english|erweitert|japan) ;;
+    *) echo 'Usage: ./build.sh win32 | ./build.sh [main|english|erweitert|japan]' >&2; exit 2 ;;
 esac
 if [ "$#" -gt 1 ]; then
-    echo 'Usage: ./build.sh win32 | ./build.sh [main|english]' >&2
+    echo 'Usage: ./build.sh win32 | ./build.sh [main|english|erweitert|japan]' >&2
     exit 2
 fi
 
+if [ "$target" = japan ]; then
+    # Its Delphi units and resource must not stay in src/main, where every other compile would use them.
+    trap 'uv run --frozen python tools/prepare_build_inputs.py english' EXIT
+fi
 uv run --frozen python tools/prepare_build_inputs.py "$target"
 uv run --frozen rebrew build delphi src/main/HOLIDAY.DPR --target "$target" \
     --output "bin/$target/HOLIDAY.EXE" --map "bin/$target/HOLIDAY.MAP" --work-dir "build/$target"
-exec uv run --frozen python tools/optimize_executable.py "$target"
+uv run --frozen python tools/optimize_executable.py "$target"

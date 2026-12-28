@@ -4,7 +4,7 @@ export function retail(m: Machine): Machine | null {
   switch (m.id) {
     case "objects-overview":
       if (m.notes) {
-        m.notes[1] = "Both German and English retail editions share TIMEEVNT for timed events and MAPTOOLS for the map tool dispatcher.";
+        m.notes[1] = "The retail editions share TIMEEVNT for timed events and MAPTOOLS for the map tool dispatcher.";
       }
       break;
     case "timed-event-row":
@@ -22,12 +22,12 @@ export function retail(m: Machine): Machine | null {
       break;
     case "actor-slot-lifecycle":
       if (m.notes) {
-        m.notes[4] = "The slot search sets the loop variable to the end when it finds a slot (ANIM.PAS:235).";
+        m.notes[4] = "The slot search sets the loop variable to the end when it finds a slot (ANIM.PAS:239).";
       }
       break;
     case "plane-landing":
       if (m.notes) {
-        m.notes[5] = "The actor slot layout is checked at compile time (EREIGN.PAS:1270).";
+        m.notes[5] = "The actor slot layout is checked at compile time (EREIGN.PAS:1279).";
       }
       break;
     case "road-traffic-step":

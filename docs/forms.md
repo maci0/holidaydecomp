@@ -1,15 +1,17 @@
 # Form reconstruction
 
-[German](../src/forms/main/README.md) and [English](../src/forms/english/README.md) indexes list layouts, shared Pascal owners, handlers and bound native addresses from their metadata namespaces.
+[German](../src/forms/main/README.md), [English](../src/forms/english/README.md), [German expanded](../src/forms/erweitert/README.md) and [Japanese-disc](../src/forms/japan/README.md) indexes list layouts, shared Pascal owners, handlers and bound native addresses from their metadata namespaces.
 
 ## What is tracked
 
-[layouts.json](../src/forms/layouts.json) preserves component/property order, Delphi wire types, geometry, labels, fonts and event names. Properties store German values/wire types with optional `english` overrides for value, wire type or both. Both editions have 23 forms, 82 components and 137 event connections (English differs in 92 property values and four wire types).
+[layouts.json](../src/forms/layouts.json) preserves component/property order, Delphi wire types, geometry, labels, fonts and event names. Properties store the values/wire types of the German 1996 game. Optional overrides change the value, wire type or both: `expanded` for all 1997 games, then `english`, `erweitert` or `japan` for one of them. All four editions have 23 forms, 82 components and 137 event connections. Compared with the 1996 game, `english` differs in 92 property values (four wire types), `japan` in 82 (four) and `erweitert` in 32 (one).
 
 | Target | Generated snapshots | Local resource | Comparison reference |
 | --- | --- | --- | --- |
 | main | [German](../src/forms/main/README.md) | src/main/HOLIDAY.RES | original/holiday.exe |
 | english | [English](../src/forms/english/README.md) | src/main/HOLIDAYE.RES | original/holiday_en.exe |
+| erweitert | [German expanded](../src/forms/erweitert/README.md) | src/main/HOLIDAYX.RES | original/holiday_erw.exe |
+| japan | [Japanese disc](../src/forms/japan/README.md) | src/main/HOLIDAYE.RES | original/holiday_jp.exe |
 
 Each form class occurs once. The model omits binary properties; the normal build supplies the application icon and main-window `Icon.Data` from the textual icon model. Forms use RCDATA (type 10), icon image uses numeric ID 1/type 3, and MAINICON directory uses type 14. External bitmaps, movies and sounds remain separate.
 
@@ -20,11 +22,11 @@ make forms
 make build
 ```
 
-Edit JSON first. `make forms` renders both editions' snapshots and callback indexes without reference EXEs. `make build` packs German `HOLIDAY.RES`; `./build.sh english` packs `HOLIDAYE.RES` and defines `ENGLISH`. Both use `src/data/icon.json`. Delphi receives resolved resources because DFM has no Pascal preprocessing; each snapshot covers one edition.
+Edit JSON first. `make forms` renders the snapshots and callback indexes of all editions without reference EXEs. `./build.sh <target>` packs the resource in the table. All use `src/data/icon.json`; the icon group of `japan` has 0xC0 in its reserved byte. Delphi receives resolved resources because DFM has no Pascal preprocessing; each snapshot covers one edition.
 
 Component-roster or handler-name edits also require reviewing Pascal form units and native class layout. Callback validation rejects unimplemented handlers without inferring private fields or original allocations.
 
-`tools/gen_forms.py --import-reference` reads both references, checks their shared tree and imports nonbinary properties (`--force` to overwrite). Render English with `--target english` or both with `make forms`; `--resource` optionally restores omitted payloads for local reference research.
+`tools/gen_forms.py --import-reference` reads the four references, checks their shared tree and imports nonbinary properties (`--force` to overwrite). Render one edition with `--target NAME` or all with `make forms`; `--resource` optionally restores omitted payloads for local reference research.
 
 [dfm_extract.py](../tools/dfm_extract.py) writes reference views to ignored `build/forms-reference/`. Pack raw form streams locally:
 

@@ -22,7 +22,7 @@ export function retail(m: Machine): Machine | null {
 
   switch (m.id) {
     case "economy-overview":
-      reviseNote("Retail means the Win16", "The original Win16 releases are MAIN (German) and ENGLISH.");
+      reviseNote("Retail means the Win16", "The original Win16 releases are the German game of 1996 (MAIN) and those of 1997 (ENGLISH and the German ERWEITERT).");
       break;
     case "accounting-month-phases":
       reviseNote("In PLUS builds", "Finance bookings in this phase schedule apply to owner 1.");
@@ -81,14 +81,14 @@ export function retail(m: Machine): Machine | null {
         if (edge.event === "new-game") {
           edge.to = "clearing";
           edge.doc = "Start clearing both accounting years for a new game.";
-          edge.src = "GELDMENU.PAS:1186";
+          edge.src = "GELDMENU.PAS:1222";
           delete edge.actions;
         }
       }
       m.transitions.push({
         from: "clearing", to: "tracking", actions: ["current = 0", "previous = 0"],
         doc: "Zero the current and previous accounting rows and return to tracking.",
-        src: "GELDMENU.PAS:1191",
+        src: "GELDMENU.PAS:1227",
       });
       break;
     }

@@ -136,7 +136,7 @@ type
   PNativeStartScenario6Toggle = ^TNativeStartScenario6Toggle;
   TNativeStartScenario6Toggle = object(TStartScenario6Toggle) end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 const
   StartScenario8ToggleVMTAnchor: packed record end = ();
 type
@@ -224,7 +224,7 @@ var
   BytesStartScenario5ToggleVMT: array[0..31] of Byte absolute StartScenario5ToggleVMTAnchor;
   StartScenario6ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario6ToggleVMTAnchor;
   BytesStartScenario6ToggleVMT: array[0..31] of Byte absolute StartScenario6ToggleVMTAnchor;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   StartScenario8ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario8ToggleVMTAnchor;
   StartScenario9ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario9ToggleVMTAnchor;
   StartScenario10ToggleVMT: UIBASE.TControlVMT6 absolute StartScenario10ToggleVMTAnchor;

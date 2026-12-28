@@ -10,7 +10,7 @@
     { "file": "src/main/HOLIDAY.DPR", "function": "HOLIDAY", "basis": "source" }
   ],
   "variables": [
-    { "name": "win32", "role": "input", "type": "bool", "init": 0, "doc": "1 for the experimental WIN32 build (named mutex), 0 for the retail Win16 German or English build (module usage count)." },
+    { "name": "win32", "role": "input", "type": "bool", "init": 0, "doc": "1 for the experimental WIN32 build (named mutex), 0 for a retail Win16 build (module usage count)." },
     { "name": "other_copy", "role": "input", "type": "bool", "init": 0, "doc": "1 when Holiday Island is already running: GetModuleUsage > 1 in retail, or the mutex already exists (or could not be created) in Win32." },
     { "name": "forms_created", "role": "output", "type": "int", "init": 0, "min": 0, "max": 18, "doc": "Number of Application.CreateForm calls completed; the background form THintergrund is the first and becomes the main form." }
   ],
@@ -28,16 +28,16 @@
     { "id": "shutdown", "label": "Shutdown", "kind": "final", "doc": "Run returned; English and Win32 builds restore the saved error mode, Win32 also stops a LAN game and closes the mutex." }
   ],
   "transitions": [
-    { "from": "loaded", "to": "instance-check", "event": "launch", "calls": ["GetModuleHandle", "GetModuleUsage"], "doc": "Retail looks up its own module by DATEN.GameModuleNameChars.", "src": "HOLIDAY.DPR:69" },
-    { "from": "instance-check", "to": "already-running", "guard": "other_copy && !win32", "doc": "Retail: the usage count is above one, so the begin block is skipped and the program exits.", "src": "HOLIDAY.DPR:70" },
-    { "from": "instance-check", "to": "already-running", "guard": "other_copy && win32", "calls": ["CreateMutex", "CloseHandle", "Halt"], "doc": "Experimental Win32: the 'Holiday Island' mutex already exists, so the new copy halts.", "src": "HOLIDAY.DPR:58" },
-    { "from": "instance-check", "to": "create-forms", "guard": "!other_copy", "actions": ["forms_created = 1"], "calls": ["Application.CreateForm(THintergrund)", "STATEIO.LoadAndValidateInstallationPaths"], "doc": "First copy: title 'Holiday Island' is set and the background form is created before installation paths are checked.", "src": "HOLIDAY.DPR:79" },
-    { "from": "create-forms", "to": "running", "actions": ["forms_created = 18"], "calls": ["Application.CreateForm", "Application.Run"], "doc": "Auction, build menu, file menu, dummy, end menu, finance, help, high score, info box, compass, load, monitor, sabotage, main screen, ending, menu and overview map forms are created, then the message loop starts.", "src": "HOLIDAY.DPR:105" },
-    { "from": "running", "to": "shutdown", "event": "quit", "calls": ["SetErrorMode"], "doc": "The message loop ended and the saved error mode is restored.", "src": "HOLIDAY.DPR:115" }
+    { "from": "loaded", "to": "instance-check", "event": "launch", "calls": ["GetModuleHandle", "GetModuleUsage"], "doc": "Retail looks up its own module by DATEN.GameModuleNameChars.", "src": "HOLIDAY.DPR:70" },
+    { "from": "instance-check", "to": "already-running", "guard": "other_copy && !win32", "doc": "Retail: the usage count is above one, so the begin block is skipped and the program exits.", "src": "HOLIDAY.DPR:71" },
+    { "from": "instance-check", "to": "already-running", "guard": "other_copy && win32", "calls": ["CreateMutex", "CloseHandle", "Halt"], "doc": "Experimental Win32: the 'Holiday Island' mutex already exists, so the new copy halts.", "src": "HOLIDAY.DPR:59" },
+    { "from": "instance-check", "to": "create-forms", "guard": "!other_copy", "actions": ["forms_created = 1"], "calls": ["Application.CreateForm(THintergrund)", "STATEIO.LoadAndValidateInstallationPaths"], "doc": "First copy: title 'Holiday Island' is set and the background form is created before installation paths are checked.", "src": "HOLIDAY.DPR:80" },
+    { "from": "create-forms", "to": "running", "actions": ["forms_created = 18"], "calls": ["Application.CreateForm", "Application.Run"], "doc": "Auction, build menu, file menu, dummy, end menu, finance, help, high score, info box, compass, load, monitor, sabotage, main screen, ending, menu and overview map forms are created, then the message loop starts.", "src": "HOLIDAY.DPR:106" },
+    { "from": "running", "to": "shutdown", "event": "quit", "calls": ["SetErrorMode"], "doc": "The message loop ended and the saved error mode is restored.", "src": "HOLIDAY.DPR:116" }
   ],
   "notes": [
-    "Retail: German builds use the second uses list (HOLIDAY.DPR:16) and do not call SetErrorMode; English retail saves SetErrorMode($8001) at HOLIDAY.DPR:67 and restores it at HOLIDAY.DPR:115.",
-    "Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:52-56). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:100) and calls LANGAME.StopLanGame in the finally block.",
+    "Retail: the German game of 1996 uses the second uses list (HOLIDAY.DPR:17) and does not call SetErrorMode; the 1997 builds save SetErrorMode($8001) at HOLIDAY.DPR:68 and restore it at HOLIDAY.DPR:116.",
+    "Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:53-57). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:101) and calls LANGAME.StopLanGame in the finally block.",
     "The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window."
   ]
 }

@@ -40,7 +40,7 @@ if [ ! -f "$root/dist/WAVEMIX.DLL" ]; then
         mv "$wavemix_stage/WAVEMIX.dll" "$root/dist/WAVEMIX.DLL"
     fi
 fi
-for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
+for program in HOLIDAYPLUS.EXE HOLIDAY32E.EXE HOLIDAY32X.EXE HOLIDAY32.EXE WAVEMIX.DLL; do
     [ -f "$root/dist/$program" ] || { echo "dist/$program is missing. Run make win32 first." >&2; exit 1; }
     cp "$root/dist/$program" "$work/"
 done

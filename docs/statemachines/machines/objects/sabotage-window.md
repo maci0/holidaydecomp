@@ -63,26 +63,26 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | show |  | Shown, nothing pressed | Opening the window. | `shown = 1`<br>`pressed = 0` | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:353`](../../../../src/main/SABOTAGE.PAS#L353) |
-| 1 | Shown, nothing pressed | mouse-down | `!left_button` | Shown, nothing pressed | Any non-left press only clears the pressed control. | `pressed = 0` |  | [`SABOTAGE.PAS:141`](../../../../src/main/SABOTAGE.PAS#L141) |
-| 2 | Shown, nothing pressed | mouse-down | `region == 1` | Close held | Pressing the close box. | `pressed = 1` | `TSabowin.Malbuttonpressed` | [`SABOTAGE.PAS:144`](../../../../src/main/SABOTAGE.PAS#L144) |
-| 3 | Shown, nothing pressed | mouse-down | `region == 2` | Cancel held | Pressing Cancel. | `pressed = 2` | `TSabowin.Malbuttonpressed` | [`SABOTAGE.PAS:151`](../../../../src/main/SABOTAGE.PAS#L151) |
-| 4 | Shown, nothing pressed | mouse-down | `region == 3` | Apply held | Pressing Apply. | `pressed = 3` | `TSabowin.Malbuttonpressed` | [`SABOTAGE.PAS:158`](../../../../src/main/SABOTAGE.PAS#L158) |
-| 5 | Shown, nothing pressed | mouse-down | `region == 4` | Dragging by title | Grabbing the title bar collapses the window to the title. | `pressed = 4` |  | [`SABOTAGE.PAS:165`](../../../../src/main/SABOTAGE.PAS#L165) |
-| 6 | Shown, nothing pressed | mouse-down | `region == 5 && row_valid` | List clicked | Clicking a valid list row selects that sabotage. | `pressed = 5` | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:176`](../../../../src/main/SABOTAGE.PAS#L176) |
-| 7 | Shown, nothing pressed | mouse-down | `region == 5` | List clicked | Clicking below the last row only plays the click sound. | `pressed = 5` |  | [`SABOTAGE.PAS:173`](../../../../src/main/SABOTAGE.PAS#L173) |
-| 8 | Shown, nothing pressed | mouse-down |  | Shown, nothing pressed | Press outside every control. | `pressed = 0` |  | [`SABOTAGE.PAS:140`](../../../../src/main/SABOTAGE.PAS#L140) |
-| 9 | Close held | mouse-up | `left_button && released_inside` | Hidden | Releasing on the close box closes the window and restores the default tool. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` | `TSabowin.Malbuttonunpressed` `MODEBAR.DeactivateModeButton` `MODEBAR.ActivateModeButton` | [`SABOTAGE.PAS:213`](../../../../src/main/SABOTAGE.PAS#L213) |
-| 10 | Cancel held | mouse-up | `left_button && released_inside` | Hidden | Releasing on Cancel closes the window without sabotage. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` | `TSabowin.Malbuttonunpressed` | [`SABOTAGE.PAS:226`](../../../../src/main/SABOTAGE.PAS#L226) |
-| 11 | Apply held | mouse-up | `left_button && released_inside` | Hidden | Releasing on Apply hides the window and arms sabotage targeting on the map. | `menu_mode = 21`<br>`targeting = 1`<br>`shown = 0` | `TSabowin.Malbuttonunpressed` | [`SABOTAGE.PAS:239`](../../../../src/main/SABOTAGE.PAS#L239) |
-| 12 | Apply held | mouse-up | `left_button` | Shown, nothing pressed | Releasing outside Apply still switches to tool 21 and sets the target flag, but the window stays open. | `menu_mode = 21`<br>`targeting = 1` | `TSabowin.Malbuttonunpressed` | [`SABOTAGE.PAS:237`](../../../../src/main/SABOTAGE.PAS#L237) |
-| 13 | Close held | mouse-up | `left_button` | Shown, nothing pressed | Released outside the close box: the button pops up and nothing else happens. |  |  | [`SABOTAGE.PAS:208`](../../../../src/main/SABOTAGE.PAS#L208) |
-| 14 | Cancel held | mouse-up | `left_button` | Shown, nothing pressed | Released outside Cancel: the button pops up. |  |  | [`SABOTAGE.PAS:221`](../../../../src/main/SABOTAGE.PAS#L221) |
-| 15 | Dragging by title | mouse-up | `left_button` | Shown, nothing pressed | Releasing the title restores the full window height. |  |  | [`SABOTAGE.PAS:245`](../../../../src/main/SABOTAGE.PAS#L245) |
-| 16 | List clicked | mouse-up | `left_button` | Shown, nothing pressed | Mouse up after a list click has no handler branch. | `pressed = 0` |  | [`SABOTAGE.PAS:205`](../../../../src/main/SABOTAGE.PAS#L205) |
-| 17 | Shown, nothing pressed | key-move |  | Shown, nothing pressed | Up or Down moves the selection when not at the end of the keyboard order. |  | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:476`](../../../../src/main/SABOTAGE.PAS#L476) |
-| 18 | any state | key-return |  | Hidden | Return acts like Apply. | `menu_mode = 21`<br>`targeting = 1`<br>`shown = 0` |  | [`SABOTAGE.PAS:494`](../../../../src/main/SABOTAGE.PAS#L494) |
-| 19 | any state | key-close |  | Hidden | Escape, Space or Alt+F4 closes the window and restores the default tool. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` |  | [`SABOTAGE.PAS:473`](../../../../src/main/SABOTAGE.PAS#L473) |
+| 0 | Hidden | show |  | Shown, nothing pressed | Opening the window. | `shown = 1`<br>`pressed = 0` | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:364`](../../../../src/main/SABOTAGE.PAS#L364) |
+| 1 | Shown, nothing pressed | mouse-down | `!left_button` | Shown, nothing pressed | Any non-left press only clears the pressed control. | `pressed = 0` |  | [`SABOTAGE.PAS:147`](../../../../src/main/SABOTAGE.PAS#L147) |
+| 2 | Shown, nothing pressed | mouse-down | `region == 1` | Close held | Pressing the close box. | `pressed = 1` | `TSabowin.Malbuttonpressed` | [`SABOTAGE.PAS:150`](../../../../src/main/SABOTAGE.PAS#L150) |
+| 3 | Shown, nothing pressed | mouse-down | `region == 2` | Cancel held | Pressing Cancel. | `pressed = 2` | `TSabowin.Malbuttonpressed` | [`SABOTAGE.PAS:157`](../../../../src/main/SABOTAGE.PAS#L157) |
+| 4 | Shown, nothing pressed | mouse-down | `region == 3` | Apply held | Pressing Apply. | `pressed = 3` | `TSabowin.Malbuttonpressed` | [`SABOTAGE.PAS:164`](../../../../src/main/SABOTAGE.PAS#L164) |
+| 5 | Shown, nothing pressed | mouse-down | `region == 4` | Dragging by title | Grabbing the title bar collapses the window to the title. | `pressed = 4` |  | [`SABOTAGE.PAS:171`](../../../../src/main/SABOTAGE.PAS#L171) |
+| 6 | Shown, nothing pressed | mouse-down | `region == 5 && row_valid` | List clicked | Clicking a valid list row selects that sabotage. | `pressed = 5` | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:182`](../../../../src/main/SABOTAGE.PAS#L182) |
+| 7 | Shown, nothing pressed | mouse-down | `region == 5` | List clicked | Clicking below the last row only plays the click sound. | `pressed = 5` |  | [`SABOTAGE.PAS:179`](../../../../src/main/SABOTAGE.PAS#L179) |
+| 8 | Shown, nothing pressed | mouse-down |  | Shown, nothing pressed | Press outside every control. | `pressed = 0` |  | [`SABOTAGE.PAS:146`](../../../../src/main/SABOTAGE.PAS#L146) |
+| 9 | Close held | mouse-up | `left_button && released_inside` | Hidden | Releasing on the close box closes the window and restores the default tool. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` | `TSabowin.Malbuttonunpressed` `MODEBAR.DeactivateModeButton` `MODEBAR.ActivateModeButton` | [`SABOTAGE.PAS:221`](../../../../src/main/SABOTAGE.PAS#L221) |
+| 10 | Cancel held | mouse-up | `left_button && released_inside` | Hidden | Releasing on Cancel closes the window without sabotage. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` | `TSabowin.Malbuttonunpressed` | [`SABOTAGE.PAS:234`](../../../../src/main/SABOTAGE.PAS#L234) |
+| 11 | Apply held | mouse-up | `left_button && released_inside` | Hidden | Releasing on Apply hides the window and arms sabotage targeting on the map. | `menu_mode = 21`<br>`targeting = 1`<br>`shown = 0` | `TSabowin.Malbuttonunpressed` | [`SABOTAGE.PAS:247`](../../../../src/main/SABOTAGE.PAS#L247) |
+| 12 | Apply held | mouse-up | `left_button` | Shown, nothing pressed | Releasing outside Apply still switches to tool 21 and sets the target flag, but the window stays open. | `menu_mode = 21`<br>`targeting = 1` | `TSabowin.Malbuttonunpressed` | [`SABOTAGE.PAS:245`](../../../../src/main/SABOTAGE.PAS#L245) |
+| 13 | Close held | mouse-up | `left_button` | Shown, nothing pressed | Released outside the close box: the button pops up and nothing else happens. |  |  | [`SABOTAGE.PAS:216`](../../../../src/main/SABOTAGE.PAS#L216) |
+| 14 | Cancel held | mouse-up | `left_button` | Shown, nothing pressed | Released outside Cancel: the button pops up. |  |  | [`SABOTAGE.PAS:229`](../../../../src/main/SABOTAGE.PAS#L229) |
+| 15 | Dragging by title | mouse-up | `left_button` | Shown, nothing pressed | Releasing the title restores the full window height. |  |  | [`SABOTAGE.PAS:253`](../../../../src/main/SABOTAGE.PAS#L253) |
+| 16 | List clicked | mouse-up | `left_button` | Shown, nothing pressed | Mouse up after a list click has no handler branch. | `pressed = 0` |  | [`SABOTAGE.PAS:213`](../../../../src/main/SABOTAGE.PAS#L213) |
+| 17 | Shown, nothing pressed | key-move |  | Shown, nothing pressed | Up or Down moves the selection when not at the end of the keyboard order. |  | `TSabowin.Textefestlegen` | [`SABOTAGE.PAS:491`](../../../../src/main/SABOTAGE.PAS#L491) |
+| 18 | any state | key-return |  | Hidden | Return acts like Apply. | `menu_mode = 21`<br>`targeting = 1`<br>`shown = 0` |  | [`SABOTAGE.PAS:509`](../../../../src/main/SABOTAGE.PAS#L509) |
+| 19 | any state | key-close |  | Hidden | Escape, Space or Alt+F4 closes the window and restores the default tool. | `menu_mode = 22`<br>`shown = 0`<br>`pressed = 0` |  | [`SABOTAGE.PAS:488`](../../../../src/main/SABOTAGE.PAS#L488) |
 
 ## Events
 
@@ -121,6 +121,6 @@ stateDiagram-v2
 
 ## Notes
 
-- TSabowin exists and is created in both German and English retail builds (HOLIDAY.DPR:10, 93); both editions route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:938).
-- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:205).
+- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 94); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:981).
+- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:213).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.

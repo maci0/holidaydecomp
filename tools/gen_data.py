@@ -787,7 +787,7 @@ def _rows(blob) -> str:
 def _data_last_index(name: str, size: int) -> str:
     if name == 'FileEndMenuBoundsBytes':
         assert size == 190, (name, size)
-        return '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
+        return '{$IFDEF EXPANDED}205{$ELSE}189{$ENDIF}'
     return str(size - 1)
 
 
@@ -797,12 +797,12 @@ def _decl(name, blob) -> str:
         # English adds the Quit button's two bounds rows before the bottom
         # close buttons. The existing tail includes the first 22 ENDE bytes.
         extra_bounds = struct.pack('<hhhh', 8, 158, 85, 176) * 2
-        rows = (_rows(blob[:0x88]) + ',\n{$IFDEF ENGLISH}\n'
+        rows = (_rows(blob[:0x88]) + ',\n{$IFDEF EXPANDED}\n'
                 + _rows(extra_bounds) + ',\n{$ENDIF}\n' + _rows(blob[0x88:]))
     elif name == 'GameSaveVersionBytes':
         # This is the existing game save-header string, not a release version.
         # Only its first fractional digit differs in the English game.
-        rows = (_rows(blob[:3]) + ',\n{$IFDEF ENGLISH}\n'
+        rows = (_rows(blob[:3]) + ',\n{$IFDEF EXPANDED}\n'
                 + _rows(b'1.100'[2:3]) + ',\n{$ELSE}\n'
                 + _rows(blob[3:4]) + ',\n{$ENDIF}\n' + _rows(blob[4:]))
     else:
@@ -1245,8 +1245,8 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                     f'  {native} = object(TStartScenario{scenario}Toggle) end;')
                 extra_views.append(
                     f'  StartScenario{scenario}ToggleVMT: UIBASE.TControlVMT6 absolute {backing};')
-            text += '\n{$IFDEF ENGLISH}\n' + '\n'.join(declarations) + '\n{$ENDIF}\n'
-            views.extend(['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}'])
+            text += '\n{$IFDEF EXPANDED}\n' + '\n'.join(declarations) + '\n{$ENDIF}\n'
+            views.extend(['{$IFDEF EXPANDED}', *extra_views, '{$ENDIF}'])
         if unit == 'HIGHSCOR':
             # These English-only classes have no MAIN address or byte owner.
             # DCC emits their VMTs in this source order before category zero.
@@ -1263,12 +1263,12 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
                     f'  {native} = object(THighScoreCategory{category}Toggle) end;\nconst')
                 extra_views.append(
                     f'  ScoreCategory{category}VMT: UIBASE.TControlVMT6 absolute {backing};')
-            text = text.replace(anchor, '{$IFDEF ENGLISH}\n' + '\n'.join(declarations)
+            text = text.replace(anchor, '{$IFDEF EXPANDED}\n' + '\n'.join(declarations)
                                 + '\n{$ENDIF}\n' + anchor)
             category_zero = '  ScoreCategory0VMT: UIBASE.TControlVMT6 absolute ScoreCategory0VMTAnchor;'
             assert views.count(category_zero) == 1
             position = views.index(category_zero)
-            views[position:position] = ['{$IFDEF ENGLISH}', *extra_views, '{$ENDIF}']
+            views[position:position] = ['{$IFDEF EXPANDED}', *extra_views, '{$ENDIF}']
         if views:
             text += '\nvar\n' + '\n'.join(views) + '\n'
         if unit == 'DATEN':

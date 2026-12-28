@@ -30,7 +30,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, WINTYPES, HELP, ABRECHNE, BAUMENU, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX,
   INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL, LADEN, WAVEFX, HIGHSCOR, SCHLUSS, GELDMENU,
@@ -61,6 +61,7 @@ var
 
 {$F-}
 { ADDRESS: ENGLISH 0x00043418 }
+{ ADDRESS: ERWEITERT 0x00043423 }
 { ADDRESS: MAIN 0x0004347d }
 function PointInEndMenuRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
 begin
@@ -73,6 +74,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00043465 }
+{ ADDRESS: ERWEITERT 0x00043470 }
 { ADDRESS: MAIN 0x000434ca }
 procedure TEndeform.RestoreEndMenuButtonBackground(ButtonIndex: ShortInt);
 var
@@ -105,6 +107,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00043523 }
+{ ADDRESS: ERWEITERT 0x0004352e }
 { ADDRESS: MAIN 0x00043588 }
 procedure TEndeform.DrawPressedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
@@ -117,6 +120,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0004359e }
+{ ADDRESS: ERWEITERT 0x000435a9 }
 { ADDRESS: MAIN 0x00043603 }
 procedure TEndeform.DrawReleasedEndMenuButtonCaption(ButtonIndex: ShortInt; Caption: string);
 begin
@@ -139,6 +143,7 @@ const
   EndMenuRegionConfirmHit = 7;
 
 { ADDRESS: ENGLISH 0x00043617 }
+{ ADDRESS: ERWEITERT 0x00043622 }
 { ADDRESS: MAIN 0x0004367c }
 procedure TEndeform.RestoreReleasedEndMenuButton(ButtonIndex: ShortInt);
 begin
@@ -154,6 +159,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00043669 }
+{ ADDRESS: ERWEITERT 0x00043674 }
 { ADDRESS: MAIN 0x000436ce }
 procedure TEndeform.DrawPressedEndMenuButton(ButtonIndex: ShortInt);
 var
@@ -189,6 +195,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00043778 }
+{ ADDRESS: ERWEITERT 0x00043783 }
 { ADDRESS: MAIN 0x000437dd }
 procedure TEndeform.EndeImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -225,6 +232,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0004386f }
+{ ADDRESS: ERWEITERT 0x0004387a }
 { ADDRESS: MAIN 0x000438d4 }
 procedure TEndeform.EndeImageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -241,6 +249,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000438fa }
+{ ADDRESS: ERWEITERT 0x00043905 }
 { ADDRESS: MAIN 0x0004395f }
 procedure TEndeform.EndeImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -294,6 +303,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00043a48 }
+{ ADDRESS: ERWEITERT 0x00043a53 }
 { ADDRESS: MAIN 0x00043aad }
 procedure TEndeform.DrawEndMenuCaptions;
 begin
@@ -316,6 +326,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00043afa }
+{ ADDRESS: ERWEITERT 0x00043b05 }
 { ADDRESS: MAIN 0x00043b5f }
 procedure TEndeform.FormShow(Sender: TObject);
 var
@@ -360,6 +371,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00043ca0 }
+{ ADDRESS: ERWEITERT 0x00043cab }
 { ADDRESS: MAIN 0x00043d05 }
 procedure TEndeform.FormHide(Sender: TObject);
 begin
@@ -369,6 +381,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00043ccb }
+{ ADDRESS: ERWEITERT 0x00043cd6 }
 { ADDRESS: MAIN 0x00043d30 }
 procedure TEndeform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin

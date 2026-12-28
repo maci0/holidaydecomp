@@ -20,9 +20,9 @@ def _segment_routines(segment):
     return tuple(pascal_source.segment_routines(segment))
 
 def _german(text):
-    """*text* as the German edition compiles it: each one-line `{$IFDEF ENGLISH}` call-owner
+    """*text* as the German edition compiles it: each one-line `{$IFDEF EXPANDED}` call-owner
     guard replaced by its `{$ELSE}` branch."""
-    return re.sub(r'\{\$IFDEF ENGLISH\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1', text)
+    return re.sub(r'\{\$IFDEF EXPANDED\}[^{\n]*\{\$ELSE\}([^{\n]*)\{\$ENDIF\}', r'\1', text)
 
 def _method(cls, method):
     """(local declarations, statements) of form method *cls.method* in its committed unit."""
@@ -6919,7 +6919,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((instructions[-1].mnemonic, instructions[-1].op_str), ('retf', '0xe'))
         locals_ = _method('TFernseher', 'FormKeyDown')[0]
         body = _method('TFernseher', 'FormKeyDown')[1]
-        self.assertIn('{$F-}\n  { ADDRESS: ENGLISH 0x000926b7 }\n  { ADDRESS: MAIN 0x000926b7 }\n  procedure StopTV;', locals_)
+        self.assertIn('{$F-}\n  { ADDRESS: ENGLISH 0x000926b7 }\n  { ADDRESS: ERWEITERT 0x000926b7 }\n  { ADDRESS: MAIN 0x000926b7 }\n  procedure StopTV;', locals_)
         self.assertEqual(body.count('StopTV;'), 4)
         self.assertIn('if (Shift = []) or (Shift = [ssShift]) then', body)
         self.assertIn('else if Shift = [ssAlt] then', body)

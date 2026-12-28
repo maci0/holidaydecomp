@@ -14,7 +14,7 @@ from rebrew.metadata.binding_history import retired_binding
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIGINAL = ROOT / "original" / "holiday.exe"
-MODULES = ("MAIN", "ENGLISH")
+MODULES = ("MAIN", "ENGLISH", "ERWEITERT")
 
 
 def layout() -> dict:

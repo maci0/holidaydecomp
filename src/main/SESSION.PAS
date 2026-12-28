@@ -10,7 +10,7 @@ procedure ReadEconomyAndWindowStates(var StateFile: file);
 procedure ResetSessionFlags;
 
 implementation
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   Controls, Forms, SysUtils, MODEBAR, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM,
   ENDE, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU, DATMENU, KOMPASS, MONITOR, DARSTELL,
@@ -25,6 +25,7 @@ uses Controls, Forms, SysUtils, BACKGROU, DUMMY, ABRECHNE, DATEN, MODEBAR, TIMEE
 
 {$F-}
 { ADDRESS: ENGLISH 0x000023ed }
+{ ADDRESS: ERWEITERT 0x000023ed }
 { ADDRESS: MAIN 0x0002000e }
 procedure LoadEconomyModelData;
 var
@@ -103,6 +104,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000027f3 }
+{ ADDRESS: ERWEITERT 0x000027f3 }
 { ADDRESS: MAIN 0x00020414 }
 procedure LoadEconomyLabelsAndPlayerNames;
 var
@@ -148,6 +150,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00002a29 }
+{ ADDRESS: ERWEITERT 0x00002a29 }
 { ADDRESS: MAIN 0x0002064a }
 procedure InitializeEconomyAndWindowTable;
 begin
@@ -176,6 +179,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00002b44 }
+{ ADDRESS: ERWEITERT 0x00002b44 }
 { ADDRESS: MAIN 0x00020765 }
 procedure FreeEconomyModelBuffers;
 begin
@@ -192,6 +196,7 @@ const
 
 {$F-}
 { ADDRESS: ENGLISH 0x00002b78 }
+{ ADDRESS: ERWEITERT 0x00002b78 }
 { ADDRESS: MAIN 0x00020799 }
 procedure WriteWindowStates(var StateFile: file);
 var
@@ -231,6 +236,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00002cb6 }
+{ ADDRESS: ERWEITERT 0x00002cb6 }
 { ADDRESS: MAIN 0x000208d7 }
 procedure RestoreWindowStates(var StateFile: file);
 var
@@ -298,6 +304,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00002ee1 }
+{ ADDRESS: ERWEITERT 0x00002ee1 }
 { ADDRESS: MAIN 0x00020b02 }
 procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
@@ -334,6 +341,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0000312b }
+{ ADDRESS: ERWEITERT 0x0000312b }
 { ADDRESS: MAIN 0x00020d4c }
 procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
@@ -370,6 +378,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00003375 }
+{ ADDRESS: ERWEITERT 0x00003375 }
 { ADDRESS: MAIN 0x00020f96 }
 procedure ResetSessionFlags;
 begin

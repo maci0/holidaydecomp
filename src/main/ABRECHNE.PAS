@@ -22,7 +22,7 @@ procedure FreeAccountingTables;
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANGAME, LANSTATE, SOUND, {$ENDIF}
   HELP, BACKGROU, DATEN, TIMEEVNT, WASNUN, PAUSE, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTELL,
   LADEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, ANIM, BAUEN, MAP, UEMAP2;
@@ -61,6 +61,7 @@ const
 
 {$F-}
 { ADDRESS: ENGLISH 0x00010002 }
+{ ADDRESS: ERWEITERT 0x00010002 }
 { ADDRESS: MAIN 0x00010002 }
 function IsActorNewlyBankrupt(ActorIndex: Byte): Boolean;
 begin
@@ -75,6 +76,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000100a2 }
+{ ADDRESS: ERWEITERT 0x000100a2 }
 { ADDRESS: MAIN 0x000100a2 }
 function SumActorSurfRentalQuantity(ActorIndex: Byte): LongInt;
 var
@@ -93,8 +95,9 @@ begin
   SumActorSurfRentalQuantity := AccountingTotal;
 end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00010134 }
+{ ADDRESS: ERWEITERT 0x00010134 }
 function SumActorCampingSiteGuests(ActorIndex: Byte): LongInt;
 var
   LodgingHead: SCHLUSS.PLodgingNode absolute LodgingHeadOffset;
@@ -114,6 +117,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000101c4 }
+{ ADDRESS: ERWEITERT 0x000101c4 }
 { ADDRESS: MAIN 0x00010134 }
 function SumActorGuestsAboveFee320(ActorIndex: Byte): LongInt;
 var
@@ -133,6 +137,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010262 }
+{ ADDRESS: ERWEITERT 0x00010262 }
 { ADDRESS: MAIN 0x000101d2 }
 function ComputeWeightedRegionScore: LongInt;
 var
@@ -155,8 +160,9 @@ begin
   ComputeWeightedRegionScore := (WeightedSum + TotalWeight div 2) div TotalWeight;
 end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00010317 }
+{ ADDRESS: ERWEITERT 0x00010317 }
 function HasSingleRegionAtThreshold42: Boolean;
 var
   QualifyingRegions: Integer;
@@ -175,6 +181,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001036e }
+{ ADDRESS: ERWEITERT 0x0001036e }
 function HasNineScenario11Objects(ActorIndex: Byte): Boolean;
 var
   QualifyingObjects: Integer;
@@ -195,6 +202,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000103fc }
+{ ADDRESS: ERWEITERT 0x000103fc }
 function AllRegionsMeetScenario13Threshold: Boolean;
 var
   RegionGuestTotals: array[0..3000] of LongInt;
@@ -231,6 +239,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00010555 }
+{ ADDRESS: ERWEITERT 0x00010555 }
 { ADDRESS: MAIN 0x00010297 }
 function HasPlayerWonScenario: Boolean;
 var
@@ -257,7 +266,7 @@ begin
       ScenarioWon :=
         (GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 12000) and
         (ComputeWeightedRegionScore > 70);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     DATEN.ScenarioEastFrisia: ScenarioWon := HasSingleRegionAtThreshold42;
     DATEN.ScenarioCamper: ScenarioWon := SumActorCampingSiteGuests(1) >= 5000;
     DATEN.ScenarioBedAndBreakfast: ScenarioWon := Calendar^.GetYear = 2021;
@@ -274,6 +283,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001075f }
+{ ADDRESS: ERWEITERT 0x0001075f }
 { ADDRESS: MAIN 0x0001042b }
 function HasPlayerLostScenario: Boolean;
 var
@@ -292,7 +302,7 @@ begin
     DATEN.ScenarioLuxury: ScenarioLost := Calendar^.GetYear = 2027;
     DATEN.ScenarioSurfer: ScenarioLost := Calendar^.GetYear = 2007;
     DATEN.ScenarioEco: ScenarioLost := Calendar^.GetYear = 2017;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     DATEN.ScenarioEastFrisia: ScenarioLost := Calendar^.GetYear = 2016;
     DATEN.ScenarioCamper: ScenarioLost := Calendar^.GetYear = 2011;
     DATEN.ScenarioBedAndBreakfast:
@@ -347,6 +357,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000108e0 }
+{ ADDRESS: ERWEITERT 0x000108e0 }
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
 var
@@ -397,6 +408,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000109a7 }
+{ ADDRESS: ERWEITERT 0x000109a7 }
 { ADDRESS: MAIN 0x000105d9 }
 function ComputeActorCompanyCharge(ActorIndex: Byte): LongInt;
 begin
@@ -406,6 +418,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000109fa }
+{ ADDRESS: ERWEITERT 0x000109fa }
 { ADDRESS: MAIN 0x0001062c }
 function ComputeSelectedPropertyValueCharge: LongInt;
 begin
@@ -416,6 +429,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010a2e }
+{ ADDRESS: ERWEITERT 0x00010a2e }
 { ADDRESS: MAIN 0x00010660 }
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 begin
@@ -429,6 +443,7 @@ const
 
 {$F-}
 { ADDRESS: ENGLISH 0x00010a84 }
+{ ADDRESS: ERWEITERT 0x00010a84 }
 { ADDRESS: MAIN 0x000106b6 }
 function ComputeClampedHalfPercentRatio(Numerator, Denominator: LongInt): Byte;
 begin
@@ -439,6 +454,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010ad7 }
+{ ADDRESS: ERWEITERT 0x00010ad7 }
 { ADDRESS: MAIN 0x00010709 }
 function InterpolateCategoryTargetValue(Percent: Byte; CategoryIndex: ShortInt): LongInt;
 var
@@ -452,6 +468,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010b44 }
+{ ADDRESS: ERWEITERT 0x00010b44 }
 { ADDRESS: MAIN 0x00010776 }
 function ComputeCategoryValueRatioScore(ActualValue: LongInt; Percent, CategoryIndex: Byte): Byte;
 var
@@ -469,6 +486,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010bf7 }
+{ ADDRESS: ERWEITERT 0x00010bf7 }
 { ADDRESS: MAIN 0x00010829 }
 function InterpolateBaseTargetValue(Percent: Byte): LongInt;
 var
@@ -479,6 +497,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010c31 }
+{ ADDRESS: ERWEITERT 0x00010c31 }
 { ADDRESS: MAIN 0x00010863 }
 function ComputeBaseValueRatioScore(ActualValue: LongInt; Percent: Byte): Byte;
 var
@@ -498,6 +517,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010cd5 }
+{ ADDRESS: ERWEITERT 0x00010cd5 }
 { ADDRESS: MAIN 0x00010907 }
 function QuantizeCategoryValueBand(Value: LongInt; CategoryIndex: ShortInt): Byte;
 var
@@ -511,6 +531,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010d4d }
+{ ADDRESS: ERWEITERT 0x00010d4d }
 { ADDRESS: MAIN 0x0001097f }
 function QuantizeBaseValueBand(Value: LongInt): Byte;
 var
@@ -521,6 +542,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010d96 }
+{ ADDRESS: ERWEITERT 0x00010d96 }
 { ADDRESS: MAIN 0x000109c8 }
 procedure ClearAccountingBoardTail(Board: PAccountingBoard);
 var
@@ -541,6 +563,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00010e24 }
+{ ADDRESS: ERWEITERT 0x00010e24 }
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 type
@@ -560,6 +583,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00010ed9 }
+{ ADDRESS: ERWEITERT 0x00010ed9 }
 { ADDRESS: MAIN 0x00010b0b }
 function ComputeActorPropertyValue(ActorIndex: Byte): LongInt;
 var
@@ -599,6 +623,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001103c }
+{ ADDRESS: ERWEITERT 0x0001103c }
 { ADDRESS: MAIN 0x00010c6e }
 function ComputeActorNetWorth(ActorIndex: Byte): LongInt;
 var
@@ -619,6 +644,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000110de }
+{ ADDRESS: ERWEITERT 0x000110de }
 { ADDRESS: MAIN 0x00010d10 }
 function NormalizeScorePercent(Score: LongInt; BoundsIndex: ShortInt): LongInt;
 begin
@@ -633,6 +659,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000111b7 }
+{ ADDRESS: ERWEITERT 0x000111b7 }
 { ADDRESS: MAIN 0x00010de9 }
 function ApplyWeightedScoreFactor(Score, Factor: LongInt; WeightIndex: ShortInt): LongInt;
 begin
@@ -646,6 +673,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001126f }
+{ ADDRESS: ERWEITERT 0x0001126f }
 { ADDRESS: MAIN 0x00010ea1 }
 function BlendTowardTargetScore(CurrentScore, TargetScore: LongInt; WeightIndex: ShortInt): LongInt;
 begin
@@ -657,6 +685,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011305 }
+{ ADDRESS: ERWEITERT 0x00011305 }
 { ADDRESS: MAIN 0x00010f37 }
 procedure UpdateRegionCompositeScores(RegionState: Pointer);
 var
@@ -766,6 +795,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000119ab }
+{ ADDRESS: ERWEITERT 0x000119ab }
 { ADDRESS: MAIN 0x000115dd }
 procedure AdjustOriginActorsNearClearRegionRoadTile(ActorKind: Word);
 var
@@ -790,6 +820,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011a8c }
+{ ADDRESS: ERWEITERT 0x00011a8c }
 { ADDRESS: MAIN 0x000116be }
 procedure AdjustOriginActorsNearClearFlatWaterTile(ActorKind: Word);
 var
@@ -814,6 +845,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011b6d }
+{ ADDRESS: ERWEITERT 0x00011b6d }
 { ADDRESS: MAIN 0x0001179f }
 function IsClearGroundTileInRegion(RegionId: Word; X, Y: Integer): Boolean;
 var
@@ -829,6 +861,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011c16 }
+{ ADDRESS: ERWEITERT 0x00011c16 }
 { ADDRESS: MAIN 0x00011848 }
 function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
 type
@@ -914,6 +947,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011db8 }
+{ ADDRESS: ERWEITERT 0x00011db8 }
 { ADDRESS: MAIN 0x000119ea }
 procedure AddTouristTileNearNode;
 var
@@ -931,6 +965,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011e20 }
+{ ADDRESS: ERWEITERT 0x00011e20 }
 { ADDRESS: MAIN 0x00011a52 }
 procedure RemoveLastStoredTouristTile;
 var
@@ -944,6 +979,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011e4f }
+{ ADDRESS: ERWEITERT 0x00011e4f }
 { ADDRESS: MAIN 0x00011a81 }
 procedure RandomizeStoredTouristTileVariant;
 var
@@ -959,6 +995,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00011eb8 }
+{ ADDRESS: ERWEITERT 0x00011eb8 }
 { ADDRESS: MAIN 0x00011aea }
 procedure AdjustStoredTouristTileCount(TargetCount: Byte);
 var
@@ -981,6 +1018,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00011f19 }
+{ ADDRESS: ERWEITERT 0x00011f19 }
 { ADDRESS: MAIN 0x00011b4b }
 procedure UpdateLodgingNodeTouristTiles;
 var
@@ -1007,6 +1045,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00011fc5 }
+{ ADDRESS: ERWEITERT 0x00011fc5 }
 { ADDRESS: MAIN 0x00011bf7 }
 procedure RunAccountingPhase(Phase: Word);
 {$IFNDEF PLUS}
@@ -1927,6 +1966,9 @@ begin
             ArmTimedEvent(MAP.ActorLiquidationEventIndex, LoopIndex, 0,
               (ComputeActorPropertyValue(Byte(LoopIndex)) div 5) * 3 + 1000, 0, ViewportOriginY, ViewportOriginX);
             ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] := 1;
+{$IFDEF ERWEITERT}
+            Break;
+{$ENDIF}
           end;
         if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
           (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) then
@@ -2018,6 +2060,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00015332 }
+{ ADDRESS: ERWEITERT 0x00015337 }
 { ADDRESS: MAIN 0x00014f64 }
 procedure RunAnnualAccountingRollover;
 var
@@ -2086,6 +2129,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000156d5 }
+{ ADDRESS: ERWEITERT 0x000156da }
 { ADDRESS: MAIN 0x00015307 }
 procedure DispatchAccountingTick;
 var
@@ -2093,6 +2137,7 @@ var
 
 {$F-}
   { ADDRESS: ENGLISH 0x000155e0 }
+  { ADDRESS: ERWEITERT 0x000155e5 }
   { ADDRESS: MAIN 0x00015212 }
   procedure AdvancePlacementCountdowns;
   type
@@ -2147,6 +2192,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001576d }
+{ ADDRESS: ERWEITERT 0x00015772 }
 { ADDRESS: MAIN 0x0001539f }
 procedure ReadAccountingStateFromFile(var StateFile: file);
 var
@@ -2175,6 +2221,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0001588e }
+{ ADDRESS: ERWEITERT 0x00015893 }
 { ADDRESS: MAIN 0x000154c0 }
 procedure WriteAccountingStateToFile(var StateFile: file);
 var
@@ -2203,6 +2250,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000159bc }
+{ ADDRESS: ERWEITERT 0x000159c1 }
 { ADDRESS: MAIN 0x000155ee }
 procedure LoadAccountingTablesFromFile;
 var
@@ -2241,6 +2289,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00015baa }
+{ ADDRESS: ERWEITERT 0x00015baf }
 { ADDRESS: MAIN 0x000157dc }
 procedure InitializeAccountingTables;
 var
@@ -2256,6 +2305,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00015bfd }
+{ ADDRESS: ERWEITERT 0x00015c02 }
 { ADDRESS: MAIN 0x0001582f }
 procedure FreeAccountingTables;
 begin

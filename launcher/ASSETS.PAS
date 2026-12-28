@@ -9,7 +9,8 @@ interface
 uses Windows, SysUtils, Classes, GAMES;
 
 type
-  TSourceKind = (skGerman, skEnglish, skFree); { an installed copy of both CDs counts as English }
+  { skExpanded is the German CD of 1997. An installed copy of an English and a German CD counts as English. }
+  TSourceKind = (skGerman, skExpanded, skEnglish, skFree);
   { Reads a folder or an ISO 9660 image. }
   TAssetSource = class
   private
@@ -53,10 +54,14 @@ type
     FBytes, FPlanBytes: Int64;
     FHasPlan: Boolean;
     FPlanOriginal: TAssetTypes;
-    FCheckValid: array[0..63] of Boolean;
-    FCheckMissing: array[0..63] of string;
-    FCheckBytes: array[0..63] of Int64;
+    FEdition: TEdition;
+    FCheckValid: array[TEdition, 0..63] of Boolean;
+    FCheckMissing: array[TEdition, 0..63] of string;
+    FCheckBytes: array[TEdition, 0..63] of Int64;
     procedure InvalidatePlans;
+    procedure SetEdition(Value: TEdition);
+    function Chosen(Kind: TSourceKind): TAssetSource;
+    function German: TAssetSource;
     procedure Put(const Name, From: string; Size: Integer; Source: TAssetSource);
     procedure Plan(Original: TAssetTypes);
     function GermanTable(const Name: string): string;
@@ -74,6 +79,10 @@ type
     function Count: Integer;
     procedure Remove(Kind: TSourceKind);
     function SourcePath(Kind: TSourceKind): string;
+    { The edition has a CD to install. }
+    function HasOriginal: Boolean;
+    { The CDs to use for original files: those of one edition, or with edAll the English one and the newer German one. }
+    property Edition: TEdition read FEdition write SetEdition;
     { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL; with '' AddPrograms
       brings them. Target must not exist. It gets its name when the game is complete: a failed or stopped installation
       leaves nothing behind, and one that was killed leaves a folder with the end Unfinished, which the next one removes. }
@@ -95,7 +104,8 @@ type
 
 const
   AssetNames: array[TAssetType] of string = ('graphics', 'movies', 'sound', 'music', 'speech', 'rules');
-  SourceNames: array[TSourceKind] of string = ('original German', 'original English', 'free');
+  SourceNames: array[TSourceKind] of string = ('original German', 'original German expanded', 'original English', 'free');
+  EditionNames: array[TEdition] of string = ('all', 'german', 'expanded', 'english');
 
 procedure RemoveTree(const Folder: string);
 
@@ -207,7 +217,7 @@ end;
 procedure TAssetSource.FindRoot;
 var
   Search: TSearchRec;
-  Image, Parent, Extension, Target: string;
+  Image, Parent, Extension, Target, Cue: string;
   I: Integer;
 begin
   Extension := LowerCase(ExtractFileExt(FPath));
@@ -237,6 +247,7 @@ begin
     Exit;
   end;
   Image := '';
+  Cue := '';
   if FindFirst(WithSlash(FPath) + '*', faAnyFile, Search) <> 0 then Exit;
   try
     repeat
@@ -248,6 +259,7 @@ begin
           Exit;
         end;
       end
+      else if LowerCase(ExtractFileExt(Search.Name)) = '.cue' then Cue := WithSlash(FPath) + Search.Name
       else
         for I := Low(Images) to High(Images) do
           if LowerCase(ExtractFileExt(Search.Name)) = Images[I] then
@@ -257,6 +269,8 @@ begin
   finally
     SysUtils.FindClose(Search);
   end;
+  { A CD with music has a file for each track. }
+  if (Image = '?') and (Cue <> '') then Image := CueTarget(Cue);
   if (Image <> '') and (Image <> '?') then FPath := Image;
 end;
 
@@ -294,8 +308,9 @@ begin
       raise Exception.Create(FPath + Local(' mixes original and free data. Add the CDs, images or free assets it was made from.',
         ' mischt originale und freie Daten. F'#252'gen Sie die CDs, Abbilder oder freien Daten hinzu, aus denen es entstand.'));
   if not (atRules in Original) then FKind := skFree
-  else if Has('UPGRADE\SZENARIO.TXT') then FKind := skEnglish
-  else FKind := skGerman;
+  else if not Has('UPGRADE\SZENARIO.TXT') then FKind := skGerman
+  else if InGerman(Read('TEXTE\START.TXT')) then FKind := skExpanded
+  else FKind := skEnglish;
 end;
 
 destructor TAssetSource.Destroy;
@@ -604,15 +619,42 @@ begin
 end;
 
 procedure TInstaller.InvalidatePlans;
-var
-  I: Integer;
 begin
   FHasPlan := False;
   FreeAndNil(FPlan);
   FreeAndNil(FPlanned);
   FBytes := 0;
   FPlanBytes := 0;
-  for I := 0 to 63 do FCheckValid[I] := False;
+  FillChar(FCheckValid, SizeOf(FCheckValid), 0);
+end;
+
+procedure TInstaller.SetEdition(Value: TEdition);
+begin
+  if FEdition = Value then Exit;
+  FEdition := Value;
+  FHasPlan := False;
+end;
+
+{ The source of this kind, or nil if the edition does not use it. }
+function TInstaller.Chosen(Kind: TSourceKind): TAssetSource;
+const
+  Editions: array[skGerman..skEnglish] of TEdition = (edGerman, edExpanded, edEnglish);
+begin
+  Result := FSources[Kind];
+  if (Kind = skFree) or (FEdition = Editions[Kind]) then Exit;
+  { The newer German CD has every file of the older one. }
+  if (FEdition <> edAll) or (Kind = skGerman) and (FSources[skExpanded] <> nil) then Result := nil;
+end;
+
+function TInstaller.German: TAssetSource;
+begin
+  Result := Chosen(skExpanded);
+  if Result = nil then Result := Chosen(skGerman);
+end;
+
+function TInstaller.HasOriginal: Boolean;
+begin
+  Result := (German <> nil) or (Chosen(skEnglish) <> nil);
 end;
 
 function TInstaller.Accept(Source: TAssetSource; Always: Boolean): Boolean;
@@ -692,30 +734,32 @@ end;
 procedure TInstaller.Plan(Original: TAssetTypes);
 var
   Kind: TSourceKind;
-  GermanOnly, German, Bilingual: Boolean;
+  OneLanguage, Upgrade, Translated, Bilingual: Boolean;
   I: Integer;
   Name: string;
+  Entry: TEntry;
 
   procedure Take(Kind: TSourceKind);
   var
     I: Integer;
     Name: string;
     Entry: TEntry;
+    Source: TAssetSource;
   begin
-    if FSources[Kind] = nil then Exit;
-    for I := 0 to FSources[Kind].FFiles.Count - 1 do
+    Source := Chosen(Kind);
+    if Source = nil then Exit;
+    for I := 0 to Source.FFiles.Count - 1 do
     begin
-      Entry := TEntry(FSources[Kind].FFiles.Objects[I]);
+      Entry := TEntry(Source.FFiles.Objects[I]);
       { Rules never mix. Double-size map sheets fit only the graphics they came with. }
       if (Entry.Asset = atRules) and ((Kind <> skFree) <> (atRules in Original)) then Continue;
       if (Entry.Group = grGrafik2) and (atGraphics in Original) then Continue;
-      if GermanOnly and (Entry.Group in [grUpgrade, grDeutsch]) then Continue;
-      if not German and (Entry.Group = grDeutsch) then Continue;
-      { The German CD keeps its texts where a bilingual game has the English ones. }
-      if (Kind = skGerman) and not GermanOnly and (Entry.Group = grTexte) then Continue;
+      if not Upgrade and (Entry.Group = grUpgrade) or not Translated and (Entry.Group = grDeutsch) then Continue;
+      { The German CDs keep their texts where a bilingual game has the English ones. }
+      if (Kind in [skGerman, skExpanded]) and not OneLanguage and (Entry.Group = grTexte) then Continue;
       if (Kind = skFree) = (Entry.Asset in Original) then Continue;
-      Name := FSources[Kind].FFiles[I];
-      Put(Name, Name, Entry.Size, FSources[Kind]);
+      Name := Source.FFiles[I];
+      Put(Name, Name, Entry.Size, Source);
     end;
   end;
 
@@ -725,17 +769,19 @@ var
     I: Integer;
     Name: string;
     Entry: TEntry;
+    Source: TAssetSource;
   begin
-    if FSources[Kind] = nil then Exit;
-    for I := 0 to FSources[Kind].FFiles.Count - 1 do
+    Source := Chosen(Kind);
+    if Source = nil then Exit;
+    for I := 0 to Source.FFiles.Count - 1 do
     begin
-      Entry := TEntry(FSources[Kind].FFiles.Objects[I]);
-      if (Entry.Asset = atRules) or (Entry.Group in [grGrafik2, grDeutsch]) or GermanOnly and (Entry.Group = grUpgrade) then
+      Entry := TEntry(Source.FFiles.Objects[I]);
+      if (Entry.Asset = atRules) or (Entry.Group in [grGrafik2, grDeutsch]) or not Upgrade and (Entry.Group = grUpgrade) then
         Continue;
       { Tables describe their own graphics. }
       if (Entry.Asset = atGraphics) and (Entry.Group <> grUpgrade) then Continue;
-      Name := FSources[Kind].FFiles[I];
-      Put(Name, Name, Entry.Size, FSources[Kind]);
+      Name := Source.FFiles[I];
+      Put(Name, Name, Entry.Size, Source);
     end;
   end;
 
@@ -767,17 +813,28 @@ begin
   FPlanned.Sorted := True;
   FBytes := 0;
   FPlanBytes := 0;
-  GermanOnly := (atRules in Original) and (FSources[skEnglish] = nil);
-  Bilingual := (FSources[skEnglish] <> nil) and FSources[skEnglish].Has('DEUTSCH\START.TXT');
-  German := not (atRules in Original) or (FSources[skGerman] <> nil) or Bilingual;
-  { The English CD has more movies and pictures. }
+  { Original texts of one language stay in TEXTE; else TEXTE is English and DEUTSCH has the German ones. }
+  OneLanguage := (atRules in Original) and (Chosen(skEnglish) = nil);
+  Upgrade := not OneLanguage or (Chosen(skExpanded) <> nil);
+  Bilingual := (Chosen(skEnglish) <> nil) and Chosen(skEnglish).Has('DEUTSCH\START.TXT');
+  Translated := not OneLanguage and (not (atRules in Original) or (German <> nil) or Bilingual);
+  { The English CD has more movies and pictures than the German one of 1996. }
   Take(skEnglish);
+  Take(skExpanded);
   Take(skGerman);
   Take(skFree);
   for Kind := High(TSourceKind) downto Low(TSourceKind) do Fill(Kind);
-  if not (GermanOnly or not German) then
+  if Translated then
   begin
-    { A bilingual game reads German from its own folder, which no CD has. }
+    { A bilingual game reads German from its own folder, which no CD has. The CD of 1997 has it all in German. }
+    if (atRules in Original) and not Bilingual and (Chosen(skExpanded) <> nil) then
+      for I := 0 to Chosen(skExpanded).FFiles.Count - 1 do
+      begin
+        Name := Chosen(skExpanded).FFiles[I];
+        Entry := TEntry(Chosen(skExpanded).FFiles.Objects[I]);
+        if (Entry.Group = grUpgrade) and (Entry.Asset in Original) then
+          Put('DEUTSCH\' + ExtractFileName(Name), Name, Entry.Size, Chosen(skExpanded));
+      end;
     for I := 0 to FPlan.Count - 1 do
     begin
       Name := FPlan.Names[I];
@@ -785,10 +842,10 @@ begin
     end;
     if (atRules in Original) and not Bilingual then
     begin
-      with FSources[skGerman] do
+      with German do
         for I := 0 to FFiles.Count - 1 do
           if ExtractFileDir(FFiles[I]) = 'TEXTE' then
-            Put('DEUTSCH\' + ExtractFileName(FFiles[I]), FFiles[I], TEntry(FFiles.Objects[I]).Size, FSources[skGerman]);
+            Put('DEUTSCH\' + ExtractFileName(FFiles[I]), FFiles[I], TEntry(FFiles.Objects[I]).Size, German);
       TakeGerman(FPlan.IndexOfName('UPGRADE\HIGHSCO2.TXT'));
     end;
   end;
@@ -819,7 +876,8 @@ begin
   if Start <= N then Dest.Add(Copy(Data, Start, N - Start + 1));
 end;
 
-{ The English edition added six challenges. Their rows go where its tables have them, in English. }
+{ The English edition added six challenges. Without the German CD of 1997 their rows go where its tables have them, in
+  English. }
 function TInstaller.GermanTable(const Name: string): string;
 const
   ScenarioChallengeRow = 13;
@@ -896,10 +954,10 @@ begin
   Result := '';
   NeedOrig := '';
   NeedFree := '';
-  NeedAllOrig := (Original = AllAssets) and (FSources[skGerman] = nil) and (FSources[skEnglish] = nil);
+  NeedAllOrig := (Original = AllAssets) and not HasOriginal;
   NeedAllFree := (Original = []) and (FSources[skFree] = nil);
   for Asset := Low(TAssetType) to High(TAssetType) do
-    if (Asset in Original) and (FSources[skGerman] = nil) and (FSources[skEnglish] = nil) then
+    if (Asset in Original) and not HasOriginal then
     begin
       if NeedOrig <> '' then NeedOrig := NeedOrig + ', ';
       NeedOrig := NeedOrig + AssetTitle(Asset);
@@ -926,22 +984,24 @@ begin
     Exit;
   end;
   Mask := Byte(Original);
-  if FCheckValid[Mask] and (Programs = '') then
+  if FCheckValid[FEdition, Mask] and (Programs = '') then
   begin
-    FBytes := FCheckBytes[Mask];
-    Result := MissingMessage(FCheckMissing[Mask]);
+    FBytes := FCheckBytes[FEdition, Mask];
+    Result := MissingMessage(FCheckMissing[FEdition, Mask]);
     Exit;
   end;
   Plan(Original);
   Missing := '';
   for I := Low(Needed) to High(Needed) do Need(Needed[I]);
   for I := Low(Movies) to High(Movies) do Need('FILMHI\' + Movies[I] + '.AVI');
-  if not ((atRules in Original) and (FSources[skEnglish] = nil)) then
+  if not (atRules in Original) or (Chosen(skEnglish) <> nil) or (Chosen(skExpanded) <> nil) then
   begin
     for I := Low(NewMovies) to High(NewMovies) do Need('FILMHI\' + NewMovies[I] + '.AVI');
     Need('UPGRADE\DATWIN1D.BMP');
     Need('UPGRADE\SZENARIO.TXT');
-    if (atRules in Original) and (FSources[skGerman] <> nil) and (FSources[skEnglish] <> nil) and
+    if (atRules in Original) and (Chosen(skExpanded) <> nil) and (Chosen(skEnglish) <> nil) then
+      Need('DEUTSCH\SZENARIO.TXT')
+    else if (atRules in Original) and (Chosen(skGerman) <> nil) and (Chosen(skEnglish) <> nil) and
       not FSources[skEnglish].Has('DEUTSCH\START.TXT') then
     begin
       Need('UPGRADE\SCHLUSS.TXT');
@@ -951,16 +1011,16 @@ begin
       if (Missing = '') and not FSources[skGerman].Has('TEXTE\SONSTIGE.TXT') then Missing := 'TEXTE\SONSTIGE.TXT';
     end;
   end;
-  FCheckValid[Mask] := True;
-  FCheckMissing[Mask] := Missing;
-  FCheckBytes[Mask] := FPlanBytes;
+  FCheckValid[FEdition, Mask] := True;
+  FCheckMissing[FEdition, Mask] := Missing;
+  FCheckBytes[FEdition, Mask] := FPlanBytes;
   Result := MissingMessage(Missing);
 end;
 
 function TInstaller.Speaks(Original: TAssetTypes; German: Boolean): Boolean;
 begin
-  Result := not (atRules in Original) or (FSources[skEnglish] <> nil) and (not German or
-    FSources[skEnglish].Has('DEUTSCH\START.TXT')) or German and (FSources[skGerman] <> nil);
+  Result := not (atRules in Original) or (Chosen(skEnglish) <> nil) and (not German or
+    Chosen(skEnglish).Has('DEUTSCH\START.TXT')) or German and (Self.German <> nil);
 end;
 
 function TInstaller.Languages(Original: TAssetTypes): string;
@@ -978,12 +1038,16 @@ end;
 
 function TInstaller.Choose(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
   var Game: Integer; var Lack: string): TChoice;
+var
+  Wanted: TEdition;
 begin
   Result := chInstalled;
   Lack := '';
-  Game := FindMix(Games, Current, Original, Build, German);
+  { Only the rules tell the edition of an installed game. }
+  if atRules in Original then Wanted := FEdition else Wanted := edAll;
+  Game := FindMix(Games, Current, Original, Build, German, False, Wanted);
   if Game >= 0 then Exit;
-  if (Original <> []) and (FSources[skGerman] = nil) and (FSources[skEnglish] = nil) then Result := chNoOriginal
+  if (Original <> []) and not HasOriginal then Result := chNoOriginal
   else if (Original <> AllAssets) and (FSources[skFree] = nil) then Result := chNoFree
   else
   begin
@@ -992,10 +1056,10 @@ begin
     else
     begin
       Result := chNew;
-      if Speaks(Original, German) then Exit;
+      if (Wanted <> edAll) or Speaks(Original, German) then Exit;
     end;
   end;
-  Game := FindMix(Games, Current, Original, Build, German, True);
+  Game := FindMix(Games, Current, Original, Build, German, True, Wanted);
   if Game >= 0 then
   begin
     Result := chInstalled;
@@ -1007,6 +1071,7 @@ function TInstaller.ShortName(Original: TAssetTypes): string;
 begin
   if Original = [] then Result := 'free'
   else if Original <> AllAssets then Result := 'mixed'
+  else if (Languages(Original) = 'Deutsch') and (Chosen(skExpanded) <> nil) then Result := 'german-expanded'
   else if Languages(Original) = 'Deutsch' then Result := 'german'
   else if Languages(Original) = 'English' then Result := 'english'
   else Result := 'original';

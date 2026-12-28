@@ -13,15 +13,37 @@ The supplied `HOLIDAY` directory holds ten EXE/DLL paths and eight unique Win16 
 | `wavmix16.dll` | 27136 | `1e40eee4846f65343bcfd18ba1b0644b7828666829fbcbeecbc8db8622b63985` |
 | `wdir61.dll` | 23696 | `a025593aa6885e65bcdfd7bf8d7d86e64d9697efb32a449e2ef6d60c14020dea` |
 
-`vbe/pmpro61.dll` and `vbe/wdir61.dll` duplicate root copies. `original/holiday_en.exe` has SHA-256 `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`. Shared conditional source reproduces both retail EXEs byte for byte.
+`vbe/pmpro61.dll` and `vbe/wdir61.dll` duplicate root copies. `original/holiday_en.exe` has SHA-256 `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`. The installers of two more 1997 discs hold two further variants:
+
+| Local reference | Source disc | File date | Bytes | SHA-256 |
+| --- | --- | --- | ---: | --- |
+| `original/holiday_erw.exe` | German *Erweiterte Version* (Redump 43268), `_FILES.1` | October 1997 | 689424 | `27dade6abba98b4ee3da776a79864a00b345bae63ad95546d1cf5c91cb05c997` |
+| `original/holiday_jp.exe` | Japanese disc *Resort-ou e no Michi* (Redump 91430) | 27 August 1997 | 688624 | `c9b24b2c5a25f2909d249ccfb726d3876827614261e8a67184869ed62713ba5d` |
+
+Shared conditional source reproduces all four retail EXEs byte for byte. No English version of the 1996 game is known: every English build has the twelve scenarios of 1997.
 
 ## Exact shared language builds
 
-`make build` (German) and `./build.sh english` (English) produce byte-identical retail EXEs from `src/main/HOLIDAY.DPR`, tracked form models, owner includes, pinned Delphi 1 and stock W8LOSS ([status.json](../status.json)).
+`make build` (German, 1996) and `./build.sh` with `english`, `erweitert` or `japan` produce byte-identical retail EXEs from `src/main/HOLIDAY.DPR`, tracked form models, owner includes, pinned Delphi 1 and stock W8LOSS ([status.json](../status.json)).
 
-Both editions share reconstruction-named `SESSION`, `MODEBAR`, `TIMEEVNT`, `MIDIPLAY`, `MAPCURS`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD` and `WAVEFX` directly.
+All editions share reconstruction-named `SESSION`, `MODEBAR`, `TIMEEVNT`, `MIDIPLAY`, `MAPCURS`, `MAPTOOLS`, `COMMONTX`, `GAMELOAD` and `WAVEFX` directly.
 
-English's ending routine preserves 81 bytes of unreachable constant pool via a dead Pascal branch interning six filenames and an opaque 11-byte string (12 pool tail bytes of unknown original meaning; emits no instructions and reproduces the packaged EXE exactly).
+The ending routine of the 1997 games preserves 81 bytes of unreachable constant pool via a dead Pascal branch interning six filenames and an opaque 11-byte string (12 pool tail bytes of unknown original meaning; emits no instructions and reproduces the packaged EXE exactly).
+
+## German Erweiterte Version
+
+`erweitert` (`EXPANDED`, `ERWEITERT`) has the code of the English game with the German locale and these changes, all found by comparing the two files:
+
+- `ABRECHNE`: an accounting pass announces at most one bankruptcy auction; the other rivals wait for the next one.
+- `BACKGROU`: the ecology scenario starts with automatic compensation, advertising level and renovation period 0 at zero.
+- `BAUEN`: a rival's bid adds `Random(20)` steps of one 19th of its margin instead of `Random(1000) * margin div 999`, whose product can exceed 32 bits.
+- `SCHIRM`: the main timer stops for news only while the news monitor is visible.
+
+Only these four routines differ in size from their English counterparts: `0x00011FC5` (13,165 to 13,170 bytes), `0x00020591` (5,806 to 5,824), `0x00160176` (186 to 185) and `0x00041E9B` (1,541 to 1,552). The `erweitert` target has its own inventory, `src/erweitert/function_structure.json`, and `ERWEITERT` address comments.
+
+## English game of the Japanese disc
+
+`japan` is an English build one month older than the British one. Its 36 segments are identical to those of `original/holiday_en.exe`; form values, the reserved byte of the icon group and the Delphi message strings (English instead of German) differ. It therefore shares the inventory and address comments of `english`.
 
 ## English reference variant
 
@@ -29,12 +51,12 @@ English has 26 game-bearing code segments (443002 payload bytes) vs German's 25 
 
 All 23 form unit names, component trees and event bindings match, while every serialized stream differs (22 captions → Holiday Island, DPI/layout properties). WaveMix imports move from German seg 20 to English seg 8 (all 10 ordinals and relative positions preserved); high-score form ownership also moves. English adds event-table, ending-movie and high-score asset references (not proof of asset availability).
 
-The binaries do not prove whether original devs used one tree or two; `ENGLISH` is a reconstruction define. (Delphi 1 `LoadStr`/string tables support resource localization; see [resource API documentation](https://docwiki.embarcadero.com/Libraries/Alexandria/en/System.SysUtils.LoadStr); but moving inline strings would break layout.)
+The binaries do not prove whether original devs used one tree or two; `EXPANDED`, `ENGLISH` and `ERWEITERT` are reconstruction defines. (Delphi 1 `LoadStr`/string tables support resource localization; see [resource API documentation](https://docwiki.embarcadero.com/Libraries/Alexandria/en/System.SysUtils.LoadStr); but moving inline strings would break layout.)
 
 The `english` target (`ENGLISH` namespace, inventory `src/english/function_structure.json`, shared `src/main` root) binds every routine of the shared sources that it compiles, and the 36 library-derived procedures ([how addresses and sizes were checked](measurement.md#status-graphs)). Note: bounded compiler fixtures below verify complete bodies and resolved operands, not raw linked verdicts or whole-EXE equality (whole-file equality is verified separately above).
 
 - **GFX helpers**: 8 reviewed English spans (6 literal leaf matches, 2 wrappers resolving `System:14A4` and `IsValidMapPoint`; 5 truncated auto-extents repaired with boundary evidence).
-- **SysUtils & file deletion**: stock-provider comparison attributes English SysUtils's +36 bytes to `DeleteFile` (calling raw-identical `StrPLCopy` and KEYBOARD ordinal 5). Real caller: `DATMENU` `0x0008110C` (`DeleteSelectedMapFile`, under `ENGLISH`), plus 5 bound cache helpers.
+- **SysUtils & file deletion**: stock-provider comparison attributes English SysUtils's +36 bytes to `DeleteFile` (calling raw-identical `StrPLCopy` and KEYBOARD ordinal 5). Real caller: `DATMENU` `0x0008110C` (`DeleteSelectedMapFile`, under `EXPANDED`), plus 5 bound cache helpers.
 - **Common text**: `0x00023E42` loader (226 B), `0x00023F24` init (92 B), `0x00023F80` release (69 B); 25 English vs 24 German captions (6400 B/6144 B alloc/release, 35 tooltips, unresolved leading LongInt). Reads `Sonstige.txt` from `Upgrade\` (assigned literally after `Maps`, no install root prefix); English adds `UpgradeDirectoryPath` (`string[144]`) before `PendingGeneratedMapFileName` and packed 3-element `SpeechDirectoryPaths` ([path storage](data-ownership.md#directory-path-owners)).
 - **File menu**: 23 English vs 21 German bounds rows ([variant bounds](data-ownership.md#variant-menu-bounds)); mouse/key handlers wire delete button + `D` shortcut to `DeleteSelectedMapFile`, caption 24, return-to-start region 16 (6 bodies = 2808 B + 77 B hit test checked; virtual slots unmasked). [English form model](forms.md) reproduces all 23 linked form streams and icon.
 - **Startup error mode**: saves `SetErrorMode($8001)` before module query and restores after `Application.Run` inside module guard (separate `ModuleHandleWord` and `SavedErrorMode` aliasing accounting prefix).
@@ -79,7 +101,7 @@ Form size is `0x1329` (`Bild` at `0x17C`, background pointer/flag at `0x1324`/`0
 
 `DATEN.ReturnToStartMenu` restores the English CD retry loop checking `surfwm.avi` (retry on confirm, halt on cancel, then disable background form/image); [test_english_return_menu.py](../tools/test_english_return_menu.py) checks 450 B body, 148 B prefix, globals, class operand and 27 far calls.
 
-Both editions place MIDI playback in shared reconstruction-named [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS); callers target the owner directly with no forwarders or new storage. [test_english_midi.py](../tools/test_english_midi.py) checks all 8 bodies (788 B), 25 resolved calls, and linked MPLAYER/SYSTEM providers and relocs.
+All editions place MIDI playback in shared reconstruction-named [MIDIPLAY.PAS](../src/main/MIDIPLAY.PAS); callers target the owner directly with no forwarders or new storage. [test_english_midi.py](../tools/test_english_midi.py) checks all 8 bodies (788 B), 25 resolved calls, and linked MPLAYER/SYSTEM providers and relocs.
 
 ## English ending selection
 
@@ -95,7 +117,7 @@ Compiler candidates: Delphi (game, uninstaller), Watcom C/C++ 16-bit (`holiuvbe.
 
 | Image | Target decision | Installed evidence |
 | --- | --- | --- |
-| German and English HOLIDAY | `main`, `english` | Two references for one shared Pascal program |
+| HOLIDAY, four editions | `main`, `english`, `erweitert`, `japan` | Four references for one shared Pascal program |
 | HOLIUVBE | `holiuvbe`, rebuilt | Personalized launcher (`holiday.exe`, relative VBE dir), imports PMPRO61, embeds SciTech UVBELib Build 52 (Sep 4, 1996); rebuilt byte-identically from C below (`WinMain` is publisher code; UVBELib diffs unresolved) |
 | UNINST | Excluded by project scope | SUNFLOWERS GmbH 1995 De-Installation (Delphi runtime + Win16 imports) |
 | WCONFIG | SciTech utility | SciTech UVBELib Graphics Configuration; imports WDIR61 and PMPRO61 |

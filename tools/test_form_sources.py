@@ -107,8 +107,8 @@ class FormSourcesTest(unittest.TestCase):
         self.assertFalse(any(isinstance(value, dfm.Binary) for form in forms
                              for node in form.walk() for _, value in node.props))
     @unittest.skipUnless(all((ROOT / "original" / name).is_file()
-                             for name in ("holiday.exe", "holiday_en.exe")), "native resources required")
-    def test_cli_import_combines_both_references_and_keeps_english_resource(self):
+                             for name in ("holiday.exe", "holiday_en.exe", "holiday_erw.exe", "holiday_jp.exe")), "native resources required")
+    def test_cli_import_combines_all_references_and_keeps_english_resource(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:
             root = Path(temporary)
             directory = root / "src/forms"
@@ -116,7 +116,8 @@ class FormSourcesTest(unittest.TestCase):
             resource = root / "HOLIDAYE.RES"
 
             def config(*, root, target):
-                binary = "holiday.exe" if target == "main" else "holiday_en.exe"
+                binary = {"main": "holiday.exe", "english": "holiday_en.exe", "erweitert": "holiday_erw.exe",
+                      "japan": "holiday_jp.exe"}[target]
                 return SimpleNamespace(target_binary=ROOT / "original" / binary, module=target.upper())
 
             with patch.object(gen_forms, "ROOT", root), \
@@ -154,6 +155,32 @@ class FormSourcesTest(unittest.TestCase):
         self.assertEqual(sum(a != b for _, _, _, a, _, b, _ in changes), 4)
         digest = hashlib.sha256(json.dumps(changes, separators=(",", ":")).encode()).hexdigest()
         self.assertEqual(digest, "daac3af0f7692fc20b8eb7e6028e2114ac9c0696b8bd83b212ea867eef3b22b6")
+
+    def test_expanded_editions_share_values_and_keep_their_own(self):
+        def values(target):
+            return {(form.cls, i, name): (value.type_byte, value.items if isinstance(value, dfm.SetOfIdentifiers) else value.value)
+                    for form in gen_forms.load_forms(target=target)
+                    for i, node in enumerate(form.walk()) for name, value in node.props}
+
+        main, english, erweitert, japan = map(values, gen_forms.OVERRIDES)
+        shared = {key for key in main if main[key] != erweitert[key]}
+        self.assertEqual(len(shared), 32)
+        for key in shared:
+            self.assertEqual((english[key], japan[key]), (erweitert[key], erweitert[key]))
+        self.assertEqual(sum(english[key] != erweitert[key] for key in main), 60)
+        self.assertEqual(sum(japan[key] != erweitert[key] for key in main), 50)
+
+    def test_expanded_forms_encode_the_native_streams(self):
+        for target, name in (("erweitert", "holiday_erw.exe"), ("japan", "holiday_jp.exe")):
+            reference = ROOT / "original" / name
+            with self.subTest(target=target):
+                if not reference.is_file():
+                    self.skipTest("native resources required")
+                native = {form.cls: form for _, form, _ in dfm.parse_forms(reference.read_bytes())}
+                for form in gen_forms.load_forms(target=target):
+                    for node in native[form.cls].walk():
+                        node.props = [(name, value) for name, value in node.props if not isinstance(value, dfm.Binary)]
+                    self.assertEqual(dfm.encode(form), dfm.encode(native[form.cls]), form.cls)
 
     def test_malformed_english_overrides_are_rejected(self):
         row = {"class": "TForm", "name": "Example", "children": [],

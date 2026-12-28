@@ -104,60 +104,60 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1366"
+      "src": "SCHIRM.PAS:1420"
     },
     {
       "from": "accounting-tick",
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2147"
+      "src": "ABRECHNE.PAS:2192"
     },
     {
       "from": "idle",
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:291"
+      "src": "AUKTION.PAS:296"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:228"
+      "src": "AUKTION.PAS:231"
     },
     {
       "from": "idle",
       "to": "finance-window",
       "event": "to-finance-window",
       "doc": "The player presses the finance mode button, or the January rollover opens tab 1.",
-      "src": "MODEBAR.PAS:229"
+      "src": "MODEBAR.PAS:239"
     },
     {
       "from": "finance-window",
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1390"
+      "src": "GELDMENU.PAS:1433"
     },
     {
       "from": "idle",
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:2011"
+      "src": "ABRECHNE.PAS:2053"
     },
     {
       "from": "finance-ledger",
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1235"
+      "src": "GELDMENU.PAS:1272"
     }
   ],
   "notes": [
     "A map of the parts below it. The accounting tick, an open auction and the finance window can all be active in the game at once; the map follows one at a time.",
-    "Retail means the Win16 MAIN (German) and ENGLISH editions. Code under {$IFDEF PLUS} or {$IFDEF WIN32} belongs to the experimental Plus and Win32 builds of this reconstruction and is not part of either retail EXE."
+    "Retail means the Win16 games: German in 1996 (MAIN), English and German in 1997 (ENGLISH and ERWEITERT, which share EXPANDED). Code under {$IFDEF PLUS} or {$IFDEF WIN32} belongs to the experimental Plus and Win32 builds of this reconstruction and is not part of a retail EXE."
   ]
 }

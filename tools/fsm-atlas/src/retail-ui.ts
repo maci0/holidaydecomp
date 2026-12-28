@@ -79,7 +79,7 @@ export function retail(m: Machine): Machine | null {
       replaceGuards(m, { "mods == 3 && !lanMatch": "mods == 3" });
       m.notes = [
         "Key events group aliases. Numpad direction keys share the directional pan events. DATEN.FacingRotationTables controls next and previous orientation.",
-        "The German edition also exposes two timer-interval adjustments under the triple modifier combination.",
+        "The German game of 1996 also exposes two timer-interval adjustments under the triple modifier combination.",
       ];
       break;
     case "ui-vertical-scrollbar":
@@ -93,13 +93,13 @@ export function retail(m: Machine): Machine | null {
       break;
     case "ui-overview":
       m.notes = [
-        "The links open local panel lifecycles and callable subsystems. English and German retail variants appear where their source branches differ.",
+        "The links open local panel lifecycles and callable subsystems. The variants of 1996 and 1997 appear where their source branches differ.",
       ];
       break;
     case "ui-build-menu":
       m.notes = [
         "Hit tests and button priority are exposed as a decoded control number. List selection and preview rendering are delegated to Pascal calls. Title drag and list scrolling are outside this model.",
-        "The English retail key handler skips menu item 10 when cycling in scenario 10.",
+        "The key handler of the 1997 builds skips menu item 10 when cycling in scenario 10.",
       ];
       break;
     case "ui-building-overview":
@@ -117,7 +117,7 @@ export function retail(m: Machine): Machine | null {
       break;
     case "ui-credits":
       m.notes = [
-        "Each visit creates a credits form. The English edition loads the background from the upgrade directory.",
+        "Each visit creates a credits form. The 1997 editions load the background from the upgrade directory.",
       ];
       break;
   }

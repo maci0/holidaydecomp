@@ -28,7 +28,38 @@ module = "ENGLISH"
 inventory_file = "src/english/function_structure.json"
 
 [targets.english.compiler]
-cflags = "-$S- -DENGLISH"
+cflags = "-$S- -DEXPANDED -DENGLISH"
+
+# German expanded game ("Erweiterte Version", October 1997)
+[targets.erweitert]
+binary = "original/holiday_erw.exe"
+format = "ne"
+arch = "x86_16"
+reversed_dir = "src/main"
+bin_dir = "bin/erweitert"
+source_ext = ".PAS,.pas,.DPR,.dpr"
+origins = ["ERWEITERT"]
+module = "ERWEITERT"
+inventory_file = "src/erweitert/function_structure.json"
+
+[targets.erweitert.compiler]
+cflags = "-$S- -DEXPANDED -DERWEITERT"
+
+# English game on the Japanese disc (August 1997): the code of `english` with other resources
+[targets.japan]
+binary = "original/holiday_jp.exe"
+format = "ne"
+arch = "x86_16"
+reversed_dir = "src/main"
+bin_dir = "bin/japan"
+source_ext = ".PAS,.pas,.DPR,.dpr"
+origins = ["ENGLISH"]
+module = "ENGLISH"
+inventory_file = "src/english/function_structure.json"
+
+[targets.japan.compiler]
+cflags = "-$S- -DEXPANDED -DENGLISH"
+
 [targets.holiuvbe]
 binary = "original/game/holiuvbe.exe"
 format = "ne"

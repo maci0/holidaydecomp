@@ -196,11 +196,12 @@ class TestProject(unittest.TestCase):
         for path in gen_status.source_paths():
             self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
         self.assertEqual({path for path in tracked if path.endswith("/layouts.json")}, {"src/forms/layouts.json"})
-        for target in ("main", "english"):
+        for target in ("main", "english", "erweitert", "japan"):
             for path in (ROOT / f"src/forms/{target}").glob("*.DFM"):
                 self.assertIn(path.relative_to(ROOT).as_posix(), tracked)
         forbidden = {"src/main/DATAVAL.PAS", "src/main/POOLS.PAS", "src/main/TABLES.PAS",
-                     "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES", "original/holiday.exe", "original/holiday_en.exe"}
+                     "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES", "src/main/HOLIDAYX.RES",
+                     "original/holiday.exe", "original/holiday_en.exe", "original/holiday_erw.exe", "original/holiday_jp.exe"}
         self.assertFalse(tracked & forbidden)
         result = subprocess.run(["git", "check-ignore", *sorted(forbidden)], cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertEqual(set(result.stdout.splitlines()), forbidden)

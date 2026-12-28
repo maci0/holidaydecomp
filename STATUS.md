@@ -37,6 +37,22 @@ Same-offset bytes: 689,392/689,392. Complete-file equality: **yes**.
 
 SHA-256: `cfdda08c46a8500e151421209a6b8e3bed7edca8cd64593135db1f3bc670d7f9`.
 
+## German expanded packaged image
+
+Tracks **1326 native procedures**: 1290 recorded raw EXACT, 36 library-derived, 0 other.
+
+Same-offset bytes: 689,424/689,424. Complete-file equality: **yes**.
+
+SHA-256: `27dade6abba98b4ee3da776a79864a00b345bae63ad95546d1cf5c91cb05c997`.
+
+## English, Japanese disc, packaged image
+
+Tracks **1326 native procedures**: 1290 recorded raw EXACT, 36 library-derived, 0 other.
+
+Same-offset bytes: 688,624/688,624. Complete-file equality: **yes**.
+
+SHA-256: `c9b24b2c5a25f2909d249ccfb726d3876827614261e8a67184869ed62713ba5d`.
+
 Binary overlap includes library code, data and resources; it is **not a percentage decompiled**.
 
 ## By source unit

@@ -61,11 +61,11 @@
       "doc": "The selected row is between one and the list row count."
     },
     {
-      "name": "english",
+      "name": "expanded",
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "The English build compiles the confirmed delete handler."
+      "doc": "The 1997 builds compile the confirmed delete handler."
     },
     {
       "name": "confirmDelete",
@@ -118,7 +118,7 @@
   "transitions": [
     {
       "to": "visible",
-      "src": "DATMENU.PAS:1055",
+      "src": "DATMENU.PAS:1082",
       "doc": "Pause animation, disable other windows, initialize the controls and rebuild the file list.",
       "from": "hidden",
       "event": "show",
@@ -130,7 +130,7 @@
     },
     {
       "to": "hidden",
-      "src": "DATMENU.PAS:1112",
+      "src": "DATMENU.PAS:1140",
       "doc": "Destroy the list, free the background and restore enabled states.",
       "from": "visible",
       "event": "hide",
@@ -140,7 +140,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:858",
+      "src": "DATMENU.PAS:875",
       "doc": "Focus and redraw the filename field on the first save activation.",
       "from": "visible",
       "event": "save",
@@ -151,7 +151,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:838",
+      "src": "DATMENU.PAS:855",
       "doc": "Save the named map file, invalidate the cache and redraw the rebuilt list.",
       "from": "visible",
       "event": "save",
@@ -163,7 +163,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:845",
+      "src": "DATMENU.PAS:862",
       "doc": "Display an invalid filename error and refresh the image.",
       "from": "visible",
       "event": "save",
@@ -174,7 +174,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:873",
+      "src": "DATMENU.PAS:891",
       "doc": "Load the selected save, refresh the game windows and bring the file menu to the front.",
       "from": "visible",
       "event": "load",
@@ -187,7 +187,7 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:869",
+      "src": "DATMENU.PAS:887",
       "doc": "Leave the menu in place when there is no valid selected row.",
       "from": "visible",
       "event": "load",
@@ -195,22 +195,22 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:897",
+      "src": "DATMENU.PAS:916",
       "doc": "Dismiss the confirmation without deleting the map file.",
       "from": "visible",
       "event": "delete",
-      "guard": "english && validRow && !confirmDelete",
+      "guard": "expanded && validRow && !confirmDelete",
       "calls": [
         "MessageDlg"
       ]
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:900",
+      "src": "DATMENU.PAS:919",
       "doc": "Attempt deletion, refresh the list and clear the filename field.",
       "from": "visible",
       "event": "delete",
-      "guard": "english && validRow && confirmDelete",
+      "guard": "expanded && validRow && confirmDelete",
       "calls": [
         "DeleteFile",
         "PopulateFileMenuMapList"
@@ -218,14 +218,14 @@
     },
     {
       "to": "visible",
-      "src": "DATMENU.PAS:890",
+      "src": "DATMENU.PAS:909",
       "doc": "Skip the deletion prompt when there is no valid selected row.",
       "from": "visible",
       "event": "delete",
-      "guard": "english && !validRow"
+      "guard": "expanded && !validRow"
     }
   ],
   "notes": [
-    "Focus is sampled from the filename control for each activation, including direct focus changes. The German retail build omits the English delete handler. The empty persistence hooks consume no bytes."
+    "Focus is sampled from the filename control for each activation, including direct focus changes. The German game of 1996 has no delete handler. The empty persistence hooks consume no bytes."
   ]
 }

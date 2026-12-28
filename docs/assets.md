@@ -46,7 +46,7 @@ The underlying composition may remain protected in MIDI form, and original arran
 make win32
 ```
 
-Classic builds (`dist/HOLIDAY.EXE`, `dist/HOLIDAYE.EXE`, `dist/HOLIDAY32.EXE`, `dist/HOLIDAY32E.EXE`) share the original Classic data shape with no separate free-data binary; `dist/HOLIDAYPLUS.EXE` adds 2× and 24-bit HD support for the [replacement pack installer](https://github.com/maci0/holiday-free-data#running-a-source-build).
+Classic builds (`dist/HOLIDAY.EXE`, `HOLIDAYE.EXE`, `HOLIDAYX.EXE`, `HOLIDAY32.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32X.EXE`) share the original Classic data shape with no separate free-data binary; `dist/HOLIDAYPLUS.EXE` adds 2× and 24-bit HD support for the [replacement pack installer](https://github.com/maci0/holiday-free-data#running-a-source-build).
 
 ## What the manifest records
 
@@ -62,4 +62,4 @@ Classic builds (`dist/HOLIDAY.EXE`, `dist/HOLIDAYE.EXE`, `dist/HOLIDAY32.EXE`, `
 
 Pass `--runtime-dir` pointing to a folder with the reviewed `WAVEMIX.DLL` to verify its vendor hash, copy it to `runtime/WAVEMIX.DLL`, and add a `runtime` manifest entry. The German CD's loose files omit it (and custom installer archives are not unpacked), so standalone local installs need the unchanged DLL from an installed game.
 
-The packaged EXE imports WAVEMIX and Windows components (neither it nor the reviewed DLL imports WAVMIX16). No Windows SDK components are bundled. The German CD does not supply all English-edition media.
+The packaged EXE imports WAVEMIX and Windows components (neither it nor the reviewed DLL imports WAVMIX16). No Windows SDK components are bundled. The German CD of 1996 does not supply all media of the 1997 editions.

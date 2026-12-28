@@ -11,6 +11,8 @@ import re
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Conditional symbols of each module's build, as in rebrew-project.toml.
+DEFINES = {"MAIN": frozenset(), "ENGLISH": frozenset({"EXPANDED", "ENGLISH"}), "ERWEITERT": frozenset({"EXPANDED", "ERWEITERT"})}
 ADDRESS = re.compile(r"\{ ADDRESS: (\S+) 0x([0-9a-fA-F]+) \}")
 HEADER = re.compile(r"[ \t]*(?:procedure|function|constructor|destructor)\s+([\w.]+)", re.I)
 TOKEN = re.compile(r"\{[^}]*\}|\(\*.*?\*\)|//[^\n]*|'[^']*'|([A-Za-z_]\w*)|[;()=:]", re.S)
@@ -129,9 +131,9 @@ def segment_routines(segment: int, root: Path = ROOT,
 
 def bindings(module: str = "MAIN", root: Path = ROOT) -> dict[int, tuple[str, str, bool]]:
     """va -> (repo-relative file, symbol, body is `begin end`) for every bound routine,
-    read in the edition that defines the module (ENGLISH sets `ENGLISH`)."""
+    read in the edition of the module (see DEFINES)."""
     out: dict[int, tuple[str, str, bool]] = {}
-    defines = frozenset({"ENGLISH"}) if module == "ENGLISH" else frozenset()
+    defines = DEFINES[module]
 
     def bind(va: int, row: tuple[str, str, bool]) -> None:
         if va in out:

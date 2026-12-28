@@ -4,7 +4,7 @@ export function retail(m: Machine): Machine | null {
   switch (m.id) {
     case "world-overview":
       m.notes = [
-        "The atlas follows independent game call sites. Overview activation is in MODEBAR.PAS:230 and both retail builds call MAPTOOLS.ApplySelectedMapTool.",
+        "The atlas follows independent game call sites. Overview activation is in MODEBAR.PAS:240 and every retail build calls MAPTOOLS.ApplySelectedMapTool.",
       ];
       break;
     case "overview-window":

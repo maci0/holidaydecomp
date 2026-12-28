@@ -6,6 +6,8 @@ WATCOM_IMAGE ?= rebrew/watcom:10.5-win16
 build:
 	./build.sh main
 	./build.sh english
+	./build.sh erweitert
+	./build.sh japan
 
 check: build
 	sha256sum -c SHA256SUMS
@@ -13,6 +15,8 @@ check: build
 forms:
 	$(UV) run --frozen python tools/gen_forms.py
 	$(UV) run --frozen python tools/gen_forms.py --target english
+	$(UV) run --frozen python tools/gen_forms.py --target erweitert
+	$(UV) run --frozen python tools/gen_forms.py --target japan
 
 holiuvbe:
 	$(UV) run --frozen python tools/build_holiuvbe.py --image "$(WATCOM_IMAGE)"

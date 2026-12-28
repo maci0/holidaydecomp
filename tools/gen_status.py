@@ -15,6 +15,12 @@ from rebrew.metadata.functions import load_metadata
 ROOT = Path(__file__).resolve().parent.parent
 JSON_PATH = ROOT / "status.json"
 DOC = ROOT / "STATUS.md"
+# The 1997 editions next to MAIN: target -> heading, original file, packaged rebuild, metadata module.
+EDITIONS = {
+    "english": ("English", "original/holiday_en.exe", "dist/HOLIDAYE.EXE", "ENGLISH"),
+    "erweitert": ("German expanded", "original/holiday_erw.exe", "dist/HOLIDAYX.EXE", "ERWEITERT"),
+    "japan": ("English, Japanese disc,", "original/holiday_jp.exe", "dist/HOLIDAYJ.EXE", "ENGLISH"),
+}
 
 
 def source_paths() -> list[Path]:
@@ -31,7 +37,7 @@ def source_hash() -> str:
         "tools/gen_forms.py", "src/forms/layouts.json",
         "build.sh", "rebrew-project.toml", "uv.lock",
         "src/main/library/WINPROCS.INC",
-        "tools/optimize_executable.py",
+        "tools/optimize_executable.py", "tools/delphi_disc.py",
         "tools/prepare_build_inputs.py",
         "src/runtime/GRAPHICS.PAS", "src/runtime/SDKPRIM.INC",
     )]
@@ -55,10 +61,10 @@ def report(measure: bool = False) -> dict:
     fingerprint = source_hash()
     units = {f"src/main/{name}.PAS": Counter() for _, name, _, _ in unit_names.SOURCE_UNITS}
     totals = Counter()
-    english = Counter()
+    modules = {module: Counter() for *_, module in EDITIONS.values()}
     for (module, _), entry in load_metadata(ROOT).items():
-        if module == "ENGLISH":
-            english["library" if entry.get("kind") == "LIBRARY" else "exact" if entry.get("status") == "EXACT" else "other"] += 1
+        if module in modules:
+            modules[module]["library" if entry.get("kind") == "LIBRARY" else "exact" if entry.get("status") == "EXACT" else "other"] += 1
         if module != "MAIN":
             continue
         file = entry.get("file")
@@ -73,12 +79,12 @@ def report(measure: bool = False) -> dict:
         if entry.get("status") in {"EXACT", "RELOC"}:
             totals[entry["status"].lower()] += 1
     measurement = None
-    english_measurement = None
+    edition_measurements = dict.fromkeys(EDITIONS)
     if JSON_PATH.exists():
         previous = json.loads(JSON_PATH.read_text())
         if previous.get("source_sha256") == fingerprint:
             measurement = previous.get("measurement")
-            english_measurement = previous.get("english_measurement")
+            edition_measurements = {target: previous.get(f"{target}_measurement") for target in EDITIONS}
     def measure_image(target, reference, artifact, raw):
         from rebrew.config import load_config
         from rebrew.formats import ne_analysis
@@ -105,16 +111,18 @@ def report(measure: bool = False) -> dict:
 
     if measure:
         measurement = measure_image("main", "original/holiday.exe", "dist/HOLIDAY.EXE", "bin/main/HOLIDAY.EXE")
-        if (ROOT / "original/holiday_en.exe").is_file() and (ROOT / "dist/HOLIDAYE.EXE").is_file():
-            english_measurement = measure_image("english", "original/holiday_en.exe", "dist/HOLIDAYE.EXE", "bin/english/HOLIDAY.EXE")
+        for target, (_, reference, artifact, _) in EDITIONS.items():
+            if (ROOT / reference).is_file() and (ROOT / artifact).is_file():
+                edition_measurements[target] = measure_image(target, reference, artifact, f"bin/{target}/HOLIDAY.EXE")
     return {
         "target": "main", "source_sha256": fingerprint,
         "source_files": len(source_paths()), "procedures": dict(sorted(totals.items())),
-        "english_procedures": dict(sorted(english.items())),
+        **{f"{target}_procedures": dict(sorted(modules[module].items())) for target, (*_, module) in EDITIONS.items()},
         "form_layouts": len(json.loads((ROOT / "src/forms/layouts.json").read_text())["forms"]),
         "units": [{"file": file, "candidate": counts["candidate"], "empty_stub": counts["empty_stub"]}
                   for file, counts in units.items()],
-        "measurement": measurement, "english_measurement": english_measurement,
+        "measurement": measurement,
+        **{f"{target}_measurement": measured for target, measured in edition_measurements.items()},
     }
 
 
@@ -153,15 +161,17 @@ def render(data: dict) -> str:
         ]
     else:
         lines += ["No build measurement for these sources. Build locally, then run `make status-measure`.", ""]
-    english = data.get("english_measurement")
-    if english:
-        procedures = data["english_procedures"]
-        lines += ["## English packaged image", "",
+    for target, (title, *_) in EDITIONS.items():
+        measured = data.get(f"{target}_measurement")
+        if not measured:
+            continue
+        procedures = data[f"{target}_procedures"]
+        lines += [f"## {title} packaged image", "",
                   f"Tracks **{sum(procedures.values())} native procedures**: {procedures.get('exact', 0)} recorded raw EXACT, "
                   f"{procedures.get('library', 0)} library-derived, {procedures.get('other', 0)} other.", "",
-                  f"Same-offset bytes: {english['same_offset_bytes']:,}/{english['reference_bytes']:,}. "
-                  f"Complete-file equality: **{'yes' if english['raw_exact'] else 'no'}**.", "",
-                  f"SHA-256: `{english['rebuilt_sha256']}`.", ""]
+                  f"Same-offset bytes: {measured['same_offset_bytes']:,}/{measured['reference_bytes']:,}. "
+                  f"Complete-file equality: **{'yes' if measured['raw_exact'] else 'no'}**.", "",
+                  f"SHA-256: `{measured['rebuilt_sha256']}`.", ""]
     lines += [
         "Binary overlap includes library code, data and resources; it is **not a percentage decompiled**.", "",
         "## By source unit", "", "| Unit | Non-empty candidates | Empty stubs |",

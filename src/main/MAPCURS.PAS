@@ -21,12 +21,13 @@ uses {$IFDEF PLUS}MAPRENDER, PLUSVIEW, {$ENDIF}
   Controls, WinProcs, WinTypes, DATEN, SCHIRM, GFX, DARSTELL, MAP;
 
 { ADDRESS: ENGLISH 0x0003362e }
+{ ADDRESS: ERWEITERT 0x0003362e }
 { ADDRESS: MAIN 0x00033904 }
 procedure UpdateHoveredMainMenuItem;
 var
   ItemIndex: ShortInt; { kept in the English build too: dropping it there changes the stack frame. }
 begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   MAP.MainMenuItemIndex := GetMainMenuItemUnderCursor;
 {$ELSE}
   MAP.MainMenuItemIndex := NoMainMenuItem;
@@ -45,15 +46,16 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0003363c }
+{ ADDRESS: ERWEITERT 0x0003363c }
 { ADDRESS: MAIN 0x0003394e }
 function GetMainMenuItemUnderCursor: ShortInt;
 var
   ItemIndex: ShortInt;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   MenuItem: ShortInt;
 {$ENDIF}
 begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   MenuItem := NoMainMenuItem;
 {$ELSE}
   GetMainMenuItemUnderCursor := NoMainMenuItem;
@@ -62,7 +64,7 @@ begin
     if (DATEN.ModeBarGeometry.Bounds[ItemIndex].Left <= MAP.PointerInput.MouseX) and
       (DATEN.ModeBarGeometry.Bounds[ItemIndex].Right >= MAP.PointerInput.MouseX) then
     begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       MenuItem := ItemIndex;
 {$ELSE}
       GetMainMenuItemUnderCursor := ItemIndex;
@@ -73,7 +75,7 @@ begin
       ItemIndex := MAP.MapToolPointer;
 {$ENDIF}
     end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   if (DATEN.ScenarioIndex = DATEN.ScenarioBedAndBreakfast) and (MenuItem = 10) then
     MenuItem := NoMainMenuItem;
   GetMainMenuItemUnderCursor := MenuItem;
@@ -81,6 +83,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0003369f }
+{ ADDRESS: ERWEITERT 0x0003369f }
 { ADDRESS: MAIN 0x0003399a }
 procedure ClearMouseHistoryHold;
 type
@@ -96,6 +99,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000336b8 }
+{ ADDRESS: ERWEITERT 0x000336b8 }
 { ADDRESS: MAIN 0x000339b3 }
 procedure UpdateHoveredMapTile;
 begin
@@ -104,6 +108,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000336c7 }
+{ ADDRESS: ERWEITERT 0x000336c7 }
 { ADDRESS: MAIN 0x000339c2 }
 procedure ScreenPointToMapCell(Y, X: Integer; var OutputPoint);
 var
@@ -213,6 +218,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00033a92 }
+{ ADDRESS: ERWEITERT 0x00033a92 }
 { ADDRESS: MAIN 0x00033d8d }
 procedure ReadCursorMapCell(var OutputPoint);
 var
@@ -223,6 +229,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00033ab2 }
+{ ADDRESS: ERWEITERT 0x00033ab2 }
 { ADDRESS: MAIN 0x00033dad }
 procedure ReadCursorMapCellAbovePointer(var OutputPoint);
 var
@@ -234,6 +241,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00033adb }
+{ ADDRESS: ERWEITERT 0x00033adb }
 { ADDRESS: MAIN 0x00033dd6 }
 procedure WriteCursorState(var StateFile: file);
 begin
@@ -247,6 +255,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00033b4b }
+{ ADDRESS: ERWEITERT 0x00033b4b }
 { ADDRESS: MAIN 0x00033e46 }
 procedure ReadCursorState(var StateFile: file);
 begin

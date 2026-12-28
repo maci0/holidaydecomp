@@ -31,7 +31,7 @@ type
     RatingScore: LongInt;
     NetWorthText: string[20];
   end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   TLegacyHighScoreTable = array[0..9, 0..6] of THighScoreEntry;
   PLegacyHighScoreTable = ^TLegacyHighScoreTable;
   TAdditionalHighScoreCaptions = array[0..5] of string;
@@ -76,7 +76,7 @@ type
     procedure LoadSelectedFileMenuGame;
     procedure PopulateFileMenuMapList;
     procedure DrawFileMenuCaptions;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     procedure DeleteSelectedMapFile;
 {$ENDIF}
   published
@@ -93,7 +93,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, DIALOGS, SESSION, MODEBAR, HELP, BACKGROU, SCHIRM, ENDE, GFX, KOMPASS, MONITOR, WAVEFX,
   SOUND, MAP;
@@ -109,7 +109,7 @@ const
   FileMenuRegionLoadHit = 9;
   FileMenuRegionSave = 10;
   FileMenuRegionSaveHit = 11;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   FileMenuRegionDelete = 13;
   FileMenuRegionDeleteHit = 14;
   FileMenuRegionNewGame = 15;
@@ -150,6 +150,7 @@ var
   DragOffset: TPoint absolute MAP.WindowDragOffset;
 
 { ADDRESS: ENGLISH 0x00080180 }
+{ ADDRESS: ERWEITERT 0x00080180 }
 { ADDRESS: MAIN 0x00080180 }
 procedure TFileList.Activate;
 begin
@@ -157,6 +158,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080192 }
+{ ADDRESS: ERWEITERT 0x00080192 }
 { ADDRESS: MAIN 0x00080192 }
 function TFileList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
 begin
@@ -175,6 +177,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080244 }
+{ ADDRESS: ERWEITERT 0x00080244 }
 { ADDRESS: MAIN 0x00080244 }
 procedure TFileListUpButton.Activate;
 begin
@@ -187,6 +190,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080286 }
+{ ADDRESS: ERWEITERT 0x00080286 }
 { ADDRESS: MAIN 0x00080286 }
 procedure TFileListDownButton.Activate;
 begin
@@ -199,6 +203,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000802c8 }
+{ ADDRESS: ERWEITERT 0x000802c8 }
 { ADDRESS: MAIN 0x000802c8 }
 procedure TFileNameInput.Activate;
 begin
@@ -207,6 +212,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000802da }
+{ ADDRESS: ERWEITERT 0x000802da }
 { ADDRESS: MAIN 0x000802da }
 function IsFileMenuRegionHit(PointerX, PointerY: Integer; RegionIndex: ShortInt): Boolean;
 begin
@@ -219,6 +225,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00080327 }
+{ ADDRESS: ERWEITERT 0x00080327 }
 { ADDRESS: MAIN 0x00080327 }
 procedure TDateimenue.RestoreFileMenuRegionBackground(RegionIndex: ShortInt);
 var
@@ -241,6 +248,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000803e5 }
+{ ADDRESS: ERWEITERT 0x000803e5 }
 { ADDRESS: MAIN 0x000803e5 }
 procedure TDateimenue.DrawPressedFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string);
 begin
@@ -251,6 +259,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080460 }
+{ ADDRESS: ERWEITERT 0x00080460 }
 { ADDRESS: MAIN 0x00080460 }
 procedure TDateimenue.DrawFileMenuButtonCaption(RegionIndex: ShortInt; Caption: string);
 begin
@@ -487,6 +496,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000804d9 }
+{ ADDRESS: ERWEITERT 0x000804d9 }
 { ADDRESS: MAIN 0x000804d9 }
 procedure TDateimenue.RestoreFileMenuButton(RegionIndex: ShortInt);
 begin
@@ -505,7 +515,7 @@ begin
     FileMenuRegionSave:
       DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     FileMenuRegionDelete:
       DrawFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
@@ -526,6 +536,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000805c3 }
+{ ADDRESS: ERWEITERT 0x000805c3 }
 { ADDRESS: MAIN 0x000805a4 }
 procedure TDateimenue.DrawPressedFileMenuButton(RegionIndex: ShortInt);
 var
@@ -545,7 +556,7 @@ begin
     FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     FileMenuRegionLoad, FileMenuRegionSave, FileMenuRegionNewGame, FileMenuRegionQuit,
-    FileMenuRegionConfirm, FileMenuRegionCancel{$IFDEF ENGLISH}, FileMenuRegionDelete{$ENDIF}:
+    FileMenuRegionConfirm, FileMenuRegionCancel{$IFDEF EXPANDED}, FileMenuRegionDelete{$ENDIF}:
       SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, FileMenuBounds[RegionIndex].Left,
@@ -561,7 +572,7 @@ begin
     FileMenuRegionSave:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     FileMenuRegionDelete:
       DrawPressedFileMenuButtonCaption(RegionIndex,
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
@@ -582,6 +593,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0008077e }
+{ ADDRESS: ERWEITERT 0x0008077e }
 { ADDRESS: MAIN 0x0008073c }
 procedure TDateimenue.DateimenuebildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -640,7 +652,7 @@ begin
       Dateimenuebild.Refresh;
       PlaySoundEffect(SoundButtonHigh);
     end
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     else if IsFileMenuRegionHit(X, Y, FileMenuRegionDeleteHit) then
     begin
       MAP.FileMenuState.PressedRegion := FileMenuRegionDeleteHit;
@@ -672,6 +684,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080a45 }
+{ ADDRESS: ERWEITERT 0x00080a45 }
 { ADDRESS: MAIN 0x000809ca }
 procedure TDateimenue.DateimenuebildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -689,6 +702,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080ac7 }
+{ ADDRESS: ERWEITERT 0x00080ac7 }
 { ADDRESS: MAIN 0x00080a4c }
 procedure TDateimenue.DateimenuebildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -763,7 +777,7 @@ begin
       if IsFileMenuRegionHit(X, Y, FileMenuRegionSaveHit) then ActivateFileMenuSave;
       MAP.FileMenuState.NameEntryAction := FileMenuActionSave;
     end
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     else if MAP.FileMenuState.PressedRegion = FileMenuRegionDeleteHit then
     begin
       RestoreFileMenuButton(FileMenuRegionDelete);
@@ -789,6 +803,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00080d93 }
+{ ADDRESS: ERWEITERT 0x00080d93 }
 { ADDRESS: MAIN 0x00080cd3 }
 procedure TDateimenue.EditierfensterKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -804,6 +819,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00080dcf }
+{ ADDRESS: ERWEITERT 0x00080dcf }
 { ADDRESS: MAIN 0x00080d0f }
 function IsValidSaveFileBaseName(BaseName: string): Boolean;
 var
@@ -827,6 +843,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00080eef }
+{ ADDRESS: ERWEITERT 0x00080eef }
 { ADDRESS: MAIN 0x00080e03 }
 procedure TDateimenue.ActivateFileMenuSave;
 begin
@@ -843,7 +860,7 @@ begin
       Screen.Cursor := crDefault;
     end
     else
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       case MAP.LocaleMode of
         MAP.LocaleGerman: MessageDlg('Dateiname ung'#252'ltig', mtError, [mbOK], 0);
         MAP.LocaleFrench: MessageDlg('Non valable nom de fichier', mtError, [mbOK], 0);
@@ -863,6 +880,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0008104e }
+{ ADDRESS: ERWEITERT 0x0008104e }
 { ADDRESS: MAIN 0x00080f27 }
 procedure TDateimenue.LoadSelectedFileMenuGame;
 begin
@@ -878,8 +896,9 @@ begin
   end;
 end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x0008110c }
+{ ADDRESS: ERWEITERT 0x0008110c }
 procedure TDateimenue.DeleteSelectedMapFile;
 var
   Prompt: string;
@@ -916,6 +935,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x0008127a }
+{ ADDRESS: ERWEITERT 0x0008127a }
 { ADDRESS: MAIN 0x00080fb0 }
 procedure ClearFileMenuListHead;
 begin
@@ -923,6 +943,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081287 }
+{ ADDRESS: ERWEITERT 0x00081287 }
 { ADDRESS: MAIN 0x00080fbd }
 procedure ClearFileMenuMapCache;
 var
@@ -937,6 +958,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000812c9 }
+{ ADDRESS: ERWEITERT 0x000812c9 }
 { ADDRESS: MAIN 0x00080fff }
 procedure PrependFileMenuMapName(FileName: string);
 var
@@ -949,6 +971,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081339 }
+{ ADDRESS: ERWEITERT 0x00081339 }
 { ADDRESS: MAIN 0x0008106f }
 function GetFileMenuMapNameAt(Index: Integer): string;
 var
@@ -969,6 +992,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000813af }
+{ ADDRESS: ERWEITERT 0x000813af }
 { ADDRESS: MAIN 0x000810e5 }
 procedure ScanFileMenuMaps;
 var
@@ -994,6 +1018,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x0008143f }
+{ ADDRESS: ERWEITERT 0x0008143f }
 { ADDRESS: MAIN 0x00081175 }
 procedure TDateimenue.PopulateFileMenuMapList;
 var
@@ -1014,6 +1039,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000814bc }
+{ ADDRESS: ERWEITERT 0x000814bc }
 { ADDRESS: MAIN 0x000811f2 }
 procedure TDateimenue.DrawFileMenuCaptions;
 begin
@@ -1028,7 +1054,7 @@ begin
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionLoad]);
   DrawFileMenuButtonCaption(FileMenuRegionSave,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionSave]);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   DrawFileMenuButtonCaption(FileMenuRegionDelete,
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionDelete]);
 {$ENDIF}
@@ -1047,6 +1073,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0008159e }
+{ ADDRESS: ERWEITERT 0x0008159e }
 { ADDRESS: MAIN 0x000812be }
 procedure TDateimenue.FormShow(Sender: TObject);
 var
@@ -1069,7 +1096,7 @@ begin
     Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(MAP.UpgradeDirectoryPath + 'datwin1d.BMP');
 {$ELSE}
   Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).LoadFromFile(
-    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath + 'datwin1d.BMP'{$ELSE}MAP.BitmapDirectory + 'datwin1c.BMP'{$ENDIF});
+    {$IFDEF EXPANDED}MAP.UpgradeDirectoryPath + 'datwin1d.BMP'{$ELSE}MAP.BitmapDirectory + 'datwin1c.BMP'{$ENDIF});
 {$ENDIF}
   SourceDC := Graphics.TBitmap(MAP.FileMenuState.BackgroundBitmapPtr).Canvas.Handle;
 {$IFDEF PLUS}
@@ -1106,6 +1133,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081805 }
+{ ADDRESS: ERWEITERT 0x00081805 }
 { ADDRESS: MAIN 0x00081525 }
 procedure TDateimenue.FormHide(Sender: TObject);
 begin
@@ -1115,6 +1143,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0008182d }
+{ ADDRESS: ERWEITERT 0x0008182d }
 { ADDRESS: MAIN 0x0008154d }
 procedure ResetFileMenuState;
 begin
@@ -1125,18 +1154,21 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00081844 }
+{ ADDRESS: ERWEITERT 0x00081844 }
 { ADDRESS: MAIN 0x00081564 }
 procedure ReadFileMenuStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: ENGLISH 0x0008184b }
+{ ADDRESS: ERWEITERT 0x0008184b }
 { ADDRESS: MAIN 0x0008156b }
 procedure WriteFileMenuStateHook(var StateFile: file);
 begin
 end;
 
 { ADDRESS: ENGLISH 0x00081852 }
+{ ADDRESS: ERWEITERT 0x00081852 }
 { ADDRESS: MAIN 0x00081572 }
 procedure TDateimenue.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -1162,7 +1194,7 @@ begin
           Hide;
           TForm(MAP.EndFormPtr).Show;
         end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       Ord('D'): DeleteSelectedMapFile;
 {$ENDIF}
       Ord('N'): DATEN.ReturnToStartMenu;

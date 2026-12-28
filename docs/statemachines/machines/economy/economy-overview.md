@@ -47,14 +47,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1366`](../../../../src/main/SCHIRM.PAS#L1366) |
-| 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2147`](../../../../src/main/ABRECHNE.PAS#L2147) |
-| 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:291`](../../../../src/main/AUKTION.PAS#L291) |
-| 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:228`](../../../../src/main/AUKTION.PAS#L228) |
-| 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`MODEBAR.PAS:229`](../../../../src/main/MODEBAR.PAS#L229) |
-| 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1390`](../../../../src/main/GELDMENU.PAS#L1390) |
-| 6 | Island economy at rest | to-finance-ledger |  | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |  |  | [`ABRECHNE.PAS:2011`](../../../../src/main/ABRECHNE.PAS#L2011) |
-| 7 | Finance ledger and history | done |  | Island economy at rest | Finance ledger and history has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1235`](../../../../src/main/GELDMENU.PAS#L1235) |
+| 0 | Island economy at rest | to-accounting-tick |  | Accounting tick | The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick. |  |  | [`SCHIRM.PAS:1420`](../../../../src/main/SCHIRM.PAS#L1420) |
+| 1 | Accounting tick | done |  | Island economy at rest | Accounting tick has finished its step and control returns to the caller. |  |  | [`ABRECHNE.PAS:2192`](../../../../src/main/ABRECHNE.PAS#L2192) |
+| 2 | Island economy at rest | to-auction-lifecycle |  | Auction window | A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival. |  |  | [`AUKTION.PAS:296`](../../../../src/main/AUKTION.PAS#L296) |
+| 3 | Auction window | done |  | Island economy at rest | Auction window has finished its step and control returns to the caller. |  |  | [`AUKTION.PAS:231`](../../../../src/main/AUKTION.PAS#L231) |
+| 4 | Island economy at rest | to-finance-window |  | Finance window | The player presses the finance mode button, or the January rollover opens tab 1. |  |  | [`MODEBAR.PAS:239`](../../../../src/main/MODEBAR.PAS#L239) |
+| 5 | Finance window | done |  | Island economy at rest | Finance window has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1433`](../../../../src/main/GELDMENU.PAS#L1433) |
+| 6 | Island economy at rest | to-finance-ledger |  | Finance ledger and history | Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139. |  |  | [`ABRECHNE.PAS:2053`](../../../../src/main/ABRECHNE.PAS#L2053) |
+| 7 | Finance ledger and history | done |  | Island economy at rest | Finance ledger and history has finished its step and control returns to the caller. |  |  | [`GELDMENU.PAS:1272`](../../../../src/main/GELDMENU.PAS#L1272) |
 
 ## Events
 
@@ -87,4 +87,4 @@ stateDiagram-v2
 ## Notes
 
 - A map of the parts below it. The accounting tick, an open auction and the finance window can all be active in the game at once; the map follows one at a time.
-- Retail means the Win16 MAIN (German) and ENGLISH editions. Code under {$IFDEF PLUS} or {$IFDEF WIN32} belongs to the experimental Plus and Win32 builds of this reconstruction and is not part of either retail EXE.
+- Retail means the Win16 games: German in 1996 (MAIN), English and German in 1997 (ENGLISH and ERWEITERT, which share EXPANDED). Code under {$IFDEF PLUS} or {$IFDEF WIN32} belongs to the experimental Plus and Win32 builds of this reconstruction and is not part of a retail EXE.

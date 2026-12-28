@@ -26,9 +26,9 @@ stateDiagram-v2
     s1 --> s1: save [focused && !validName]
     s1 --> s1: load [validRow]
     s1 --> s1: load [!validRow]
-    s1 --> s1: delete [english && validRow && !confirmDelete]
-    s1 --> s1: delete [english && validRow && confirmDelete]
-    s1 --> s1: delete [english && !validRow]
+    s1 --> s1: delete [expanded && validRow && !confirmDelete]
+    s1 --> s1: delete [expanded && validRow && confirmDelete]
+    s1 --> s1: delete [expanded && !validRow]
 ```
 
 ## States
@@ -42,16 +42,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | show |  | Visible | Pause animation, disable other windows, initialize the controls and rebuild the file list. |  | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` `PopulateFileMenuMapList` | [`DATMENU.PAS:1055`](../../../../src/main/DATMENU.PAS#L1055) |
-| 1 | Visible | hide |  | Hidden | Destroy the list, free the background and restore enabled states. |  | `DATEN.RestoreWindowEnabledStates` | [`DATMENU.PAS:1112`](../../../../src/main/DATMENU.PAS#L1112) |
-| 2 | Visible | save | `!focused` | Visible | Focus and redraw the filename field on the first save activation. | `focused = 1` |  | [`DATMENU.PAS:858`](../../../../src/main/DATMENU.PAS#L858) |
-| 3 | Visible | save | `focused && validName` | Visible | Save the named map file, invalidate the cache and redraw the rebuilt list. |  | `MONITOR.SaveGameToFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:838`](../../../../src/main/DATMENU.PAS#L838) |
-| 4 | Visible | save | `focused && !validName` | Visible | Display an invalid filename error and refresh the image. |  | `MessageDlg` | [`DATMENU.PAS:845`](../../../../src/main/DATMENU.PAS#L845) |
-| 5 | Visible | load | `validRow` | Visible | Load the selected save, refresh the game windows and bring the file menu to the front. |  | `DATEN.RestoreMainMapScrollbarBackgrounds` `MONITOR.LoadSavedGame` `DATEN.RefreshGameWindowState` | [`DATMENU.PAS:873`](../../../../src/main/DATMENU.PAS#L873) |
-| 6 | Visible | load | `!validRow` | Visible | Leave the menu in place when there is no valid selected row. |  |  | [`DATMENU.PAS:869`](../../../../src/main/DATMENU.PAS#L869) |
-| 7 | Visible | delete | `english && validRow && !confirmDelete` | Visible | Dismiss the confirmation without deleting the map file. |  | `MessageDlg` | [`DATMENU.PAS:897`](../../../../src/main/DATMENU.PAS#L897) |
-| 8 | Visible | delete | `english && validRow && confirmDelete` | Visible | Attempt deletion, refresh the list and clear the filename field. |  | `DeleteFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:900`](../../../../src/main/DATMENU.PAS#L900) |
-| 9 | Visible | delete | `english && !validRow` | Visible | Skip the deletion prompt when there is no valid selected row. |  |  | [`DATMENU.PAS:890`](../../../../src/main/DATMENU.PAS#L890) |
+| 0 | Hidden | show |  | Visible | Pause animation, disable other windows, initialize the controls and rebuild the file list. |  | `SCHIRM.PauseMainAnimationTimer` `DATEN.SaveAndDisableOtherWindows` `PopulateFileMenuMapList` | [`DATMENU.PAS:1082`](../../../../src/main/DATMENU.PAS#L1082) |
+| 1 | Visible | hide |  | Hidden | Destroy the list, free the background and restore enabled states. |  | `DATEN.RestoreWindowEnabledStates` | [`DATMENU.PAS:1140`](../../../../src/main/DATMENU.PAS#L1140) |
+| 2 | Visible | save | `!focused` | Visible | Focus and redraw the filename field on the first save activation. | `focused = 1` |  | [`DATMENU.PAS:875`](../../../../src/main/DATMENU.PAS#L875) |
+| 3 | Visible | save | `focused && validName` | Visible | Save the named map file, invalidate the cache and redraw the rebuilt list. |  | `MONITOR.SaveGameToFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:855`](../../../../src/main/DATMENU.PAS#L855) |
+| 4 | Visible | save | `focused && !validName` | Visible | Display an invalid filename error and refresh the image. |  | `MessageDlg` | [`DATMENU.PAS:862`](../../../../src/main/DATMENU.PAS#L862) |
+| 5 | Visible | load | `validRow` | Visible | Load the selected save, refresh the game windows and bring the file menu to the front. |  | `DATEN.RestoreMainMapScrollbarBackgrounds` `MONITOR.LoadSavedGame` `DATEN.RefreshGameWindowState` | [`DATMENU.PAS:891`](../../../../src/main/DATMENU.PAS#L891) |
+| 6 | Visible | load | `!validRow` | Visible | Leave the menu in place when there is no valid selected row. |  |  | [`DATMENU.PAS:887`](../../../../src/main/DATMENU.PAS#L887) |
+| 7 | Visible | delete | `expanded && validRow && !confirmDelete` | Visible | Dismiss the confirmation without deleting the map file. |  | `MessageDlg` | [`DATMENU.PAS:916`](../../../../src/main/DATMENU.PAS#L916) |
+| 8 | Visible | delete | `expanded && validRow && confirmDelete` | Visible | Attempt deletion, refresh the list and clear the filename field. |  | `DeleteFile` `PopulateFileMenuMapList` | [`DATMENU.PAS:919`](../../../../src/main/DATMENU.PAS#L919) |
+| 9 | Visible | delete | `expanded && !validRow` | Visible | Skip the deletion prompt when there is no valid selected row. |  |  | [`DATMENU.PAS:909`](../../../../src/main/DATMENU.PAS#L909) |
 
 ## Events
 
@@ -70,7 +70,7 @@ stateDiagram-v2
 | `focused` | input | bool | 0 |  | The filename entry control currently owns focus. |
 | `validName` | input | bool | 0 |  | The basename has one to eight characters, starts with an ASCII letter, and uses letters, digits or underscores after it. |
 | `validRow` | input | bool | 0 |  | The selected row is between one and the list row count. |
-| `english` | input | bool | 0 |  | The English build compiles the confirmed delete handler. |
+| `expanded` | input | bool | 0 |  | The 1997 builds compile the confirmed delete handler. |
 | `confirmDelete` | input | bool | 0 |  | The user accepted the file deletion confirmation dialog. |
 
 ## Sources
@@ -86,4 +86,4 @@ stateDiagram-v2
 
 ## Notes
 
-- Focus is sampled from the filename control for each activation, including direct focus changes. The German retail build omits the English delete handler. The empty persistence hooks consume no bytes.
+- Focus is sampled from the filename control for each activation, including direct focus changes. The German game of 1996 has no delete handler. The empty persistence hooks consume no bytes.

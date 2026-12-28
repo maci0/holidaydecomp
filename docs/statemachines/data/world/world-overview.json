@@ -82,7 +82,7 @@
     {
       "from": "entry-points",
       "to": "terrain-generation",
-      "src": "GAMELOAD.PAS:297",
+      "src": "GAMELOAD.PAS:309",
       "doc": "Terrain setup runs during map initialization.",
       "event": "initialize-terrain",
       "calls": [
@@ -92,7 +92,7 @@
     {
       "from": "entry-points",
       "to": "map-tool-dispatch-en",
-      "src": "SCHIRM.PAS:938",
+      "src": "SCHIRM.PAS:981",
       "doc": "World tools are applied from the main map interaction.",
       "event": "apply-map-tool",
       "calls": [
@@ -102,7 +102,7 @@
     {
       "from": "entry-points",
       "to": "ai-planning",
-      "src": "ABRECHNE.PAS:2016",
+      "src": "ABRECHNE.PAS:2058",
       "doc": "The accounting phase can advance one computer opponent.",
       "event": "run-ai-task",
       "calls": [
@@ -112,7 +112,7 @@
     {
       "from": "entry-points",
       "to": "overview-window",
-      "src": "MODEBAR.PAS:230",
+      "src": "MODEBAR.PAS:240",
       "doc": "Main mode button five opens the overview window.",
       "event": "open-overview",
       "calls": [
@@ -122,35 +122,35 @@
     {
       "from": "terrain-generation",
       "to": "entry-points",
-      "src": "GAMELOAD.PAS:297",
+      "src": "GAMELOAD.PAS:309",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "map-tool-dispatch-en",
       "to": "entry-points",
-      "src": "SCHIRM.PAS:938",
+      "src": "SCHIRM.PAS:981",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "ai-planning",
       "to": "entry-points",
-      "src": "ABRECHNE.PAS:2016",
+      "src": "ABRECHNE.PAS:2058",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "overview-window",
       "to": "entry-points",
-      "src": "MODEBAR.PAS:230",
+      "src": "MODEBAR.PAS:240",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "entry-points",
       "to": "oil-spill-picking",
-      "src": "TIMEEVNT.PAS:93",
+      "src": "TIMEEVNT.PAS:95",
       "doc": "A terrain event triggers coastal oil placement and later cleanup.",
       "event": "begin-oil-spill",
       "calls": [
@@ -160,14 +160,14 @@
     {
       "from": "oil-spill-picking",
       "to": "entry-points",
-      "src": "TIMEEVNT.PAS:93",
+      "src": "TIMEEVNT.PAS:95",
       "doc": "Return to the atlas operation selection after inspecting the operation.",
       "event": "return"
     },
     {
       "from": "entry-points",
       "to": "sabotage-target-selection",
-      "src": "MAPTOOLS.PAS:189",
+      "src": "MAPTOOLS.PAS:205",
       "doc": "A sabotage tool request submits the selection and hovered tile.",
       "event": "request-sabotage",
       "calls": [
@@ -177,7 +177,7 @@
     {
       "from": "sabotage-target-selection",
       "to": "entry-points",
-      "src": "MAPTOOLS.PAS:189",
+      "src": "MAPTOOLS.PAS:205",
       "doc": "Return to the atlas operation selection after inspecting the operation.",
       "event": "return"
     }
@@ -221,7 +221,7 @@
     }
   ],
   "notes": [
-    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. Overview activation is in MODEBAR.PAS:230; both retail builds call MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host."
+    "The states are atlas navigation through independent game call sites. They do not imply a fixed runtime ordering. Overview activation is in MODEBAR.PAS:240; every retail build calls MAPTOOLS.ApplySelectedMapTool. In multiplayer the main-map click can queue the tool for the host."
   ],
   "parent": "holiday-island",
   "level": 1,

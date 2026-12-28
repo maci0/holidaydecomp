@@ -6,7 +6,7 @@ unit Wasnun;
 {$F+}
 interface
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UIBASE;
 {$ELSE}
 uses DATMENU, WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN,
@@ -35,7 +35,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, DIALOGS, BACKGROU, DATEN, SCHIRM, ENDE, PAUSE, GFX, DATMENU, MONITOR, SOUND, MAP;
 {$ELSE}
@@ -43,6 +43,7 @@ uses WinProcs, Dialogs, BACKGROU, SCHIRM, ENDE, GFX, MONITOR, PAUSE, SOUND, MAP;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x0005374a }
+{ ADDRESS: ERWEITERT 0x0005374a }
 { ADDRESS: MAIN 0x000834af }
 procedure TWasNunForm.LoadProgressMessages;
 var
@@ -63,6 +64,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000537fa }
+{ ADDRESS: ERWEITERT 0x000537fa }
 { ADDRESS: MAIN 0x0008355f }
 procedure TWasNunForm.InitializeProgressWindow;
 begin
@@ -97,6 +99,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000539c7 }
+{ ADDRESS: ERWEITERT 0x000539c7 }
 { ADDRESS: MAIN 0x0008372c }
 procedure TWasNunForm.FreeProgressMessageBuffer;
 begin
@@ -104,6 +107,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000539e3 }
+{ ADDRESS: ERWEITERT 0x000539e3 }
 { ADDRESS: MAIN 0x00083748 }
 procedure TWasNunForm.ShowProgressMessage(MessageIndex: ShortInt);
 begin
@@ -111,6 +115,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053a09 }
+{ ADDRESS: ERWEITERT 0x00053a09 }
 { ADDRESS: MAIN 0x0008376e }
 procedure TWasNunForm.UpdateProgressPercent(Percent: Word);
 var
@@ -124,6 +129,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053a73 }
+{ ADDRESS: ERWEITERT 0x00053a73 }
 { ADDRESS: MAIN 0x000837d8 }
 procedure TWasNunForm.DrawProgressWindow(MessageText: string; Percent: Word);
 begin
@@ -146,6 +152,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053b3c }
+{ ADDRESS: ERWEITERT 0x00053b3c }
 { ADDRESS: MAIN 0x000838a1 }
 procedure TWasNunForm.ShowProgressWindow;
 begin
@@ -161,6 +168,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053baa }
+{ ADDRESS: ERWEITERT 0x00053baa }
 { ADDRESS: MAIN 0x0008390f }
 procedure TWasNunForm.HideProgressWindow;
 begin

@@ -10,7 +10,7 @@ from rebrew.formats import dfm
 
 from gen_forms import load_forms
 import prepare_feature_inputs
-from prepare_build_inputs import ROOT, icon_resources, prepare
+from prepare_build_inputs import ENGLISH_MESSAGES, ROOT, icon_resources, prepare
 
 
 class SourceBuildInputsTest(unittest.TestCase):
@@ -37,7 +37,10 @@ class SourceBuildInputsTest(unittest.TestCase):
             prepare(root)
             self.assertEqual(hashlib.sha256((source / 'HOLIDAY.RES').read_bytes()).hexdigest(),
                              'a95826c40a851402e0cca116a71ed41f12ba2a169d4c836e0e9f43fe1c3e4b72')
+            for name in ENGLISH_MESSAGES:
+                (source / name).write_bytes(b'left by the Japanese build')
             prepare(root, target='english')
+            self.assertFalse(set(ENGLISH_MESSAGES) & {path.name for path in source.iterdir()})
             self.assertEqual(hashlib.sha256((source / 'HOLIDAYE.RES').read_bytes()).hexdigest(),
                              '171ed28d98005b7105c6d6de8967e4302a7b91e62bb29eb2e9aef18d2853cf65')
             replacement = json.loads((root / 'src/data/plus-icon.json').read_text())

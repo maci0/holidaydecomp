@@ -16,6 +16,8 @@ check:
 	$(UV) run --frozen python tools/gen_status_graphics.py --check
 	$(UV) run --frozen python tools/gen_forms.py --check
 	$(UV) run --frozen python tools/gen_forms.py --target english --check
+	$(UV) run --frozen python tools/gen_forms.py --target erweitert --check
+	$(UV) run --frozen python tools/gen_forms.py --target japan --check
 	$(UV) run --frozen python tools/gen_docs_index.py --check
 
 generate:
@@ -28,6 +30,8 @@ generate:
 forms:
 	$(UV) run --frozen python tools/gen_forms.py
 	$(UV) run --frozen python tools/gen_forms.py --target english
+	$(UV) run --frozen python tools/gen_forms.py --target erweitert
+	$(UV) run --frozen python tools/gen_forms.py --target japan
 
 docs:
 	$(UV) run --frozen python tools/gen_docs_index.py
@@ -77,6 +81,9 @@ holiuvbe:
 
 compare:
 	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAY.EXE --window 16
+	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAYE.EXE --target english --window 16
+	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAYX.EXE --target erweitert --window 16
+	$(UV) run --frozen rebrew binary ne-compare dist/HOLIDAYJ.EXE --target japan --window 16
 
 c-check:
 	$(UV) run --frozen pas2bcc-build --check $(UNITS)

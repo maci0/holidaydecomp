@@ -15,18 +15,18 @@ class TestStatusGraphics(unittest.TestCase):
 
     def test_graphs_lead_with_the_packaged_file_and_count_only_game_functions(self):
         summary, function_map = gen_status_graphics.graphs(self.measurements).values()
-        for key in ("measurement", "english_measurement"):
+        for key in ("measurement", "english_measurement", "erweitert_measurement", "japan_measurement"):
             total = self.measurements[key]["reference_bytes"]
             self.assertIn(f"File match: {total:,} / {total:,} bytes (100%). Identical to the original file.", summary)
         self.assertLess(summary.index("File match"), summary.index("Function matches"))
-        self.assertEqual(re.findall(r">([\d,]+ / [\d,]+) game functions<", summary), ["1,268 / 1,268", "1,290 / 1,290"])
+        self.assertEqual(re.findall(r">([\d,]+ / [\d,]+) game functions<", summary), ["1,268 / 1,268", "1,290 / 1,290", "1,290 / 1,290"])
         for count in ("1,268", "1,290"):
             self.assertIn(f"{count} game functions · 36 library functions", function_map)
         # Each dash is one function; dashes without a verdict would be inset by one unit at both ends.
         drawn = Counter()
         for path, color in re.findall(r'<path d="([^"]+)" stroke="(#\w+)"[^>]*stroke-dasharray', function_map):
             drawn[color] += sum((int(width) + 1) // 6 for width in re.findall(r"h(\d+)", path))
-        self.assertEqual(drawn, {gen_status_graphics.STATES["EXACT"][0]: 1268 + 1290, gen_status_graphics.STATES["LIBRARY"][0]: 72})
+        self.assertEqual(drawn, {gen_status_graphics.STATES["EXACT"][0]: 1268 + 2 * 1290, gen_status_graphics.STATES["LIBRARY"][0]: 108})
 
     def test_a_function_without_a_match_is_shown_and_never_rounded_away(self):
         rows = {name: [(va, "EXACT") for va in range(1999)] + [(1999, "PENDING"), (2000, "LIBRARY")] for name in gen_status_graphics.TARGETS}

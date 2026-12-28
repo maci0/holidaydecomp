@@ -284,8 +284,9 @@ end;
 
 procedure UnpackPrograms(const Folder: string);
 const
-  Names: array[0..3] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
-  Builds32: array[0..2] of TBuild = (gbPlus, gbEnglish32, gbGerman32);
+  { In the order of the resources; the first ones are builds. }
+  Names: array[0..Ord(gbGerman32) + 1] of string =
+    ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32X.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
 var
   I, J: Integer;
   Name, Old: string;
@@ -296,13 +297,12 @@ var
 begin
   HasData := DirectoryExists(WithSlash(Folder) + 'DATA');
   if HasData then Data := GameData(Folder);
-  Keep16Bit := HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) or
-    Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL');
+  Keep16Bit := HasAnyBuild(Folder, Classic16) or Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL');
   if Keep16Bit then Exit;
   for I := Low(Names) to High(Names) do
   begin
     Name := WithSlash(Folder) + Names[I];
-    if (I <= High(Builds32)) and HasData and not Fits(Data, Builds32[I]) then Continue;
+    if (I <= Ord(gbGerman32)) and HasData and not Fits(Data, TBuild(I)) then Continue;
     Program_ := TResourceStream.CreateFromID(HInstance, I + 1, RT_RCDATA);
     Current := TMemoryStream.Create;
     try
@@ -332,10 +332,8 @@ end;
 { Games with a Win32 program get the current ones, which also keeps LAN players on one version. }
 procedure Update(const Folder: string);
 begin
-  if HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) or
-    Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL') then Exit;
-  if HasBuild(Folder, gbPlus) or HasBuild(Folder, gbEnglish32) or HasBuild(Folder, gbGerman32) or HasOldProgram(Folder) then
-    UnpackPrograms(Folder);
+  if HasAnyBuild(Folder, Classic16) or Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL') then Exit;
+  if HasAnyBuild(Folder, Classic32 + [gbPlus]) or HasOldProgram(Folder) then UnpackPrograms(Folder);
 end;
 
 function IsWritableDataFolder(const Folder: string): Boolean;
@@ -344,8 +342,7 @@ var
 begin
   Result := False;
   if not HasGameData(Folder) then Exit;
-  if HasBuild(Folder, gbGerman16) or HasBuild(Folder, gbEnglish16) or
-    Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL') then Exit;
+  if HasAnyBuild(Folder, Classic16) or Is16BitNE(WithSlash(Folder) + 'WAVEMIX.DLL') then Exit;
   Drive := ExtractFileDrive(ExpandFileName(Folder));
   if (Drive <> '') and (GetDriveType(PChar(Drive + '\')) = DRIVE_CDROM) then Exit;
   Result := CanWrite(Folder);
@@ -539,9 +536,8 @@ begin
     end;
   end;
   { The 16-bit game in this folder needs its own WAVEMIX.DLL. }
-  if (Home = Base) and DirectoryExists(Base + 'DATA') and (HasBuild(Base, gbEnglish16) or HasBuild(Base, gbGerman16)) and
-    not HasBuild(Base, gbPlus) and not HasBuild(Base, gbEnglish32) and not HasBuild(Base, gbGerman32) and
-    not HasOldProgram(Base) then Home := Base + 'Launcher\';
+  if (Home = Base) and DirectoryExists(Base + 'DATA') and HasAnyBuild(Base, Classic16) and
+    not HasAnyBuild(Base, Classic32 + [gbPlus]) and not HasOldProgram(Base) then Home := Base + 'Launcher\';
   Tunnel := TTunnel.Create(Home + 'tailcat');
   HasTailcat := Tunnel.Installed;
   Recall(UserIni, OwnIni, Settings, Added, Known);

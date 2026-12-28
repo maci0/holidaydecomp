@@ -2528,7 +2528,7 @@ procedure TGraphic.LoadFromFile(const Filename: string);
 var
   Stream: TFileStream;
 begin
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   Stream := TFileStream.Create(Filename, fmOpenRead);
 {$ELSE}
   Stream := TFileStream.Create(Filename, fmOpenRead or fmShareDenyNone);
@@ -3452,7 +3452,7 @@ var
   MemoryStream: TMemoryStream;
   Width, Height: Integer;
   Monochrome: Boolean;
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
   SavedPosition: LongInt;
 {$ENDIF}
 begin
@@ -3463,7 +3463,7 @@ begin
   begin
     MemoryStream := TMemoryStream.Create;
     try
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
       SavedPosition := Stream.Position;
       Stream.ReadBuffer(FileHeader, SizeOf(FileHeader));
       Stream.Seek(-SizeOf(FileHeader), 1);
@@ -3492,7 +3492,7 @@ begin
       else
         InvalidBitmap;
       MemoryStream.Position := 0;
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
       Stream.Seek(SavedPosition + FileHeader.bfSize, 0);
 {$ENDIF}
       NewImage(0, 0, Width, Height, Monochrome, MemoryStream);

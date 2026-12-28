@@ -55,7 +55,7 @@ def category(name):
 
 def tokens(source, english):
     """Yield normalized tokens and physical offsets for one language branch."""
-    defines = {'english'} if english else set()
+    defines = {'expanded', 'english'} if english else set()
     active = True
     branches = []
     for match in TOKEN.finditer(source):
@@ -255,7 +255,7 @@ def census():
         'by_kind': {kind: dict(sorted(kinds[kind].items())) for kind in sorted(kinds)},
         'by_language_scope': (
             'File-local conditional scans of every tracked Pascal file. '
-            'German starts without ENGLISH and English starts with it. '
+            'German starts without EXPANDED and ENGLISH, English with both. '
             'Each include is scanned independently. Unit dependencies, compiler reachability, '
             'and linked output are outside this measurement.'
         ),

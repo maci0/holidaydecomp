@@ -97,7 +97,7 @@ class EnglishScenarioCallbacksTest(unittest.TestCase):
             return rows[0]
 
         def active_source(text):
-            defined = {"ENGLISH"}
+            defined = {"EXPANDED", "ENGLISH"}
             stack, out = [], []
             for raw_line in text.splitlines(keepends=True):
                 stripped = raw_line.strip().upper()

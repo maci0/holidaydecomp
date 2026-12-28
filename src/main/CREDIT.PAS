@@ -31,7 +31,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, WINTYPES, WASNUN, INFOBOXU, KOMPASS, LADEN, OPTIONEN, ANIM, OBJEKT, MAP;
 {$ELSE}
@@ -39,6 +39,7 @@ uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000738f2 }
+{ ADDRESS: ERWEITERT 0x000738f2 }
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
 begin
@@ -46,6 +47,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00073925 }
+{ ADDRESS: ERWEITERT 0x00073925 }
 { ADDRESS: MAIN 0x00063c42 }
 procedure TCreditform.ShowCredits;
 begin
@@ -59,7 +61,7 @@ begin
     CreditBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'credits.bmp');
 {$ELSE}
   CreditBackgroundBitmap.LoadFromFile(
-    {$IFDEF ENGLISH}MAP.UpgradeDirectoryPath{$ELSE}MAP.BitmapDirectory{$ENDIF} + 'credits.bmp');
+    {$IFDEF EXPANDED}MAP.UpgradeDirectoryPath{$ELSE}MAP.BitmapDirectory{$ENDIF} + 'credits.bmp');
 {$ENDIF}
   CreditButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stkn.bmp');
   CreditPressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'stknpr.bmp');
@@ -87,6 +89,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00073b52 }
+{ ADDRESS: ERWEITERT 0x00073b52 }
 { ADDRESS: MAIN 0x00063e6f }
 procedure TCreditform.CloseCredits;
 begin
@@ -99,6 +102,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00073ba7 }
+{ ADDRESS: ERWEITERT 0x00073ba7 }
 { ADDRESS: MAIN 0x00063ec4 }
 procedure TCreditform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -108,6 +112,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00073c05 }
+{ ADDRESS: ERWEITERT 0x00073c05 }
 { ADDRESS: MAIN 0x00063f22 }
 procedure TCreditform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -117,6 +122,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00073c63 }
+{ ADDRESS: ERWEITERT 0x00073c63 }
 { ADDRESS: MAIN 0x00063f80 }
 procedure TCreditform.FormClose(Sender: TObject; var Action: TCloseAction);
 begin

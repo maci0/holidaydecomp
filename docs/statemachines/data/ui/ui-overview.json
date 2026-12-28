@@ -248,103 +248,103 @@
       "from": "main-map",
       "to": "build-menu",
       "doc": "Show the build palette for the active tool.",
-      "src": "BAUMENU.PAS:1246",
+      "src": "BAUMENU.PAS:1282",
       "event": "visit-build-menu"
     },
     {
       "from": "options",
       "to": "midi-playlist",
       "doc": "Dispatch the music toggle to the playlist player.",
-      "src": "OPTIONEN.PAS:257",
+      "src": "OPTIONEN.PAS:262",
       "event": "visit-midi-playlist"
     },
     {
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:105",
+      "src": "CREDIT.PAS:109",
       "event": "visit-bitmap-button"
     },
     {
       "from": "main-map",
       "to": "info-box",
       "doc": "Open tile information at the map cursor.",
-      "src": "SCHIRM.PAS:944",
+      "src": "SCHIRM.PAS:987",
       "event": "visit-info-box"
     },
     {
       "from": "info-box",
       "to": "building-overview",
       "doc": "Open the overview from information-box action 8.",
-      "src": "INFOBOXU.PAS:1189",
+      "src": "INFOBOXU.PAS:1209",
       "event": "visit-building-overview"
     },
     {
       "from": "main-map",
       "to": "options",
       "doc": "Open Options and acquire control of other windows.",
-      "src": "OPTIONEN.PAS:609",
+      "src": "OPTIONEN.PAS:650",
       "event": "visit-options"
     },
     {
       "from": "options",
       "to": "high-scores",
       "doc": "Open high scores from Options.",
-      "src": "OPTIONEN.PAS:238",
+      "src": "OPTIONEN.PAS:241",
       "event": "visit-high-scores"
     },
     {
       "from": "options",
       "to": "credits",
       "doc": "Create the credits panel from Options.",
-      "src": "OPTIONEN.PAS:249",
+      "src": "OPTIONEN.PAS:253",
       "event": "visit-credits"
     },
     {
       "from": "main-map",
       "to": "context-hints",
       "doc": "Request a caption from the context hint form.",
-      "src": "HELP.PAS:73",
+      "src": "HELP.PAS:76",
       "event": "visit-context-hints"
     },
     {
       "from": "main-map",
       "to": "compass",
       "doc": "Expand the compass using the selected main toggle.",
-      "src": "SCHIRM.PAS:172",
+      "src": "SCHIRM.PAS:173",
       "event": "visit-compass"
     },
     {
       "from": "main-map",
       "to": "vertical-scrollbar",
       "doc": "Dispatch a left press to the vertical map scrollbar.",
-      "src": "SCHIRM.PAS:591",
+      "src": "SCHIRM.PAS:620",
       "event": "visit-vertical-scrollbar"
     },
     {
       "from": "main-map",
       "to": "common-text",
       "doc": "Load the shared caption and hint resources.",
-      "src": "COMMONTX.PAS:64",
+      "src": "COMMONTX.PAS:66",
       "event": "visit-common-text"
     },
     {
       "from": "main-map",
       "to": "main-shortcuts",
       "doc": "Dispatch shortcuts by the main window modifier state.",
-      "src": "SCHIRM.PAS:1722",
+      "src": "SCHIRM.PAS:1788",
       "event": "visit-main-shortcuts"
     },
     {
       "from": "main-map",
       "to": "main-animation-timer",
       "doc": "Run a main animation timer callback.",
-      "src": "SCHIRM.PAS:1258",
+      "src": "SCHIRM.PAS:1311",
       "event": "visit-main-animation-timer"
     }
   ],
   "notes": [
     "This graph is a navigation index. Returning to the main map in a local panel depends on the child lifecycle. MIDI, bitmap controls and shared text are callable subsystems exposed as source dispatch points.",
-    "Retail English branches use ENGLISH. PLUS paths are conditional experimental functionality."
+    "Retail branches of 1997 use EXPANDED. PLUS paths are conditional experimental functionality."
   ]
 }

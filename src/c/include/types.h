@@ -69,7 +69,11 @@ typedef struct {
     int32_t RatingScore;
     uint8_t NetWorthText[21];
 } THighScoreEntry;
-#ifdef ENGLISH
+/* pas2bcc compiles the English game with ENGLISH alone. */
+#if defined(ENGLISH) && !defined(EXPANDED)
+#define EXPANDED
+#endif
+#ifdef EXPANDED
 #define HIGH_SCORE_CATEGORIES 14
 #else
 #define HIGH_SCORE_CATEGORIES 7

@@ -57,7 +57,7 @@ def test_export_is_clean(tmp_path):
     for path in (tree / "src").rglob("*"):
         if path.suffix in {".PAS", ".DPR", ".INC"}:
             conditionals |= set(re.findall(r"\{\$IFN?DEF (\w+)\}", path.read_text("latin-1")))
-    assert conditionals == {"ENGLISH"}
+    assert conditionals == {"EXPANDED", "ENGLISH", "ERWEITERT"}
     units = {path.stem for path in (tree / "src/main").glob("*.PAS")}
     assert {"SCHIRM", "MAP", "GFX"} <= units
     assert not units & {"PLUSVIEW", "PLUSKEYS", "PLUSTEXT", "SPANDATA", "LANGAME", "LANCHAT", "FRAMES", "ACHIEVE", "ACHSTORE"}

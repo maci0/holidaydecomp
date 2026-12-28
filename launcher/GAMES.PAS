@@ -11,8 +11,12 @@ const
   MaxFrameLimit = 1000;
 
 type
-  TBuild = (gbPlus, gbEnglish32, gbGerman32, gbEnglish16, gbGerman16);
+  TBuild = (gbPlus, gbEnglish32, gbExpanded32, gbGerman32, gbEnglish16, gbExpanded16, gbGerman16);
   TBuilds = set of TBuild;
+  { The games that were sold: German in 1996, then with six more scenarios in German and in English in 1997. edAll takes
+    every language there is. }
+  TEdition = (edAll, edGerman, edExpanded, edEnglish);
+  TEditions = set of TEdition;
   TMode = (gmSolo, gmHost, gmJoin);
   TAssetType = (atGraphics, atMovies, atSound, atMusic, atSpeech, atRules);
   TAssetTypes = set of TAssetType;
@@ -20,6 +24,7 @@ type
   TGameData = record
     Original, Free: TAssetTypes; { a type in neither is missing }
     English, German: Boolean; { the languages of the texts }
+    Expanded: Boolean; { German only, with the six scenarios of 1997 }
   end;
   TBuildInfo = record
     FileName, Title: string;
@@ -32,7 +37,7 @@ type
     Width, Height: Integer; { 0 is the desktop size }
     Scale, MapScale, FrameLimit: Integer;
     PlayerName, HostAddress: string;
-    Sources: array[0..2] of string; { of the Install page }
+    Sources: array[0..3] of string; { of the Install page }
   end;
   { What the window shows of an installed game. Survey reads it from the disk once. }
   TGame = record
@@ -48,20 +53,27 @@ const
   Builds: array[TBuild] of TBuildInfo = (
     (FileName: 'HOLIDAYPLUS.EXE'; Title: 'Plus'; Win32: True; Retail: False),
     (FileName: 'HOLIDAY32E.EXE'; Title: '32-bit Classic, English'; Win32: True; Retail: True),
+    (FileName: 'HOLIDAY32X.EXE'; Title: '32-bit Classic, German expanded'; Win32: True; Retail: True),
     (FileName: 'HOLIDAY32.EXE'; Title: '32-bit Classic, German'; Win32: True; Retail: True),
     (FileName: 'HOLIDAYE.EXE'; Title: '16-bit Classic, English'; Win32: False; Retail: True),
+    (FileName: 'HOLIDAYX.EXE'; Title: '16-bit Classic, German expanded'; Win32: False; Retail: True),
     (FileName: 'HOLIDAY.EXE'; Title: '16-bit Classic, German'; Win32: False; Retail: True));
+  Classic32 = [gbEnglish32, gbExpanded32, gbGerman32];
+  Classic16 = [gbEnglish16, gbExpanded16, gbGerman16];
   { Earlier names of the Plus program: for LAN games until 0.26.0, and until 0.30.0. }
   OldPrograms: array[0..1] of string = ('HOLIDAY32MP.EXE', 'HOLIDAY32HD.EXE');
   AllAssets = [Low(TAssetType)..High(TAssetType)];
   { The end of a folder's name while a game is installed into it. }
   Unfinished = '.part';
-  { One file of each type. Both CDs have it in this size, the free assets in another. }
+  { One file of each type. Every CD has it in this size, the free assets in another. }
   MarkNames: array[TAssetType] of string = ('DATA\HAUSPOS.DAT', 'DATA\FILMNAME.DAT', 'SOUND\BREMS8B.WAV',
     'MUSIK\HOLIDAY.MID', 'DATA\SOUNNAME.DAT', 'DATA\MODATYP.DAT');
   MarkSizes: TMarkSizes = (61892, 1536, 36988, 33490, 2628, 1644);
   LowSoundBytes = 18482; { the sound mark in SOUNDLO }
-  EnglishRetailBytes = 689392; { both CDs name their program HOLIDAY.EXE }
+  { Every CD names its program HOLIDAY.EXE. The Japanese CD has the English game. }
+  EnglishRetailBytes = 689392;
+  JapaneseRetailBytes = 688624;
+  ExpandedRetailBytes = 689424;
   { Every folder beside the program, films and sound in high quality. }
   SetupText = '.\'#13#10'0'#13#10'0'#13#10'H'#13#10'H'#13#10;
 
@@ -88,6 +100,8 @@ function BestGame(const Games: TGames; const Folder: string; Build: TBuild): Int
 { Build, or the first one the game has. }
 function BuildOf(const Game: TGame; Build: TBuild): TBuild;
 function HasBuild(const Folder: string; Build: TBuild): Boolean;
+{ One of Wanted. }
+function HasAnyBuild(const Folder: string; Wanted: TBuilds): Boolean;
 { A program and data, or the setup.dat that tells where the data is. }
 function IsGame(const Folder: string): Boolean;
 { Complete Holiday Island data files in Folder, even before programs are unpacked beside them. }
@@ -103,6 +117,9 @@ procedure PrepareFolder(const Folder: string);
 { The types whose file has the size it has on the CDs. Bilingual: the data has a DEUTSCH folder, as all free data does. }
 function OriginalTypes(const Sizes: TMarkSizes; Bilingual: Boolean): TAssetTypes;
 function GameData(const Folder: string): TGameData;
+{ Start is the start of TEXTE\START.TXT. }
+function InGerman(const Start: string): Boolean;
+function EditionTitle(Edition: TEdition): string;
 { Such as 'free assets' or 'German CD'. }
 function DataTitle(const Data: TGameData): string;
 { What the player calls it, such as 'Mix, German', or 'Free version' if it speaks both languages. Its folder tells two of
@@ -111,9 +128,9 @@ function GameName(const Game: TGame): string;
 { For a mix: which types are original. }
 function DataDetails(const Data: TGameData): string;
 { A complete game with exactly these original files and free ones for the rest, in this language and with this program if
-  such a game can have it, or -1. Current goes first. }
+  such a game can have it, or -1. Current goes first. An Edition other than edAll decides the language. }
 function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
-  AnyLanguage: Boolean = False): Integer;
+  AnyLanguage: Boolean = False; Edition: TEdition = edAll): Integer;
 function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
@@ -444,9 +461,20 @@ begin
   Result := (Folder <> '') and FileExists(WithSlash(Folder) + Builds[Build].FileName);
 end;
 
+function HasAnyBuild(const Folder: string; Wanted: TBuilds): Boolean;
+var
+  Build: TBuild;
+begin
+  Result := True;
+  for Build := Low(TBuild) to High(TBuild) do
+    if (Build in Wanted) and HasBuild(Folder, Build) then Exit;
+  Result := False;
+end;
+
 function Fits(const Data: TGameData; Build: TBuild): Boolean;
 begin
   if Build = gbEnglish32 then Result := Data.English
+  else if Build = gbExpanded32 then Result := Data.Expanded
   else if Build = gbGerman32 then Result := Data.German and not Data.English
   else Result := True;
 end;
@@ -470,15 +498,48 @@ begin
   SysUtils.FindClose(Search);
 end;
 
-function EnglishRetail(const Folder: string): Boolean;
+{ The game that a CD's HOLIDAY.EXE is. }
+function RetailBuild(const Folder: string): TBuild;
 begin
-  Result := FileBytes(WithSlash(Folder) + Builds[gbGerman16].FileName) = EnglishRetailBytes;
+  case FileBytes(WithSlash(Folder) + Builds[gbGerman16].FileName) of
+    EnglishRetailBytes, JapaneseRetailBytes: Result := gbEnglish16;
+    ExpandedRetailBytes: Result := gbExpanded16;
+  else
+    Result := gbGerman16;
+  end;
+end;
+
+function InGerman(const Start: string): Boolean;
+begin
+  Result := Pos('Ein Spiel', Copy(Start, 1, 64)) > 0;
+end;
+
+{ The language of the folder that the CDs keep their texts in. }
+function GermanTexts(const Root: string): Boolean;
+var
+  Stream: TFileStream;
+  Start: string;
+begin
+  Result := False;
+  if FileBytes(Root + 'TEXTE\START.TXT') = 0 then Exit;
+  try
+    Stream := TFileStream.Create(Root + 'TEXTE\START.TXT', fmOpenRead or fmShareDenyNone);
+    try
+      SetLength(Start, 64);
+      SetLength(Start, Stream.Read(Start[1], Length(Start)));
+      Result := InGerman(Start);
+    finally
+      Stream.Free;
+    end;
+  except
+    on EStreamError do;
+  end;
 end;
 
 function BuildTitle(const Folder: string; Build: TBuild): string;
 begin
   Result := Builds[Build].Title;
-  if (Build = gbGerman16) and EnglishRetail(Folder) then Result := Builds[gbEnglish16].Title;
+  if Build = gbGerman16 then Result := Builds[RetailBuild(Folder)].Title;
 end;
 
 function ReadLayout(const Folder: string): TLayout;
@@ -669,15 +730,19 @@ begin
   Root := WithSlash(Folder);
   if Builds[Build].Retail then
   begin
-    Result := German = ((Build = gbGerman32) or (Build = gbGerman16) and not EnglishRetail(Folder));
+    if Build = gbGerman16 then Result := German = (RetailBuild(Folder) <> gbEnglish16)
+    else Result := German = not (Build in [gbEnglish32, gbEnglish16]);
     Exit;
   end;
   Layout := ReadLayout(Folder);
-  if not German then Result := DirectoryExists(Layout.Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1')
+  if not German then
+    Result := DirectoryExists(Layout.Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1') and
+      not GermanTexts(Layout.Root)
   else Result := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
-    { The HD game reads the German CD's own files. An English installation can have German speech, but no German texts. }
+    { The HD game reads the German CDs' own files. An English installation can have German speech, but no German texts. }
     (FileExists(Layout.Root + 'TEXTE\START.TXT') and
-    not DirectoryExists(Layout.Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRADEU1'));
+    (not DirectoryExists(Layout.Root + 'UPGRADE') or GermanTexts(Layout.Root)) and
+    DirectoryExists(Layout.Speech + 'SPRADEU1'));
 end;
 
 { The folder of an asset type's mark file. }
@@ -726,6 +791,8 @@ begin
   Need(Layout.Graphics, 'GRAFIK\FONT.BMP');
   if (Result = '') and not Fits(Data, Build) then
     if Build = gbGerman32 then Result := Local('German game files', 'deutsche Spieldateien')
+    else if Build = gbExpanded32 then
+      Result := Local('German expanded game files', 'Spieldateien der Erweiterten Version')
     else Result := Local('English game files', 'englische Spieldateien');
 end;
 
@@ -784,9 +851,21 @@ begin
   Result.Free := [];
   for Asset := Low(TAssetType) to High(TAssetType) do
     if (Sizes[Asset] > 0) and not (Asset in Result.Original) then Include(Result.Free, Asset);
-  Result.English := DirectoryExists(Layout.Root + 'UPGRADE');
+  Result.Expanded := DirectoryExists(Layout.Root + 'UPGRADE') and GermanTexts(Layout.Root);
+  Result.English := DirectoryExists(Layout.Root + 'UPGRADE') and not Result.Expanded;
   Result.German := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
     (not Result.English and FileExists(Layout.Root + 'TEXTE\START.TXT'));
+end;
+
+function EditionTitle(Edition: TEdition): string;
+begin
+  case Edition of
+    edGerman: Result := Local('German, 1996', 'Deutsch, 1996');
+    edExpanded: Result := Local('German expanded, 1997', 'Deutsch erweitert, 1997');
+    edEnglish: Result := Local('English, 1997', 'Englisch, 1997');
+  else
+    Result := Local('Both languages', 'Beide Sprachen');
+  end;
 end;
 
 function DataTitle(const Data: TGameData): string;
@@ -796,6 +875,7 @@ begin
   else if Data.Free <> [] then Result := Local('original and free mixed', 'Original und frei gemischt')
   else if Data.English and Data.German then Result := Local('both CDs', 'beide CDs')
   else if Data.English then Result := Local('English CD', 'englische CD')
+  else if Data.Expanded then Result := Local('German expanded CD', 'deutsche CD, Erweiterte Version')
   else Result := Local('German CD', 'deutsche CD');
 end;
 
@@ -813,6 +893,7 @@ begin
   { With both the page tells which one the game uses. }
   if English and German then Exit;
   if English then Result := Result + Local(', English', ', englisch')
+  else if German and Game.Data.Expanded then Result := Result + Local(', German expanded', ', deutsch erweitert')
   else if German then Result := Result + Local(', German', ', deutsch');
 end;
 
@@ -830,7 +911,18 @@ begin
 end;
 
 function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
-  AnyLanguage: Boolean): Integer;
+  AnyLanguage: Boolean; Edition: TEdition): Integer;
+
+  function IsEdition(const Data: TGameData): Boolean;
+  begin
+    case Edition of
+      edGerman: Result := Data.German and not Data.English and not Data.Expanded;
+      edExpanded: Result := Data.Expanded;
+      edEnglish: Result := Data.English and not Data.German;
+    else
+      Result := True;
+    end;
+  end;
 
   function Has(const Game: TGame): Boolean;
   var
@@ -838,12 +930,13 @@ function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; B
   begin
     Needed := Build;
     if not Builds[Build].Win32 or not Fits(Game.Data, Build) then Needed := gbPlus;
-    Result := (Game.Data.Original = Original) and (Game.Data.Free = AllAssets - Original) and (Needed in Game.Builds) and
+    Result := IsEdition(Game.Data) and (Game.Data.Original = Original) and (Game.Data.Free = AllAssets - Original) and (Needed in Game.Builds) and
       (Game.Missing[Needed] = '') and ((German or AnyLanguage) and (Needed in Game.German) or
       (not German or AnyLanguage) and (Needed in Game.English));
   end;
 
 begin
+  if Edition <> edAll then AnyLanguage := True;
   Result := Current;
   if (Current >= 0) and Has(Games[Current]) then Exit;
   for Result := 0 to High(Games) do

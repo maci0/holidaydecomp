@@ -65,7 +65,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | LAN |  | initial | Select a host, guest, or saved-game operation to inspect. |  |
 | LAN peer |  | final | A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup. | [LAN peer connection](lan-peer.md) (Plus only) |
-| LAN publish |  | final | The host codes the figures of each tick and queues a message at once if the guest would see something else than it foresees, otherwise after 30 ticks. | [Host state publication](lan-publish.md) (Plus only) |
+| LAN publish |  | final | The host codes the figures of each tick and queues a message at once if the guest would see something else than it foresees, otherwise after ten seconds. | [Host state publication](lan-publish.md) (Plus only) |
 | LAN receive |  | final | An active guest foresees the host's ticks, replaces them by those of a message and installs a changed world at once. | [Guest snapshot receipt](lan-receive.md) (Plus only) |
 | LAN action |  | final | Action receipt enforces the per-second window and the guest's permission before the host does what the guest's game has done already. | [Host action delivery](lan-action.md) (Plus only) |
 | LAN command |  | final | A command of up to six bytes runs by the same rules in the guest's game and then in the host's. | [Guest world commands](lan-command.md) (Plus only) |
@@ -82,17 +82,17 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | LAN | lan-peer |  | LAN peer | Start the LAN peer with the game's side of the connection. |  | `LANPLAY.StartHost` | [`LANGAME.PAS:695`](../../../../src/plus/lan/LANGAME.PAS#L695) |
-| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1516`](../../../../src/plus/lan/LANPLAY.PAS#L1516) |
-| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:1029`](../../../../src/plus/lan/LANPLAY.PAS#L1029) |
-| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:1047`](../../../../src/plus/lan/LANPLAY.PAS#L1047) |
+| 1 | LAN | lan-publish |  | LAN publish | Publish the world and the figures of the last game ticks. |  | `TLanPeer.PublishState` | [`LANPLAY.PAS:1585`](../../../../src/plus/lan/LANPLAY.PAS#L1585) |
+| 2 | LAN | lan-receive |  | LAN receive | Receive a state packet on the active guest. |  | `TLanPeer.ReceiveState` | [`LANPLAY.PAS:1069`](../../../../src/plus/lan/LANPLAY.PAS#L1069) |
+| 3 | LAN | lan-action |  | LAN action | Deliver an action of the guest. |  | `TGameSide.Act` | [`LANPLAY.PAS:1087`](../../../../src/plus/lan/LANPLAY.PAS#L1087) |
 | 4 | LAN | lan-command |  | LAN command | Apply a guest gameplay command. |  | `LANCMD.ApplyLanCommand` | [`LANGAME.PAS:610`](../../../../src/plus/lan/LANGAME.PAS#L610) |
 | 5 | LAN | lan-control |  | LAN control | Wire the state button to its click handler. |  | `TLanGame.StateButtonClick` | [`LANGAME.PAS:636`](../../../../src/plus/lan/LANGAME.PAS#L636) |
-| 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:362`](../../../../src/main/ABRECHNE.PAS#L362) |
-| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1360`](../../../../src/main/MONITOR.PAS#L1360) |
+| 6 | LAN | lan-outcome |  | LAN outcome | Evaluate match outcome from calendar and company finances. |  | `DecideLanOutcome` | [`ABRECHNE.PAS:373`](../../../../src/main/ABRECHNE.PAS#L373) |
+| 7 | LAN | lan-save-check |  | LAN save check | Check the LAN save envelope before loading the world. |  | `CheckLanSave` | [`MONITOR.PAS:1388`](../../../../src/main/MONITOR.PAS#L1388) |
 | 8 | LAN | lan-world |  | LAN world | Validate the snapshot and copy its changes onto the guest world. |  | `LANWORLD.ApplyWorld` | [`LANGAME.PAS:473`](../../../../src/plus/lan/LANGAME.PAS#L473) |
 | 9 | LAN | lan-pointer-share |  | Pointer sharing | Each player sends where they point. |  | `LANPLAY.SendCursor` | [`LANCURS.PAS:185`](../../../../src/plus/lan/LANCURS.PAS#L185) |
 | 10 | LAN | lan-pointer-view |  | Other pointer | The other player's pointer glides over the map. |  | `LANCURS.DrawOtherCursor` | [`FRAMES.PAS:998`](../../../../src/plus/FRAMES.PAS#L998) |
-| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:226`](../../../../src/main/WAVEFX.PAS#L226) |
+| 11 | LAN | lan-sound |  | Sounds | The host passes the island's sounds on to the guest. |  | `LANSOUND.PlaysHere` | [`WAVEFX.PAS:234`](../../../../src/main/WAVEFX.PAS#L234) |
 
 ## Events
 
@@ -142,7 +142,7 @@ stateDiagram-v2
 - [LAN match outcome](lan-outcome.md) (Plus only) · At the victory year the match compares net worth. Earlier years end only on sustained bankruptcy.
 - [LAN peer connection](lan-peer.md) (Plus only) · A nonblocking TCP peer moves through dial or accept, approval, active service, and cleanup.
 - [LAN save envelope](lan-save-check.md) (Plus only) · CheckLanSave tests the file size, LAN tag, saved turn and checksum before the caller decodes the game body.
-- [Sharing the pointer](lan-pointer-share.md) (Plus only) · Each player sends the place on the island they point at when it changed: at once, at most every 120 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.
+- [Sharing the pointer](lan-pointer-share.md) (Plus only) · Each player sends the place on the island they point at when it changed: at once, at most every 50 milliseconds, if the other player's view shows it there or showed it before, otherwise along with the next message.
 - [Showing the other pointer](lan-pointer-view.md) (Plus only) · The other player's pointer is an arrow in the company's color with the name below, at the place of the last message.
 - [Sounds of both players](lan-sound.md) (Plus only) · Only the host's game knows when the island makes a sound. It plays what its own player sees and passes on what the guest's player sees, the same sound at most every 300 milliseconds.
 

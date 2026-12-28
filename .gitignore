@@ -26,6 +26,7 @@ src/main/POOLS.PAS
 src/main/TABLES.PAS
 src/main/GRAPHICS.PAS
 src/english/function_structure.json.lock
+src/erweitert/function_structure.json.lock
 rebrew-*.toml.lock
 .metadata.lock
 *.exe
@@ -46,4 +47,6 @@ rebrew-*.toml.lock
 *.MAP
 !src/forms/main/*.DFM
 !src/forms/english/*.DFM
+!src/forms/erweitert/*.DFM
+!src/forms/japan/*.DFM
 /.obsidian/

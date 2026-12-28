@@ -97,7 +97,7 @@ var
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}
   WinProcs, DUMMY, ABRECHNE, BACKGROU, DATEN, BAUMENU, SCHIRM, ENDE, GFX, MONITOR, DARSTELL,
   SCHLUSS, GELDMENU, WORLDOBJ, ANIM, BAUEN, MAP, UEMAP2;
@@ -118,6 +118,7 @@ var
   BuildingEvents: PBuildingEventSlots absolute MAP.BuildingEventSlotsOffset;
 {$F-}
 { ADDRESS: ENGLISH 0x00150002 }
+{ ADDRESS: ERWEITERT 0x00150002 }
 { ADDRESS: MAIN 0x00140002 }
 function PackedMapPositionsEqual(FirstPosition, SecondPosition: LongInt): Boolean;
 var
@@ -128,6 +129,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150026 }
+{ ADDRESS: ERWEITERT 0x00150026 }
 { ADDRESS: MAIN 0x00140026 }
 procedure ReplaceBuildingFootprintKind(OriginY, OriginX: Word; Kind: Byte);
 var
@@ -176,6 +178,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x001502ad }
+{ ADDRESS: ERWEITERT 0x001502ad }
 { ADDRESS: MAIN 0x001402ad }
 procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 var
@@ -216,6 +219,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150346 }
+{ ADDRESS: ERWEITERT 0x00150346 }
 { ADDRESS: MAIN 0x00140346 }
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 var
@@ -231,6 +235,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001503ca }
+{ ADDRESS: ERWEITERT 0x001503ca }
 { ADDRESS: MAIN 0x001403ca }
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 var
@@ -273,6 +278,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150691 }
+{ ADDRESS: ERWEITERT 0x00150691 }
 { ADDRESS: MAIN 0x00140691 }
 procedure DispatchBuildingChoiceForActor(BuildingKind, Actor: Byte);
 begin
@@ -303,6 +309,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0015074d }
+{ ADDRESS: ERWEITERT 0x0015074d }
 { ADDRESS: MAIN 0x0014074d }
 procedure BeginOilSpill(var OutputPosition);
 var
@@ -354,6 +361,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150915 }
+{ ADDRESS: ERWEITERT 0x00150915 }
 { ADDRESS: MAIN 0x00140915 }
 procedure FinishOilSpill;
 var
@@ -376,6 +384,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001509ea }
+{ ADDRESS: ERWEITERT 0x001509ea }
 { ADDRESS: MAIN 0x001409ea }
 procedure ClearActorOwnedMapObjects(Actor: Byte);
 var
@@ -409,6 +418,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150b49 }
+{ ADDRESS: ERWEITERT 0x00150b49 }
 { ADDRESS: MAIN 0x00140b49 }
 procedure ApplyStormSurge;
 var
@@ -444,6 +454,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150cce }
+{ ADDRESS: ERWEITERT 0x00150cce }
 { ADDRESS: MAIN 0x00140cce }
 procedure CreditStormSurgeCompensation;
 begin
@@ -456,6 +467,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150d09 }
+{ ADDRESS: ERWEITERT 0x00150d09 }
 { ADDRESS: MAIN 0x00140d09 }
 procedure BeginEarthquake;
 begin
@@ -464,6 +476,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150d1c }
+{ ADDRESS: ERWEITERT 0x00150d1c }
 { ADDRESS: MAIN 0x00140d1c }
 procedure ApplyEarthquakeDamageBatch;
 var
@@ -488,6 +501,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150ddc }
+{ ADDRESS: ERWEITERT 0x00150ddc }
 { ADDRESS: MAIN 0x00140ddc }
 procedure CreditEarthquakeCompensation;
 begin
@@ -500,6 +514,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150e17 }
+{ ADDRESS: ERWEITERT 0x00150e17 }
 { ADDRESS: MAIN 0x00140e17 }
 procedure ShortenRunwaySoapCountdown(Location: LongInt);
 var
@@ -526,6 +541,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150ec8 }
+{ ADDRESS: ERWEITERT 0x00150ec8 }
 { ADDRESS: MAIN 0x00140ec8 }
 function HasSabotageKindAtPosition(Location: LongInt; Kind: Byte): Boolean;
 var
@@ -552,6 +568,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150f6c }
+{ ADDRESS: ERWEITERT 0x00150f6c }
 { ADDRESS: MAIN 0x00140f6c }
 procedure AllocateSabotageAndBuildingEventBuffers;
 var
@@ -569,6 +586,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00150fec }
+{ ADDRESS: ERWEITERT 0x00150fec }
 { ADDRESS: MAIN 0x00140fec }
 procedure FreeSabotageBuffer;
 begin
@@ -577,6 +595,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00151000 }
+{ ADDRESS: ERWEITERT 0x00151000 }
 { ADDRESS: MAIN 0x00141000 }
 procedure ClearSabotageTargetAtTile(Y, X: Integer);
 var
@@ -598,6 +617,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001510c6 }
+{ ADDRESS: ERWEITERT 0x001510c6 }
 { ADDRESS: MAIN 0x001410c6 }
 procedure SpawnSurfChampionshipActors(Y, X: Integer);
 var
@@ -622,6 +642,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x0015117e }
+{ ADDRESS: ERWEITERT 0x0015117e }
 { ADDRESS: MAIN 0x0014117e }
 procedure AdvanceSabotageAndBuildingEvents;
 type
@@ -778,6 +799,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x001519d2 }
+{ ADDRESS: ERWEITERT 0x001519d2 }
 { ADDRESS: MAIN 0x001419d2 }
 procedure ApplySuccessfulSabotageEffects(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
@@ -806,6 +828,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00151b31 }
+{ ADDRESS: ERWEITERT 0x00151b31 }
 { ADDRESS: MAIN 0x00141b31 }
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
@@ -835,6 +858,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00151d5e }
+{ ADDRESS: ERWEITERT 0x00151d5e }
 { ADDRESS: MAIN 0x00141d5e }
 procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 var
@@ -888,6 +912,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00151f65 }
+{ ADDRESS: ERWEITERT 0x00151f65 }
 { ADDRESS: MAIN 0x00141f65 }
 procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
@@ -990,6 +1015,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0015232f }
+{ ADDRESS: ERWEITERT 0x0015232f }
 { ADDRESS: MAIN 0x0014232f }
 procedure WriteSabotageAndBuildingEventState(var StateFile: file);
 var
@@ -1007,6 +1033,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x001523c9 }
+{ ADDRESS: ERWEITERT 0x001523c9 }
 { ADDRESS: MAIN 0x001423c9 }
 procedure ReadSabotageAndBuildingEventState(var StateFile: file);
 var

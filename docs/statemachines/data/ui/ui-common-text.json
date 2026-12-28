@@ -60,7 +60,7 @@
       "from": "uninitialized",
       "to": "loading",
       "doc": "Allocate storage for common captions, currency text, the retained unused buffer and context hints.",
-      "src": "COMMONTX.PAS:64",
+      "src": "COMMONTX.PAS:66",
       "event": "initialize-text",
       "calls": [
         "GetMem",
@@ -71,7 +71,7 @@
       "from": "loading",
       "to": "ready",
       "doc": "After reading the factor and caption tables, copy currency text from the common caption row.",
-      "src": "COMMONTX.PAS:65",
+      "src": "COMMONTX.PAS:67",
       "calls": [
         "LoadCommonTextResources"
       ]
@@ -80,7 +80,7 @@
       "from": "ready",
       "to": "released",
       "doc": "Free common text allocations during resource teardown.",
-      "src": "COMMONTX.PAS:72",
+      "src": "COMMONTX.PAS:75",
       "event": "release-text",
       "calls": [
         "FreeMem"
@@ -88,7 +88,7 @@
     }
   ],
   "notes": [
-    "COMMONTX is shared across both retail editions, with a conditional text directory branch for German versus English.",
+    "COMMONTX is shared across the retail editions. Those of 1997 read the captions from the upgrade directory instead of the text directory.",
     "Loading uses disabled I/O checking and this code defines no missing-file recovery. The state hooks have empty bodies."
   ]
 }

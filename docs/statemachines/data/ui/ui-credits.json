@@ -75,7 +75,7 @@
       "from": "unallocated",
       "to": "allocated",
       "doc": "Allocate a new credits form from the Options button handler.",
-      "src": "OPTIONEN.PAS:248",
+      "src": "OPTIONEN.PAS:252",
       "event": "credits-click",
       "calls": [
         "TCreditform.Create"
@@ -85,7 +85,7 @@
       "from": "allocated",
       "to": "visible",
       "doc": "Draw and center the credits panel, disable Options and show credits.",
-      "src": "CREDIT.PAS:85",
+      "src": "CREDIT.PAS:87",
       "calls": [
         "TCreditform.Show"
       ]
@@ -94,7 +94,7 @@
       "from": "visible",
       "to": "closing",
       "doc": "The shared activation handler closes credits for either close button.",
-      "src": "CREDIT.PAS:45",
+      "src": "CREDIT.PAS:46",
       "event": "close-credits",
       "calls": [
         "CloseCredits"
@@ -104,10 +104,10 @@
       "from": "closing",
       "to": "freed",
       "doc": "Set caFree so Delphi destroys the credits form.",
-      "src": "CREDIT.PAS:123"
+      "src": "CREDIT.PAS:129"
     }
   ],
   "notes": [
-    "This graph represents one credits instance. Reopening allocates a fresh form. The ENGLISH build loads the background from the upgrade directory and HD conditionally scales the panel."
+    "This graph represents one credits instance. Reopening allocates a fresh form. The 1997 builds (EXPANDED) load the background from the upgrade directory and HD conditionally scales the panel."
   ]
 }

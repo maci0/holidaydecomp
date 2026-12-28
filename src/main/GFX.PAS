@@ -224,7 +224,7 @@ var
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}LANPLAY, MAPRENDER, PLUSVIEW, PLUSTEXT, {$ENDIF}
   WINPROCS, WINTYPES, STATEIO, SESSION, DUMMY, HELP, ABRECHNE, BACKGROU, MIDIPLAY, COMMONTX,
   BAUMENU, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, INFOBOXU, DATMENU, KOMPASS,
@@ -244,6 +244,7 @@ var
   MainScreenForm: SCHIRM.THauptschirm absolute MAP.MainScreenFormPtr;
 
 { ADDRESS: ENGLISH 0x00061175 }
+{ ADDRESS: ERWEITERT 0x00061175 }
 { ADDRESS: MAIN 0x0006000d }
 constructor TCalendarState.Initialize;
 var
@@ -271,6 +272,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061253 }
+{ ADDRESS: ERWEITERT 0x00061253 }
 { ADDRESS: MAIN 0x000600eb }
 procedure TCalendarState.AdvanceDay;
 begin
@@ -288,6 +290,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000612b0 }
+{ ADDRESS: ERWEITERT 0x000612b0 }
 { ADDRESS: MAIN 0x00060148 }
 function TCalendarState.FormatDate: string;
 const
@@ -317,6 +320,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000613cb }
+{ ADDRESS: ERWEITERT 0x000613cb }
 { ADDRESS: MAIN 0x00060263 }
 function TCalendarState.GetEarlierMonthName(MonthsBefore: LongInt): string;
 const
@@ -331,6 +335,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061457 }
+{ ADDRESS: ERWEITERT 0x00061457 }
 { ADDRESS: MAIN 0x000602ef }
 function TCalendarState.FormatEarlierYear(YearsBefore: LongInt): string;
 begin
@@ -338,6 +343,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061494 }
+{ ADDRESS: ERWEITERT 0x00061494 }
 { ADDRESS: MAIN 0x0006032c }
 function TCalendarState.GetMonthName: string;
 begin
@@ -345,6 +351,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000614bf }
+{ ADDRESS: ERWEITERT 0x000614bf }
 { ADDRESS: MAIN 0x00060357 }
 function TCalendarState.FormatYear: string;
 begin
@@ -352,6 +359,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000614ea }
+{ ADDRESS: ERWEITERT 0x000614ea }
 { ADDRESS: MAIN 0x00060382 }
 function TCalendarState.GetDay: Byte;
 begin
@@ -359,6 +367,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000614ff }
+{ ADDRESS: ERWEITERT 0x000614ff }
 { ADDRESS: MAIN 0x00060397 }
 function TCalendarState.GetMonth: Byte;
 begin
@@ -366,6 +375,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061514 }
+{ ADDRESS: ERWEITERT 0x00061514 }
 { ADDRESS: MAIN 0x000603ac }
 function TCalendarState.GetYear: Word;
 begin
@@ -373,6 +383,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061529 }
+{ ADDRESS: ERWEITERT 0x00061529 }
 { ADDRESS: MAIN 0x000603c1 }
 procedure TCalendarState.WriteDate(var Stream: file);
 begin
@@ -384,6 +395,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006157b }
+{ ADDRESS: ERWEITERT 0x0006157b }
 { ADDRESS: MAIN 0x00060413 }
 procedure TCalendarState.ReadDate(var Stream: file);
 begin
@@ -395,6 +407,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000615cd }
+{ ADDRESS: ERWEITERT 0x000615cd }
 { ADDRESS: MAIN 0x00060465 }
 function GetMappedCategoryName(ClassID: Byte): string;
 begin
@@ -406,6 +419,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006164b }
+{ ADDRESS: ERWEITERT 0x0006164b }
 { ADDRESS: MAIN 0x000604e3 }
 function ValidateTilePlacement(OriginX, OriginY: Integer; BuildingKind, Actor: Byte; var Cost: LongInt): Word;
 var
@@ -576,6 +590,7 @@ const
   ByteBufferNotFound = 255;
 
 { ADDRESS: ENGLISH 0x00061c3a }
+{ ADDRESS: ERWEITERT 0x00061c3a }
 { ADDRESS: MAIN 0x00060ad2 }
 procedure InitializeByteBuffer(var Buffer: PByteBuffer);
 begin
@@ -584,6 +599,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061c5a }
+{ ADDRESS: ERWEITERT 0x00061c5a }
 { ADDRESS: MAIN 0x00060af2 }
 function AppendByteBufferEntry(var Buffer: PByteBuffer; Value: Byte): Byte;
 begin
@@ -598,6 +614,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061ca5 }
+{ ADDRESS: ERWEITERT 0x00061ca5 }
 { ADDRESS: MAIN 0x00060b3d }
 function GetByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
 begin
@@ -608,6 +625,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061cde }
+{ ADDRESS: ERWEITERT 0x00061cde }
 { ADDRESS: MAIN 0x00060b76 }
 function RemoveByteBufferEntry(var Buffer: PByteBuffer; Index: Byte): Byte;
 var
@@ -625,6 +643,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061d69 }
+{ ADDRESS: ERWEITERT 0x00061d69 }
 { ADDRESS: MAIN 0x00060c01 }
 function GetByteBufferCount(var Buffer: PByteBuffer): Byte;
 begin
@@ -632,6 +651,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061d80 }
+{ ADDRESS: ERWEITERT 0x00061d80 }
 { ADDRESS: MAIN 0x00060c18 }
 procedure ClearByteBuffer(var Buffer: PByteBuffer);
 begin
@@ -639,6 +659,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061d91 }
+{ ADDRESS: ERWEITERT 0x00061d91 }
 { ADDRESS: MAIN 0x00060c29 }
 procedure ReleaseByteBuffer(var Buffer: PByteBuffer);
 begin
@@ -646,6 +667,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061daa }
+{ ADDRESS: ERWEITERT 0x00061daa }
 { ADDRESS: MAIN 0x00060c42 }
 procedure WriteByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 begin
@@ -655,6 +677,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061dca }
+{ ADDRESS: ERWEITERT 0x00061dca }
 { ADDRESS: MAIN 0x00060c62 }
 procedure ReadByteBuffer(var Stream: file; var Buffer: PByteBuffer);
 begin
@@ -664,6 +687,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061dea }
+{ ADDRESS: ERWEITERT 0x00061dea }
 { ADDRESS: MAIN 0x00060c82 }
 procedure InitializeCoordinateQueue(var Queue: TCoordinateQueue);
 begin
@@ -673,6 +697,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061e17 }
+{ ADDRESS: ERWEITERT 0x00061e17 }
 { ADDRESS: MAIN 0x00060caf }
 function AppendCoordinateQueueEntry(var Queue: TCoordinateQueue; TileY, TileX: Word; Value: Byte): Byte;
 var
@@ -695,6 +720,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061e88 }
+{ ADDRESS: ERWEITERT 0x00061e88 }
 { ADDRESS: MAIN 0x00060d20 }
 function GetCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte; var Point: TMapPoint): Byte;
 begin
@@ -704,6 +730,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061ed9 }
+{ ADDRESS: ERWEITERT 0x00061ed9 }
 { ADDRESS: MAIN 0x00060d71 }
 function RemoveCoordinateQueueEntry(var Queue: TCoordinateQueue; Index: Byte): Byte;
 var
@@ -719,6 +746,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061f33 }
+{ ADDRESS: ERWEITERT 0x00061f33 }
 { ADDRESS: MAIN 0x00060dcb }
 function GetCoordinateQueueCount(var Queue: TCoordinateQueue): Byte;
 var
@@ -732,6 +760,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061f7d }
+{ ADDRESS: ERWEITERT 0x00061f7d }
 { ADDRESS: MAIN 0x00060e15 }
 procedure ClearCoordinateQueue(var Queue: TCoordinateQueue);
 begin
@@ -741,6 +770,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061faa }
+{ ADDRESS: ERWEITERT 0x00061faa }
 { ADDRESS: MAIN 0x00060e42 }
 procedure ReleaseCoordinateQueue(var Queue: TCoordinateQueue);
 begin
@@ -750,6 +780,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00061fd7 }
+{ ADDRESS: ERWEITERT 0x00061fd7 }
 { ADDRESS: MAIN 0x00060e6f }
 procedure WriteCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
@@ -759,6 +790,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062013 }
+{ ADDRESS: ERWEITERT 0x00062013 }
 { ADDRESS: MAIN 0x00060eab }
 procedure ReadCoordinateQueue(var StateFile: file; var Queue: TCoordinateQueue);
 begin
@@ -768,6 +800,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006204f }
+{ ADDRESS: ERWEITERT 0x0006204f }
 { ADDRESS: MAIN 0x00060ee7 }
 function ClampNonNegative(Value: LongInt): LongInt;
 begin
@@ -778,6 +811,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062081 }
+{ ADDRESS: ERWEITERT 0x00062081 }
 { ADDRESS: MAIN 0x00060f19 }
 function MaxInt32(Left, Right: LongInt): LongInt;
 begin
@@ -788,6 +822,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000620bb }
+{ ADDRESS: ERWEITERT 0x000620bb }
 { ADDRESS: MAIN 0x00060f53 }
 function MinInt32(Left, Right: LongInt): LongInt;
 begin
@@ -798,6 +833,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000620f5 }
+{ ADDRESS: ERWEITERT 0x000620f5 }
 { ADDRESS: MAIN 0x00060f8d }
 function SquareInt32(Value: LongInt): LongInt;
 begin
@@ -805,6 +841,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006211a }
+{ ADDRESS: ERWEITERT 0x0006211a }
 { ADDRESS: MAIN 0x00060fb2 }
 function AbsDifference32(Left, Right: LongInt): LongInt;
 begin
@@ -812,6 +849,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062145 }
+{ ADDRESS: ERWEITERT 0x00062145 }
 { ADDRESS: MAIN 0x00060fdd }
 function FormatGroupedNumberString(Digits: string): string;
 var
@@ -839,6 +877,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000621f3 }
+{ ADDRESS: ERWEITERT 0x000621f3 }
 { ADDRESS: MAIN 0x0006108b }
 function FormatHundredthsString(Digits: string): string;
 var
@@ -879,6 +918,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00062308 }
+{ ADDRESS: ERWEITERT 0x00062308 }
 { ADDRESS: MAIN 0x000611a0 }
 function FormatScaledInteger(Value: LongInt): string;
 var
@@ -907,6 +947,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062542 }
+{ ADDRESS: ERWEITERT 0x00062542 }
 { ADDRESS: MAIN 0x000613da }
 function FormatScaledHundredths(Value: LongInt): string;
 begin
@@ -914,6 +955,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062580 }
+{ ADDRESS: ERWEITERT 0x00062580 }
 { ADDRESS: MAIN 0x00061418 }
 procedure CacheBitmapCanvasHandles;
 begin
@@ -936,6 +978,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006267f }
+{ ADDRESS: ERWEITERT 0x0006267f }
 { ADDRESS: MAIN 0x00061517 }
 function PointWithinBounds(X, Y, MinX, MinY, MaxX, MaxY: Integer): Boolean;
 begin
@@ -953,6 +996,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000626b4 }
+{ ADDRESS: ERWEITERT 0x000626b4 }
 { ADDRESS: MAIN 0x0006154c }
 procedure NormalizeMapPoint(Position: LongInt; var Point: TMapPoint);
 var
@@ -972,6 +1016,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x0006273a }
+{ ADDRESS: ERWEITERT 0x0006273a }
 { ADDRESS: MAIN 0x000615d2 }
 function IsRegionTileEligible(RegionId, TileX, TileY: Word): Boolean;
 var
@@ -991,6 +1036,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x0006280a }
+{ ADDRESS: ERWEITERT 0x0006280a }
 { ADDRESS: MAIN 0x000616a2 }
 function GetRegionRoadOrBridgeFlag(RegionId: Word; TileX, TileY: Integer): Byte;
 var
@@ -1005,6 +1051,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006286e }
+{ ADDRESS: ERWEITERT 0x0006286e }
 { ADDRESS: MAIN 0x00061706 }
 function FindEligibleRegionTileDistance(FirstX, FirstY, LastX, LastY: Integer): Word;
 var
@@ -1049,6 +1096,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062975 }
+{ ADDRESS: ERWEITERT 0x00062975 }
 { ADDRESS: MAIN 0x0006180d }
 function GetCoarseMapValue(TileX, TileY: Integer): Byte;
 begin
@@ -1062,6 +1110,7 @@ const
   PercentIdentity = 100;
 
 { ADDRESS: ENGLISH 0x000629c5 }
+{ ADDRESS: ERWEITERT 0x000629c5 }
 { ADDRESS: MAIN 0x0006185d }
 procedure ScaleCoarseMapDiamondAndRedraw(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var
@@ -1087,6 +1136,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00062c51 }
+{ ADDRESS: ERWEITERT 0x00062c51 }
 { ADDRESS: MAIN 0x00061ae9 }
 procedure ScaleCoarseMapDiamond(TileX, TileY: Integer; ScalePercent, Radius: LongInt; ReverseScale: Byte);
 var
@@ -1109,6 +1159,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00062e78 }
+{ ADDRESS: ERWEITERT 0x00062e78 }
 { ADDRESS: MAIN 0x00061d10 }
 procedure ApplyTileCoarseMapEffect(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
@@ -1122,6 +1173,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062f12 }
+{ ADDRESS: ERWEITERT 0x00062f12 }
 { ADDRESS: MAIN 0x00061daa }
 procedure ScaleCoarseMapAtPoint(TileX, TileY: Integer; ScalePercent: LongInt);
 const
@@ -1132,6 +1184,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062f2e }
+{ ADDRESS: ERWEITERT 0x00062f2e }
 { ADDRESS: MAIN 0x00061dc6 }
 procedure ApplyTileCoarseMapEffectAndRedraw(TileX, TileY: Integer; BuildingKind, ReverseScale: Byte);
 begin
@@ -1145,6 +1198,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00062fca }
+{ ADDRESS: ERWEITERT 0x00062fca }
 { ADDRESS: MAIN 0x00061e62 }
 function GetRegionIdAtCell(TileX, TileY: SmallInt): Word;
 begin
@@ -1164,6 +1218,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000630fb }
+{ ADDRESS: ERWEITERT 0x000630fb }
 { ADDRESS: MAIN 0x00061f93 }
 function IsValidMapPoint(X, Y: Integer): Boolean;
 begin
@@ -1174,6 +1229,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006312a }
+{ ADDRESS: ERWEITERT 0x0006312a }
 { ADDRESS: MAIN 0x00061fc2 }
 function IsValidPackedMapPoint(Position: LongInt): Boolean;
 var
@@ -1183,6 +1239,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063143 }
+{ ADDRESS: ERWEITERT 0x00063143 }
 { ADDRESS: MAIN 0x00061fdb }
 function GetMaxCellHeight(TileX, TileY: SmallInt): Byte;
 begin
@@ -1195,6 +1252,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000631f5 }
+{ ADDRESS: ERWEITERT 0x000631f5 }
 { ADDRESS: MAIN 0x0006208d }
 function GetMinCellHeight(TileX, TileY: SmallInt): Byte;
 begin
@@ -1214,6 +1272,7 @@ const
 
 {$ENDIF}
 { ADDRESS: ENGLISH 0x000632a7 }
+{ ADDRESS: ERWEITERT 0x000632a7 }
 { ADDRESS: MAIN 0x0006213f }
 procedure RestoreInfoImageStrip(Left, Width: Word);
 var
@@ -1232,6 +1291,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063310 }
+{ ADDRESS: ERWEITERT 0x00063310 }
 { ADDRESS: MAIN 0x000621a8 }
 procedure RestoreStatusImageStrip(Left, Width: Word);
 var
@@ -1273,6 +1333,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00063379 }
+{ ADDRESS: ERWEITERT 0x00063379 }
 { ADDRESS: MAIN 0x00062211 }
 procedure DrawSignedInfoText(Text: string);
 {$IFDEF PLUS}
@@ -1302,6 +1363,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000633f5 }
+{ ADDRESS: ERWEITERT 0x000633f5 }
 { ADDRESS: MAIN 0x0006228d }
 procedure DrawRightInfoText(Text: string);
 {$IFDEF PLUS}
@@ -1323,6 +1385,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063446 }
+{ ADDRESS: ERWEITERT 0x00063446 }
 { ADDRESS: MAIN 0x000622de }
 procedure DrawStatusText(Text: string);
 begin
@@ -1348,6 +1411,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063495 }
+{ ADDRESS: ERWEITERT 0x00063495 }
 { ADDRESS: MAIN 0x0006232d }
 procedure ShowStatusMessage(MessageIndex: Word);
 begin
@@ -1363,6 +1427,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000634c2 }
+{ ADDRESS: ERWEITERT 0x000634c2 }
 { ADDRESS: MAIN 0x0006235a }
 procedure ShowTileStatusMessage(TileY, TileX: Word);
 var
@@ -1395,6 +1460,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0006353b }
+{ ADDRESS: ERWEITERT 0x0006353b }
 { ADDRESS: MAIN 0x000623d3 }
 procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
@@ -1571,6 +1637,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00063ada }
+{ ADDRESS: ERWEITERT 0x00063ada }
 { ADDRESS: MAIN 0x00062972 }
 procedure LoadFontMetrics;
 const
@@ -1620,6 +1687,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x00063c81 }
+{ ADDRESS: ERWEITERT 0x00063c81 }
 { ADDRESS: MAIN 0x00062b19 }
 procedure InitializeFontResources;
 begin
@@ -1635,6 +1703,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063ce6 }
+{ ADDRESS: ERWEITERT 0x00063ce6 }
 { ADDRESS: MAIN 0x00062b7e }
 procedure ReleaseFontResources;
 begin
@@ -1647,6 +1716,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063d16 }
+{ ADDRESS: ERWEITERT 0x00063d16 }
 { ADDRESS: MAIN 0x00062bae }
 procedure WriteGameCalendar(var Stream: file);
 begin
@@ -1654,6 +1724,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00063d2d }
+{ ADDRESS: ERWEITERT 0x00063d2d }
 { ADDRESS: MAIN 0x00062bc5 }
 procedure ReadGameCalendar(var Stream: file);
 begin

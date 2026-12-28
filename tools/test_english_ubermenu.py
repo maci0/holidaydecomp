@@ -66,7 +66,7 @@ begin
 end.
 """)
         result = compile_ne(work / "MENUPROB.DPR", workdir=work / "compiler",
-                            extra_args=["-$S-", "-$D+", "-$L+", "-DENGLISH", "-GS", "-GD"],
+                            extra_args=["-$S-", "-$D+", "-$L+", "-DEXPANDED", "-DENGLISH", "-GS", "-GD"],
                             map_file=True)
         return decompile.Image(result.exe_path), result.map_path.read_text(), source
 

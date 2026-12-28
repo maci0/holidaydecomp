@@ -76,32 +76,32 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Idle | join | `!Hosting` | Dial | Start the first guest socket attempt and enable timer polling. |  | `TLanPeer.TryDial` | [`LANPLAY.PAS:596`](../../../../src/plus/lan/LANPLAY.PAS#L596) |
-| 1 | Idle | accept | `Hosting` | Hello | Accept the guest socket and reset its connection timers. |  | `TLanPeer.OpenSocket` | [`LANPLAY.PAS:709`](../../../../src/plus/lan/LANPLAY.PAS#L709) |
-| 2 | Retry | retry-elapsed |  | Dial | Retry the address after the reconnect interval. |  | `TLanPeer.TryDial` | [`LANPLAY.PAS:1472`](../../../../src/plus/lan/LANPLAY.PAS#L1472) |
-| 3 | Dial | automatic | `DialResult == 0` | Connecting | Wait for the pending nonblocking connection. |  | `TLanPeer.OpenSocket` | [`LANPLAY.PAS:651`](../../../../src/plus/lan/LANPLAY.PAS#L651) |
-| 4 | Dial | automatic | `DialResult == 1` | Approval | Queue a hello on the immediately connected socket. |  | `TLanPeer.Queue` | [`LANPLAY.PAS:656`](../../../../src/plus/lan/LANPLAY.PAS#L656) |
-| 5 | Dial | automatic | `DialResult == 2` | Retry | Schedule a retry after a socket or connect failure. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:658`](../../../../src/plus/lan/LANPLAY.PAS#L658) |
-| 6 | Connecting | connect-ready |  | Approval | Reset the approval timer and queue the hello. |  | `TLanPeer.Queue` | [`LANPLAY.PAS:682`](../../../../src/plus/lan/LANPLAY.PAS#L682) |
-| 7 | Connecting | connect-failed |  | Retry | Close the failed socket and schedule another attempt. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:678`](../../../../src/plus/lan/LANPLAY.PAS#L678) |
-| 8 | Hello | hello | `!Known` | Approval | Start the approval wait, bring the host prompt forward and flash the taskbar button. |  |  | [`LANPLAY.PAS:1011`](../../../../src/plus/lan/LANPLAY.PAS#L1011) |
-| 9 | Hello | hello | `Known` | Active | Let a known guest in without asking the host operator. |  | `TLanPeer.LetGuestIn` | [`LANPLAY.PAS:1008`](../../../../src/plus/lan/LANPLAY.PAS#L1008) |
-| 10 | Hello | wrong-version |  | Idle | Drop a guest whose game speaks another version of the protocol. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1002`](../../../../src/plus/lan/LANPLAY.PAS#L1002) |
-| 11 | Hello | hello-timeout |  | Idle | Drop the socket that failed to send a hello. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1478`](../../../../src/plus/lan/LANPLAY.PAS#L1478) |
-| 12 | Approval | approve | `Hosting && !InTick` | Active | Accept the guest, queue approval, and hide the host prompt. |  | `TLanPeer.QueueEmpty` | [`LANPLAY.PAS:715`](../../../../src/plus/lan/LANPLAY.PAS#L715) |
-| 13 | Approval | decline | `Hosting && !InTick` | Declining | Queue the decline and hide the host prompt. |  | `TLanPeer.QueueEmpty` | [`LANPLAY.PAS:732`](../../../../src/plus/lan/LANPLAY.PAS#L732) |
-| 14 | Approval | approved | `!Hosting` | Active | Accept approval and wait for the first world update. |  |  | [`LANPLAY.PAS:1022`](../../../../src/plus/lan/LANPLAY.PAS#L1022) |
-| 15 | Approval | denied | `!Hosting` | Idle | Stop retrying after the host declines. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1025`](../../../../src/plus/lan/LANPLAY.PAS#L1025) |
-| 16 | Approval | busy | `!Hosting` | Retry | Schedule another dial when the host is busy. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1026`](../../../../src/plus/lan/LANPLAY.PAS#L1026) |
-| 17 | Approval | approval-timeout |  | Idle | Close the socket when approval takes too long. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1480`](../../../../src/plus/lan/LANPLAY.PAS#L1480) |
-| 18 | Active | baseline | `!Hosting` | Active | Install a baseline so the guest can report connected. | `HasBaseline = 1` |  | [`LANPLAY.PAS:1391`](../../../../src/plus/lan/LANPLAY.PAS#L1391) |
-| 19 | Hello | invalid |  | Idle | Close on invalid LAN framing or game data. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:1073`](../../../../src/plus/lan/LANPLAY.PAS#L1073) |
-| 20 | Approval | invalid |  | Idle | Close on invalid LAN framing or game data. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:1073`](../../../../src/plus/lan/LANPLAY.PAS#L1073) |
-| 21 | Active | invalid |  | Idle | Close on invalid LAN framing or game data. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:1073`](../../../../src/plus/lan/LANPLAY.PAS#L1073) |
-| 22 | Active | lost | `Hosting` | Idle | Clear the connection. The host plays on and listens for the guest. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:752`](../../../../src/plus/lan/LANPLAY.PAS#L752) |
-| 23 | Active | lost | `!Hosting` | Retry | Clear the baseline and schedule guest reconnection. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:755`](../../../../src/plus/lan/LANPLAY.PAS#L755) |
-| 24 | Declining | decline-drained |  | Idle | Close after the decline drains or times out. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1521`](../../../../src/plus/lan/LANPLAY.PAS#L1521) |
-| 25 | any state | stop |  | Closed | Mark the peer for cleanup and disable the timer. | `HasBaseline = 0` |  | [`LANPLAY.PAS:1537`](../../../../src/plus/lan/LANPLAY.PAS#L1537) |
+| 0 | Idle | join | `!Hosting` | Dial | Start the first guest socket attempt and enable timer polling. |  | `TLanPeer.TryDial` | [`LANPLAY.PAS:599`](../../../../src/plus/lan/LANPLAY.PAS#L599) |
+| 1 | Idle | accept | `Hosting` | Hello | Accept the guest socket and reset its connection timers. |  | `TLanPeer.OpenSocket` | [`LANPLAY.PAS:712`](../../../../src/plus/lan/LANPLAY.PAS#L712) |
+| 2 | Retry | retry-elapsed |  | Dial | Retry the address after the reconnect interval. |  | `TLanPeer.TryDial` | [`LANPLAY.PAS:1541`](../../../../src/plus/lan/LANPLAY.PAS#L1541) |
+| 3 | Dial | automatic | `DialResult == 0` | Connecting | Wait for the pending nonblocking connection. |  | `TLanPeer.OpenSocket` | [`LANPLAY.PAS:654`](../../../../src/plus/lan/LANPLAY.PAS#L654) |
+| 4 | Dial | automatic | `DialResult == 1` | Approval | Queue a hello on the immediately connected socket. |  | `TLanPeer.Queue` | [`LANPLAY.PAS:659`](../../../../src/plus/lan/LANPLAY.PAS#L659) |
+| 5 | Dial | automatic | `DialResult == 2` | Retry | Schedule a retry after a socket or connect failure. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:661`](../../../../src/plus/lan/LANPLAY.PAS#L661) |
+| 6 | Connecting | connect-ready |  | Approval | Reset the approval timer and queue the hello. |  | `TLanPeer.Queue` | [`LANPLAY.PAS:685`](../../../../src/plus/lan/LANPLAY.PAS#L685) |
+| 7 | Connecting | connect-failed |  | Retry | Close the failed socket and schedule another attempt. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:681`](../../../../src/plus/lan/LANPLAY.PAS#L681) |
+| 8 | Hello | hello | `!Known` | Approval | Start the approval wait, bring the host prompt forward and flash the taskbar button. |  |  | [`LANPLAY.PAS:1051`](../../../../src/plus/lan/LANPLAY.PAS#L1051) |
+| 9 | Hello | hello | `Known` | Active | Let a known guest in without asking the host operator. |  | `TLanPeer.LetGuestIn` | [`LANPLAY.PAS:1048`](../../../../src/plus/lan/LANPLAY.PAS#L1048) |
+| 10 | Hello | wrong-version |  | Idle | Drop a guest whose game speaks another version of the protocol. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1042`](../../../../src/plus/lan/LANPLAY.PAS#L1042) |
+| 11 | Hello | hello-timeout |  | Idle | Drop the socket that failed to send a hello. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1547`](../../../../src/plus/lan/LANPLAY.PAS#L1547) |
+| 12 | Approval | approve | `Hosting && !InTick` | Active | Accept the guest, queue approval, and hide the host prompt. |  | `TLanPeer.QueueEmpty` | [`LANPLAY.PAS:718`](../../../../src/plus/lan/LANPLAY.PAS#L718) |
+| 13 | Approval | decline | `Hosting && !InTick` | Declining | Queue the decline and hide the host prompt. |  | `TLanPeer.QueueEmpty` | [`LANPLAY.PAS:735`](../../../../src/plus/lan/LANPLAY.PAS#L735) |
+| 14 | Approval | approved | `!Hosting` | Active | Accept approval and wait for the first world update. |  |  | [`LANPLAY.PAS:1062`](../../../../src/plus/lan/LANPLAY.PAS#L1062) |
+| 15 | Approval | denied | `!Hosting` | Idle | Stop retrying after the host declines. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1065`](../../../../src/plus/lan/LANPLAY.PAS#L1065) |
+| 16 | Approval | busy | `!Hosting` | Retry | Schedule another dial when the host is busy. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1066`](../../../../src/plus/lan/LANPLAY.PAS#L1066) |
+| 17 | Approval | approval-timeout |  | Idle | Close the socket when approval takes too long. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1549`](../../../../src/plus/lan/LANPLAY.PAS#L1549) |
+| 18 | Active | baseline | `!Hosting` | Active | Install a baseline so the guest can report connected. | `HasBaseline = 1` |  | [`LANPLAY.PAS:1460`](../../../../src/plus/lan/LANPLAY.PAS#L1460) |
+| 19 | Hello | invalid |  | Idle | Close on invalid LAN framing or game data. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:1113`](../../../../src/plus/lan/LANPLAY.PAS#L1113) |
+| 20 | Approval | invalid |  | Idle | Close on invalid LAN framing or game data. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:1113`](../../../../src/plus/lan/LANPLAY.PAS#L1113) |
+| 21 | Active | invalid |  | Idle | Close on invalid LAN framing or game data. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:1113`](../../../../src/plus/lan/LANPLAY.PAS#L1113) |
+| 22 | Active | lost | `Hosting` | Idle | Clear the connection. The host plays on and listens for the guest. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:755`](../../../../src/plus/lan/LANPLAY.PAS#L755) |
+| 23 | Active | lost | `!Hosting` | Retry | Clear the baseline and schedule guest reconnection. | `HasBaseline = 0` | `TLanPeer.Drop` | [`LANPLAY.PAS:758`](../../../../src/plus/lan/LANPLAY.PAS#L758) |
+| 24 | Declining | decline-drained |  | Idle | Close after the decline drains or times out. |  | `TLanPeer.Drop` | [`LANPLAY.PAS:1590`](../../../../src/plus/lan/LANPLAY.PAS#L1590) |
+| 25 | any state | stop |  | Closed | Mark the peer for cleanup and disable the timer. | `HasBaseline = 0` |  | [`LANPLAY.PAS:1606`](../../../../src/plus/lan/LANPLAY.PAS#L1606) |
 
 ## Events
 

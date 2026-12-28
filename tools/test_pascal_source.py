@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -120,6 +121,26 @@ end.
                 found = pascal_source.routines(text, defines)
                 self.assertEqual([header.split()[1].rstrip(";").split("(")[0] for header, _ in found], names)
                 self.assertTrue(found[0][1].endswith("{$ENDIF}\nend;"))
+
+    def test_modules_are_read_with_the_conditionals_of_their_build(self):
+        config = tomllib.loads((pascal_source.ROOT / "rebrew-project.toml").read_text())["targets"]
+        for target in ("main", "english", "erweitert"):
+            flags = config[target].get("compiler", {}).get("cflags", "").split()
+            self.assertEqual(pascal_source.DEFINES[config[target]["module"]],
+                             {flag[2:] for flag in flags if flag.startswith("-D")})
+        self.unit.write_text("""unit UIBASE;
+interface
+implementation
+{$IFDEF EXPANDED}
+{ ADDRESS: ENGLISH 0x00180002 }
+{ ADDRESS: ERWEITERT 0x00180004 }
+procedure Added;
+begin {$IFDEF ERWEITERT}Halt{$ENDIF} end;
+{$ENDIF}
+end.
+""")
+        for module, va, empty in (("ENGLISH", 0x180002, True), ("ERWEITERT", 0x180004, False)):
+            self.assertEqual(pascal_source.bindings(module, self.root), {va: ("src/main/UIBASE.PAS", "Added", empty)})
 
     def test_address_above_a_non_routine_is_refused(self):
         self.unit.write_text(UNIT.replace("procedure Forwarded; forward;", "{ ADDRESS: MAIN 0x00180040 }\nvar Late: Word;"))

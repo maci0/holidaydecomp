@@ -189,7 +189,7 @@ type
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, LANGAME, {$ENDIF}
   HELP, ABRECHNE, MIDIPLAY, BAUMENU, SCHIRM, ENDE, WASNUN, PAUSE, GFX, GAMELOAD, DATMENU,
   MONITOR, WAVEFX, HIGHSCOR, GELDMENU, SOUND, MAP{$IFDEF WIN32}, BACKGROU{$ENDIF};
@@ -207,6 +207,7 @@ var
   FacilityCoordsHead: PRegionChildCoordinatesView absolute MAP.FacilityHeadOffset;
 
 { ADDRESS: ENGLISH 0x000e0180 }
+{ ADDRESS: ERWEITERT 0x000e0180 }
 { ADDRESS: MAIN 0x000d0180 }
 procedure TEndingResumeButton.Activate;
 begin
@@ -218,6 +219,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e01b3 }
+{ ADDRESS: ERWEITERT 0x000e01b3 }
 { ADDRESS: MAIN 0x000d01b3 }
 procedure TEndingScoresButton.Activate;
 begin
@@ -227,6 +229,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e01df }
+{ ADDRESS: ERWEITERT 0x000e01df }
 { ADDRESS: MAIN 0x000d01df }
 procedure TEndingQuitButton.Activate;
 begin
@@ -235,6 +238,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e0201 }
+{ ADDRESS: ERWEITERT 0x000e0201 }
 { ADDRESS: MAIN 0x000d0201 }
 procedure TEndingStartMenuButton.Activate;
 begin
@@ -243,6 +247,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e0218 }
+{ ADDRESS: ERWEITERT 0x000e0218 }
 { ADDRESS: MAIN 0x000d0218 }
 procedure TEndingCloseButton.Activate;
 begin
@@ -252,6 +257,7 @@ end;
 
 {$I-}
 { ADDRESS: ENGLISH 0x000e0294 }
+{ ADDRESS: ERWEITERT 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
 procedure TSchlussform.LoadEndingText;
 var
@@ -260,6 +266,7 @@ var
 
 {$F-}
   { ADDRESS: ENGLISH 0x000e023a }
+  { ADDRESS: ERWEITERT 0x000e023a }
   { ADDRESS: MAIN 0x000d023a }
   procedure SkipEndingTextLines(Stream: Pointer; LineCount: Word);
   type
@@ -274,7 +281,7 @@ var
 
 begin
   System.Assign(CaptionFile,
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     MAP.UpgradeDirectoryPath +
 {$ELSE}
     MAP.TextDirectory +
@@ -306,7 +313,7 @@ begin
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 16)
     else SkipEndingTextLines(@CaptionFile, 28);
 {$ELSE}
-    SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}28{$ELSE}16{$ENDIF});
+    SkipEndingTextLines(@CaptionFile, {$IFDEF EXPANDED}28{$ELSE}16{$ENDIF});
 {$ENDIF}
   end
   else
@@ -317,9 +324,9 @@ begin
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
 {$ELSE}
-    SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
+    SkipEndingTextLines(@CaptionFile, {$IFDEF EXPANDED}14{$ELSE}8{$ENDIF});
 {$ENDIF}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
@@ -545,7 +552,7 @@ begin
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
 {$ELSE}
-    SkipEndingTextLines(@CaptionFile, {$IFDEF ENGLISH}14{$ELSE}8{$ENDIF});
+    SkipEndingTextLines(@CaptionFile, {$IFDEF EXPANDED}14{$ELSE}8{$ENDIF});
 {$ENDIF}
   end;
   ReadLn(CaptionFile, TextLine);
@@ -582,6 +589,7 @@ const
   PressedSummaryButtonBitmapSlot = 3;
 
 { ADDRESS: ENGLISH 0x000e0b73 }
+{ ADDRESS: ERWEITERT 0x000e0b73 }
 { ADDRESS: MAIN 0x000d09a5 }
 procedure TSchlussform.InitializeEndingWindow;
 begin
@@ -644,6 +652,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e0fe8 }
+{ ADDRESS: ERWEITERT 0x000e0fe8 }
 { ADDRESS: MAIN 0x000d0e1a }
 procedure TSchlussform.FreeEndingWindowBitmaps;
 begin
@@ -664,6 +673,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000e1036 }
+{ ADDRESS: ERWEITERT 0x000e1036 }
 { ADDRESS: MAIN 0x000d0e68 }
 procedure TSchlussform.PlayQuitMovie;
 {$IFDEF WIN32}
@@ -712,6 +722,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1120 }
+{ ADDRESS: ERWEITERT 0x000e1120 }
 { ADDRESS: MAIN 0x000d0f52 }
 procedure TSchlussform.ShowQuitMovie;
 begin
@@ -728,6 +739,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e128d }
+{ ADDRESS: ERWEITERT 0x000e128d }
 { ADDRESS: MAIN 0x000d1016 }
 procedure TSchlussform.ShowGameOutcomeMovie;
 begin
@@ -758,7 +770,7 @@ begin
       DATEN.ScenarioSurfer: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABsurfer.avi';
       DATEN.ScenarioLuxury: Filmplayer.FileName := MAP.MovieDirectoryView.Directory + 'ABluxus.avi';
     end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     { Keep unreferenced English short-string pool entries. The last encodes
       the twelve native tail bytes. }
     if False then
@@ -799,6 +811,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e16fa }
+{ ADDRESS: ERWEITERT 0x000e16fa }
 { ADDRESS: MAIN 0x000d1340 }
 procedure TSchlussform.ShowEndingSummary;
 begin
@@ -842,6 +855,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e194d }
+{ ADDRESS: ERWEITERT 0x000e194d }
 { ADDRESS: MAIN 0x000d1593 }
 procedure TSchlussform.CloseEndingWindow;
 begin
@@ -860,6 +874,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e19cd }
+{ ADDRESS: ERWEITERT 0x000e19cd }
 { ADDRESS: MAIN 0x000d1613 }
 procedure TSchlussform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -872,6 +887,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1a9a }
+{ ADDRESS: ERWEITERT 0x000e1a9a }
 { ADDRESS: MAIN 0x000d16e0 }
 procedure TSchlussform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -884,6 +900,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1b67 }
+{ ADDRESS: ERWEITERT 0x000e1b67 }
 { ADDRESS: MAIN 0x000d17ad }
 procedure TSchlussform.FinishEndingMovie;
 begin
@@ -921,6 +938,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1c39 }
+{ ADDRESS: ERWEITERT 0x000e1c39 }
 { ADDRESS: MAIN 0x000d187f }
 procedure TSchlussform.Timer1Timer(Sender: TObject);
 begin
@@ -943,6 +961,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1d44 }
+{ ADDRESS: ERWEITERT 0x000e1d44 }
 { ADDRESS: MAIN 0x000d198a }
 procedure TSchlussform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -950,6 +969,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1d55 }
+{ ADDRESS: ERWEITERT 0x000e1d55 }
 { ADDRESS: MAIN 0x000d199b }
 procedure TSchlussform.Panel1Click(Sender: TObject);
 begin
@@ -957,6 +977,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1d66 }
+{ ADDRESS: ERWEITERT 0x000e1d66 }
 { ADDRESS: MAIN 0x000d19ac }
 procedure ResetLodgingList;
 var
@@ -967,6 +988,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1d78 }
+{ ADDRESS: ERWEITERT 0x000e1d78 }
 { ADDRESS: MAIN 0x000d19be }
 procedure ResetFacilityList;
 var
@@ -977,6 +999,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1d8a }
+{ ADDRESS: ERWEITERT 0x000e1d8a }
 { ADDRESS: MAIN 0x000d19d0 }
 procedure ResetPlacementList;
 var
@@ -987,6 +1010,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1d9c }
+{ ADDRESS: ERWEITERT 0x000e1d9c }
 { ADDRESS: MAIN 0x000d19e2 }
 procedure ResetLodgingReferences(var Head: PRegionChildReference);
 begin
@@ -994,6 +1018,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1daf }
+{ ADDRESS: ERWEITERT 0x000e1daf }
 { ADDRESS: MAIN 0x000d19f5 }
 procedure ResetFacilityReferences(var Head: PRegionChildReference);
 begin
@@ -1001,6 +1026,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1dc2 }
+{ ADDRESS: ERWEITERT 0x000e1dc2 }
 { ADDRESS: MAIN 0x000d1a08 }
 procedure AddLodgingNode(CellX, CellY, StructureKind: Byte);
 var
@@ -1034,6 +1060,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e1ef8 }
+{ ADDRESS: ERWEITERT 0x000e1ef8 }
 { ADDRESS: MAIN 0x000d1b3e }
 procedure AddFacilityNode(CellX, CellY, StructureKind: Byte);
 var
@@ -1068,6 +1095,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2037 }
+{ ADDRESS: ERWEITERT 0x000e2037 }
 { ADDRESS: MAIN 0x000d1c7d }
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
 var
@@ -1091,6 +1119,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e20bf }
+{ ADDRESS: ERWEITERT 0x000e20bf }
 { ADDRESS: MAIN 0x000d1d05 }
 procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
@@ -1106,6 +1135,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e210f }
+{ ADDRESS: ERWEITERT 0x000e210f }
 { ADDRESS: MAIN 0x000d1d55 }
 procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
@@ -1121,6 +1151,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e215f }
+{ ADDRESS: ERWEITERT 0x000e215f }
 { ADDRESS: MAIN 0x000d1da5 }
 procedure AppendLodgingReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
@@ -1138,6 +1169,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e21c3 }
+{ ADDRESS: ERWEITERT 0x000e21c3 }
 { ADDRESS: MAIN 0x000d1e09 }
 procedure AppendFacilityReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 var
@@ -1155,6 +1187,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2227 }
+{ ADDRESS: ERWEITERT 0x000e2227 }
 { ADDRESS: MAIN 0x000d1e6d }
 procedure RemoveLodgingNodeAtTile(TileX, TileY: Byte);
 var
@@ -1198,6 +1231,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e239a }
+{ ADDRESS: ERWEITERT 0x000e239a }
 { ADDRESS: MAIN 0x000d1fe0 }
 procedure RemoveFacilityNodeAtTile(TileX, TileY: Byte);
 var
@@ -1241,6 +1275,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e250d }
+{ ADDRESS: ERWEITERT 0x000e250d }
 { ADDRESS: MAIN 0x000d2153 }
 procedure RemovePlacementNode(Placement: Pointer);
 var
@@ -1281,6 +1316,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e25fd }
+{ ADDRESS: ERWEITERT 0x000e25fd }
 { ADDRESS: MAIN 0x000d2243 }
 procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
@@ -1320,6 +1356,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e26f6 }
+{ ADDRESS: ERWEITERT 0x000e26f6 }
 { ADDRESS: MAIN 0x000d233c }
 procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 var
@@ -1359,6 +1396,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e27ef }
+{ ADDRESS: ERWEITERT 0x000e27ef }
 { ADDRESS: MAIN 0x000d2435 }
 procedure FreeLodgingList;
 var
@@ -1374,6 +1412,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2833 }
+{ ADDRESS: ERWEITERT 0x000e2833 }
 { ADDRESS: MAIN 0x000d2479 }
 procedure FreeFacilityList;
 var
@@ -1389,6 +1428,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2877 }
+{ ADDRESS: ERWEITERT 0x000e2877 }
 { ADDRESS: MAIN 0x000d24bd }
 procedure FreePlacementList;
 var
@@ -1404,6 +1444,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e28bb }
+{ ADDRESS: ERWEITERT 0x000e28bb }
 { ADDRESS: MAIN 0x000d2501 }
 procedure FreeLodgingReferences(var Head: PRegionChildReference);
 var
@@ -1418,6 +1459,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2903 }
+{ ADDRESS: ERWEITERT 0x000e2903 }
 { ADDRESS: MAIN 0x000d2549 }
 procedure FreeFacilityReferences(var Head: PRegionChildReference);
 var
@@ -1432,6 +1474,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e294b }
+{ ADDRESS: ERWEITERT 0x000e294b }
 { ADDRESS: MAIN 0x000d2591 }
 function FindRegionById(RegionId: Word): PRegionState;
 var
@@ -1450,6 +1493,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000e29b7 }
+{ ADDRESS: ERWEITERT 0x000e29b7 }
 { ADDRESS: MAIN 0x000d25fd }
 procedure CountRegionLandAndPalmTiles;
 var
@@ -1473,6 +1517,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000e2a52 }
+{ ADDRESS: ERWEITERT 0x000e2a52 }
 { ADDRESS: MAIN 0x000d2698 }
 function CreateRegion: Word;
 var
@@ -1511,6 +1556,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2b5f }
+{ ADDRESS: ERWEITERT 0x000e2b5f }
 { ADDRESS: MAIN 0x000d27a5 }
 function MergeRegions(TargetId, SourceId: Word): Word;
 var
@@ -1559,6 +1605,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2de5 }
+{ ADDRESS: ERWEITERT 0x000e2de5 }
 { ADDRESS: MAIN 0x000d2a2b }
 procedure RemoveRegionAndCompactIds(RegionId: Word);
 var
@@ -1601,6 +1648,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e2f74 }
+{ ADDRESS: ERWEITERT 0x000e2f74 }
 { ADDRESS: MAIN 0x000d2bba }
 procedure InitializeRegionList;
 var
@@ -1642,6 +1690,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e30a3 }
+{ ADDRESS: ERWEITERT 0x000e30a3 }
 { ADDRESS: MAIN 0x000d2ce9 }
 procedure FreeRegionList;
 var
@@ -1659,6 +1708,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000e3103 }
+{ ADDRESS: ERWEITERT 0x000e3103 }
 { ADDRESS: MAIN 0x000d2d49 }
 procedure RebuildRegionChildReferences;
 var
@@ -1682,6 +1732,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e31bf }
+{ ADDRESS: ERWEITERT 0x000e31bf }
 { ADDRESS: MAIN 0x000d2e05 }
 procedure ReadLodgingNodes(var StateFile: file);
 var
@@ -1708,6 +1759,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e3276 }
+{ ADDRESS: ERWEITERT 0x000e3276 }
 { ADDRESS: MAIN 0x000d2ebc }
 procedure ReadFacilityNodes(var StateFile: file);
 var
@@ -1734,6 +1786,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e332d }
+{ ADDRESS: ERWEITERT 0x000e332d }
 { ADDRESS: MAIN 0x000d2f73 }
 procedure WriteLodgingNodes(var StateFile: file);
 var
@@ -1752,6 +1805,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e339b }
+{ ADDRESS: ERWEITERT 0x000e339b }
 { ADDRESS: MAIN 0x000d2fe1 }
 procedure WriteFacilityNodes(var StateFile: file);
 var
@@ -1770,6 +1824,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e3409 }
+{ ADDRESS: ERWEITERT 0x000e3409 }
 { ADDRESS: MAIN 0x000d304f }
 procedure ReadPlacementNodes(var StateFile: file);
 var
@@ -1790,6 +1845,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e348a }
+{ ADDRESS: ERWEITERT 0x000e348a }
 { ADDRESS: MAIN 0x000d30d0 }
 procedure WritePlacementNodes(var StateFile: file);
 var
@@ -1808,6 +1864,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e34f8 }
+{ ADDRESS: ERWEITERT 0x000e34f8 }
 { ADDRESS: MAIN 0x000d313e }
 procedure ReadRegionNodes(var StateFile: file);
 var
@@ -1839,6 +1896,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e35fe }
+{ ADDRESS: ERWEITERT 0x000e35fe }
 { ADDRESS: MAIN 0x000d3244 }
 procedure WriteRegionNodes(var StateFile: file);
 var
@@ -1858,6 +1916,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000e366f }
+{ ADDRESS: ERWEITERT 0x000e366f }
 { ADDRESS: MAIN 0x000d32b5 }
 procedure ReadRegionState(var StateFile: file);
 begin
@@ -1869,6 +1928,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000e3699 }
+{ ADDRESS: ERWEITERT 0x000e3699 }
 { ADDRESS: MAIN 0x000d32df }
 procedure WriteRegionState(var StateFile: file);
 begin

@@ -1,17 +1,18 @@
 { ADDRESS: ENGLISH 0x00000043 }
+{ ADDRESS: ERWEITERT 0x00000043 }
 { ADDRESS: MAIN 0x00000043 }
 program HOLIDAY;
 { Source: original/holiday.exe, main 0:0043. Module guard, title, eighteen
   CreateForm calls, background setup and Run. Form streams use the tracked
   asset-free model and local resources. Owner data includes back initialized
   game data. Keep the uses list within Delphi 1's line limit. }
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses Forms, WinProcs, STATEIO, SESSION, MODEBAR, DUMMY, HELP, ABRECHNE, BACKGROU, DATEN, MIDIPLAY, COMMONTX,
   BAUMENU, MAPCURS, MAPTOOLS, SCHIRM, ENDE, TIMEEVNT, AUKTION, WASNUN, PAUSE, SABOTAGE, GFX, INFOBOXU,
   GAMELOAD, DATMENU, KOMPASS, MONITOR, DARSTELL, START, LADEN, WAVEFX, OPTIONEN, HIGHSCOR, SCHLUSS,
   GELDMENU, WORLDOBJ, UBERMENU, CREDIT, ANIM, EREIGN, OBJEKT, SOUND, BAUEN, MAP, UEMAP2, UIBASE
   {$IFDEF WIN32}, SPANDATA{$ENDIF}{$IFDEF PLUS}, PLUSVIEW, LANGAME, ACHIEVE{$ENDIF};
-{$R HOLIDAYE.RES}
+{$IFDEF ENGLISH}{$R HOLIDAYE.RES}{$ELSE}{$R HOLIDAYX.RES}{$ENDIF}
 {$ELSE}
 uses Forms, WinProcs, STATEIO, BACKGROU, DUMMY, ABRECHNE, SESSION, DATEN, MODEBAR, TIMEEVNT, BAUMENU, MIDIPLAY, MAPCURS,
   SCHIRM, ENDE, COMMONTX, AUKTION, SABOTAGE, MAPTOOLS, GFX, GAMELOAD, INFOBOXU, DATMENU, KOMPASS, MONITOR,
@@ -38,7 +39,7 @@ type
   end;
 { The module word and accounting prefix retain their target-specific storage views. }
 var
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   ModuleState: TModuleState absolute MAP.ModuleHandleWord;
   SavedErrorMode: Word absolute MAP.ProgramAndAccountingStorage;
 {$ELSE}
@@ -63,7 +64,7 @@ begin
   SavedErrorMode := SetErrorMode(ErrorModeNoCriticalOrOpenFileBox);
   try
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   SavedErrorMode := SetErrorMode(ErrorModeNoCriticalOrOpenFileBox);
 {$ENDIF}
   ModuleState.Module := GetModuleHandle(PChar(@DATEN.GameModuleNameChars));
@@ -111,7 +112,7 @@ begin
     SetErrorMode(SavedErrorMode);
     CloseHandle(InstanceLock);
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     SetErrorMode(SavedErrorMode);
 {$ENDIF}
 {$ENDIF}

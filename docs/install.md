@@ -23,11 +23,11 @@ H
 H
 ```
 
-This resolves paths relative to the working directory with high-quality movies and wave audio. Run from the installed directory in a Win16-compatible environment; assembly neither launches the game nor alters the host. The German CD lacks English speech directories, extra ending movies and Upgrade resources (e.g. `DATWIN1D.BMP`); the installer flags this for an English EXE.
+This resolves paths relative to the working directory with high-quality movies and wave audio. Run from the installed directory in a Win16-compatible environment; assembly neither launches the game nor alters the host. The German CD of 1996 lacks English speech directories, extra ending movies and Upgrade resources (e.g. `DATWIN1D.BMP`); the installer flags this for an English EXE. For the 1997 CDs use the [launcher](../launcher/README.md#install).
 
 ## Assemble a German Plus directory
 
-Build `dist/HOLIDAYPLUS.EXE` via `make win32`. Copy it and a compatible [PE32 WaveMix runtime](build.md#build-holiday-island-plus) into a writable directory with unmodified German CD folders:
+Build `dist/HOLIDAYPLUS.EXE` via `make win32`. Copy it and a compatible [PE32 WaveMix runtime](build.md#build-holiday-island-plus) into a writable directory with unmodified German CD folders (from the expanded CD of 1997 also `UPGRADE`):
 
 ```text
 DATA FILMHI FILMLO GRAFIK MAPS MUSIK SOUND SOUNDLO

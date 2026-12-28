@@ -22,11 +22,14 @@ end;
 
 procedure Usage;
 begin
-  WriteLn('INSTALL TARGET /from=PATH [/from=PATH ...] [/programs=FOLDER] [/TYPE=original|free ...]');
+  WriteLn('INSTALL TARGET /from=PATH [/from=PATH ...] [/programs=FOLDER] [/edition=NAME] [/TYPE=original|free ...]');
   WriteLn;
   WriteLn('TARGET    a new folder for the game');
   WriteLn('/from     an original CD, its ISO image, an installed copy, or the free assets; repeat for several');
-  WriteLn('/programs the folder with HOLIDAYPLUS.EXE, HOLIDAY32E.EXE, HOLIDAY32.EXE and WAVEMIX.DLL; default: this program''s');
+  WriteLn('/programs the folder with HOLIDAYPLUS.EXE, WAVEMIX.DLL and the programs of 32-bit Classic: HOLIDAY32E.EXE,');
+  WriteLn('          HOLIDAY32X.EXE and HOLIDAY32.EXE; default: this program''s');
+  WriteLn('/edition  the CD to use of several: german (1996), expanded (German, 1997), english, or all for both languages;');
+  WriteLn('          default: all');
   WriteLn('/TYPE     graphics, movies, sound, music, speech, rules or all; default: original if a /from has it');
   Halt(2);
 end;
@@ -39,7 +42,8 @@ var
   I, Split: Integer;
   Target, Programs, Option, LowerOpt, Value: string;
   Sources: TStringList;
-  Known, HasOriginal: Boolean;
+  Edition: TEdition;
+  Known: Boolean;
 begin
   Installer := TInstaller.Create;
   Console := TConsole.Create;
@@ -69,6 +73,17 @@ begin
           if Trim(Value) = '' then Usage;
           Programs := Value;
         end
+        else if LowerCase(Copy(Option, 1, Split)) = '/edition=' then
+        begin
+          Known := False;
+          for Edition := Low(TEdition) to High(TEdition) do
+            if LowerCase(Value) = EditionNames[Edition] then
+            begin
+              Known := True;
+              Installer.Edition := Edition;
+            end;
+          if not Known then Usage;
+        end
         else
         begin
           LowerOpt := LowerCase(Copy(Option, 2, Split - 2));
@@ -81,8 +96,9 @@ begin
       if (Target = '') or (Sources.Count = 0) then Usage;
       for I := 0 to Sources.Count - 1 do
         WriteLn(Sources[I], ': ', SourceNames[Installer.Add(Sources[I])]);
-      HasOriginal := (Installer.SourcePath(skGerman) <> '') or (Installer.SourcePath(skEnglish) <> '');
-      if HasOriginal then Original := [Low(TAssetType)..High(TAssetType)] else Original := [];
+      if (Installer.Edition <> edAll) and not Installer.HasOriginal then
+        raise Exception.Create('No /from has the CD of /edition=' + EditionNames[Installer.Edition] + '.');
+      if Installer.HasOriginal then Original := [Low(TAssetType)..High(TAssetType)] else Original := [];
       for I := 1 to ParamCount do
       begin
         Option := LowerCase(ParamStr(I));
@@ -90,7 +106,7 @@ begin
         if (Option = '') or (Option[1] <> '/') or (Split = 0) then Continue;
         Value := Copy(Option, Split + 1, MaxInt);
         Option := Copy(Option, 2, Split - 2);
-        if (Option = 'from') or (Option = 'programs') then Continue;
+        if (Option = 'from') or (Option = 'programs') or (Option = 'edition') then Continue;
         for Asset := Low(TAssetType) to High(TAssetType) do
           if (Option = 'all') or (Option = AssetNames[Asset]) then
           begin

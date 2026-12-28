@@ -43,10 +43,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Unallocated | credits-click |  | Allocated | Allocate a new credits form from the Options button handler. |  | `TCreditform.Create` | [`OPTIONEN.PAS:248`](../../../../src/main/OPTIONEN.PAS#L248) |
-| 1 | Allocated | automatic |  | Visible | Draw and center the credits panel, disable Options and show credits. |  | `TCreditform.Show` | [`CREDIT.PAS:85`](../../../../src/main/CREDIT.PAS#L85) |
-| 2 | Visible | close-credits |  | Closing | The shared activation handler closes credits for either close button. |  | `CloseCredits` | [`CREDIT.PAS:45`](../../../../src/main/CREDIT.PAS#L45) |
-| 3 | Closing | automatic |  | Freed | Set caFree so Delphi destroys the credits form. |  |  | [`CREDIT.PAS:123`](../../../../src/main/CREDIT.PAS#L123) |
+| 0 | Unallocated | credits-click |  | Allocated | Allocate a new credits form from the Options button handler. |  | `TCreditform.Create` | [`OPTIONEN.PAS:252`](../../../../src/main/OPTIONEN.PAS#L252) |
+| 1 | Allocated | automatic |  | Visible | Draw and center the credits panel, disable Options and show credits. |  | `TCreditform.Show` | [`CREDIT.PAS:87`](../../../../src/main/CREDIT.PAS#L87) |
+| 2 | Visible | close-credits |  | Closing | The shared activation handler closes credits for either close button. |  | `CloseCredits` | [`CREDIT.PAS:46`](../../../../src/main/CREDIT.PAS#L46) |
+| 3 | Closing | automatic |  | Freed | Set caFree so Delphi destroys the credits form. |  |  | [`CREDIT.PAS:129`](../../../../src/main/CREDIT.PAS#L129) |
 
 ## Events
 
@@ -66,4 +66,4 @@ stateDiagram-v2
 
 ## Notes
 
-- This graph represents one credits instance. Reopening allocates a fresh form. The ENGLISH build loads the background from the upgrade directory and HD conditionally scales the panel.
+- This graph represents one credits instance. Reopening allocates a fresh form. The 1997 builds (EXPANDED) load the background from the upgrade directory and HD conditionally scales the panel.

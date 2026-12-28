@@ -28,7 +28,7 @@ type
   THighScoreCategory6Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   THighScoreCategory8Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
@@ -79,7 +79,7 @@ type
     Category5Toggle: THighScoreCategory5Toggle;
     Category6Toggle: THighScoreCategory6Toggle;
     Category0Toggle: THighScoreCategory0Toggle;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     Category8Toggle: THighScoreCategory8Toggle;
     Category9Toggle: THighScoreCategory9Toggle;
     Category10Toggle: THighScoreCategory10Toggle;
@@ -118,12 +118,13 @@ var
   HighscoreForm: Thighscoreform absolute MAP.HighscoreFormPtr;
   HighScores: PHighScoreTable absolute MAP.HighScoreTablePtr;
   ScoreCaptions: PScoreCaptionRows absolute MAP.HighScoreCaptionsPtr;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   LegacyHighScores: PLegacyHighScoreTable absolute MAP.LegacyHighScoreTablePtr;
   AdditionalScoreCaptions: PAdditionalHighScoreCaptions absolute MAP.AdditionalHighScoreCaptionsPtr;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000d0109 }
+{ ADDRESS: ERWEITERT 0x000d0109 }
 { ADDRESS: MAIN 0x00081853 }
 procedure Thighscoreform.SortAndSaveHighScoreTables;
 var
@@ -135,7 +136,7 @@ begin
 {$IFDEF PLUS}
   for CategoryIndex := 0 to 13 - 7 * Ord(MAP.GermanRetailMedia) do
 {$ELSE}
-  for CategoryIndex := 0 to {$IFDEF ENGLISH}13{$ELSE}6{$ENDIF} do
+  for CategoryIndex := 0 to {$IFDEF EXPANDED}13{$ELSE}6{$ENDIF} do
 {$ENDIF}
     for Pass := 0 to 9 do
       for RowIndex := 0 to 8 do
@@ -163,6 +164,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0412 }
+{ ADDRESS: ERWEITERT 0x000d0412 }
 { ADDRESS: MAIN 0x00081b5c }
 procedure Thighscoreform.HideHighScoreWindow;
 begin
@@ -177,6 +179,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d045b }
+{ ADDRESS: ERWEITERT 0x000d045b }
 { ADDRESS: MAIN 0x00081ba5 }
 procedure THighScoreBackButton.Activate;
 begin
@@ -185,6 +188,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0478 }
+{ ADDRESS: ERWEITERT 0x000d0478 }
 { ADDRESS: MAIN 0x00081bc2 }
 procedure THighScoreCloseButton.Activate;
 begin
@@ -193,6 +197,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0495 }
+{ ADDRESS: ERWEITERT 0x000d0495 }
 { ADDRESS: MAIN 0x00081bdf }
 procedure Thighscoreform.RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt);
 begin
@@ -205,6 +210,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d055d }
+{ ADDRESS: ERWEITERT 0x000d055d }
 { ADDRESS: MAIN 0x00081ca7 }
 procedure THighScoreClearButton.Activate;
 var
@@ -222,6 +228,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d05ff }
+{ ADDRESS: ERWEITERT 0x000d05ff }
 { ADDRESS: MAIN 0x00081d49 }
 procedure Thighscoreform.RedrawHighScoreRows;
 var
@@ -266,6 +273,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000d07ee }
+{ ADDRESS: ERWEITERT 0x000d07ee }
 { ADDRESS: MAIN 0x00081f38 }
 procedure THighScoreCategory1Toggle.Activate;
 begin
@@ -278,7 +286,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -292,6 +300,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0961 }
+{ ADDRESS: ERWEITERT 0x000d0961 }
 { ADDRESS: MAIN 0x00081ffd }
 procedure THighScoreCategory2Toggle.Activate;
 begin
@@ -304,7 +313,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -318,6 +327,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0ad4 }
+{ ADDRESS: ERWEITERT 0x000d0ad4 }
 { ADDRESS: MAIN 0x000820c2 }
 procedure THighScoreCategory3Toggle.Activate;
 begin
@@ -330,7 +340,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -344,6 +354,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0c47 }
+{ ADDRESS: ERWEITERT 0x000d0c47 }
 { ADDRESS: MAIN 0x00082187 }
 procedure THighScoreCategory4Toggle.Activate;
 begin
@@ -356,7 +367,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -370,6 +381,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0dba }
+{ ADDRESS: ERWEITERT 0x000d0dba }
 { ADDRESS: MAIN 0x0008224c }
 procedure THighScoreCategory5Toggle.Activate;
 begin
@@ -382,7 +394,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -396,6 +408,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d0f2d }
+{ ADDRESS: ERWEITERT 0x000d0f2d }
 { ADDRESS: MAIN 0x00082311 }
 procedure THighScoreCategory6Toggle.Activate;
 begin
@@ -408,7 +421,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -421,8 +434,9 @@ begin
   HighscoreForm.RedrawHighScoreRows;
 end;
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x000d10a0 }
+{ ADDRESS: ERWEITERT 0x000d10a0 }
 procedure THighScoreCategory8Toggle.Activate;
 begin
   HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
@@ -442,6 +456,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d1213 }
+{ ADDRESS: ERWEITERT 0x000d1213 }
 procedure THighScoreCategory9Toggle.Activate;
 begin
   HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
@@ -461,6 +476,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d1386 }
+{ ADDRESS: ERWEITERT 0x000d1386 }
 procedure THighScoreCategory10Toggle.Activate;
 begin
   HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
@@ -480,6 +496,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d14f9 }
+{ ADDRESS: ERWEITERT 0x000d14f9 }
 procedure THighScoreCategory11Toggle.Activate;
 begin
   HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
@@ -499,6 +516,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d166c }
+{ ADDRESS: ERWEITERT 0x000d166c }
 procedure THighScoreCategory12Toggle.Activate;
 begin
   HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
@@ -518,6 +536,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d17df }
+{ ADDRESS: ERWEITERT 0x000d17df }
 procedure THighScoreCategory13Toggle.Activate;
 begin
   HighscoreForm.Category1Toggle.ClearSelection(HighscoreForm.Bild);
@@ -538,6 +557,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x000d1952 }
+{ ADDRESS: ERWEITERT 0x000d1952 }
 { ADDRESS: MAIN 0x000823d6 }
 procedure THighScoreCategory0Toggle.Activate;
 begin
@@ -550,7 +570,7 @@ begin
 {$IFDEF PLUS}
   ClearExtraCategoryToggles;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighscoreForm.Category8Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category9Toggle.ClearSelection(HighscoreForm.Bild);
   HighscoreForm.Category10Toggle.ClearSelection(HighscoreForm.Bild);
@@ -564,12 +584,13 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d1adf }
+{ ADDRESS: ERWEITERT 0x000d1adf }
 { ADDRESS: MAIN 0x000824a8 }
 procedure Thighscoreform.ReadHighScoreFiles;
 var
   ScoreFile: file;
   IoStatus: Integer;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   RowIndex: Integer;
 {$ENDIF}
 {$IFDEF WIN32}
@@ -584,14 +605,14 @@ begin
 {$ENDIF}
   System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Reset(ScoreFile, 1);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   BlockRead(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
   BlockRead(ScoreFile, HighScores^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   System.Close(ScoreFile);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   for RowIndex := 0 to 9 do
   begin
     HighScores^[RowIndex, 0] := LegacyHighScores^[RowIndex, 0];
@@ -631,17 +652,18 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d1e08 }
+{ ADDRESS: ERWEITERT 0x000d1e08 }
 { ADDRESS: MAIN 0x00082517 }
 procedure Thighscoreform.WriteHighScoreFiles;
 var
   ScoreFile: file;
   IoStatus: Integer;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   RowIndex: Integer;
 {$ENDIF}
 begin
   {$I-}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   for RowIndex := 0 to 9 do
   begin
     LegacyHighScores^[RowIndex, 0] := HighScores^[RowIndex, 0];
@@ -655,14 +677,14 @@ begin
 {$ENDIF}
   System.Assign(ScoreFile, MAP.MapScenarioSoundPaths.SoundDirectory + 'highscor.wav');
   Rewrite(ScoreFile, 1);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   BlockWrite(ScoreFile, LegacyHighScores^, SizeOf(TLegacyHighScoreTable));
 {$ELSE}
   BlockWrite(ScoreFile, HighScores^, SizeOf(THighScoreTable));
 {$ENDIF}
   IoStatus := IOResult;
   System.Close(ScoreFile);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
 {$ENDIF}
@@ -687,6 +709,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d2117 }
+{ ADDRESS: ERWEITERT 0x000d2117 }
 { ADDRESS: MAIN 0x00082579 }
 procedure Thighscoreform.ShowHighScoreWindow;
 begin
@@ -708,7 +731,7 @@ begin
   Category5Toggle.Enable(Bild);
   Category6Toggle.Enable(Bild);
   Category0Toggle.Enable(Bild);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
 {$ENDIF}
@@ -724,7 +747,7 @@ begin
   GFX.DrawBitmapText(Bild, GFX.FontTitle, 16, 0, MAP.DefaultMapViewportWidth, 0, TextAlignCenter,
     ScoreCaptions^[0]);
   GFX.DrawBitmapText(Bild, GFX.FontBody, 0,
-    {$IFDEF PLUS}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}{$IFDEF ENGLISH}214{$ELSE}220{$ENDIF}{$ENDIF},
+    {$IFDEF PLUS}214 + 6 * Ord(MAP.GermanRetailMedia){$ELSE}{$IFDEF EXPANDED}214{$ELSE}220{$ENDIF}{$ENDIF},
     640, 0, TextAlignCenter, ScoreCaptions^[3]);
   GFX.DrawBitmapText(Bild, GFX.FontAlert, 0, 32, 128, 0, TextAlignCenter,
     ScoreCaptions^[11]);
@@ -744,6 +767,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d2493 }
+{ ADDRESS: ERWEITERT 0x000d2493 }
 { ADDRESS: MAIN 0x0008284c }
 procedure Thighscoreform.LoadHighScoreCaptions;
 var
@@ -788,7 +812,7 @@ begin
   ScoreCaptions^[15] := Line;
   IoStatus := IOResult;
   System.Close(CaptionFile);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
 {$ENDIF}
@@ -815,6 +839,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d29ac }
+{ ADDRESS: ERWEITERT 0x000d29ac }
 { ADDRESS: MAIN 0x00082bf0 }
 procedure Thighscoreform.InitializeHighScoreWindow;
 var
@@ -844,7 +869,7 @@ begin
     SelectedCategoryToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
   end;
 {$ELSE}
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   HighScoreBackgroundBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'highsco2.bmp');
   ActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbu.bmp');
   PressedActionButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'highbupr.bmp');
@@ -873,7 +898,7 @@ begin
   PNativeHighScoreClearButton(@ClearButton)^.Initialize(
     @ActionButtonBitmap, @PressedActionButtonBitmap,
     ScoreCaptions^[2], GFX.FontBody, 421, 265, 100, 20);
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
@@ -1013,7 +1038,7 @@ begin
         Category6Toggle.Selected := 1;
         Category6Toggle.Activate;
       end;
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
     DATEN.ScenarioEastFrisia:
       begin
         Category8Toggle.Selected := 1;
@@ -1049,6 +1074,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d319b }
+{ ADDRESS: ERWEITERT 0x000d319b }
 { ADDRESS: MAIN 0x0008310a }
 procedure Thighscoreform.ReleaseHighScoreWindowBitmaps;
 begin
@@ -1060,24 +1086,26 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d31ed }
+{ ADDRESS: ERWEITERT 0x000d31ed }
 { ADDRESS: MAIN 0x0008315c }
 procedure Thighscoreform.ReleaseHighScoreResources;
 begin
   FreeMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   FreeMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   FreeMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   FreeMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ENDIF}
 end;
 
 { ADDRESS: ENGLISH 0x000d3234 }
+{ ADDRESS: ERWEITERT 0x000d3234 }
 { ADDRESS: MAIN 0x00083183 }
 procedure Thighscoreform.InitializeHighScoreResources;
 begin
   GetMem(MAP.HighScoreCaptionsPtr, SizeOf(TScoreCaptionRows));
   GetMem(MAP.HighScoreTablePtr, SizeOf(THighScoreTable));
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
   GetMem(MAP.LegacyHighScoreTablePtr, SizeOf(TLegacyHighScoreTable));
   GetMem(MAP.AdditionalHighScoreCaptionsPtr, SizeOf(TAdditionalHighScoreCaptions));
 {$ENDIF}
@@ -1086,6 +1114,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d328b }
+{ ADDRESS: ERWEITERT 0x000d328b }
 { ADDRESS: MAIN 0x000831bc }
 procedure Thighscoreform.BildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -1099,7 +1128,7 @@ begin
       Category4Toggle.SelectAtPoint(X, Y, Bild) or
       Category5Toggle.SelectAtPoint(X, Y, Bild) or
       Category6Toggle.SelectAtPoint(X, Y, Bild) or
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
       {$IFDEF PLUS}((not MAP.GermanRetailMedia) and ({$ENDIF}Category8Toggle.SelectAtPoint(X, Y, Bild) or
       Category9Toggle.SelectAtPoint(X, Y, Bild) or
       Category10Toggle.SelectAtPoint(X, Y, Bild) or
@@ -1112,6 +1141,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000d34f4 }
+{ ADDRESS: ERWEITERT 0x000d34f4 }
 { ADDRESS: MAIN 0x00083347 }
 procedure Thighscoreform.BildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin

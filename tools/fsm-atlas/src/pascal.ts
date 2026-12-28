@@ -16,11 +16,11 @@ export type Routine = {
 export type ProcedureNode = Omit<Routine, "nested"> & { id: string; machines: string[] };
 export type ProcedureGraph = { nodes: ProcedureNode[]; edges: [number, number][] };
 
-// Symbols of the German and English retail builds.
-export const RETAIL_BUILDS: readonly string[][] = [[], ["ENGLISH"]];
+// Symbols of the retail builds: German in 1996, English and German in 1997.
+export const RETAIL_BUILDS: readonly string[][] = [[], ["EXPANDED", "ENGLISH"], ["EXPANDED", "ERWEITERT"]];
 // The Plus build (build.sh), and the same without ENGLISH for the German routines the full atlas covers.
 const MOD = ["PLUS", "WIN32"];
-export const MOD_BUILDS: readonly string[][] = [[...MOD, "ENGLISH"], MOD];
+export const MOD_BUILDS: readonly string[][] = [[...MOD, "EXPANDED", "ENGLISH"], MOD];
 
 const SKIPPED = /'(?:''|[^'\r\n])*'|\{[^}]*\}|\(\*[\s\S]*?\*\)|\/\/[^\r\n]*/g;
 const DIRECTIVE = /^\{\$(IFDEF|IFNDEF|ELSE|ENDIF|DEFINE|UNDEF)\b\s*(\w*)/i;

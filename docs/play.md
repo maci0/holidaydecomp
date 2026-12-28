@@ -35,7 +35,7 @@ flatpak uninstall --user --delete-data io.github.maci0.HolidayIsland
 
 First start offers two games. One click installs the chosen one and starts it:
 
-- **The original game**: from a German or English retail CD or its ISO image, in that CD's language. The launcher finds an inserted CD and an image in `Downloads` by itself; **ISO image...** and **CD or folder...** show it another place.
+- **The original game**: from a German or English retail CD or its image, in that CD's language. The German *Erweiterte Version* of 1997 works, too. The launcher finds an inserted CD and an image in `Downloads` by itself; **ISO image...** and **CD or folder...** show it another place.
 - **The free version**: replacement graphics, movies, sounds, speech and texts (English and German). **Download and play** fetches 540 MB first.
 
 Without a CD, **archive.org...** opens the page of the English or German one in your browser:
@@ -45,7 +45,7 @@ Without a CD, **archive.org...** opens the page of the English or German one in 
 | English | [Holiday Island ISO](https://archive.org/details/holiday_island_iso_eng) | 347 MB |
 | German | [Holiday Island (1996, Bomico)](https://archive.org/details/Holiday_Island_1996_Bomico_DE) | 210 MB |
 
-Download the `.iso`. The launcher looks in `Downloads` when you return to it; otherwise select the file there. These third-party uploads are copyrighted; verify local legality.
+The expanded German CD has no such page. Download the `.iso`. The launcher looks in `Downloads` when you return to it; otherwise select the file there. These third-party uploads are copyrighted; verify local legality.
 
 ![A mix of original and free files, ready to play](play/ready.png)
 
@@ -55,13 +55,13 @@ From then on the launcher opens ready to play: click **Play** or press Enter (a 
 
 **Settings** has the window size, the size of menus and map, the frame limit, and the [local achievements](achievements.md) toggle (press **E** in game to view progress).
 
-You need **Install** only to choose the sources or the target folder yourself; see [launcher sources](../launcher/README.md#install).
+You need **Install** only to choose the sources, the edition or the target folder yourself; see [launcher sources](../launcher/README.md#install). With the CDs of several editions, a list there offers **German, 1996** (six scenarios), **German expanded, 1997** (twelve), **English, 1997** (twelve) and **Both languages**. Install as many as you like and switch between them on **Play**.
 
-![The Install page with an English CD in drive D:, the free version and a mix of both](play/install.png)
+![The Install page with a German, an expanded German and an English CD, and the list of editions](play/install.png)
 
 ## Play on a LAN
 
-Requires two computers on the same network with the launcher (ideally the same release). Each player may use any data (German CD, English CD, free assets or a mix) on Windows or Linux and sees their own graphics and language; host prices apply to both.
+Requires two computers on the same network with the launcher (ideally the same release). Each player may use any data (either German CD, English CD, free assets or a mix) on Windows or Linux and sees their own graphics and language; host prices apply to both.
 
 1. **Both:** open **Multiplayer**, enter a name and select an installed game.
 2. **Host:** select **Open a lobby**.

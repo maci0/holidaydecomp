@@ -9,18 +9,18 @@ make win32 launcher    # DELPHI32 names the Delphi 6 SDK
 wine dist/LAUNCHER.EXE
 ```
 
-Single-file bundle embedding `HOLIDAYPLUS.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32.EXE` and `WAVEMIX.DLL`. Unpacks them into the games it installs and updates every listed game when its embedded build timestamp is newer (ignoring file mtimes), replacing legacy `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`.
+Single-file bundle embedding `HOLIDAYPLUS.EXE`, `HOLIDAY32E.EXE`, `HOLIDAY32X.EXE`, `HOLIDAY32.EXE` and `WAVEMIX.DLL`. Unpacks them into the games it installs and updates every listed game when its embedded build timestamp is newer (ignoring file mtimes), replacing legacy `HOLIDAY32HD.EXE` and `HOLIDAY32MP.EXE`.
 
 Settings and the list of games live in `%APPDATA%\Holiday Island\LAUNCHER.INI`, so every copy of the launcher knows them. A `LAUNCHER.INI` beside the program, as older launchers wrote it, is read too and kept up to date; of two files the newer one decides the settings, and the games of both count. A listed folder that is gone stays in the list: the launcher looks beside it for a new name and otherwise asks.
 
 Games and downloads go into `play` beside the launcher. From a read-only or temporary folder they go to `%LOCALAPPDATA%\Holiday Island`, and beside a 16-bit game into the subfolder `Launcher` to keep its `WAVEMIX.DLL`.
 
-Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Writable folders with complete game data (without a 16-bit retail program) get the embedded Win32 executables and `setup.dat` unpacked in place so they are playable immediately without re-installing. Reports data type (German CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Lists call a game by its files and language, such as **Mix, German** (no language if it speaks both), with its folder beside the name. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
+Scans its own folder, `play` inside/beside it, the listed games and user-added folders/subfolders. Writable folders with complete game data (without a 16-bit retail program) get the embedded Win32 executables and `setup.dat` unpacked in place so they are playable immediately without re-installing. Reports data type (German CD, German expanded CD, English CD, both CDs, free assets, mix, or incomplete; distinguished by one reference file's size per type, naming a missing file on **Play**) and languages. Lists call a game by its files and language, such as **Mix, German** (no language if it speaks both), with its folder beside the name. Because `make clean` deletes `dist/`, install into `play/` inside this repo.
 
 ## Versions
 
 - **Plus**: full additions + multiplayer; **Settings** controls window size, interface/map scale, frame limit, VSync, smooth terrain edges, intro and [local achievements](../docs/achievements.md).
-- **32-bit Classic**: Win32 retail ports (`HOLIDAY32.EXE` German, `HOLIDAY32E.EXE` English); assigned automatically to matching-language original or free assets.
+- **32-bit Classic**: Win32 retail ports (`HOLIDAY32.EXE` German 1996, `HOLIDAY32X.EXE` German expanded, `HOLIDAY32E.EXE` English); assigned automatically to matching original or free assets. The expanded German CD has every file of the 1996 one, so its games offer the 1996 program as well.
 
 ## Install
 
@@ -35,12 +35,23 @@ First launch offers the original game (ISO, CD or folder) and the free version; 
 | The CD would bring only the other language | Says so, and offers to add the other CD |
 | A source is missing | Names it and offers the file picker, archive.org or the download |
 
-**Install** is for choosing sources and target yourself. When the selected files already exist in an installed game and no custom target folder is typed, the action button offers **Play existing** instead of duplicating the install. It lists three sources (German original, English original, free assets), auto-populating from last session, images beside the launcher / in `play` / in `Downloads`, CD drives and installed games (with archive.org or download buttons for missing ones). Add via picker or drag-and-drop:
-- German/English CD (drive, folder, or `.iso`/`.bin`/`.img`/`.mdf` raw-sector image)
+**Install** is for choosing sources and target yourself. When the selected files already exist in an installed game and no custom target folder is typed, the action button offers **Play existing** instead of duplicating the install. It lists four sources (German original, German expanded original, English original, free assets), auto-populating from last session, images beside the launcher / in `play` / in `Downloads`, CD drives and installed games (with archive.org or download buttons for missing ones). Add via picker or drag-and-drop:
+- German, German expanded or English CD (drive, folder, or `.iso`/`.bin`/`.img`/`.mdf` raw-sector image; of a `.cue` with several `.bin` files the first one)
 - prepared [free asset pack](https://github.com/maci0/holiday-free-data) folder
 - pure-original or pure-free installed game
 
-Complete sources replace incomplete ones; truncated images are rejected. Choose **Original** or **Free** per type:
+Complete sources replace incomplete ones; truncated images are rejected. With several CDs a list on this page selects the edition to install. Each one gets a folder of its own, and **Play** lists the installed ones by name, such as **Original, German expanded**:
+
+| Edition | Offered with |
+| --- | --- |
+| Both languages (default) | The English CD and a German one; German comes from the expanded CD if it is there |
+| German, 1996 | The German CD of 1996 and another one |
+| German expanded, 1997 | The expanded German CD and another one (default for two German CDs) |
+| English, 1997 | The English CD and a German one |
+
+The Japanese disc counts as an English CD.
+
+Choose **Original** or **Free** per type:
 
 | Type | Contents |
 | --- | --- |
@@ -58,18 +69,19 @@ Rules and texts determine languages:
 | Free | English and German |
 | Both original CDs | English and German |
 | Original English CD | English |
-| Original German CD | German (32-bit versions only) |
+| Original German CD, either edition | German (32-bit versions only) |
 
-Games lacking the launcher's language launch in their available language. Missing files on the chosen CD (e.g. extra ending movies on German CD) fall back to other sources. Target must be a new folder (defaults: `play\holiday-german`, `-english`, `-original`, `-free`, `-mixed`, with a number if it exists). An installation runs in `<target>.part` and gets its name when it is complete, so a cancelled, failed or killed one never counts as a game; `<target>.lock` keeps a second launcher away meanwhile.
+Games lacking the launcher's language launch in their available language. Missing files on the chosen CD (e.g. extra ending movies on German CD) fall back to other sources. Target must be a new folder (defaults: `play\holiday-german`, `-german-expanded`, `-english`, `-original`, `-free`, `-mixed`, with a number if it exists). An installation runs in `<target>.part` and gets its name when it is complete, so a cancelled, failed or killed one never counts as a game; `<target>.lock` keeps a second launcher away meanwhile.
 
 Linux CLI (`install.sh`, also accepts raw free-asset checkouts using Python, Pillow, FFmpeg and `DELPHI32`):
 
 ```sh
 launcher/install.sh play/holiday german.iso
 launcher/install.sh play/mixed german.iso ../holiday-free-data --rules=free --music=free
+launcher/install.sh play/expanded german.iso "expanded (Track 1).bin" english.iso --edition=expanded
 ```
 
-`launcher/free-iso.sh` builds `dist/holiday-free.iso` from a sibling free-asset checkout; `FreeUrl` in `MAINWIN.PAS` pins the release URL (override via `HOLIDAY_FREE_URL`). Windows CLI: `INSTALL.EXE play\holiday /from=D:\ /from=C:\free /rules=free` (no args prints usage).
+`launcher/free-iso.sh` builds `dist/holiday-free.iso` from a sibling free-asset checkout; `FreeUrl` in `MAINWIN.PAS` pins the release URL (override via `HOLIDAY_FREE_URL`). Windows CLI: `INSTALL.EXE play\holiday /from=D:\ /from=C:\free /rules=free`, also with `/edition=german`, `expanded`, `english` or `all` (no args prints usage).
 
 ## LAN lobby
 

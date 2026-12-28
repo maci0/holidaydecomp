@@ -21,7 +21,7 @@ def _select_english_blocks(source, english):
     def select(match):
         branches = re.split(r"(?m)^[ \t]*\{\$ELSE\}\n", match[1])
         return branches[0] if english else branches[1] if len(branches) == 2 else ""
-    return re.sub(r"(?ms)^[ \t]*\{\$IFDEF ENGLISH\}\n(.*?)^[ \t]*\{\$ENDIF\}\n", select, source)
+    return re.sub(r"(?ms)^[ \t]*\{\$IFDEF EXPANDED\}\n(.*?)^[ \t]*\{\$ENDIF\}\n", select, source)
 
 
 def _without_english_blocks(source):
@@ -149,7 +149,7 @@ class LogicalSegmentsTest(unittest.TestCase):
         self.assertEqual(len(extended[184:] + following), 64)
         self.assertEqual(mapping['FileEndMenuBoundsBytes'], 'DATMENU')
         self.assertEqual(mapping['EndMenuBoundsContinuationBytes'], 'DATMENU')
-        bound = '{$IFDEF ENGLISH}205{$ELSE}189{$ENDIF}'
+        bound = '{$IFDEF EXPANDED}205{$ELSE}189{$ENDIF}'
         self.assertIn('FileEndMenuBoundsBytes: array[0..' + bound + '] of Byte absolute DATMENU.FileEndMenuBoundsBytes;', compatibility)
         self.assertIn('b := FileEndMenuBoundsBytes[' + bound + '];', compatibility)
         self.assertEqual(total, gen_data.GAME_DATA_END - gen_data.GAME_DATA_START)

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""gen_functions_json.py: translate `tools/decompile.py`'s procedure inventory of both retail files into `src/<target>/function_structure.json` for `rebrew recommend`/`rebrew intake`.
+"""gen_functions_json.py: translate `tools/decompile.py`'s procedure inventory of the three retail files into `src/<target>/function_structure.json` for `rebrew recommend`/`rebrew intake`.
 
 * VA: `segment * 0x10000 + offset` (e.g. seg 7, `0x3AC` -> `MAIN.0x000703ac` in `src/rebrew-functions.toml`).
 * Names: `func_<va:08x>` (e.g. `func_000703ac`; no invented names).
 * Size: prologue-table span to next procedure.
 * Size of a segment's last procedure: the bytes in the file. The packer drops a final zero byte, which is the high half of `retf N`.
-* Scope: program segments only (German 0-24, English 0-25), without the VCL and data segments behind them.
+* Scope: program segments only (0-24 in the 1996 game, 0-25 in the 1997 ones), without the VCL and data segments behind them.
 
 Reviewed corrections live in `src/<target>/function_merges.toml` so that regeneration replays `extent_history` + sha256 deterministically: `[[merge]]` (head, tail, old/new sizes) for a body that discovery splits, `[[missing]]` (va, size) for one it overlooks and `[[retire]]` (va, size) for data it takes for one, each with timestamp and evidence.
 """
@@ -26,7 +26,7 @@ if str(ROOT / "tools") not in sys.path:
 import decompile  # noqa: E402
 
 # Target: the original file and the number of its program segments.
-TARGETS = {"main": ("holiday.exe", 25), "english": ("holiday_en.exe", 26)}
+TARGETS = {"main": ("holiday.exe", 25), "english": ("holiday_en.exe", 26), "erweitert": ("holiday_erw.exe", 26)}
 
 
 def va(segment: int, offset: int) -> int:

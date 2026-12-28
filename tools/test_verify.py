@@ -6,6 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+WIN32_BUILDS = (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "EXPANDED;ENGLISH;WIN32"),
+                ("HOLIDAY32X", "EXPANDED;ERWEITERT;WIN32"), ("HOLIDAYPLUS", "EXPANDED;ENGLISH;WIN32;PLUS"))
+
 
 class VerifyTest(unittest.TestCase):
     def test_comparison_status_is_preserved(self):
@@ -24,7 +27,7 @@ class VerifyTest(unittest.TestCase):
                     result = subprocess.run(["sh", str(root / "verify.sh")], env=env, check=False)
                     self.assertEqual(result.returncode, status)
 
-    def test_variant_builds_require_both_retail_matches(self):
+    def test_variant_builds_require_all_retail_matches(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             build = root / "build.sh"
@@ -52,7 +55,8 @@ esac
             env = os.environ | {"PATH": f"{root}:{os.environ['PATH']}", "DELPHI32": str(root / "sdk")}
             (root / "original").mkdir()
             (root / "dist").mkdir()
-            editions = [("holiday.exe", "HOLIDAY.EXE"), ("holiday_en.exe", "HOLIDAYE.EXE")]
+            editions = [("holiday.exe", "HOLIDAY.EXE"), ("holiday_en.exe", "HOLIDAYE.EXE"),
+                        ("holiday_erw.exe", "HOLIDAYX.EXE"), ("holiday_jp.exe", "HOLIDAYJ.EXE")]
             for original, packaged in editions:
                 (root / "original" / original).write_bytes(b"retail")
                 (root / "dist" / packaged).write_bytes(b"retail")
@@ -67,8 +71,7 @@ esac
 
             subprocess.run([build, "win32"], env=env, check=True)
             self.assertTrue((root / "win32-prepared").exists())
-            for name, defines in (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "ENGLISH;WIN32"),
-                                  ("HOLIDAYPLUS", "ENGLISH;WIN32;PLUS")):
+            for name, defines in WIN32_BUILDS:
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
 
@@ -89,8 +92,7 @@ esac
             docker.chmod(0o755)
             docker_env = {k: v for k, v in env.items() if k != "DELPHI32"}
             subprocess.run([build, "win32"], env=docker_env, check=True)
-            for name, defines in (("HOLIDAY32", "WIN32"), ("HOLIDAY32E", "ENGLISH;WIN32"),
-                                  ("HOLIDAYPLUS", "ENGLISH;WIN32;PLUS")):
+            for name, defines in WIN32_BUILDS:
                 options = (root / f"dist/{name}.EXE").read_text().splitlines()
                 self.assertIn(f"-D{defines}", options)
                 self.assertIn(r"-UZ:\opt\bcc56\LIB\Obj", options)

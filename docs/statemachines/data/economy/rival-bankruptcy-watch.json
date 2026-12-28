@@ -134,14 +134,14 @@
       "to": "done",
       "guard": "lanMatch != 0",
       "doc": "PLUS (experimental): a LAN match skips the phase.",
-      "src": "ABRECHNE.PAS:1918"
+      "src": "ABRECHNE.PAS:1957"
     },
     {
       "from": "start",
       "to": "scan-rivals",
       "guard": "lanMatch == 0",
       "doc": "Retail path.",
-      "src": "ABRECHNE.PAS:1924"
+      "src": "ABRECHNE.PAS:1963"
     },
     {
       "from": "scan-rivals",
@@ -155,7 +155,7 @@
         "ArmTimedEvent"
       ],
       "doc": "A newly broke rival: a liquidation timed event is armed with price PropertyValue div 5 * 3 + 1000; it later opens auction selector 22.",
-      "src": "ABRECHNE.PAS:1927"
+      "src": "ABRECHNE.PAS:1966"
     },
     {
       "from": "scan-rivals",
@@ -163,20 +163,20 @@
       "event": "next-rival",
       "guard": "!(rivalBroke != 0 && issued == 0)",
       "doc": "Rival solvent or already handled.",
-      "src": "ABRECHNE.PAS:1925"
+      "src": "ABRECHNE.PAS:1964"
     },
     {
       "from": "scan-rivals",
       "to": "milestones",
       "doc": "All rivals visited.",
-      "src": "ABRECHNE.PAS:1931"
+      "src": "ABRECHNE.PAS:1973"
     },
     {
       "from": "milestones",
       "to": "done",
       "guard": "milestonesOn == 0",
       "doc": "Milestones off for this game.",
-      "src": "ABRECHNE.PAS:1931"
+      "src": "ABRECHNE.PAS:1973"
     },
     {
       "from": "milestones",
@@ -186,7 +186,7 @@
         "ArmTimedEvent"
       ],
       "doc": "Above 100000 with event 12 pending: arm it.",
-      "src": "ABRECHNE.PAS:1937"
+      "src": "ABRECHNE.PAS:1979"
     },
     {
       "from": "milestones",
@@ -196,7 +196,7 @@
         "ArmTimedEvent"
       ],
       "doc": "Event 12 done, above 1000000 with event 16 pending.",
-      "src": "ABRECHNE.PAS:1941"
+      "src": "ABRECHNE.PAS:1983"
     },
     {
       "from": "milestones",
@@ -206,19 +206,20 @@
         "ArmTimedEvent"
       ],
       "doc": "Events 12 and 16 done, above 10000000 with 18 pending.",
-      "src": "ABRECHNE.PAS:1945"
+      "src": "ABRECHNE.PAS:1987"
     },
     {
       "from": "milestones",
       "to": "done",
       "guard": "milestonesOn != 0 && !(netWorth > 100000 && ev12 != 0) && !(netWorth > 1000000 && ev12 == 0 && ev16 != 0) && !(netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0)",
       "doc": "No milestone applies.",
-      "src": "ABRECHNE.PAS:1935"
+      "src": "ABRECHNE.PAS:1977"
     }
   ],
   "notes": [
     "ArmTimedEvent lives in the shared TIMEEVNT unit.",
     "The milestone tests nest: the higher threshold is checked only in the else branch of a pending lower one, so at most one milestone arms per month.",
-    "The player's own bankruptcy is not handled here; it is a loss condition in scenario-outcome-check."
+    "The player's own bankruptcy is not handled here; it is a loss condition in scenario-outcome-check.",
+    "The expanded German game (ERWEITERT) arms one liquidation auction for each pass; a second bankrupt rival waits for the next one."
   ]
 }

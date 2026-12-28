@@ -198,70 +198,70 @@
   "transitions": [
     {
       "to": "file-menu",
-      "src": "DATMENU.PAS:1060",
+      "src": "DATMENU.PAS:1087",
       "doc": "Open the in-game File dialog.",
       "from": "idle",
       "event": "file-menu"
     },
     {
       "to": "startup-map-loader",
-      "src": "LADEN.PAS:298",
+      "src": "LADEN.PAS:311",
       "doc": "Open the picker from startup.",
       "from": "idle",
       "event": "startup-map-loader"
     },
     {
       "to": "retail-save-stream",
-      "src": "MONITOR.PAS:1484",
+      "src": "MONITOR.PAS:1513",
       "doc": "Inspect the retail full-game save and load record sequence.",
       "from": "idle",
       "event": "retail-save-stream"
     },
     {
       "to": "news-monitor-playback",
-      "src": "MONITOR.PAS:817",
+      "src": "MONITOR.PAS:830",
       "doc": "Inspect news history, speech timing and video playback.",
       "from": "idle",
       "event": "news-monitor-playback"
     },
     {
       "to": "terrain-export",
-      "src": "MONITOR.PAS:1622",
+      "src": "MONITOR.PAS:1652",
       "doc": "Inspect the terrain export record sequence.",
       "from": "idle",
       "event": "terrain-export"
     },
     {
       "to": "core-state-stream",
-      "src": "STATEIO.PAS:173",
+      "src": "STATEIO.PAS:176",
       "doc": "Inspect the core record traversal inside full-game persistence.",
       "from": "idle",
       "event": "core-state-stream"
     },
     {
       "to": "lan-save-replacement",
-      "src": "MONITOR.PAS:1561",
+      "src": "MONITOR.PAS:1590",
       "doc": "Inspect the multiplayer save replacement path.",
       "from": "idle",
       "event": "lan-save-replacement"
     },
     {
       "to": "lan-save-restore",
-      "src": "MONITOR.PAS:1358",
+      "src": "MONITOR.PAS:1386",
       "doc": "Inspect the multiplayer save restore path.",
       "from": "idle",
       "event": "lan-save-restore"
     },
     {
       "to": "game-resources",
-      "src": "GAMELOAD.PAS:305",
+      "src": "GAMELOAD.PAS:318",
       "doc": "Inspect loading and releasing the English game resources.",
       "from": "idle",
       "event": "game-resources"
     },
     {
       "to": "window-state-restore",
-      "src": "SESSION.PAS:235",
+      "src": "SESSION.PAS:241",
       "doc": "Inspect the shared window state table restore.",
       "from": "idle",
       "event": "window-state-restore"

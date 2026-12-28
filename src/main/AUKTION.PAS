@@ -107,7 +107,7 @@ procedure WriteAuctionState(var StateFile: file);
 
 implementation
 
-{$IFDEF ENGLISH}
+{$IFDEF EXPANDED}
 uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}
   WINPROCS, DATEN, BAUMENU, SCHIRM, ENDE, WASNUN, SABOTAGE, GFX, INFOBOXU, KOMPASS, MONITOR,
   LADEN, WAVEFX, GELDMENU, WORLDOBJ, ANIM, SOUND, BAUEN, MAP;
@@ -140,6 +140,7 @@ var
 
 {$F-}
 { ADDRESS: ENGLISH 0x00051112 }
+{ ADDRESS: ERWEITERT 0x00051112 }
 { ADDRESS: MAIN 0x000501d4 }
 function PointInAuctionRegion(X, Y: Integer; RegionIndex: ShortInt): Boolean;
 begin
@@ -151,6 +152,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0005115f }
+{ ADDRESS: ERWEITERT 0x0005115f }
 { ADDRESS: MAIN 0x00050221 }
 procedure DrawAuctionAnimationFrame;
 begin
@@ -204,6 +206,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000513b4 }
+{ ADDRESS: ERWEITERT 0x000513b4 }
 { ADDRESS: MAIN 0x00050476 }
 procedure CloseAuctionWindow;
 begin
@@ -231,6 +234,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x000514e1 }
+{ ADDRESS: ERWEITERT 0x000514e1 }
 { ADDRESS: MAIN 0x000505a3 }
 procedure DrawAuctionBidPanel(Bidder: Integer);
 begin
@@ -277,6 +281,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x000517ea }
+{ ADDRESS: ERWEITERT 0x000517ea }
 { ADDRESS: MAIN 0x000508ac }
 procedure ScheduleAuction(Selector, Amount: LongInt);
 var
@@ -293,6 +298,7 @@ end;
 
 {$F-}
 { ADDRESS: ENGLISH 0x00051825 }
+{ ADDRESS: ERWEITERT 0x00051825 }
 { ADDRESS: MAIN 0x000508e7 }
 procedure SettleWinningAuctionBid;
 var
@@ -403,6 +409,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00051bc0 }
+{ ADDRESS: ERWEITERT 0x00051bc0 }
 { ADDRESS: MAIN 0x00050c82 }
 procedure ResolveAuctionWithComputerBid;
 var
@@ -434,6 +441,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00051d1c }
+{ ADDRESS: ERWEITERT 0x00051d1c }
 { ADDRESS: MAIN 0x00050dde }
 procedure BeginAuction(Selector, Amount: LongInt);
 var
@@ -570,6 +578,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0005252d }
+{ ADDRESS: ERWEITERT 0x0005252d }
 { ADDRESS: MAIN 0x000515ef }
 procedure RaiseAuctionBid(Bidder: Integer);
 var
@@ -629,6 +638,7 @@ end;
 {$F+}
 
 { ADDRESS: ENGLISH 0x0005284b }
+{ ADDRESS: ERWEITERT 0x0005284b }
 { ADDRESS: MAIN 0x0005190d }
 procedure TAuktionsform.Timer1Timer(Sender: TObject);
 begin
@@ -638,6 +648,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0005287e }
+{ ADDRESS: ERWEITERT 0x0005287e }
 { ADDRESS: MAIN 0x00051940 }
 procedure TAuktionsform.Timer2Timer(Sender: TObject);
 begin
@@ -649,6 +660,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x000528b1 }
+{ ADDRESS: ERWEITERT 0x000528b1 }
 { ADDRESS: MAIN 0x00051973 }
 procedure TAuktionsform.Timer3Timer(Sender: TObject);
 var
@@ -706,6 +718,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00052ab5 }
+{ ADDRESS: ERWEITERT 0x00052ab5 }
 { ADDRESS: MAIN 0x00051b77 }
 procedure TAuktionsform.leisteMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -735,6 +748,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00052b8b }
+{ ADDRESS: ERWEITERT 0x00052b8b }
 { ADDRESS: MAIN 0x00051c4d }
 procedure TAuktionsform.leisteMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 var
@@ -753,6 +767,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00052c1e }
+{ ADDRESS: ERWEITERT 0x00052c1e }
 { ADDRESS: MAIN 0x00051ce0 }
 procedure TAuktionsform.leisteMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -779,6 +794,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00052d61 }
+{ ADDRESS: ERWEITERT 0x00052d61 }
 { ADDRESS: MAIN 0x00051e23 }
 procedure TAuktionsform.knopfimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -852,6 +868,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053146 }
+{ ADDRESS: ERWEITERT 0x00053146 }
 { ADDRESS: MAIN 0x00052208 }
 procedure TAuktionsform.knopfimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
@@ -890,6 +907,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053387 }
+{ ADDRESS: ERWEITERT 0x00053387 }
 { ADDRESS: MAIN 0x00052449 }
 procedure LoadAuctionTextResources;
 var
@@ -915,6 +933,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x0005342f }
+{ ADDRESS: ERWEITERT 0x0005342f }
 { ADDRESS: MAIN 0x000524f1 }
 procedure FreeAuctionTextResources;
 begin
@@ -922,6 +941,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053444 }
+{ ADDRESS: ERWEITERT 0x00053444 }
 { ADDRESS: MAIN 0x00052506 }
 procedure ReadAuctionState(var StateFile: file);
 begin
@@ -941,6 +961,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053532 }
+{ ADDRESS: ERWEITERT 0x00053532 }
 { ADDRESS: MAIN 0x000525f4 }
 procedure WriteAuctionState(var StateFile: file);
 begin
@@ -960,6 +981,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00053620 }
+{ ADDRESS: ERWEITERT 0x00053620 }
 { ADDRESS: MAIN 0x000526e4 }
 procedure TAuktionsform.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
@@ -971,7 +993,7 @@ begin
           CloseAuctionWindow;
           ResolveAuctionWithComputerBid;
         end;
-{$IFNDEF ENGLISH}
+{$IFNDEF EXPANDED}
       VK_RETURN:
         if (DATEN.GameFeatureFlags[DATEN.FeatureAuctionStartPrompt] <> 0) and not Auction.Active then
         begin

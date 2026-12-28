@@ -427,6 +427,7 @@ begin
   Entry(18 * SectorBytes + 38, 'TEXTE', 20, SectorBytes, True);
   Entry(19 * SectorBytes, 'MODATYP.DAT;1', 21, MarkSizes[atRules], False);
   Entry(20 * SectorBytes, 'START.TXT;1', 22, 5, False);
+  ForceDirectories(ExtractFileDir(Name));
   Stream := TFileStream.Create(Name, fmCreate);
   Stream.WriteBuffer(Image, Sectors * SectorBytes);
   Stream.Free;
@@ -471,7 +472,7 @@ end;
 
 procedure CheckPrograms;
 const
-  Names: array[0..3] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
+  Names: array[0..4] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32X.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
   { 2020 as a DOS date. }
   Oldest = (2020 - 1980) shl 25;
 var
@@ -606,6 +607,12 @@ begin
     Check(BuildTitle(Base + '\two', gbGerman16) = '16-bit Classic, English', 'English retail program');
     Check(HasLanguage(Base + '\two', gbGerman16, False) and not HasLanguage(Base + '\two', gbGerman16, True),
       'English retail language');
+    MakeFile(Base + '\two\HOLIDAY.EXE', JapaneseRetailBytes);
+    Check((BuildTitle(Base + '\two', gbGerman16) = '16-bit Classic, English') and
+      HasLanguage(Base + '\two', gbGerman16, False), 'the program of the Japanese CD');
+    MakeFile(Base + '\two\HOLIDAY.EXE', ExpandedRetailBytes);
+    Check((BuildTitle(Base + '\two', gbGerman16) = '16-bit Classic, German expanded') and
+      HasLanguage(Base + '\two', gbGerman16, True), 'the program of the expanded German CD');
     { Games of 0.26.0 and 0.30.0 whose program had another name. }
     MakeFile(Base + '\lan\' + OldPrograms[0], 9);
     MakeFile(Base + '\lan\setup.dat', 9);
@@ -872,6 +879,126 @@ begin
     RemoveTree(Base);
   end;
   Check(not DirectoryExists(Base), 'mix: removed folder');
+end;
+
+procedure MakeText(const Name, Text: string);
+begin
+  ForceDirectories(ExtractFileDir(Name));
+  with TFileStream.Create(Name, fmCreate) do
+  try
+    WriteBuffer(Text[1], Length(Text));
+  finally
+    Free;
+  end;
+end;
+
+{ A CD of 1997, whose texts name themselves in the language they are in. }
+procedure MakeExpanded(const Folder: string; German: Boolean);
+const
+  Tables: array[0..3] of string = ('SZENARIO.TXT', 'SCHLUSS.TXT', 'SONSTIGE.TXT', 'HIGHSCO2.TXT');
+  Marks: array[Boolean] of string = ('english', 'deutsch');
+  Starts: array[Boolean] of string = ('A game by:', 'Ein Spiel von:');
+var
+  I: Integer;
+begin
+  MakeSource(Folder, False);
+  MakeText(Folder + '\TEXTE\START.TXT', '1.0'#13#10 + Starts[German] + #13#10);
+  MakeFile(Folder + '\UPGRADE\DATWIN1D.BMP', 5);
+  for I := Low(Tables) to High(Tables) do MakeText(Folder + '\UPGRADE\' + Tables[I], Marks[German]);
+  if German then MakeFile(Folder + '\SPRADEU1\ALARM.WAV', 5) else MakeFile(Folder + '\SPRACHE1\ALARM.WAV', 5);
+end;
+
+{ The CDs of 1996 and 1997 side by side, and which of them a game is made from. }
+procedure CheckEditions;
+const
+  Languages: array[TEdition] of string = ('English, Deutsch', 'Deutsch', 'Deutsch', 'English');
+  Names: array[TEdition] of string = ('original', 'german', 'german-expanded', 'english');
+  CDs: array[TEdition] of string = ('both CDs', 'German CD', 'German expanded CD', 'English CD');
+  { The CD of 1997 also has every file of the German game of 1996. }
+  Classics: array[TEdition] of TBuilds = ([gbEnglish32], [gbGerman32], [gbExpanded32, gbGerman32], [gbEnglish32]);
+var
+  Buffer: array[0..MAX_PATH] of Char;
+  Base, Folder, Lack: string;
+  Installer: TInstaller;
+  Quiet: TQuiet;
+  Games: TGames;
+  Edition: TEdition;
+  Build: TBuild;
+  Info: TGame;
+  Game: Integer;
+begin
+  GetTempPath(SizeOf(Buffer), Buffer);
+  Base := WithSlash(Buffer) + 'launched' + IntToStr(GetCurrentProcessId);
+  Installer := TInstaller.Create;
+  Installer.AddPrograms := AddTestPrograms;
+  Quiet := TQuiet.Create;
+  try
+    MakeSource(Base + '\german', False);
+    MakeText(Base + '\german\TEXTE\START.TXT', '1.0'#13#10'Ein Spiel von:'#13#10);
+    MakeFile(Base + '\german\SPRADEU1\ALARM.WAV', 5);
+    MakeExpanded(Base + '\expanded', True);
+    MakeExpanded(Base + '\english', False);
+    Check(Installer.Add(Base + '\german') = skGerman, 'edition: the German CD of 1996');
+    Check(Installer.Add(Base + '\expanded') = skExpanded, 'edition: the German CD of 1997');
+    Check((Installer.Languages(AllAssets) = 'Deutsch') and (Installer.ShortName(AllAssets) = 'german-expanded'),
+      'edition: the newer German CD is the better one');
+    Check(Installer.Add(Base + '\english') = skEnglish, 'edition: the English CD');
+    SetLength(Games, Ord(High(TEdition)) + 1);
+    for Edition := Low(TEdition) to High(TEdition) do
+    begin
+      Installer.Edition := Edition;
+      Lack := 'edition ' + EditionNames[Edition] + ': ';
+      Check(Installer.Languages(AllAssets) = Languages[Edition], Lack + 'languages');
+      Check(Installer.ShortName(AllAssets) = Names[Edition], Lack + 'folder name');
+      Check(Installer.Problem('', AllAssets) = '', Lack + Installer.Problem('', AllAssets));
+      Folder := Base + '\play\' + Names[Edition];
+      Installer.Install('', Folder, AllAssets, Quiet.Progress);
+      for Build := gbPlus to gbGerman32 do MakeFile(Folder + '\' + Builds[Build].FileName, 9);
+      Info := Survey(Folder);
+      Games[Ord(Edition)] := Info;
+      Check(DataTitle(Info.Data) = CDs[Edition], Lack + DataTitle(Info.Data));
+      for Build := gbEnglish32 to gbGerman32 do
+        Check((Info.Missing[Build] = '') = (Build in Classics[Edition]), Lack + Builds[Build].Title);
+      Check(((gbPlus in Info.German) = (Edition <> edEnglish)) and
+        ((gbPlus in Info.English) = (Edition in [edAll, edEnglish])), Lack + 'languages of the game');
+      Check(FileExists(Folder + '\UPGRADE\SZENARIO.TXT') = (Edition <> edGerman), Lack + 'the scenarios of 1997');
+      Check(FileExists(Folder + '\DEUTSCH\SZENARIO.TXT') = (Edition = edAll), Lack + 'a second language');
+    end;
+    { The German texts are those of the German CD, not a table with English rows. }
+    with TFileStream.Create(Base + '\play\original\DEUTSCH\SZENARIO.TXT', fmOpenRead) do
+    try
+      SetLength(Lack, Size);
+      ReadBuffer(Lack[1], Size);
+    finally
+      Free;
+    end;
+    Check(Lack = 'deutsch', 'edition: German scenarios');
+    Check(GameName(Games[Ord(edExpanded)]) = 'Original, German expanded', 'edition: name of the game');
+    { Each edition finds its own game, whatever language the window has. }
+    for Edition := edGerman to edEnglish do
+    begin
+      Installer.Edition := Edition;
+      Check((Installer.Choose(Games, 0, AllAssets, gbPlus, False, Game, Lack) = chInstalled) and (Game = Ord(Edition)),
+        'edition ' + EditionNames[Edition] + ': installed');
+    end;
+    Installer.Edition := edExpanded;
+    Check(Installer.Choose(Copy(Games, 0, 2), 0, AllAssets, gbPlus, True, Game, Lack) = chNew, 'edition: another one is no substitute');
+    Installer.Remove(skExpanded);
+    Check(not Installer.HasOriginal and (Installer.Choose(nil, -1, AllAssets, gbPlus, True, Game, Lack) = chNoOriginal),
+      'edition: without its CD');
+    Installer.Edition := edAll;
+    { The image of a CD with music has a file for each track. }
+    MakeImage(Base + '\tracks\CD (Track 1).bin', 23);
+    MakeFile(Base + '\tracks\CD (Track 2).bin', 2352);
+    Check(SourceKind(Base + '\tracks') = -1, 'edition: which track has the files');
+    MakeText(Base + '\tracks\CD.cue', 'FILE "CD (Track 1).bin" BINARY'#13#10'  TRACK 01 MODE1/2048'#13#10 +
+      '    INDEX 01 00:00:00'#13#10'FILE "CD (Track 2).bin" BINARY'#13#10'  TRACK 02 AUDIO'#13#10'    INDEX 01 00:00:00'#13#10);
+    Check(SourceKind(Base + '\tracks') = Ord(skGerman), 'edition: the folder of a cue sheet');
+  finally
+    Quiet.Free;
+    Installer.Free;
+    RemoveTree(Base);
+  end;
 end;
 
 var
@@ -1411,6 +1538,7 @@ begin
     AddTestPrograms(Base + '\games\one');
     AddTestPrograms(Base + '\games\two');
     PrepareFolder(Base + '\games\one');
+    MakeExpanded(Base + '\cds\expanded', True);
     PrepareFolder(Base + '\games\two');
     SetEnvironmentVariable('APPDATA', PChar(Base));
     SetEnvironmentVariable('LOCALAPPDATA', PChar(Base));
@@ -1533,6 +1661,26 @@ begin
     Check(Item(fkTab, 'Installieren').Checked, 'a dropped folder opens the installation');
     Settle;
     Item(fkQuiet, 'Entfernen');
+    { With a second CD the page asks which edition to install. }
+    Drop(Base + '\cds\expanded');
+    Settle;
+    if not Item(fkChoice, 'Original').Checked then Click(Item(fkChoice, 'Original'), 1, 'original files to install');
+    Check(Item(fkDrop, '').Caption = 'Deutsch erweitert, 1997', 'the better edition: ' + Item(fkDrop, '').Caption);
+    Item(fkDrop, '').SetFocus;
+    Key(VK_SPACE);
+    Key(VK_UP);
+    Key(VK_RETURN);
+    Check(Item(fkDrop, '').Caption = 'Deutsch, 1996', 'the other edition: ' + Item(fkDrop, '').Caption);
+    Click(Item(fkChoice, 'Mischen'), 1, 'a mix of an edition');
+    Click(Item(fkChoice, 'Original'), 1, 'the whole edition');
+    for I := 0 to Form.ComponentCount - 1 do
+      if (Form.Components[I] is TFlat) and TFlat(Form.Components[I]).Visible and
+        (TFlat(Form.Components[I]).Caption = 'Entfernen') and (Form.Components[I].Tag = Ord(skExpanded)) then
+        Click(TFlat(Form.Components[I]), 2, 'a removed CD');
+    for I := 0 to Form.ComponentCount - 1 do
+      Check(not (Form.Components[I] is TFlat) or (TFlat(Form.Components[I]).Kind <> fkDrop) or
+        not TFlat(Form.Components[I]).Visible, 'one CD leaves no choice of an edition');
+    Settle;
     { Clearing a focused install target path does not snap back while editing. }
     Name := nil;
     for I := Form.ComponentCount - 1 downto 0 do
@@ -1593,6 +1741,7 @@ begin
     CheckTunnel;
     CheckData;
     CheckMixes;
+    CheckEditions;
     CheckProtocol;
     CheckWindow;
   except

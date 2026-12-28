@@ -16,7 +16,7 @@ procedure ReadMidiStateHook(var StateFile: file);
 
 implementation
 uses {$IFDEF PLUS}WINDOWS, {$ENDIF}MMSYSTEM, MPLAYER, DUMMY, BACKGROU, DATEN,
-  {$IFDEF ENGLISH}COMMONTX{$ELSE}MAPCURS{$ENDIF}, SCHLUSS, MAP;
+  {$IFDEF EXPANDED}COMMONTX{$ELSE}MAPCURS{$ENDIF}, SCHLUSS, MAP;
 
 const
   InitialSavedMusicPosition = 12345;
@@ -26,6 +26,7 @@ var
   Playlist: SCHLUSS.TMidiPlaylistNamesView absolute SCHLUSS.Data3000;
 
 { ADDRESS: ENGLISH 0x00023b21 }
+{ ADDRESS: ERWEITERT 0x00023b33 }
 { ADDRESS: MAIN 0x000335f0 }
 procedure SetMidiOutputVolume(VolumePercent: LongInt);
 var
@@ -84,6 +85,7 @@ end;
 {$ENDIF}
 
 { ADDRESS: ENGLISH 0x00023baf }
+{ ADDRESS: ERWEITERT 0x00023bc1 }
 { ADDRESS: MAIN 0x0003367e }
 procedure UpdateMidiPlayback;
 var
@@ -133,6 +135,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023d0f }
+{ ADDRESS: ERWEITERT 0x00023d21 }
 { ADDRESS: MAIN 0x000337de }
 procedure ResetMidiPlaylist;
 var
@@ -146,6 +149,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023d45 }
+{ ADDRESS: ERWEITERT 0x00023d57 }
 { ADDRESS: MAIN 0x00033814 }
 procedure CloseMidiPlayer;
 begin
@@ -162,6 +166,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023d81 }
+{ ADDRESS: ERWEITERT 0x00023d93 }
 { ADDRESS: MAIN 0x00033850 }
 procedure StartMusicPlayback;
 begin
@@ -183,6 +188,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023df6 }
+{ ADDRESS: ERWEITERT 0x00023e08 }
 { ADDRESS: MAIN 0x000338c5 }
 procedure StopMusicPlayback;
 begin
@@ -200,6 +206,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023e27 }
+{ ADDRESS: ERWEITERT 0x00023e39 }
 { ADDRESS: MAIN 0x000338f6 }
 procedure WriteMidiStateHook(var StateFile: file);
 begin
@@ -207,6 +214,7 @@ begin
 end;
 
 { ADDRESS: ENGLISH 0x00023e2e }
+{ ADDRESS: ERWEITERT 0x00023e40 }
 { ADDRESS: MAIN 0x000338fd }
 procedure ReadMidiStateHook(var StateFile: file);
 begin

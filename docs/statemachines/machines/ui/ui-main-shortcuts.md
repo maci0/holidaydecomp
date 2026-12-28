@@ -35,7 +35,7 @@ stateDiagram-v2
     s0 --> s0: mode-21 [mods == 0]
     s0 --> s0: mode-22 [mods == 0]
     s0 --> s0: f1 [mods == 0]
-    s0 --> s0: f2 [mods == 0 && (!english || scenario != 10)]
+    s0 --> s0: f2 [mods == 0 && (!expanded || scenario != 10)]
     s0 --> s0: f3 [mods == 0]
     s0 --> s0: f4 [mods == 0]
     s0 --> s0: f5 [mods == 0]
@@ -46,7 +46,7 @@ stateDiagram-v2
     s0 --> s0: f10 [mods == 0]
     s0 --> s0: f11 [mods == 0]
     s0 --> s0: f12 [mods == 0]
-    s0 --> s0: f2 [mods == 0 && english && scenario == 10]
+    s0 --> s0: f2 [mods == 0 && expanded && scenario == 10]
     s0 --> s0: pan-southwest [mods == 0 && !pointerShift]
     s0 --> s0: pan-southwest [mods == 1 && !pointerShift]
     s0 --> s0: pan-south [mods == 0 && !pointerShift]
@@ -81,53 +81,53 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | quit-key | `mods == 0 && !quitBusy` | Quit requested | Show the quit form on Escape or Q if a quit is not underway. |  |  | [`SCHIRM.PAS:1737`](../../../../src/main/SCHIRM.PAS#L1737) |
-| 1 | Ready | f4 | `mods == 2 && !quitBusy` | Quit requested | Consume Alt+F4 as 255 and show the quit form when allowed. | `keyResult = 255` |  | [`SCHIRM.PAS:1802`](../../../../src/main/SCHIRM.PAS#L1802) |
-| 2 | Ready | f4 | `mods == 2 && quitBusy` | Ready | Consume Alt+F4 even while the quit form is already busy. | `keyResult = 255` |  | [`SCHIRM.PAS:1800`](../../../../src/main/SCHIRM.PAS#L1800) |
-| 3 | Ready | mode-0 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 0. | `modeIndex = 0` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1738`](../../../../src/main/SCHIRM.PAS#L1738) |
-| 4 | Ready | mode-1 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 1. | `modeIndex = 1` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1740`](../../../../src/main/SCHIRM.PAS#L1740) |
-| 5 | Ready | mode-2 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 2. | `modeIndex = 2` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1741`](../../../../src/main/SCHIRM.PAS#L1741) |
-| 6 | Ready | mode-3 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 3. | `modeIndex = 3` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1742`](../../../../src/main/SCHIRM.PAS#L1742) |
-| 7 | Ready | mode-4 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 4. | `modeIndex = 4` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1743`](../../../../src/main/SCHIRM.PAS#L1743) |
-| 8 | Ready | mode-5 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 5. | `modeIndex = 5` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1744`](../../../../src/main/SCHIRM.PAS#L1744) |
-| 9 | Ready | mode-6 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 6. | `modeIndex = 6` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1745`](../../../../src/main/SCHIRM.PAS#L1745) |
-| 10 | Ready | mode-7 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 7. | `modeIndex = 7` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1746`](../../../../src/main/SCHIRM.PAS#L1746) |
-| 11 | Ready | mode-8 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 8. | `modeIndex = 8` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1747`](../../../../src/main/SCHIRM.PAS#L1747) |
-| 12 | Ready | mode-21 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 21. | `modeIndex = 21` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1748`](../../../../src/main/SCHIRM.PAS#L1748) |
-| 13 | Ready | mode-22 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 22. | `modeIndex = 22` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1750`](../../../../src/main/SCHIRM.PAS#L1750) |
-| 14 | Ready | f1 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 9. | `modeIndex = 9` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1751`](../../../../src/main/SCHIRM.PAS#L1751) |
-| 15 | Ready | f2 | `mods == 0 && (!english \|\| scenario != 10)` | Ready | Dispatch the mode bar toggle for item 10. | `modeIndex = 10` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1756`](../../../../src/main/SCHIRM.PAS#L1756) |
-| 16 | Ready | f3 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 11. | `modeIndex = 11` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1757`](../../../../src/main/SCHIRM.PAS#L1757) |
-| 17 | Ready | f4 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 12. | `modeIndex = 12` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1758`](../../../../src/main/SCHIRM.PAS#L1758) |
-| 18 | Ready | f5 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 13. | `modeIndex = 13` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1759`](../../../../src/main/SCHIRM.PAS#L1759) |
-| 19 | Ready | f6 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 14. | `modeIndex = 14` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1760`](../../../../src/main/SCHIRM.PAS#L1760) |
-| 20 | Ready | f7 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 15. | `modeIndex = 15` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1761`](../../../../src/main/SCHIRM.PAS#L1761) |
-| 21 | Ready | f8 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 16. | `modeIndex = 16` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1762`](../../../../src/main/SCHIRM.PAS#L1762) |
-| 22 | Ready | f9 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 17. | `modeIndex = 17` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1763`](../../../../src/main/SCHIRM.PAS#L1763) |
-| 23 | Ready | f10 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 18. | `modeIndex = 18` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1764`](../../../../src/main/SCHIRM.PAS#L1764) |
-| 24 | Ready | f11 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 19. | `modeIndex = 19` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1765`](../../../../src/main/SCHIRM.PAS#L1765) |
-| 25 | Ready | f12 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 20. | `modeIndex = 20` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1766`](../../../../src/main/SCHIRM.PAS#L1766) |
-| 26 | Ready | f2 | `mods == 0 && english && scenario == 10` | Ready | Skip menu item 10 in English scenario 10. |  |  | [`SCHIRM.PAS:1754`](../../../../src/main/SCHIRM.PAS#L1754) |
-| 27 | Ready | pan-southwest | `mods == 0 && !pointerShift` | Ready | Pan southwest by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-2, 2)` | [`SCHIRM.PAS:1767`](../../../../src/main/SCHIRM.PAS#L1767) |
-| 28 | Ready | pan-southwest | `mods == 1 && !pointerShift` | Ready | Pan southwest by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-6, 6)` | [`SCHIRM.PAS:1787`](../../../../src/main/SCHIRM.PAS#L1787) |
-| 29 | Ready | pan-south | `mods == 0 && !pointerShift` | Ready | Pan south by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, 2)` | [`SCHIRM.PAS:1768`](../../../../src/main/SCHIRM.PAS#L1768) |
-| 30 | Ready | pan-south | `mods == 1 && !pointerShift` | Ready | Pan south by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, 6)` | [`SCHIRM.PAS:1788`](../../../../src/main/SCHIRM.PAS#L1788) |
-| 31 | Ready | pan-southeast | `mods == 0 && !pointerShift` | Ready | Pan southeast by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(2, 2)` | [`SCHIRM.PAS:1769`](../../../../src/main/SCHIRM.PAS#L1769) |
-| 32 | Ready | pan-southeast | `mods == 1 && !pointerShift` | Ready | Pan southeast by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(6, 6)` | [`SCHIRM.PAS:1789`](../../../../src/main/SCHIRM.PAS#L1789) |
-| 33 | Ready | pan-west | `mods == 0 && !pointerShift` | Ready | Pan west by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-2, 0)` | [`SCHIRM.PAS:1770`](../../../../src/main/SCHIRM.PAS#L1770) |
-| 34 | Ready | pan-west | `mods == 1 && !pointerShift` | Ready | Pan west by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-6, 0)` | [`SCHIRM.PAS:1790`](../../../../src/main/SCHIRM.PAS#L1790) |
-| 35 | Ready | pan-east | `mods == 0 && !pointerShift` | Ready | Pan east by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(2, 0)` | [`SCHIRM.PAS:1771`](../../../../src/main/SCHIRM.PAS#L1771) |
-| 36 | Ready | pan-east | `mods == 1 && !pointerShift` | Ready | Pan east by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(6, 0)` | [`SCHIRM.PAS:1791`](../../../../src/main/SCHIRM.PAS#L1791) |
-| 37 | Ready | pan-northwest | `mods == 0 && !pointerShift` | Ready | Pan northwest by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-2, -2)` | [`SCHIRM.PAS:1772`](../../../../src/main/SCHIRM.PAS#L1772) |
-| 38 | Ready | pan-northwest | `mods == 1 && !pointerShift` | Ready | Pan northwest by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-6, -6)` | [`SCHIRM.PAS:1792`](../../../../src/main/SCHIRM.PAS#L1792) |
-| 39 | Ready | pan-north | `mods == 0 && !pointerShift` | Ready | Pan north by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, -2)` | [`SCHIRM.PAS:1773`](../../../../src/main/SCHIRM.PAS#L1773) |
-| 40 | Ready | pan-north | `mods == 1 && !pointerShift` | Ready | Pan north by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, -6)` | [`SCHIRM.PAS:1793`](../../../../src/main/SCHIRM.PAS#L1793) |
-| 41 | Ready | pan-northeast | `mods == 0 && !pointerShift` | Ready | Pan northeast by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(2, -2)` | [`SCHIRM.PAS:1774`](../../../../src/main/SCHIRM.PAS#L1774) |
-| 42 | Ready | pan-northeast | `mods == 1 && !pointerShift` | Ready | Pan northeast by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(6, -6)` | [`SCHIRM.PAS:1794`](../../../../src/main/SCHIRM.PAS#L1794) |
-| 43 | Ready | rotate-next | `mods == 0` | Ready | Apply the next map-facing table entry and refresh the compass. |  | `RotateMapAndRefreshCompass` | [`SCHIRM.PAS:1775`](../../../../src/main/SCHIRM.PAS#L1775) |
-| 44 | Ready | rotate-previous | `mods == 0` | Ready | Apply the previous map-facing table entry and refresh the compass. |  | `RotateMapAndRefreshCompass` | [`SCHIRM.PAS:1776`](../../../../src/main/SCHIRM.PAS#L1776) |
-| 45 | Ready | triple-modifier-g | `mods == 3 && !lanMatch` | Ready | Credit actor 1 by one billion and mark the scenario flag. | `balanceChange += 1000000000`<br>`scenarioFlag = 1` | `WORLDOBJ.AdjustActorBalance(1000000000, 1)` | [`SCHIRM.PAS:1812`](../../../../src/main/SCHIRM.PAS#L1812) |
-| 46 | Ready | triple-modifier-g | `mods == 3 && lanMatch` | Ready | The experimental LAN-match branch exits before changing the balance. |  |  | [`SCHIRM.PAS:1810`](../../../../src/main/SCHIRM.PAS#L1810) |
+| 0 | Ready | quit-key | `mods == 0 && !quitBusy` | Quit requested | Show the quit form on Escape or Q if a quit is not underway. |  |  | [`SCHIRM.PAS:1803`](../../../../src/main/SCHIRM.PAS#L1803) |
+| 1 | Ready | f4 | `mods == 2 && !quitBusy` | Quit requested | Consume Alt+F4 as 255 and show the quit form when allowed. | `keyResult = 255` |  | [`SCHIRM.PAS:1868`](../../../../src/main/SCHIRM.PAS#L1868) |
+| 2 | Ready | f4 | `mods == 2 && quitBusy` | Ready | Consume Alt+F4 even while the quit form is already busy. | `keyResult = 255` |  | [`SCHIRM.PAS:1866`](../../../../src/main/SCHIRM.PAS#L1866) |
+| 3 | Ready | mode-0 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 0. | `modeIndex = 0` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1804`](../../../../src/main/SCHIRM.PAS#L1804) |
+| 4 | Ready | mode-1 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 1. | `modeIndex = 1` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1806`](../../../../src/main/SCHIRM.PAS#L1806) |
+| 5 | Ready | mode-2 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 2. | `modeIndex = 2` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1807`](../../../../src/main/SCHIRM.PAS#L1807) |
+| 6 | Ready | mode-3 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 3. | `modeIndex = 3` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1808`](../../../../src/main/SCHIRM.PAS#L1808) |
+| 7 | Ready | mode-4 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 4. | `modeIndex = 4` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1809`](../../../../src/main/SCHIRM.PAS#L1809) |
+| 8 | Ready | mode-5 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 5. | `modeIndex = 5` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1810`](../../../../src/main/SCHIRM.PAS#L1810) |
+| 9 | Ready | mode-6 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 6. | `modeIndex = 6` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1811`](../../../../src/main/SCHIRM.PAS#L1811) |
+| 10 | Ready | mode-7 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 7. | `modeIndex = 7` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1812`](../../../../src/main/SCHIRM.PAS#L1812) |
+| 11 | Ready | mode-8 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 8. | `modeIndex = 8` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1813`](../../../../src/main/SCHIRM.PAS#L1813) |
+| 12 | Ready | mode-21 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 21. | `modeIndex = 21` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1814`](../../../../src/main/SCHIRM.PAS#L1814) |
+| 13 | Ready | mode-22 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 22. | `modeIndex = 22` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1816`](../../../../src/main/SCHIRM.PAS#L1816) |
+| 14 | Ready | f1 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 9. | `modeIndex = 9` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1817`](../../../../src/main/SCHIRM.PAS#L1817) |
+| 15 | Ready | f2 | `mods == 0 && (!expanded \|\| scenario != 10)` | Ready | Dispatch the mode bar toggle for item 10. | `modeIndex = 10` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1822`](../../../../src/main/SCHIRM.PAS#L1822) |
+| 16 | Ready | f3 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 11. | `modeIndex = 11` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1823`](../../../../src/main/SCHIRM.PAS#L1823) |
+| 17 | Ready | f4 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 12. | `modeIndex = 12` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1824`](../../../../src/main/SCHIRM.PAS#L1824) |
+| 18 | Ready | f5 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 13. | `modeIndex = 13` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1825`](../../../../src/main/SCHIRM.PAS#L1825) |
+| 19 | Ready | f6 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 14. | `modeIndex = 14` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1826`](../../../../src/main/SCHIRM.PAS#L1826) |
+| 20 | Ready | f7 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 15. | `modeIndex = 15` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1827`](../../../../src/main/SCHIRM.PAS#L1827) |
+| 21 | Ready | f8 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 16. | `modeIndex = 16` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1828`](../../../../src/main/SCHIRM.PAS#L1828) |
+| 22 | Ready | f9 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 17. | `modeIndex = 17` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1829`](../../../../src/main/SCHIRM.PAS#L1829) |
+| 23 | Ready | f10 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 18. | `modeIndex = 18` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1830`](../../../../src/main/SCHIRM.PAS#L1830) |
+| 24 | Ready | f11 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 19. | `modeIndex = 19` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1831`](../../../../src/main/SCHIRM.PAS#L1831) |
+| 25 | Ready | f12 | `mods == 0` | Ready | Dispatch the mode bar toggle for item 20. | `modeIndex = 20` | `ToggleModeButtonFromKeyboard` | [`SCHIRM.PAS:1832`](../../../../src/main/SCHIRM.PAS#L1832) |
+| 26 | Ready | f2 | `mods == 0 && expanded && scenario == 10` | Ready | Skip menu item 10 in English scenario 10. |  |  | [`SCHIRM.PAS:1820`](../../../../src/main/SCHIRM.PAS#L1820) |
+| 27 | Ready | pan-southwest | `mods == 0 && !pointerShift` | Ready | Pan southwest by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-2, 2)` | [`SCHIRM.PAS:1833`](../../../../src/main/SCHIRM.PAS#L1833) |
+| 28 | Ready | pan-southwest | `mods == 1 && !pointerShift` | Ready | Pan southwest by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-6, 6)` | [`SCHIRM.PAS:1853`](../../../../src/main/SCHIRM.PAS#L1853) |
+| 29 | Ready | pan-south | `mods == 0 && !pointerShift` | Ready | Pan south by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, 2)` | [`SCHIRM.PAS:1834`](../../../../src/main/SCHIRM.PAS#L1834) |
+| 30 | Ready | pan-south | `mods == 1 && !pointerShift` | Ready | Pan south by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, 6)` | [`SCHIRM.PAS:1854`](../../../../src/main/SCHIRM.PAS#L1854) |
+| 31 | Ready | pan-southeast | `mods == 0 && !pointerShift` | Ready | Pan southeast by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(2, 2)` | [`SCHIRM.PAS:1835`](../../../../src/main/SCHIRM.PAS#L1835) |
+| 32 | Ready | pan-southeast | `mods == 1 && !pointerShift` | Ready | Pan southeast by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(6, 6)` | [`SCHIRM.PAS:1855`](../../../../src/main/SCHIRM.PAS#L1855) |
+| 33 | Ready | pan-west | `mods == 0 && !pointerShift` | Ready | Pan west by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-2, 0)` | [`SCHIRM.PAS:1836`](../../../../src/main/SCHIRM.PAS#L1836) |
+| 34 | Ready | pan-west | `mods == 1 && !pointerShift` | Ready | Pan west by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-6, 0)` | [`SCHIRM.PAS:1856`](../../../../src/main/SCHIRM.PAS#L1856) |
+| 35 | Ready | pan-east | `mods == 0 && !pointerShift` | Ready | Pan east by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(2, 0)` | [`SCHIRM.PAS:1837`](../../../../src/main/SCHIRM.PAS#L1837) |
+| 36 | Ready | pan-east | `mods == 1 && !pointerShift` | Ready | Pan east by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(6, 0)` | [`SCHIRM.PAS:1857`](../../../../src/main/SCHIRM.PAS#L1857) |
+| 37 | Ready | pan-northwest | `mods == 0 && !pointerShift` | Ready | Pan northwest by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-2, -2)` | [`SCHIRM.PAS:1838`](../../../../src/main/SCHIRM.PAS#L1838) |
+| 38 | Ready | pan-northwest | `mods == 1 && !pointerShift` | Ready | Pan northwest by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(-6, -6)` | [`SCHIRM.PAS:1858`](../../../../src/main/SCHIRM.PAS#L1858) |
+| 39 | Ready | pan-north | `mods == 0 && !pointerShift` | Ready | Pan north by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, -2)` | [`SCHIRM.PAS:1839`](../../../../src/main/SCHIRM.PAS#L1839) |
+| 40 | Ready | pan-north | `mods == 1 && !pointerShift` | Ready | Pan north by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(0, -6)` | [`SCHIRM.PAS:1859`](../../../../src/main/SCHIRM.PAS#L1859) |
+| 41 | Ready | pan-northeast | `mods == 0 && !pointerShift` | Ready | Pan northeast by 2 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(2, -2)` | [`SCHIRM.PAS:1840`](../../../../src/main/SCHIRM.PAS#L1840) |
+| 42 | Ready | pan-northeast | `mods == 1 && !pointerShift` | Ready | Pan northeast by 6 units per active axis and redraw the viewport outline. |  | `ScrollMapFromKeyboard(6, -6)` | [`SCHIRM.PAS:1860`](../../../../src/main/SCHIRM.PAS#L1860) |
+| 43 | Ready | rotate-next | `mods == 0` | Ready | Apply the next map-facing table entry and refresh the compass. |  | `RotateMapAndRefreshCompass` | [`SCHIRM.PAS:1841`](../../../../src/main/SCHIRM.PAS#L1841) |
+| 44 | Ready | rotate-previous | `mods == 0` | Ready | Apply the previous map-facing table entry and refresh the compass. |  | `RotateMapAndRefreshCompass` | [`SCHIRM.PAS:1842`](../../../../src/main/SCHIRM.PAS#L1842) |
+| 45 | Ready | triple-modifier-g | `mods == 3 && !lanMatch` | Ready | Credit actor 1 by one billion and mark the scenario flag. | `balanceChange += 1000000000`<br>`scenarioFlag = 1` | `WORLDOBJ.AdjustActorBalance(1000000000, 1)` | [`SCHIRM.PAS:1878`](../../../../src/main/SCHIRM.PAS#L1878) |
+| 46 | Ready | triple-modifier-g | `mods == 3 && lanMatch` | Ready | The experimental LAN-match branch exits before changing the balance. |  |  | [`SCHIRM.PAS:1876`](../../../../src/main/SCHIRM.PAS#L1876) |
 
 ## Events
 
@@ -176,7 +176,7 @@ stateDiagram-v2
 | `mods` | input | int | 0 | 0 = None or Shift, 1 = Ctrl, 2 = Alt, 3 = Shift + Alt + Ctrl, 4 = Other | Decoded exact modifier group used by the shortcut handler. |
 | `pointerShift` | input | bool | 0 | 0..1 | HasPointerShiftState is set, suppressing keyboard scrolling. |
 | `quitBusy` | input | bool | 0 | 0..1 | QuitInProgress already blocks a duplicate quit request. |
-| `english` | input | bool | 0 | 0..1 | Select the English retail conditional branches. |
+| `expanded` | input | bool | 0 | 0..1 | Select the conditional branches of the 1997 builds. |
 | `scenario` | input | int | 0 |  | Scenario index tested by the English F2 branch. |
 | `lanMatch` | input | bool | 0 | 0..1 | Select the LAN-match path of the experimental PLUS build. |
 | `modeIndex` | output | int | 0 | 0..22 | MainMenuItemIndex assigned before dispatching the mode toggle. |
@@ -193,5 +193,5 @@ stateDiagram-v2
 ## Notes
 
 - Key events group aliases; numpad direction keys share the directional pan events. DATEN.FacingRotationTables controls next and previous orientation.
-- The experimental PLUS branch blocks the balance shortcut in LAN matches. The non-English build also exposes two timer-interval adjustments under the triple modifier combination.
+- The experimental PLUS branch blocks the balance shortcut in LAN matches. The German game of 1996 also exposes two timer-interval adjustments under the triple modifier combination.
 - HD builds show or hide the performance display on Ctrl+F8.

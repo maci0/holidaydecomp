@@ -22,8 +22,13 @@ from rebrew.status.collect import collect_status
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 STATUS_JSON = ROOT / "status.json"
-# The two retail editions; holiuvbe is rebuilt separately via make holiuvbe.
-TARGETS = {"main": ("measurement", "German"), "english": ("english_measurement", "English")}
+# The retail editions with code of their own; holiuvbe is rebuilt separately via make holiuvbe.
+TARGETS = {
+    "main": ("measurement", "German, 1996"),
+    "english": ("english_measurement", "English, 1997"),
+    "erweitert": ("erweitert_measurement", "German expanded, 1997"),
+}
+SAME_CODE = {"japan_measurement": ("English, Japanese disc, 1998", "Same code as the English game of 1997, other resources.")}
 
 FONTS = ASSETS / "brand/fonts"
 INK, MUTED, SAND, LAGOON, TRACK = "#05202b", "#3d5662", "#fff1d2", "#12b5b0", "#ead6a6"
@@ -129,20 +134,26 @@ def status_graph(measurements: dict[str, Any], rows: dict[str, list[tuple[int, s
     body: list[str] = []
     words = []
     y = 104
-    for name, (key, title) in TARGETS.items():
+
+    def file_match(key: str, title: str) -> dict[str, Any]:
+        nonlocal y
         measured = measurements.get(key)
         if measured is None:
             raise SystemExit(f"status.json has no {key}; run make status-measure")
-        body += section(y, title, Path(measured["artifact"]).name)
+        body.extend(section(y, title, Path(measured["artifact"]).name))
         y += 62
         bar, said = share(y, "File match", measured["same_offset_bytes"], measured["reference_bytes"], "bytes")
         equal = measured["raw_exact"]
         verdict = f"{'Identical to' if equal else 'Differs from'} the original file"
         if equal:
             bar.append(f'<path d="M{LEFT + 1} {y + 39}l5 5 9-10" fill="none" stroke="{STATES["EXACT"][0]}" stroke-width="3"/>')
-        body += [*bar, text(LEFT + (24 if equal else 0), y + 44, verdict, "b")]
-        words += [f"{title}: {said} {verdict}."]
+        body.extend([*bar, text(LEFT + (24 if equal else 0), y + 44, verdict, "b")])
+        words.append(f"{title}: {said} {verdict}.")
         y += 76
+        return measured
+
+    for name, (key, title) in TARGETS.items():
+        measured = file_match(key, title)
         count = Counter(state for _, state in rows[name])
         bar, said = share(y, "Function matches", count["EXACT"] + count["RELOC"],
                           count.total() - count["LIBRARY"], "game functions")
@@ -158,6 +169,11 @@ def status_graph(measurements: dict[str, Any], rows: dict[str, list[tuple[int, s
         body += bar
         words.append(said)
         y += 114
+    for key, (title, remark) in SAME_CODE.items():
+        file_match(key, title)
+        body.append(text(LEFT, y - 6, remark))
+        words.append(remark)
+        y += 24
     remarks = ("Function matches leave out library code and assembly.",
                "Stored verdicts and existing images; not fresh verification.")
     body += notes(y - 12, *remarks)
