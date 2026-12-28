@@ -1,28 +1,28 @@
 {
   "files": {
-    ".agents/skills/rebrew-data-analysis/SKILL.md": "149093bff36f92e93cd07fdb5881c9817c135cf37cca57835d3528cf8fbe19cd",
+    ".agents/skills/rebrew-data-analysis/SKILL.md": "4a601437240b36725d6e491898c719c6f7bed3d664a626a997104ad66414a4ca",
     ".agents/skills/rebrew-data-analysis/references/data-annotations.md": "e2ce044b22606d70f7370a7131ebdd4688edac1801613a4856aad9ae4f91be96",
     ".agents/skills/rebrew-data-analysis/references/global-ownership.md": "3163e0afd697db7b0ea1aa990ff2da81351110143eac3a6b6a6aedd59b8b77f2",
     ".agents/skills/rebrew-data-analysis/references/json-and-failures.md": "25bba0a2d28aa3abd5dea7f27dbc595e9627efcbefbd9b5136d2149d5e8d33fa",
     ".agents/skills/rebrew-data-analysis/references/link-fingerprints.md": "a279b5484a2906ffdaa24f674534f481b7546b4e169bd4a622ddfcc6e7fee09b",
-    ".agents/skills/rebrew-ghidra-sync/SKILL.md": "98980afbf2fed325c3b2c2e2bd60130cbf7be7da69835c697a2315148c7ca63c",
+    ".agents/skills/rebrew-ghidra-sync/SKILL.md": "f9d377f33bbf0e0d2b7ee77cdc10caa210dd22d28f9f5916ed182e21c0bae563",
     ".agents/skills/rebrew-ghidra-sync/references/state-repo.md": "090de6fde3d82f87123a62ce4551c8540fd97fc0481ffd543569175cdc59939a",
     ".agents/skills/rebrew-init/SKILL.md": "daae9e791d1d591d38e5cd669b909b93be9c406fab2e2c622a45cf986dc0d9a2",
-    ".agents/skills/rebrew-intake/SKILL.md": "9f02be47ab72bf162f50cbe8d9efbffb9b14aaffb88bb4e0d2cda3818e41ff19",
+    ".agents/skills/rebrew-intake/SKILL.md": "2385ac6961a403af54b3677771d291290b25f14f4b793cb81ff0127a2e6debd0",
     ".agents/skills/rebrew-intake/references/binary-recon.md": "d644eceb604be03d9e67d4aa43e0d58a38b4e5007fe50c482aaa605b3bbf0195",
     ".agents/skills/rebrew-intake/references/toolchain-id.md": "56ba731ee986fd64a22ee92992d23c3d56012ddace1a3c83af3ce8cac2f413e9",
-    ".agents/skills/rebrew-intake/references/triage-and-skeletons.md": "7a2411dfa6bb5a8c97f81fd74cc90a528aa6b094f6d64dbe27bb7cea755c1dd8",
-    ".agents/skills/rebrew-matching/SKILL.md": "368eadcb7b9934d2e5b6673b1777429a64dc80de11d6eacfabd84b18fbc6c7cb",
+    ".agents/skills/rebrew-intake/references/triage-and-skeletons.md": "f2fe0c623794a4f9e999179a4ac3260ac9c34e58b17f844c6871a97672729cde",
+    ".agents/skills/rebrew-matching/SKILL.md": "cb1ca60b0b773c8966896665f254e5fe677eae5942e89b89705b301d2497f7cf",
     ".agents/skills/rebrew-matching/references/codegen-hints.md": "d1252e68c54651483ded5d967b050aa42674bf327dd0b717e5ae142ffa212730",
-    ".agents/skills/rebrew-matching/references/flag-sweep.md": "1864edb17d616e2ab4c09fdc9a5d2cc18b4e32bb29e67efc2042715eba5ee7dd",
-    ".agents/skills/rebrew-matching/references/prove.md": "77a3d6e3624b85384f0879c01e3b6205fa883ea3b8c9dbc1d6927fa58c810dd9",
-    ".agents/skills/rebrew-workflow/SKILL.md": "c5b0ca0f5032447f38c2b359682367115b93679b92fb838c2b05b68f523f8155",
-    ".agents/skills/rebrew-workflow/references/advanced-commands.md": "869cb7a1e4c0d13202d765cc434cfd353f708cc29205c41e466560e3e9ee1eef",
+    ".agents/skills/rebrew-matching/references/flag-sweep.md": "d9707d48561f35e7c8a7383f5efde8632d1b39cd692210ef5d8a26f2120f6394",
+    ".agents/skills/rebrew-matching/references/prove.md": "ad54ca6ff9d7bd17f11c6123dcc4c3e4b86d0af26934087b669dc20850212fbd",
+    ".agents/skills/rebrew-workflow/SKILL.md": "9d3871213a51d5960d30ce14a55684404e060a1d05e417e53a7f59e799c9752f",
+    ".agents/skills/rebrew-workflow/references/advanced-commands.md": "c35018ddd008157df1b7686759f9180837c7e329207f253d714b750c96c94057",
     ".agents/skills/rebrew-workflow/references/annotation-format.md": "25f4c5a825b6e95f43ca61311c2bd62d60896d1b0116ffa234626e36ce02d7da",
     ".agents/skills/rebrew-workflow/references/file-organization.md": "69b2338ecb439aa550d6ac18a125567355696838c392b89e740ebb527ba02a5c",
     ".agents/skills/rebrew-workflow/references/round-trip.md": "a3ff5b9b9af927b2c9f5940b74304caae628c37b250446c2781a315411d15bdd",
     ".agents/skills/rebrew-workflow/references/tool-selection.md": "405c6dc4c953f00f974ac9eb3f8e9043d98d941cf88122e159bd08829ca79f8e",
-    ".agents/skills/rebrew-workflow/references/verify-and-progress.md": "ccc4468137275baa40f6ca00395df2cfce56a2b2a98d9f268abc1f42a5f0a5be"
+    ".agents/skills/rebrew-workflow/references/verify-and-progress.md": "fe379619deb2c82506ae6301d619e3937265a358eb6aee92c08caa0fa578dbd5"
   },
   "version": 1
 }

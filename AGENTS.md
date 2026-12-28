@@ -215,7 +215,7 @@ Independent changes conflict and require review.
 
 ## Compiler Constraints (delphi-1.0)
 
-- **Object Pascal**: Delphi 1.0 compiles Pascal, not C — there is no C source to write
+- **Object Pascal**: Delphi 1.0 compiles Pascal, not C; there is no C source to write
 - **Whole-program build**: `rebrew build delphi PROGRAM.DPR` runs DCC inside the Docker image; no host DOSBox fallback
 - **Comparison scope**: `rebrew binary ne-compare` separates exact file/segment agreement from content overlap. Per-function verdicts compare the target span against the same segment and offset in a whole-program build; there is no per-function COFF object
 - **Forms**: `rebrew binary forms` decodes supported Delphi 1 streams and verifies exact re-encoding; event names are evidence, not recovered bodies

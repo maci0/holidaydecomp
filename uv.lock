@@ -187,7 +187,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "pas2bcc", url = "https://github.com/maci0/pas2bcc/archive/refs/tags/v0.10.0.tar.gz" },
-    { name = "rebrew", url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.190.0.tar.gz" },
+    { name = "rebrew", url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.194.0.tar.gz" },
 ]
 
 [package.metadata.requires-dev]
@@ -752,8 +752,8 @@ wheels = [
 
 [[package]]
 name = "rebrew"
-version = "6.190.0"
-source = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.190.0.tar.gz" }
+version = "6.194.0"
+source = { url = "https://github.com/maci0/rebrew/archive/refs/tags/v6.194.0.tar.gz" }
 dependencies = [
     { name = "brotli" },
     { name = "cachetools" },
@@ -783,7 +783,7 @@ dependencies = [
     { name = "tree-sitter-c" },
     { name = "typer" },
 ]
-sdist = { hash = "sha256:d5e4ebd65c98daa0a245d6c3f0f26c5f64f8c35baba80117db0ef55fd20d04a3" }
+sdist = { hash = "sha256:79a2bb076985082da8f6db72eb31d8fdb0f25957b0087f4d2e1f89030e05ec46" }
 
 [package.metadata]
 requires-dist = [
