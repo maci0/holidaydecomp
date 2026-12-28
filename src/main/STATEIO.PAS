@@ -82,8 +82,8 @@ begin
   BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
   BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
-  BlockWrite(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
-  BlockWrite(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
+  BlockWrite(StateFile, DATEN.SavedRenderOptionWord, 2);
+  BlockWrite(StateFile, DATEN.SavedRenderOptionFlag, 1);
   BlockWrite(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
   BlockWrite(StateFile, DATEN.TileOwnerDisplayNames, SizeOf(DATEN.TileOwnerDisplayNames));
   BlockWrite(StateFile, SabotageTargetSelectionFlag, 1);
@@ -207,8 +207,8 @@ begin
   BlockRead(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockRead(StateFile, DATEN.StatusMessageTicks, 2);
   BlockRead(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
-  BlockRead(StateFile, DATEN.TerrainSlopeHeights.LeadWord, 2);
-  BlockRead(StateFile, DATEN.TerrainSlopeHeights.ThirdByte, 1);
+  BlockRead(StateFile, DATEN.SavedRenderOptionWord, 2);
+  BlockRead(StateFile, DATEN.SavedRenderOptionFlag, 1);
   BlockRead(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
   BlockRead(StateFile, DATEN.TileOwnerDisplayNames, SizeOf(DATEN.TileOwnerDisplayNames));
   BlockRead(StateFile, MAP.SabotageTargetSelectionFlag, 1);
@@ -552,9 +552,9 @@ begin
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
   DATEN.LevelingMinHeightSeedSaveWord := MAP.MaxTerrainHeight;
-  DATEN.TerrainSlopeHeights.LeadWord := 1;
-  DATEN.TerrainSlopeHeights.ThirdByte := 0;
-  DATEN.TerrainSlopeHeights.MidLongInt := 8;
+  DATEN.SavedRenderOptionWord := 1;
+  DATEN.SavedRenderOptionFlag := 0;
+  DATEN.SavedRenderOptionScale := 8;
 {$IFDEF WIN32}
   DATEN.MapImageWidthWord := MAP.DefaultMapViewportWidth;
   DATEN.MapImageHeightWord := MAP.DefaultMapViewportHeight;

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
-from native_test_data import flat_data_references, flat_data_source
+from native_test_data import flat_data_references
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,17 +27,16 @@ class BaumenuChoicesTest(unittest.TestCase):
         remove_decl = next(line.strip() for line in source.splitlines() if line.strip().startswith("procedure RemoveBuildMenuChoice("))
         start = source.index("procedure TBaumenue.RemoveBuildMenuChoice(", source.index("\nimplementation\n"))
         remove = source[start:source.index("\nend;", start) + 5]
-        mode_map = next(line for line in source.splitlines() if line.startswith("  ModeMap: "))
         form_end = source.index("    function HitTestBuildMenuControl(", form_start)
         form = source[form_start:form_end] + "    " + declaration + "\n    " + remove_decl + "\n  end;\n"
         work = ROOT / ".scratch/baumenu-choices-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text("unit BMATCHU;{$F+}interface\nuses Forms,Graphics,ExtCtrls,Classes;\n" + types + form
-                                          + "\nprocedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TBaumenue;\n"
-                                          "implementation\nuses MAP,DataVal,GFX;\nvar\n" + mode_map + "\nprocedure Inspect(var A,B,C,D,E);begin end;\n"
+                                          + "\nprocedure Inspect(var A,B,C,D);\nvar ProbeForm:TBaumenue;\n"
+                                          "implementation\nuses MAP,DataVal,GFX;\nprocedure Inspect(var A,B,C,D);begin end;\n"
                                           + body + "\n" + remove + "\nend.\n")
-        data = flat_data_source()
-        constant = re.search(r"^  RenderOptionStorage:.*?\);", data, re.M | re.S)[0]
+        daten = (ROOT / "src/data/DATEN.INC").read_text()
+        constant = re.search(r"^  ClassToBuildMenuMode:.*?\);", daten, re.M | re.S)[0]
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constant + "\nimplementation\nend.\n")
         maps = (ROOT / "src/main/MAP.PAS").read_text()
         globals_ = [next(line for line in maps.splitlines() if line.startswith("  " + name + ":"))
@@ -48,7 +47,7 @@ class BaumenuChoicesTest(unittest.TestCase):
         (work / "GFX.PAS").write_text("unit GFX;interface\ntype\n" + rules + "implementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal;begin\n"
-                           "Inspect(DataVal.RenderOptionStorage,DataVal.RenderOptionStorage[$46],MAP.BuildingAttributesPtr,\n  MAP.TileRenderDefinitionsPtr,DataVal.RenderOptionStorage[93]);\n"
+                           "Inspect(DataVal.ClassToBuildMenuMode,MAP.BuildingAttributesPtr,\n  MAP.TileRenderDefinitionsPtr,DataVal.ClassToBuildMenuMode[11]);\n"
                            "ProbeForm.AddBuildMenuChoice(1);ProbeForm.RemoveBuildMenuChoice(1);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -56,13 +55,13 @@ class BaumenuChoicesTest(unittest.TestCase):
         functions = decompile.discover(segment, [])
         targets = decompile.internal_call_address_targets(image)
         sites = [site for (seg, site), target in targets.items() if seg == 0
-                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1400")]
+                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
         self.assertEqual(len(sites), 1)
         caller = next(f for f in functions if f.offset <= sites[0] < f.offset + f.size)
         ins = list(decompile.engine().disasm(segment.data[caller.offset:sites[0]], caller.offset))
-        owners = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-5:]
-        self.assertEqual(len(owners), 5)
-        self.assertEqual((owners[1] - owners[0], owners[4] - owners[0]), (70, 93))
+        owners = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual(len(owners), 4)
+        self.assertEqual(owners[3] - owners[0], 22)
         native = original.segments[3].data[0x23F8:0x26B9]
         references = [i for i in decompile.engine().disasm(native, 0) if i.disp in (0x7372, 0xEA, 0x54F2)]
         excluded = {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
@@ -74,11 +73,11 @@ class BaumenuChoicesTest(unittest.TestCase):
                 if all(a == b for j, (a, b) in enumerate(zip(actual, native)) if j not in excluded):
                     matches.append(actual)
         self.assertEqual(len(matches), 1)
-        expected = {0x7372: owners[2], 0xEA: owners[1], 0x54F2: owners[3]}
+        expected = {0x7372: owners[1], 0xEA: owners[0], 0x54F2: owners[2]}
         for i in references:
             site = i.address + i.disp_offset
             self.assertEqual(int.from_bytes(matches[0][site:site + 2], "little"), expected[i.disp])
-        self.assertEqual(image.segments[-1].data[owners[0]:owners[0] + 94], original.segments[34].data[0xA4:0x102])
+        self.assertEqual(image.segments[-1].data[owners[0]:owners[0] + 24], original.segments[34].data[0xEA:0x102])
         allocation = list(decompile.engine().disasm(original.segments[6].data[0x2D80:0x2E48], 0x2D80))
         found = {}
         for n, i in enumerate(allocation):

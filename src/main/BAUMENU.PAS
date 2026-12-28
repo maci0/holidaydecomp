@@ -71,10 +71,6 @@ type
   PBuildMenuModeWords = ^TBuildMenuModeWords;
   TBuildMenuChoices = array[9..20, 0..19, 0..3] of SmallInt;
   PBuildMenuChoices = ^TBuildMenuChoices;
-  TBuildMenuModeMap = packed record
-    Prefix: array[0..69] of Byte;
-    Modes: array[0..11] of SmallInt;
-  end;
   TBuildMenuBitmaps = packed record
     GrassBackground, SandBackground: Graphics.TBitmap;
     FirstLayoutBackground, SecondLayoutBackground: Graphics.TBitmap;
@@ -1132,9 +1128,6 @@ begin
   end;
 end;
 
-var
-  ModeMap: TBuildMenuModeMap absolute DATEN.RenderOptionStorage;
-
 { ADDRESS: ENGLISH 0x0003240d }
 { ADDRESS: ERWEITERT 0x0003240d }
 { ADDRESS: MAIN 0x000323f8 }
@@ -1142,7 +1135,7 @@ procedure TBaumenue.AddBuildMenuChoice(BuildingKind: Byte);
 var
   Mode: Integer;
 begin
-  Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
+  Mode := DATEN.ClassToBuildMenuMode[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   if ChoiceCounts^[Mode] < 20 then
   begin
     ChoiceVariants^[Mode, ChoiceCounts^[Mode], 0] := BuildingKind;
@@ -1185,7 +1178,7 @@ var
   Mode, FoundIndex, ChoiceIndex: Integer;
 begin
   FoundIndex := NotFound;
-  Mode := ModeMap.Modes[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
+  Mode := DATEN.ClassToBuildMenuMode[GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^[BuildingKind].ClassID];
   for ChoiceIndex := 0 to Integer(ChoiceCounts^[Mode]) - 1 do
     if (BuildingKind = ChoiceVariants^[Mode, ChoiceIndex, 0]) or
       (BuildingKind = ChoiceVariants^[Mode, ChoiceIndex, 1]) or

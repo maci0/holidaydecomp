@@ -1241,7 +1241,6 @@ const
   CoordinateFrameBanksSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
   SpriteMetricsSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
-  RenderOptionStorageSizeCheck = 1 div Ord(SizeOf(DATEN.RenderOptionStorage) = 94);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;
   SkipSpriteUpdate: Boolean;
@@ -1538,7 +1537,7 @@ begin
                   if Actors^[ActorIndex].ElevationPixels - 3 >
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-                    DATEN.TerrainSlopeHeights.Values[
+                    DATEN.TerrainSlopeHeights[
                       DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                         Actors^[ActorIndex].Position.Y)] then
                     Actors^[ActorIndex].ElevationPixels :=
@@ -1552,7 +1551,7 @@ begin
                     Actors^[ActorIndex].ElevationPixels :=
                       (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                             Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-                      DATEN.TerrainSlopeHeights.Values[
+                      DATEN.TerrainSlopeHeights[
                         DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)];
                   end;
@@ -1560,7 +1559,7 @@ begin
                   if Actors^[ActorIndex].ElevationPixels - 3 <=
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-                    DATEN.TerrainSlopeHeights.Values[
+                    DATEN.TerrainSlopeHeights[
                       DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                         Actors^[ActorIndex].Position.Y)] then
                   begin
@@ -1635,7 +1634,7 @@ begin
                   if Actors^[ActorIndex].ElevationPixels - 3 >
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-                    DATEN.TerrainSlopeHeights.Values[
+                    DATEN.TerrainSlopeHeights[
                       DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                         Actors^[ActorIndex].Position.Y)] then
                     Actors^[ActorIndex].ElevationPixels :=
@@ -1652,7 +1651,7 @@ begin
                     Actors^[ActorIndex].ElevationPixels :=
                       (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                             Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-                      DATEN.TerrainSlopeHeights.Values[
+                      DATEN.TerrainSlopeHeights[
                         DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)];
                     if (DUMMY.ReadBoundedTileVisualVariant(Actors^[ActorIndex].Position.X,
@@ -1750,7 +1749,7 @@ begin
                   if Actors^[ActorIndex].ElevationPixels - 3 <=
                     (Integer(DUMMY.ReadBoundedMaxCellHeight(Actors^[ActorIndex].Position.X,
                           Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-                    DATEN.TerrainSlopeHeights.Values[
+                    DATEN.TerrainSlopeHeights[
                       DUMMY.ReadBoundedTerrainSlopeKind(Actors^[ActorIndex].Position.X,
                         Actors^[ActorIndex].Position.Y)] then
                   begin
@@ -1848,7 +1847,7 @@ begin
               Actors^[ActorIndex].ElevationPixels - 5 +
               (Integer(ANIM.GetViewCornerHeightOrZero(Actors^[ActorIndex].Position.X,
                     Actors^[ActorIndex].Position.Y)) - 1) * 9 +
-              DATEN.TerrainSlopeHeights.Values[ANIM.GetRotatedSlopeKind(Actors^[ActorIndex].Position.X,
+              DATEN.TerrainSlopeHeights[ANIM.GetRotatedSlopeKind(Actors^[ActorIndex].Position.X,
                   Actors^[ActorIndex].Position.Y)] - MAP.SpriteHalfHeight;
             Actors^[ActorIndex + MAP.AirShadowActorSlotOffset].SpriteIndex :=
               ((Integer(Actors^[ActorIndex].Kind) - MAP.Airplane1ActorKind) shl 3) + 131 +

@@ -163,7 +163,7 @@ begin
       CornerHeight := 0;
       SlopeVariant := MAP.FlatTerrainSlopeKind;
     end;
-    HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
+    HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights[SlopeVariant];
     TileTop := YOffset - HeightPixels;
     if TileTop > MouseY then
     begin
@@ -183,7 +183,7 @@ begin
         CornerHeight := 0;
         SlopeVariant := MAP.FlatTerrainSlopeKind;
       end;
-      HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights.Values[SlopeVariant];
+      HeightPixels := 9 * CornerHeight + DATEN.TerrainSlopeHeights[SlopeVariant];
       TileTop := YOffset - HeightPixels;
       PixelY := MouseY - TileTop;
       PixelX := X mod 32 + NextParity * 32;

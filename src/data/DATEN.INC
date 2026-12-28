@@ -32,10 +32,14 @@ const
   ScheduledEventPhaseBytes: array[0..1] of Byte = (0, 0);
   RestoreGameWindowsOnActivate: Byte = 0;
   LevelingMinHeightSeedBytes: array[0..1] of Byte = (20, 0);
-  RenderOptionStorage: array[0..46] of SmallInt = (
-    1, 0, 8, 0,
-    9, -9, -9, 9, 9, 0, -9, 0, 18, 0, -18, 0, 9, 0, -9, 0, 0, 0, 0,
-    0, 1, 2, 3, 4, 5, 6, -1, 8, 9, 10, 11,
+  SavedRenderOptionWord: Word = 1;
+  SavedRenderOptionFlag: Byte = 0;
+  SavedRenderOptionScale: LongInt = 8;
+  TerrainSlopeHeights: array[0..18] of SmallInt = (
+    9, -9, -9, 9, 9, 0, -9, 0, 18, 0, -18, 0, 9, 0, -9, 0, 0, 0, 0);
+  UnusedClassOrderTable: array[0..11] of SmallInt = (
+    0, 1, 2, 3, 4, 5, 6, -1, 8, 9, 10, 11);
+  ClassToBuildMenuMode: array[0..11] of SmallInt = (
     9, 10, 11, 12, 13, 14, 15, -1, 17, 18, 19, 20);
   PlayerNames: array[0..7] of string[255] = (
     'Holiday', 'Moritz', 'Rainer', 'Gum', 'Ozark', 'Martin', 'Niels', 'Lisa');
@@ -139,17 +143,3 @@ var
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;
   ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;
-
-type
-  TTerrainSlopeHeightTable = array[0..18] of SmallInt;
-  TTerrainSlopeHeightView = packed record
-    LeadWord: Word;
-    ThirdByte: Byte;
-    GapByte: Byte;
-    MidLongInt: LongInt;
-    Values: TTerrainSlopeHeightTable;
-  end;
-const
-  TerrainSlopeHeightViewSizeCheck = 1 div Ord(SizeOf(TTerrainSlopeHeightView) = 46);
-var
-  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;

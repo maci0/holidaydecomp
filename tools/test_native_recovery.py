@@ -802,7 +802,7 @@ _LINKED_DATA = {
     0x6084: ('ElevationPixelOffset', 0), 0x6FEA: ('ActorSpriteMetricsTablePtr', 0),
     0x6FFA: ('ProjectedTileRow', 0), 0x6FFC: ('ProjectedTileColumn', 0),
     **{address: ('SpriteRenderScratchStorage', address - 0x7004) for address in range(0x7004, 0x7040, 2)},
-    0x00AC: ('RenderOptionStorage', 8), 0x54DE: ('GraphicResourceStorage', 2),
+    0x00AC: ('TerrainSlopeHeights', 0), 0x54DE: ('GraphicResourceStorage', 2),
     0x5530: ('ViewportOriginX', 0), 0x5532: ('ViewportOriginY', 0), 0x5534: ('ViewportParityBias', 0),
     0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
     0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),

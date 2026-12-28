@@ -863,7 +863,7 @@ begin
             begin
               { The "+ 0" is kept: dropping it changes the generated code. }
               SpriteIndex := R.RoadRotations^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
-              R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
+              R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
                 if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
@@ -885,7 +885,7 @@ begin
             else if R.GroundKind <= LastRiverTerrainKind then
             begin
               SpriteIndex := R.RiverRotations^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
-              R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
+              R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights[R.SlopeKind];
               if R.DestinationY <= R.LimitY then
               begin
                 if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
@@ -914,7 +914,7 @@ begin
             else
               SpriteIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
                 Integer(R.TileVariant) div TileDefs^[R.StructureKind].FramePeriod;
-            ImageTop := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights.Values[R.SlopeKind];
+            ImageTop := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights[R.SlopeKind];
             R.DestinationY := R.ScreenY - ImageTop;
             if R.DestinationY <= R.LimitY then
             begin

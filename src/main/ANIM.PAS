@@ -1410,7 +1410,7 @@ begin
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(TileX, TileY);
     MAP.ProjectedSlopeKind := GetRotatedSlopeKind(TileX, TileY);
     MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9 +
-      DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
+      DATEN.TerrainSlopeHeights[MAP.ProjectedSlopeKind];
     if ActorIndex = 0 then
       MAP.ElevationPixelOffset := (Integer(MAP.ProjectedCornerHeight) - 1) * 9;
   end;
@@ -1637,7 +1637,7 @@ begin
     MAP.ProjectedCornerHeight := GetViewCornerHeightOrZero(SampleX, SampleY);
     MAP.ProjectedSlopeKind := GetRotatedSlopeKind(SampleX, SampleY);
     MAP.ElevationPixelOffset :=
-      (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights.Values[MAP.ProjectedSlopeKind];
+      (MAP.ProjectedCornerHeight - 1) * 9 + DATEN.TerrainSlopeHeights[MAP.ProjectedSlopeKind];
     if SpriteOrActorIndex = 0 then MAP.ElevationPixelOffset := (MAP.ProjectedCornerHeight - 1) * 9;
   end;
   Draw.ClipX := SmallInt(Slots^[SpriteOrActorIndex].ScreenLeft);

@@ -1034,8 +1034,9 @@ EndingFinanceColorState:array[0..11]of Byte;
 MapFacingStorage:array[0..1]of Byte;
 Gap007E:array[0..7]of Byte;
 TerrainEventFlagBytes:array[0..1]of Byte;
-Gap0088:array[0..27]of Byte;
-RenderOptionStorage:array[0..93]of Byte;
+Gap0088:array[0..35]of Byte;
+TerrainSlopeHeights:array[0..18]of SmallInt;
+Gap00D2:array[0..47]of Byte;
 Gap0102:array[0..4349]of Byte;
 PadData1200_0000Lead:array[0..1]of Byte;
 TerrainSlopeTableOffsets:array[0..21]of Word;
@@ -1088,7 +1089,6 @@ ActorFrameEnabled:ShortInt absolute ActorUpdateFlags;
 OwnershipOverlayFlag:ShortInt absolute MapOverlayFlags;
 StormSurgeActive:ShortInt absolute TerrainEventFlagBytes;
 MapFacing:ShortInt absolute MapFacingStorage;
-TerrainSlopeHeights:TTerrainSlopeHeightView absolute RenderOptionStorage;
 ViewportOriginXSigned:Integer absolute ViewportOriginX;ViewportOriginYSigned:Integer absolute ViewportOriginY;
 procedure CacheBitmapCanvasHandles;begin Marker:=$1418;end;
 function GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerHeight:=0;end;
@@ -1111,8 +1111,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
                   source_types('DATEN', 'TOwnerPaletteIndicesView') +
                   source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries', 'TGroundPositionTable',
                                'TRoadPositionTable', 'TRiverPositionTable',
-                               'PViewportColumnOffsets', 'PViewportRowOffsets', 'PViewportSteps') +
-                  source_types('DATEN.INC', 'TTerrainSlopeHeightTable', 'TTerrainSlopeHeightView'))
+                               'PViewportColumnOffsets', 'PViewportRowOffsets', 'PViewportSteps'))
         probes = byte_match.compile_probe(source,'g10-layered-renderer-test','Run;','-$S-')
         self.assertTrue(probes)
         fields = (86, 88, 89, 115, 124, 134, 172, 4610, 4620, 4624, 4626, 4628, 4630, 4632, 4798, 6794, 21726, 21730, 21734, 21738, 21742, 21746, 21750, 21760, 21764, 21768, 21772, 21776, 21780, 21784, 21808, 21810, 21812, 24512, 24514, 24526, 24546, 24694, 24708, 24710, 24712, 24714, 25906, 26238, 26242, 26246, 26250, 26254, 26258, 26262, 26266, 26270, 26274, 26276, 26278, 26280, 26282, 26284, 26286, 26288, 26290, 26292, 26294, 26296, 26298, 26300, 26301, 26302, 26303, 26304, 26305, 26306, 26310)

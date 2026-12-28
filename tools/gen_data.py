@@ -811,7 +811,12 @@ SPLITS = {
              (0x009E, 2, "ScheduledEventPhaseBytes", "ScheduledEventPhase", "Word"),
              (0x00A0, 2, "RestoreGameWindowsOnActivate", None),
              (0x00A2, 2, "LevelingMinHeightSeedBytes", None),
-             (0x00A4, 94, "RenderOptionStorage", None),
+             (0x00A4, 2, "SavedRenderOptionWord", None),
+             (0x00A6, 2, "SavedRenderOptionFlag", None),
+             (0x00A8, 4, "SavedRenderOptionScale", None),
+             (0x00AC, 38, "TerrainSlopeHeights", None),
+             (0x00D2, 24, "UnusedClassOrderTable", None),
+             (0x00EA, 24, "ClassToBuildMenuMode", None),
              (0x0102, 2048, "PlayerNames", None),
              (0x0902, 2304, "TileOwnerDisplayNames", None),
              (0x1202, 34, "TerrainSlopeTableOffsets", None),
@@ -1221,23 +1226,6 @@ def data_includes(blocks, support, aliases) -> dict[str, str]:
             views[position:position] = ['{$IFDEF EXPANDED}', *extra_views, '{$ENDIF}']
         if views:
             text += '\nvar\n' + '\n'.join(views) + '\n'
-        if unit == 'DATEN':
-            text += (
-                '\n'
-                'type\n'
-                '  TTerrainSlopeHeightTable = array[0..18] of SmallInt;\n'
-                '  TTerrainSlopeHeightView = packed record\n'
-                '    LeadWord: Word;\n'
-                '    ThirdByte: Byte;\n'
-                '    GapByte: Byte;\n'
-                '    MidLongInt: LongInt;\n'
-                '    Values: TTerrainSlopeHeightTable;\n'
-                '  end;\n'
-                'const\n'
-                '  TerrainSlopeHeightViewSizeCheck = 1 div Ord(SizeOf(TTerrainSlopeHeightView) = 46);\n'
-                'var\n'
-                '  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;\n'
-            )
         includes[unit + '.INC'] = text
     return includes
 

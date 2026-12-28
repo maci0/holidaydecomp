@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import decompile
-from native_test_data import flat_data_references, flat_data_source
+from native_test_data import flat_data_references
 from rebrew.compiler.delphi16 import compile_ne
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,19 +46,15 @@ class BaumenuPickerTest(unittest.TestCase):
             'ViewportOriginYSigned:Integer absolute ViewportOriginY;\n'
             'implementation\n'
             'end.\n')
-        data = flat_data_source()
+        daten = (ROOT / "src/data/DATEN.INC").read_text()
         constants = []
-        for name in ("RenderOptionStorage",):
-            declaration_match = re.search(r"^  " + name + r":.*?\);", data, re.M | re.S)
+        for name in ("TerrainSlopeHeights",):
+            declaration_match = re.search(r"^  " + name + r":.*?\);", daten, re.M | re.S)
             assert declaration_match is not None
             constants.append(declaration_match[0])
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + "\n".join(constants)
                                           + "\n  MapFacing: ShortInt = 0;\nimplementation\nend.\n")
-        daten = (ROOT / "src/data/DATEN.INC").read_text()
-        heights = daten[daten.index("  TTerrainSlopeHeightTable ="):daten.index("const\n  TerrainSlopeHeightViewSizeCheck")]
-        (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses DataVal;\ntype\n" + heights
-                                        + "var\n  TerrainSlopeHeights: TTerrainSlopeHeightView absolute RenderOptionStorage;\n"
-                                        "implementation\nend.\n")
+        (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses DataVal;\nimplementation\nend.\n")
         gfx = (ROOT / "src/main/GFX.PAS").read_text()
         signed_map_point = re.search(r"(?ms)^  TSignedMapPoint = packed record\n.*?^  end;", gfx)
         assert signed_map_point is not None
@@ -80,7 +76,7 @@ class BaumenuPickerTest(unittest.TestCase):
         (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + slope_types + declaration
                                            + "\nprocedure KeepQuery;\nimplementation\n" + declaration + "begin end;\n"
                                            "procedure KeepQuery;begin GetViewCornerHeight($1234,$5678);end;\nend.\n")
-        arguments = ["MAP." + name for name in names] + ["DataVal.MapFacing", "DataVal.RenderOptionStorage", "MAP.GraphicResources.GraphicPositionsPtr"]
+        arguments = ["MAP." + name for name in names] + ["DataVal.MapFacing", "DataVal.TerrainSlopeHeights", "MAP.GraphicResources.GraphicPositionsPtr"]
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP,DataVal,DARSTELL;\n"
                            "procedure Inspect(var " + ",".join("A" + str(i) for i in range(17)) + ");far;begin end;\n"
@@ -121,11 +117,11 @@ class BaumenuPickerTest(unittest.TestCase):
         excluded |= {j for i in references for j in range(i.address + i.disp_offset, i.address + i.disp_offset + i.disp_size)}
         self.assertEqual([(j, a, b) for j, (a, b) in enumerate(zip(normalized, native)) if j not in excluded and a != b], [])
         expected = dict(zip(addresses[:13], owners[:13], strict=True))
-        expected.update({0x54DE: owners[16], 0x7C: owners[14], 0xAC: owners[15] + 8})
+        expected.update({0x54DE: owners[16], 0x7C: owners[14], 0xAC: owners[15]})
         for i in references:
             site = i.address + i.disp_offset
             self.assertEqual(int.from_bytes(normalized[site:site + 2], "little"), expected[i.disp])
-        self.assertEqual(image.segments[-1].data[owners[15]:owners[15] + 94], original.segments[34].data[0xA4:0x102])
+        self.assertEqual(image.segments[-1].data[owners[15]:owners[15] + 38], original.segments[34].data[0xAC:0xD2])
         self.assertEqual((len(calls), len(references), len(excluded)), (8, 40, 112))
         wrappers = [f for f in functions if segment.data[f.offset:f.offset + 9] == bytes.fromhex("5589e5683412687856")]
         self.assertEqual(len(wrappers), 1)
