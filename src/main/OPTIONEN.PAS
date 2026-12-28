@@ -222,7 +222,7 @@ uses {$IFDEF WIN32}BACKGROU, {$ENDIF}
 { ADDRESS: MAIN 0x000c0151 }
 procedure TOptionsCloseButton.Activate;
 begin
-  TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
+  TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;
 end;
 
 { ADDRESS: ENGLISH 0x000c0163 }
@@ -230,7 +230,7 @@ end;
 { ADDRESS: MAIN 0x000c0163 }
 procedure TOptionsDoneButton.Activate;
 begin
-  TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
+  TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;
 end;
 
 { ADDRESS: ENGLISH 0x000c0175 }
@@ -241,7 +241,7 @@ begin
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;
   TControl(MAP.HighscoreFormPtr).Enabled := True;
-  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
+  TControl(MAP.OptionsFormPtr).Enabled := False;
 end;
 
 { ADDRESS: ENGLISH 0x000c01ab }
@@ -355,7 +355,7 @@ var
 begin
   if MAP.MusicTrackEnabledFlags[TrackNumber - 1] <> 0 then
   begin
-    with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
+    with TOptionenform(MAP.OptionsFormPtr) do
     begin
       if TrackNumber <> 1 then Track1SelectionToggle.ClearSelection(bild);
       if TrackNumber <> 2 then Track2SelectionToggle.ClearSelection(bild);
@@ -381,7 +381,7 @@ begin
     begin
 {$IFDEF WIN32}
       if BACKGROU.TryOpenMidiPlayer then BACKGROU.PlayOpenMidiPlayer;
-      TOptionenform(MAP.OptionsFormSlot.FormPtr).MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;
+      TOptionenform(MAP.OptionsFormPtr).MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;
 {$ELSE}
       Music^.Player.Open;
       Music^.Player.Play;
@@ -592,7 +592,7 @@ procedure TOptionsOwnershipOverlayToggle.Activate;
 begin
   DATEN.MapOverlayFlags[MapOverlayOwnership] := 1;
   DATEN.MapOverlayFlags[MapOverlayRating] := 0;
-  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
+  with TOptionenform(MAP.OptionsFormPtr) do
   begin
     RatingOverlayToggle.ClearSelection(bild);
     NoOverlayToggle.ClearSelection(bild);
@@ -608,7 +608,7 @@ procedure TOptionsRatingOverlayToggle.Activate;
 begin
   DATEN.MapOverlayFlags[MapOverlayOwnership] := 0;
   DATEN.MapOverlayFlags[MapOverlayRating] := 1;
-  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
+  with TOptionenform(MAP.OptionsFormPtr) do
   begin
     OwnershipOverlayToggle.ClearSelection(bild);
     NoOverlayToggle.ClearSelection(bild);
@@ -624,7 +624,7 @@ procedure TOptionsNoOverlayToggle.Activate;
 begin
   DATEN.MapOverlayFlags[MapOverlayOwnership] := 0;
   DATEN.MapOverlayFlags[MapOverlayRating] := 0;
-  with TOptionenform(MAP.OptionsFormSlot.FormPtr) do
+  with TOptionenform(MAP.OptionsFormPtr) do
   begin
     OwnershipOverlayToggle.ClearSelection(bild);
     RatingOverlayToggle.ClearSelection(bild);
@@ -646,7 +646,7 @@ end;
 procedure TOptionenform.ShowOptionsWindow;
 begin
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexOptions);
-  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
+  HELP.THelpform(MAP.ContextHintFormPtr).CollapseControlHeight;
   SCHIRM.PauseMainAnimationTimer;
   InitializeOptionsWindow;
   MusicEnabledToggle.Selected := DATEN.MusicOptionsView.Enabled;

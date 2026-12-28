@@ -296,7 +296,7 @@ begin
   Rules.FixedCharge := EconomyModelState.Statistics.FixedCharge;
   Rules.StatisticsDivisor := EconomyModelState.Statistics.StatisticsDivisor;
   Rules.StatisticsMatrix := EconomyModelState.Statistics.StatisticsMatrix^;
-  Rules.CurrencyFactor := CurrencyDisplayState.Factor;
+  Rules.CurrencyFactor := CurrencyFactor;
   Rules.CoarseExtent := CoarseMapEffectExtent;
   Rules.StructureExtent := Byte(StructureClassEffectExtent);
 end;
@@ -391,7 +391,7 @@ begin
   EconomyModelState.Statistics.FixedCharge := Rules.FixedCharge;
   EconomyModelState.Statistics.StatisticsDivisor := Rules.StatisticsDivisor;
   EconomyModelState.Statistics.StatisticsMatrix^ := Rules.StatisticsMatrix;
-  CurrencyDisplayState.Factor := Rules.CurrencyFactor;
+  CurrencyFactor := Rules.CurrencyFactor;
   CoarseMapEffectExtent := Rules.CoarseExtent;
   StructureClassEffectExtent := Rules.StructureExtent;
 end;

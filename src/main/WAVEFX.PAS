@@ -37,7 +37,7 @@ function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsL
 function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 6;
 
 var
-  WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerHintAndCurrencyStorage;
+  WaveMixer: TWaveMixerPlaybackView absolute MAP.WaveMixerStorage;
 
 { ADDRESS: ENGLISH 0x00083128 }
 { ADDRESS: ERWEITERT 0x00083128 }

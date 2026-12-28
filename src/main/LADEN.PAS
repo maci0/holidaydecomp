@@ -157,7 +157,7 @@ var
   { The wider cache would overlap the options form pointer. }
   MapFileCache: TMapFileNameCache;
 {$ELSE}
-  MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheAndOptionsStorage;
+  MapFileCache: TMapFileNameCache absolute MAP.MapFileCacheStorage;
 {$ENDIF}
 
 {$F-}

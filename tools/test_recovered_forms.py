@@ -176,7 +176,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             body,
         )
         self.assertIn("ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
-        self.assertIn("ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);", body)
+        self.assertIn("ReadLn(CaptionFile, MAP.CurrencyFactor);", body)
         self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
         self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)
         self.assertEqual(body.count("ReadLn(CaptionFile);"), 3)

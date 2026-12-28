@@ -34,7 +34,7 @@ def _fixture():
                     "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.SharedButtonBitmaps[0])", "Ofs(MAP.SharedButtonBitmaps[1])",
                     "Ofs(DATEN.ScenarioStateFlags)", "Ofs(HIGHSCOR.ScoreCloseButtonVMT)",
                     "Ofs(HIGHSCOR.ScoreBackButtonVMT)", "Ofs(HIGHSCOR.ScoreClearButtonVMT)",
-                    "Ofs(MAP.EndingFormPtr)", "Ofs(MAP.OptionsFormSlot.FormPtr)"]
+                    "Ofs(MAP.EndingFormPtr)", "Ofs(MAP.OptionsFormPtr)"]
     capture = "\n".join(f" Captured[{i}] := {expression};" for i, expression in enumerate(expressions))
     (ROOT / ".scratch").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as temporary:

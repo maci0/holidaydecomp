@@ -85,7 +85,7 @@ begin
     Application.CreateForm(TDummyForm, MAP.DummyFormPtr);
     Application.CreateForm(TEndeform, MAP.EndFormPtr);
     Application.CreateForm(TGeldmenuform, MAP.FinanceMenuFormPtr);
-    Application.CreateForm(THelpform, MAP.ContextHintFormSlot.FormPointer);
+    Application.CreateForm(THelpform, MAP.ContextHintFormPtr);
     Application.CreateForm(Thighscoreform, MAP.HighscoreFormPtr);
     Application.CreateForm(TInfobox2, MAP.InfoBoxFormPtr);
     Application.CreateForm(TKompassform, MAP.CompassFormPtr);

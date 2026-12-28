@@ -258,7 +258,7 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(94);
   ResetMidiPlaylist;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(96);
-  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).InitializeContextHintWindow;
+  HELP.THelpform(MAP.ContextHintFormPtr).InitializeContextHintWindow;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(98);
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).InitializeHighScoreResources;
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(99);
@@ -353,7 +353,7 @@ begin
   TIMEEVNT.FreeTimedEventsTable;
   SOUND.FreeSabotageBuffer;
   DARSTELL.FreeRenderTables;
-  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ReleaseContextHintBitmap;
+  HELP.THelpform(MAP.ContextHintFormPtr).ReleaseContextHintBitmap;
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReleaseHighScoreResources;
   KOMPASS.TKompassform(MAP.CompassFormPtr).ReleaseCompassWindowResources;
   FreeMem(MAP.GameCalendar, SizeOf(TCalendarState));

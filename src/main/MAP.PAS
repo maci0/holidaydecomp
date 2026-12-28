@@ -651,8 +651,6 @@ type
     Left, Top: SmallInt;
   end;
   TAuctionDecisionView = packed record
-    SavedOnlyEventWord: Word;
-    SavedMainWindowPosition: TSavedWindowPosition;
     FormPtr: Pointer;
     SkippedBeforeBidLimits: array[0..5] of Byte;
     BidLimits: array[1..8] of LongInt;
@@ -730,14 +728,6 @@ type
     UnusedPrefix: array[0..3] of Byte;
     GroundAnimationBitmap, GroundAnimation2Bitmap, AutoBitmap: Pointer;
   end;
-  TCurrencyDisplayState = packed record
-    Prefix: array[0..255] of Byte;
-    Factor: LongInt;
-  end;
-  TContextHintFormSlot = packed record
-    SkippedBeforeForm: array[0..251] of Byte;
-    FormPointer: Pointer;
-  end;
   TFileMenuStorageView = packed record
     FormPtr, BackgroundBitmapPtr: Pointer;
     NameEntryAction, PressedRegion: Byte;
@@ -749,12 +739,8 @@ type
     ActorCount, TileX, TileY: Word;
     AnimationFrame, UnusedTailByte: Byte;
   end;
-  TOptionsFormSlotView = packed record
-    Prefix: array[0..7] of Byte;
-    FormPtr: Pointer;
-  end;
 const
-  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 126 + 7 * (SizeOf(HDC) - SizeOf(Word)));
+  AuctionDecisionViewSizeCheck = 1 div Ord(SizeOf(TAuctionDecisionView) = 120 + 7 * (SizeOf(HDC) - SizeOf(Word)));
   ActorLedgerAndWaveSizeCheck = 1 div Ord(SizeOf(TActorLedgerAndWaveView) = 132);
   PlayerSetupSnapshotSizeCheck = 1 div Ord(SizeOf(TPlayerSetupSnapshotView) = 264);
   WaveOutputStateSizeCheck = 1 div Ord(SizeOf(TWaveOutputStateView) = 8);
@@ -1011,6 +997,8 @@ var
   TimedEventTableStorage: array[0..3] of Byte;
   TimedEventTablePtr: PTimedEventRows absolute TimedEventTableStorage;
   EventClockStorage: LongInt;
+  SavedOnlyEventWord: Word;
+  SavedMainWindowPosition: TSavedWindowPosition;
   AuctionStateStorage: array[0..SizeOf(TAuctionDecisionView) - 1] of Byte;
   AuctionDecisions: TAuctionDecisionView absolute AuctionStateStorage;
   SabotageActionsPtr: Pointer;
@@ -1098,8 +1086,8 @@ var
 {$ENDIF}
   StartScenarioModeActive: Byte;
   LoadGameFormPtr: Pointer;
-  MapFileCacheAndOptionsStorage: array[0..11] of Byte;
-  OptionsFormSlot: TOptionsFormSlotView absolute MapFileCacheAndOptionsStorage;
+  MapFileCacheStorage: array[0..7] of Byte;
+  OptionsFormPtr: Pointer;
   HighscoreFormPtr: Pointer;
   HighScoreTablePtr: Pointer;
 {$IFDEF EXPANDED}
@@ -1223,9 +1211,9 @@ var
   SoundReplayCountdownAnchor: TMapTilePoint;
   { Countdown slots 3..4 following SoundReplayCountdownAnchor (1..2). }
   SoundReplayCountdown34: TMapTilePoint;
-  WaveMixerHintAndCurrencyStorage: array[0..259] of Byte;
-  ContextHintFormSlot: TContextHintFormSlot absolute WaveMixerHintAndCurrencyStorage;
-  CurrencyDisplayState: TCurrencyDisplayState absolute WaveMixerHintAndCurrencyStorage;
+  WaveMixerStorage: array[0..251] of Byte;
+  ContextHintFormPtr: Pointer;
+  CurrencyFactor: LongInt;
   StatusMessagesPtr: Pointer;
   SharedTextPointerStorage: array[0..19] of Byte;
   SharedTextPointers: TSharedTextPointerView absolute SharedTextPointerStorage;

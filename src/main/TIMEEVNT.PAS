@@ -86,8 +86,8 @@ begin
                     begin
                       TerrainEventFlags.EarthquakeActive := 1;
                       SOUND.BeginEarthquake;
-                      MAP.AuctionDecisions.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
-                      MAP.AuctionDecisions.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
+                      MAP.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
+                      MAP.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
                     end;
                   MAP.NewsOilSpill:
                     begin
@@ -158,8 +158,8 @@ begin
                   begin
                     TerrainEventFlags.EarthquakeActive := 0;
                     SOUND.CreditEarthquakeCompensation;
-                    TForm(MAP.MainScreenFormPtr).Left := MAP.AuctionDecisions.SavedMainWindowPosition.Left;
-                    TForm(MAP.MainScreenFormPtr).Top := MAP.AuctionDecisions.SavedMainWindowPosition.Top;
+                    TForm(MAP.MainScreenFormPtr).Left := MAP.SavedMainWindowPosition.Left;
+                    TForm(MAP.MainScreenFormPtr).Top := MAP.SavedMainWindowPosition.Top;
                     TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
                     TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
                   end;
@@ -298,8 +298,8 @@ begin
   {$I-}
   BlockRead(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
   BlockRead(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
-  BlockRead(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
-  BlockRead(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
+  BlockRead(StateFile, MAP.SavedOnlyEventWord, SizeOf(MAP.SavedOnlyEventWord));
+  BlockRead(StateFile, MAP.SavedMainWindowPosition, SizeOf(MAP.SavedMainWindowPosition));
   {$I+}
 end;
 
@@ -311,8 +311,8 @@ begin
   {$I-}
   BlockWrite(StateFile, MAP.TimedEventTablePtr^, MAP.TimedEventTableBytes);
   BlockWrite(StateFile, MAP.EventClockStorage, SizeOf(MAP.EventClockStorage));
-  BlockWrite(StateFile, MAP.AuctionDecisions.SavedOnlyEventWord, SizeOf(MAP.AuctionDecisions.SavedOnlyEventWord));
-  BlockWrite(StateFile, MAP.AuctionDecisions.SavedMainWindowPosition, SizeOf(MAP.AuctionDecisions.SavedMainWindowPosition));
+  BlockWrite(StateFile, MAP.SavedOnlyEventWord, SizeOf(MAP.SavedOnlyEventWord));
+  BlockWrite(StateFile, MAP.SavedMainWindowPosition, SizeOf(MAP.SavedMainWindowPosition));
   {$I+}
 end;
 end.

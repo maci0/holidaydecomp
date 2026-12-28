@@ -792,7 +792,7 @@ _LINKED_DATA = {
     0x6630: ('NewsMediaNamesPtr', 0), 0x6638: ('SelectedNewsIndex', 0), 0x6664: ('LatestNewsSlotIndex', 0),
     0x6676: ('NewsPlaybackStartTick', 0), 0x6678: ('NewsPlaybackStartTick', 2),
     0x667C: ('NewsQueueEmptyFlag', 0), 0x667D: ('NewsAutoPlaybackActive', 0),
-    0x6056: ('ActiveMapToolMode', 0), 0x7342: ('WaveMixerHintAndCurrencyStorage', 252),
+    0x6056: ('ActiveMapToolMode', 0), 0x7342: ('ContextHintFormPtr', 0),
     0x663A: ('NewsQueuePtr', 0), 0x663E: ('NewsTemplateTablePtrs', 0),
     0x6058: ('SelectedConstructionKindStorage', 0), 0x736A: ('BuildingLongNamesPtr', 0), 0x7362: ('BuildingCategoryNamesPtr', 0),
     0x54E2: ('GraphicResourceStorage', 6), 0x54E6: ('GroundNumberTablePtr', 0),
@@ -821,9 +821,9 @@ _LINKED_DATA = {
     0x6F0C: ('RegionHeadOffset', 0), 0x6F0E: ('RegionHeadSelector', 0),
     0x4A82: ('ProgramAndAccountingStorage', 0),
     0x4A84: ('ProgramAndAccountingStorage', 2), 0x4A86: ('ProgramAndAccountingStorage', 4), 0x4A88: ('ProgramAndAccountingStorage', 6),
-    0x6EDC: ('MapFileCacheAndOptionsStorage', 8),
+    0x6EDC: ('OptionsFormPtr', 0),
     0x4C8A: ('LodgingAccountingCursor', 0),
-    0x656E: ('AuctionStateStorage', 0x30), 0x70D6: ('AIInitialRouteFlags', 0),
+    0x656E: ('AuctionStateStorage', 0x2A), 0x70D6: ('AIInitialRouteFlags', 0),
     0x64CA: ('FinanceParametersStorage', 8), 0x64CC: ('FinanceParametersStorage', 10),
     0x64CE: ('FinanceParametersStorage', 12), 0x64D0: ('FinanceParametersStorage', 14),
     0x6F27: ('ActorLoanRequestFlags', -1),
@@ -842,7 +842,7 @@ _LINKED_DATA = {
     0x6FBA: ('MenuTextTablePointer', 0), 0x6FBC: ('MenuTextTablePointer', 2), 0x7352: ('SharedTextPointerStorage', 4),
     0x54F2: ('TileRenderDefinitionsPtr', 0),
     0x5504: ('TerrainBaseKindMap', 0), 0x5508: ('StructureTileKindMap', 0), 0x5510: ('TileVisualVariantMap', 0),
-    0x6536: ('TimedEventTableStorage', 0), 0x6548: ('AuctionStateStorage', 0xA),
+    0x6536: ('TimedEventTableStorage', 0), 0x6548: ('AuctionStateStorage', 4),
     0x65BC: ('SabotageActionsPtr', 0), 0x550C: ('TerrainSlopeKindMap', 0),
     0x734E: ('SharedTextPointerStorage', 0),
     0x65E8: ('InfoBoxTablesStorage', 0), 0x65F8: ('InfoBoxTablesStorage', 16),
@@ -880,9 +880,9 @@ _LINKED_DATA = {
     0x6FFE: ('VisibleActorCount', 0),
     0x6FCC: ('InitialEffectTileTravelCount', 0), 0x7040: ('SpawnOriginLowWord', 0), 0x7042: ('SpawnOriginHighWord', 0),
     0x605A: ('HoveredTileX', 0), 0x605C: ('HoveredTileY', 0),
-    0x728E: ('WaveMixerHintAndCurrencyStorage', 72), 0x7290: ('WaveMixerHintAndCurrencyStorage', 74),
-    0x733A: ('WaveMixerHintAndCurrencyStorage', 244), 0x733C: ('WaveMixerHintAndCurrencyStorage', 246),
-    0x733E: ('WaveMixerHintAndCurrencyStorage', 248), 0x7340: ('WaveMixerHintAndCurrencyStorage', 250),
+    0x728E: ('WaveMixerStorage', 72), 0x7290: ('WaveMixerStorage', 74),
+    0x733A: ('WaveMixerStorage', 244), 0x733C: ('WaveMixerStorage', 246),
+    0x733E: ('WaveMixerStorage', 248), 0x7340: ('WaveMixerStorage', 250),
 }
 
 
@@ -4366,9 +4366,9 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(sum(ins.size for ins in instructions), 512)
         self.assertEqual(rebuilt.segments[0].at(2, 15), native.segments[0].at(2, 15))
         bindings = {0x0040: ('GameModuleNameChars', 0), 0x6456: ('BackgroundFormPtr', 0),
-                    0x6544: ('AuctionStateStorage', 6), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
+                    0x6544: ('AuctionStateStorage', 0), 0x6516: ('BuildMenuFormPtr', 0), 0x6600: ('FileMenuStorage', 0),
                     0x6624: ('DummyFormPtr', 0), 0x6612: ('EndFormPtr', 0), 0x6F04: ('FinanceMenuFormPtr', 0),
-                    0x7342: ('WaveMixerHintAndCurrencyStorage', 0xFC), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
+                    0x7342: ('ContextHintFormPtr', 0), 0x6EE0: ('HighscoreFormPtr', 0), 0x65FC: ('InfoBoxFormPtr', 0),
                     0x6620: ('CompassFormPtr', 0), 0x6ED0: ('LoadGameFormPtr', 0), 0x6628: ('MonitorFormPtr', 0),
                     0x65C0: ('SabotageWindowStorage', 0), 0x6532: ('MainScreenFormPtr', 0), 0x6EEE: ('EndingMusicStateView', 4),
                     0x6FB4: ('MenuWindowOffset', 0), 0x723A: ('OverviewMapFormPtr', 0)}
@@ -6986,7 +6986,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6EE2: ('HighscoreFormPtr', 2), 0x6EE8: ('SelectedHighScoreCategory', 0),
                          0x737A: ('ContextHints', 0)})
         bindings.update({0x54B8 + 4 * i: ('SharedButtonBitmaps', 4 * i) for i in range(9)})
-        bindings[0x6EDA] = ('MapFileCacheAndOptionsStorage', 6)
+        bindings[0x6EDA] = ('MapFileCacheStorage', 6)
         bindings[0x6612] = ('EndFormPtr', 0)
         bindings[0x6ED2] = ('LoadGameFormPtr', 2)
         bindings.update({0x66CA + offset: ('StartScenarioDescriptions', offset - 516)
@@ -6998,12 +6998,12 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x65F0: ('InfoBoxTablesStorage', 8), 0x134C: ('ClassSlotIndices', 0)})
         bindings.update({0x65: ('GameOptionSaveBytes', 0x11), 0x86: ('TerrainEventFlags', 0),
                          0x87: ('TerrainEventFlags', 1), 0x88: ('TerrainEventFlags', 2),
-                         0x6540: ('AuctionStateStorage', 2), 0x6542: ('AuctionStateStorage', 4)})
+                         0x6540: ('SavedMainWindowPosition', 0), 0x6542: ('SavedMainWindowPosition', 2)})
         bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotations', 0), 0x1A9E: ('SixColumnFrameRotations', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEnd', 0), 0x634A: ('DragPreviewEnd', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('DemolitionAndLineCostStorage', 4), 0x64F0: ('DemolitionAndLineCostStorage', 6),
-                         0x65BA: ('AuctionStateStorage', 0x7C), 0x6FCE: ('ToolPreviewStorage', 0),
+                         0x65BA: ('AuctionStateStorage', 0x76), 0x6FCE: ('ToolPreviewStorage', 0),
                          0x6FD0: ('ToolPreviewStorage', 2), 0x6FD2: ('ToolPreviewStorage', 4), 0x6FD4: ('ToolPreviewStorage', 6),
                          0x6FF2: ('PreviewKindStorage', 0), 0x6FF6: ('PreviewOriginStorage', 0),
                          0x6FF8: ('PreviewOriginStorage', 2), 0x704E: ('PointerInputStorage', 10)})
@@ -7783,8 +7783,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
             body = next(b for d, b in _segment_routines(12) if _native_symbols()[12, offset] in d)
-            self.assertIn('MAP.OptionsFormSlot.FormPtr', body)
-            self.assertIn('TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;', body)
+            self.assertIn('MAP.OptionsFormPtr', body)
+            self.assertIn('TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;', body)
             self.assertNotIn('Pad66CA', body)
 
 
@@ -8019,7 +8019,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;', body)
         self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;', body)
         self.assertIn('TControl(MAP.HighscoreFormPtr).Enabled := True;', body)
-        self.assertIn('TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;', body)
+        self.assertIn('TControl(MAP.OptionsFormPtr).Enabled := False;', body)
 
 
     def test_option_pointer_forwarder_keeps_native_stack_contract(self) -> None:
@@ -8033,8 +8033,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual((callee[-1].mnemonic, callee[-1].op_str), ('retf', '4'))
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsDoneButton.Activate;'))
-        self.assertIn('MAP.OptionsFormSlot.FormPtr', body)
-        self.assertIn('TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;', body)
+        self.assertIn('MAP.OptionsFormPtr', body)
+        self.assertIn('TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;', body)
         self.assertEqual(0x6ed4 + 8, 0x6edc)
 
 

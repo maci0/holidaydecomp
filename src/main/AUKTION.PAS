@@ -29,7 +29,6 @@ type
   TAuctionCanvasHandle = HDC;
   TAuctionSpritePosition = packed record X, Y: SmallInt; end;
   TAuctionStateView = packed record
-    Prefix: array[0..5] of Byte;
     Form: TAuktionsform;
     Bidder: SmallInt;
     Amounts: array[0..8] of LongInt;

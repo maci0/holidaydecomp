@@ -34,7 +34,7 @@ begin
   Assign(CaptionFile, {$IFDEF EXPANDED}MAP.UpgradeDirectoryPath{$ELSE}MAP.TextDirectory{$ENDIF} + 'Sonstige.txt');
   Reset(CaptionFile);
   ReadLn(CaptionFile);
-  ReadLn(CaptionFile, MAP.CurrencyDisplayState.Factor);
+  ReadLn(CaptionFile, MAP.CurrencyFactor);
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
     MAP.SharedTextPointers.CommonCaptionsPtr^[DATEN.CommonMenuCaptionCount - 1] := '';

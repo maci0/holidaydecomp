@@ -930,12 +930,12 @@ begin
   else
     Sign := '';
   Value := Abs(Value);
-  if Value < MaxLongInt div MAP.CurrencyDisplayState.Factor then
-    FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.CurrencyDisplayState.Factor))
+  if Value < MaxLongInt div MAP.CurrencyFactor then
+    FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Value * MAP.CurrencyFactor))
   else
   begin
-    Cents := (Value mod 100) * MAP.CurrencyDisplayState.Factor;
-    Value := (Value div 100) * MAP.CurrencyDisplayState.Factor + Cents div 100;
+    Cents := (Value mod 100) * MAP.CurrencyFactor;
+    Value := (Value div 100) * MAP.CurrencyFactor + Cents div 100;
     Cents := Cents mod 100;
     if Value = 0 then
       FormatScaledInteger := Sign + FormatGroupedNumberString(IntToStr(Cents))
@@ -951,7 +951,7 @@ end;
 { ADDRESS: MAIN 0x000613da }
 function FormatScaledHundredths(Value: LongInt): string;
 begin
-  FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.CurrencyDisplayState.Factor));
+  FormatScaledHundredths := FormatHundredthsString(IntToStr(Value * MAP.CurrencyFactor));
 end;
 
 { ADDRESS: ENGLISH 0x00062580 }

@@ -164,7 +164,7 @@ begin
   MAP.WindowUiState.References[WindowIndexFileMenu] := MAP.FileMenuState.FormPtr;
   MAP.WindowUiState.References[WindowIndexEndMenu] := MAP.EndFormPtr;
   MAP.WindowUiState.References[WindowIndexFinanceMenu] := MAP.FinanceMenuFormPtr;
-  MAP.WindowUiState.References[WindowIndexContextHint] := MAP.ContextHintFormSlot.FormPointer;
+  MAP.WindowUiState.References[WindowIndexContextHint] := MAP.ContextHintFormPtr;
   MAP.WindowUiState.References[WindowIndexHighScore] := MAP.HighscoreFormPtr;
   MAP.WindowUiState.References[WindowIndexInfoBox] := MAP.InfoBoxFormPtr;
   MAP.WindowUiState.References[WindowIndexCompass] := MAP.CompassFormPtr;

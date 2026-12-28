@@ -178,7 +178,7 @@ begin
       case ShortInt(MAP.MainMenuItemIndex) of
         ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Hide;
         ModeButtonPause: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
-        ModeButtonOptions: OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).CloseOptionsWindow;
+        ModeButtonOptions: OPTIONEN.TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;
         ModeButtonNewsMonitor: MONITOR.CloseNewsMonitor;
         ModeButtonFinances: FinanceMenuForm.CloseFinanceWindow;
         ModeButtonOverviewMap: OverviewMapForm.CloseOverviewWindow;
@@ -228,8 +228,8 @@ begin
           end;
         ModeButtonOptions:
           begin
-            MAP.OptionsFormSlot.FormPtr := Pointer(OPTIONEN.TOptionenform.Create(Application));
-            OPTIONEN.TOptionenform(MAP.OptionsFormSlot.FormPtr).ShowOptionsWindow;
+            MAP.OptionsFormPtr := Pointer(OPTIONEN.TOptionenform.Create(Application));
+            OPTIONEN.TOptionenform(MAP.OptionsFormPtr).ShowOptionsWindow;
           end;
         ModeButtonNewsMonitor:
           begin

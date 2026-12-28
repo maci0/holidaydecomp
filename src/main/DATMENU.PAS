@@ -1079,7 +1079,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   SCHIRM.PauseMainAnimationTimer;
-  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
+  HELP.THelpform(MAP.ContextHintFormPtr).CollapseControlHeight;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexFileMenu);
   FileMenuForm.ClientWidth := FileMenuBounds[FileMenuRegionWindow].Right + 1;
   FileMenuForm.ClientHeight := FileMenuBounds[FileMenuRegionWindow].Bottom + 1;

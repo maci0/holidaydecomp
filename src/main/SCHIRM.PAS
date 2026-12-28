@@ -1310,7 +1310,7 @@ begin
   begin
     Found := False;
     with GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr) do
-      if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+      if (Focused or TWinControl(MAP.ContextHintFormPtr).Focused) and
         Enabled and (GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceTitleDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
@@ -1320,7 +1320,7 @@ begin
             {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + MenuImage.Top){$IFDEF PLUS}) div UIScale{$ENDIF},
             FinanceItem) <> 0 then
           begin
-            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+            HELP.THelpform(MAP.ContextHintFormPtr).ShowContextHint(
               Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} + MenuImage.Left + Left,
               Integer(FinanceItemBounds^[FinanceItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} + Top + MenuImage.Top,
               FinanceHintIds[FinanceItem]);
@@ -1330,7 +1330,7 @@ begin
           end;
       end;
     with OverviewMapForm do
-      if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and
+      if (Focused or TWinControl(MAP.ContextHintFormPtr).Focused) and
         Enabled and (OverviewMapForm.HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
@@ -1340,7 +1340,7 @@ begin
             {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + Menubild.Top){$IFDEF PLUS}) div UIScale{$ENDIF},
             OverviewItem) <> 0 then
           begin
-            HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+            HELP.THelpform(MAP.ContextHintFormPtr).ShowContextHint(
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} +
                  Menubild.Left + Left,
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Bottom){$IFDEF PLUS} * UIScale{$ENDIF} +
@@ -1351,7 +1351,7 @@ begin
             Break;
           end;
       end;
-    if (Focused or TWinControl(MAP.ContextHintFormSlot.FormPointer).Focused) and Enabled and
+    if (Focused or TWinControl(MAP.ContextHintFormPtr).Focused) and Enabled and
       (TitleDoubleClick = 0) then
     begin
       WinProcs.GetCursorPos(CursorPos);
@@ -1367,7 +1367,7 @@ begin
         MainMenuItem := MAPCURS.GetMainMenuItemUnderCursor;
         if MainMenuItem <> MAPCURS.NoMainMenuItem then
         begin
-          HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).ShowContextHint(
+          HELP.THelpform(MAP.ContextHintFormPtr).ShowContextHint(
 {$IFDEF PLUS}
             DATEN.ModeBarGeometry.Bounds[MainMenuItem].Left * UIScale + Left + ButtonImage.Left,
             Top + Hauptbild.Top,
@@ -1381,7 +1381,7 @@ begin
       end;
     end;
     if not Found then
-      HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
+      HELP.THelpform(MAP.ContextHintFormPtr).CollapseControlHeight;
   end;
 {$IFDEF PLUS}
   if not LanGuest and (LanMatch or (DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)) then

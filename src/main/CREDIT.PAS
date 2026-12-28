@@ -84,7 +84,7 @@ begin
 {$IFDEF PLUS}
   ScalePanel(Self, Bild);
 {$ENDIF}
-  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := False;
+  TControl(MAP.OptionsFormPtr).Enabled := False;
   Show;
 end;
 
@@ -94,7 +94,7 @@ end;
 procedure TCreditform.CloseCredits;
 begin
   Hide;
-  TControl(MAP.OptionsFormSlot.FormPtr).Enabled := True;
+  TControl(MAP.OptionsFormPtr).Enabled := True;
   CreditBackgroundBitmap.Free;
   CreditButtonBitmap.Free;
   CreditPressedButtonBitmap.Free;

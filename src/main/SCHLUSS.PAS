@@ -745,7 +745,7 @@ begin
   SCHIRM.PauseMainAnimationTimer;
   MusicWasEnabled := DATEN.MusicOptionsView.Enabled;
   StopMusicPlayback;
-  HELP.THelpform(MAP.ContextHintFormSlot.FormPointer).CollapseControlHeight;
+  HELP.THelpform(MAP.ContextHintFormPtr).CollapseControlHeight;
   CloseNewsMonitor;
   DATEN.SaveAndDisableOtherWindows(DATEN.WindowIndexEnding);
   InitializeEndingWindow;

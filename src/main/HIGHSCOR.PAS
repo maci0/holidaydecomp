@@ -172,7 +172,7 @@ begin
   if ReturnToOptions <> 0 then
   begin
     ReturnToOptions := 0;
-    TControl(MAP.OptionsFormSlot.FormPtr).Enabled := True;
+    TControl(MAP.OptionsFormPtr).Enabled := True;
   end;
   TControl(HighscoreFormPtr).Enabled := False;
   Hide;
