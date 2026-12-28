@@ -810,7 +810,7 @@ begin
   if Shift = [ssLeft] then
     if X {$IFDEF PLUS}<{$ELSE}<={$ENDIF} 16 then
     begin
-      SourceDC := Graphics.TBitmap(MAP.LeftScrollPressedBitmap).Canvas.Handle;
+      SourceDC := MAP.LeftScrollPressedBitmap.Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, 0, 0, 16, 16, SourceDC, 0, 0, SRCCOPY);
       LeftArrowPressed := 1;
@@ -820,7 +820,7 @@ begin
     end
     else if WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16 <= X then
     begin
-      SourceDC := Graphics.TBitmap(MAP.RightScrollPressedBitmap).Canvas.Handle;
+      SourceDC := MAP.RightScrollPressedBitmap.Canvas.Handle;
       DestinationDC := WOScrollbild.Canvas.Handle;
       WinProcs.BitBlt(DestinationDC, WOScrollbild.{$IFDEF PLUS}Picture.{$ENDIF}Width - 16, 0,
         16, 16, SourceDC, 0, 0, SRCCOPY);

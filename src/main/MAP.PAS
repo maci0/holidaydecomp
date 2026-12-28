@@ -6,7 +6,7 @@ unit MAP;
 {$F+}
 interface
 
-uses Classes, UIBASE, {$IFDEF WIN32}Windows{$ELSE}WinTypes{$ENDIF};
+uses Classes, Graphics, UIBASE, {$IFDEF WIN32}Windows{$ELSE}WinTypes{$ENDIF};
 
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
@@ -862,8 +862,8 @@ var
   HouseAtlasDC, GroundAtlasDC, MainMapCanvasHandle: Windows.HDC;
 {$ENDIF}
   SharedBitmapSlots: TSharedBitmapSlots;
-  LeftScrollPressedBitmap: Pointer;
-  RightScrollPressedBitmap: Pointer;
+  LeftScrollPressedBitmap: Graphics.TBitmap;
+  RightScrollPressedBitmap: Graphics.TBitmap;
   AdditionalBitmapSlots: TAdditionalBitmapSlots;
   WindowDragCursor: TPoint;
   WindowDragOffset: TPoint;
@@ -939,15 +939,15 @@ var
   AuctionDecisions: TAuctionDecisionView;
   SabotageActionsPtr: PSabotageActions;
   SabotageFormPtr: Pointer;
-  SabotageBackgroundBitmap: Pointer;
-  SabotagePreviewBitmap: Pointer;
-  SabotagePressedButtonBitmap: Pointer;
+  SabotageBackgroundBitmap: Graphics.TBitmap;
+  SabotagePreviewBitmap: Graphics.TBitmap;
+  SabotagePressedButtonBitmap: Graphics.TBitmap;
   SabotagePressedControlIndex: Byte;
   SabotageDetailLabelsPtr: Pointer;
   GameCalendar: Pointer;
   FontGlyphColumns: Pointer;
   FontGlyphAdvances: Pointer;
-  FontBitmap: Pointer;
+  FontBitmap: Graphics.TBitmap;
   FontCanvasHandle: HDC;
   InfoBoxTables: TInfoBoxTablePointers;
   InfoBoxFormPtr: Pointer;
@@ -967,16 +967,16 @@ var
   NewsTemplateTablePtrs: array[0..2] of Pointer;
   NewsWindowLeft, NewsWindowTop: {$IFDEF WIN32}SmallInt{$ELSE}Word{$ENDIF};
   NewsPressedRegion: Byte;
-  NewsWindowBackgroundBitmap: Pointer;
-  NewsEntryPhotoPtr: Pointer;
-  NewsTitleBackgroundBitmap: Pointer;
+  NewsWindowBackgroundBitmap: Graphics.TBitmap;
+  NewsEntryPhotoPtr: Graphics.TBitmap;
+  NewsTitleBackgroundBitmap: Graphics.TBitmap;
   NewsSourceCanvasHandle, NewsDestCanvasHandle, NewsBackCanvasHandle: HDC;
   NewsMonitorCloseRequested: Byte;
   NewsMonitorInputReady: Byte;
   LatestNewsSlotIndex: Word;
-  NewsButtonStripBitmap: Pointer;
+  NewsButtonStripBitmap: Graphics.TBitmap;
   NewsButtonStripCanvasHandle: HDC;
-  NewsAnimationBitmap: Pointer;
+  NewsAnimationBitmap: Graphics.TBitmap;
   NewsAnimationCanvasHandle: HDC;
   NewsPlaybackPhase: LongInt;
   NewsPlaybackStartTick: {$IFDEF WIN32}DWORD{$ELSE}LongInt{$ENDIF};

@@ -8185,7 +8185,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('for TemplateIndex := 0 to 2 do', body)
         self.assertEqual(re.findall(r'FreeMem\([^;]+, SizeOf\((\w+)\)\)', body),
                          ['TSharedMonitorTemplateTable', 'TSharedMonitorMediaNames', 'TNewsQueueStorage', 'TSharedMonitorHeader'])
-        self.assertEqual(re.findall(r'TObject\(MAP\.([A-Za-z_]\w*)\)\.Free', body),
+        self.assertEqual(re.findall(r'MAP\.([A-Za-z_]\w*)\.Free', body),
                          ['NewsWindowBackgroundBitmap', 'NewsTitleBackgroundBitmap', 'NewsButtonStripBitmap', 'NewsAnimationBitmap'])
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()

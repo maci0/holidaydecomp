@@ -160,8 +160,8 @@ begin
   MAP.SharedBitmapSlots.ThumbBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.SharedBitmapSlots.UpPressedBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.SharedBitmapSlots.DownPressedBitmap := Pointer(Graphics.TBitmap.Create);
-  MAP.LeftScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
-  MAP.RightScrollPressedBitmap := Pointer(Graphics.TBitmap.Create);
+  MAP.LeftScrollPressedBitmap := Graphics.TBitmap.Create;
+  MAP.RightScrollPressedBitmap := Graphics.TBitmap.Create;
   MAP.AdditionalBitmapSlots.GroundAnimationBitmap := Pointer(Graphics.TBitmap.Create);
   MAP.AdditionalBitmapSlots.GroundAnimation2Bitmap := Pointer(Graphics.TBitmap.Create);
   MAP.SharedBitmapSlots.PalmAtlasBitmap := Pointer(Graphics.TBitmap.Create);
@@ -193,9 +193,9 @@ begin
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(25);
   Graphics.TBitmap(MAP.SharedBitmapSlots.DownPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutsu.BMP');
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(26);
-  Graphics.TBitmap(MAP.LeftScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
+  MAP.LeftScrollPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrbutwe.BMP');
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(27);
-  Graphics.TBitmap(MAP.RightScrollPressedBitmap).LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
+  MAP.RightScrollPressedBitmap.LoadFromFile(MAP.BitmapDirectory + 'scrbutos.BMP');
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(28);
   Graphics.TBitmap(MAP.AdditionalBitmapSlots.GroundAnimationBitmap).LoadFromFile(MAP.BitmapDirectory + 'groundan.BMP');
   WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(30);
@@ -369,8 +369,8 @@ begin
   TObject(MAP.SharedBitmapSlots.BuildingAtlas9Bitmap).Free;
   TObject(MAP.SharedBitmapSlots.UpPressedBitmap).Free;
   TObject(MAP.SharedBitmapSlots.DownPressedBitmap).Free;
-  TObject(MAP.LeftScrollPressedBitmap).Free;
-  TObject(MAP.RightScrollPressedBitmap).Free;
+  MAP.LeftScrollPressedBitmap.Free;
+  MAP.RightScrollPressedBitmap.Free;
   TObject(MAP.SharedBitmapSlots.SceneBackgroundBitmap).Free;
   TObject(MAP.SharedBitmapSlots.InfoStripBackgroundBitmap).Free;
   TObject(MAP.SharedBitmapSlots.DisabledButtonBitmap).Free;

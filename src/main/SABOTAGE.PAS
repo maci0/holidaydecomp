@@ -76,9 +76,6 @@ const
 
 var
   SaboForm: TSabowin absolute MAP.SabotageFormPtr;
-  SabotageBackgroundBitmap: Graphics.TBitmap absolute MAP.SabotageBackgroundBitmap;
-  SabotagePreviewBitmap: Graphics.TBitmap absolute MAP.SabotagePreviewBitmap;
-  SabotagePressedButtonBitmap: Graphics.TBitmap absolute MAP.SabotagePressedButtonBitmap;
   SabotageDetailLabels: PSabotageDetailLabels absolute MAP.SabotageDetailLabelsPtr;
 
 {$F-}
@@ -145,7 +142,7 @@ begin
 {$ENDIF}
   case ControlIndex of
     SabotageCloseRegion: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
-    SabotageCancelRegion, SabotageApplyRegion: SourceDC := SabotagePressedButtonBitmap.Canvas.Handle;
+    SabotageCancelRegion, SabotageApplyRegion: SourceDC := MAP.SabotagePressedButtonBitmap.Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, SabotageControlBounds[ControlIndex].Left,
     SabotageControlBounds[ControlIndex].Top,
@@ -338,10 +335,10 @@ begin
       SabotageControlBounds[SabotageDetailsRegion].Left, 0, TextAlignCenter,
     GFX.FormatScaledInteger(MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].Cost) + ' ' +
       MAP.SharedTextPointers.CurrencyTextPtr^);
-  SabotagePreviewBitmap := Graphics.TBitmap.Create;
-  SabotagePreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
+  MAP.SabotagePreviewBitmap := Graphics.TBitmap.Create;
+  MAP.SabotagePreviewBitmap.LoadFromFile(MAP.BitmapDirectory +
     MAP.SabotageActionsPtr^[MAP.AuctionDecisions.SelectedSabotageItem].ImageName);
-  SourceDC := SabotagePreviewBitmap.Canvas.Handle;
+  SourceDC := MAP.SabotagePreviewBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
 {$ELSE}
@@ -352,7 +349,7 @@ begin
     SabotageControlBounds[SabotagePreviewRegion].Right - SabotageControlBounds[SabotagePreviewRegion].Left,
     SabotageControlBounds[SabotagePreviewRegion].Bottom - SabotageControlBounds[SabotagePreviewRegion].Top,
     SourceDC, 0, 0, SRCCOPY);
-  SabotagePreviewBitmap.Free;
+  MAP.SabotagePreviewBitmap.Free;
   SaboForm.Saboimage.Refresh;
 end;
 
@@ -363,7 +360,7 @@ procedure TSabowin.ErneuerFenster(ControlIndex: ShortInt);
 var
   SourceDC, DestinationDC: HDC;
 begin
-  SourceDC := SabotageBackgroundBitmap.Canvas.Handle;
+  SourceDC := MAP.SabotageBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
 {$ELSE}
@@ -387,11 +384,11 @@ begin
   SaboForm.Saboimage.ClientHeight := SabotageControlBounds[SabotageWindowRegion].Bottom;
   SaboForm.ClientWidth := SabotageControlBounds[SabotageWindowRegion].Right;
   SaboForm.ClientHeight := SabotageControlBounds[SabotageWindowRegion].Bottom;
-  SabotageBackgroundBitmap := Graphics.TBitmap.Create;
-  SabotageBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
-  SabotagePressedButtonBitmap := Graphics.TBitmap.Create;
-  SabotagePressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
-  SourceDC := SabotageBackgroundBitmap.Canvas.Handle;
+  MAP.SabotageBackgroundBitmap := Graphics.TBitmap.Create;
+  MAP.SabotageBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'samenu.bmp');
+  MAP.SabotagePressedButtonBitmap := Graphics.TBitmap.Create;
+  MAP.SabotagePressedButtonBitmap.LoadFromFile(MAP.BitmapDirectory + 'sabupr.BMP');
+  SourceDC := MAP.SabotageBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   DestinationDC := LogicalCanvas(Saboimage).Handle;
 {$ELSE}
@@ -419,8 +416,8 @@ end;
 procedure TSabowin.FormHide(Sender: TObject);
 begin
   PlaySoundEffect(SoundWindowClose);
-  SabotageBackgroundBitmap.Free;
-  SabotagePressedButtonBitmap.Free;
+  MAP.SabotageBackgroundBitmap.Free;
+  MAP.SabotagePressedButtonBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x00060d21 }

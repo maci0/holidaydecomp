@@ -1467,7 +1467,7 @@ procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Inte
 {$IFDEF PLUS}
 begin
   if Length(Text) <= 0 then Exit;
-  MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+  MAP.FontCanvasHandle := MAP.FontBitmap.Canvas.Handle;
   if MAPRENDER.MapReady and MAPRENDER.IsMainMapImage(TImage(Image)) then
   begin
     MAPRENDER.EnsureFrameSynced;
@@ -1487,7 +1487,7 @@ procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, W
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
 begin
   if Length(Text) <= 0 then Exit;
-  MAP.FontCanvasHandle := KeptDC(Graphics.TBitmap(MAP.FontBitmap).Canvas);
+  MAP.FontCanvasHandle := KeptDC(MAP.FontBitmap.Canvas);
   DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
     BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, True, Text,
     TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
@@ -1505,7 +1505,7 @@ begin
   if Length(Text) > 0 then
   begin
     TargetCanvasHandle := TImage(Image).Canvas.Handle;
-    MAP.FontCanvasHandle := Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle;
+    MAP.FontCanvasHandle := MAP.FontBitmap.Canvas.Handle;
     for CharacterIndex := 0 to 9 do
     begin
       Lines[CharacterIndex].EndIndex := 0;
@@ -1691,13 +1691,13 @@ end;
 { ADDRESS: MAIN 0x00062b19 }
 procedure InitializeFontResources;
 begin
-  MAP.FontBitmap := Pointer(Graphics.TBitmap.Create);
-  Graphics.TBitmap(MAP.FontBitmap).LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
+  MAP.FontBitmap := Graphics.TBitmap.Create;
+  MAP.FontBitmap.LoadFromFile(MAP.BitmapDirectory + 'font.BMP');
   GetMem(MAP.FontGlyphAdvances, SizeOf(TByteBuffer));
   GetMem(MAP.FontGlyphColumns, SizeOf(TByteBuffer));
   LoadFontMetrics;
 {$IFDEF PLUS}
-  LoadOutlineInks(Graphics.TBitmap(MAP.FontBitmap).Canvas.Handle,
+  LoadOutlineInks(MAP.FontBitmap.Canvas.Handle,
     GlyphColumns^[Ord('H')]);
 {$ENDIF}
 end;
@@ -1710,7 +1710,7 @@ begin
 {$IFDEF PLUS}
   ReleaseOutlineFonts;
 {$ENDIF}
-  TObject(MAP.FontBitmap).Free;
+  MAP.FontBitmap.Free;
   FreeMem(MAP.FontGlyphAdvances, SizeOf(TByteBuffer));
   FreeMem(MAP.FontGlyphColumns, SizeOf(TByteBuffer));
 end;

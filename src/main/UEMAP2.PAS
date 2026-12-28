@@ -1603,7 +1603,7 @@ begin
   if Button <> mbLeft then Exit;
   if HitTestOverviewControl(X, Y, OverviewCtrlScrollLeft) <> 0 then
   begin
-    SourceDC := TBitmap(LeftScrollPressedBitmap).Canvas.Handle;
+    SourceDC := LeftScrollPressedBitmap.Canvas.Handle;
 {$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}
@@ -1618,7 +1618,7 @@ begin
   end
   else if HitTestOverviewControl(X, Y, OverviewCtrlScrollRight) <> 0 then
   begin
-    SourceDC := TBitmap(RightScrollPressedBitmap).Canvas.Handle;
+    SourceDC := RightScrollPressedBitmap.Canvas.Handle;
 {$IFDEF PLUS}
     DestinationDC := LogicalCanvas(Menubild).Handle;
 {$ELSE}

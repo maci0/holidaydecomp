@@ -147,10 +147,6 @@ var
   Main: THauptschirm absolute MAP.MainScreenFormPtr;
   Queue: PNewsQueueStorage absolute MAP.NewsQueuePtr;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
-  WindowBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
-  PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
-  ButtonStrip: Graphics.TBitmap absolute MAP.NewsButtonStripBitmap;
-  TitleBackground: Graphics.TBitmap absolute MAP.NewsTitleBackgroundBitmap;
   Templates: array[0..2] of PSharedMonitorTemplateTable absolute MAP.NewsTemplateTablePtrs;
 {$IFDEF PLUS}
   LastAutoSave: LongWord;
@@ -342,11 +338,9 @@ end;
 { ADDRESS: ERWEITERT 0x0009087f }
 { ADDRESS: MAIN 0x0009087f }
 procedure DrawNewsEntry(NewsIndex: Word);
-var
-  Photo: Graphics.TBitmap absolute MAP.NewsEntryPhotoPtr;
 begin
   MAP.NewsQueueEmptyFlag := 0;
-  MAP.NewsBackCanvasHandle := WindowBackground.Canvas.Handle;
+  MAP.NewsBackCanvasHandle := MAP.NewsWindowBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
@@ -354,19 +348,19 @@ begin
 {$ENDIF}
   WinProcs.BitBlt(MAP.NewsDestCanvasHandle, 0, 0, MonitorWindowWidth, MonitorImageHeight,
     MAP.NewsBackCanvasHandle, 0, 0, SRCCOPY);
-  Photo := Graphics.TBitmap.Create;
-  Photo.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
-  MAP.NewsSourceCanvasHandle := Photo.Canvas.Handle;
+  MAP.NewsEntryPhotoPtr := Graphics.TBitmap.Create;
+  MAP.NewsEntryPhotoPtr.LoadFromFile(MAP.BitmapDirectory + MediaNames^[Queue^[NewsIndex].Kind].Image);
+  MAP.NewsSourceCanvasHandle := MAP.NewsEntryPhotoPtr.Canvas.Handle;
 {$IFDEF PLUS}
   MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
   MAP.NewsDestCanvasHandle := TV.tvimage.Canvas.Handle;
 {$ENDIF}
   WinProcs.BitBlt(MAP.NewsDestCanvasHandle, 54, 72, 125, 125, MAP.NewsSourceCanvasHandle, 0, 0, SRCCOPY);
-  Photo.Free;
+  MAP.NewsEntryPhotoPtr.Free;
   if MAP.NewsCenterOnEvent = 1 then
   begin
-    MAP.NewsButtonStripCanvasHandle := ButtonStrip.Canvas.Handle;
+    MAP.NewsButtonStripCanvasHandle := MAP.NewsButtonStripBitmap.Canvas.Handle;
     WinProcs.BitBlt(MAP.NewsDestCanvasHandle, MonitorControlBounds[MonitorRegionJumpToEvent].MinX,
       MonitorControlBounds[MonitorRegionJumpToEvent].MinY, 32, 32, MAP.NewsButtonStripCanvasHandle, 0, 0, SRCCOPY);
   end;
@@ -601,7 +595,7 @@ begin
     ScaleChild(TV.tvimage);
 {$ENDIF}
     DrawNewsEntry(NewsIndex);
-    MAP.NewsSourceCanvasHandle := TitleBackground.Canvas.Handle;
+    MAP.NewsSourceCanvasHandle := MAP.NewsTitleBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
     MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
@@ -612,7 +606,7 @@ begin
     GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
       MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,
       0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
-    MAP.NewsButtonStripCanvasHandle := ButtonStrip.Canvas.Handle;
+    MAP.NewsButtonStripCanvasHandle := MAP.NewsButtonStripBitmap.Canvas.Handle;
     INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
     TV.Enabled := True;
     TV.Show;
@@ -652,7 +646,7 @@ begin
     SetWaveOutputVolume(MAP.WaveEffectsVolume);
     MAP.NewsSpeechOpen := 0;
   end;
-  MAP.NewsButtonStripCanvasHandle := ButtonStrip.Canvas.Handle;
+  MAP.NewsButtonStripCanvasHandle := MAP.NewsButtonStripBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvimage).Handle;
 {$ELSE}
@@ -807,7 +801,7 @@ begin
     TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};
   if MAP.NewsMonitorCloseRequested = 1 then
     CloseNewsMonitor;
-  MAP.NewsSourceCanvasHandle := TitleBackground.Canvas.Handle;
+  MAP.NewsSourceCanvasHandle := MAP.NewsTitleBackgroundBitmap.Canvas.Handle;
 {$IFDEF PLUS}
   MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvleiimage).Handle;
 {$ELSE}
@@ -848,7 +842,7 @@ begin
 {$ELSE}
     MAP.NewsBackCanvasHandle := TV.tvimage.Canvas.Handle;
 {$ENDIF}
-    MAP.NewsAnimationCanvasHandle := PresenterAnimation.Canvas.Handle;
+    MAP.NewsAnimationCanvasHandle := MAP.NewsAnimationBitmap.Canvas.Handle;
     if MAP.NewsSpeechOpen = 1 then
       if MAP.NewsSpeechStarted <> 0 then
         if TV.MediaPlayer2.Length <> TV.MediaPlayer2.Position then
@@ -1008,14 +1002,14 @@ begin
   MAP.NewsMonitorCloseRequested := 0;
   MAP.LatestNewsSlotIndex := 0;
   MAP.SelectedNewsIndex := 0;
-  WindowBackground := Graphics.TBitmap.Create;
-  WindowBackground.LoadFromFile(MAP.BitmapDirectory + 'tvbild.BMP');
-  PresenterAnimation := Graphics.TBitmap.Create;
-  PresenterAnimation.LoadFromFile(MAP.BitmapDirectory + 'tvanim.BMP');
-  ButtonStrip := Graphics.TBitmap.Create;
-  ButtonStrip.LoadFromFile(MAP.BitmapDirectory + 'tvknopf.BMP');
-  TitleBackground := Graphics.TBitmap.Create;
-  TitleBackground.LoadFromFile(MAP.BitmapDirectory + 'tvleis.BMP');
+  MAP.NewsWindowBackgroundBitmap := Graphics.TBitmap.Create;
+  MAP.NewsWindowBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'tvbild.BMP');
+  MAP.NewsAnimationBitmap := Graphics.TBitmap.Create;
+  MAP.NewsAnimationBitmap.LoadFromFile(MAP.BitmapDirectory + 'tvanim.BMP');
+  MAP.NewsButtonStripBitmap := Graphics.TBitmap.Create;
+  MAP.NewsButtonStripBitmap.LoadFromFile(MAP.BitmapDirectory + 'tvknopf.BMP');
+  MAP.NewsTitleBackgroundBitmap := Graphics.TBitmap.Create;
+  MAP.NewsTitleBackgroundBitmap.LoadFromFile(MAP.BitmapDirectory + 'tvleis.BMP');
   {$I+}
 end;
 
@@ -1031,10 +1025,10 @@ begin
   FreeMem(MAP.NewsMediaNamesPtr, SizeOf(TSharedMonitorMediaNames));
   FreeMem(MAP.NewsQueuePtr, SizeOf(TNewsQueueStorage));
   FreeMem(MAP.NewsTitleTextPtr, SizeOf(TSharedMonitorHeader));
-  TObject(MAP.NewsWindowBackgroundBitmap).Free;
-  TObject(MAP.NewsTitleBackgroundBitmap).Free;
-  TObject(MAP.NewsButtonStripBitmap).Free;
-  TObject(MAP.NewsAnimationBitmap).Free;
+  MAP.NewsWindowBackgroundBitmap.Free;
+  MAP.NewsTitleBackgroundBitmap.Free;
+  MAP.NewsButtonStripBitmap.Free;
+  MAP.NewsAnimationBitmap.Free;
 end;
 
 { ADDRESS: ENGLISH 0x00092524 }
