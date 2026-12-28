@@ -4,7 +4,7 @@ const
   GameModuleNameChars: array[0..11] of Char = 'HOLIDAY.EXE'#0;
   AccountingScoreBytes: array[0..1] of Byte = (80, 0);
   GameSaveVersionBytes: string[5] = {$IFDEF EXPANDED}'1.100'{$ELSE}'1.000'{$ENDIF};
-  ActorProcessingOptionBytes: array[0..1] of Byte = (1, 1);
+  ActorProcessingOptions: TActorProcessingOptions = (ActorUpdatesEnabled: 1; AnimationsEnabled: 1);
   ActorUpdateFlags: array[0..1] of Byte = (1, 1);
   MapOverlayFlags: array[0..1] of Byte = (0, 1);
   MusicOptionBytes: array[0..1] of Byte = (0, 1);
@@ -12,14 +12,14 @@ const
   NewsCategoryFlags23: array[0..1] of Byte = (1, 1);
   GameFeatureFlags: array[0..5] of Byte = (1, 1, 1, 1, 1, 1);
   NewsAudioAndPauseFlags: array[0..1] of Byte = (1, 0);
-  EndingScoreState: array[0..5] of Byte = (0, 0, 0, 0, 0, 0);
+  EndingScoreState: TEndingScoreStateView = (RatingScore: 0; HasRecordedHighScore: 0; UnusedTailByte: 0);
   ScenarioStateFlags: array[0..1] of Byte = (0, 0);
   EndingFinanceColorState: array[0..11] of Byte = (0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
   MapFacing: ShortInt = 0;
   FacingRotationTables: TFacingRotationTables = (
     NextFacing: (1, 2, 3, 0);
     PreviousFacing: (3, 0, 1, 2));
-  TerrainEventFlagBytes: array[0..3] of Byte = (0, 0, 0, 0);
+  TerrainEventFlags: TTerrainEventFlags = (StormSurgeActive: 0; EarthquakeActive: 0; OilSpillActive: 0);
   TerrainGeneratorMode: Word = 1;
   EconomyDifficulty: Word = 0;
   TerrainPresetRow: Word = 2;
@@ -27,11 +27,11 @@ const
   GeneratedRiverCount: Word = 5;
   InitialPalmTreeChance: Word = 20;
   GameSpeedPeriod: LongInt = 4;
-  StatusMessageTicksBytes: array[0..1] of Byte = (0, 0);
+  StatusMessageTicks: SmallInt = 0;
   UnusedHelpSetting: Word = 0;
-  ScheduledEventPhaseBytes: array[0..1] of Byte = (0, 0);
+  ScheduledEventPhase: SmallInt = 0;
   RestoreGameWindowsOnActivate: Byte = 0;
-  LevelingMinHeightSeedBytes: array[0..1] of Byte = (20, 0);
+  LevelingMinHeightSeed: Word = 20;
   SavedRenderOptionWord: Word = 1;
   SavedRenderOptionFlag: Byte = 0;
   SavedRenderOptionScale: LongInt = 8;
@@ -123,21 +123,16 @@ var
   NewsCategory0Flag: ShortInt absolute NewsCategoryFlags01;
   NewsCategory2Flag: ShortInt absolute NewsCategoryFlags23;
 {$IFNDEF WIN32}
-  GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptionBytes;
+  GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptions;
   ClassCategories: array[-1..11] of Byte absolute ClassCategoriesStorage;
   PackedMapImageDimensions: LongInt absolute MapImageWidthWord;
 {$ENDIF}
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   OwnerColorState: TOwnerColorState absolute EndingFinanceColorState;
-  StormSurgeActive: ShortInt absolute TerrainEventFlagBytes;
-  StatusMessageTicks: Word absolute StatusMessageTicksBytes;
-  ScheduledEventPhase: Word absolute ScheduledEventPhaseBytes;
+  StormSurgeActive: ShortInt absolute TerrainEventFlags;
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;
-  LevelingMinHeightSeedSaveWord: Word absolute LevelingMinHeightSeedBytes;
   MapImageHeightWord: Word absolute ModeBarGeometry;
-  TerrainEventFlags: TTerrainEventFlags absolute TerrainEventFlagBytes;
   MusicOptionsView: TMusicOptionsState absolute MusicOptionBytes;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;
-  ActorProcessingOptions: packed record ActorUpdatesEnabled, AnimationsEnabled: Byte; end absolute ActorProcessingOptionBytes;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;

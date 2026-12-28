@@ -1272,8 +1272,6 @@ var
   FinanceItem, OverviewItem, MainMenuItem: ShortInt;
   CursorPos: TPoint;
   Found: Boolean;
-  StatusTicks: SmallInt absolute DATEN.StatusMessageTicksBytes;
-  FramePhase: SmallInt absolute DATEN.ScheduledEventPhaseBytes;
 {$IFDEF PLUS}
   TickStarted: Extended;
   GuestHasTick: Boolean;
@@ -1287,10 +1285,10 @@ begin
   BeginTick;
 {$ENDIF}
   DATEN.EnableGameWindowsIfUnblocked;
-  if StatusTicks > 0 then
+  if DATEN.StatusMessageTicks > 0 then
   begin
-    Dec(StatusTicks);
-    if StatusTicks = 0 then GFX.DrawStatusText(' ');
+    Dec(DATEN.StatusMessageTicks);
+    if DATEN.StatusMessageTicks = 0 then GFX.DrawStatusText(' ');
   end;
   if DATEN.GameFeatureFlags[DATEN.FeatureContextHints] <> 0 then
   begin
@@ -1402,9 +1400,9 @@ begin
   if not LanGuest then
 {$ENDIF}
   begin
-    Inc(FramePhase);
-    FramePhase := FramePhase mod 30;
-    WORLDOBJ.TriggerPhaseScheduledNodeEvents(FramePhase);
+    Inc(DATEN.ScheduledEventPhase);
+    DATEN.ScheduledEventPhase := DATEN.ScheduledEventPhase mod 30;
+    WORLDOBJ.TriggerPhaseScheduledNodeEvents(DATEN.ScheduledEventPhase);
   end;
   case Word(MainScreenForm.AnimationsTimer.Tag) of
     0: ;

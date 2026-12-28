@@ -829,7 +829,7 @@ begin
   begin
     FootprintOrigin := AIConstructionPtrs.CandidatePoints^[Actor];
     BuildingKind := ChosenBuildings^[Actor];
-    LowestHeight := DATEN.LevelingMinHeightSeedBytes[0];
+    LowestHeight := Byte(DATEN.LevelingMinHeightSeed);
     HighestHeight := 0;
     for TileX := FootprintOrigin.X - 1 to
       BuildFootprints^[BuildingKind].Width + FootprintOrigin.X - 1 do

@@ -343,8 +343,6 @@ end;
 { ADDRESS: ERWEITERT 0x000108e0 }
 { ADDRESS: MAIN 0x00010512 }
 procedure CheckScenarioOutcome;
-var
-  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
 {$IFDEF PLUS}
   if LanMatch then
@@ -367,24 +365,24 @@ begin
       if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
           (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) then
       begin
-        Score.RatingScore := DATEN.ComputePlayerRatingScore(1);
+        DATEN.EndingScoreState.RatingScore := DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).RecordCurrentHighScore(
           DATEN.TileOwnerDisplayNames[1], DateToStr(Date),
-          GFX.FormatScaledInteger(ComputeActorNetWorth(1)), Score.RatingScore);
-        Score.HasRecordedHighScore := 1;
+          GFX.FormatScaledInteger(ComputeActorNetWorth(1)), DATEN.EndingScoreState.RatingScore);
+        DATEN.EndingScoreState.HasRecordedHighScore := 1;
       end
       else
       begin
-        Score.HasRecordedHighScore := 0;
-        Score.RatingScore := 0;
+        DATEN.EndingScoreState.HasRecordedHighScore := 0;
+        DATEN.EndingScoreState.RatingScore := 0;
       end;
       SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowGameOutcomeMovie;
     end
     else if HasPlayerLostScenario then
     begin
       DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] := 0;
-      Score.RatingScore := 0;
-      Score.HasRecordedHighScore := 0;
+      DATEN.EndingScoreState.RatingScore := 0;
+      DATEN.EndingScoreState.HasRecordedHighScore := 0;
       SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowGameOutcomeMovie;
     end;
 end;

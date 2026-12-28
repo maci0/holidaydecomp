@@ -196,7 +196,6 @@ uses ABRECHNE, BAUMENU, MIDIPLAY, SCHIRM, ENDE, GFX, GAMELOAD, DATMENU, MONITOR,
 
 var
   EndingWindow: TSchlussform absolute MAP.EndingFormPtr;
-  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
   RegionHead: PRegionState absolute MAP.RegionHeadOffset;
   PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
   LodgingCoordsHead: PRegionChildCoordinatesView absolute MAP.LodgingHeadOffset;
@@ -561,7 +560,7 @@ begin
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[6].Text := SummaryLabels[6].Text + ' ' + TextLine;
   ReadLn(CaptionFile, TextLine);
-  SummaryLabels[7].Text := TextLine + ' ' + IntToStr(Score.RatingScore);
+  SummaryLabels[7].Text := TextLine + ' ' + IntToStr(DATEN.EndingScoreState.RatingScore);
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[7].Text := SummaryLabels[7].Text + ' ' + TextLine;
   ReadLn(CaptionFile, TextLine);
@@ -842,7 +841,7 @@ begin
   SummaryLabels[5].Enable(Bild);
   SummaryLabels[6].Enable(Bild);
   SummaryLabels[7].Enable(Bild);
-  if Score.HasRecordedHighScore <> 0 then
+  if DATEN.EndingScoreState.HasRecordedHighScore <> 0 then
     SummaryLabels[8].Enable(Bild);
   Bild.Show;
   Bild.Enabled := True;

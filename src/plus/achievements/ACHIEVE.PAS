@@ -361,13 +361,12 @@ end;
 procedure RecordScenarioWin;
 var
   Id: TAchievementId;
-  Score: DATEN.TEndingScoreStateView absolute DATEN.EndingScoreState;
 begin
   if DATEN.LanMatch then Exit;
   if ScenarioAchievement(DATEN.ScenarioIndex, Id) then Unlock(Id);
   if (DATEN.ScenarioIndex <> DATEN.ScenarioTutorial) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
     Unlock(achHardVictory);
-  if Score.RatingScore >= HighScoreThreshold then
+  if DATEN.EndingScoreState.RatingScore >= HighScoreThreshold then
     Unlock(achHighScorer);
 end;
 

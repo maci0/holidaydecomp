@@ -81,7 +81,7 @@ begin
   BlockWrite(StateFile, DATEN.InitialPalmTreeChance, 2);
   BlockWrite(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockWrite(StateFile, StatusMessageTicks, 2);
-  BlockWrite(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
+  BlockWrite(StateFile, DATEN.LevelingMinHeightSeed, 2);
   BlockWrite(StateFile, DATEN.SavedRenderOptionWord, 2);
   BlockWrite(StateFile, DATEN.SavedRenderOptionFlag, 1);
   BlockWrite(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
@@ -206,7 +206,7 @@ begin
   BlockRead(StateFile, DATEN.InitialPalmTreeChance, 2);
   BlockRead(StateFile, DATEN.GameSpeedPeriod, 4);
   BlockRead(StateFile, DATEN.StatusMessageTicks, 2);
-  BlockRead(StateFile, DATEN.LevelingMinHeightSeedSaveWord, 2);
+  BlockRead(StateFile, DATEN.LevelingMinHeightSeed, 2);
   BlockRead(StateFile, DATEN.SavedRenderOptionWord, 2);
   BlockRead(StateFile, DATEN.SavedRenderOptionFlag, 1);
   BlockRead(StateFile, DATEN.PlayerNames, SizeOf(DATEN.PlayerNames));
@@ -500,8 +500,6 @@ end;
 { ADDRESS: ERWEITERT 0x000022b4 }
 { ADDRESS: MAIN 0x00001ea0 }
 procedure InitializeGameOptions;
-var
-  Score: DATEN.TEndingScoreStateView absolute EndingScoreState;
 begin
   DATEN.ActorProcessingOptions.ActorUpdatesEnabled := 1;
   DATEN.ActorProcessingOptions.AnimationsEnabled := 1;
@@ -521,8 +519,8 @@ begin
   GameFeatureFlags[FeatureAutoFinanceDisplay] := 1;
   GameFeatureFlags[FeatureDisasters] := 1;
   NewsAudioAndPauseFlags[GamePausedForNewsFlag] := 0;
-  Score.RatingScore := 0;
-  Score.HasRecordedHighScore := 0;
+  DATEN.EndingScoreState.RatingScore := 0;
+  DATEN.EndingScoreState.HasRecordedHighScore := 0;
   ScenarioIndex := ScenarioRetirement;
   ScenarioStateFlags[ScenarioCheatUsedFlag] := 0;
   EndingFinanceColorState[FreeBuildModeFlag] := 0;
@@ -551,7 +549,7 @@ begin
   DATEN.UnusedHelpSetting := 0;
   ScheduledEventPhase := 0;
   DATEN.RestoreGameWindowsOnActivate := 0;
-  DATEN.LevelingMinHeightSeedSaveWord := MAP.MaxTerrainHeight;
+  DATEN.LevelingMinHeightSeed := MAP.MaxTerrainHeight;
   DATEN.SavedRenderOptionWord := 1;
   DATEN.SavedRenderOptionFlag := 0;
   DATEN.SavedRenderOptionScale := 8;

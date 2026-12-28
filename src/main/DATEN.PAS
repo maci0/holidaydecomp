@@ -146,6 +146,9 @@ type
 const
   FacingRotationTablesSizeCheck = 1 div Ord(SizeOf(TFacingRotationTables) = 8);
 type
+  TActorProcessingOptions = packed record
+    ActorUpdatesEnabled, AnimationsEnabled: Byte;
+  end;
   TMusicOptionsState = packed record
     SavedOnlyByte, Enabled: Byte;
   end;
