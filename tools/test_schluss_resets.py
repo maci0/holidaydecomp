@@ -15,9 +15,8 @@ class SchlussResetTest(unittest.TestCase):
         ):
             with self.subTest(name=name):
                 self.assertIn(
-                    f"procedure {name};\nvar\n"
-                    f"  Head: Pointer absolute MAP.{head};\nbegin\n"
-                    f"  Head := nil;\n  MAP.{count} := 0;\nend;", text)
+                    f"procedure {name};\nbegin\n"
+                    f"  MAP.{head} := nil;\n  MAP.{count} := 0;\nend;", text)
 
     def test_key_handler_forwards_self(self):
         text = (ROOT / "src/main/SCHLUSS.PAS").read_text()
