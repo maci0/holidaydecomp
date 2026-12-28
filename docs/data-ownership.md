@@ -8,7 +8,7 @@ Where storage differs, "German" is the 1996 game and "English" stands for all 19
 
 `MAP.TActorRuntimeStateView` (40 B non-owning view over `Slots`): `TileX`/`TileY` (two words, compared to viewport X/Y), `ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` (`+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), rest opaque.
 
-`ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TActorRuntimeStateView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapStorage`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record.
+`ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TActorRuntimeStateView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapSlots`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record.
 
 ## Directory path owners
 
@@ -16,9 +16,9 @@ Where storage differs, "German" is the 1996 game and "English" stands for all 19
 
 Non-owning views: `MusicDirectoryView` (`MusicDirectoryStorage+7A`); `MovieDirectoryView` (`BitmapPathHead+146`, 145 B spanning final 102 B of `BitmapPathTail` + first 43 B of `MapScenarioSoundPathStorage`).
 
-`WindowUiState` (96 B over `WindowUiStateStorage`): 17 enabled bytes, spare byte 17, 17 far refs at 18, `AdvertisingCaptions` (86, 8×`String[20]` = 168 B heap) and `RenovationCaptions` (90, 6×`String[20]` = 126 B heap, named from `MODATYP.TXT`), `InfoBoxLatched` (94), spare byte 95.
+`WindowUiState` (96 B): 17 enabled bytes, spare byte 17, 17 far refs at 18, `AdvertisingCaptions` (86, 8×`String[20]` = 168 B heap) and `RenovationCaptions` (90, 6×`String[20]` = 126 B heap, named from `MODATYP.TXT`), `InfoBoxLatched` (94), spare byte 95.
 
-`EconomyModelState` (32 B over `EconomyModelStorage`): 16 B `EconomyStatistics`, road divisor, conversions `-1..4`, 3 decay probabilities, category-cost pointer, explicit 1 B gaps (`MODATYP.DAT`).
+`EconomyModelState` (32 B): 16 B `EconomyStatistics`, road divisor, conversions `-1..4`, 3 decay probabilities, category-cost pointer, explicit 1 B gaps (`MODATYP.DAT`).
 
 English allocates `ModuleHandleWord` before 108 B `ProgramAndAccountingStorage`; `SavedErrorMode` aliases its first 2 B (`SetErrorMode($8001)` saved/restored inside module guard).
 
@@ -62,21 +62,21 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Shared caption pointers
 
-`SharedTextPointerStorage` (20 B = 5 far pointers): common captions and editable currency text (common-text startup), plus sabotage heading, cancel and apply captions (sabotage startup).
+`SharedTextPointers` (20 B = 5 far pointers): common captions and editable currency text (common-text startup), plus sabotage heading, cancel and apply captions (sabotage startup).
 
 ## Bitmap banks
 
-- `SharedBitmapStorage` (70 B) / `SharedBitmapSlots`: cached background DC Word + 17 far bitmap pointers (`EREIGN` aliases the bank directly since Delphi 1 rejects unit-qualified record fields in `absolute`); `AdditionalBitmapStorage` (16 B): 4 B prefix + `groundan`/`granim2`/`auto` pointers ([bitmap probes](../tools/test_path_owners.py)).
+- `SharedBitmapSlots` (70 B): cached background DC Word + 17 far bitmap pointers (`EREIGN` aliases the bank directly since Delphi 1 rejects unit-qualified record fields in `absolute`); `AdditionalBitmapSlots` (16 B): 4 B prefix + `groundan`/`granim2`/`auto` pointers ([bitmap probes](../tools/test_path_owners.py)).
 - `BitmapCanvases`: 36 B span from `PalmAtlasDC` through `MainMapCanvasHandle`.
-- `EndMenuResources` (10 B over `EndMenuResourceStorage`): `Exitform`/`BilButPr` pointers, pressed byte, 1 B unresolved.
-- `LocaleMode` (1 B over `LocaleModeStorage`, from `MODATYP.DAT` `D`/`A`/`E`/`F`); `WaveMixerStorage` (252 B) precedes `ContextHintFormPtr` (4 B) and `CurrencyFactor` (LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B over `ModeButtonCanvasStorage`).
+- `EndMenuResources` (10 B): `Exitform`/`BilButPr` pointers, pressed byte, 1 B unresolved.
+- `LocaleMode` (1 B, from `MODATYP.DAT` `D`/`A`/`E`/`F`); `WaveMixerStorage` (252 B) precedes `ContextHintFormPtr` (4 B) and `CurrencyFactor` (LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B `HDC`).
 - `MAP` tile/byte/word grids, actor views and animation tables keep native bounds, strides and signedness.
 
 ## Sprite scratch and slope heights
 
 `SpriteRenderScratchStorage` (60 B): signed 58 B `TSpriteRenderStateView` + `SpriteBackgroundScratch` (Word clip dims, Integer screen coords) + 2 B unresolved tail.
 
-`DATEN.INC` owns `SavedRenderOptionWord` (2 B), `SavedRenderOptionFlag` (1 B, saved/loaded by state IO), `SavedRenderOptionScale` (4 B), `TerrainSlopeHeights` (19 signed Integer offsets at DS `00AC`), `UnusedClassOrderTable` (12 SmallInts), and `ClassToBuildMenuMode` (12 SmallInts at DS `00EA`). `MAP.ConstructionCosts` (8 B over `DemolitionAndLineCostStorage`): two signed LongInts (demolition + line cost/tile; state IO saves first 4 B).
+`DATEN.INC` owns `SavedRenderOptionWord` (2 B), `SavedRenderOptionFlag` (1 B, saved/loaded by state IO), `SavedRenderOptionScale` (4 B), `TerrainSlopeHeights` (19 signed Integer offsets at DS `00AC`), `UnusedClassOrderTable` (12 SmallInts), and `ClassToBuildMenuMode` (12 SmallInts at DS `00EA`). `MAP.ConstructionCosts` (8 B): two signed LongInts (demolition + line cost/tile; state IO saves first 4 B).
 
 ## Main layout and file menu views
 
