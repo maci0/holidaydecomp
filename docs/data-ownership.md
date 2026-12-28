@@ -6,7 +6,7 @@ Where storage differs, "German" is the 1996 game and "English" stands for all 19
 
 ## Object slot view and background rectangles
 
-`MAP.TActorRuntimeStateView` (40 B non-owning view over `Slots`): `TileX`/`TileY` (two words, compared to viewport X/Y), `ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` (`+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), rest opaque.
+`MAP.TActorRuntimeStateView` (40 B view over `Slots`): unifies unsigned/signed tile coordinates (`TileX`/`TileY`, `SignedTileX`/`SignedTileY`, `TargetPoint`/`OriginPoint`/`PositionPoint`), screen rect (`ScreenLeft`/`ScreenTop`/`ScreenWidth`/`ScreenHeight` at `+0C`, `+0E`, `+10`, `+12`), `Kind` (`+17`), `LayerValue` (`+18`), and signed selector/sprite/state fields across `ANIM`, `EREIGN`, and `OBJEKT`.
 
 `ClearInitialObjectKinds` clears `Kind` in slots 0–35 (fixing an earlier `B18` error that touched `LayerValue`) and resets DS:6FCE and DS:6FF2; sound/auction code uses `Kind` directly. Background restore reuses `TActorRuntimeStateView` with `MAP.MainMapCanvasHandle`, background canvas in `SharedBitmapSlots`, `RestoreCount` aliasing `ToolPreviewState.ActorCount` (replacing wrong `Pad66CA[1540]` at `6CCE` instead of `6FCE`), and the 6 B sorted index record.
 
@@ -26,9 +26,9 @@ Save header (6 B): `1.000` German, `1.100` English (4th byte only; format string
 
 ## Building prices and tile definitions
 
-`GFX.TBuildingPriceView` (16 B): `BasePrice`, `MaintenanceCost`, `RevenueRate`, `InitialRevenueRate` (LongInts; `MONITOR.LoadBuildingPrices` reads 3 values from `Hausprei.dat` and copies 3rd→4th; income label is rent for modes 9/10, sales otherwise). Build menu reuses it with 127 rows (`MAP` owns pointer; `GFX` allocates 127×16 B); `BAUEN` keeps an independent 256-row view to avoid a GFX interface dependency.
+`UIBASE.TBuildingPriceView` (16 B): `BasePrice`, `MaintenanceCost`, `RevenueRate`, `InitialRevenueRate` (LongInts, plus `Values` variant; `MONITOR.LoadBuildingPrices` reads 3 values from `Hausprei.dat` and copies 3rd→4th; income label is rent for modes 9/10, sales otherwise). `MAP.BuildingPricesPtr` is directly typed (`PBuildingPriceTable`, 127×16 B allocated by `GFX`).
 
-`TileRenderDefinitionsPtr` (`MAP`) + `TTileRenderDefinitionView` (16 B stride, byte footprints, 2 B opaque span, signed frame period); consumers keep separate signed/Word footprint views.
+`UIBASE` owns `TTileRenderDefinitionView` (pointed to by `MAP.TileRenderDefinitionsPtr`; 16 B stride, byte footprints, 2 B opaque span, signed frame period), `TPlacementTileRuleView` (`ClassID: SmallInt`), `TMultiTileFootprintView`, `TBuildingSpritePosition`, `TGroundSpritePosition`, and related table pointers used directly by `MAP`.
 
 ## Canonical gameplay flags
 
@@ -36,7 +36,7 @@ Save header (6 B): `1.000` German, `1.100` English (4th byte only; format string
 
 ## Control lookup tables
 
-Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B signed Left/Right bounds), `BuildMenuCycleKeys` (2 signed visible-row limits for layouts 1/2 + two 12 B arrow maps indexed `9..20`), and zero-storage `ConstructionPreviewSprites` (sprite-base byte after 9 B prefix of `TerrainSlopeTableOffsets`).
+Typed constants in `DATEN.INC`: `ModeBarGeometry` (signed `SmallInt` image height + 23×4 B signed Left/Right bounds), `BuildMenuCycleKeys` (2 signed visible-row limits for layouts 1/2 + two 12 B arrow maps indexed `9..20`), `TOwnerColorState` (with `PaletteIndices` variant), and zero-storage `ConstructionPreviewSprites` (sprite-base byte + `TTileDrawParametersView` variant over `TerrainSlopeTableOffsets`).
 
 ## Isometric coordinate grid
 
@@ -56,7 +56,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Menu state storage
 
-`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionDecisions` (120 B `TAuctionDecisionView`, exposing `FormPtr`, actor-indexed LongInt bid limits, selector Word, bitmap/DC pointers, timing fields, and signed sabotage-selection byte) and direct sabotage window globals (`SabotageActionsPtr`..`SabotageDetailLabelsPtr`, 26 B).
+`ModeButtonStates` (24 B); `SavedOnlyEventWord` (2 B) and `SavedMainWindowPosition` (4 B) precede `AuctionDecisions` (120 B `MAP.TAuctionDecisionView`, exposing `FormPtr`, actor-indexed LongInt bid limits `Bids`/`Amounts`, `Selector`/`SignedSelector`, `Graphics.TBitmap` fields, `PAuctionCaptions`, timing fields, and signed sabotage-selection byte; `AUKTION` keeps only form pointer `AuctionForm`) and direct sabotage window globals (`SabotageActionsPtr`..`SabotageDetailLabelsPtr`, 26 B).
 
 ## Shared caption pointers
 
@@ -64,9 +64,9 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 
 ## Bitmap banks
 
-- `SharedBitmapSlots` (70 B): cached background DC Word + 17 far bitmap pointers (`EREIGN` aliases the bank directly since Delphi 1 rejects unit-qualified record fields in `absolute`); `AdditionalBitmapSlots` (16 B): 4 B prefix + `groundan`/`granim2`/`auto` pointers ([bitmap probes](../tools/test_path_owners.py)).
+- `SharedBitmapSlots` (70 B): cached background DC Word + 17 `Graphics.TBitmap` refs; `AdditionalBitmapSlots` (16 B): 4 B prefix + `groundan`/`granim2`/`auto` `Graphics.TBitmap` refs; standalone bitmap globals and `SharedButtonBitmaps` in `MAP` are typed `Graphics.TBitmap` ([bitmap probes](../tools/test_path_owners.py)).
 - `BitmapCanvases`: 36 B span from `PalmAtlasDC` through `MainMapCanvasHandle`.
-- `EndMenuResources` (10 B): `Exitform`/`BilButPr` pointers, pressed byte, 1 B unresolved.
+- `EndMenuResources` (10 B): `Exitform`/`BilButPr` `Graphics.TBitmap` refs, pressed byte, 1 B unresolved.
 - `LocaleMode` (1 B, from `MODATYP.DAT` `D`/`A`/`E`/`F`); wave mixer globals (`SoundReplayCountdowns`, `WaveEffectHandles`, `WaveMixSession`, `WaveMixerActive`, `WaveStereoVolume`, 252 B) precede `ContextHintFormPtr` (4 B) and `CurrencyFactor` (LongInt `Waehrungsfaktor` from `Sonstige.txt`); `ModeButtonCanvasHandle` (2 B `HDC`).
 - `MAP` tile/byte/word grids, actor views and animation tables keep native bounds, strides and signedness.
 
@@ -79,7 +79,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (image-height word + 23×4 B s
 ## Main layout and file menu views
 
 - `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers in `SCHIRM.INC`.
-- `MAP.FileMenuState` (18 B `TFileMenuStorageView`): 2 far pointers, 2 action bytes, map-name list pointer, Word `MapCount`, cache byte, 1 B unresolved.
+- `MAP.FileMenuState` (18 B `TFileMenuStorageView`): 2 pointers (`BackgroundBitmapPtr: Graphics.TBitmap` + form ptr), 2 action bytes, `MapNameHead: PMapFileNameNode`, Word `MapCount`, cache byte, 1 B unresolved.
 - `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word); `PreviewOrigin` (`TIsometricGridPoint`); `OptionsFormPtr` (4 B).
 - `TDateimenue` (`DATMENU.PAS`): declares `FileNameInput` (`UIBASE.TTextInput`), file list, and up/down button fields directly.
 
@@ -197,7 +197,7 @@ DCC adds alignment gaps before caption pointer and selected track; `FinanceMenuF
 
 ## Compiler-owned music toggles and track-state views
 
-15 tables at DS:1F96..2156 (32 B stride, 280 B instances: master + 7 enables on alt-toggle, 7 selectors on std-toggle; 6 providers) → 46 compiler-owned tables. Playback reads `MusicTrackEnabledFlags`, `SelectedMusicTrack` (options keeps Word alias, playback Integer), `SavedMusicPosition` and `ScaledMidiVolume` directly from `MAP` ([status](../STATUS.md)).
+15 tables at DS:1F96..2156 (32 B stride, 280 B instances: master + 7 enables on alt-toggle, 7 selectors on std-toggle; 6 providers) → 46 compiler-owned tables. Playback reads `MusicTrackEnabledFlags`, `SelectedMusicTrack` (options casts `Word(MAP.SelectedMusicTrack)`), `SavedMusicPosition` and `ScaledMidiVolume` directly from `MAP` ([status](../STATUS.md)).
 
 ## Remaining options settings tables
 
