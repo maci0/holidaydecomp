@@ -186,7 +186,6 @@ var
   UnusedFrameBytes: array[0..513] of Byte;
   WaveResult: Word;
   FileName: array[0..101] of Char;
-  LoadedEffects: TSoundEffectLoadedTable absolute SoundLoadedFlags;
 begin
   if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
   begin
@@ -209,7 +208,7 @@ begin
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
       WaveMixer.Waves[WaveIndex] := WaveMixOpenWave(WaveMixer.MixSession, @FileName[0], 0, 0, WaveMixFile);
-      LoadedEffects[WaveIndex] := WaveMixer.Waves[WaveIndex] <> 0;
+      SoundLoadedFlags[WaveIndex] := WaveMixer.Waves[WaveIndex] <> 0;
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[WaveIndex] := 0;
     end;
     Error := WaveMixOpenChannel(WaveMixer.MixSession, 0, 0, WaveMixOpenAll);
@@ -249,7 +248,7 @@ begin
       Playback.Wave := WaveMixer.Waves[EffectIndex];
       WaveMixPlay(Playback);
       PSoundReplayCountdownTable(@MAP.SoundReplayCountdownAnchor)^[EffectIndex] :=
-        PSoundReplayDelayTable(@ReplayDelayTableBase)^[EffectIndex];
+        SoundReplayDelays[EffectIndex];
     end;
   end;
 end;

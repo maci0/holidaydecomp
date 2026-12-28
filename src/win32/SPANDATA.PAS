@@ -5,7 +5,7 @@ unit SPANDATA;
 interface
 
 implementation
-uses SysUtils, DATEN, UBERMENU, CREDIT;
+uses SysUtils, DATEN, UBERMENU;
 
 const
   ChunkBlockBytes = 512;
@@ -18,9 +18,6 @@ const
   Data3A00BaseOffset = $3A00;
   Data3C00BaseOffset = $3C00;
   TerrainPathPointBoundsOffset = $3CF4;
-  Data3C00L0180Offset = $3D80;
-  SoundReplayDelayOffset = $3DCE;
-  Data3E00BaseOffset = $3E00;
 
 procedure CopyChunk(const Chunk; ChunkSize: Integer; var Table; TableSize, Offset: Integer);
 begin
@@ -30,7 +27,7 @@ begin
   Move(Chunk, PChar(@Table)[Offset], ChunkSize);
 end;
 
-{ The chunks at 3380 to 3E24. The method tables between them stay zero. }
+{ The chunks at 3380 to 3D5C. }
 procedure CopyAnimationChunks(var Table; TableSize, TableStart: Integer);
 
   procedure Copy(const Chunk; ChunkSize, ChunkStart: Integer);
@@ -49,9 +46,6 @@ begin
   Copy(UBERMENU.Data3A00, SizeOf(UBERMENU.Data3A00), Data3A00BaseOffset);
   Copy(UBERMENU.Data3C00_L0000, SizeOf(UBERMENU.Data3C00_L0000), Data3C00BaseOffset);
   Copy(UBERMENU.TerrainPathPointBoundsBytes, SizeOf(UBERMENU.TerrainPathPointBoundsBytes), TerrainPathPointBoundsOffset);
-  Copy(CREDIT.Data3C00_L0180, SizeOf(CREDIT.Data3C00_L0180), Data3C00L0180Offset);
-  Copy(CREDIT.SoundReplayDelayHeadBytes, SizeOf(CREDIT.SoundReplayDelayHeadBytes), SoundReplayDelayOffset);
-  Copy(CREDIT.Data3E00_L0000, SizeOf(CREDIT.Data3E00_L0000), Data3E00BaseOffset);
 end;
 
 { The actor lookup tables run on from a full 512-byte chunk, which the linker does not pad. }
@@ -69,7 +63,6 @@ initialization
   CopyAnimationChunks(UBERMENU.AnimationLookupSpan, SizeOf(UBERMENU.AnimationLookupSpan), AnimationLookupBaseOffset);
   CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), Data3600BaseOffset);
   CopyAnimationChunks(UBERMENU.Data3C00, SizeOf(UBERMENU.Data3C00), Data3C00BaseOffset);
-  CopyAnimationChunks(CREDIT.SoundReplayDelayBytes, SizeOf(CREDIT.SoundReplayDelayBytes), SoundReplayDelayOffset);
 
   CheckAdjacent(UBERMENU.Data3A00, UBERMENU.Data3C00_L0000);
 end.

@@ -66,11 +66,6 @@ type
 
   TOverviewLayerMask = set of 0..7;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
-  { Non-owning view of logical UBERMENU.Data3C00 through 3DCF. }
-  TOverviewOutlineGeometry = packed record
-    Prefix: array[0..383] of Byte;
-    Rows: array[0..3, 0..9] of SmallInt;
-  end;
 
   TUebersichtsmap2 = class(TForm)
     Ueberschriftbild: TImage;
@@ -744,9 +739,6 @@ begin
     GetTerrainSlopeAtlasY);
 end;
 
-var
-  OutlineGeometry: TOverviewOutlineGeometry absolute UBERMENU.Data3C00;
-
 {$IFDEF PLUS}
 function TUebersichtsmap2.HDOverviewOutline: TRect;
 var
@@ -791,11 +783,11 @@ begin
   with Result do
   begin
     Left := THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1 -
-      Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6] - HorizontalInset;
+      Integer(MapScrollPixelX) - SOUND.OverviewOutlineGeometry[MapFacing, 6] - HorizontalInset;
     Top := THauptschirm(MainScreenFormPtr).ScrollCoordinateY -
-      Integer(MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7] - VerticalInset;
-    Right := Left + OutlineGeometry.Rows[MapFacing, 0] + HorizontalGrowth;
-    Bottom := Top + OutlineGeometry.Rows[MapFacing, 1] + VerticalGrowth;
+      Integer(MapScrollPixelY) - SOUND.OverviewOutlineGeometry[MapFacing, 7] - VerticalInset;
+    Right := Left + SOUND.OverviewOutlineGeometry[MapFacing, 0] + HorizontalGrowth;
+    Bottom := Top + SOUND.OverviewOutlineGeometry[MapFacing, 1] + VerticalGrowth;
   end;
 end;
 
@@ -812,8 +804,8 @@ begin
     end
     else
     begin
-      ScrollCoordinateX := (X - OutlineGeometry.Rows[MapFacing, 8] + Integer(MapScrollPixelX)) div 2;
-      ScrollCoordinateY := Y - OutlineGeometry.Rows[MapFacing, 9] + Integer(MapScrollPixelY);
+      ScrollCoordinateX := (X - SOUND.OverviewOutlineGeometry[MapFacing, 8] + Integer(MapScrollPixelX)) div 2;
+      ScrollCoordinateY := Y - SOUND.OverviewOutlineGeometry[MapFacing, 9] + Integer(MapScrollPixelY);
     end;
 end;
 {$ENDIF}
@@ -842,28 +834,28 @@ begin
   with Bounds do
   begin
     WinProcs.StretchBlt(DestinationDC, Left, Top, Right - Left, Bottom - Top, SourceDC,
-      OutlineGeometry.Rows[MapFacing, 2], OutlineGeometry.Rows[MapFacing, 3],
-      OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SRCAND);
+      SOUND.OverviewOutlineGeometry[MapFacing, 2], SOUND.OverviewOutlineGeometry[MapFacing, 3],
+      SOUND.OverviewOutlineGeometry[MapFacing, 0], SOUND.OverviewOutlineGeometry[MapFacing, 1], SRCAND);
     WinProcs.StretchBlt(DestinationDC, Left, Top, Right - Left, Bottom - Top, SourceDC,
-      OutlineGeometry.Rows[MapFacing, 4], OutlineGeometry.Rows[MapFacing, 5],
-      OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SRCINVERT);
+      SOUND.OverviewOutlineGeometry[MapFacing, 4], SOUND.OverviewOutlineGeometry[MapFacing, 5],
+      SOUND.OverviewOutlineGeometry[MapFacing, 0], SOUND.OverviewOutlineGeometry[MapFacing, 1], SRCINVERT);
   end;
   WinProcs.SetStretchBltMode(DestinationDC, PreviousMode);
 {$ELSE}
   WinProcs.BitBlt(DestinationDC,
     (THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1) -
-      Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
+      Integer(MapScrollPixelX) - SOUND.OverviewOutlineGeometry[MapFacing, 6],
     THauptschirm(MainScreenFormPtr).ScrollCoordinateY - Integer(MapScrollPixelY) -
-      OutlineGeometry.Rows[MapFacing, 7],
-    OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
-    OutlineGeometry.Rows[MapFacing, 2], OutlineGeometry.Rows[MapFacing, 3], SRCAND);
+      SOUND.OverviewOutlineGeometry[MapFacing, 7],
+    SOUND.OverviewOutlineGeometry[MapFacing, 0], SOUND.OverviewOutlineGeometry[MapFacing, 1], SourceDC,
+    SOUND.OverviewOutlineGeometry[MapFacing, 2], SOUND.OverviewOutlineGeometry[MapFacing, 3], SRCAND);
   WinProcs.BitBlt(DestinationDC,
     (THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1) -
-      Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6],
+      Integer(MapScrollPixelX) - SOUND.OverviewOutlineGeometry[MapFacing, 6],
     THauptschirm(MainScreenFormPtr).ScrollCoordinateY - Integer(MapScrollPixelY) -
-      OutlineGeometry.Rows[MapFacing, 7],
-    OutlineGeometry.Rows[MapFacing, 0], OutlineGeometry.Rows[MapFacing, 1], SourceDC,
-    OutlineGeometry.Rows[MapFacing, 4], OutlineGeometry.Rows[MapFacing, 5], SRCINVERT);
+      SOUND.OverviewOutlineGeometry[MapFacing, 7],
+    SOUND.OverviewOutlineGeometry[MapFacing, 0], SOUND.OverviewOutlineGeometry[MapFacing, 1], SourceDC,
+    SOUND.OverviewOutlineGeometry[MapFacing, 4], SOUND.OverviewOutlineGeometry[MapFacing, 5], SRCINVERT);
 {$ENDIF}
 end;
 
@@ -885,11 +877,11 @@ begin
   OutlineX, OutlineY: Integer;
 begin
   OutlineX := (THauptschirm(MainScreenFormPtr).ScrollCoordinateX * 2 - 1) -
-    Integer(MapScrollPixelX) - OutlineGeometry.Rows[MapFacing, 6];
+    Integer(MapScrollPixelX) - SOUND.OverviewOutlineGeometry[MapFacing, 6];
   OutlineY := THauptschirm(MainScreenFormPtr).ScrollCoordinateY -
-    Integer(MapScrollPixelY) - OutlineGeometry.Rows[MapFacing, 7];
+    Integer(MapScrollPixelY) - SOUND.OverviewOutlineGeometry[MapFacing, 7];
   DrawOverviewPixels(OutlineX - 1, OutlineY - 1,
-    OutlineGeometry.Rows[MapFacing, 0] + OutlineX, OutlineGeometry.Rows[MapFacing, 1] + OutlineY);
+    SOUND.OverviewOutlineGeometry[MapFacing, 0] + OutlineX, SOUND.OverviewOutlineGeometry[MapFacing, 1] + OutlineY);
 {$ENDIF}
 end;
 
@@ -1938,15 +1930,15 @@ begin
 {$IFDEF PLUS}
     CenterMainMapFromOverview(X, Y);
 {$ELSE}
-    X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
-    Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
+    X := X - SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 8];
+    Y := Y - SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 9];
     THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateX :=
       (X + Integer(MapScrollPixelX)) div 2;
     THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateY :=
       Y + Integer(MapScrollPixelY);
     { kept: X and Y are not read again, but dropping this restore changes the generated code. }
-    X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
-    Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
+    X := SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 8] + X;
+    Y := SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 9] + Y;
 {$ENDIF}
     DrawOverviewViewportOutline;
     MapBild.Refresh;
@@ -1988,15 +1980,15 @@ begin
 {$IFDEF PLUS}
   CenterMainMapFromOverview(X, Y);
 {$ELSE}
-  X := X - OutlineGeometry.Rows[DATEN.MapFacing, 8];
-  Y := Y - OutlineGeometry.Rows[DATEN.MapFacing, 9];
+  X := X - SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 8];
+  Y := Y - SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 9];
   THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateX :=
     (X + Integer(MapScrollPixelX)) div 2;
   THauptschirm(MAP.MainScreenFormPtr).ScrollCoordinateY :=
     Y + Integer(MapScrollPixelY);
   { kept: X and Y are not read again, but dropping this restore changes the generated code. }
-  X := OutlineGeometry.Rows[DATEN.MapFacing, 8] + X;
-  Y := OutlineGeometry.Rows[DATEN.MapFacing, 9] + Y;
+  X := SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 8] + X;
+  Y := SOUND.OverviewOutlineGeometry[DATEN.MapFacing, 9] + Y;
 {$ENDIF}
   DrawOverviewViewportOutline;
   MapBild.Refresh;

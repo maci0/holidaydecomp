@@ -41,9 +41,9 @@ type
   { 42 is MAP.SoundEffectCount; MAP is not visible in this interface. }
   TSoundReplayCountdownTable = array[1..42] of Word;
   PSoundReplayCountdownTable = ^TSoundReplayCountdownTable;
-  TSoundReplayDelayTable = array[0..42] of Word;
-  PSoundReplayDelayTable = ^TSoundReplayDelayTable;
+  TSoundReplayDelayTable = array[1..42] of Word;
   TSoundEffectLoadedTable = array[1..42] of Boolean;
+  TOverviewOutlineGeometryTable = array[0..3, 0..9] of SmallInt;
   TWaveMixInfoBuffer = packed record
     Size: Word;
     VersionMajor, VersionMinor: Byte;
@@ -91,9 +91,21 @@ procedure RequestSabotageAtTile(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 procedure WriteSabotageAndBuildingEventState(var StateFile: file);
 procedure ReadSabotageAndBuildingEventState(var StateFile: file);
 
-var
-  ReplayDelayTableBase: Word absolute CREDIT.{$IFDEF WIN32}SoundReplayDelayBytes{$ELSE}SoundReplayDelayHeadBytes{$ENDIF};
-  SoundLoadedFlags: array[0..41] of Byte absolute CREDIT.SoundLoadedFlagBytes;
+const
+  { Emitted right before SoundReplayDelays to keep native DGROUP placement after CREDIT. }
+  OverviewOutlineGeometry: TOverviewOutlineGeometryTable = (
+    (40, 40, 0, 0, 40, 0, 0, 0, 20, 12),
+    (55, 25, 0, 130, 0, 155, 15, 4, 20, 8),
+    (40, 40, 0, 40, 40, 40, 0, 15, 20, 12),
+    (55, 25, 0, 80, 0, 105, 0, -1, 20, 13));
+  SoundReplayDelays: TSoundReplayDelayTable = (
+    50, 50, 50, 50, 0, 50, 50, 0, 0, 0, 0, 0, 0, 0,
+    50, 50, 0, 50, 25, 0, 0, 0, 0, 50, 50, 0, 0, 0,
+    50, 50, 0, 25, 50, 50, 0, 0, 50, 25, 25, 25, 25, 25);
+  SoundLoadedFlags: TSoundEffectLoadedTable = (
+    True, True, True, True, True, True, True, True, True, True, True, True, True, True,
+    True, True, True, True, True, True, True, True, True, True, True, True, True, True,
+    True, True, True, True, True, True, True, True, True, True, True, True, True, True);
 
 implementation
 

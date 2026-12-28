@@ -7,7 +7,6 @@ from pathlib import Path
 
 import decompile
 from native_test_data import flat_data_references
-import gen_data
 from rebrew.compiler.delphi16 import compile_ne
 from rebrew.formats import ne_loader
 
@@ -20,10 +19,6 @@ TIMEOUT = tomllib.loads((ROOT / "rebrew-project.toml").read_text())["compiler"][
 class OverviewGeometryTest(unittest.TestCase):
     def test_map_drag_and_logical_geometry(self):
         source = flat_data_references((ROOT / "src/main/UEMAP2.PAS").read_text())
-        records = []
-        for name in ("TOverviewOutlineGeometry",):
-            start = source.index("  " + name + " = packed record")
-            records.append(source[start:source.index("\n  end;", start) + 7])
         form_start = source.index("  TUebersichtsmap2 = class(TForm)")
         form_end = source.index("    function HitTestOverviewControl(", form_start)
         form = source[form_start:form_end]
@@ -44,29 +39,31 @@ class OverviewGeometryTest(unittest.TestCase):
         method_decl += "\n    " + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
         grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
                          for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"))
-        outline = next(line for line in source.splitlines() if line.startswith("  OutlineGeometry: "))
         overview_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/overview-geometry-test"
         work.mkdir(parents=True, exist_ok=True)
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\n"
             + overview_consts + "\ntype\n"
-            "POverviewLayerAtlasBounds=Pointer;\n" + grid + "\n" + "\n".join(records)
+            "POverviewLayerAtlasBounds=Pointer;\n" + grid
             + "\n" + form
             + "\n".join(declarations) + "\n    " + helper + "\n    " + "\n    ".join(other_helpers)
             + "\n    " + method_decl + "\n  end;\n"
-            + "procedure Inspect(var A,B,C,D,E);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\nvar\n" + outline + "\n"
-            "procedure Inspect(var A,B,C,D,E);begin end;\n"
+            + "procedure Inspect(var A,B,C,D);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses DataVal,MAP,WinProcs,SCHIRM;\n"
+            "procedure Inspect(var A,B,C,D);begin end;\n"
             + helper.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "begin end;\n"
             + "\n".join(h.replace("procedure ", "procedure TUebersichtsmap2.", 1) + "begin end;" for h in other_helpers) + "\n"
             + "\n".join(bodies + [callback, press]) + "\nend.\n")
         # Isolated probe reads only these byte views, never VMTs.
         native_data = decompile.Image(ORIGINAL).data_segment()
-        constants = gen_data._decl("Data3C00", native_data.at(0x3C00, 512))
+        sound_source = (ROOT / "src/main/SOUND.PAS").read_text()
+        geom_type = next(line for line in sound_source.splitlines() if "TOverviewOutlineGeometryTable =" in line)
+        geom_start = sound_source.index("  OverviewOutlineGeometry: TOverviewOutlineGeometryTable = (")
+        geom_decl = sound_source[geom_start:sound_source.index(");", geom_start) + 2]
         predicate = int.from_bytes(native_data.at(0x7C, 1), 'little', signed=True)
-        constants += f"\nMapFacing: ShortInt = {predicate};"
-        (work / "DATAVAL.PAS").write_text("unit DataVal;interface\nconst\n" + constants
-                                          + "\nimplementation\nend.\n")
+        (work / "DATAVAL.PAS").write_text(
+            "unit DataVal;interface\ntype\n" + geom_type + "\nconst\n" + geom_decl
+            + f"\n  MapFacing: ShortInt = {predicate};\nimplementation\nend.\n")
         (work / "MAP.PAS").write_text("unit MAP;interface\nconst LastMapTileIndex=250;\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
         (work / 'SCHIRM.PAS').write_text(
             "unit SCHIRM;{$F+}interface\nuses Forms;\ntype THauptschirm = class(TForm)\n"
@@ -78,7 +75,7 @@ class OverviewGeometryTest(unittest.TestCase):
             "procedure THauptschirm.RedrawMainMap;begin end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,DataVal,MAP,Controls;begin\n"
-                           "Inspect(DataVal.Data3C00,DataVal.MapFacing,MAP.MainScreenFormPtr,DataVal.Data3C00[$180],MAP.OverviewMapFormPtr);\n"
+                           "Inspect(DataVal.OverviewOutlineGeometry,DataVal.MapFacing,MAP.MainScreenFormPtr,MAP.OverviewMapFormPtr);\n"
                            "ProbeForm.MapBildMouseMove(nil,[],0,0);\nProbeForm.MapBildMouseDown(nil,mbLeft,[],0,0);end.\n")
         result = compile_ne(program, workdir=work / "compiler", timeout=TIMEOUT, extra_args=("-$S-",))
         image, original = decompile.Image(result.exe_path), decompile.Image(ORIGINAL)
@@ -87,13 +84,12 @@ class OverviewGeometryTest(unittest.TestCase):
         targets = decompile.internal_call_address_targets(image)
         native_targets = decompile.internal_call_address_targets(original)
         sites = [site for (seg, site), target in targets.items() if seg == 0
-                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1400")]
+                 and image.segments[target[0]].data[target[1]:target[1] + 7] == bytes.fromhex("5589e5c9ca1000")]
         self.assertEqual(len(sites), 1)
         caller = next(f for f in functions if f.offset <= sites[0] < f.offset + f.size)
         ins = list(decompile.engine().disasm(segment.data[caller.offset:sites[0]], caller.offset))
-        addresses = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-5:]
-        self.assertEqual(len(addresses), 5)
-        self.assertEqual(addresses[3] - addresses[0], 0x180)
+        addresses = [i.operands[1].imm for i in ins if i.mnemonic == "mov" and i.op_str.startswith("di, 0x")][-4:]
+        self.assertEqual(len(addresses), 4)
         entries, call_rows = {}, {}
         for offset, size in ((0x1349, 316), (0x1485, 127), (0x1E25, 37), (0x39B1, 250), (0x37F5, 444)):
             native = original.segments[23].data[offset:offset + size]
@@ -114,7 +110,7 @@ class OverviewGeometryTest(unittest.TestCase):
             actual = segment.data[entry:entry + size]
             for i in references:
                 expected = (addresses[1] if i.disp == 0x7C else addresses[2] if i.disp == 0x6532
-                            else addresses[4] if i.disp == 0x723A else addresses[0] + i.disp - 0x3C00)
+                            else addresses[3] if i.disp == 0x723A else addresses[0] + i.disp - 0x3D80)
                 site = i.address + i.disp_offset
                 self.assertEqual(int.from_bytes(actual[site:site + 2], "little"), expected)
             call_rows[offset] = (calls, excluded)
@@ -152,7 +148,7 @@ class OverviewGeometryTest(unittest.TestCase):
         self.assertEqual(image.segments[seg].data[offset:offset + 19], original.segments[29].data[0x22C6:0x22D9])
         for seg, offset in destinations[3:]:
             self.assertEqual(image.segments[seg].data[offset:offset + 7], bytes.fromhex("5589e5c9ca0400"))
-        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 512], original.segments[34].data[0x3C00:0x3E00])
+        self.assertEqual(image.segments[-1].data[addresses[0]:addresses[0] + 80], original.segments[34].data[0x3D80:0x3DD0])
 
         calls, excluded = call_rows[0x37F5]
         self.assertEqual(len(excluded), 64)

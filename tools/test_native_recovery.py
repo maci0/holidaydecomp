@@ -855,7 +855,7 @@ _LINKED_DATA = {
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
     0x0061: ('GameFeatureFlags', 1), 0x0062: ('GameFeatureFlags', 2),
     0x6340: ('WaveOutputStateStorage', 4), 0x6342: ('WaveOutputStateStorage', 6),
-    0x3DCE: ('ReplayDelayTableBase', 0),
+    0x3DCE: ('SoundReplayDelays', -2),
     0x14C5: ('Data1400', 0xC5), 0x14D1: ('Data1400', 0xD1),
     0x5FBE: ('MainMenuItemIndex', 0), 0x6334: ('WaveEffectsVolume', 0), 0x6336: ('WaveEffectsVolume', 2),
     0x651A: ('ModeButtonStates', 0), 0x6532: ('MainScreenFormPtr', 0), 0x662C: ('NewsVideoPlaying', 0),

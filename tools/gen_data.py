@@ -197,8 +197,6 @@ UNIT_VIEWS = {
     0x34B0: ("EREIGN.SpawnOffsets", 48),
     0x36A0: ("EREIGN.EventSites", 216),
     0x3CF4: ("OBJEKT.TerrainPathPointBounds", 104),     # MAP reads [bx+0x3CF4] rows and row 12 at 0x3D54
-    0x3DCE: ("SOUND.ReplayDelayTableBase", 86),       # read as array[0..42] of Word, [di+0x3DCE]
-    0x3E24: ("SOUND.SoundLoadedFlags", 42),     # Loaded[1..42], [bx+0x3E23]; ends at the 0x3E4E VMT
 }
 
 
@@ -762,7 +760,7 @@ def chunks(image) -> list[tuple[int, bytes]]:
     found = []
     offset = 0
     while offset < len(data):
-        size = 16 * CHUNK if offset == 0x1400 else CHUNK
+        size = 16 * CHUNK if offset == 0x1400 else 2 * CHUNK if offset == 0x3C00 else CHUNK
         found.append((offset, data[offset:offset + size]))
         offset += size
     return found
@@ -921,6 +919,10 @@ SPLITS = {
              (0x329A, 6, "RenovationCycleNext", None),
              (0x337C, 4, "MenuRowColors", None),
              (0x3380, 128, "AnimationLookupHeadBytes", None)],
+    0x3C00: [(0x3C00, 348, "Data3C00", None),
+             (0x3D80, 80, "OverviewOutlineGeometry", None),
+             (0x3DD0, 84, "SoundReplayDelays", None),
+             (0x3E24, 42, "SoundLoadedFlags", None)],
 }
 
 
@@ -966,8 +968,6 @@ NAMED_DATA_PIECES = {
     0x34B0: "SpawnOffsetBackingBytes",
     0x36A0: "EventSiteBackingBytes",
     0x3CF4: "TerrainPathPointBoundsBytes",
-    0x3DCE: "SoundReplayDelayHeadBytes",
-    0x3E24: "SoundLoadedFlagBytes",
 }
 
 
@@ -1111,7 +1111,7 @@ def _data_layout(image):
         "  method pointers. Chunks 0 and 13 carry named pieces (MapFacingStorage/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, SCHIRM, ENDE, AUKTION, SABOTAGE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN,\n  PAUSE, HELP, INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
+        'interface\n\nuses DUMMY, SCHIRM, ENDE, AUKTION, SABOTAGE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN,\n  PAUSE, HELP, INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT, SOUND;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;\n"
@@ -1173,6 +1173,7 @@ def distributed_data(image):
         (0x199E, 'MONITOR'),
         (0x1A8A, 'DARSTELL'),
         (0x3232, 'GELDMENU'),
+        (0x3D80, 'SOUND'),
     ))
     intervals = []
     for address, unit in sorted(owner_starts):
