@@ -53,6 +53,17 @@ type
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
+  RenderTileHalfWidths: array[0..1] of SmallInt = (32, 30);
+  FourColumnFrameRotations: array[0..3, 0..3] of Byte = (
+    (0, 1, 2, 3),
+    (1, 0, 3, 2),
+    (0, 1, 2, 3),
+    (1, 0, 3, 2));
+  SixColumnFrameRotations: array[0..3, 0..5] of Byte = (
+    (0, 1, 2, 3, 4, 5),
+    (1, 2, 3, 0, 5, 4),
+    (2, 3, 0, 1, 4, 5),
+    (3, 0, 1, 2, 5, 4));
 
 {$IFDEF PLUS}
 type
@@ -480,17 +491,12 @@ end;
 { ADDRESS: ERWEITERT 0x000a0997 }
 { ADDRESS: MAIN 0x000a0997 }
 function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
-type
-  TFourColumnFrameTable = array[0..3, 0..3] of Byte;
-  TSixColumnFrameTable = array[0..3, 0..5] of Byte;
 var
-  FourColumnFrames: TFourColumnFrameTable absolute KOMPASS.FourColumnFrameRotationBytes;
-  SixColumnFrames: TSixColumnFrameTable absolute KOMPASS.SixColumnFrameRotationBytes;
   TileDefs: PTileRenderDefinitions absolute TileRenderDefinitionsPtr;
 begin
   case Tile.Kind of
-    MAP.RiverBridgeTileKind: RotateTileKindAndFrame := FourColumnFrames[MapFacing, Frame];
-    MAP.BridgeSpanTileKind: RotateTileKindAndFrame := SixColumnFrames[MapFacing, Frame];
+    MAP.RiverBridgeTileKind: RotateTileKindAndFrame := FourColumnFrameRotations[MapFacing, Frame];
+    MAP.BridgeSpanTileKind: RotateTileKindAndFrame := SixColumnFrameRotations[MapFacing, Frame];
     MAP.CampingSiteTileKind, MAP.KioskTileKind, MAP.PalmTreeTileKind, MAP.ConstructionSiteTileKind,
       MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
@@ -663,10 +669,6 @@ type
     Graphic: PGraphicPositionView;
     Ground: PGroundSpritePositions;
   end;
-  TRenderHalfWidths = packed record
-    LeadingTableBytes: array[0..137] of Byte;
-    Values: array[0..1] of SmallInt;
-  end;
   TRenderDCs = array[0..16] of HDC;
 const
   GroundSpriteSizeCheck = 1 div Ord(SizeOf(TGroundSpritePositions) = SizeOf(MAP.TGroundPositionTable));
@@ -686,7 +688,6 @@ var
   Objects: GFX.PAllocatedBuildingSpritePositions absolute BuildingPositionPointerStorage;
   MapImageHeight: SmallInt absolute DATEN.MapImageHeightWord;
   Background: TTileDrawParametersView absolute DATEN.TerrainSlopeTableOffsets;
-  HalfWidths: TRenderHalfWidths absolute KOMPASS.Data1A00_0000;
   PlayerColors: DATEN.TOwnerPaletteIndicesView absolute DATEN.EndingFinanceColorState;
   DCs: TRenderDCs absolute PalmAtlasDC;
   Painted: Byte absolute RenderedTilePaintedStorage;
@@ -868,13 +869,13 @@ begin
                 if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
                 begin
                   BitBlt
-                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
                     Terrain.Road^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Terrain.Road^[SpriteIndex].MaskY, SRCAND);
                   R.GroundMaskPending := False;
                 end;
                 BitBlt
-                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                   MinInt32(R.LimitY - R.DestinationY, Terrain.Road^[SpriteIndex].Height), GroundAtlasDC,
                   Terrain.Road^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Terrain.Road^[SpriteIndex].ImageY,
                   SRCPAINT);
@@ -890,14 +891,14 @@ begin
                 if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
                 begin
                   BitBlt
-                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                     MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
                     Terrain.River^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Terrain.River^[SpriteIndex].MaskY,
                     SRCAND);
                   R.GroundMaskPending := False;
                 end;
                 BitBlt
-                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                   MinInt32(R.LimitY - R.DestinationY, Terrain.River^[SpriteIndex].Height), GroundAtlasDC,
                   Terrain.River^[SpriteIndex].ImageX + Integer(R.RowParity) * 32,
                   Terrain.River^[SpriteIndex].ImageY, SRCPAINT);
@@ -921,13 +922,13 @@ begin
               if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
               begin
                 BitBlt
-                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                   MinInt32(Roots.Ground^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
                   Roots.Ground^[SpriteIndex].MaskX + Integer(R.RowParity) * 32, Roots.Ground^[SpriteIndex].MaskY, SRCAND);
                 R.GroundMaskPending := False;
               end;
               BitBlt
-                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                 MinInt32(Roots.Ground^[SpriteIndex].Height, R.LimitY - R.DestinationY), GroundAtlasDC,
                 Roots.Ground^[SpriteIndex].ImageX + Integer(R.RowParity) * 32, Roots.Ground^[SpriteIndex].ImageY, SRCPAINT);
               Painted := 1;
@@ -947,11 +948,11 @@ begin
             if R.DestinationY <= R.LimitY then
             begin
               BitBlt
-                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                 MinInt32(R.LimitY - R.DestinationY, ImageHeight), HouseAtlasDC, Integer(R.RowParity) * 32 + Background.MaskX,
                 Background.MaskY, SRCAND);
               BitBlt
-                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
                 MinInt32(R.LimitY - R.DestinationY, ImageHeight), HouseAtlasDC,
                 Integer(R.RowParity) * 32 + Background.SourceX,
                 Background.SourceY, SRCPAINT);
@@ -1040,7 +1041,7 @@ begin
         if R.DestinationY <= R.LimitY then
         begin
           BitBlt
-            (MainMapCanvasHandle, R.ScreenX, R.DestinationY, HalfWidths.Values[R.RowParity],
+            (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
             MinInt32(R.LimitY - R.DestinationY, 32), GroundAtlasDC,
             Integer(R.RowParity) * 32 + Roots.Graphic^.SourceX, Roots.Graphic^.SourceY, SRCPAINT);
           Painted := 1;

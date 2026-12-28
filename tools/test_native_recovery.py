@@ -6763,7 +6763,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(body.count('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'), 5)
         self.assertEqual(628 + 3 * 145 + 1, 1064)
         self.assertNotIn('TMonitorCategories', body)
-        self.assertIn('case KOMPASS.NewsCategoryByMessageKind[MessageKind] of', body)
+        self.assertIn('case NewsCategoryByMessageKind[MessageKind] of', body)
         self.assertNotIn('Pad1984:', body)
         original = _image().data_segment().data
         table = original[0x199E:0x1A52]
@@ -6859,7 +6859,7 @@ class NativeRecoveryTest(unittest.TestCase):
             ' '.join(body.split()),
         )
         self.assertIn('if PressedRegion = MonitorRegionTitleBar then\n    TV.ClientHeight := MonitorWindowHeight{$IFDEF PLUS} * UIScale{$ENDIF};', body)
-        self.assertIn('Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,', body)
+        self.assertIn('MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,', body)
         self.assertIn('TSharedMonitorHeader = string[30];', (ROOT / 'src/main/MONITOR.PAS').read_text())
         self.assertIn('PSharedMonitorHeader(MAP.NewsTitleTextPtr)^', body)
         self.assertIn('if MAP.NewsMonitorCloseRequested = 0 then\n    DrawNewsEntry(MAP.SelectedNewsIndex);', body)
@@ -7002,7 +7002,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x65: ('GameOptionSaveBytes', 0x11), 0x86: ('TerrainEventFlags', 0),
                          0x87: ('TerrainEventFlags', 1), 0x88: ('TerrainEventFlags', 2),
                          0x6540: ('AuctionStateStorage', 2), 0x6542: ('AuctionStateStorage', 4)})
-        bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotationBytes', 0), 0x1A9E: ('SixColumnFrameRotationBytes', 0)})
+        bindings.update({0x7C: ('MapFacing', 0), 0x1A8E: ('FourColumnFrameRotations', 0), 0x1A9E: ('SixColumnFrameRotations', 0)})
         bindings.update({0x6344: ('DragPreviewStartX', 0), 0x6346: ('DragPreviewStartY', 0),
                          0x6348: ('DragPreviewEnd', 0), 0x634A: ('DragPreviewEnd', 2), 0x634C: ('DragPreviewActiveFlag', 0),
                          0x64EE: ('DemolitionAndLineCostStorage', 4), 0x64F0: ('DemolitionAndLineCostStorage', 6),
@@ -7985,13 +7985,9 @@ class NativeRecoveryTest(unittest.TestCase):
                             if row[0].startswith('function IsMonitorControlHit('))
         self.assertIn('Region: ShortInt): Boolean;', decl)
         shared = (ROOT / 'src/main/MONITOR.PAS').read_text()
-        self.assertIn('Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;', shared)
-        self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;\n'
-                      '  TSharedMonitorControlBounds = packed record\n'
-                      '    LeadingTableBytes: array[0..81] of Byte;\n'
-                      '    Regions: array[0..6] of TSharedMonitorBounds;\n', shared)
-        self.assertIn('Bounds.Regions[Region].MinX', body)
-        self.assertLessEqual(82 + 7 * 8, 142)
+        self.assertIn('  TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;\n', shared)
+        self.assertIn('  MonitorControlBounds: array[0..6] of TSharedMonitorBounds = (\n', shared)
+        self.assertIn('MonitorControlBounds[Region].MinX', body)
 
 
     def test_option_flag_update_keeps_native_byte_cells(self) -> None:

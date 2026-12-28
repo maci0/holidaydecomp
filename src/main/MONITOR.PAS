@@ -34,14 +34,24 @@ type
   TSharedNewsPlayback = packed record SpriteCanvasHandle: TNewsCanvasHandle; Phase: LongInt; end;
   TSharedMonitorHandles = packed record Source, Dest, Back: TNewsCanvasHandle; end;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
-  TSharedMonitorControlBounds = packed record
-    LeadingTableBytes: array[0..81] of Byte;
-    Regions: array[0..6] of TSharedMonitorBounds;
-  end;
   TNewsQueueStorage = array[0..25] of TNewsQueueEntry;
   PNewsQueueStorage = ^TNewsQueueStorage;
 const
   NewsQueueEntrySizeCheck = 1 div Ord(SizeOf(TNewsQueueEntry) = 284);
+  NewsCategoryByMessageKind: array[0..89] of Word = (
+    0, 0, 0, 255, 2, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 255, 255,
+    255, 0, 0, 4, 0, 0, 0, 4, 4, 3, 3, 2, 2, 2, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 4, 4, 4);
+  MonitorControlBounds: array[0..6] of TSharedMonitorBounds = (
+    (MinX: 0; MinY: 0; MaxX: 352; MaxY: 319),
+    (MinX: 107; MinY: 278; MaxX: 139; MaxY: 310),
+    (MinX: 143; MinY: 278; MaxX: 175; MaxY: 310),
+    (MinX: 179; MinY: 278; MaxX: 211; MaxY: 310),
+    (MinX: 215; MinY: 278; MaxX: 247; MaxY: 310),
+    (MinX: 0; MinY: 0; MaxX: 16; MaxY: 16),
+    (MinX: 16; MinY: 0; MaxX: 352; MaxY: 16));
 procedure CloseNewsMonitor;
 procedure QueueNewsMessage(MessageKind, FirstNameIndex, SecondNameIndex: Word;
   FirstAmount, SecondAmount, EventPoint: LongInt; CenterOnEvent: Boolean);
@@ -143,7 +153,6 @@ var
   ButtonStripHandle: TNewsCanvasHandle absolute MAP.NewsButtonStripCanvasHandleStorage;
   MediaNames: PSharedMonitorMediaNames absolute MAP.NewsMediaNamesPtr;
   Handles: TSharedMonitorHandles absolute MAP.NewsCanvasHandleBytes;
-  Bounds: TSharedMonitorControlBounds absolute KOMPASS.Data1A00_0000;
   PressedRegion: Byte absolute MAP.NewsPressedRegionStorage;
   WindowBackground: Graphics.TBitmap absolute MAP.NewsWindowBackgroundBitmap;
   PresenterAnimation: Graphics.TBitmap absolute MAP.NewsAnimationBitmap;
@@ -365,8 +374,8 @@ begin
   if MAP.NewsCenterOnEvent = 1 then
   begin
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionJumpToEvent].MinX,
-      Bounds.Regions[MonitorRegionJumpToEvent].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MonitorControlBounds[MonitorRegionJumpToEvent].MinX,
+      MonitorControlBounds[MonitorRegionJumpToEvent].MinY, 32, 32, ButtonStripHandle, 0, 0, SRCCOPY);
   end;
   GFX.DrawBitmapText(TV.tvimage, GFX.FontBody, 192, 38, 135, 0, TextAlignCenter, Queue^[NewsIndex].DateText);
   GFX.DrawBitmapText(TV.tvimage, GFX.FontHighlight, 24, 214, 305, 0, TextAlignCenter, FormatNewsMessage(NewsIndex));
@@ -429,7 +438,7 @@ begin
 {$IFDEF PLUS}
   if LanDialogOpen then Exit; { the news button shows it later }
 {$ENDIF}
-  case KOMPASS.NewsCategoryByMessageKind[MessageKind] of
+  case NewsCategoryByMessageKind[MessageKind] of
     0:
       if DATEN.NewsCategoryFlags01[0] <> 0 then
       begin
@@ -607,7 +616,7 @@ begin
 {$ENDIF}
     WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
     GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
-      Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,
+      MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,
       0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
     ButtonStripHandle := ButtonStrip.Canvas.Handle;
     INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).HideInfoBox;
@@ -630,8 +639,8 @@ end;
 function IsMonitorControlHit(X, Y: Integer; Region: ShortInt): Boolean;
 begin
   IsMonitorControlHit := PointWithinBounds(X, Y,
-    Bounds.Regions[Region].MinX, Bounds.Regions[Region].MinY,
-    Bounds.Regions[Region].MaxX, Bounds.Regions[Region].MaxY);
+    MonitorControlBounds[Region].MinX, MonitorControlBounds[Region].MinY,
+    MonitorControlBounds[Region].MaxX, MonitorControlBounds[Region].MaxY);
 end;
 {$F+}
 
@@ -659,16 +668,16 @@ begin
   if IsMonitorControlHit(X, Y, MonitorRegionPreviousNews) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := MonitorRegionPreviousNews;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionPreviousNews].MinX,
-      Bounds.Regions[MonitorRegionPreviousNews].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MonitorControlBounds[MonitorRegionPreviousNews].MinX,
+      MonitorControlBounds[MonitorRegionPreviousNews].MinY, 32, 32, ButtonStripHandle, 36, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
   if IsMonitorControlHit(X, Y, MonitorRegionNextNews) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := MonitorRegionNextNews;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionNextNews].MinX,
-      Bounds.Regions[MonitorRegionNextNews].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MonitorControlBounds[MonitorRegionNextNews].MinX,
+      MonitorControlBounds[MonitorRegionNextNews].MinY, 32, 32, ButtonStripHandle, 72, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
@@ -681,8 +690,8 @@ begin
   if IsMonitorControlHit(X, Y, MonitorRegionCloseButton) and (MAP.NewsMonitorInputReady = 1) then
   begin
     PressedRegion := MonitorRegionCloseButton;
-    WinProcs.BitBlt(Handles.Dest, Bounds.Regions[MonitorRegionCloseButton].MinX,
-      Bounds.Regions[MonitorRegionCloseButton].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
+    WinProcs.BitBlt(Handles.Dest, MonitorControlBounds[MonitorRegionCloseButton].MinX,
+      MonitorControlBounds[MonitorRegionCloseButton].MinY, 32, 32, ButtonStripHandle, 108, 0, SRCCOPY);
     TV.tvimage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
@@ -810,7 +819,7 @@ begin
 {$ENDIF}
   WinProcs.BitBlt(Handles.Dest, 0, 0, MonitorWindowWidth, MonitorTitleBarHeight, Handles.Source, 0, 0, SRCCOPY);
   GFX.DrawBitmapText(TV.tvleiimage, GFX.FontHighlight, 0, 0,
-    Bounds.Regions[MonitorRegionTitleBar].MaxX - Bounds.Regions[MonitorRegionTitleBar].MinX,
+    MonitorControlBounds[MonitorRegionTitleBar].MaxX - MonitorControlBounds[MonitorRegionTitleBar].MinX,
     0, TextAlignCenter, PSharedMonitorHeader(MAP.NewsTitleTextPtr)^);
   TV.tvleiimage.Refresh;
   if MAP.NewsMonitorCloseRequested = 0 then

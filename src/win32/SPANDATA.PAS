@@ -5,18 +5,11 @@ unit SPANDATA;
 interface
 
 implementation
-uses SysUtils, SCHIRM, GFX, KOMPASS, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
+uses SysUtils, SCHIRM, GFX, DATEN, SCHLUSS, GELDMENU, UBERMENU, CREDIT;
 
 const
   ChunkBlockBytes = 512;
   Data1600SplitOffset = $14C;
-  NewsCategoryTableBytes = 180;
-  NewsCategoryStartSize = 30;
-  NewsCategoryWords15And16Size = 4;
-  NewsCategoryWords15And16Offset = NewsCategoryStartSize;
-  NewsCategoryWords17To48Size = 64;
-  NewsCategoryWords17To48Offset = NewsCategoryWords15And16Offset + NewsCategoryWords15And16Size;
-  NewsCategoryTailOffset = NewsCategoryWords17To48Offset + NewsCategoryWords17To48Size;
   Data3200BaseOffset = $3200;
   FinanceModeAndTaxCycleOffset = $328E;
   Data3200L017COffset = $337C;
@@ -82,15 +75,6 @@ initialization
     SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), 0);
   CopyChunk(GFX.PadData1600_0000_L014C, SizeOf(GFX.PadData1600_0000_L014C),
     SCHIRM.Data1600, SizeOf(SCHIRM.Data1600), Data1600SplitOffset);
-
-  CopyChunk(KOMPASS.NewsCategoryTableStartBytes, NewsCategoryStartSize,
-    KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, 0);
-  CopyChunk(KOMPASS.NewsCategoryWords15And16Bytes, NewsCategoryWords15And16Size,
-    KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, NewsCategoryWords15And16Offset);
-  CopyChunk(KOMPASS.NewsCategoryWords17To48Bytes, NewsCategoryWords17To48Size,
-    KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, NewsCategoryWords17To48Offset);
-  CopyChunk(KOMPASS.Data1A00_0000, SizeOf(KOMPASS.Data1A00_0000),
-    KOMPASS.NewsCategoryByMessageKind, NewsCategoryTableBytes, NewsCategoryTailOffset);
 
   CopyAnimationChunks(SCHLUSS.Data3200, SizeOf(SCHLUSS.Data3200), Data3200BaseOffset);
   CopyAnimationChunks(UBERMENU.Data3600, SizeOf(UBERMENU.Data3600), Data3600BaseOffset);

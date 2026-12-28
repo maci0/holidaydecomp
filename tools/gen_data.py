@@ -163,7 +163,6 @@ LOGICAL_VIEWS = {
     0x12BE: ('MapImageHeightWord', 'Word', 2),
     0x1202: ('TerrainSlopeTableOffsets', 'array[0..35] of Byte', 36),
     0x1226: ('SlopeCornerHeightDeltas', 'array[0..18] of array[0..3] of Word', 152),
-    0x199E: ('NewsCategoryByMessageKind', 'array[0..89] of Word', 180),
     0x0054: ("GameOptionSaveBytes", "array[0..31] of Byte", 32),
     0x0086: ("TerrainEventFlags", "DATEN.TTerrainEventFlags", 3),
     0x005A: ("MusicOptionsView", "DATEN.TMusicOptionsState", 2),
@@ -765,7 +764,7 @@ def chunks(image) -> list[tuple[int, bytes]]:
     found = []
     offset = 0
     while offset < len(data):
-        size = 6 * CHUNK if offset == 0x1A00 else 2 * CHUNK if offset == 0x1600 else CHUNK
+        size = 8 * CHUNK if offset == 0x1600 else CHUNK
         found.append((offset, data[offset:offset + size]))
         offset += size
     return found
@@ -892,12 +891,11 @@ SPLITS = {
     0x1600: [(0x1812, 190, "FileEndMenuBoundsBytes", None),
              (0x18D0, 170, "EndMenuBoundsContinuation", None),
              (0x197A, 36, "MouseTable7", None),
-             (0x199E, 30, "NewsCategoryTableStartBytes", None),
-             (0x19BC, 4, "NewsCategoryWords15And16Bytes", None),
-             (0x19C0, 64, "NewsCategoryWords17To48Bytes", None)],
-    0x1A00: [(0x1A00, 142, None, None),
-             (0x1A8E, 16, "FourColumnFrameRotationBytes", None),
-             (0x1A9E, 24, "SixColumnFrameRotationBytes", None)],
+             (0x199E, 180, "NewsCategoryByMessageKind", None),
+             (0x1A52, 56, "MonitorControlBounds", None),
+             (0x1A8A, 4, "RenderTileHalfWidths", None),
+             (0x1A8E, 16, "FourColumnFrameRotations", None),
+             (0x1A9E, 24, "SixColumnFrameRotations", None)],
 }
 
 
@@ -1092,7 +1090,7 @@ def _data_layout(image):
         "  method pointers. Chunks 0 and 13 carry named pieces (MapFacingStorage/FourColumnFrameRotationBytes/SixColumnFrameRotationBytes)\n"
         "  plus zero-byte `absolute` aliases; typed-constant order is source order\n"
         "  with word alignment (round 660 probes). }\n\n"
-        'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
+        'interface\n\nuses DUMMY, SCHIRM, ENDE, DATEN, UIBASE, SCHLUSS, DATMENU, HIGHSCOR, WASNUN, PAUSE, HELP,\n  INFOBOXU, KOMPASS, MONITOR, DARSTELL, LADEN, START, OPTIONEN, UBERMENU, GELDMENU, GFX, CREDIT;\n\n'
         "procedure LoadData;\n\n"
         "type\n"
         "  TByteSet = set of 0..255;\n  TOptionWords = packed record EconomyDifficulty, UnusedOptionWord: Word; end;\n"
@@ -1145,9 +1143,14 @@ DATA_UNIT_ORDER = (
 def distributed_data(image):
     """Allocate each native data interval once, beside its control definitions."""
     flat, total, owners, declarations, aliases = _data_layout(image)
+    owner_starts = [(address, parent.split('.')[0])
+                    for address, (parent, _) in COMPILER_CONTROL_TYPES.items()]
+    owner_starts.extend((
+        (0x199E, 'MONITOR'),
+        (0x1A8A, 'DARSTELL'),
+    ))
     intervals = []
-    for address, (parent, _) in sorted(COMPILER_CONTROL_TYPES.items()):
-        unit = parent.split('.')[0]
+    for address, unit in sorted(owner_starts):
         if not intervals or intervals[-1][1] != unit:
             intervals.append((address, unit))
     assert len(intervals) == len({unit for _, unit in intervals})
