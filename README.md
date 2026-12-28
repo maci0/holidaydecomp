@@ -64,6 +64,15 @@ make build                  # dist/HOLIDAY.EXE
 
 See [build guide](docs/build.md) for expected hashes and Win32 and launcher builds (which require additional tools). The Pascal sources can also be [lowered to C](docs/c-build.md) via `pas2bcc`. To run a 16-bit original, [extract assets](docs/assets.md) from your CD and [assemble a game directory](docs/install.md).
 
+## Other Holiday Island projects
+
+- [Doridian/VacationDestination](https://github.com/Doridian/VacationDestination) — Non-matching decompilation and native Rust port (Windows, Linux, macOS, WebAssembly) with multiplayer.
+- [BockwurstWilly/HolidayIsland-SourcePort](https://github.com/BockwurstWilly/HolidayIsland-SourcePort) — Routine-by-routine C++17 + SDL3 port for Windows 10/11 with original save compatibility.
+- [Emil007/Project-Sunburn](https://github.com/Emil007/Project-Sunburn) — Custom TypeScript Win16 runtime that executes the original CD binary on desktop and in the browser.
+- [dtnprt/OpenHolidayIsland](https://github.com/dtnprt/OpenHolidayIsland) — C# (.NET 10) + SDL3 engine reimplementation with classic and modern UI options.
+- [darookee/openHI](https://github.com/darookee/openHI) — Earlier Lua / LÖVE open-source implementation attempt.
+- [Dan2908/VacIsland](https://github.com/Dan2908/VacIsland) — Holiday Island inspired C++ project.
+
 ## Contribute
 
 Edit Pascal in [src/main](src/main), then rebuild and compare both retail editions.
