@@ -2937,7 +2937,7 @@ begin
     RefreshActorsForViewRotation;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
-    if ActorFrameEnabled = 1 then
+    if ActorUpdateFlags.ActorFrameEnabled = 1 then
     begin
 {$IFDEF PLUS}
       if not LanGuest then

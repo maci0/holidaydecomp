@@ -1230,7 +1230,7 @@ var
   StartSlopeKind, EndSlopeKind: Integer;
 begin
   NewlyOwnedTileCount := 0;
-  DATEN.ActorFrameEnabled := 0;
+  DATEN.ActorUpdateFlags.ActorFrameEnabled := 0;
   Changed := False;
   DragPreviewStartX := StartX;
   DragPreviewStartY := StartY;
@@ -1423,7 +1423,7 @@ begin
   if (Owner = ActiveCompany) and Changed then
     PlaySoundEffect(SoundRoadBuild);
   DragPreviewActiveFlag := 0;
-  DATEN.ActorFrameEnabled := 1;
+  DATEN.ActorUpdateFlags.ActorFrameEnabled := 1;
   TryPlaceOwnedTileLine := Changed;
 end;
 

@@ -743,7 +743,7 @@ begin
   Main := THauptschirm(MAP.MainScreenFormPtr);
   Result := SmoothFrames and HaveTick and Main.Visible and Main.AnimationsTimer.Enabled and
     not IsIconic(Application.Handle) and (DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0) and
-    (DATEN.ActorFrameEnabled = 1);
+    (DATEN.ActorUpdateFlags.ActorFrameEnabled = 1);
 end;
 
 procedure DrawFrame;

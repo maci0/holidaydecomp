@@ -195,7 +195,7 @@ end;
 { ADDRESS: MAIN 0x00081bdf }
 procedure Thighscoreform.RecordCurrentHighScore(EntryLabel, RecordedDate, NetWorthText: string; Score: LongInt);
 begin
-  SelectedHighScoreCategory := DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag];
+  SelectedHighScoreCategory := DATEN.ScenarioStateFlags.ActiveScenarioIndex;
   MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].RatingScore := Score;
   MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].EntryLabelText := EntryLabel;
   MAP.HighScoreTablePtr^[9, ShortInt(SelectedHighScoreCategory)].RecordedDateText := RecordedDate;
@@ -996,7 +996,7 @@ begin
 {$ENDIF}
   Top := (MAP.DisplayHeight - Height) div 2;
   Left := (MAP.DisplayWidth - Width) div 2;
-  case DATEN.ScenarioIndex of
+  case DATEN.ScenarioStateFlags.ActiveScenarioIndex of
     DATEN.ScenarioRetirement:
       begin
         Category0Toggle.Selected := 1;

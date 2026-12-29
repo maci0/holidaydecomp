@@ -1336,7 +1336,7 @@ procedure TUebersichtsmap2.StartOverviewVerticalScroll(Direction: Integer);
 begin
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := Direction;
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := True;
-  ActorFrameEnabled := 0;
+  ActorUpdateFlags.ActorFrameEnabled := 0;
 end;
 
 { ADDRESS: ENGLISH 0x001821fa }
@@ -1346,7 +1346,7 @@ procedure TUebersichtsmap2.StopOverviewVerticalScroll;
 begin
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Tag := 0;
   TUebersichtsmap2(OverviewMapFormPtr).NSScrolltimer.Enabled := False;
-  ActorFrameEnabled := 1;
+  ActorUpdateFlags.ActorFrameEnabled := 1;
 end;
 
 { ADDRESS: ENGLISH 0x0018222b }
@@ -1577,7 +1577,7 @@ procedure TUebersichtsmap2.StartOverviewHorizontalScroll(Direction: Integer);
 begin
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := Direction;
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := True;
-  ActorFrameEnabled := 0;
+  ActorUpdateFlags.ActorFrameEnabled := 0;
 end;
 
 { ADDRESS: ENGLISH 0x00182971 }
@@ -1587,7 +1587,7 @@ procedure TUebersichtsmap2.StopOverviewHorizontalScroll;
 begin
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Tag := 0;
   TUebersichtsmap2(OverviewMapFormPtr).WOScrolltimer.Enabled := False;
-  ActorFrameEnabled := 1;
+  ActorUpdateFlags.ActorFrameEnabled := 1;
 end;
 
 { ADDRESS: ENGLISH 0x001829a2 }

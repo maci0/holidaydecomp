@@ -37,12 +37,12 @@ def _fixture():
                     "SizeOf(MAP.StartScenarioModeCaption)", "SizeOf(MAP.StartScenarioDescriptions)"]
     expressions += ["Ofs(MAP.UpgradeDirectoryPath)"]
     control_expressions = [f"Ofs(START.StartScenario{index}ToggleVMT)" for index in (1,2,3,4,5,6,8,9,10,11,12,13)]
-    control_expressions += ["Ofs(DATEN.ScenarioIndex)", "Ofs(MAP.StartFormPtr)", "Ofs(MAP.StartScenarioDescriptions)",
+    control_expressions += ["Ofs(DATEN.ScenarioStateFlags)", "Ofs(MAP.StartFormPtr)", "Ofs(MAP.StartScenarioDescriptions)",
                             "Ofs(MAP.StartScenarioModeActive)", "Ofs(MAP.DisplayWidth)", "Ofs(MAP.DisplayHeight)",
                             "Ofs(MAP.BitmapDirectory)", "Ofs(MAP.UpgradeDirectoryPath)", "Ofs(MAP.StartNormalModeCaption)",
                             "Ofs(MAP.StartScenarioModeCaption)"]
     init_expressions = ["Ofs(DATEN.EconomyDifficulty)", "Ofs(DATEN.GeneratedRiverCount)", "Ofs(DATEN.TerrainPresetColumn)",
-                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.ActorCountBytes)", "Ofs(DATEN.TerrainGeneratorMode)",
+                        "Ofs(DATEN.TerrainPresetRow)", "Ofs(DATEN.ActorCountState)", "Ofs(DATEN.TerrainGeneratorMode)",
                         "Ofs(MAP.SharedButtonBitmaps[0])", "Ofs(MAP.SharedButtonBitmaps[1])", "Ofs(Application)",
                         "Ofs(DATEN.TileOwnerDisplayNames[1])"]
     init_captures = "\n".join(f" InitCaptured[{index}]:={expression};" for index, expression in enumerate(init_expressions))

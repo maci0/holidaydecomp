@@ -112,7 +112,7 @@ class Seg15ViewTest(unittest.TestCase):
         start = source.index("function GetActorBalance(Actor: Byte): LongInt;", source.index("\nimplementation\n"))
         body = source[start:source.index("\nend;", start)]
         self.assertIn("DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag]", body)
-        self.assertIn("DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]", body)
+        self.assertIn("DATEN.ActorCountState.LastConfiguredActorIndex", body)
         self.assertIn("MAP.ActorLedgerAndWave.Balances[Actor]", body)
         balance = next(decompile.engine().disasm(native.segments[15].at(0x01B5, 4), 0x01B5))
         self.assertEqual(0x6F30 - 4, balance.disp)

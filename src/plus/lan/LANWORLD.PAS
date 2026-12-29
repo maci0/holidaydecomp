@@ -442,7 +442,7 @@ begin
   Header.Version := WorldVersion;
   Header.GuestCompany := HumanCompanies;
   Header.Outcome := LanOutcome;
-  Header.CompanyCount := ActorCountBytes[LastConfiguredActorIndex];
+  Header.CompanyCount := ActorCountState.LastConfiguredActorIndex;
   Header.StormSurge := Byte(StormSurgeActive <> 0);
   Calendar := PCalendarState(GameCalendar);
   Header.Locale := LocaleMode;
@@ -1456,8 +1456,8 @@ begin
   WorldStatusTileX := IncomingHeader^.StatusTileX;
   WorldStatusTileY := IncomingHeader^.StatusTileY;
   LanOutcome := IncomingHeader^.Outcome;
-  ActorCountBytes[LastConfiguredActorIndex] := IncomingHeader^.CompanyCount;
-  ActorCountBytes[ComputerOpponentCountIndex] := IncomingHeader^.CompanyCount - HumanCompanies;
+  ActorCountState.LastConfiguredActorIndex := IncomingHeader^.CompanyCount;
+  ActorCountState.ComputerOpponentCount := IncomingHeader^.CompanyCount - HumanCompanies;
   StormSurgeActive := IncomingHeader^.StormSurge;
   HostDay := IncomingHeader^.Day;
   HostMonth := IncomingHeader^.Month;

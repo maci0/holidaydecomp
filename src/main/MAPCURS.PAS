@@ -76,7 +76,7 @@ begin
 {$ENDIF}
     end;
 {$IFDEF EXPANDED}
-  if (DATEN.ScenarioIndex = DATEN.ScenarioBedAndBreakfast) and (MenuItem = 10) then
+  if (DATEN.ScenarioStateFlags.ActiveScenarioIndex = DATEN.ScenarioBedAndBreakfast) and (MenuItem = 10) then
     MenuItem := NoMainMenuItem;
   GetMainMenuItemUnderCursor := MenuItem;
 {$ENDIF}

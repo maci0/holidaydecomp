@@ -129,7 +129,7 @@ begin
   View.WholeMap := TForm(OverviewMapFormPtr).Height > 0;
   Info := INFOBOXU.TInfobox2(InfoBoxFormPtr);
   View.Everything := (TForm(FinanceMenuFormPtr).Height > 0) or (Info.InfoBoxActive <> 0);
-  View.Ratings := (DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0) and (DATEN.OwnershipOverlayFlag = 0);
+  View.Ratings := (DATEN.MapOverlayFlags.RatingOverlay <> 0) and (DATEN.MapOverlayFlags.OwnershipOverlay = 0);
   LANPLAY.SendView(View);
 end;
 

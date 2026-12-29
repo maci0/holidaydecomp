@@ -938,7 +938,7 @@ begin
           Origin := (MaxValue * Bottom - MinValue * Top) / Span / 2;
           Width := Integer(FinanceItemBounds^[FinanceItemGraphArea].Right) - 1 -
             Integer(FinanceItemBounds^[FinanceItemGraphArea].Left);
-          for Series := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] downto 1 do
+          for Series := DATEN.ActorCountState.LastConfiguredActorIndex downto 1 do
             for Sample := 1 to Count - 1 do
               DrawFinanceGraphLine(DATEN.OwnerColorState.PaletteIndices[Series],
                 Integer(FinanceItemBounds^[FinanceItemGraphArea].Left) + (Sample - 1) * Width div (Count - 1),
@@ -1107,7 +1107,7 @@ var
 begin
   with FinanceHistoryGraphs^[FinanceViewCashBalance] do
   begin
-    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
     begin
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := WORLDOBJ.GetActorBalance(ActorIndex) -
         WORLDOBJ.GetActorLoanBalance(ActorIndex);
@@ -1123,7 +1123,7 @@ begin
   end;
   with FinanceHistoryGraphs^[FinanceViewNetWorth] do
   begin
-    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
     begin
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := ABRECHNE.ComputeActorNetWorth(ActorIndex);
       MaxValue := GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue);
@@ -1138,7 +1138,7 @@ begin
   end;
   with FinanceHistoryGraphs^[FinanceViewGuests] do
   begin
-    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
     begin
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := WORLDOBJ.GetActorGuestCount(ActorIndex);
       MaxValue := ((GFX.MaxInt32(Rows[(First + Count) mod HistorySampleCapacity, ActorIndex], MaxValue) + 1) div 2) * 2;
@@ -1150,7 +1150,7 @@ begin
   end;
   with FinanceHistoryGraphs^[FinanceViewRatings] do
   begin
-    for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for ActorIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
       Rows[(First + Count) mod HistorySampleCapacity, ActorIndex] := MAP.ActorStatusPtr^.Ratings[ActorIndex];
     if Count < HistorySampleCapacity then
       Inc(Count)

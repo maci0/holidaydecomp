@@ -38,7 +38,7 @@ class OverviewTimerTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses ExtCtrls,Forms;\ntype\n"
             + form + "\n  public\n    " + "\n    ".join(declarations) + "\n  end;\n"
-            + "var OverviewMapFormPtr:Pointer;ActorFrameEnabled:ShortInt;ProbeForm:TUebersichtsmap2;\n"
+            + "var OverviewMapFormPtr:Pointer;ActorUpdateFlags:packed record ActorFrameEnabled:ShortInt;RivalTaskUpdatesEnabled:Byte;end;ProbeForm:TUebersichtsmap2;\n"
             + "implementation\n" + "\n".join(bodies) + "\nend.\n")
         program = work / "PROBE.DPR"
         calls = "\n".join("ProbeForm." + name + args + ";" for name, _, _, args in cases)

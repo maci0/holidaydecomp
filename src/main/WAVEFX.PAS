@@ -43,7 +43,7 @@ procedure SetWaveOutputVolume(Volume: LongInt);
 var
   WaveResult: Word;
 begin
-  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
+  if DATEN.GameFeatureFlags.WaveAudioAvailable <> 0 then
   begin
     MAP.WaveEffectsVolume := Volume;
     MAP.WaveStereoVolume :=
@@ -62,7 +62,7 @@ var
   UnusedFrameLong: LongInt;
 begin
   { Volume is unread in the native body, which reads MAP.NewsVolume directly. }
-  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
+  if DATEN.GameFeatureFlags.WaveAudioAvailable <> 0 then
   begin
     MAP.WaveStereoVolume :=
       MAP.NewsVolume * VolumePercentToWordScale +
@@ -76,7 +76,7 @@ end;
 { ADDRESS: MAIN 0x00142518 }
 procedure DeactivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
+  if (DATEN.GameFeatureFlags.WaveAudioAvailable <> 0) and
     MAP.WaveMixerActive then
   begin
     WaveMixFlushChannel(MAP.WaveMixSession, 0, 0, WaveMixAll);
@@ -90,7 +90,7 @@ end;
 { ADDRESS: MAIN 0x0014254f }
 procedure ActivateWaveMixer;
 begin
-  if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
+  if (DATEN.GameFeatureFlags.WaveAudioAvailable <> 0) and
     not MAP.WaveMixerActive then
     MAP.WaveMixerActive :=
       WaveMixActivate(MAP.WaveMixSession, 1) = 0;
@@ -103,7 +103,7 @@ procedure ShutdownWaveMixer;
 var
   WaveIndex: Integer;
 begin
-  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
+  if DATEN.GameFeatureFlags.WaveAudioAvailable <> 0 then
   begin
     SetWaveOutputVolume(MAP.WaveOutputState.SavedOutputVolume);
     if MAP.WaveMixSession = 0 then Exit;
@@ -185,7 +185,7 @@ var
   WaveResult: Word;
   FileName: array[0..101] of Char;
 begin
-  if DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0 then
+  if DATEN.GameFeatureFlags.WaveAudioAvailable <> 0 then
   begin
     WaveResult := waveOutGetVolume(0, @MAP.WaveStereoVolume);
     MAP.WaveEffectsVolume := (MAP.WaveStereoVolume and LowWordMask) div VolumePercentToWordScale;
@@ -230,8 +230,8 @@ begin
 {$IFDEF PLUS}
   if not LANSOUND.PlaysHere(EffectIndex) then Exit;
 {$ENDIF}
-  if (DATEN.GameFeatureFlags[DATEN.FeatureWaveAudioAvailable] <> 0) and
-    (DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0) then
+  if (DATEN.GameFeatureFlags.WaveAudioAvailable <> 0) and
+    (DATEN.GameFeatureFlags.SoundEffects <> 0) then
   begin
     if EffectIndex = MAP.SoundEffect3Alias then EffectIndex := SoundHorn;
     if EffectIndex = MAP.SoundEffect2Alias then EffectIndex := SoundChikli;

@@ -335,7 +335,7 @@ begin
   ACHIEVE.OnSessionRelease;
   StopLanGame;
 {$ENDIF}
-  DATEN.ActorFrameEnabled := 0;
+  DATEN.ActorUpdateFlags.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
   TForm(MAP.FileMenuState.FormPtr).Hide;
   SABOTAGE.FreeSabotageData;

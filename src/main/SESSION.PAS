@@ -310,8 +310,8 @@ procedure WriteEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockWrite(StateFile, PlayerRatingPenaltyFlag, 1);
-  BlockWrite(StateFile, ActorCountBytes[ComputerOpponentCountIndex], 1);
-  BlockWrite(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
+  BlockWrite(StateFile, ActorCountState.ComputerOpponentCount, 1);
+  BlockWrite(StateFile, ActorCountState.LastConfiguredActorIndex, 1);
   BlockWrite(StateFile, RenovationPeriods, 8);
   BlockWrite(StateFile, MAP.CoarseMapEffectExtent, 1);
   BlockWrite(StateFile, MAP.StructureClassEffectExtent, 1);
@@ -347,8 +347,8 @@ procedure ReadEconomyAndWindowStates(var StateFile: file);
 begin
   {$I-}
   BlockRead(StateFile, PlayerRatingPenaltyFlag, 1);
-  BlockRead(StateFile, ActorCountBytes[ComputerOpponentCountIndex], 1);
-  BlockRead(StateFile, ActorCountBytes[LastConfiguredActorIndex], 1);
+  BlockRead(StateFile, ActorCountState.ComputerOpponentCount, 1);
+  BlockRead(StateFile, ActorCountState.LastConfiguredActorIndex, 1);
   BlockRead(StateFile, RenovationPeriods, 8);
   BlockRead(StateFile, MAP.CoarseMapEffectExtent, 1);
   BlockRead(StateFile, MAP.StructureClassEffectExtent, 1);

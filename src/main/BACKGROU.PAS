@@ -616,7 +616,7 @@ begin
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(0);
           WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
-          case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+          case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
             DATEN.ScenarioMoney: LoadSavedGame(MAP.ScenarioDirectory + 'Geld.his');
             DATEN.ScenarioGuests: LoadSavedGame(MAP.ScenarioDirectory + 'Urlauber.his');
             DATEN.ScenarioKing: LoadSavedGame(MAP.ScenarioDirectory + 'Koenig.his');
@@ -641,7 +641,7 @@ begin
               begin
                 MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit * 2;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-                DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 0;
+                DATEN.GameFeatureFlags.Disasters := 0;
                 DATEN.PlayerRatingPenaltyFlag := 1;
               end;
             DATEN.EconomyDifficultyNormal:
@@ -649,51 +649,51 @@ begin
                 { The self-assignment is kept: dropping it changes the generated code. }
                 MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-                DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 1;
+                DATEN.GameFeatureFlags.Disasters := 1;
                 DATEN.PlayerRatingPenaltyFlag := 0;
               end;
             DATEN.EconomyDifficultyHard:
               begin
                 MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
                 MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-                DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 1;
+                DATEN.GameFeatureFlags.Disasters := 1;
                 DATEN.PlayerRatingPenaltyFlag := 0;
               end;
           end;
           MAP.FinanceTerms.LoanChargeFactor := 6;
           MAP.ActorLedgerAndWave.Balances[1] := MAP.FinanceTerms.InitialFunds;
           WORLDOBJ.SetActorLoanBalance(MAP.FinanceTerms.InitialFunds, 1);
-          case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+          case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
             DATEN.ScenarioMoney:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 1;
+                DATEN.ActorCountState.ComputerOpponentCount := 1;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign1.dat');
                 RemoveScenarioBuildingChoices;
               end;
             DATEN.ScenarioGuests:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
+                DATEN.ActorCountState.ComputerOpponentCount := 3;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign2.dat');
               end;
             DATEN.ScenarioKing:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
+                DATEN.ActorCountState.ComputerOpponentCount := 7;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign3.dat');
               end;
             DATEN.ScenarioLuxury:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 2;
+                DATEN.ActorCountState.ComputerOpponentCount := 2;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign4.dat');
                 RemoveScenarioBuildingChoices;
               end;
             DATEN.ScenarioSurfer:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
+                DATEN.ActorCountState.ComputerOpponentCount := 3;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign5.dat');
               end;
             DATEN.ScenarioEco:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
+                DATEN.ActorCountState.ComputerOpponentCount := 0;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
 {$IFDEF ERWEITERT}
@@ -705,53 +705,53 @@ begin
 {$IFDEF EXPANDED}
             DATEN.ScenarioEastFrisia:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
+                DATEN.ActorCountState.ComputerOpponentCount := 4;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign7.dat');
                 RemoveScenarioBuildingChoices;
               end;
             DATEN.ScenarioCamper:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 3;
+                DATEN.ActorCountState.ComputerOpponentCount := 3;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign8.dat');
               end;
             DATEN.ScenarioBedAndBreakfast:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 7;
+                DATEN.ActorCountState.ComputerOpponentCount := 7;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign9.dat');
                 BAUEN.SetScenario10BuildingChoiceCount;
               end;
             DATEN.ScenarioPrMiracle:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 4;
+                DATEN.ActorCountState.ComputerOpponentCount := 4;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign10.dat');
                 RemoveEventVenueBuildingChoices;
               end;
             DATEN.ScenarioHurry:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 0;
+                DATEN.ActorCountState.ComputerOpponentCount := 0;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign11.dat');
                 RemoveScenarioBuildingChoices;
                 BuildMenuForm.ResetBuildMode14Scroll;
               end;
             DATEN.ScenarioChallenge:
               begin
-                DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := 5;
+                DATEN.ActorCountState.ComputerOpponentCount := 5;
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.UpgradeDirectoryPath + 'ereign12.dat');
                 RemoveScenarioBuildingChoices;
               end;
 {$ENDIF}
           end;
-          DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
-            DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
-          for ActorIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+          DATEN.ActorCountState.LastConfiguredActorIndex :=
+            DATEN.ActorCountState.ComputerOpponentCount + 1;
+          for ActorIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 0;
-          for ActorIndex := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] + 1 to 8 do
+          for ActorIndex := DATEN.ActorCountState.LastConfiguredActorIndex + 1 to 8 do
             MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] := 1;
           GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).ClearFinanceAccountValues;
-          DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] := 1;
+          DATEN.NewsAudioAndPauseFlags.AudioEnabled := 1;
           DATEN.MusicOptionsView.Enabled := 1;
 {$IFDEF EXPANDED}
-          case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+          case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
             DATEN.ScenarioMoney, DATEN.ScenarioGuests, DATEN.ScenarioKing,
             DATEN.ScenarioLuxury, DATEN.ScenarioSurfer, DATEN.ScenarioEco,
             DATEN.ScenarioTutorial, DATEN.ScenarioEastFrisia,

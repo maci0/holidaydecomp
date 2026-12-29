@@ -227,7 +227,7 @@ end;
 function CanEarnBase: Boolean;
 begin
   Result := Initialized and PLUSVIEW.AchievementsEnabled and
-    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
+    (DATEN.ScenarioStateFlags.CheatUsed = 0) and
     (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0);
 end;
 
@@ -363,8 +363,9 @@ var
   Id: TAchievementId;
 begin
   if DATEN.LanMatch then Exit;
-  if ScenarioAchievement(DATEN.ScenarioIndex, Id) then Unlock(Id);
-  if (DATEN.ScenarioIndex <> DATEN.ScenarioTutorial) and (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
+  if ScenarioAchievement(DATEN.ScenarioStateFlags.ActiveScenarioIndex, Id) then Unlock(Id);
+  if (DATEN.ScenarioStateFlags.ActiveScenarioIndex <> DATEN.ScenarioTutorial) and
+    (DATEN.EconomyDifficulty = DATEN.EconomyDifficultyHard) then
     Unlock(achHardVictory);
   if DATEN.EndingScoreState.RatingScore >= HighScoreThreshold then
     Unlock(achHighScorer);
@@ -448,7 +449,7 @@ begin
   if (EcoScore > EcoGuardianScore) and (Tourists >= EcoGuardianTourists) then Unlock(achEcoGuardian);
 
   if (not DATEN.LanMatch) and (MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[Company] = 0) then
-    for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+    for Actor := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
       if MAP.ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] <> 0 then
       begin
         Unlock(achRivalBankrupt);
@@ -547,7 +548,7 @@ begin
   DoFull := (not HaveBaseline) or ((PollTicks and 3) = 0);
   ScanEconomyAndMap(Company, OwnedTiles, DoFull);
 
-  Jumped := (not HaveBaseline) or (DATEN.ScenarioIndex <> LastScenario) or
+  Jumped := (not HaveBaseline) or (DATEN.ScenarioStateFlags.ActiveScenarioIndex <> LastScenario) or
     (Year < LastYear) or (Year > LastYear + 1);
 
   if not Jumped then
@@ -575,7 +576,7 @@ begin
   end;
 
   HaveBaseline := True;
-  LastScenario := DATEN.ScenarioIndex;
+  LastScenario := DATEN.ScenarioStateFlags.ActiveScenarioIndex;
   LastYear := Year;
   LastScenarioWon := ScenarioWon;
   LastDisaster := Disaster;

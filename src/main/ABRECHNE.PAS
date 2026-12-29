@@ -212,7 +212,7 @@ function HasPlayerWonScenario: Boolean;
 var
   ScenarioWon: Boolean;
 begin
-  case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+  case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
     DATEN.ScenarioRetirement: ScenarioWon := Calendar^.GetYear = 2056;
     DATEN.ScenarioMoney: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
     DATEN.ScenarioGuests: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
@@ -255,7 +255,7 @@ function HasPlayerLostScenario: Boolean;
 var
   ScenarioLost: Boolean;
 begin
-  case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+  case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
     DATEN.ScenarioRetirement:
       begin
         ScenarioLost := IsActorNewlyBankrupt(1);
@@ -299,7 +299,7 @@ var
   Actor: Integer;
   Info: INFOBOXU.TInfobox2 absolute MAP.InfoBoxFormPtr;
 begin
-  for Actor := HumanCompanies + 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := HumanCompanies + 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
     if IsActorNewlyBankrupt(Actor) then
     begin
       ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] := 1;
@@ -315,7 +315,7 @@ var
   Actor: Integer;
 begin
   Result := Low(LongInt);
-  for Actor := HumanCompanies + 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := HumanCompanies + 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
     if ActorStatusPtr^.BankruptcyEventIssuedBytes[Actor] = 0 then
       Result := MaxInt32(Result, ComputeActorNetWorth(Actor));
 end;
@@ -344,7 +344,7 @@ begin
     if HasPlayerWonScenario then
     begin
       DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] := 1;
-      if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
+      if (DATEN.ScenarioStateFlags.CheatUsed = 0) and
           (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0) then
       begin
         DATEN.EndingScoreState.RatingScore := DATEN.ComputePlayerRatingScore(1);
@@ -1006,7 +1006,7 @@ begin
 {$ENDIF}
   case Phase of
     2:
-      for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+      for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
       begin
         AccountingOwnerLedgerRows[0, LoopIndex] := 0;
         AccountingOwnerLedgerRows[1, LoopIndex] := 0;
@@ -1026,7 +1026,7 @@ begin
         AccountingOwnerLedgerRows[8, 1] := ComputeActorCompanyCharge(1);
         AccountingOwnerLedgerRows[9, 1] := -ComputeSelectedPropertyValueCharge;
         AccountingOwnerLedgerRows[10, 1] := WORLDOBJ.GetActorLoanInterestCharge(1);
-        for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
           AccountingOwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
         AccountingOwnerLedgerRows[9, 1] := AccountingOwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
 {$IFDEF PLUS}
@@ -1037,7 +1037,7 @@ begin
           AccountingOwnerLedgerRows[10, 2] := WORLDOBJ.GetActorLoanInterestCharge(2);
         end;
 {$ENDIF}
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
         begin
           MAP.AccountingTotal :=
             -AccountingOwnerLedgerRows[10, LoopIndex] + AccountingOwnerLedgerRows[9, LoopIndex] -
@@ -1155,7 +1155,7 @@ begin
                     NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
                   NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 7), 7);
                 MAP.SecondWeightedScore :=
-                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
+                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreState.ScoreInput)),
                       MAP.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
                 RequestedQuantity := MinInt32(BuildingAttributesPtr^[Kind].Capacity,
                   (BuildingAttributesPtr^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
@@ -1291,7 +1291,7 @@ begin
             begin
               UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
                 TileRenderDefinitionsPtr^[Kind].Width + TileX - 1, TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
-              if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
+              if DATEN.MapOverlayFlags.RatingOverlay <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, TileRenderDefinitionsPtr^[Kind].Width + TileX - 1,
                   TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
             end;
@@ -1301,7 +1301,7 @@ begin
       end;
     32:
       begin
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
         begin
           MAP.AccountingTotal := AccountingOwnerLedgerRows[0, LoopIndex] - AccountingOwnerLedgerRows[4, LoopIndex] +
             AccountingOwnerLedgerRows[1, LoopIndex] - AccountingOwnerLedgerRows[5, LoopIndex];
@@ -1521,7 +1521,7 @@ begin
                       20),
                     NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 21), 21);
                 MAP.SecondWeightedScore :=
-                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreInput)),
+                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreState.ScoreInput)),
                       LongInt(ValueRatioScore), 22), MAP.FirstWeightedScore, 23);
                 RequestedQuantity := MinInt32(BuildingAttributesPtr^[Kind].Capacity,
                   (BuildingAttributesPtr^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
@@ -1714,7 +1714,7 @@ begin
             begin
               UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewTileRatingArea(TileX, TileY,
                 TileRenderDefinitionsPtr^[Kind].Width + TileX - 1, TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
-              if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
+              if DATEN.MapOverlayFlags.RatingOverlay <> 0 then
                 DARSTELL.RedrawMapBetweenPoints(TileX, TileY, TileRenderDefinitionsPtr^[Kind].Width + TileX - 1,
                   TileRenderDefinitionsPtr^[Kind].Height + TileY - 1);
             end;
@@ -1756,7 +1756,7 @@ begin
       end;
     78:
       begin
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
         begin
           MAP.AccountingTotal := AccountingOwnerLedgerRows[2, LoopIndex] - AccountingOwnerLedgerRows[6, LoopIndex] +
             AccountingOwnerLedgerRows[3, LoopIndex] - AccountingOwnerLedgerRows[7, LoopIndex];
@@ -1815,7 +1815,7 @@ begin
     88:
       with ActorStatusPtr^ do
       begin
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
         begin
           ClassZeroValueTotals[LoopIndex] := 0;
           ClassOneOrTwoValueTotals[LoopIndex] := 0;
@@ -1839,7 +1839,7 @@ begin
       end;
     90:
       begin
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
           ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] := 0;
         FacilityAccountingCursor := FacilityHeadOffset;
         while FacilityAccountingCursor <> nil do
@@ -1850,7 +1850,7 @@ begin
               LongInt(ValueRatioScore) * BuildingAttributesPtr^[Kind].Capacity;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
         end;
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
           if ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex] > 0 then
             ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] :=
               ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] div ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex]
@@ -1859,7 +1859,7 @@ begin
       end;
     92:
       with ActorStatusPtr^ do
-        for LoopIndex := 1 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
         begin
           if ClassZeroValueTotals[LoopIndex] > 0 then
             ClassCapacityRatioScores[LoopIndex] := MaxInt32(0, MinInt32(MaximumPercent,
@@ -1879,7 +1879,7 @@ begin
           Exit;
         end;
 {$ENDIF}
-        for LoopIndex := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+        for LoopIndex := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
           if IsActorNewlyBankrupt(Byte(LoopIndex)) and (ActorStatusPtr^.BankruptcyEventIssuedBytes[LoopIndex] = 0) then
           begin
             ArmTimedEvent(MAP.ActorLiquidationEventIndex, LoopIndex, 0,
@@ -1889,7 +1889,7 @@ begin
             Break;
 {$ENDIF}
           end;
-        if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
+        if (DATEN.ScenarioStateFlags.CheatUsed = 0) and
           (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0) then
         begin
           MAP.AccountingTotal := ComputeActorNetWorth(1);
@@ -1973,7 +1973,7 @@ begin
         GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
       end;
   else
-    if DATEN.ActorUpdateFlags[1] <> 0 then
+    if DATEN.ActorUpdateFlags.RivalTaskUpdatesEnabled <> 0 then
       BAUEN.StepNextActorTask;
   end;
 end;
@@ -1990,7 +1990,7 @@ begin
   with GELDMENU.TGeldmenuform(FinanceMenuFormPtr) do
   begin
     RollFinanceAccountValues;
-    if DATEN.GameFeatureFlags[DATEN.FeatureAutoFinanceDisplay] <> 0 then OpenFinanceView(1);
+    if DATEN.GameFeatureFlags.AutoFinanceDisplay <> 0 then OpenFinanceView(1);
   end;
   LodgingAccountingCursor := LodgingHeadOffset;
   while LodgingAccountingCursor <> nil do
@@ -2108,7 +2108,7 @@ end;
 procedure ReadAccountingStateFromFile(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, DATEN.AccountingScoreBytes[0], 1);
+  BlockRead(StateFile, DATEN.AccountingScoreState.ScoreInput, 1);
   BlockRead(StateFile, AccountingDayMark, 2);
   BlockRead(StateFile, AccountingTick, 4);
   BlockRead(StateFile, AccountingBaseLower, 4);
@@ -2130,7 +2130,7 @@ end;
 procedure WriteAccountingStateToFile(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, DATEN.AccountingScoreBytes[0], 1);
+  BlockWrite(StateFile, DATEN.AccountingScoreState.ScoreInput, 1);
   BlockWrite(StateFile, AccountingDayMark, 2);
   BlockWrite(StateFile, AccountingTick, 4);
   BlockWrite(StateFile, AccountingBaseLower, 4);

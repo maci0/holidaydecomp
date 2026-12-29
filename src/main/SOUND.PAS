@@ -388,8 +388,8 @@ var
   PackedTile: Pointer absolute TileX;
 {$ENDIF}
 begin
-  SavedSoundEffectsEnabled := DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects];
-  DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] := 0;
+  SavedSoundEffectsEnabled := DATEN.GameFeatureFlags.SoundEffects;
+  DATEN.GameFeatureFlags.SoundEffects := 0;
   for TileX := 0 to MAP.LastMapTileIndex do
     for TileY := 0 to MAP.LastMapTileIndex do
       if (not (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) or
@@ -408,7 +408,7 @@ begin
               SecondaryActorTileStateMap^[TileX, TileY] := EmptyActorTileState;
             end;
       end;
-  DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] := SavedSoundEffectsEnabled;
+  DATEN.GameFeatureFlags.SoundEffects := SavedSoundEffectsEnabled;
 end;
 
 { ADDRESS: ENGLISH 0x00150b49 }

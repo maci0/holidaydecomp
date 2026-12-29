@@ -40,21 +40,9 @@ const
 {$ENDIF}
   ContextHintCount = 35;
   TileDistanceNotFound = $FFFF;
-  FeatureContextHints = 0;
-  FeatureSoundEffects = 1;
-  FeatureWaveAudioAvailable = 2;
-  FeatureAuctionStartPrompt = 3;
-  FeatureAutoFinanceDisplay = 4;
-  FeatureDisasters = 5;
-  MapOverlayOwnership = 0;
-  MapOverlayRating = 1;
   EconomyDifficultyEasy = 0;
   EconomyDifficultyNormal = 1;
   EconomyDifficultyHard = 2;
-  NewsAudioEnabledFlag = 0;
-  GamePausedForNewsFlag = 1;
-  ActiveScenarioIndexFlag = 0;
-  ScenarioCheatUsedFlag = 1;
   ScenarioRetirement = 0;
   ScenarioMoney = 1;
   ScenarioGuests = 2;
@@ -146,14 +134,57 @@ type
 const
   FacingRotationTablesSizeCheck = 1 div Ord(SizeOf(TFacingRotationTables) = 8);
 type
+  TAccountingScoreState = packed record
+    ScoreInput: ShortInt;
+    UnusedTailByte: Byte;
+  end;
   TActorProcessingOptions = packed record
     ActorUpdatesEnabled, AnimationsEnabled: Byte;
+  end;
+  TActorUpdateFlags = packed record
+    ActorFrameEnabled: ShortInt;
+    RivalTaskUpdatesEnabled: Byte;
+  end;
+  TMapOverlayFlags = packed record
+    OwnershipOverlay: ShortInt;
+    RatingOverlay: Byte;
   end;
   TMusicOptionsState = packed record
     SavedOnlyByte, Enabled: Byte;
   end;
+  TNewsCategoryFlags01 = packed record
+    Category0: ShortInt;
+    Category1: Byte;
+  end;
+  TNewsCategoryFlags23 = packed record
+    Category2: ShortInt;
+    Category3: Byte;
+  end;
+  TGameFeatureFlags = packed record
+    ContextHints, SoundEffects, WaveAudioAvailable, AuctionStartPrompt,
+    AutoFinanceDisplay, Disasters: Byte;
+  end;
+  TNewsAudioAndPauseFlags = packed record
+    AudioEnabled, PausedForNews: Byte;
+  end;
+  TScenarioStateFlags = packed record
+    ActiveScenarioIndex: ShortInt;
+    CheatUsed: Byte;
+  end;
+  TActorCountState = packed record
+    ComputerOpponentCount, LastConfiguredActorIndex: Byte;
+  end;
 const
+  AccountingScoreStateSizeCheck = 1 div Ord(SizeOf(TAccountingScoreState) = 2);
+  ActorUpdateFlagsSizeCheck = 1 div Ord(SizeOf(TActorUpdateFlags) = 2);
+  MapOverlayFlagsSizeCheck = 1 div Ord(SizeOf(TMapOverlayFlags) = 2);
   MusicOptionsStateSizeCheck = 1 div Ord(SizeOf(TMusicOptionsState) = 2);
+  NewsCategoryFlags01SizeCheck = 1 div Ord(SizeOf(TNewsCategoryFlags01) = 2);
+  NewsCategoryFlags23SizeCheck = 1 div Ord(SizeOf(TNewsCategoryFlags23) = 2);
+  GameFeatureFlagsSizeCheck = 1 div Ord(SizeOf(TGameFeatureFlags) = 6);
+  NewsAudioAndPauseFlagsSizeCheck = 1 div Ord(SizeOf(TNewsAudioAndPauseFlags) = 2);
+  ScenarioStateFlagsSizeCheck = 1 div Ord(SizeOf(TScenarioStateFlags) = 2);
+  ActorCountStateSizeCheck = 1 div Ord(SizeOf(TActorCountState) = 2);
 type
   TTerrainEventFlags = packed record
     StormSurgeActive, EarthquakeActive, OilSpillActive: Byte;

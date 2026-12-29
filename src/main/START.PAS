@@ -265,12 +265,12 @@ end;
 { ADDRESS: MAIN 0x000b016f }
 procedure TStartOpponentCountSlider.Activate;
 begin
-  DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := Byte(Value);
-  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 1;
+  DATEN.ActorCountState.ComputerOpponentCount := Byte(Value);
+  DATEN.ActorCountState.LastConfiguredActorIndex := DATEN.ActorCountState.ComputerOpponentCount + 1;
   StartForm.OpponentCountLabel.RestoreBackground(
     StartForm.Bild,
     StartForm.BackgroundBitmap);
-  StartForm.OpponentCountLabel.Text := IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]);
+  StartForm.OpponentCountLabel.Text := IntToStr(DATEN.ActorCountState.ComputerOpponentCount);
   StartForm.OpponentCountLabel.Draw(StartForm.Bild);
 end;
 
@@ -293,8 +293,8 @@ end;
 {$IFDEF PLUS}
 procedure LimitLanOpponents;
 begin
-  if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > MaxCompanies - DATEN.HumanCompanies then
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] := MaxCompanies - DATEN.HumanCompanies;
+  if DATEN.ActorCountState.ComputerOpponentCount > MaxCompanies - DATEN.HumanCompanies then
+    DATEN.ActorCountState.ComputerOpponentCount := MaxCompanies - DATEN.HumanCompanies;
 end;
 
 { A LAN game has no scenarios, so their button chooses between rivals and one company. }
@@ -309,7 +309,7 @@ begin
     else ScenarioModeButton.Text := 'Two companies';
     OpponentCountSlider.Maximum := MaxCompanies - DATEN.HumanCompanies;
     LimitLanOpponents;
-    OpponentCountSlider.Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
+    OpponentCountSlider.Value := DATEN.ActorCountState.ComputerOpponentCount;
   end;
 end;
 
@@ -321,8 +321,8 @@ begin
   if DATEN.LanGuest then DATEN.ActiveCompany := DATEN.HumanCompanies
   else DATEN.ActiveCompany := 1;
   LimitLanOpponents;
-  DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] :=
-    DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + DATEN.HumanCompanies;
+  DATEN.ActorCountState.LastConfiguredActorIndex :=
+    DATEN.ActorCountState.ComputerOpponentCount + DATEN.HumanCompanies;
   DATEN.PlayerNames[0] := DATEN.CleanPlayerName(DATEN.TileOwnerDisplayNames[1]);
   if DATEN.PlayerNames[0] = '' then DATEN.PlayerNames[0] := DATEN.LanCompanyName(1);
   DATEN.TileOwnerDisplayNames[1] := DATEN.PlayerNames[0];
@@ -387,7 +387,7 @@ begin
     if MAP.StartScenarioModeActive = 0 then
     begin
       MAP.StartScenarioModeActive := 1;
-      DATEN.ScenarioIndex := DATEN.ScenarioMoney;
+      DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioMoney;
       OpponentCountRowMiddleLabel.Disable(Bild, BackgroundBitmap);
       OpponentCountLabel.Disable(Bild, BackgroundBitmap);
       TerrainPresetRowLeftLabel.Disable(Bild, BackgroundBitmap);
@@ -445,7 +445,7 @@ begin
     else
     begin
       MAP.StartScenarioModeActive := 0;
-      DATEN.ScenarioIndex := DATEN.ScenarioRetirement;
+      DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioRetirement;
       ScenarioDescriptionLabel.Disable(Bild, BackgroundBitmap);
       Scenario1Toggle.Disable(Bild, BackgroundBitmap);
       Scenario2Toggle.Disable(Bild, BackgroundBitmap);
@@ -743,7 +743,7 @@ end;
 { ADDRESS: MAIN 0x000b14a5 }
 procedure TStartScenario1Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioMoney;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioMoney;
   with StartForm do
   begin
     Scenario2Toggle.ClearSelection(Bild);
@@ -770,7 +770,7 @@ end;
 { ADDRESS: MAIN 0x000b1584 }
 procedure TStartScenario2Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioGuests;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioGuests;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -797,7 +797,7 @@ end;
 { ADDRESS: MAIN 0x000b1663 }
 procedure TStartScenario3Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioKing;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioKing;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -824,7 +824,7 @@ end;
 { ADDRESS: MAIN 0x000b1742 }
 procedure TStartScenario4Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioLuxury;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioLuxury;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -851,7 +851,7 @@ end;
 { ADDRESS: MAIN 0x000b1821 }
 procedure TStartScenario5Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioSurfer;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioSurfer;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -878,7 +878,7 @@ end;
 { ADDRESS: MAIN 0x000b1900 }
 procedure TStartScenario6Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioEco;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioEco;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -905,7 +905,7 @@ end;
 { ADDRESS: ERWEITERT 0x000b1ead }
 procedure TStartScenario8Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioEastFrisia;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioEastFrisia;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -929,7 +929,7 @@ end;
 { ADDRESS: ERWEITERT 0x000b201c }
 procedure TStartScenario9Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioCamper;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioCamper;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -953,7 +953,7 @@ end;
 { ADDRESS: ERWEITERT 0x000b218b }
 procedure TStartScenario10Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioBedAndBreakfast;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioBedAndBreakfast;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -977,7 +977,7 @@ end;
 { ADDRESS: ERWEITERT 0x000b22fa }
 procedure TStartScenario11Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioPrMiracle;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioPrMiracle;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -1001,7 +1001,7 @@ end;
 { ADDRESS: ERWEITERT 0x000b2469 }
 procedure TStartScenario12Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioHurry;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioHurry;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -1025,7 +1025,7 @@ end;
 { ADDRESS: ERWEITERT 0x000b25d8 }
 procedure TStartScenario13Toggle.Activate;
 begin
-  DATEN.ScenarioIndex := DATEN.ScenarioChallenge;
+  DATEN.ScenarioStateFlags.ActiveScenarioIndex := DATEN.ScenarioChallenge;
   with StartForm do
   begin
     Scenario1Toggle.ClearSelection(Bild);
@@ -1367,7 +1367,7 @@ begin
   if DATEN.LanMatch then LimitLanOpponents;
 {$ENDIF}
   DATEN.PNativeTextLabel(@OpponentCountLabel)^.Initialize(
-    IntToStr(DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex]), GFX.TextAlignCenter,
+    IntToStr(DATEN.ActorCountState.ComputerOpponentCount), GFX.TextAlignCenter,
     GFX.FontBody, 304, 220, 16, 16);
   DATEN.PNativeTextLabel(@TerrainPresetRowLeftLabel)^.Initialize(
     '', GFX.TextAlignLeft, GFX.FontBody, 170, 240, 85, 16);
@@ -1570,7 +1570,7 @@ begin
   begin
     Minimum := 0;
     Maximum := {$IFDEF PLUS}MaxCompanies - DATEN.HumanCompanies{$ELSE}7{$ENDIF};
-    Value := DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex];
+    Value := DATEN.ActorCountState.ComputerOpponentCount;
   end;
   case DATEN.TerrainGeneratorMode of
     MAP.TerrainGeneratorClosedPath: Mode0Toggle.Selected := 1;

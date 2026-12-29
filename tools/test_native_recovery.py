@@ -849,7 +849,7 @@ _LINKED_DATA = {
     0x65F0: ('InfoBoxTables', 8),
     0x1358: ('TerrainLikeStructureKinds', 0), 0x1378: ('TerrainDisplayStructureKinds', 0),
     0x1418: ('StockInitializedBuildingKinds', 0), 0x1438: ('ResetAmountBuildingKinds', 0),
-    0x1479: ('ActorCountBytes', 1), 0x1458: ('Scenario11ObjectKinds', 0),
+    0x1479: ('ActorCountState', 1), 0x1458: ('Scenario11ObjectKinds', 0),
     0x65DA: ('FontGlyphColumns', 0), 0x65DE: ('FontGlyphAdvances', 0),
     0x65E2: ('FontBitmap', 0), 0x65E6: ('FontCanvasHandle', 0),
     0x6FF4: ('ActorSlotHighWater', 0), 0x6FD6: ('Slots', 0), 0x551C: ('PrimaryActorTileStateMap', 0),
@@ -2890,7 +2890,7 @@ class NativeRecoveryTest(unittest.TestCase):
         actual = rebuilt.segments[owner].at(candidates[0] - 15, 20)
         reference = native.segments[11].at(0x27E6 + 0xB03, 20)
         self.assertEqual(actual[:7], reference[:7])
-        self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['ActorCountBytes'][1])
+        self.assertEqual(struct.unpack_from('<H', actual, 7)[0], symbols['ActorCountState'][1])
         self.assertEqual(actual[9:16], reference[9:16])
 
     def test_start_window_controls_preserve_native_constructor_packets(self) -> None:
@@ -2957,9 +2957,9 @@ class NativeRecoveryTest(unittest.TestCase):
                     fields.update((position, position + 1))
                 if ins.disp_size and all(reg not in ins.op_str for reg in ('bp', 'es:', 'cs:', 'ss:')):
                     self.assertEqual(ins.disp, 0x1478)
-                    self.assertEqual(symbols['ActorCountBytes'][0], data_owner)
+                    self.assertEqual(symbols['ActorCountState'][0], data_owner)
                     position = ins.address + ins.disp_offset
-                    self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), symbols['ActorCountBytes'][1])
+                    self.assertEqual(int.from_bytes(actual[position:position + 2], 'little'), symbols['ActorCountState'][1])
                     fields.update((position, position + 1))
                     totals['data'] += 1
             self.assertEqual(bytes(v for i, v in enumerate(actual) if i not in fields),
@@ -2991,7 +2991,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     0x6ECE: ('StartScenarioModeActive', 0), 0x66CE: ('StartNormalModeCaption', 0),
                     0x68CE: ('StartScenarioDescriptions', 0), 0x8C: ('EconomyDifficulty', 0),
                     0x8E: ('TerrainPresetRow', 0), 0x90: ('TerrainPresetColumn', 0), 0x92: ('GeneratedRiverCount', 0),
-                    0x1478: ('ActorCountBytes', 0), 0x8A: ('TerrainGeneratorMode', 0)}
+                    0x1478: ('ActorCountState', 0), 0x8A: ('TerrainGeneratorMode', 0)}
         fields, data_fields, providers = set(), [], []
         for ins in instructions:
             position, address = None, None
@@ -7772,7 +7772,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('TV.ClientWidth := 0;\n    TV.ClientHeight := 0;', body)
         self.assertIn('if MAP.NewsVideoPlaying <> 0 then', body)
         self.assertIn('PlaySoundEffect(SoundWindowClose);', body)
-        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 0;\n  if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then', body)
+        self.assertIn('end;\n  DATEN.NewsAudioAndPauseFlags.PausedForNews := 0;\n  if DATEN.GameFeatureFlags.SoundEffects <> 0 then', body)
         self.assertEqual(body.count('SetWaveOutputVolume(MAP.WaveEffectsVolume);'), 2)
 
     def test_option_close_keeps_native_sequence_and_both_pointer_callers(self) -> None:
@@ -7998,7 +7998,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('byte ptr es:[di + 0x10f], 0', operands)
         body = next(body for decl, body in _segment_routines(12)
                     if decl.startswith('procedure TOptionsDisastersEnabledToggle.Activate;'))
-        self.assertIn('GameFeatureFlags[FeatureDisasters] := Selected;', body)
+        self.assertIn('GameFeatureFlags.Disasters := Selected;', body)
         self.assertIn('if Selected = 0 then', body)
         self.assertIn('PlayerRatingPenaltyFlag := 1;', body)
         self.assertEqual(0x12ca + 0x72, 0x133c)

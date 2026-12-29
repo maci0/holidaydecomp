@@ -207,7 +207,7 @@ begin
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[2].Text := TextLine;
   if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
-    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
+    (DATEN.ScenarioStateFlags.CheatUsed = 0) then
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[3].Text := TextLine;
@@ -219,7 +219,7 @@ begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[3].Text := TextLine;
   end;
-  if DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] <> 0 then
+  if DATEN.ScenarioStateFlags.CheatUsed <> 0 then
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[4].Text := TextLine;
@@ -244,7 +244,7 @@ begin
 {$IFDEF PLUS}
   if MAP.GermanRetailMedia then
   begin
-    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
       DATEN.ScenarioRetirement:
         begin
           ReadLn(CaptionFile, TextLine);
@@ -304,7 +304,7 @@ begin
   else
 {$ENDIF}
   begin
-    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
       DATEN.ScenarioRetirement:
         begin
           ReadLn(CaptionFile, TextLine);
@@ -404,7 +404,7 @@ begin
     end;
   end;
 {$ELSE}
-    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
       DATEN.ScenarioRetirement:
         begin
           ReadLn(CaptionFile, TextLine);
@@ -672,10 +672,10 @@ begin
   TForm(MAP.DummyFormPtr).SetFocus;
   TControl(MAP.DummyFormPtr).Enabled := True;
   if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
-    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
+    (DATEN.ScenarioStateFlags.CheatUsed = 0) then
   begin
     MusikPlayer.FileName := MAP.MusicDirectory + 'gewonn.mid';
-    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
       DATEN.ScenarioRetirement: Filmplayer.FileName := MAP.MovieDirectory + 'ABrente.avi';
       DATEN.ScenarioMoney: Filmplayer.FileName := MAP.MovieDirectory + 'ABgeld.avi';
       DATEN.ScenarioKing: Filmplayer.FileName := MAP.MovieDirectory + 'ABking.avi';
@@ -697,7 +697,7 @@ begin
       Filmplayer.FileName := 'ABking.avi';
       Filmplayer.FileName := #0#2#0#152#9#2#0#3#24#2#198;
     end;
-    case ShortInt(DATEN.ScenarioStateFlags[DATEN.ActiveScenarioIndexFlag]) of
+    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
       DATEN.ScenarioEastFrisia: Filmplayer.FileName := MAP.MovieDirectory + 'ABFries.avi';
       DATEN.ScenarioCamper: Filmplayer.FileName := MAP.MovieDirectory + 'ABCamper.avi';
       DATEN.ScenarioBedAndBreakfast: Filmplayer.FileName := MAP.MovieDirectory + 'ABBBonly.avi';
@@ -747,7 +747,7 @@ begin
   Bild.Canvas.Draw(0, 0, Bitmaps[SummaryBitmapSlot]);
 {$ENDIF}
   if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
-    (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
+    (DATEN.ScenarioStateFlags.CheatUsed = 0) then
     SummaryButtons[1].Enable(Bild);
   SummaryButtons[2].Enable(Bild);
   SummaryButtons[3].Enable(Bild);

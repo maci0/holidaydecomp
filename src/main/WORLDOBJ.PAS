@@ -104,7 +104,7 @@ function GetActorBalance(Actor: Byte): LongInt;
 begin
   if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0 then
   begin
-    if (Actor >= 1) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+    if (Actor >= 1) and (Actor <= DATEN.ActorCountState.LastConfiguredActorIndex) then
       GetActorBalance := MAP.ActorLedgerAndWave.Balances[Actor]
     else
       GetActorBalance := 100000000;
@@ -122,7 +122,7 @@ const
   MinBalance = -2147483647 - 1;
 begin
   if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0) and (Actor >= 1) and
-    (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+    (Actor <= DATEN.ActorCountState.LastConfiguredActorIndex) then
   begin
     if (Amount > 0) and (MAP.ActorLedgerAndWave.Balances[Actor] > 0) then
     begin
@@ -324,7 +324,7 @@ begin
       ClassZeroValueTotals[ActorIndex] := 0;
       ClassOneOrTwoValueTotals[ActorIndex] := 0;
       { Inactive actor slots start with the bankruptcy event marked as issued. }
-      BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] < ActorIndex;
+      BankruptcyEventIssued[ActorIndex] := DATEN.ActorCountState.LastConfiguredActorIndex < ActorIndex;
     end;
     AdvertisingLevels[1] := 0;
 {$IFDEF PLUS}
@@ -610,7 +610,7 @@ begin
   Owner := MAP.TileOwnerIdMap^[TileX, TileY];
   SCHLUSS.AddPlacementNode(TileX, TileY, TileKind, Byte(CategoryIndex));
   if (Owner >= 2) {$IFDEF PLUS}and not IsHumanCompany(Owner){$ENDIF} and
-      (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+      (Owner <= DATEN.ActorCountState.LastConfiguredActorIndex) then
     MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] :=
       MAP.EconomyModelState.CategoryCapacities^[Owner, CategoryIndex] +
       MAP.BuildingAttributesPtr^[TileKind].Capacity;
@@ -930,7 +930,7 @@ begin
   begin
     Owner := MAP.TileOwnerIdMap^[CellX, CellY];
     if (Owner >= 2) {$IFDEF PLUS}and not IsHumanCompany(Owner){$ENDIF} and
-      (Owner <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+      (Owner <= DATEN.ActorCountState.LastConfiguredActorIndex) then
       MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] :=
         MAP.EconomyModelState.CategoryCapacities^[Owner, SignedCategoryIndex] -
         LongInt(MAP.BuildingAttributesPtr^[Kind].Capacity);
@@ -1363,7 +1363,7 @@ begin
       begin
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit * 2;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-        DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 0;
+        DATEN.GameFeatureFlags.Disasters := 0;
         DATEN.PlayerRatingPenaltyFlag := 1;
       end;
     DATEN.EconomyDifficultyNormal:
@@ -1371,14 +1371,14 @@ begin
         { The self-assignment is kept: dropping it changes the generated code. }
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-        DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 1;
+        DATEN.GameFeatureFlags.Disasters := 1;
         DATEN.PlayerRatingPenaltyFlag := 0;
       end;
     DATEN.EconomyDifficultyHard:
       begin
         MAP.FinanceTerms.LoanLimit := MAP.FinanceTerms.LoanLimit div 2;
         MAP.FinanceTerms.InitialFunds := MAP.FinanceTerms.LoanLimit div 2;
-        DATEN.GameFeatureFlags[DATEN.FeatureDisasters] := 1;
+        DATEN.GameFeatureFlags.Disasters := 1;
         DATEN.PlayerRatingPenaltyFlag := 0;
       end;
   end;

@@ -660,7 +660,7 @@ begin
   R.RatingMarks := PRenderRatingRects(RenderRatingMarkRectsPtr);
   R.OwnerMarks := PRenderOwnerRects(RenderOwnerMarkRectsPtr);
 {$ENDIF}
-  DATEN.ActorFrameEnabled := 0;
+  DATEN.ActorUpdateFlags.ActorFrameEnabled := 0;
 {$IFDEF PLUS}
   if not MAPRENDER.AtlasesReady then
   begin
@@ -949,7 +949,7 @@ begin
             RenderedTilePainted := 1;
           end;
           if BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay >= 1 then
-            if DATEN.OwnershipOverlayFlag <> 0 then
+            if DATEN.MapOverlayFlags.OwnershipOverlay <> 0 then
             begin
               Color := DATEN.OwnerColorState.PaletteIndices[TileOwnerIdMap^[R.WorldX, R.WorldY]];
               ElevationPixelOffset := R.ObjectElevation * 9 +
@@ -978,7 +978,7 @@ begin
                 RenderedTilePainted := 1;
               end;
             end
-            else if DATEN.MapOverlayFlags[DATEN.MapOverlayRating] <> 0 then
+            else if DATEN.MapOverlayFlags.RatingOverlay <> 0 then
             begin
               RatingBand := MinInt32(10, Integer(TileRatingMap^[R.WorldX, R.WorldY]) div 10);
               ElevationPixelOffset := R.ObjectElevation * 9 +
@@ -1110,7 +1110,7 @@ begin
 {$IFDEF PLUS}
   MAPRENDER.FlushPendingMask;
 {$ENDIF}
-  DATEN.ActorFrameEnabled := 1;
+  DATEN.ActorUpdateFlags.ActorFrameEnabled := 1;
 end;
 
 { ADDRESS: ENGLISH 0x000a21b7 }
@@ -1229,7 +1229,8 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
     Picture := @BuildingPositionsPtr^[TileRenderDefinitionsPtr^[Kind].FirstObjectIndex +
       Variant mod TileRenderDefinitionsPtr^[Kind].FramePeriod];
     Result := MaxInt32(Result, Picture^.Top);
-    if (Picture^.Overlay < 1) or (DATEN.OwnershipOverlayFlag or DATEN.MapOverlayFlags[DATEN.MapOverlayRating] = 0) then Exit;
+    if (Picture^.Overlay < 1) or
+      (DATEN.MapOverlayFlags.OwnershipOverlay or DATEN.MapOverlayFlags.RatingOverlay = 0) then Exit;
     { The marks of a building's size, of which it may lose one and get another. }
     Mark := Pointer(RenderRatingMarkRectsPtr);
     Inc(Mark, (Picture^.Overlay - 1) * RatingMarkCount);
@@ -1238,7 +1239,7 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
       Result := MaxInt32(Result, Mark^.Top);
       Inc(Mark);
     end;
-    if DATEN.OwnershipOverlayFlag = 0 then Exit;
+    if DATEN.MapOverlayFlags.OwnershipOverlay = 0 then Exit;
     Mark := Pointer(RenderOwnerMarkRectsPtr);
     Inc(Mark, (Picture^.Overlay - 1) * OwnerMarkCount);
     for I := 1 to OwnerMarkCount do

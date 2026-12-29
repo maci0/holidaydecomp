@@ -2,18 +2,20 @@
 
 const
   GameModuleNameChars: array[0..11] of Char = 'HOLIDAY.EXE'#0;
-  AccountingScoreBytes: array[0..1] of Byte = (80, 0);
+  AccountingScoreState: TAccountingScoreState = (ScoreInput: 80; UnusedTailByte: 0);
   GameSaveVersionBytes: string[5] = {$IFDEF EXPANDED}'1.100'{$ELSE}'1.000'{$ENDIF};
   ActorProcessingOptions: TActorProcessingOptions = (ActorUpdatesEnabled: 1; AnimationsEnabled: 1);
-  ActorUpdateFlags: array[0..1] of Byte = (1, 1);
-  MapOverlayFlags: array[0..1] of Byte = (0, 1);
+  ActorUpdateFlags: TActorUpdateFlags = (ActorFrameEnabled: 1; RivalTaskUpdatesEnabled: 1);
+  MapOverlayFlags: TMapOverlayFlags = (OwnershipOverlay: 0; RatingOverlay: 1);
   MusicOptionsView: TMusicOptionsState = (SavedOnlyByte: 0; Enabled: 1);
-  NewsCategoryFlags01: array[0..1] of Byte = (1, 1);
-  NewsCategoryFlags23: array[0..1] of Byte = (1, 1);
-  GameFeatureFlags: array[0..5] of Byte = (1, 1, 1, 1, 1, 1);
-  NewsAudioAndPauseFlags: array[0..1] of Byte = (1, 0);
+  NewsCategoryFlags01: TNewsCategoryFlags01 = (Category0: 1; Category1: 1);
+  NewsCategoryFlags23: TNewsCategoryFlags23 = (Category2: 1; Category3: 1);
+  GameFeatureFlags: TGameFeatureFlags = (
+    ContextHints: 1; SoundEffects: 1; WaveAudioAvailable: 1;
+    AuctionStartPrompt: 1; AutoFinanceDisplay: 1; Disasters: 1);
+  NewsAudioAndPauseFlags: TNewsAudioAndPauseFlags = (AudioEnabled: 1; PausedForNews: 0);
   EndingScoreState: TEndingScoreStateView = (RatingScore: 0; HasRecordedHighScore: 0; UnusedTailByte: 0);
-  ScenarioStateFlags: array[0..1] of Byte = (0, 0);
+  ScenarioStateFlags: TScenarioStateFlags = (ActiveScenarioIndex: 0; CheatUsed: 0);
   OwnerColorState: TOwnerColorState = (
     EndingAndFinanceFlags: (0, 0, 0, 0);
     PlayerColorOrder: (1, 2, 3, 4, 5, 6, 7, 8));
@@ -92,7 +94,7 @@ const
   RevenueRateCappedBuildingKinds: UIBASE.TByteSet = [112, 117..120, 123, 124];
   ResetAmountBuildingKinds: UIBASE.TByteSet = [111, 113..116, 121, 122];
   Scenario11ObjectKinds: UIBASE.TByteSet = [29, 30, 35, 37, 60, 108, 110, 125, 126];
-  ActorCountBytes: array[0..1] of Byte = (7, 8);
+  ActorCountState: TActorCountState = (ComputerOpponentCount: 7; LastConfiguredActorIndex: 8);
   PlayerNameSelectionStrides: array[0..9] of SmallInt = (53, 59, 61, 67, 71, 73, 79, 83, 87, 89);
   WindowGeometryRestoreExclusions: set of 0..16 = [2, 3, 8, 10, 11, 14];
   LabelVMT2Anchor: packed record end = ();
@@ -114,22 +116,12 @@ const
   ModeDeactivationButtonIndices: array[6..22] of ShortInt = (
     6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22);
 
-const
-  ComputerOpponentCountIndex = 0;
-  LastConfiguredActorIndex = 1;
-
 var
-  AccountingScoreInput: ShortInt absolute AccountingScoreBytes;
-  ActorFrameEnabled: ShortInt absolute ActorUpdateFlags;
-  OwnershipOverlayFlag: ShortInt absolute MapOverlayFlags;
-  NewsCategory0Flag: ShortInt absolute NewsCategoryFlags01;
-  NewsCategory2Flag: ShortInt absolute NewsCategoryFlags23;
 {$IFNDEF WIN32}
   GameOptionSaveBytes: array[0..31] of Byte absolute ActorProcessingOptions;
   ClassCategories: array[-1..11] of Byte absolute ClassCategoriesStorage;
   PackedMapImageDimensions: LongInt absolute MapImageWidthWord;
 {$ENDIF}
-  ScenarioIndex: ShortInt absolute ScenarioStateFlags;
   StormSurgeActive: ShortInt absolute TerrainEventFlags;
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;

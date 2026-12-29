@@ -1289,7 +1289,7 @@ begin
     Dec(DATEN.StatusMessageTicks);
     if DATEN.StatusMessageTicks = 0 then GFX.DrawStatusText(' ');
   end;
-  if DATEN.GameFeatureFlags[DATEN.FeatureContextHints] <> 0 then
+  if DATEN.GameFeatureFlags.ContextHints <> 0 then
   begin
     Found := False;
     with GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr) do
@@ -1367,9 +1367,9 @@ begin
       HELP.THelpform(MAP.ContextHintFormPtr).CollapseControlHeight;
   end;
 {$IFDEF PLUS}
-  if not LanGuest and (LanMatch or (DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)) then
+  if not LanGuest and (LanMatch or (DATEN.NewsAudioAndPauseFlags.PausedForNews = 0)) then
 {$ELSE}
-  if (DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] = 0)
+  if (DATEN.NewsAudioAndPauseFlags.PausedForNews = 0)
     {$IFDEF ERWEITERT}or not TControl(MAP.MonitorFormPtr).Visible{$ENDIF} then
 {$ENDIF}
   begin
@@ -1424,7 +1424,7 @@ begin
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     {$IFDEF PLUS}if LanGuest then LANGAME.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
-    if DATEN.ActorFrameEnabled = 1 then
+    if DATEN.ActorUpdateFlags.ActorFrameEnabled = 1 then
     begin
       {$IFDEF PLUS}if not LanGuest then {$ENDIF}EREIGN.SpawnWorldAndViewportActors;
 {$IFDEF PLUS}
@@ -1792,7 +1792,7 @@ begin
       VK_F1: ToggleModeButtonFromKeyboard(9);
       VK_F2:
 {$IFDEF EXPANDED}
-        if DATEN.ScenarioIndex <> DATEN.ScenarioBedAndBreakfast then
+        if DATEN.ScenarioStateFlags.ActiveScenarioIndex <> DATEN.ScenarioBedAndBreakfast then
 {$ENDIF}
           ToggleModeButtonFromKeyboard(10);
       VK_F3: ToggleModeButtonFromKeyboard(11);
@@ -1851,7 +1851,7 @@ begin
           if LanMatch then Exit;
 {$ENDIF}
           WORLDOBJ.AdjustActorBalance(1000000000, 1);
-          DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] := 1;
+          DATEN.ScenarioStateFlags.CheatUsed := 1;
         end;
 {$IFNDEF EXPANDED}
       Ord('N'): AnimationsTimer.Interval := Word(GFX.MaxInt32(10, LongInt(Word(AnimationsTimer.Interval - 10))));

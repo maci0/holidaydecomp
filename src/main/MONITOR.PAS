@@ -315,8 +315,8 @@ begin
     PlaySoundEffect(SoundWindowClose);
     Main.Show;
   end;
-  DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 0;
-  if DATEN.GameFeatureFlags[DATEN.FeatureSoundEffects] <> 0 then
+  DATEN.NewsAudioAndPauseFlags.PausedForNews := 0;
+  if DATEN.GameFeatureFlags.SoundEffects <> 0 then
   begin
     ActivateWaveMixer;
     SetWaveOutputVolume(MAP.WaveEffectsVolume);
@@ -417,7 +417,7 @@ begin
 {$ENDIF}
   case NewsCategoryByMessageKind[MessageKind] of
     0:
-      if DATEN.NewsCategoryFlags01[0] <> 0 then
+      if DATEN.NewsCategoryFlags01.Category0 <> 0 then
       begin
         if CenterOnEvent then
         begin
@@ -427,7 +427,7 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+        if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
@@ -441,7 +441,7 @@ begin
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     1:
-      if DATEN.NewsCategoryFlags01[1] <> 0 then
+      if DATEN.NewsCategoryFlags01.Category1 <> 0 then
       begin
         if CenterOnEvent then
         begin
@@ -451,7 +451,7 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+        if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
@@ -465,7 +465,7 @@ begin
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     2:
-      if DATEN.NewsCategoryFlags23[0] <> 0 then
+      if DATEN.NewsCategoryFlags23.Category2 <> 0 then
       begin
         if CenterOnEvent then
         begin
@@ -475,7 +475,7 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+        if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
@@ -489,7 +489,7 @@ begin
         MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;
       end;
     3:
-      if DATEN.NewsCategoryFlags23[1] <> 0 then
+      if DATEN.NewsCategoryFlags23.Category3 <> 0 then
       begin
         if CenterOnEvent then
         begin
@@ -499,7 +499,7 @@ begin
         end;
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+        if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
@@ -516,7 +516,7 @@ begin
       begin
         ShowNewsEntry(MAP.SelectedNewsIndex);
         MAP.NewsAutoPlaybackActive := 1;
-        if (DATEN.NewsAudioAndPauseFlags[DATEN.NewsAudioEnabledFlag] <> 0) and
+        if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
           TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
@@ -543,7 +543,7 @@ begin
   if MAP.NewsQueueEmptyFlag = 0 then
   begin
     TV.Panel1.Hide;
-    DATEN.NewsAudioAndPauseFlags[DATEN.GamePausedForNewsFlag] := 1;
+    DATEN.NewsAudioAndPauseFlags.PausedForNews := 1;
     MAP.NewsAutoPlaybackActive := 0;
     ActivateModeButton(ModeButtonNewsMonitor);
     MAP.NewsSpeechStarted := 0;

@@ -98,7 +98,7 @@ var
   TileCoord: TBuildCoordinate absolute TileX;
 {$ENDIF}
 begin
-  for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
   begin
     MAP.AIInitialRouteFlags^[Actor] := 0;
     MAP.AIBuildStateTablePtr^[Actor] := BuildStateChooseCategory;
@@ -121,7 +121,7 @@ begin
     for TileY := 1 to MAP.LastMapTileIndex do
     begin
       Actor := TileOwnerIdMap^[TileX, TileY];
-      if (Actor >= 2) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) and
+      if (Actor >= 2) and (Actor <= DATEN.ActorCountState.LastConfiguredActorIndex) and
         (TerrainBaseKindMap^[TileX, TileY] >= FirstRoadTerrainKind) and
         (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind) and (Random(3) = 1) then
         AppendCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor],
@@ -154,7 +154,7 @@ var
 {$ENDIF}
   end;
 begin
-  if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
+  if (ActorIndex >= 2) and (ActorIndex <= DATEN.ActorCountState.LastConfiguredActorIndex) then
   begin
     if ActorStatusPtr^.BankruptcyEventIssuedBytes[ActorIndex] <> 0 then
       BidLimit := 0
@@ -1435,8 +1435,8 @@ begin
   AIBuildStateText := 'Gar nix';
   UnusedFrameWord.LowByte := 0;
   Inc(MAP.AIConstruction.TaskIteration);
-  if DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] > 0 then
-    AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountBytes[DATEN.ComputerOpponentCountIndex] + 2
+  if DATEN.ActorCountState.ComputerOpponentCount > 0 then
+    AdvanceActorTaskState(MAP.AIConstruction.TaskIteration mod DATEN.ActorCountState.ComputerOpponentCount + 2
       {$IFDEF PLUS} + DATEN.HumanCompanies - 1{$ENDIF});
 end;
 
@@ -1469,7 +1469,7 @@ begin
   BlockWrite(StateFile, AIInitialRouteFlags^, SizeOf(TConstructionActorBytes));
   BlockWrite(StateFile, AIChosenBuildingTablePtr^, SizeOf(TConstructionActorBytes));
   BlockWrite(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
-  for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
   begin
     GFX.WriteCoordinateQueue(StateFile, MAP.AIQueues.FootprintRouteQueues^[Actor]);
     GFX.WriteCoordinateQueue(StateFile, MAP.AIQueues.RouteCandidateQueues^[Actor]);
@@ -1509,7 +1509,7 @@ begin
   BlockRead(StateFile, AIInitialRouteFlags^, SizeOf(TConstructionActorBytes));
   BlockRead(StateFile, AIChosenBuildingTablePtr^, SizeOf(TConstructionActorBytes));
   BlockRead(StateFile, AIBuildStepStateTablePtr^, SizeOf(TConstructionActorCells));
-  for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
   begin
     GFX.ReadCoordinateQueue(StateFile, MAP.AIQueues.FootprintRouteQueues^[Actor]);
     GFX.ReadCoordinateQueue(StateFile, MAP.AIQueues.RouteCandidateQueues^[Actor]);
@@ -1532,7 +1532,7 @@ var
   Actor: Byte;
   StepByteIndex, CategoryIndex: ShortInt;
 begin
-  for Actor := 2 to DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex] do
+  for Actor := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
   begin
     MAP.AIWaitTicks[Actor] := 0;
     MAP.AIRedevelopmentTicks[Actor] := 0;
