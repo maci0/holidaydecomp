@@ -1228,10 +1228,14 @@ begin
         begin
           MAP.StructureTileKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := MAP.EmptyStructureTileKind;
           case MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] - MAP.FirstRiverBridgeTerrainKind of
-            0: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 59;
-            1: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 61;
-            2: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 60;
-            3: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 62;
+            0: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] :=
+              MAP.FirstBridgeableRiverTerrainKind;
+            1: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] :=
+              MAP.FirstBridgeableRiverTerrainKind + 2;
+            2: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] :=
+              MAP.FirstBridgeableRiverTerrainKind + 1;
+            3: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] :=
+              MAP.LastBridgeableRiverTerrainKind;
           end;
         end
         else

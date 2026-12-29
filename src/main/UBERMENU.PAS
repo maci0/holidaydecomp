@@ -714,7 +714,7 @@ begin
       VK_LEFT:
         begin
           if MenuMode = 0 then
-            MenuMode := 11
+            MenuMode := UtilityBuildingClassId
           else
             Dec(MenuMode);
           if MenuMode = 7 then MenuMode := 6;
@@ -727,7 +727,7 @@ begin
         end;
       VK_RIGHT:
         begin
-          if MenuMode = 11 then
+          if MenuMode = UtilityBuildingClassId then
             MenuMode := 0
           else
             Inc(MenuMode);
@@ -830,25 +830,25 @@ begin
   begin
     TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
     case ReadBoundedTerrainBaseKind(TileX, TileY) of
-      59:
+      FirstBridgeableRiverTerrainKind:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind;
           StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 0;
         end;
-      60:
+      FirstBridgeableRiverTerrainKind + 1:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind + 2;
           StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 2;
         end;
-      61:
+      FirstBridgeableRiverTerrainKind + 2:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind + 1;
           StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
           TileVisualVariantMap^[TileX, TileY] := 1;
         end;
-      62:
+      LastBridgeableRiverTerrainKind:
         begin
           TerrainKind := FirstRiverBridgeTerrainKind + 3;
           StructureTileKindMap^[TileX, TileY] := RiverBridgeTileKind;
@@ -933,25 +933,25 @@ begin
         StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 5;
       end;
-    0:
+    SlopeRisingNegX:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind;
         StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 0;
       end;
-    1:
+    SlopeRisingPosY:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 1;
         StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 1;
       end;
-    2:
+    SlopeRisingPosX:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 2;
         StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
         TileVisualVariantMap^[TileX, TileY] := 2;
       end;
-    3:
+    SlopeRisingNegY:
       begin
         TerrainKind := FirstBridgeSpanTerrainKind + 3;
         StructureTileKindMap^[TileX, TileY] := BridgeSpanTileKind;
@@ -969,34 +969,35 @@ function CanExtendConstructionDragLine(TileX, TileY: Integer): Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = EmptyStructureTileKind) or
       (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
-    (ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY) <> ShoreTerrainKind) and
+    (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind) and
     ((PointerInput.DragStartTerrainKind = SandTerrainKind) or
       (PointerInput.DragStartTerrainKind = GrassTerrainKind) or
       (PointerInput.DragStartTerrainKind = GrassSandTerrainKind) or
       (PointerInput.DragStartTerrainKind = 5) or
       ((PointerInput.DragStartTerrainKind >= FirstRoadTerrainKind) and
         (PointerInput.DragStartTerrainKind <= LastRiverBridgeTerrainKind)) or
-      ((PointerInput.DragStartTerrainKind >= 59) and
-        (PointerInput.DragStartTerrainKind <= 62))) then
+      ((PointerInput.DragStartTerrainKind >= FirstBridgeableRiverTerrainKind) and
+        (PointerInput.DragStartTerrainKind <= LastBridgeableRiverTerrainKind))) then
   begin
     if ReadBoundedTerrainSlopeKind(TileX, TileY) <> FlatTerrainSlopeKind then
       case ReadBoundedTerrainSlopeKind(TileX, TileY) of
-        0:
+        SlopeRisingNegX:
           if DragPreviewStartY = TileY then
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-        1:
+        SlopeRisingPosY:
           if DragPreviewStartX = TileX then
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-        2:
+        SlopeRisingPosX:
           if DragPreviewStartY = TileY then
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-        3:
+        SlopeRisingNegY:
           if DragPreviewStartX = TileX then
             CanExtendConstructionDragLine := True
           else
@@ -1004,24 +1005,24 @@ begin
       else
         CanExtendConstructionDragLine := False;
       end
-    else if ReadBoundedTerrainBaseKind(TileX, TileY) >= 58 then
+    else if ReadBoundedTerrainBaseKind(TileX, TileY) >= LastRiverBridgeTerrainKind then
       case ReadBoundedTerrainBaseKind(TileX, TileY) of
-        59:
+        FirstBridgeableRiverTerrainKind:
           if DragPreviewStartY = TileY then
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-        60:
+        FirstBridgeableRiverTerrainKind + 1:
           if DragPreviewStartY = TileY then
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-        61:
+        FirstBridgeableRiverTerrainKind + 2:
           if DragPreviewStartX = TileX then
             CanExtendConstructionDragLine := True
           else
             CanExtendConstructionDragLine := False;
-        62:
+        LastBridgeableRiverTerrainKind:
           if DragPreviewStartX = TileX then
             CanExtendConstructionDragLine := True
           else
@@ -1043,11 +1044,13 @@ function CanPlaceConstructionGroundTile(TileX, TileY: Word): Boolean;
 begin
   if ((ReadBoundedStructureTileKind(TileX, TileY) = EmptyStructureTileKind) or
       (ReadBoundedStructureTileKind(TileX, TileY) = PalmTreeTileKind)) and
-    ((ReadBoundedTerrainBaseKind(TileX, TileY) <> 3) and (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind)) then
+    ((ReadBoundedTerrainBaseKind(TileX, TileY) <> ShoreTerrainKind) and
+      (ReadBoundedTerrainBaseKind(TileX, TileY) <> WaterTerrainKind)) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) or
-      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
-      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
-      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 3) then
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingNegX) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingPosY) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingPosX) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingNegY) then
       CanPlaceConstructionGroundTile := True
     else
       CanPlaceConstructionGroundTile := False
@@ -1060,11 +1063,13 @@ end;
 { ADDRESS: MAIN 0x00102a82 }
 function CanPlaceConstructionCrossingTile(TileX, TileY: Word): Boolean;
 begin
-  if (ReadBoundedTerrainBaseKind(TileX, TileY) = 3) or (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) then
+  if (ReadBoundedTerrainBaseKind(TileX, TileY) = ShoreTerrainKind) or
+    (ReadBoundedTerrainBaseKind(TileX, TileY) = WaterTerrainKind) then
     if (ReadBoundedTerrainSlopeKind(TileX, TileY) = FlatTerrainSlopeKind) or
-      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 0) or
-      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 1) or (ReadBoundedTerrainSlopeKind(TileX, TileY) = 2) or
-      (ReadBoundedTerrainSlopeKind(TileX, TileY) = 3) then
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingNegX) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingPosY) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingPosX) or
+      (ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingNegY) then
       CanPlaceConstructionCrossingTile := True
     else
       CanPlaceConstructionCrossingTile := False
@@ -1085,25 +1090,25 @@ begin
       StructureTileKindMap^[TileX, TileY] := EmptyStructureTileKind;
       TerrainBaseKindMap^[TileX, TileY] := SelectConnectedConstructionTile(TileX, TileY);
     end;
-    if ReadBoundedTerrainSlopeKind(TileX, TileY) = 0 then
+    if ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingNegX then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := EmptyStructureTileKind;
       TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 21;
     end;
-    if ReadBoundedTerrainSlopeKind(TileX, TileY) = 1 then
+    if ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingPosY then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := EmptyStructureTileKind;
       TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 22;
     end;
-    if ReadBoundedTerrainSlopeKind(TileX, TileY) = 2 then
+    if ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingPosX then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := EmptyStructureTileKind;
       TerrainBaseKindMap^[TileX, TileY] := GetConstructionBankOffset(TileX, TileY) + 23;
     end;
-    if ReadBoundedTerrainSlopeKind(TileX, TileY) = 3 then
+    if ReadBoundedTerrainSlopeKind(TileX, TileY) = SlopeRisingNegY then
     begin
       TileVisualVariantMap^[TileX, TileY] := 0;
       StructureTileKindMap^[TileX, TileY] := EmptyStructureTileKind;
@@ -1229,7 +1234,8 @@ begin
   Changed := False;
   DragPreviewStartX := StartX;
   DragPreviewStartY := StartY;
-  if (PointerInput.DragStartTerrainKind <> WaterTerrainKind) and (PointerInput.DragStartTerrainKind <> 3) then
+  if (PointerInput.DragStartTerrainKind <> WaterTerrainKind) and
+    (PointerInput.DragStartTerrainKind <> ShoreTerrainKind) then
   begin
     if CanExtendConstructionDragLine(StartX, StartY) then
     begin
@@ -1336,10 +1342,10 @@ begin
     EndSlopeKind := ReadBoundedTerrainSlopeKind(TileX, TileY);
     { The repeated store is kept: dropping it changes the generated code. }
     Changed := False;
-    if ((StartSlopeKind = 0) and (EndSlopeKind = 2)) or
-      ((StartSlopeKind = 2) and (EndSlopeKind = 0)) or
-      ((StartSlopeKind = 1) and (EndSlopeKind = 3)) or
-      ((StartSlopeKind = 3) and (EndSlopeKind = 1)) then
+    if ((StartSlopeKind = SlopeRisingNegX) and (EndSlopeKind = SlopeRisingPosX)) or
+      ((StartSlopeKind = SlopeRisingPosX) and (EndSlopeKind = SlopeRisingNegX)) or
+      ((StartSlopeKind = SlopeRisingPosY) and (EndSlopeKind = SlopeRisingNegY)) or
+      ((StartSlopeKind = SlopeRisingNegY) and (EndSlopeKind = SlopeRisingPosY)) then
       if CanPlaceConstructionCrossingTile(StartX, StartY) then
       begin
         TileX := StartX;

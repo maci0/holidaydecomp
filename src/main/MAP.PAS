@@ -383,9 +383,15 @@ const
   LastGrassRoadTerrainKind = 39;
   FirstRiverBridgeTerrainKind = 55;
   LastRiverBridgeTerrainKind = 58;
+  FirstBridgeableRiverTerrainKind = 59;
+  LastBridgeableRiverTerrainKind = 62;
   LastRiverTerrainKind = 94;
   FirstBridgeSpanTerrainKind = 95;
   LastBridgeSpanTerrainKind = 100;
+  SlopeRisingNegX = 0;
+  SlopeRisingPosY = 1;
+  SlopeRisingPosX = 2;
+  SlopeRisingNegY = 3;
   FlatTerrainSlopeKind = 16;
   MaxTerrainHeight = 20;
   TerrainGeneratorClosedPath = 0;

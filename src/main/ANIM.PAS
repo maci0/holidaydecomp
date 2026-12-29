@@ -2102,7 +2102,8 @@ begin
         Word(Slots^[ActorIndex].KindSpecificValue)].PixelOffsetY) - MAP.SpriteHalfHeight;
   TerrainKind := ReadBoundedTerrainBaseKind(Slots^[ActorIndex].SignedTileX,
     Slots^[ActorIndex].SignedTileY);
-  if (TerrainKind = 96) or (TerrainKind = 97) or (TerrainKind = 99) or (TerrainKind = 100) then
+  if (TerrainKind = MAP.FirstBridgeSpanTerrainKind + 1) or (TerrainKind = MAP.FirstBridgeSpanTerrainKind + 2) or
+    (TerrainKind = MAP.FirstBridgeSpanTerrainKind + 4) or (TerrainKind = MAP.FirstBridgeSpanTerrainKind + 5) then
     Slots^[ActorIndex].PixelOffsetY := Slots^[ActorIndex].PixelOffsetY - 9;
 end;
 
