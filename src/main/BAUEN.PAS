@@ -395,7 +395,7 @@ function ChooseActorBuildCategory(Actor: Byte): Boolean;
 var
   CandidateCoord: TBuildCoordinate;
   RegionId: Word;
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
   { ADDRESS: ENGLISH 0x00160936 }
   { ADDRESS: ERWEITERT 0x00160935 }
   { ADDRESS: MAIN 0x00150927 }
@@ -1013,7 +1013,7 @@ const
 var
   CandidateCoord: TBuildCoordinate;
   Attempts: Word;
-  CandidateRegion: SCHLUSS.PRegionState;
+  CandidateRegion: UIBASE.PRegionState;
   RegionId: Word;
 begin
   CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
@@ -1051,7 +1051,7 @@ var
   CandidateCoord: TBuildCoordinate;
   InitialRegionId: Word;
   Attempts: Word;
-  InitialRegion: SCHLUSS.PRegionState;
+  InitialRegion: UIBASE.PRegionState;
 begin
   CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
   InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
@@ -1289,8 +1289,8 @@ end;
 function FindLowestEligibleBuildingPercent(var SelectedCoord: TBuildCoordinate; Actor: Byte): Boolean;
 var
   BestPercent: Integer;
-  LodgingNode: SCHLUSS.PLodgingNode;
-  FacilityNode: SCHLUSS.PFacilityNode;
+  LodgingNode: UIBASE.PLodgingNode;
+  FacilityNode: UIBASE.PFacilityNode;
 begin
   BestPercent := 100;
   LodgingNode := MAP.LodgingHeadOffset;

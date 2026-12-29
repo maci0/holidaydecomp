@@ -23,7 +23,7 @@ procedure OnLanOutcome(Coop: Boolean; Outcome: Byte);
 implementation
 
 uses Windows, Messages, Classes, Controls, ExtCtrls, Forms, Graphics, StdCtrls, SysUtils,
-  ABRECHNE, AUKTION, DATEN, GELDMENU, GFX, LANSTATE, MAP, PLUSVIEW, SCHIRM, SCHLUSS, WORLDOBJ;
+  ABRECHNE, AUKTION, DATEN, GELDMENU, GFX, LANSTATE, MAP, PLUSVIEW, SCHIRM, SCHLUSS, UIBASE, WORLDOBJ;
 
 const
   PollIntervalMs = 250;
@@ -301,12 +301,12 @@ end;
 function ComputeEcoScore: LongInt;
 var
   WeightedSum, TotalWeight: LongInt;
-  Cursor: SCHLUSS.PRegionState;
+  Cursor: PRegionState;
 begin
   Result := 0;
   WeightedSum := 0;
   TotalWeight := 0;
-  Cursor := SCHLUSS.PRegionState(MAP.RegionHeadOffset);
+  Cursor := MAP.RegionHeadOffset;
   while Cursor <> nil do
   begin
     with Cursor^ do
@@ -321,15 +321,15 @@ end;
 
 procedure CountNodes(Company: Byte; out Placements, Damaged, FullCond: Integer);
 var
-  PlacementNode: SCHLUSS.PPlacementNode;
-  LodgingNode: SCHLUSS.PLodgingNode;
-  FacilityNode: SCHLUSS.PFacilityNode;
+  PlacementNode: PPlacementNode;
+  LodgingNode: PLodgingNode;
+  FacilityNode: PFacilityNode;
 begin
   Placements := 0;
   Damaged := 0;
   FullCond := 0;
   if MAP.TileOwnerIdMap = nil then Exit;
-  PlacementNode := SCHLUSS.PPlacementNode(MAP.PlacementHeadOffset);
+  PlacementNode := MAP.PlacementHeadOffset;
   while PlacementNode <> nil do
   begin
     with PlacementNode^ do
@@ -338,7 +338,7 @@ begin
         Inc(Placements);
     PlacementNode := PlacementNode^.Next;
   end;
-  LodgingNode := SCHLUSS.PLodgingNode(MAP.LodgingHeadOffset);
+  LodgingNode := MAP.LodgingHeadOffset;
   while LodgingNode <> nil do
   begin
     with LodgingNode^ do
@@ -347,7 +347,7 @@ begin
         if Condition >= MAP.FullBuildingCondition then Inc(FullCond) else Inc(Damaged);
     LodgingNode := LodgingNode^.Next;
   end;
-  FacilityNode := SCHLUSS.PFacilityNode(MAP.FacilityHeadOffset);
+  FacilityNode := MAP.FacilityHeadOffset;
   while FacilityNode <> nil do
   begin
     with FacilityNode^ do

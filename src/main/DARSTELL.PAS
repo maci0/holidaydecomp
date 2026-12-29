@@ -9,9 +9,6 @@ interface
 
 uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils, UIBASE;
 
-type
-  TGroundSpritePositions = UIBASE.TGroundSpritePositions;
-  PSlopeRotationRows = UIBASE.PSlopeRotationRows;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;
@@ -1191,7 +1188,7 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
 
   function PictureTop(Kind, Variant: Byte): Integer;
   var
-    Picture, Mark: ^GFX.TBuildingSpritePosition;
+    Picture, Mark: ^UIBASE.TBuildingSpritePosition;
     I: Integer;
   begin
     Result := MaxInt32(DATEN.ConstructionPreviewSprites.HeightBias, 32);

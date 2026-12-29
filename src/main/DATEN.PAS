@@ -247,9 +247,6 @@ type
     function HandleMouseDown(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
     function HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
   end;
-  TRegionStatisticsRow = UIBASE.TRegionStatisticsRow;
-  TRegionStatistics = UIBASE.TRegionStatistics;
-  TGlobalStatistics = UIBASE.TGlobalStatistics;
   PWordValue = ^Word;
 function ComputePlayerRatingScore(ActorIndex: Word): LongInt;
 procedure PlacePalmTree(TileY, TileX: Word);

@@ -23,7 +23,7 @@ procedure RepeatLanCommands(const Actions: array of TLanAction);
 implementation
 
 uses Windows, SysUtils, ANIM, AUKTION, BAUMENU, DATEN, DUMMY, GELDMENU, GFX, INFOBOXU, LANCODE, LANWORLD, MAP, MAPCURS,
-  SOUND, WAVEFX, WORLDOBJ;
+  SOUND, UIBASE, WAVEFX, WORLDOBJ;
 
 type
   TCommand = packed record
@@ -74,7 +74,7 @@ begin
     if Result then
       case Operation of
         OpBuild: Result := CanSelectBuilding(Argument) or (Argument < GFX.BuildingKindCount) and
-          (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
+          (UIBASE.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
         OpConstructionLine, OpDemolish, OpLowerTerrain, OpRaiseTerrain: ;
         OpFinance: Result :=
           Argument in [FinanceItemNextRenovation..FinanceItemMoreAdvertising, FinanceItemTakeLoan,

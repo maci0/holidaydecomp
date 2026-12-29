@@ -9,7 +9,6 @@ unit Monitor;
 interface
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UIBASE;
 type
-  TSharedMonitorMediaNames = UIBASE.TSharedMonitorMediaNames;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
 const
   NewsCategoryByMessageKind: array[0..89] of Word = (

@@ -55,7 +55,7 @@ var
 
 implementation
 
-uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, LANSTATE, MAP, OBJEKT, SCHLUSS;
+uses SysUtils, ANIM, BAUMENU, DARSTELL, DATEN, GELDMENU, GFX, LANSTATE, MAP, OBJEKT, SCHLUSS, UIBASE;
 
 const
   WorldVersion = 7;
@@ -63,7 +63,7 @@ const
   LastBuildingKind = GFX.BuildingKindCount - 1;
   LastTimeUnit = 7;
   LargestCurrencyFactor = 1000;
-  LastActorSprite = High(ANIM.TAnimationSpriteMetricsTable);
+  LastActorSprite = High(UIBASE.TAnimationSpriteMetricsTable);
   MaxCompanyCount = 8;
   MaxSlopeKind = 18;
   MaxAdvertisingLevel = 7;
@@ -91,8 +91,8 @@ type
   { The host's prices and building data. The players may have different game data: the German CD, the English CD, the
     free assets or a mix. The guest shows and compares amounts with these. }
   TWorldRules = packed record
-    Prices: GFX.TBuildingPriceTable;
-    Buildings: GFX.TPlacementTileRuleTable;
+    Prices: UIBASE.TBuildingPriceTable;
+    Buildings: UIBASE.TPlacementTileRuleTable;
     Finance: TFinanceTerms;
     RaiseToOne, RaiseAboveOne, LowerToZero, LowerAboveZero: LongInt;
     Construction: MAP.TConstructionCosts;
@@ -278,8 +278,8 @@ end;
 
 procedure CaptureRules(var Rules: TWorldRules);
 begin
-  Rules.Prices := GFX.PBuildingPriceTable(BuildingPricesPtr)^;
-  Rules.Buildings := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^;
+  Rules.Prices := UIBASE.PBuildingPriceTable(BuildingPricesPtr)^;
+  Rules.Buildings := UIBASE.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^;
   Rules.Finance := FinanceTerms;
   Rules.RaiseToOne := TerrainRaiseToOneCost;
   Rules.RaiseAboveOne := TerrainRaiseAboveOneCost;
@@ -374,8 +374,8 @@ end;
 
 procedure ApplyRules(const Rules: TWorldRules);
 begin
-  GFX.PBuildingPriceTable(BuildingPricesPtr)^ := Rules.Prices;
-  GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^ := Rules.Buildings;
+  UIBASE.PBuildingPriceTable(BuildingPricesPtr)^ := Rules.Prices;
+  UIBASE.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^ := Rules.Buildings;
   FinanceTerms := Rules.Finance;
   TerrainRaiseToOneCost := Rules.RaiseToOne;
   TerrainRaiseAboveOneCost := Rules.RaiseAboveOne;

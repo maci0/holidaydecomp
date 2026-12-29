@@ -1229,8 +1229,8 @@ end;
 { ADDRESS: MAIN 0x00122ce5 }
 procedure AdvanceActorEventState(ActorIndex: Word);
 const
-  CoordinateFrameBanksSizeCheck = 1 div Ord(SizeOf(ANIM.TCoordinateFrameBanks) = 2976);
-  SpriteMetricsSizeCheck = 1 div Ord(SizeOf(ANIM.TAnimationSpriteMetricsTable) = 15026);
+  CoordinateFrameBanksSizeCheck = 1 div Ord(SizeOf(UIBASE.TCoordinateFrameBanks) = 2976);
+  SpriteMetricsSizeCheck = 1 div Ord(SizeOf(UIBASE.TAnimationSpriteMetricsTable) = 15026);
   GridSizeCheck = 1 div Ord(SizeOf(MAP.TTileByteGrid) = 63001);
 var
   UnusedFrameWordA, RouteMask, UnusedFrameWordB, UnusedFrameWordC: Integer;

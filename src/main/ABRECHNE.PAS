@@ -32,10 +32,10 @@ uses SESSION, DATEN, MODEBAR, TIMEEVNT, GFX, INFOBOXU, DATMENU, KOMPASS, DARSTEL
 {$ENDIF}
 
 type
-  TAccountingBandRow = DATEN.TRegionStatisticsRow;
-  TAccountingBoard = DATEN.TRegionStatistics;
+  TAccountingBandRow = UIBASE.TRegionStatisticsRow;
+  TAccountingBoard = UIBASE.TRegionStatistics;
   PAccountingBoard = ^TAccountingBoard;
-  TPackedTilePosition = SCHLUSS.TRegionTilePoint;
+  TPackedTilePosition = UIBASE.TRegionTilePoint;
 
 var
   Calendar: PCalendarState absolute GameCalendar;
@@ -519,7 +519,7 @@ end;
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
 begin
-  with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
+  with UIBASE.PRegionChildCoordinatesView(BuildingNode)^ do
     if BuildingAttributesPtr^[StructureKind].BaseScore.Value > 0 then
       ComputeBuildingCurrentValue :=
         (BuildingPricesPtr^[StructureKind].BasePrice * WeightedTargetPercent) div
@@ -629,7 +629,7 @@ end;
 { ADDRESS: ENGLISH 0x00011305 }
 { ADDRESS: ERWEITERT 0x00011305 }
 { ADDRESS: MAIN 0x00010f37 }
-procedure UpdateRegionCompositeScores(RegionState: SCHLUSS.PRegionState);
+procedure UpdateRegionCompositeScores(RegionState: UIBASE.PRegionState);
 var
   TileBalance: LongInt;
   TransformedCategoryRows: array[0..2] of TAccountingBandRow;

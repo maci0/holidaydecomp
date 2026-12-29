@@ -21,7 +21,7 @@ procedure DrawSoon;
 implementation
 uses Windows, Classes, Forms, Graphics, MMSystem, SysUtils,
   ANIM, DARSTELL, DATEN, DUMMY, EREIGN, GFX, MAPRENDER, PLUSTEXT, PLUSVIEW,
-  LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM;
+  LANCURS, LANPLAY, MAP, PERFVIEW, SCHIRM, UIBASE;
 
 const
   OriginalRate = 10;
@@ -29,7 +29,7 @@ const
   LongestGlide = 96; { logical pixels in one tick; anything further is a new place }
   FirstFigure = LastReservedActorSlot + 1;
   MaxRenderActors = LastActorSlotIndex - FirstFigure + 1;
-  LastActorSpriteIndex = High(ANIM.TAnimationSpriteMetricsTable);
+  LastActorSpriteIndex = High(UIBASE.TAnimationSpriteMetricsTable);
 
   MaxCachedOcclusions = 16384;
   OcclPoolHeadroom = 64;
@@ -276,7 +276,6 @@ end;
 
 function ResolveActorSprite(SlotIndex: Word): PRleSprite;
 var
-  SpriteMetrics: ANIM.PAnimationSpriteMetricsTable absolute MAP.ActorSpriteMetricsTablePtr;
   SprIdx: Word;
   AtlasIdx: Integer;
 begin
@@ -286,9 +285,9 @@ begin
   EnsureActorSpriteCacheValid;
   Result := ActorSpriteCache[SprIdx];
   if Result <> nil then Exit;
-  AtlasIdx := MAPRENDER.SheetIndexToAtlas(SpriteMetrics^[SprIdx].SheetIndex);
+  AtlasIdx := MAPRENDER.SheetIndexToAtlas(MAP.ActorSpriteMetricsTablePtr^[SprIdx].SheetIndex);
   if AtlasIdx < 0 then Exit;
-  with SpriteMetrics^[SprIdx] do
+  with MAP.ActorSpriteMetricsTablePtr^[SprIdx] do
     Result := MAPRENDER.GetOrBuildRle(AtlasIdx, RleOpXor, SourceX, SourceY, MaskX, MaskY, Width, Height);
   EnsureActorSpriteCacheValid;
   ActorSpriteCache[SprIdx] := Result;

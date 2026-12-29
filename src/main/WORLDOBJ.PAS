@@ -59,8 +59,8 @@ const
   SpawnPhaseCount = 30;
   ChancePercentRange = 100;
 var
-  LodgingNode: SCHLUSS.PLodgingNode;
-  FacilityNode: SCHLUSS.PFacilityNode;
+  LodgingNode: UIBASE.PLodgingNode;
+  FacilityNode: UIBASE.PFacilityNode;
 begin
   LodgingNode := MAP.LodgingHeadOffset;
   while LodgingNode <> nil do
@@ -252,7 +252,7 @@ end;
 { ADDRESS: MAIN 0x000f0780 }
 procedure TransformStatisticsVector(Vector: UIBASE.PRegionStatisticsRow);
 var
-  TransformedVector: DATEN.TRegionStatisticsRow;
+  TransformedVector: UIBASE.TRegionStatisticsRow;
   OutputIndex, InputIndex: Word;
   RemainderCarry, Product: LongInt;
 begin
@@ -287,7 +287,7 @@ procedure AllocateGlobalStatisticsState;
 var
   UnusedFrameWord: Word;
 begin
-  GetMem(MAP.GlobalStatisticsPtr, SizeOf(DATEN.TGlobalStatistics));
+  GetMem(MAP.GlobalStatisticsPtr, SizeOf(UIBASE.TGlobalStatistics));
   with MAP.GlobalStatisticsPtr^ do
   begin
     DATEN.ClearRegionStatistics(@CapacityBoard);
@@ -302,7 +302,7 @@ end;
 { ADDRESS: MAIN 0x000f0903 }
 procedure FreeGlobalStatisticsState;
 begin
-  FreeMem(MAP.GlobalStatisticsPtr, SizeOf(DATEN.TGlobalStatistics));
+  FreeMem(MAP.GlobalStatisticsPtr, SizeOf(UIBASE.TGlobalStatistics));
 end;
 
 { ADDRESS: ENGLISH 0x00100918 }
@@ -349,7 +349,7 @@ end;
 procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
   RegionId: Word;
 begin
   if TileX >= 1 then
@@ -402,7 +402,7 @@ end;
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
 var
   Up, Right, Left, Down: Byte;
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
   RegionId: Word;
 begin
   if TileX >= 1 then
@@ -450,7 +450,7 @@ end;
 { ADDRESS: MAIN 0x000f0eda }
 procedure AddTileToRegionStatistics(TileX, TileY, Kind: Byte);
 var
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
   Owner: Byte;
   RegionId: Word;
 begin
@@ -528,7 +528,7 @@ end;
 { ADDRESS: MAIN 0x000f124e }
 procedure SubtractTileFromRegionStatistics(TileX, TileY, Kind: Byte);
 var
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
   Owner: Byte;
   RegionId: Word;
 begin
@@ -631,7 +631,7 @@ end;
 { ADDRESS: MAIN 0x000f169a }
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): UIBASE.PRegionChildCoordinatesView;
 var
-  Current: SCHLUSS.PRegionChildCoordinatesView;
+  Current: UIBASE.PRegionChildCoordinatesView;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF WIN32}
@@ -648,7 +648,7 @@ begin
         Point.Y]].ClassID] of
     0:
       begin
-        Current := SCHLUSS.PRegionChildCoordinatesView(MAP.LodgingHeadOffset);
+        Current := UIBASE.PRegionChildCoordinatesView(MAP.LodgingHeadOffset);
         while (Current <> nil) and not Found do
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
@@ -660,7 +660,7 @@ begin
       end;
     1, 2:
       begin
-        Current := SCHLUSS.PRegionChildCoordinatesView(MAP.FacilityHeadOffset);
+        Current := UIBASE.PRegionChildCoordinatesView(MAP.FacilityHeadOffset);
         while (Current <> nil) and not Found do
           if (Current^.X = Point.X) and (Current^.Y = Point.Y) then
           begin
@@ -680,8 +680,8 @@ procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: 
   var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 var
-  LodgingNode: SCHLUSS.PLodgingNode;
-  FacilityNode: SCHLUSS.PFacilityNode;
+  LodgingNode: UIBASE.PLodgingNode;
+  FacilityNode: UIBASE.PFacilityNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF WIN32}
@@ -771,8 +771,8 @@ end;
 { ADDRESS: MAIN 0x000f1a66 }
 procedure SetClassifiedNodeDistanceLookupAtPoint(TileY, TileX: SmallInt; DistanceLookupValue: Byte);
 var
-  LodgingNode: SCHLUSS.PLodgingNode;
-  FacilityNode: SCHLUSS.PFacilityNode;
+  LodgingNode: UIBASE.PLodgingNode;
+  FacilityNode: UIBASE.PFacilityNode;
   Found: Boolean;
   Point: GFX.TMapPoint;
 {$IFNDEF WIN32}
@@ -817,7 +817,7 @@ end;
 { ADDRESS: MAIN 0x000f1b5e }
 procedure InitializeConstructionFootprint(Kind: Byte; OriginY, OriginX: SmallInt; Actor: Byte; CategoryIndex: ShortInt);
 var
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
   TileX, TileY: Byte;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(OriginX, OriginY));
@@ -955,7 +955,7 @@ end;
 procedure RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, EndX, EndY: SmallInt);
 var
   TileY, TileX: SmallInt;
-  Region: SCHLUSS.PRegionState;
+  Region: UIBASE.PRegionState;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
   if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and
@@ -1049,7 +1049,7 @@ end;
 { ADDRESS: MAIN 0x000f267e }
 procedure ClearStoredNodeTouristTiles(TargetY, TargetX: Word);
 var
-  Current: SCHLUSS.PLodgingNode;
+  Current: UIBASE.PLodgingNode;
   TileIndex: Byte;
 begin
   case MAP.BuildingAttributesPtr^[MAP.StructureTileKindMap^[TargetX, TargetY]].ClassID of
@@ -1434,7 +1434,7 @@ end;
 procedure WriteFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockWrite(StateFile, MAP.GlobalStatisticsPtr^, SizeOf(DATEN.TGlobalStatistics));
+  BlockWrite(StateFile, MAP.GlobalStatisticsPtr^, SizeOf(UIBASE.TGlobalStatistics));
   BlockWrite(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockWrite(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));
@@ -1453,7 +1453,7 @@ end;
 procedure ReadFinanceAndStatisticsState(var StateFile: file);
 begin
   {$I-}
-  BlockRead(StateFile, MAP.GlobalStatisticsPtr^, SizeOf(DATEN.TGlobalStatistics));
+  BlockRead(StateFile, MAP.GlobalStatisticsPtr^, SizeOf(UIBASE.TGlobalStatistics));
   BlockRead(StateFile, MAP.ActorStatusPtr^, SizeOf(MAP.TActorStatusTable));
   BlockRead(StateFile, MAP.ActorLoanRequestFlags, SizeOf(MAP.ActorLoanRequestFlags));
   BlockRead(StateFile, MAP.ActorLedgerAndWave.Balances, SizeOf(MAP.ActorLedgerAndWave.Balances));

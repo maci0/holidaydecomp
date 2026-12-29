@@ -25,16 +25,7 @@ type
   TEndingCloseButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  PRegionChildCoordinatesView = UIBASE.PRegionChildCoordinatesView;
-  TRegionTilePoint = UIBASE.TRegionTilePoint;
-  PLodgingNode = UIBASE.PLodgingNode;
-  TLodgingNode = UIBASE.TLodgingNode;
-  PFacilityNode = UIBASE.PFacilityNode;
-  TFacilityNode = UIBASE.TFacilityNode;
   PPlacementNode = UIBASE.PPlacementNode;
-  TPlacementNode = UIBASE.TPlacementNode;
-  PRegionState = UIBASE.PRegionState;
-  TRegionState = UIBASE.TRegionState;
 procedure ResetLodgingList;
 procedure ResetFacilityList;
 procedure ResetPlacementList;

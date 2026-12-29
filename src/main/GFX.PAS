@@ -24,7 +24,6 @@ type
   TMonthName = string[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
-  TStatusMessageTable = UIBASE.TStatusMessageTable;
   { The two-Word record NormalizeMapPoint writes through its var parameter: same shape
     as MAP's TMapTilePoint, kept local so the interface needs no new uses edge. }
   TMapPoint = packed record
@@ -33,15 +32,10 @@ type
   end;
   PMapPoint = ^TMapPoint;
   PFootprintViews = UIBASE.PFootprintViews;
-  TPlacementTileRuleTable = UIBASE.TPlacementTileRuleTable;
-  PPlacementTileRuleTable = UIBASE.PPlacementTileRuleTable;
-  TBuildingPriceTable = UIBASE.TBuildingPriceTable;
-  PBuildingPriceTable = UIBASE.PBuildingPriceTable;
   TAllocatedFootprintTable = TFootprintViews;
   TAllocatedBuildingPriceTable = TBuildingPriceTable;
   TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
   TByteIndexedFootprints = UIBASE.TByteIndexedFootprints;
-  TBuildingSpritePosition = UIBASE.TBuildingSpritePosition;
 const
   BuildingKindCount = 127;
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);
