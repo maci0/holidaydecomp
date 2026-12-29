@@ -71,7 +71,9 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "DATAVAL.PAS").write_text(
             "unit DataVal;interface\ntype\n" + geom_type + "\nconst\n" + geom_decl
             + f"\n  MapFacing: ShortInt = {predicate};\nimplementation\nend.\n")
-        (work / "MAP.PAS").write_text("unit MAP;interface\nconst LastMapTileIndex=250;\nvar MainScreenFormPtr,OverviewMapFormPtr:Pointer;\nimplementation\nend.\n")
+        (work / "MAP.PAS").write_text(
+            "unit MAP;interface\nuses Forms;\nconst LastMapTileIndex=250;\n"
+            "var MainScreenFormPtr,OverviewMapFormPtr:Forms.TForm;\nimplementation\nend.\n")
         (work / 'SCHIRM.PAS').write_text(
             "unit SCHIRM;{$F+}interface\nuses Forms;\ntype THauptschirm = class(TForm)\n"
             "  private Pad: array[0..651] of Byte;\n"

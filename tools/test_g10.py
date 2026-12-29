@@ -278,7 +278,7 @@ def add_accounting_aliases(source):
 
 
 def add_region_types(source):
-    source.write_text(source.read_text().replace('SCHLUSS.', ''))
+    source.write_text(source.read_text().replace('SCHLUSS.', '').replace('UIBASE.', ''))
     add_types(source, REGION_TYPES)
     add_accounting_aliases(source)
 
