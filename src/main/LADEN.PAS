@@ -9,8 +9,6 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFOBOXU;
 
 type
-  PMapFileNameNode = UIBASE.PMapFileNameNode;
-  TMapFileNameNode = UIBASE.TMapFileNameNode;
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;

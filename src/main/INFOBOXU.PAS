@@ -9,12 +9,6 @@ interface
 uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  TInfoBoxButton = UIBASE.TInfoBoxButton;
-  TInfoBoxButtonTable = UIBASE.TInfoBoxButtonTable;
-  PInfoBoxButtonTable = UIBASE.PInfoBoxButtonTable;
-  TInfoGroupLayout = UIBASE.TInfoGroupLayout;
-  TInfoGroupLayouts = UIBASE.TInfoGroupLayouts;
-  PInfoGroupLayouts = UIBASE.PInfoGroupLayouts;
   PIntegerValue = ^Integer;
   TInfoBoxTextRowLayout = packed record
     case Byte of
@@ -30,8 +24,6 @@ type
   PInfoBoxRowTextPairs = ^TInfoBoxRowTextPairs;
   TInfoBoxTerrainLabels = array[0..9] of string[255];
   PInfoBoxTerrainLabels = ^TInfoBoxTerrainLabels;
-  TInfoBoxCategoryTable = UIBASE.TInfoBoxCategoryTable;
-  PInfoBoxCategoryTable = UIBASE.PInfoBoxCategoryTable;
   TInfoBoxRowMaskTable = array[0..14, 0..16] of Byte;
   PInfoBoxRowMaskTable = ^TInfoBoxRowMaskTable;
   TInfoBoxMapPoint = packed record
@@ -39,8 +31,6 @@ type
       False: (PackedValue: LongInt);
       True: (TileX, TileY: SmallInt);
   end;
-  TInfoBoxGroupButtonMaskTable = UIBASE.TInfoBoxGroupButtonMaskTable;
-  TInfoBoxModeGroupMaskTable = UIBASE.TInfoBoxModeGroupMaskTable;
 
 const
   InfoBoxModeByBuildingClass: array[-1..11] of ShortInt = (

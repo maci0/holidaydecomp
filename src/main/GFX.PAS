@@ -21,17 +21,10 @@ const
 {$ENDIF}
 
 type
-  TByteBuffer = UIBASE.TByteBuffer;
-  PByteBuffer = UIBASE.PByteBuffer;
-  TCoordinateQueue = UIBASE.TCoordinateQueue;
   TMonthName = string[15];
   TMonthNameTable = array[1..12] of TMonthName;
   PMonthNameTable = ^TMonthNameTable;
   TStatusMessageTable = UIBASE.TStatusMessageTable;
-  PStatusMessageTable = UIBASE.PStatusMessageTable;
-  TMultiTileFootprintView = UIBASE.TMultiTileFootprintView;
-  TMultiTileFootprintTable = UIBASE.TMultiTileFootprintTable;
-  PMultiTileFootprintTable = UIBASE.PMultiTileFootprintTable;
   { The two-Word record NormalizeMapPoint writes through its var parameter: same shape
     as MAP's TMapTilePoint, kept local so the interface needs no new uses edge. }
   TMapPoint = packed record
@@ -39,28 +32,16 @@ type
     Y: Word;
   end;
   PMapPoint = ^TMapPoint;
-  TFootprintView = UIBASE.TFootprintView;
-  TFootprintViews = UIBASE.TFootprintViews;
   PFootprintViews = UIBASE.PFootprintViews;
-  TPlacementBaseScore = UIBASE.TPlacementBaseScore;
-  TPlacementTileRuleView = UIBASE.TPlacementTileRuleView;
   TPlacementTileRuleTable = UIBASE.TPlacementTileRuleTable;
   PPlacementTileRuleTable = UIBASE.PPlacementTileRuleTable;
-  TBuildingPriceView = UIBASE.TBuildingPriceView;
   TBuildingPriceTable = UIBASE.TBuildingPriceTable;
   PBuildingPriceTable = UIBASE.PBuildingPriceTable;
   TAllocatedFootprintTable = TFootprintViews;
   TAllocatedBuildingPriceTable = TBuildingPriceTable;
   TAllocatedPlacementRuleTable = TPlacementTileRuleTable;
   TByteIndexedFootprints = UIBASE.TByteIndexedFootprints;
-  PByteIndexedFootprints = UIBASE.PByteIndexedFootprints;
-  TByteIndexedBuildingPrices = UIBASE.TByteIndexedBuildingPrices;
-  PByteIndexedBuildingPrices = UIBASE.PByteIndexedBuildingPrices;
-  TByteIndexedPlacementRules = UIBASE.TByteIndexedPlacementRules;
-  PByteIndexedPlacementRules = UIBASE.PByteIndexedPlacementRules;
   TBuildingSpritePosition = UIBASE.TBuildingSpritePosition;
-  TAllocatedBuildingSpritePositions = UIBASE.TAllocatedBuildingSpritePositions;
-  PAllocatedBuildingSpritePositions = UIBASE.PAllocatedBuildingSpritePositions;
 const
   BuildingKindCount = 127;
   BuildingSpritePositionSizeCheck = 1 div Ord(SizeOf(TBuildingSpritePosition) = 24);

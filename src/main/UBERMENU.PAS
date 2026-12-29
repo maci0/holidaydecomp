@@ -9,12 +9,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  PMenuEntryView = UIBASE.PMenuEntryView;
-  TMenuEntryView = UIBASE.TMenuEntryView;
-  TMenuEntryTable = UIBASE.TMenuEntryTable;
-  PMenuEntryTable = UIBASE.PMenuEntryTable;
-  TMenuTextLines = UIBASE.TMenuTextLines;
-  PMenuTextLines = UIBASE.PMenuTextLines;
   TMenuScrollBar = object(DATEN.TSliderCallbacks)
     procedure Activate; virtual;
   end;

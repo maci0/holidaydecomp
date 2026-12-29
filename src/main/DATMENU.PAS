@@ -9,8 +9,6 @@ interface
 uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE;
 
 type
-  PFileNameNode = UIBASE.PMapFileNameNode;
-  TFileNameNode = UIBASE.TMapFileNameNode;
   TFileMenuBounds = packed record
     Left, Top, Right, Bottom: SmallInt;
   end;
@@ -23,17 +21,8 @@ type
   THighScoreEntry = UIBASE.THighScoreEntry;
 {$IFDEF EXPANDED}
   TLegacyHighScoreTable = UIBASE.TLegacyHighScoreTable;
-  PLegacyHighScoreTable = UIBASE.PLegacyHighScoreTable;
-  TAdditionalHighScoreCaptions = UIBASE.TAdditionalHighScoreCaptions;
-  PAdditionalHighScoreCaptions = UIBASE.PAdditionalHighScoreCaptions;
 {$ENDIF}
   THighScoreTable = UIBASE.THighScoreTable;
-  PHighScoreTable = UIBASE.PHighScoreTable;
-  TProgressMessage = UIBASE.TProgressMessage;
-  TProgressMessageTable = UIBASE.TProgressMessageTable;
-  PProgressMessageTable = UIBASE.PProgressMessageTable;
-  TScoreCaptionRows = UIBASE.TScoreCaptionRows;
-  PScoreCaptionRows = UIBASE.PScoreCaptionRows;
   TFileListUpButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
@@ -932,12 +921,12 @@ end;
 { ADDRESS: MAIN 0x00080fbd }
 procedure ClearFileMenuMapCache;
 var
-  FollowingNode: PFileNameNode;
+  FollowingNode: PMapFileNameNode;
 begin
   while MAP.FileMenuState.MapNameHead <> nil do
   begin
     FollowingNode := MAP.FileMenuState.MapNameHead^.Next;
-    FreeMem(MAP.FileMenuState.MapNameHead, SizeOf(TFileNameNode));
+    FreeMem(MAP.FileMenuState.MapNameHead, SizeOf(TMapFileNameNode));
     MAP.FileMenuState.MapNameHead := FollowingNode;
   end;
 end;
@@ -947,9 +936,9 @@ end;
 { ADDRESS: MAIN 0x00080fff }
 procedure PrependFileMenuMapName(FileName: string);
 var
-  FileNameNode: PFileNameNode;
+  FileNameNode: PMapFileNameNode;
 begin
-  GetMem(FileNameNode, SizeOf(TFileNameNode));
+  GetMem(FileNameNode, SizeOf(TMapFileNameNode));
   FileNameNode^.Next := MAP.FileMenuState.MapNameHead;
   FileNameNode^.Text := FileName;
   MAP.FileMenuState.MapNameHead := FileNameNode;
@@ -961,7 +950,7 @@ end;
 function GetFileMenuMapNameAt(Index: Integer): string;
 var
   NodeIndex: Integer;
-  Node: PFileNameNode;
+  Node: PMapFileNameNode;
 begin
   NodeIndex := 0;
   Node := MAP.FileMenuState.MapNameHead;

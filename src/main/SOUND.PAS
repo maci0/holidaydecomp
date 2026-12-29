@@ -11,12 +11,6 @@ const
   SabotageEventSlotCount = 5;
   BuildingEventSlotCount = 3;
 type
-  TBuildingEventSlot = UIBASE.TBuildingEventSlot;
-  TBuildingEventSlots = UIBASE.TBuildingEventSlots;
-  PBuildingEventSlots = UIBASE.PBuildingEventSlots;
-  TSabotageEventSlot = UIBASE.TSabotageEventSlot;
-  TSabotageEventSlots = UIBASE.TSabotageEventSlots;
-  PSabotageEventSlots = UIBASE.PSabotageEventSlots;
   TPackedMapPointWords = packed record
     X: Word;
     Y: Word;

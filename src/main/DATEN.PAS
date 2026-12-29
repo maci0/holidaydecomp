@@ -125,7 +125,6 @@ type
 {$ENDIF}
   PWindowStateTable = ^TWindowStateTable;
   TContextHintRows = UIBASE.TContextHintRows;
-  PContextHintRows = UIBASE.PContextHintRows;
   TFacingRotationTables = packed record
     NextFacing, PreviousFacing: array[0..3] of Byte;
   end;
@@ -249,11 +248,8 @@ type
     function HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
   end;
   TRegionStatisticsRow = UIBASE.TRegionStatisticsRow;
-  PRegionStatisticsRow = UIBASE.PRegionStatisticsRow;
   TRegionStatistics = UIBASE.TRegionStatistics;
-  PRegionStatistics = UIBASE.PRegionStatistics;
   TGlobalStatistics = UIBASE.TGlobalStatistics;
-  PGlobalStatistics = UIBASE.PGlobalStatistics;
   PWordValue = ^Word;
 function ComputePlayerRatingScore(ActorIndex: Word): LongInt;
 procedure PlacePalmTree(TileY, TileX: Word);

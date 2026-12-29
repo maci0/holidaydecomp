@@ -10,21 +10,8 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils, UIBASE;
 
 type
-  TSlopeRotationRows = UIBASE.TSlopeRotationRows;
-  TRiverRotations = UIBASE.TRiverRotations;
-  TRoadRotations = UIBASE.TRoadRotations;
-  TGroundSpritePosition = UIBASE.TGroundSpritePosition;
   TGroundSpritePositions = UIBASE.TGroundSpritePositions;
-  PGroundSpritePositions = UIBASE.PGroundSpritePositions;
-  TRoadSpritePositions = UIBASE.TRoadSpritePositions;
-  PRoadSpritePositions = UIBASE.PRoadSpritePositions;
-  TRiverSpritePositions = UIBASE.TRiverSpritePositions;
-  PRiverSpritePositions = UIBASE.PRiverSpritePositions;
-  TRatingMarkRectangleTableWords = UIBASE.TRatingMarkRectangleTableWords;
-  TOwnerMarkRectangleTableWords = UIBASE.TOwnerMarkRectangleTableWords;
   PSlopeRotationRows = UIBASE.PSlopeRotationRows;
-  PRiverRotations = UIBASE.PRiverRotations;
-  PRoadRotations = UIBASE.PRoadRotations;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;

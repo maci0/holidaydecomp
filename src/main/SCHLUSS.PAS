@@ -26,7 +26,6 @@ type
     procedure Activate; virtual;
   end;
   PRegionChildCoordinatesView = UIBASE.PRegionChildCoordinatesView;
-  TRegionChildCoordinatesView = UIBASE.TRegionChildCoordinatesView;
   TRegionTilePoint = UIBASE.TRegionTilePoint;
   PLodgingNode = UIBASE.PLodgingNode;
   TLodgingNode = UIBASE.TLodgingNode;
@@ -34,14 +33,8 @@ type
   TFacilityNode = UIBASE.TFacilityNode;
   PPlacementNode = UIBASE.PPlacementNode;
   TPlacementNode = UIBASE.TPlacementNode;
-  PRegionChildReference = UIBASE.PRegionChildReference;
-  TRegionChildReference = UIBASE.TRegionChildReference;
   PRegionState = UIBASE.PRegionState;
   TRegionState = UIBASE.TRegionState;
-const
-  LodgingNodeBytes = UIBASE.LodgingNodeBytes;
-  FacilityNodeBytes = UIBASE.FacilityNodeBytes;
-  PlacementNodeBytes = UIBASE.PlacementNodeBytes;
 procedure ResetLodgingList;
 procedure ResetFacilityList;
 procedure ResetPlacementList;

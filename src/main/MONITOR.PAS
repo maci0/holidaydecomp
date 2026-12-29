@@ -9,17 +9,8 @@ unit Monitor;
 interface
 uses WinTypes, MPlayer, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, UIBASE;
 type
-  TSharedMonitorMediaName = UIBASE.TSharedMonitorMediaName;
   TSharedMonitorMediaNames = UIBASE.TSharedMonitorMediaNames;
-  PSharedMonitorMediaNames = UIBASE.PSharedMonitorMediaNames;
-  TSharedMonitorHeader = UIBASE.TSharedMonitorHeader;
-  PSharedMonitorHeader = UIBASE.PSharedMonitorHeader;
-  TSharedMonitorTemplateTable = UIBASE.TSharedMonitorTemplateTable;
-  PSharedMonitorTemplateTable = UIBASE.PSharedMonitorTemplateTable;
-  TNewsQueueEntry = UIBASE.TNewsQueueEntry;
   TSharedMonitorBounds = packed record MinX, MinY, MaxX, MaxY: SmallInt; end;
-  TNewsQueueStorage = UIBASE.TNewsQueueStorage;
-  PNewsQueueStorage = UIBASE.PNewsQueueStorage;
 const
   NewsCategoryByMessageKind: array[0..89] of Word = (
     0, 0, 0, 255, 2, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

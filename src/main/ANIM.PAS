@@ -18,14 +18,9 @@ type
   end;
   TEventSiteTable = array[0..11] of TEventSite;
   TOcclusionTileOffset = packed record TileX, TileY, GridX, GridY: SmallInt; end;
-  TAnimationSpriteMetrics = UIBASE.TAnimationSpriteMetrics;
   TAnimationSpriteMetricsTable = UIBASE.TAnimationSpriteMetricsTable;
   PAnimationSpriteMetricsTable = UIBASE.PAnimationSpriteMetricsTable;
-  TAnimationFrame = UIBASE.TAnimationFrame;
-  TAnimationFrames = UIBASE.TAnimationFrames;
-  PAnimationFrames = UIBASE.PAnimationFrames;
   TCoordinateFrameBanks = UIBASE.TCoordinateFrameBanks;
-  PCoordinateFrameBanks = UIBASE.PCoordinateFrameBanks;
   TAnimationFrameRange = packed record LastFrame, InitialFrame: SmallInt; end;
 
 const

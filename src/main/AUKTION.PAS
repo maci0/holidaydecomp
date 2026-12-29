@@ -14,8 +14,6 @@ const
   SabotageAllowedBuildingCount = 6;
 type
   TAuktionsform = class;
-  TAuctionCaptions = UIBASE.TAuctionCaptions;
-  PAuctionCaptions = UIBASE.PAuctionCaptions;
 
   TAuctionRegionBounds = packed record
     Left, Top, Right, Bottom: SmallInt;
