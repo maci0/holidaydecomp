@@ -248,8 +248,8 @@ end;
 { ADDRESS: MAIN 0x000c01ab }
 procedure TOptionsCreditsButton.Activate;
 begin
-  MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := TCreditform.Create(Application);
-  CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;
+  MAP.CreditFormPtr := TCreditform.Create(Application);
+  CREDIT.TCreditform(MAP.CreditFormPtr).ShowCredits;
 end;
 
 { ADDRESS: ENGLISH 0x000c01dc }

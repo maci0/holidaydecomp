@@ -177,7 +177,7 @@ begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
         ModeButtonFileMenu: MAP.FileMenuState.FormPtr.Hide;
-        ModeButtonPause: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
+        ModeButtonPause: PAUSE.TPauseform(MAP.PauseFormPtr).ClosePauseWindow;
         ModeButtonOptions: OPTIONEN.TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;
         ModeButtonNewsMonitor: MONITOR.CloseNewsMonitor;
         ModeButtonFinances: FinanceMenuForm.CloseFinanceWindow;
@@ -223,8 +223,8 @@ begin
         ModeButtonFileMenu: MAP.FileMenuState.FormPtr.Show;
         ModeButtonPause:
           begin
-            MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := PAUSE.TPauseform.Create(Application);
-            PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ShowPauseWindow;
+            MAP.PauseFormPtr := PAUSE.TPauseform.Create(Application);
+            PAUSE.TPauseform(MAP.PauseFormPtr).ShowPauseWindow;
           end;
         ModeButtonOptions:
           begin

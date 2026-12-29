@@ -769,8 +769,8 @@ _LINKED_DATA = {
     0x721E: ('MapWorkspacePointers', 44), 0x7220: ('MapWorkspacePointers', 46),
     0x7222: ('MapWorkspacePointers', 48), 0x7224: ('MapWorkspacePointers', 50),
     0x7226: ('MapWorkspacePointers', 52), 0x722A: ('MapWorkspacePointers', 56),
-    0x7228: ('MapWorkspacePointers', 54), 0x722C: ('MapWorkspacePointers', 58), 0x722E: ('MapWorkspacePointers', 60),
-    0x7232: ('MapWorkspacePointers', 64), 0x7234: ('MapWorkspacePointers', 66),
+    0x7228: ('MapWorkspacePointers', 54), 0x722C: ('MapWorkspacePointers', 58), 0x722E: ('ProgressFormPtr', 0),
+    0x7232: ('CreditFormPtr', 0), 0x7234: ('CreditFormPtr', 2),
     0x008A: ('TerrainGeneratorMode', 0), 0x0092: ('GeneratedRiverCount', 0), 0x0094: ('InitialPalmTreeChance', 0),
     0x74CA: ('Application', 0),
     0x74CC: ('Application', 2),
@@ -4227,7 +4227,7 @@ class NativeRecoveryTest(unittest.TestCase):
                          0x6356: ('PlayerSetupSnapshot', 8), 0x6624: ('DummyFormPtr', 0),
                          0x66CA: ('StartFormPtr', 0), 0x66CC: ('StartFormPtr', 2),
                          0x6F30: ('ActorLedgerAndWave', 0), 0x6F32: ('ActorLedgerAndWave', 2),
-                         0x7230: ('MapWorkspacePointers', 62), 0x74CC: ('Application', 2)})
+                         0x7230: ('ProgressFormPtr', 2), 0x74CC: ('Application', 2)})
         bindings.update({0x54B8 + offset: ('SharedButtonBitmaps', offset) for offset in range(0, 36, 2)})
         bindings.update({0x64C2 + offset: ('FinanceTerms', offset) for offset in range(16, 24, 2)})
         native_calls = decompile.internal_call_address_targets(native)
@@ -6992,7 +6992,7 @@ class NativeRecoveryTest(unittest.TestCase):
         bindings.update({0x66CA + offset: ('StartScenarioDescriptions', offset - 516)
                          for offset in range(516, 1797, 256)})
         bindings.update({0x6056: ('ActiveMapToolMode', 0), 0x65D6: ('GameCalendar', 0),
-                         0x65D8: ('GameCalendar', 2), 0x722E: ('MapWorkspacePointers', 60)})
+                         0x65D8: ('GameCalendar', 2), 0x722E: ('ProgressFormPtr', 0)})
         bindings[0x13F8] = ('RestrictedLineTerrainKinds', 0)
         bindings.update({0x65E8: ('InfoBoxTables', 0), 0x65F8: ('InfoBoxTables', 16),
                          0x65F0: ('InfoBoxTables', 8), 0x134C: ('ClassSlotIndices', 0)})
@@ -7734,9 +7734,8 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(record[4] - 1, 6)
         body = next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionsCreditsButton.Activate;'))
         # DS:74CA is Forms.Application, the library's own variable.
-        self.assertIn('MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := TCreditform.Create(Application);', body)
-        self.assertEqual(0x71f2 + 16 * 4, 0x7232)
-        self.assertIn('CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;', body)
+        self.assertIn('MAP.CreditFormPtr := TCreditform.Create(Application);', body)
+        self.assertIn('CREDIT.TCreditform(MAP.CreditFormPtr).ShowCredits;', body)
         rebuilt = decompile.Image(REBUILT)
         symbols, _ = _linked_symbols()
         owner, entry = symbols['OPTIONEN.TOptionsCreditsButton.Activate']

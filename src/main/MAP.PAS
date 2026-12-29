@@ -603,9 +603,6 @@ const
   TerrainEditStructureSlot = 12;
   TerrainPolygonMaskSlot = 13;
   TerrainPolygonBackupSlot = 14;
-  TerrainProgressSlot = 15;
-  CreditWindowSlot = 16;
-  PauseWindowSlot = 17;
 type
   TSpriteRenderStateView = packed record
     Prefix: array[0..5] of Byte;
@@ -1132,7 +1129,10 @@ var
   AIQueues: TAIQueuePointers;
   AIBuildingRulesTablePtr: PBuildingChoiceRuleTable;
   AIBuildStateText: string[255];
-  MapWorkspacePointers: array[0..17] of Pointer;
+  MapWorkspacePointers: array[0..14] of Pointer;
+  ProgressFormPtr: Forms.TForm;
+  CreditFormPtr: Forms.TForm;
+  PauseFormPtr: Forms.TForm;
   OverviewMapFormPtr: Forms.TForm;
   SoundReplayCountdowns: array[1..SoundEffectCount] of SmallInt;
   WaveEffectHandles: array[1..SoundEffectCount] of LongInt;
@@ -1177,8 +1177,7 @@ type
         PrimaryPolygonCount, SecondaryPolygonCount, PrimaryPolygonRadius, SecondaryPolygonRadius: PMapDataGrid;
         PrimaryPolygonJitter, SecondaryPolygonJitter: PTerrainPresetSignedGrid;
         TerrainEditHeight, TerrainEditStructure: PLocalByteGrid;
-        TerrainPolygonMask, TerrainPolygonBackup: PLocalWordGrid;
-        TerrainProgress, CreditWindow, PauseWindow: Pointer);
+        TerrainPolygonMask, TerrainPolygonBackup: PLocalWordGrid);
       1: (SignedPrefix: array[0..4] of Pointer;
         SignedPrimaryPolygonCount, SignedSecondaryPolygonCount: PTerrainPresetSignedGrid;
         SignedPrimaryPolygonRadius, SignedSecondaryPolygonRadius: PTerrainPresetSignedGrid);
@@ -3331,15 +3330,15 @@ begin
   if (BACKGROU.THintergrund(BackgroundFormPtr).LoadMapFlag <> 0) or
     (Byte(BACKGROU.THintergrund(BackgroundFormPtr).ScenarioModeFlag) <> 0) then
   begin
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).ShowProgressMessage(3);
+    WASNUN.TWasNunForm(ProgressFormPtr).ShowProgressMessage(3);
     ResetMapLayers;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(100);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(100);
   end
   else
   begin
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).ShowProgressMessage(1);
+    WASNUN.TWasNunForm(ProgressFormPtr).ShowProgressMessage(1);
     ResetMapLayers;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(5);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(5);
     GetMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     GetMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
 {$IFDEF PLUS}
@@ -3377,24 +3376,24 @@ begin
     end;
     FreeMem(MapWorkspacePointers[TerrainPolygonMaskSlot], SizeOf(TLocalWordGrid));
     FreeMem(MapWorkspacePointers[TerrainPolygonBackupSlot], SizeOf(TLocalWordGrid));
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(26);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(26);
     SmoothTerrainHeights;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(32);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(32);
     UpdateAllTerrainSlopes;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(48);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(48);
 {$IFDEF PLUS}
     LanIslandPalmSeed := RandSeed;
     LanIslandPalmChance := DATEN.InitialPalmTreeChance;
     LanIslandRivers := GeneratedRiverCount;
 {$ENDIF}
     PopulateTerrainVariantsAndPalmTrees;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(51);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(51);
     GenerateRivers(GeneratedRiverCount);
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(70);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(70);
     RebuildLandRegions;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(74);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(74);
     ApplyInitialCoarseMapEffects;
-    WASNUN.TWasNunForm(MapWorkspacePointers[TerrainProgressSlot]).UpdateProgressPercent(100);
+    WASNUN.TWasNunForm(ProgressFormPtr).UpdateProgressPercent(100);
   end;
 end;
 

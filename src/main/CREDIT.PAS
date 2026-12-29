@@ -43,7 +43,7 @@ uses WinProcs, WinTypes, INFOBOXU, KOMPASS, LADEN, OPTIONEN, WASNUN, OBJEKT, MAP
 { ADDRESS: MAIN 0x00063c0f }
 procedure TCreditCloseButton.Activate;
 begin
-  TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).CloseCredits;
+  TCreditform(MAP.CreditFormPtr).CloseCredits;
 end;
 
 { ADDRESS: ENGLISH 0x00073925 }

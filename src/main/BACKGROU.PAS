@@ -548,8 +548,8 @@ begin
       end;
     DATEN.StartupStageShowProgress:
       begin
-        MAP.MapWorkspacePointers[MAP.TerrainProgressSlot] := WASNUN.TWasNunForm.Create(Self);
-        WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressWindow;
+        MAP.ProgressFormPtr := WASNUN.TWasNunForm.Create(Self);
+        WASNUN.TWasNunForm(MAP.ProgressFormPtr).ShowProgressWindow;
         Enabled := False;
         Timer1.Tag := DATEN.StartupStageGenerateTerrain;
         Timer1.Interval := 10;
@@ -567,7 +567,7 @@ begin
         Timer1.Enabled := False;
         Timer1.Tag := DATEN.StartupStageIdleBeforeSession;
         Timer1.Interval := 200;
-        WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(2);
+        WASNUN.TWasNunForm(MAP.ProgressFormPtr).ShowProgressMessage(2);
         LoadGameResources;
         Timer1.Tag := DATEN.StartupStageEnterGame;
         Timer1.Interval := 2;
@@ -598,17 +598,17 @@ begin
 {$ENDIF}
         if LoadMapFlag <> 0 then
         begin
-          WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(0);
-          WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
+          WASNUN.TWasNunForm(MAP.ProgressFormPtr).ShowProgressMessage(0);
+          WASNUN.TWasNunForm(MAP.ProgressFormPtr).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
-          WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
+          WASNUN.TWasNunForm(MAP.ProgressFormPtr).UpdateProgressPercent(100);
           LoadSavedGame(MAP.MapDirectory + DATEN.SelectedMapFileName);
           DATEN.ApplyAudioAndRefreshWindows;
         end;
         if Byte(ScenarioModeFlag) <> 0 then
         begin
-          WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressMessage(0);
-          WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
+          WASNUN.TWasNunForm(MAP.ProgressFormPtr).ShowProgressMessage(0);
+          WASNUN.TWasNunForm(MAP.ProgressFormPtr).UpdateProgressPercent(100);
           DATEN.RestoreMainMapScrollbarBackgrounds;
           case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
             DATEN.ScenarioMoney: LoadSavedGame(MAP.ScenarioDirectory + 'Geld.his');
@@ -756,9 +756,9 @@ begin
 {$ENDIF}
           DATEN.ApplyAudioAndRefreshWindows;
         end;
-        WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).UpdateProgressPercent(100);
-        WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).HideProgressWindow;
-        TObject(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).Free;
+        WASNUN.TWasNunForm(MAP.ProgressFormPtr).UpdateProgressPercent(100);
+        WASNUN.TWasNunForm(MAP.ProgressFormPtr).HideProgressWindow;
+        MAP.ProgressFormPtr.Free;
         SCHIRM.THauptschirm(MAP.MainScreenFormPtr).ActivateMainWindowAfterStartup;
       end;
   end;
