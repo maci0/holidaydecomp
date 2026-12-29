@@ -366,11 +366,11 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertIn("if VisibleActorCount > 0 then", body)
         self.assertIn("for SortedIndex := 1 to VisibleActorCount do", body)
         self.assertIn(".Visible <> 0 then", body)
-        self.assertIn("Byte(Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1)",
+        self.assertIn("Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0, 5, 2, 1)",
                       "".join(body.splitlines()).replace("    ^", "^"))
         self.assertIn("UnusedFrameWord: Word;", body)
         self.assertIn("procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; "
-                      "DrawTerrainOcclusion: Byte;\n  UnusedSpriteWord: Word; "
+                      "DrawTerrainOcclusion: Boolean;\n  UnusedSpriteWord: Word; "
                       "SpriteSourceMode, FirstOcclusionIndex: Byte);",
                       [header for header, _ in pascal_source.segment_routines(17)])
 

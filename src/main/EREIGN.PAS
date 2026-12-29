@@ -595,7 +595,7 @@ begin
         ToolPreviewState.TileX := Slots^[0].SignedTileX;
         ToolPreviewState.TileY := Slots^[0].SignedTileY;
         Slots^[0].Visible := 1;
-        DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 1);
+        DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, False, 5, 2, 1);
       end;
     MapToolDemolish..MapToolSabotage:
       begin
@@ -610,7 +610,7 @@ begin
             ToolPreviewState.TileX := Slots^[ActorIndex].SignedTileX;
             ToolPreviewState.TileY := Slots^[ActorIndex].SignedTileY;
             Slots^[ActorIndex].Visible := 1;
-            DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 7, 4, 0);
+            DrawSceneSprite(ActorIndex, ToolPreviewState.TileX, ToolPreviewState.TileY, False, 7, 4, 0);
           end;
         if ActiveMapToolMode = MapToolDemolish then
         begin
@@ -622,7 +622,7 @@ begin
           ToolPreviewState.TileX := Slots^[0].SignedTileX;
           ToolPreviewState.TileY := Slots^[0].SignedTileY;
           Slots^[0].Visible := 1;
-          DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
+          DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, False, 5, 2, 0);
         end;
         if ActiveMapToolMode = MapToolSabotage then
         begin
@@ -634,7 +634,7 @@ begin
           ToolPreviewState.TileX := Slots^[0].SignedTileX;
           ToolPreviewState.TileY := Slots^[0].SignedTileY;
           Slots^[0].Visible := 1;
-          DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, 0, 5, 2, 0);
+          DrawSceneSprite(0, ToolPreviewState.TileX, ToolPreviewState.TileY, False, 5, 2, 0);
         end;
       end;
   end;

@@ -125,10 +125,6 @@ const
   SharedBitmapScrollUpPressed = 8;
 
 type
-{$IFDEF WIN32}
-  { Game data and file paths use length-prefixed strings. }
-  PString = ^ShortString;
-{$ENDIF}
   TGroundFrameEntry = packed record
     case Byte of
       0: (FrameCount, FirstSprite: Word);

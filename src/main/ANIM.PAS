@@ -202,7 +202,7 @@ procedure RefreshMapCanvasHandles;
 {$ENDIF}
 procedure CollectAndSortVisibleActors;
 procedure RenderSortedVisibleActors;
-procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
+procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Boolean;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 function HasActorSpawnConflict(TileY, TileX, Kind, ExcludeActorIndex: Word): Boolean;
 function HasAnyActorAtTile(TileY, TileX: Word): Boolean;
@@ -1538,7 +1538,7 @@ begin
         DrawSceneSprite(VisibleActorsPtr^[SortedIndex].ActorIndex,
           Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].TileX,
           Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].TileY,
-          Byte(Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0), 5, 2, 1);
+          Slots^[VisibleActorsPtr^[SortedIndex].ActorIndex].SkipOcclusionAndTileCleanup = 0, 5, 2, 1);
 end;
 
 {$IFDEF PLUS}
@@ -1551,7 +1551,7 @@ end;
 { ADDRESS: ENGLISH 0x00123a19 }
 { ADDRESS: ERWEITERT 0x00123a19 }
 { ADDRESS: MAIN 0x00113a19 }
-procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Byte;
+procedure DrawSceneSprite(SpriteOrActorIndex: Word; TileX, TileY: Integer; DrawTerrainOcclusion: Boolean;
   UnusedSpriteWord: Word; SpriteSourceMode, FirstOcclusionIndex: Byte);
 var
   OcclusionIndex, UnusedFrameWord, SampleX, SampleY: Integer;
@@ -1750,7 +1750,7 @@ begin
       MAP.MainMapCanvasHandle, SpriteRenderState.ClipX, SpriteRenderState.ClipY, SpriteRenderState.ClipWidth,
         SpriteRenderState.ClipHeight,
       SourceDC, SpriteRenderState.ClipSourceX, SpriteRenderState.ClipSourceY, SRCINVERT);
-    if DrawTerrainOcclusion = 1 then
+    if DrawTerrainOcclusion = True then
     begin
       if Slots^[SpriteOrActorIndex].Kind <> MAP.DiscoActorKind then
         for OcclusionIndex := 0 to 2 do

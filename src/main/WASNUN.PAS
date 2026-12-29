@@ -140,8 +140,8 @@ begin
 {$ELSE}
   Bild.Canvas.Draw(0, 0, ProgressBackgroundBitmap);
 {$ENDIF}
-  UIBASE.PBitmapPercentIndicator(@ProgressIndicator)^.Percent := Integer(ProgressPercent);
-  UIBASE.PBitmapPercentIndicator(@ProgressIndicator)^.Draw(Bild);
+  ProgressIndicator.Percent := Integer(ProgressPercent);
+  ProgressIndicator.Draw(Bild);
 {$IFDEF PLUS}
   DrawBitmapText(Bild, GFX.FontBody, 0, 21, ProgressBackgroundBitmap.Width,
     1, TextAlignCenter, ProgressMessageText);
@@ -162,7 +162,7 @@ begin
 {$ELSE}
   Bild.Canvas.Draw(0, 0, ProgressBackgroundBitmap);
 {$ENDIF}
-  UIBASE.PBitmapPercentIndicator(@ProgressIndicator)^.Enable(Bild);
+  ProgressIndicator.Enable(Bild);
   DrawProgressWindow('', 0);
   Show;
 end;

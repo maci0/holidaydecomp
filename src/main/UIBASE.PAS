@@ -332,8 +332,6 @@ type
           FootprintWidth, FootprintWidthHighByte, FootprintHeight, FootprintHeightHighByte: Byte);
       2: (Words: array[0..7] of Word);
   end;
-  TMultiTileFootprintTable = array[0..255] of TMultiTileFootprintView;
-  PMultiTileFootprintTable = ^TMultiTileFootprintTable;
   TFootprintView = TMultiTileFootprintView;
   TFootprintViews = array[0..126] of TFootprintView;
   PFootprintViews = ^TFootprintViews;
@@ -447,7 +445,6 @@ type
     constructor Initialize(Caption: string; InitialTextAlignment, InitialFontIndex: Word;
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
   end;
-  PBitmapPercentIndicator = ^TBitmapPercentIndicator;
   TBitmapPercentIndicator = object(TBitmapControl)
     BaseBitmap, OverlayBitmap: POwnedBitmapReference;
     Percent: LongInt;
