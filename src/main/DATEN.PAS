@@ -196,7 +196,7 @@ type
   TOwnerColorState = packed record
     case Byte of
       0: (EndingAndFinanceFlags: array[0..3] of Byte;
-          PlayerColorOrder: array[0..7] of Byte);
+          PlayerColorOrder: UIBASE.TPlayerColorOrder);
       1: (PalettePrefix: array[0..2] of Byte;
           PaletteIndices: array[0..8] of Byte);
   end;
@@ -299,10 +299,6 @@ uses BACKGROU, DUMMY, ABRECHNE, MODEBAR, TIMEEVNT, BAUMENU, MIDIPLAY, MAPCURS, S
   OPTIONEN, HIGHSCOR, SCHLUSS, GELDMENU, WORLDOBJ, UBERMENU, WASNUN, PAUSE, HELP, ANIM, SOUND,
   WAVEFX, MAP, UEMAP2;
 {$ENDIF}
-
-type
-  TSessionControlTable = array[0..16] of TControl;
-  PSessionControlTable = ^TSessionControlTable;
 
 var
   BuildMenuForm: BAUMENU.TBaumenue absolute MAP.BuildMenuFormPtr;
@@ -1252,9 +1248,9 @@ begin
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
     begin
       MAP.WindowUiState.EnabledStates[WindowIndex] :=
-        Byte(PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled);
+        Byte(MAP.WindowUiState.References[WindowIndex].Enabled);
       if WindowIndex <> ShortInt(KeepEnabledIndex) then
-        PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := False;
+        MAP.WindowUiState.References[WindowIndex].Enabled := False;
     end;
 end;
 
@@ -1271,7 +1267,7 @@ begin
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
-      PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled :=
+      MAP.WindowUiState.References[WindowIndex].Enabled :=
         Boolean(MAP.WindowUiState.EnabledStates[WindowIndex]);
 end;
 
@@ -1289,7 +1285,7 @@ begin
   begin
     for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
       if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
-        PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].Enabled := True;
+        MAP.WindowUiState.References[WindowIndex].Enabled := True;
 {$IFDEF PLUS}
     ACHIEVE.EnableViewer;
 {$ENDIF}
@@ -1309,8 +1305,8 @@ begin
     Application.ProcessMessages;
     for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
       if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
-        PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndex].BringToFront;
-    PSessionControlTable(@MAP.WindowUiState.References)^[WindowIndexMainScreen].BringToFront;
+        MAP.WindowUiState.References[WindowIndex].BringToFront;
+    MAP.WindowUiState.References[WindowIndexMainScreen].BringToFront;
 {$IFDEF PLUS}
     { The two dialogs that the game's window would cover while it waits for them. }
     for WindowIndex := Screen.FormCount - 1 downto 0 do

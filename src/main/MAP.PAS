@@ -670,7 +670,7 @@ type
     SavedOutputVolume: LongInt;
   end;
   TPlayerSetupSnapshotView = packed record
-    PlayerColorOrder: array[0..7] of Byte;
+    PlayerColorOrder: UIBASE.TPlayerColorOrder;
     PlayerDisplayName: string[255];
   end;
   TGraphicResourceStateView = packed record
@@ -1259,7 +1259,7 @@ var
   FailureY: Word;
   FailureX: Word;
   PackedFailurePosition: LongInt{$IFNDEF WIN32} absolute FailureX{$ENDIF};
-  RaisedCells: PWordValue;
+  RaisedCells: PRaisedCellQueue;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
   DirtyMinY: Byte;
@@ -1277,9 +1277,9 @@ var
   begin
     QueueIndex := 1;
     Found := 0;
-    while (QueueIndex <= RaisedCells^) and (Found = 0) do
-      if (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellX = CellX) and
-        (PRaisedCellQueue(RaisedCells)^.Entries[QueueIndex].CellY = CellY) then
+    while (QueueIndex <= RaisedCells^.Count) and (Found = 0) do
+      if (RaisedCells^.Entries[QueueIndex].CellX = CellX) and
+        (RaisedCells^.Entries[QueueIndex].CellY = CellY) then
       begin
         { The repeated store is kept: dropping it changes the generated code. }
         IsRaisedTerrainCellQueued := 1;
@@ -1294,7 +1294,7 @@ var
   { ADDRESS: MAIN 0x0016025b }
   procedure EnqueueRaisedTerrainCell(CellX, CellY: Word);
   begin
-    with PRaisedCellQueue(RaisedCells)^ do
+    with RaisedCells^ do
     begin
       Inc(Count);
       Entries[Count].CellX := CellX;
@@ -1385,7 +1385,7 @@ var
 {$F+}
 begin
   GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
-  RaisedCells^ := 0;
+  RaisedCells^.Count := 0;
   FailureX := X;
   FailureY := Y;
   EditResult := StatusSuccess;
@@ -1476,7 +1476,7 @@ end;
 function RaiseTerrainVertexFree(VertexX, VertexY: Integer): Word;
 var
   EditResult: Word;
-  RaisedCells: PWordValue;
+  RaisedCells: PRaisedCellQueue;
   DirtyMinX: Byte;
   DirtyMaxX: Byte;
   DirtyMinY: Byte;
@@ -1488,7 +1488,7 @@ var
   { ADDRESS: MAIN 0x00160ace }
   procedure EnqueueFreeRaisedTerrainCell(CellX, CellY: Word);
   begin
-    with PRaisedCellQueue(RaisedCells)^ do
+    with RaisedCells^ do
     begin
       Inc(Count);
       Entries[Count].CellX := CellX;
@@ -1557,7 +1557,7 @@ var
   end;
 begin
   GetMem(RaisedCells, SizeOf(TRaisedCellQueue));
-  RaisedCells^ := 0;
+  RaisedCells^.Count := 0;
   EditResult := StatusSuccess;
   if GFX.IsValidMapPoint(VertexX, VertexY) then
   begin

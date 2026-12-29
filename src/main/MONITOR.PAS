@@ -559,7 +559,7 @@ begin
         begin
           FootprintTile.X := Integer(Base.X) + OffsetX;
           FootprintTile.Y := Integer(Base.Y) + OffsetY;
-          ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, MAP.LongTileHighlightActorKind);
+          ANIM.SpawnActorAtPosition(LongInt(FootprintTile), MAP.LongTileHighlightActorKind);
         end;
       TV.Left := 0;
     end;

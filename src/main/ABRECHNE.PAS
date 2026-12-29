@@ -35,11 +35,6 @@ type
   TAccountingBandRow = DATEN.TRegionStatisticsRow;
   TAccountingBoard = DATEN.TRegionStatistics;
   PAccountingBoard = ^TAccountingBoard;
-  TAccountingKind = GFX.TPlacementTileRuleView;
-  TAccountingKinds = GFX.TAllocatedPlacementRuleTable;
-  PAccountingKinds = ^TAccountingKinds;
-  TBuildingBasePrices = GFX.TByteIndexedBuildingPrices;
-  PBuildingBasePrices = ^TBuildingBasePrices;
   TPackedTilePosition = SCHLUSS.TRegionTilePoint;
 
 var
@@ -396,7 +391,7 @@ end;
 { ADDRESS: MAIN 0x00010660 }
 function ComputeBuildingRepairCost(TileKind, Condition: Byte): LongInt;
 begin
-  ComputeBuildingRepairCost := (PBuildingBasePrices(BuildingPricesPtr)^[TileKind].BasePrice *
+  ComputeBuildingRepairCost := (BuildingPricesPtr^[TileKind].BasePrice *
     ((MAP.FullBuildingCondition - Integer(Condition)) * MAP.FinanceTerms.RepairCostFactor)) div 1000;
 end;
 
@@ -521,18 +516,15 @@ end;
 { ADDRESS: ERWEITERT 0x00010e24 }
 { ADDRESS: MAIN 0x00010a56 }
 function ComputeBuildingCurrentValue(BuildingNode: Pointer): LongInt;
-type
-  TBuildingValueDivisors = array[0..255] of TAccountingKind;
-  PBuildingValueDivisors = ^TBuildingValueDivisors;
 begin
   with SCHLUSS.PRegionChildCoordinatesView(BuildingNode)^ do
-    if PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value > 0 then
+    if BuildingAttributesPtr^[StructureKind].BaseScore.Value > 0 then
       ComputeBuildingCurrentValue :=
-        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * WeightedTargetPercent) div
-        PBuildingValueDivisors(BuildingAttributesPtr)^[StructureKind].BaseScore.Value
+        (BuildingPricesPtr^[StructureKind].BasePrice * WeightedTargetPercent) div
+        BuildingAttributesPtr^[StructureKind].BaseScore.Value
     else
       ComputeBuildingCurrentValue :=
-        (PBuildingBasePrices(BuildingPricesPtr)^[StructureKind].BasePrice * Condition) div
+        (BuildingPricesPtr^[StructureKind].BasePrice * Condition) div
         MAP.FullBuildingCondition;
 end;
 {$F+}
@@ -564,7 +556,7 @@ begin
   begin
     with PlacementValueCursor^ do
       if TileOwnerIdMap^[CellX, CellY] = ActorIndex then
-        AccountingTotal := PBuildingBasePrices(BuildingPricesPtr)^[Kind].BasePrice + AccountingTotal;
+        AccountingTotal := BuildingPricesPtr^[Kind].BasePrice + AccountingTotal;
     PlacementValueCursor := PlacementValueCursor^.Next;
   end;
   ComputeActorPropertyValue := AccountingTotal;
@@ -665,20 +657,20 @@ begin
       while FacilityReferenceCursor <> nil do
       begin
         with FacilityReferenceCursor^.FacilityNode^ do
-          case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
+          case DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] of
             1:
               begin
                 WeightedScoreSums.Bands[ValueBand] :=
                   WeightedScoreSums.Bands[ValueBand] +
-                  LongInt(ValueBand) * PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                  LongInt(ValueBand) * BuildingAttributesPtr^[Kind].Capacity;
                 CapacitySums.Bands[ValueBand] := CapacitySums.Bands[ValueBand] +
-                  PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                  BuildingAttributesPtr^[Kind].Capacity;
               end;
             2:
               begin
                 WeightedScoreSums.Total := WeightedScoreSums.Total + LongInt(ValueRatioScore) *
-                  PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
-                CapacitySums.Total := CapacitySums.Total + PAccountingKinds(BuildingAttributesPtr)^[Kind].Capacity;
+                  BuildingAttributesPtr^[Kind].Capacity;
+                CapacitySums.Total := CapacitySums.Total + BuildingAttributesPtr^[Kind].Capacity;
               end;
           end;
         FacilityReferenceCursor := FacilityReferenceCursor^.Next;

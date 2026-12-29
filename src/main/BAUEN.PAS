@@ -69,7 +69,7 @@ type
 { ADDRESS: ERWEITERT 0x00160002 }
 procedure SetScenario10BuildingChoiceCount;
 begin
-  MAP.AIQueues.BuildingChoiceBuckets^[10, 0] := 7;
+  MAP.AIQueues.BuildingChoiceBuckets^[10].Count := 7;
 end;
 {$ENDIF}
 
@@ -238,22 +238,15 @@ end;
 { ADDRESS: ERWEITERT 0x00160531 }
 { ADDRESS: MAIN 0x00150523 }
 procedure AddBuildingToMatchingChoices(BuildingKind: Byte);
-type
-  TBuildingChoiceBucket = packed record
-    Count: Byte;
-    Items: array[1..40] of Byte;
-  end;
-  TBuildingChoiceBuckets = array[0..10] of TBuildingChoiceBucket;
-  PBuildingChoiceBuckets = ^TBuildingChoiceBuckets;
 var
   RuleIndex: ShortInt;
 begin
   for RuleIndex := 0 to 10 do
     if MatchesBuildingChoiceRule(BuildingKind, RuleIndex) then
     begin
-      Inc(PBuildingChoiceBuckets(MAP.AIQueues.BuildingChoiceBuckets)^[RuleIndex].Count);
-      PBuildingChoiceBuckets(MAP.AIQueues.BuildingChoiceBuckets)^[RuleIndex].Items[
-        PBuildingChoiceBuckets(MAP.AIQueues.BuildingChoiceBuckets)^[RuleIndex].Count] := BuildingKind;
+      Inc(MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex].Count);
+      MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex].Items[
+        MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex].Count] := BuildingKind;
     end;
 end;
 
@@ -347,8 +340,8 @@ begin
         while not CandidateFound and (Attempts <= 100) do
         begin
           MAP.AIChosenBuildingTablePtr^[Actor] :=
-            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
-              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Items[
+              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Count) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -361,8 +354,8 @@ begin
         while not CandidateFound and (Attempts <= 100) do
         begin
           MAP.AIChosenBuildingTablePtr^[Actor] :=
-            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
-              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Items[
+              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Count) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -375,8 +368,8 @@ begin
         while not CandidateFound and (Attempts <= 100) do
         begin
           MAP.AIChosenBuildingTablePtr^[Actor] :=
-            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
-              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+            MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Items[
+              Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Count) + 1];
           CandidateFound := True;
           ChoiceSelected := True;
           Inc(Attempts);
@@ -385,8 +378,8 @@ begin
     1, 2, 3:
       begin
         MAP.AIChosenBuildingTablePtr^[Actor] :=
-          MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex,
-            Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex, 0]) + 1];
+          MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Items[
+            Random(MAP.AIQueues.BuildingChoiceBuckets^[CategoryIndex].Count) + 1];
         ChoiceSelected := True;
       end;
   end;
@@ -1636,9 +1629,9 @@ begin
         (MAP.BuildingAttributesPtr^[BuildingKind].BuildChoiceExclusionCode = 0) then
       begin
         Inc(ChoiceCount);
-        MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex, ChoiceCount] := BuildingKind;
+        MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex].Items[ChoiceCount] := BuildingKind;
       end;
-    MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex, 0] := ChoiceCount;
+    MAP.AIQueues.BuildingChoiceBuckets^[RuleIndex].Count := ChoiceCount;
   end;
   ResetActorBuildStates;
 end;

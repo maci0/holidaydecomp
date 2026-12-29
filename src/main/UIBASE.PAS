@@ -224,8 +224,13 @@ type
   PActorBuildStepCounters = ^TActorBuildStepCounters;
   TPlayerCoordinateQueues = array[2..8] of TCoordinateQueue;
   PPlayerCoordinateQueues = ^TPlayerCoordinateQueues;
-  TConstructionChoices = array[0..12, 0..40] of Byte;
+  TBuildingChoiceBucket = packed record
+    Count: Byte;
+    Items: array[1..40] of Byte;
+  end;
+  TConstructionChoices = array[0..12] of TBuildingChoiceBucket;
   PConstructionChoices = ^TConstructionChoices;
+  TPlayerColorOrder = array[0..7] of Byte;
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionActorPoints = ^TConstructionActorPoints;
   TBuildingChoiceRuleView = packed record

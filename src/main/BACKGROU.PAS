@@ -204,9 +204,6 @@ end;
 { ADDRESS: ERWEITERT 0x00020591 }
 { ADDRESS: MAIN 0x00002466 }
 procedure THintergrund.Timer1Timer(Sender: TObject);
-type
-  TPlayerColorOrderCopy = packed record Bytes: array[0..7] of Byte; end;
-  PPlayerColorOrderCopy = ^TPlayerColorOrderCopy;
 var
   ActorIndex: Integer;
 begin
@@ -473,8 +470,7 @@ begin
         if Byte(ScenarioModeFlag) <> 0 then
         begin
           MAP.PlayerSetupSnapshot.PlayerDisplayName := START.TStartform(MAP.StartFormPtr).PlayerNameInput.Text;
-          PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^ :=
-            PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^;
+          MAP.PlayerSetupSnapshot.PlayerColorOrder := DATEN.OwnerColorState.PlayerColorOrder;
           DATEN.StartMenuEconomyLevelSnapshot :=
             UIBASE.TOptionWords(START.TStartform(MAP.StartFormPtr).EconomyLevelSlider.Value);
         end;
@@ -633,8 +629,7 @@ begin
 {$ENDIF}
           end;
           DATEN.TileOwnerDisplayNames[1] := MAP.PlayerSetupSnapshot.PlayerDisplayName;
-          PPlayerColorOrderCopy(@DATEN.OwnerColorState.PlayerColorOrder)^ :=
-            PPlayerColorOrderCopy(@MAP.PlayerSetupSnapshot.PlayerColorOrder)^;
+          DATEN.OwnerColorState.PlayerColorOrder := MAP.PlayerSetupSnapshot.PlayerColorOrder;
           DATEN.EconomyDifficulty := DATEN.StartMenuEconomyLevelSnapshot.EconomyDifficulty;
           case DATEN.EconomyDifficulty of
             DATEN.EconomyDifficultyEasy:

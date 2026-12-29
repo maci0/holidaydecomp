@@ -335,9 +335,9 @@ begin
           Coord := Next;
           if not ANIM.HasAnyActorAtTile(Coord.Y, Coord.X) then
             case Random(3) of
-              0: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, MAP.OilSpill1ActorKind);
-              1: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, MAP.OilSpill2ActorKind);
-              2: ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@Coord)^, MAP.OilSpill3ActorKind);
+              0: ANIM.SpawnActorAtPosition(LongInt(Coord), MAP.OilSpill1ActorKind);
+              1: ANIM.SpawnActorAtPosition(LongInt(Coord), MAP.OilSpill2ActorKind);
+              2: ANIM.SpawnActorAtPosition(LongInt(Coord), MAP.OilSpill3ActorKind);
             end;
         end;
       end;
