@@ -206,6 +206,8 @@ type
   end;
   TActorByteTable = array[2..384] of Byte;
   PActorByteTable = ^TActorByteTable;
+  TActorWordTable = array[2..8] of Word;
+  PActorWordTable = ^TActorWordTable;
   TBuildStepCounters = packed record
     UnreadPrefix: array[0..1] of Byte;
     SeedAttempts: Byte;
@@ -234,7 +236,7 @@ type
   TAIConstructionPointers = packed record
     CandidatePoints, SearchSeedPoints, RouteStartPoints: PConstructionActorPoints;
     RouteStartDirections: PActorByteTable;
-    ConstructionActorWordTables: array[0..3] of Pointer;
+    ConstructionActorWordTables: array[0..3] of PActorWordTable;
     TaskIteration: LongInt;
   end;
   TAIQueuePointers = packed record

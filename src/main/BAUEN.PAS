@@ -1525,8 +1525,6 @@ end;
 { ADDRESS: MAIN 0x00153558 }
 procedure ResetActorBuildStates;
 type
-  PConstructionActorWords = ^TConstructionActorWords;
-  PConstructionActorBytes = ^TConstructionActorBytes;
   PConstructionActorCells = ^TConstructionActorCells;
 var
   Actor: Byte;
@@ -1543,24 +1541,24 @@ begin
     MAP.AIConstruction.CandidatePoints^[Actor].Y := Random(200) + 25;
     MAP.AIConstruction.SearchSeedPoints^[Actor] :=
       MAP.AIConstruction.CandidatePoints^[Actor];
-    PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[0])^[Actor] := Random(7);
-    PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[1])^[Actor] := 1;
-    PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[2])^[Actor] := Random(2) + 7;
-    PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[3])^[Actor] :=
-      PConstructionActorWords(MAP.AIConstruction.ConstructionActorWordTables[0])^[Actor];
-    PConstructionActorBytes(AIBuildStateTablePtr)^[Actor] := BuildStateFindStartingIsland;
-    PConstructionActorBytes(AITaskStateTablePtr)^[Actor] := TaskStatePlanNextStep;
-    PConstructionActorBytes(AIChosenCategoryTablePtr)^[Actor] := 0;
-    PConstructionActorBytes(AIChosenBuildingTablePtr)^[Actor] := NoChosenBuilding;
+    MAP.AIConstruction.ConstructionActorWordTables[0]^[Actor] := Random(7);
+    MAP.AIConstruction.ConstructionActorWordTables[1]^[Actor] := 1;
+    MAP.AIConstruction.ConstructionActorWordTables[2]^[Actor] := Random(2) + 7;
+    MAP.AIConstruction.ConstructionActorWordTables[3]^[Actor] :=
+      MAP.AIConstruction.ConstructionActorWordTables[0]^[Actor];
+    AIBuildStateTablePtr^[Actor] := BuildStateFindStartingIsland;
+    AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;
+    AIChosenCategoryTablePtr^[Actor] := 0;
+    AIChosenBuildingTablePtr^[Actor] := NoChosenBuilding;
     for CategoryIndex := 0 to 12 do
       MAP.EconomyModelState.CategoryCapacities^[Actor, CategoryIndex] := 0;
-    PConstructionActorBytes(AIBuildBeforeCoverageFlags)^[Actor] := 0;
-    PConstructionActorBytes(AIInitialRouteFlags)^[Actor] := 0;
+    AIBuildBeforeCoverageFlags^[Actor] := 0;
+    AIInitialRouteFlags^[Actor] := 0;
     GFX.ClearCoordinateQueue(MAP.AIQueues.RouteCandidateQueues^[Actor]);
     GFX.ClearCoordinateQueue(MAP.AIQueues.FootprintRouteQueues^[Actor]);
     MAP.AIConstruction.RouteStartPoints^[Actor] :=
       MAP.AIConstruction.CandidatePoints^[Actor];
-    PConstructionActorBytes(MAP.AIConstruction.RouteStartDirections)^[Actor] := 0;
+    MAP.AIConstruction.RouteStartDirections^[Actor] := 0;
     for StepByteIndex := 4 to 11 do
       PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, StepByteIndex] := 0;
   end;
