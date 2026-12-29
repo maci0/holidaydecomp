@@ -99,6 +99,9 @@ const
   MapToolDemolish = 8;
   MapToolFirstBuild = 9;
   MapToolConstructionLine = 16;
+  MapToolAirport = 18;
+  MapToolHarbor = 19;
+  MapToolUtility = 20;
   MapToolLastBuild = 20;
   MapToolSabotage = 21;
   MapToolPointer = 22;

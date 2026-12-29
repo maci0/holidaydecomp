@@ -185,7 +185,7 @@ begin
         MapToolRaiseTerrain: RestoreBuildOrDefaultMode;
         MapToolLowerTerrain: RestoreBuildOrDefaultMode;
         MapToolDemolish: RestoreBuildOrDefaultMode;
-        9: RestoreBuildOrDefaultMode;
+        MapToolFirstBuild: RestoreBuildOrDefaultMode;
         10: RestoreBuildOrDefaultMode;
         11: RestoreBuildOrDefaultMode;
         12: RestoreBuildOrDefaultMode;
@@ -198,9 +198,9 @@ begin
             RestoreBuildOrDefaultMode;
             MAP.DragPreviewActiveFlag := 0;
           end;
-        18: RestoreBuildOrDefaultMode;
-        19: RestoreBuildOrDefaultMode;
-        20: RestoreBuildOrDefaultMode;
+        MapToolAirport: RestoreBuildOrDefaultMode;
+        MapToolHarbor: RestoreBuildOrDefaultMode;
+        MapToolUtility: RestoreBuildOrDefaultMode;
         MapToolSabotage:
           begin
             TForm(MAP.SabotageFormPtr).Hide;
@@ -241,9 +241,9 @@ begin
         MapToolRaiseTerrain: MAP.ActiveMapToolMode := MapToolRaiseTerrain;
         MapToolLowerTerrain: MAP.ActiveMapToolMode := MapToolLowerTerrain;
         MapToolDemolish: MAP.ActiveMapToolMode := MapToolDemolish;
-        9:
+        MapToolFirstBuild:
           begin
-            MAP.ActiveMapToolMode := 9;
+            MAP.ActiveMapToolMode := MapToolFirstBuild;
             BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         10:
@@ -290,19 +290,19 @@ begin
             MAP.ActiveMapToolMode := 17;
             BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
-        18:
+        MapToolAirport:
           begin
-            MAP.ActiveMapToolMode := 18;
+            MAP.ActiveMapToolMode := MapToolAirport;
             BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
-        19:
+        MapToolHarbor:
           begin
-            MAP.ActiveMapToolMode := 19;
+            MAP.ActiveMapToolMode := MapToolHarbor;
             BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
-        20:
+        MapToolUtility:
           begin
-            MAP.ActiveMapToolMode := 20;
+            MAP.ActiveMapToolMode := MapToolUtility;
             BuildMenuForm.ShowBuildMenuForActiveTool;
           end;
         MapToolSabotage:

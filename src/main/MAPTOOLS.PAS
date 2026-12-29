@@ -216,7 +216,7 @@ begin
     MapToolRaiseTerrain: TryRaiseTerrainAtCursor(ActiveCompany);
     MapToolLowerTerrain: TryLowerTerrainAtCursor(ActiveCompany);
     MapToolDemolish: DemolishAtCursor(ActiveCompany);
-    9: TryConstructionForMapTool9;
+    MapToolFirstBuild: TryConstructionForMapTool9;
     10: TryConstructionForMapTool10;
     11: TryConstructionForMapTool11;
     12: TryConstructionForMapTool12;
@@ -225,9 +225,9 @@ begin
     15: TryConstructionForMapTool15;
     MapToolConstructionLine: ;
     17: TryConstructionForMapTool17;
-    18: TryConstructionForMapTool18;
-    19: TryConstructionForMapTool19;
-    20: TryConstructionForMapTool20;
+    MapToolAirport: TryConstructionForMapTool18;
+    MapToolHarbor: TryConstructionForMapTool19;
+    MapToolUtility: TryConstructionForMapTool20;
     MapToolSabotage: RequestSelectedSabotageAtCursor;
   end;
 end;

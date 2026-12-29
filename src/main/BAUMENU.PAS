@@ -1242,7 +1242,7 @@ begin
   MainMenuItem := MAP.MainMenuItemIndex;
   case BuildMode of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    10, 18, 14: LayoutIndex := 2;
+    10, MAP.MapToolAirport, 14: LayoutIndex := 2;
   else
     LayoutIndex := 1;
   end;
@@ -1276,7 +1276,7 @@ begin
   MainMenuItem := MAP.MainMenuItemIndex;
   case BuildMode of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    10, 18, 14: LayoutIndex := 2;
+    10, MAP.MapToolAirport, 14: LayoutIndex := 2;
   else
     LayoutIndex := 1;
   end;
