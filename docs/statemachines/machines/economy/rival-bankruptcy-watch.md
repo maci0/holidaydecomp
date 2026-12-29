@@ -47,16 +47,16 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Tick 100 | automatic | `lanMatch != 0` | Phase done | PLUS (experimental): a LAN match skips the phase. |  |  | [`ABRECHNE.PAS:1957`](../../../../src/main/ABRECHNE.PAS#L1957) |
-| 1 | Tick 100 | automatic | `lanMatch == 0` | Scan rivals | Retail path. |  |  | [`ABRECHNE.PAS:1963`](../../../../src/main/ABRECHNE.PAS#L1963) |
-| 2 | Scan rivals | next-rival | `rivalBroke != 0 && issued == 0` | Scan rivals | A newly broke rival: a liquidation timed event is armed with price PropertyValue div 5 * 3 + 1000; it later opens auction selector 22. | `issued = 1` | `ArmTimedEvent` | [`ABRECHNE.PAS:1966`](../../../../src/main/ABRECHNE.PAS#L1966) |
-| 3 | Scan rivals | next-rival | `!(rivalBroke != 0 && issued == 0)` | Scan rivals | Rival solvent or already handled. |  |  | [`ABRECHNE.PAS:1964`](../../../../src/main/ABRECHNE.PAS#L1964) |
-| 4 | Scan rivals | automatic |  | Wealth milestones | All rivals visited. |  |  | [`ABRECHNE.PAS:1973`](../../../../src/main/ABRECHNE.PAS#L1973) |
-| 5 | Wealth milestones | automatic | `milestonesOn == 0` | Phase done | Milestones off for this game. |  |  | [`ABRECHNE.PAS:1973`](../../../../src/main/ABRECHNE.PAS#L1973) |
-| 6 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 100000 && ev12 != 0` | Phase done | Above 100000 with event 12 pending: arm it. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1979`](../../../../src/main/ABRECHNE.PAS#L1979) |
-| 7 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 1000000 && ev12 == 0 && ev16 != 0` | Phase done | Event 12 done, above 1000000 with event 16 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1983`](../../../../src/main/ABRECHNE.PAS#L1983) |
-| 8 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0` | Phase done | Events 12 and 16 done, above 10000000 with 18 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1987`](../../../../src/main/ABRECHNE.PAS#L1987) |
-| 9 | Wealth milestones | automatic | `milestonesOn != 0 && !(netWorth > 100000 && ev12 != 0) && !(netWorth > 1000000 && ev12 == 0 && ev16 != 0) && !(netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0)` | Phase done | No milestone applies. |  |  | [`ABRECHNE.PAS:1977`](../../../../src/main/ABRECHNE.PAS#L1977) |
+| 0 | Tick 100 | automatic | `lanMatch != 0` | Phase done | PLUS (experimental): a LAN match skips the phase. |  |  | [`ABRECHNE.PAS:1865`](../../../../src/main/ABRECHNE.PAS#L1865) |
+| 1 | Tick 100 | automatic | `lanMatch == 0` | Scan rivals | Retail path. |  |  | [`ABRECHNE.PAS:1871`](../../../../src/main/ABRECHNE.PAS#L1871) |
+| 2 | Scan rivals | next-rival | `rivalBroke != 0 && issued == 0` | Scan rivals | A newly broke rival: a liquidation timed event is armed with price PropertyValue div 5 * 3 + 1000; it later opens auction selector 22. | `issued = 1` | `ArmTimedEvent` | [`ABRECHNE.PAS:1874`](../../../../src/main/ABRECHNE.PAS#L1874) |
+| 3 | Scan rivals | next-rival | `!(rivalBroke != 0 && issued == 0)` | Scan rivals | Rival solvent or already handled. |  |  | [`ABRECHNE.PAS:1872`](../../../../src/main/ABRECHNE.PAS#L1872) |
+| 4 | Scan rivals | automatic |  | Wealth milestones | All rivals visited. |  |  | [`ABRECHNE.PAS:1881`](../../../../src/main/ABRECHNE.PAS#L1881) |
+| 5 | Wealth milestones | automatic | `milestonesOn == 0` | Phase done | Milestones off for this game. |  |  | [`ABRECHNE.PAS:1881`](../../../../src/main/ABRECHNE.PAS#L1881) |
+| 6 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 100000 && ev12 != 0` | Phase done | Above 100000 with event 12 pending: arm it. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1887`](../../../../src/main/ABRECHNE.PAS#L1887) |
+| 7 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 1000000 && ev12 == 0 && ev16 != 0` | Phase done | Event 12 done, above 1000000 with event 16 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1891`](../../../../src/main/ABRECHNE.PAS#L1891) |
+| 8 | Wealth milestones | automatic | `milestonesOn != 0 && netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0` | Phase done | Events 12 and 16 done, above 10000000 with 18 pending. |  | `ArmTimedEvent` | [`ABRECHNE.PAS:1895`](../../../../src/main/ABRECHNE.PAS#L1895) |
+| 9 | Wealth milestones | automatic | `milestonesOn != 0 && !(netWorth > 100000 && ev12 != 0) && !(netWorth > 1000000 && ev12 == 0 && ev16 != 0) && !(netWorth > 10000000 && ev12 == 0 && ev16 == 0 && ev18 != 0)` | Phase done | No milestone applies. |  |  | [`ABRECHNE.PAS:1885`](../../../../src/main/ABRECHNE.PAS#L1885) |
 
 ## Events
 
@@ -70,7 +70,7 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `rivalBroke` | input | bool | 0 | 0..1 | IsActorNewlyBankrupt for the visited rival: net worth < -LoanLimit and no event issued yet. |
 | `issued` | output | bool | 0 | 0..1 | BankruptcyEventIssuedBytes[rival]: liquidation already armed. |
-| `milestonesOn` | input | bool | 1 | 0..1 | ScenarioStateFlags[1] = 0 and EndingFinanceColorState[0] = 0. |
+| `milestonesOn` | input | bool | 1 | 0..1 | ScenarioStateFlags.CheatUsed = 0 and OwnerColorState.EndingAndFinanceFlags[0] = 0. |
 | `netWorth` | input | int | 0 |  | MAP.AccountingTotal = ComputeActorNetWorth(1), the player's net worth. |
 | `ev12` | input | bool | 1 | 0..1 | TimedEventTablePtr^[12].StartThreshold = 1: the 100000 milestone is still pending. |
 | `ev16` | input | bool | 1 | 0..1 | TimedEventTablePtr^[16].StartThreshold = 1: the 1000000 milestone is still pending. |

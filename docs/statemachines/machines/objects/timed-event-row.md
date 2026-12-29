@@ -52,23 +52,23 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | any state | tick | `lan_match` | same state | In a LAN match the experimental build skips the whole event clock. |  |  | [`TIMEEVNT.PAS:46`](../../../../src/main/TIMEEVNT.PAS#L46) |
-| 1 | Waiting (ElapsedTicks 0) | load |  | Waiting (ElapsedTicks 0) | Loading the row from ereignis.dat replaces all its fields. |  | `AllocateAndLoadTimedEvents` | [`TIMEEVNT.PAS:256`](../../../../src/main/TIMEEVNT.PAS#L256) |
-| 2 | Waiting (ElapsedTicks 0) | arm |  | Waiting (ElapsedTicks 0) | Arming makes the next in-window roll succeed for sure and stores the amount, name pair and map position for the news text. | `start_threshold = 262140` |  | [`TIMEEVNT.PAS:31`](../../../../src/main/TIMEEVNT.PAS#L31) |
-| 3 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 0` | Waiting (ElapsedTicks 0) | Kind 0 starts: news item and an auction offer; the row stays at ElapsedTicks 0 but its threshold is spent. | `start_threshold = 0` | `MONITOR.QueueNewsMessage` `AUKTION.ScheduleAuction` | [`TIMEEVNT.PAS:64`](../../../../src/main/TIMEEVNT.PAS#L64) |
-| 4 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 1` | Running | Kind 1 starts: the news item appears and the countdown to the auction begins. | `start_threshold = 0`<br>`elapsed = 1` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:72`](../../../../src/main/TIMEEVNT.PAS#L72) |
-| 5 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 2 && disasters_enabled` | Running | Kind 2 starts a disaster when disasters are enabled; the storm surge, earthquake or oil spill flag is raised. | `start_threshold = 0`<br>`elapsed = 1` | `SOUND.ApplyStormSurge` `SOUND.BeginEarthquake` `SOUND.BeginOilSpill` `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:77`](../../../../src/main/TIMEEVNT.PAS#L77) |
-| 6 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 2` | Waiting (ElapsedTicks 0) | Kind 2 wins the roll with disasters disabled: nothing is shown but the threshold is cleared, so the disaster is lost for this game. | `start_threshold = 0` |  | [`TIMEEVNT.PAS:75`](../../../../src/main/TIMEEVNT.PAS#L75) |
-| 7 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 3` | Running | Kind 3 starts with news at the row's own map position. | `start_threshold = 0`<br>`elapsed = 1` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:108`](../../../../src/main/TIMEEVNT.PAS#L108) |
-| 8 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 4` | Waiting (ElapsedTicks 0) | Kind 4 shows a news item only. | `start_threshold = 0` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:111`](../../../../src/main/TIMEEVNT.PAS#L111) |
-| 9 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 5` | Running | Kind 5 starts with a highlighted news item at the row position. | `start_threshold = 0`<br>`elapsed = 1` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:120`](../../../../src/main/TIMEEVNT.PAS#L120) |
-| 10 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 6` | Waiting (ElapsedTicks 0) | Kind 6 shows the news and offers the player a building choice. | `start_threshold = 0` | `MONITOR.QueueNewsMessage` `SOUND.DispatchBuildingChoiceForActor` | [`TIMEEVNT.PAS:126`](../../../../src/main/TIMEEVNT.PAS#L126) |
-| 11 | Waiting (ElapsedTicks 0) | tick |  | Waiting (ElapsedTicks 0) | Outside the window, or the roll failed: the row keeps waiting. |  |  | [`TIMEEVNT.PAS:52`](../../../../src/main/TIMEEVNT.PAS#L52) |
-| 12 | Running | tick | `elapsed + 1 == completion_tick && kind == 1` | Past completion | Kind 1 reaches completion: end news and the auction is scheduled. | `elapsed = elapsed + 1` | `MONITOR.QueueNewsMessage` `AUKTION.ScheduleAuction` | [`TIMEEVNT.PAS:140`](../../../../src/main/TIMEEVNT.PAS#L140) |
-| 13 | Running | tick | `elapsed + 1 == completion_tick && kind == 2` | Past completion | Kind 2 reaches completion: the disaster ends and compensation is credited, if a disaster flag is still set. | `elapsed = elapsed + 1` | `SOUND.CreditStormSurgeCompensation` `SOUND.CreditEarthquakeCompensation` `SOUND.FinishOilSpill` | [`TIMEEVNT.PAS:144`](../../../../src/main/TIMEEVNT.PAS#L144) |
-| 14 | Running | tick | `elapsed + 1 == completion_tick && (kind == 3 \|\| kind == 5)` | Waiting (ElapsedTicks 0) | Kinds 3 and 5 schedule their auction and reset to waiting; they can start again only after ArmTimedEvent restores the threshold. | `elapsed = 0` | `AUKTION.ScheduleAuction` | [`TIMEEVNT.PAS:177`](../../../../src/main/TIMEEVNT.PAS#L177) |
-| 15 | Running | tick |  | Running | The event is still in progress. | `elapsed = elapsed + 1` |  | [`TIMEEVNT.PAS:133`](../../../../src/main/TIMEEVNT.PAS#L133) |
-| 16 | Past completion | tick |  | Past completion | The counter keeps rising every tick; CompletionTick is not hit again. | `elapsed = elapsed + 1` |  | [`TIMEEVNT.PAS:133`](../../../../src/main/TIMEEVNT.PAS#L133) |
+| 0 | any state | tick | `lan_match` | same state | In a LAN match the experimental build skips the whole event clock. |  |  | [`TIMEEVNT.PAS:48`](../../../../src/main/TIMEEVNT.PAS#L48) |
+| 1 | Waiting (ElapsedTicks 0) | load |  | Waiting (ElapsedTicks 0) | Loading the row from ereignis.dat replaces all its fields. |  | `AllocateAndLoadTimedEvents` | [`TIMEEVNT.PAS:258`](../../../../src/main/TIMEEVNT.PAS#L258) |
+| 2 | Waiting (ElapsedTicks 0) | arm |  | Waiting (ElapsedTicks 0) | Arming makes the next in-window roll succeed for sure and stores the amount, name pair and map position for the news text. | `start_threshold = 262140` |  | [`TIMEEVNT.PAS:33`](../../../../src/main/TIMEEVNT.PAS#L33) |
+| 3 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 0` | Waiting (ElapsedTicks 0) | Kind 0 starts: news item and an auction offer; the row stays at ElapsedTicks 0 but its threshold is spent. | `start_threshold = 0` | `MONITOR.QueueNewsMessage` `AUKTION.ScheduleAuction` | [`TIMEEVNT.PAS:66`](../../../../src/main/TIMEEVNT.PAS#L66) |
+| 4 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 1` | Running | Kind 1 starts: the news item appears and the countdown to the auction begins. | `start_threshold = 0`<br>`elapsed = 1` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:74`](../../../../src/main/TIMEEVNT.PAS#L74) |
+| 5 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 2 && disasters_enabled` | Running | Kind 2 starts a disaster when disasters are enabled; the storm surge, earthquake or oil spill flag is raised. | `start_threshold = 0`<br>`elapsed = 1` | `SOUND.ApplyStormSurge` `SOUND.BeginEarthquake` `SOUND.BeginOilSpill` `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:79`](../../../../src/main/TIMEEVNT.PAS#L79) |
+| 6 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 2` | Waiting (ElapsedTicks 0) | Kind 2 wins the roll with disasters disabled: nothing is shown but the threshold is cleared, so the disaster is lost for this game. | `start_threshold = 0` |  | [`TIMEEVNT.PAS:77`](../../../../src/main/TIMEEVNT.PAS#L77) |
+| 7 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 3` | Running | Kind 3 starts with news at the row's own map position. | `start_threshold = 0`<br>`elapsed = 1` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:110`](../../../../src/main/TIMEEVNT.PAS#L110) |
+| 8 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 4` | Waiting (ElapsedTicks 0) | Kind 4 shows a news item only. | `start_threshold = 0` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:113`](../../../../src/main/TIMEEVNT.PAS#L113) |
+| 9 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 5` | Running | Kind 5 starts with a highlighted news item at the row position. | `start_threshold = 0`<br>`elapsed = 1` | `MONITOR.QueueNewsMessage` | [`TIMEEVNT.PAS:122`](../../../../src/main/TIMEEVNT.PAS#L122) |
+| 10 | Waiting (ElapsedTicks 0) | tick | `in_window && roll < start_threshold && kind == 6` | Waiting (ElapsedTicks 0) | Kind 6 shows the news and offers the player a building choice. | `start_threshold = 0` | `MONITOR.QueueNewsMessage` `SOUND.DispatchBuildingChoiceForActor` | [`TIMEEVNT.PAS:128`](../../../../src/main/TIMEEVNT.PAS#L128) |
+| 11 | Waiting (ElapsedTicks 0) | tick |  | Waiting (ElapsedTicks 0) | Outside the window, or the roll failed: the row keeps waiting. |  |  | [`TIMEEVNT.PAS:54`](../../../../src/main/TIMEEVNT.PAS#L54) |
+| 12 | Running | tick | `elapsed + 1 == completion_tick && kind == 1` | Past completion | Kind 1 reaches completion: end news and the auction is scheduled. | `elapsed = elapsed + 1` | `MONITOR.QueueNewsMessage` `AUKTION.ScheduleAuction` | [`TIMEEVNT.PAS:142`](../../../../src/main/TIMEEVNT.PAS#L142) |
+| 13 | Running | tick | `elapsed + 1 == completion_tick && kind == 2` | Past completion | Kind 2 reaches completion: the disaster ends and compensation is credited, if a disaster flag is still set. | `elapsed = elapsed + 1` | `SOUND.CreditStormSurgeCompensation` `SOUND.CreditEarthquakeCompensation` `SOUND.FinishOilSpill` | [`TIMEEVNT.PAS:146`](../../../../src/main/TIMEEVNT.PAS#L146) |
+| 14 | Running | tick | `elapsed + 1 == completion_tick && (kind == 3 \|\| kind == 5)` | Waiting (ElapsedTicks 0) | Kinds 3 and 5 schedule their auction and reset to waiting; they can start again only after ArmTimedEvent restores the threshold. | `elapsed = 0` | `AUKTION.ScheduleAuction` | [`TIMEEVNT.PAS:179`](../../../../src/main/TIMEEVNT.PAS#L179) |
+| 15 | Running | tick |  | Running | The event is still in progress. | `elapsed = elapsed + 1` |  | [`TIMEEVNT.PAS:135`](../../../../src/main/TIMEEVNT.PAS#L135) |
+| 16 | Past completion | tick |  | Past completion | The counter keeps rising every tick; CompletionTick is not hit again. | `elapsed = elapsed + 1` |  | [`TIMEEVNT.PAS:135`](../../../../src/main/TIMEEVNT.PAS#L135) |
 
 ## Events
 
@@ -76,7 +76,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | `load` | AllocateAndLoadTimedEvents | Game start: the row is read from ereignis.dat, including its threshold, window and elapsed fields. |
 | `arm` | ArmTimedEvent | Game code (building auction, company liquidation, money milestones) arms the row so its next in-window roll is certain. |
-| `tick` | AdvanceTimedEvents | One step of the island clock; SCHIRM.PAS:1382 calls it from the main timer. |
+| `tick` | AdvanceTimedEvents | One step of the island clock; SCHIRM.PAS:1379 calls it from the main timer. |
 
 ## Variables
 
@@ -86,7 +86,7 @@ stateDiagram-v2
 | `start_threshold` | internal | int | 0 | 0.. | Row field StartThreshold: the start roll succeeds when Random(65000)+1 is below it. 0 never starts; ArmTimedEvent writes 0x3FFFC, which always starts. |
 | `roll` | input | int | 32500 | 1..65000 | The value Random(65000)+1 drawn by RandomRollBelowThreshold this tick. |
 | `in_window` | input | bool | 1 |  | FirstStartTick <= EventClockStorage <= LastStartTick: the island clock lies in the row's start window. |
-| `disasters_enabled` | input | bool | 1 |  | GameFeatureFlags[5]: disasters are switched on for this game. A kind 2 row that wins its roll without it is consumed silently. |
+| `disasters_enabled` | input | bool | 1 |  | GameFeatureFlags.Disasters: disasters are switched on for this game. A kind 2 row that wins its roll without it is consumed silently. |
 | `elapsed` | output | int | 0 | 0.. | Row field ElapsedTicks: 0 while waiting, then the ticks since the event started. |
 | `completion_tick` | input | int | 10 | 1.. | Row field CompletionTick: the elapsed tick at which the end action runs. |
 | `lan_match` | input | bool | 0 |  | Experimental PLUS build only: LanMatch is set and AdvanceTimedEvents returns at once. Always 0 in retail. |
@@ -107,8 +107,8 @@ stateDiagram-v2
 
 ## Notes
 
-- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit.
+- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1379); PLUS adds only the LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:108). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
-- LoadTimedEventsFromFile (TIMEEVNT.PAS:192) reads the same row format from another path; the caller is outside this slice.
-- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:312).
+- LoadTimedEventsFromFile (TIMEEVNT.PAS:194) reads the same row format from another path; the caller is outside this slice.
+- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:314).

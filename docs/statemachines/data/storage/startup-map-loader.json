@@ -124,7 +124,7 @@
   "transitions": [
     {
       "to": "choosing",
-      "src": "LADEN.PAS:304",
+      "src": "LADEN.PAS:286",
       "doc": "Reset the cache flag, scan the map directory and show the picker.",
       "from": "idle",
       "event": "open",
@@ -135,7 +135,7 @@
     },
     {
       "to": "queued",
-      "src": "LADEN.PAS:267",
+      "src": "LADEN.PAS:249",
       "doc": "Append the map extension, hide the start form and close the picker after enabling a one-millisecond timer.",
       "from": "choosing",
       "event": "accept",
@@ -152,7 +152,7 @@
     },
     {
       "to": "choosing",
-      "src": "LADEN.PAS:151",
+      "src": "LADEN.PAS:141",
       "doc": "Ignore load activation while the selection is invalid.",
       "from": "choosing",
       "event": "accept",
@@ -160,7 +160,7 @@
     },
     {
       "to": "idle",
-      "src": "LADEN.PAS:142",
+      "src": "LADEN.PAS:132",
       "doc": "Re-enable the start form and free the picker through its close callback.",
       "from": "choosing",
       "event": "cancel",

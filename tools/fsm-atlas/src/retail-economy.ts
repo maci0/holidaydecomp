@@ -81,14 +81,14 @@ export function retail(m: Machine): Machine | null {
         if (edge.event === "new-game") {
           edge.to = "clearing";
           edge.doc = "Start clearing both accounting years for a new game.";
-          edge.src = "GELDMENU.PAS:1201";
+          edge.src = "GELDMENU.PAS:1198";
           delete edge.actions;
         }
       }
       m.transitions.push({
         from: "clearing", to: "tracking", actions: ["current = 0", "previous = 0"],
         doc: "Zero the current and previous accounting rows and return to tracking.",
-        src: "GELDMENU.PAS:1206",
+        src: "GELDMENU.PAS:1203",
       });
       break;
     }

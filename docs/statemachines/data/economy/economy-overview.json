@@ -104,28 +104,28 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1398"
+      "src": "SCHIRM.PAS:1395"
     },
     {
       "from": "accounting-tick",
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2192"
+      "src": "ABRECHNE.PAS:2092"
     },
     {
       "from": "idle",
       "to": "auction-lifecycle",
       "event": "to-auction-lifecycle",
       "doc": "A timed event in TIMEEVNT calls ScheduleAuction for a landmark, resort or bankrupt rival.",
-      "src": "AUKTION.PAS:301"
+      "src": "AUKTION.PAS:276"
     },
     {
       "from": "auction-lifecycle",
       "to": "idle",
       "event": "done",
       "doc": "Auction window has finished its step and control returns to the caller.",
-      "src": "AUKTION.PAS:236"
+      "src": "AUKTION.PAS:202"
     },
     {
       "from": "idle",
@@ -139,21 +139,21 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1409"
+      "src": "GELDMENU.PAS:1406"
     },
     {
       "from": "idle",
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:2053"
+      "src": "ABRECHNE.PAS:1961"
     },
     {
       "from": "finance-ledger",
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1251"
+      "src": "GELDMENU.PAS:1248"
     }
   ],
   "notes": [

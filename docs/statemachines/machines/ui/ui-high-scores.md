@@ -52,26 +52,26 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | show-scores |  | Visible | Initialize and show the scores form with its default return flag cleared. | `fromOptions = 0` | `InitializeHighScoreWindow` `RedrawHighScoreRows` | [`HIGHSCOR.PAS:766`](../../../../src/main/HIGHSCOR.PAS#L766) |
+| 0 | Hidden | show-scores |  | Visible | Initialize and show the scores form with its default return flag cleared. | `fromOptions = 0` | `InitializeHighScoreWindow` `RedrawHighScoreRows` | [`HIGHSCOR.PAS:760`](../../../../src/main/HIGHSCOR.PAS#L760) |
 | 1 | Hidden | show-from-options |  | Visible | Show scores and remember that closing returns input to Options. | `fromOptions = 1` | `HIGHSCOR.ShowHighScoreWindow` | [`OPTIONEN.PAS:241`](../../../../src/main/OPTIONEN.PAS#L241) |
-| 2 | Visible | category-1 |  | Visible | Select category 1, clear the other toggles and redraw the rows. | `category = 1` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:298`](../../../../src/main/HIGHSCOR.PAS#L298) |
-| 3 | Visible | category-2 |  | Visible | Select category 2, clear the other toggles and redraw the rows. | `category = 2` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:325`](../../../../src/main/HIGHSCOR.PAS#L325) |
-| 4 | Visible | category-3 |  | Visible | Select category 3, clear the other toggles and redraw the rows. | `category = 3` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:352`](../../../../src/main/HIGHSCOR.PAS#L352) |
-| 5 | Visible | category-4 |  | Visible | Select category 4, clear the other toggles and redraw the rows. | `category = 4` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:379`](../../../../src/main/HIGHSCOR.PAS#L379) |
-| 6 | Visible | category-5 |  | Visible | Select category 5, clear the other toggles and redraw the rows. | `category = 5` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:406`](../../../../src/main/HIGHSCOR.PAS#L406) |
-| 7 | Visible | category-6 |  | Visible | Select category 6, clear the other toggles and redraw the rows. | `category = 6` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:433`](../../../../src/main/HIGHSCOR.PAS#L433) |
-| 8 | Visible | category-8 | `expanded` | Visible | Select category 8, clear the other toggles and redraw the rows. | `category = 8` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:454`](../../../../src/main/HIGHSCOR.PAS#L454) |
-| 9 | Visible | category-9 | `expanded` | Visible | Select category 9, clear the other toggles and redraw the rows. | `category = 9` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:474`](../../../../src/main/HIGHSCOR.PAS#L474) |
-| 10 | Visible | category-10 | `expanded` | Visible | Select category 10, clear the other toggles and redraw the rows. | `category = 10` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:494`](../../../../src/main/HIGHSCOR.PAS#L494) |
-| 11 | Visible | category-11 | `expanded` | Visible | Select category 11, clear the other toggles and redraw the rows. | `category = 11` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:514`](../../../../src/main/HIGHSCOR.PAS#L514) |
-| 12 | Visible | category-12 | `expanded` | Visible | Select category 12, clear the other toggles and redraw the rows. | `category = 12` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:534`](../../../../src/main/HIGHSCOR.PAS#L534) |
-| 13 | Visible | category-13 | `expanded` | Visible | Select category 13, clear the other toggles and redraw the rows. | `category = 13` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:554`](../../../../src/main/HIGHSCOR.PAS#L554) |
-| 14 | Visible | category-0 |  | Visible | Select category 0, clear the other toggles and redraw the rows. | `category = 0` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:582`](../../../../src/main/HIGHSCOR.PAS#L582) |
-| 15 | Visible | clear-category |  | Visible | Clear ten entries for the selected category, write the files and redraw scores. |  | `WriteHighScoreFiles` `RedrawHighScoreRows` | [`HIGHSCOR.PAS:226`](../../../../src/main/HIGHSCOR.PAS#L226) |
-| 16 | Visible | back | `fromOptions` | Hidden | Hide scores, restore Options and release the score window bitmaps. | `fromOptions = 0` | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:186`](../../../../src/main/HIGHSCOR.PAS#L186) |
-| 17 | Visible | back | `!fromOptions` | Hidden | Hide scores, enable the ending form and release score window bitmaps. |  | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:186`](../../../../src/main/HIGHSCOR.PAS#L186) |
-| 18 | Visible | close-scores | `fromOptions` | Hidden | Hide scores, restore Options and release the score window bitmaps. | `fromOptions = 0` | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:195`](../../../../src/main/HIGHSCOR.PAS#L195) |
-| 19 | Visible | close-scores | `!fromOptions` | Hidden | Hide scores, enable the ending form and release score window bitmaps. |  | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:195`](../../../../src/main/HIGHSCOR.PAS#L195) |
+| 2 | Visible | category-1 |  | Visible | Select category 1, clear the other toggles and redraw the rows. | `category = 1` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:292`](../../../../src/main/HIGHSCOR.PAS#L292) |
+| 3 | Visible | category-2 |  | Visible | Select category 2, clear the other toggles and redraw the rows. | `category = 2` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:319`](../../../../src/main/HIGHSCOR.PAS#L319) |
+| 4 | Visible | category-3 |  | Visible | Select category 3, clear the other toggles and redraw the rows. | `category = 3` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:346`](../../../../src/main/HIGHSCOR.PAS#L346) |
+| 5 | Visible | category-4 |  | Visible | Select category 4, clear the other toggles and redraw the rows. | `category = 4` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:373`](../../../../src/main/HIGHSCOR.PAS#L373) |
+| 6 | Visible | category-5 |  | Visible | Select category 5, clear the other toggles and redraw the rows. | `category = 5` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:400`](../../../../src/main/HIGHSCOR.PAS#L400) |
+| 7 | Visible | category-6 |  | Visible | Select category 6, clear the other toggles and redraw the rows. | `category = 6` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:427`](../../../../src/main/HIGHSCOR.PAS#L427) |
+| 8 | Visible | category-8 | `expanded` | Visible | Select category 8, clear the other toggles and redraw the rows. | `category = 8` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:448`](../../../../src/main/HIGHSCOR.PAS#L448) |
+| 9 | Visible | category-9 | `expanded` | Visible | Select category 9, clear the other toggles and redraw the rows. | `category = 9` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:468`](../../../../src/main/HIGHSCOR.PAS#L468) |
+| 10 | Visible | category-10 | `expanded` | Visible | Select category 10, clear the other toggles and redraw the rows. | `category = 10` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:488`](../../../../src/main/HIGHSCOR.PAS#L488) |
+| 11 | Visible | category-11 | `expanded` | Visible | Select category 11, clear the other toggles and redraw the rows. | `category = 11` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:508`](../../../../src/main/HIGHSCOR.PAS#L508) |
+| 12 | Visible | category-12 | `expanded` | Visible | Select category 12, clear the other toggles and redraw the rows. | `category = 12` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:528`](../../../../src/main/HIGHSCOR.PAS#L528) |
+| 13 | Visible | category-13 | `expanded` | Visible | Select category 13, clear the other toggles and redraw the rows. | `category = 13` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:548`](../../../../src/main/HIGHSCOR.PAS#L548) |
+| 14 | Visible | category-0 |  | Visible | Select category 0, clear the other toggles and redraw the rows. | `category = 0` | `RedrawHighScoreRows` | [`HIGHSCOR.PAS:576`](../../../../src/main/HIGHSCOR.PAS#L576) |
+| 15 | Visible | clear-category |  | Visible | Clear ten entries for the selected category, write the files and redraw scores. |  | `WriteHighScoreFiles` `RedrawHighScoreRows` | [`HIGHSCOR.PAS:220`](../../../../src/main/HIGHSCOR.PAS#L220) |
+| 16 | Visible | back | `fromOptions` | Hidden | Hide scores, restore Options and release the score window bitmaps. | `fromOptions = 0` | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:180`](../../../../src/main/HIGHSCOR.PAS#L180) |
+| 17 | Visible | back | `!fromOptions` | Hidden | Hide scores, enable the ending form and release score window bitmaps. |  | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:180`](../../../../src/main/HIGHSCOR.PAS#L180) |
+| 18 | Visible | close-scores | `fromOptions` | Hidden | Hide scores, restore Options and release the score window bitmaps. | `fromOptions = 0` | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:189`](../../../../src/main/HIGHSCOR.PAS#L189) |
+| 19 | Visible | close-scores | `!fromOptions` | Hidden | Hide scores, enable the ending form and release score window bitmaps. |  | `HideHighScoreWindow` `ReleaseHighScoreWindowBitmaps` | [`HIGHSCOR.PAS:189`](../../../../src/main/HIGHSCOR.PAS#L189) |
 
 ## Events
 

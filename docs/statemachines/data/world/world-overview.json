@@ -92,7 +92,7 @@
     {
       "from": "entry-points",
       "to": "map-tool-dispatch-en",
-      "src": "SCHIRM.PAS:967",
+      "src": "SCHIRM.PAS:968",
       "doc": "World tools are applied from the main map interaction.",
       "event": "apply-map-tool",
       "calls": [
@@ -102,7 +102,7 @@
     {
       "from": "entry-points",
       "to": "ai-planning",
-      "src": "ABRECHNE.PAS:2058",
+      "src": "ABRECHNE.PAS:1966",
       "doc": "The accounting phase can advance one computer opponent.",
       "event": "run-ai-task",
       "calls": [
@@ -129,14 +129,14 @@
     {
       "from": "map-tool-dispatch-en",
       "to": "entry-points",
-      "src": "SCHIRM.PAS:967",
+      "src": "SCHIRM.PAS:968",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
     {
       "from": "ai-planning",
       "to": "entry-points",
-      "src": "ABRECHNE.PAS:2058",
+      "src": "ABRECHNE.PAS:1966",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -150,7 +150,7 @@
     {
       "from": "entry-points",
       "to": "oil-spill-picking",
-      "src": "TIMEEVNT.PAS:95",
+      "src": "TIMEEVNT.PAS:97",
       "doc": "A terrain event triggers coastal oil placement and later cleanup.",
       "event": "begin-oil-spill",
       "calls": [
@@ -160,7 +160,7 @@
     {
       "from": "oil-spill-picking",
       "to": "entry-points",
-      "src": "TIMEEVNT.PAS:95",
+      "src": "TIMEEVNT.PAS:97",
       "doc": "Return to the atlas operation selection after inspecting the operation.",
       "event": "return"
     },

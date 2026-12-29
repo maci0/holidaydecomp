@@ -47,14 +47,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Ready | attempt | `candidate` | Source | A usable candidate lets the generator try to place its source pair. |  | `ChooseRiverSourceCandidate` | [`MAP.PAS:3182`](../../../../src/main/MAP.PAS#L3182) |
-| 1 | Ready | attempt | `!candidate` | Finished | Skip this river when source selection finds no candidate. |  | `ChooseRiverSourceCandidate` | [`MAP.PAS:3182`](../../../../src/main/MAP.PAS#L3182) |
-| 2 | Source | place | `result == 0` | Channel | Begin downstream extension when source placement succeeds. |  | `PlaceRiverSourcePair` | [`MAP.PAS:3185`](../../../../src/main/MAP.PAS#L3185) |
-| 3 | Source | place | `result != 0` | Finished | Return after a source placement failure. |  | `PlaceRiverSourcePair` | [`MAP.PAS:3185`](../../../../src/main/MAP.PAS#L3185) |
-| 4 | Channel | advance | `result == 0 && height != 0` | Channel | Keep extending while the downstream cell is above zero. |  | `AdvanceRiverOneTile` `GetMaxCellHeight` | [`MAP.PAS:3189`](../../../../src/main/MAP.PAS#L3189) |
-| 5 | Channel | advance | `result == 0 && height == 0` | Finished | Keep the channel when it reaches zero height without error. |  | `AdvanceRiverOneTile` `GetMaxCellHeight` | [`MAP.PAS:3189`](../../../../src/main/MAP.PAS#L3189) |
-| 6 | Channel | advance | `result != 0` | Discard | A failed advance requires erasing the channel, even at zero height. |  | `AdvanceRiverOneTile` `GetMaxCellHeight` | [`MAP.PAS:3190`](../../../../src/main/MAP.PAS#L3190) |
-| 7 | Discard | automatic |  | Finished | Erase the failed river using the cell and direction left by the advance. |  | `EraseFailedRiver` | [`MAP.PAS:3191`](../../../../src/main/MAP.PAS#L3191) |
+| 0 | Ready | attempt | `candidate` | Source | A usable candidate lets the generator try to place its source pair. |  | `ChooseRiverSourceCandidate` | [`MAP.PAS:3198`](../../../../src/main/MAP.PAS#L3198) |
+| 1 | Ready | attempt | `!candidate` | Finished | Skip this river when source selection finds no candidate. |  | `ChooseRiverSourceCandidate` | [`MAP.PAS:3198`](../../../../src/main/MAP.PAS#L3198) |
+| 2 | Source | place | `result == 0` | Channel | Begin downstream extension when source placement succeeds. |  | `PlaceRiverSourcePair` | [`MAP.PAS:3201`](../../../../src/main/MAP.PAS#L3201) |
+| 3 | Source | place | `result != 0` | Finished | Return after a source placement failure. |  | `PlaceRiverSourcePair` | [`MAP.PAS:3201`](../../../../src/main/MAP.PAS#L3201) |
+| 4 | Channel | advance | `result == 0 && height != 0` | Channel | Keep extending while the downstream cell is above zero. |  | `AdvanceRiverOneTile` `GetMaxCellHeight` | [`MAP.PAS:3205`](../../../../src/main/MAP.PAS#L3205) |
+| 5 | Channel | advance | `result == 0 && height == 0` | Finished | Keep the channel when it reaches zero height without error. |  | `AdvanceRiverOneTile` `GetMaxCellHeight` | [`MAP.PAS:3205`](../../../../src/main/MAP.PAS#L3205) |
+| 6 | Channel | advance | `result != 0` | Discard | A failed advance requires erasing the channel, even at zero height. |  | `AdvanceRiverOneTile` `GetMaxCellHeight` | [`MAP.PAS:3206`](../../../../src/main/MAP.PAS#L3206) |
+| 7 | Discard | automatic |  | Finished | Erase the failed river using the cell and direction left by the advance. |  | `EraseFailedRiver` | [`MAP.PAS:3207`](../../../../src/main/MAP.PAS#L3207) |
 
 ## Events
 

@@ -6,30 +6,30 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ## Findings
 
-- [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) · Rival resorts renovate for free at the new year (ABRECHNE.PAS:2089 charges only the player).
-- [Auction lifecycle](machines/economy/auction-lifecycle.md) · Escape, Space, or Alt+F4 during the hammer delay settles the lot twice (AUKTION.PAS:651, 998): CloseAuctionWindow sets Timer1.Tag := 1 without disabling Timer1, so ResolveAuctionWithComputerBid settles once and Timer1Timer settles again.
+- [Annual accounting rollover](machines/economy/accounting-annual-rollover.md) · Rival resorts renovate for free at the new year (ABRECHNE.PAS:1992 charges only the player).
+- [Auction lifecycle](machines/economy/auction-lifecycle.md) · Escape, Space, or Alt+F4 during the hammer delay settles the lot twice (AUKTION.PAS:647, 1005): CloseAuctionWindow sets Timer1.Tag := 1 without disabling Timer1, so ResolveAuctionWithComputerBid settles once and Timer1Timer settles again.
 
 ## Notes and unverified parts
 
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
-- Retail: line numbers cite the {$IFDEF EXPANDED} case of 1997 (BACKGROU.PAS:213-760). The case of the German game of 1996 (BACKGROU.PAS:761-771) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:761) and goes 420 -> 422 (BACKGROU.PAS:761) instead of 420 -> 100.
+- Retail: line numbers cite the {$IFDEF EXPANDED} case of 1997 (BACKGROU.PAS:210-755). The case of the German game of 1996 (BACKGROU.PAS:756-766) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:756) and goes 420 -> 422 (BACKGROU.PAS:756) instead of 420 -> 100.
 - Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:143) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
-- The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:271) on the same path. Load dialog internals are out of this slice.
+- The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
 
 ### [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md)
 
-- Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the 1997 builds (SCHLUSS.PAS:783-788). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:711-713).
-- Experimental: WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:919). WIN32 uses AVIPlaybackFinished in Timer1Timer.
+- Retail: the outcome movie for scenarios 8 to 13 (ABFries, ABCamper, ABBBonly, ABPRWund, ABHurry, ABChalle) exists only in the 1997 builds (SCHLUSS.PAS:699-704). Retail PlayQuitMovie sets FilmPlaying := 1 without checking MCI errors (SCHLUSS.PAS:627-629).
+- Experimental: WIN32 PlayQuitMovie checks Open and Play and calls FinishQuit (Application.Terminate) at once if the movie fails; FinishEndingMovie mode 1 calls FinishQuit instead of Halt(0) (SCHLUSS.PAS:835). WIN32 uses AVIPlaybackFinished in Timer1Timer.
 - High score window closing is handled in HIGHSCOR.PAS, outside this slice, so high-scores has no modelled exit.
 - SCHLUSS.PAS also holds the region, child and placement linked lists (CreateRegion, MergeRegions, AddPlacementNode and their save/load). Those are data structures with no state variable and are not part of this machine.
 
 ### [Exit confirmation menu (TEndeform)](machines/app/app-end-menu.md)
 
-- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:195, ENDE.PAS:254); the model folds both into down-cancel.
-- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:355); it runs on every Hide, including the quit path.
-- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:215, ENDE.PAS:282).
+- Region 5 (cancel B, drawn as button 4) behaves exactly like region 1 (ENDE.PAS:192, ENDE.PAS:249); the model folds both into down-cancel.
+- FormHide frees the two bitmaps and calls RestoreWindowEnabledStates (ENDE.PAS:350); it runs on every Hide, including the quit path.
+- The caller that shows TEndeform is outside this slice. Experimental HD builds scale the drag height by UIScale (ENDE.PAS:212, ENDE.PAS:277).
 
 ### [Holiday Island](machines/app/holiday-island.md)
 
@@ -40,13 +40,13 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Retail German and English Win16 builds are the reference. Experimental WIN32 and PLUS builds add a named mutex, /SKIPINTRO, LAN guest start (tag 500 -> 1200) and Application.Terminate in place of Halt(0); child machines list each difference.
 - Pause (app-pause-window) is a child of the mode button bar, not a separate phase, because the main screen stays the active session.
-- The exit menu is shown from the file menu (DATMENU.PAS:764, DATMENU.PAS:789, DATMENU.PAS:1199) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
+- The exit menu is shown from the file menu (DATMENU.PAS:749, DATMENU.PAS:774, DATMENU.PAS:1184) and ShowGameOutcomeMovie is called by game rules; both callers are outside this slice.
 - The path from the map generator button (tag 700) loops inside start-window and is shown in app-startup-sequencer.
 
 ### [HOLIDAY.DPR program block: single instance, form creation, Run](machines/app/app-program-entry.md)
 
-- Retail: the German game of 1996 uses the second uses list (HOLIDAY.DPR:17) and does not call SetErrorMode; the 1997 builds save SetErrorMode($8001) at HOLIDAY.DPR:68 and restore it at HOLIDAY.DPR:116.
-- Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:53-57). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:101) and calls LANGAME.StopLanGame in the finally block.
+- Retail: the German game of 1996 uses the second uses list (HOLIDAY.DPR:17) and does not call SetErrorMode; the 1997 builds save SetErrorMode($8001) at HOLIDAY.DPR:55 and restore it at HOLIDAY.DPR:103.
+- Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:40-44). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:88) and calls LANGAME.StopLanGame in the finally block.
 - The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window.
 
 ### [Island build progress window (TWasNunForm)](machines/app/app-progress-window.md)
@@ -64,28 +64,28 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md)
 
-- TDummyForm is created hidden at HOLIDAY.DPR:85. InitializeDummyCloseImage (DUMMY.PAS:46) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
-- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:496) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
+- TDummyForm is created hidden at HOLIDAY.DPR:72. InitializeDummyCloseImage (DUMMY.PAS:46) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
+- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:492) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.
 
 ### [Pause window](machines/app/app-pause-window.md)
 
 - Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:76) to clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:65).
-- SaveAndDisableOtherWindows(11) (DATEN.PAS:1236) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
+- SaveAndDisableOtherWindows(11) (DATEN.PAS:1234) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
-- Retail: the 1997 builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1630); the German game of 1996 handles only toggles 1 to 6.
+- Retail: the 1997 builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1629); the German game of 1996 handles only toggles 1 to 6.
 - Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:530-554) and Start calls InitializeLanCompanies; those paths are not modelled.
-- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:359, START.PAS:1064).
-- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:142, load at LADEN.PAS:271, which also clears ScenarioModeFlag (LADEN.PAS:272).
+- TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:359, START.PAS:1063).
+- Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254).
 
 ### [Accounting tick](machines/economy/accounting-tick.md)
 
-- Tick counts calls, not days: SCHIRM.PAS:1387-1397 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
+- Tick counts calls, not days: SCHIRM.PAS:1384-1394 advances the calendar every GameSpeedPeriod * 6 ticks and calls DispatchAccountingTick every GameSpeedPeriod * 1 ticks (GameSpeedPeriod 1..20 from GameSpeedSlider 99..80, default 4), giving exactly 6 calls per day (168..186 calls per 28..31-day month) at every speed so all scheduled phases (1..120) always run.
 - The Tick > 12 condition means a month needs at least 13 same-day calls on day 1 to reset; until then Tick keeps counting.
-- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1430.
+- AccountingClock (DayMark, Tick) is written by WriteAccountingStateToFile and read by ReadAccountingStateFromFile from MONITOR.PAS:1416.
 
 ### [Annual accounting rollover](machines/economy/accounting-annual-rollover.md)
 
@@ -95,28 +95,28 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Auction bidding and hammer](machines/economy/auction-hammer.md)
 
 - The bidder variable uses 2 for any rival; the source picks Random(7) + 2.
-- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:678), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:711). The model lets a stroke win.
+- In the source the stroke and the rival bid can happen on the same tick: the stroke is tested first (AUKTION.PAS:674), then a rival bid is tried if Timer1 is still off (AUKTION.PAS:707). The model lets a stroke win.
 - RaiseAuctionBid animates the bidder's paddle with a busy-wait loop on GetTickCount (25 ms steps) while Timer3 is disabled.
 - Rivals do not bid while the player holds a button (PressedRegion <> 0).
 
 ### [Auction lifecycle](machines/economy/auction-lifecycle.md)
 
 - The pass and close-box buttons call ResolveAuctionWithComputerBid on mouse-down and CloseAuctionWindow on mouse-up, so the lot can go to a rival even if the player releases outside the button.
-- Timer1Timer always calls SettleWinningAuctionBid; CloseAuctionWindow sets Timer1.Tag := 1 (AUKTION.PAS:218) and disables Timer3, never Timer1. FormKeyDown (AUKTION.PAS:998) handles Escape, Space and Alt+F4 without checking Timer1.Enabled (unlike knopfimageMouseDown), calling CloseAuctionWindow and ResolveAuctionWithComputerBid; when Timer1 subsequently fires, it skips CloseAuctionWindow (Tag = 1) and calls SettleWinningAuctionBid a second time on the updated Auction.Bidder and Auction.Amounts[0].
+- Timer1Timer always calls SettleWinningAuctionBid; CloseAuctionWindow sets Timer1.Tag := 1 (AUKTION.PAS:184) and disables Timer3, never Timer1. FormKeyDown (AUKTION.PAS:1005) handles Escape, Space and Alt+F4 without checking Timer1.Enabled (unlike knopfimageMouseDown), calling CloseAuctionWindow and ResolveAuctionWithComputerBid; when Timer1 subsequently fires, it skips CloseAuctionWindow (Tag = 1) and calls SettleWinningAuctionBid a second time on the updated Auction.Bidder and Auction.Amounts[0].
 - ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.
 - Bid window scaling under {$IFDEF HD} is experimental only.
-- The expanded German game (ERWEITERT) draws a rival's bid budget in 20 steps instead of 1000 (BAUEN.PAS:205).
+- The expanded German game (ERWEITERT) draws a rival's bid budget in 20 steps instead of 1000 (BAUEN.PAS:151).
 
 ### [Auction settlement](machines/economy/auction-settlement.md)
 
-- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:444) does not run. Because ABRECHNE.PAS:1972 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
+- When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:432) does not run. Because ABRECHNE.PAS:1880 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.
 - The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.
 - Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break.
 
 ### [Finance actions tab](machines/economy/finance-actions.md)
 
 - RenovationCycles is a typed constant in GELDMENU.INC (DS 0x3294 and 0x329A): Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
-- The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2085.
+- The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:1988.
 - The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:337).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.
@@ -125,14 +125,14 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - History graphs 2..5: balance minus loan balance, ComputeActorNetWorth, class-zero count (max rounded to even), rating. Graphs 2 and 3 keep a symmetric min/max around zero.
 - Scenario wins 2 and 6 use SumRecentFinanceHistory over these buffers.
-- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1440.
+- Window state, including the buffers, is saved by WriteFinanceWindowState and read back from MONITOR.PAS:1426.
 - One ring buffer is modelled; the source keeps one count and first per graph, all advanced together.
 
 ### [Finance window](machines/economy/finance-window.md)
 
 - Opened from MODEBAR.PAS:239 as mode button 4; closed from MODEBAR.PAS:183 when toggled off.
 - Left and Right step through FinanceModeTables.PreviousMode/NextMode and always call SetFinanceViewMode, even to the same tab.
-- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1644).
+- Keys not handled here go to THauptschirm.FormKeyDown (GELDMENU.PAS:1641).
 - What each tab 1..5 draws (graphs, tables) is drawing code not modelled here; the history sampling is in finance-ledger.
 
 ### [Holiday Island economy overview](machines/economy/economy-overview.md)
@@ -155,8 +155,8 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Scenario outcome check](machines/economy/scenario-outcome-check.md)
 
-- Win conditions by ScenarioStateFlags[0] (HasPlayerWonScenario, ABRECHNE.PAS:249): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. EXPANDED adds 8..13.
-- Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:293): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and EXPANDED 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].
+- Win conditions by ScenarioStateFlags.ActiveScenarioIndex (HasPlayerWonScenario, ABRECHNE.PAS:210): 0 year 2056; 1 net worth >= 50000000; 2 recent finance history sum >= 120000; 3 all seven rivals bankrupt and the player not; 4 class-zero counts above fee 320 >= 4000; 5 surf rental quantity >= 4000; 6 history sum >= 12000 and weighted region score > 70; 7 year >= 2001 or net worth >= 1000000. EXPANDED adds 8..13.
+- Loss conditions (HasPlayerLostScenario, ABRECHNE.PAS:253): a fixed year (2017, 2027, 2007, ...) or, for 0, 7 and EXPANDED 10 and 12, the player's bankruptcy (net worth below -LoanLimit and a negative previous-year total), which also sets BankruptcyEventIssuedBytes[1].
 - Scenario 0 (free play) wins only in 2056; its loss is bankruptcy.
 - The LAN branch is PLUS only (experimental).
 
@@ -178,7 +178,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Projected map rectangle redraw](machines/media/map-rect-redraw.md)
 
-- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1114.
+- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1098.
 
 ### [Shared MIDI playlist](machines/media/english-midi-playlist.md)
 
@@ -270,29 +270,29 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Animated actor slot](machines/objects/actor-slot-lifecycle.md)
 
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
-- Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1547), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:689) and the whale are inside it and freeze when animations are off.
-- Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1592).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1224). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1917); see plane-landing and road-traffic-step.
-- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:364). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1429).
+- Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1532), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:668) and the whale are inside it and freeze when animations are off.
+- Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1577).
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1223). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1898); see plane-landing and road-traffic-step.
+- The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:329). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1426).
 
 ### [Company bank loan](machines/objects/company-loan.md)
 
-- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:134); the simulator does not model the saturation.
-- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:151) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:51-53) keeps part of the cash while the loan drops by the full step.
-- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:129), and GetActorBalance reports 100000000 so repayment always passes the cash check.
+- AdjustActorBalance saturates at MaxLongInt and MinLongInt (WORLDOBJ.PAS:129); the simulator does not model the saturation.
+- The difficulty refund in AdjustActorBalance (WORLDOBJ.PAS:146) applies to every negative amount for AI companies, so an AI repaying a loan on EconomyDifficultyNormal (1, refunds Amount div 6) or EconomyDifficultyHard (2, refunds Amount div 3; 0 is EconomyDifficultyEasy with no refund, DATEN.PAS:43-45) keeps part of the cash while the loan drops by the full step.
+- While finance_frozen is set the loan still changes but the cash does not (WORLDOBJ.PAS:124), and GetActorBalance reports 100000000 so repayment always passes the cash check.
 - Retail uses Actor > 1 for the AI test; the experimental PLUS build uses not IsHumanCompany(Actor).
 
 ### [Construction site to finished building](machines/objects/construction-placement.md)
 
-- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:944); not modelled.
+- For AI owners (2..actor count) completion subtracts the building's Capacity from EconomyModelState.CategoryCapacities[Owner, category] (WORLDOBJ.PAS:934); not modelled.
 - How long a placement stays pending is decided by the node walk in ABRECHNE.PAS, outside this slice.
-- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:955).
-- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1092) is not modelled here.
+- The experimental PLUS build also excludes human companies from the capacity update and redraws the full map in LAN matches (WORLDOBJ.PAS:945).
+- Demolition (DemolishTileOrBuilding, WORLDOBJ.PAS:1082) is not modelled here.
 
 ### [Island disaster (storm surge, earthquake, oil spill)](machines/objects/island-disaster.md)
 
-- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:144). Two disasters overlapping is not excluded by this code; the map follows one at a time.
-- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit.
+- The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:146). Two disasters overlapping is not excluded by this code; the map follows one at a time.
+- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1379); PLUS adds only the LanMatch early exit.
 
 ### [Island objects and events](machines/objects/objects-overview.md)
 
@@ -301,7 +301,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Map click tool dispatch](machines/objects/map-tool-dispatch.md)
 
-- The retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:967).
+- The retail editions share MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:968).
 - The actor is always 1, the human company, in every handler.
 - The placement branch passes the cost into PlaceConstruction, which charges it (construction-placement); the simulator does not subtract it here.
 - result values 1 and 2 are symbolic stand-ins; MAP.StatusBuildingInWay's numeric value is not used.
@@ -309,37 +309,37 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1874).
-- EREIGN.PAS:1535 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1299); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1629 that checks runway variants and SabotageRunwaySoap.
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1859).
+- EREIGN.PAS:1518 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1282); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1613 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
-- The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:998); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:992).
-- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1239) holds for both.
+- The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:977); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:971).
+- Retail and experimental builds share this code; the slot size check (EREIGN.PAS:1225) holds for both.
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2222); the simulator folds them into the segment-end transition.
-- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2426), and only for vehicles on screen, so off-screen jams never clear this way.
-- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1227).
-- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1429).
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2203); the simulator folds them into the segment-end transition.
+- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2476), and only for vehicles on screen, so off-screen jams never clear this way.
+- Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1226).
+- The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1426).
 
 ### [Sabotage window (TSabowin)](machines/objects/sabotage-window.md)
 
-- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 94); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:967).
-- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:232).
+- TSabowin exists and is created in every retail build (HOLIDAY.DPR:11, 81); all route map clicks through shared MAPTOOLS.ApplySelectedMapTool (SCHIRM.PAS:968).
+- SaboimageMouseUp returns early for non-left buttons without clearing PressedControlIndex (SABOTAGE.PAS:227).
 - The {$IFDEF HD} branches (scaled canvas, UIScale) belong to the experimental HD builds.
 
 ### [Timed island event (ereignis.dat row)](machines/objects/timed-event-row.md)
 
-- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit.
+- The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1379); PLUS adds only the LanMatch early exit.
 - RandomRollBelowThreshold is Random(65000)+1 < Threshold (DUMMY.PAS:108). The armed value 0x3FFFC therefore always wins; threshold 0 never does.
 - Kinds 0, 4 and 6 leave ElapsedTicks at 0 with threshold 0, so they stay in waiting but cannot fire again unless re-armed or reloaded.
-- LoadTimedEventsFromFile (TIMEEVNT.PAS:192) reads the same row format from another path; the caller is outside this slice.
-- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:312).
+- LoadTimedEventsFromFile (TIMEEVNT.PAS:194) reads the same row format from another path; the caller is outside this slice.
+- Saved games store the whole table, EventClockStorage and the saved window position (TIMEEVNT.PAS:314).
 
 ### [Whale actor](machines/objects/whale-actor.md)
 
-- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:725).
-- On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:709).
+- The probe direction is Rotations.Steps[DATEN.MapFacing], so the whale's heading depends on the current view rotation (OBJEKT.PAS:704).
+- On removal the code clears the tile state after RemoveActorSlot, using the slot's tile fields that RemoveActorSlot leaves intact (OBJEKT.PAS:688).
 
 ### [Core game records](machines/storage/core-state-stream.md)
 
@@ -403,7 +403,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Context hint display](machines/ui/ui-context-hints.md)
 
 - The requested kind is an index into the loaded caption table. Callers supply valid indexes. Cursor coordinate clipping is delegated to ShowContextHint.
-- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:93), and STATEIO.PAS:551 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1371).
+- HELP sets DATEN.UnusedHelpSetting to 10 on every request (HELP.PAS:93), and STATEIO.PAS:549 initializes it to 0; no code reads it anywhere, so hints have no timer timeout and stay shown until SCHIRM.AnimationsTimerTimer calls CollapseControlHeight (SCHIRM.PAS:1368).
 
 ### [Credits window lifetime](machines/ui/ui-credits.md)
 
@@ -424,7 +424,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - Each timer event runs the automatic phases once. Context hint hit tests, actor and monitor work, and viewport geometry remain calls.
 - Retail always takes the non-guest paths. The experimental host may skip the entire tick when LAN simulation is paused. Guests skip simulation counters, node scheduling and earthquake effects while retaining local UI and rendering.
 - Status, calendar, accounting and phase counters initialize at zero for simulation. Game speed is supplied as a tick period.
-- The expanded German game (ERWEITERT) also advances the counters while the game is paused for news and the monitor is hidden (SCHIRM.PAS:1376).
+- The expanded German game (ERWEITERT) also advances the counters while the game is paused for news and the monitor is hidden (SCHIRM.PAS:1373).
 
 ### [Main map vertical scrollbar](machines/ui/ui-vertical-scrollbar.md)
 
@@ -475,7 +475,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Map tool dispatch (MAPTOOLS)](machines/world/map-tool-dispatch-en.md)
 
-- SCHIRM.PAS:967 routes every retail build through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:968 routes every retail build through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.
 
 ### [Oil spill location and cleanup](machines/world/oil-spill-picking.md)
 

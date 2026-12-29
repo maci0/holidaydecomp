@@ -113,4 +113,4 @@ stateDiagram-v2
 
 ## Notes
 
-- SCHIRM.PAS:967 routes every retail build through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.
+- SCHIRM.PAS:968 routes every retail build through MAPTOOLS.ApplySelectedMapTool. The next event is a simulator reset between invocations.

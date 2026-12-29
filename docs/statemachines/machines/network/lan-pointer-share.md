@@ -41,12 +41,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && OnMap` | Shown | Send the tile and the place within it. | `Elapsed = 0` | `TLanPeer.Queue` | [`LANPLAY.PAS:1500`](../../../../src/plus/lan/LANPLAY.PAS#L1500) |
-| 1 | Hidden | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && !OnMap` | Hidden | Send nothing while the pointer stays off the map. |  |  | [`LANPLAY.PAS:1493`](../../../../src/plus/lan/LANPLAY.PAS#L1493) |
-| 2 | Shown | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && OnMap && Moved` | Shown | Send the new place. | `Elapsed = 0` | `TLanPeer.Queue` | [`LANPLAY.PAS:1500`](../../../../src/plus/lan/LANPLAY.PAS#L1500) |
-| 3 | Shown | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && OnMap && !Moved` | Shown | Send nothing while the pointer rests. |  |  | [`LANPLAY.PAS:1493`](../../../../src/plus/lan/LANPLAY.PAS#L1493) |
-| 4 | Shown | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && !OnMap` | Hidden | Send an empty message once the pointer leaves the map. | `Elapsed = 0` | `TLanPeer.QueueEmpty` | [`LANPLAY.PAS:1500`](../../../../src/plus/lan/LANPLAY.PAS#L1500) |
-| 5 | any state | frame | `!(Ready && (Along \|\| InTheirView && Elapsed >= 50))` | same state | Wait while the other player would not see it or the last message is under 50 milliseconds old. |  |  | [`LANPLAY.PAS:1496`](../../../../src/plus/lan/LANPLAY.PAS#L1496) |
+| 0 | Hidden | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && OnMap` | Shown | Send the tile and the place within it. | `Elapsed = 0` | `TLanPeer.Queue` | [`LANPLAY.PAS:1582`](../../../../src/plus/lan/LANPLAY.PAS#L1582) |
+| 1 | Hidden | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && !OnMap` | Hidden | Send nothing while the pointer stays off the map. |  |  | [`LANPLAY.PAS:1575`](../../../../src/plus/lan/LANPLAY.PAS#L1575) |
+| 2 | Shown | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && OnMap && Moved` | Shown | Send the new place. | `Elapsed = 0` | `TLanPeer.Queue` | [`LANPLAY.PAS:1582`](../../../../src/plus/lan/LANPLAY.PAS#L1582) |
+| 3 | Shown | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && OnMap && !Moved` | Shown | Send nothing while the pointer rests. |  |  | [`LANPLAY.PAS:1575`](../../../../src/plus/lan/LANPLAY.PAS#L1575) |
+| 4 | Shown | frame | `Ready && (Along \|\| InTheirView && Elapsed >= 50) && !OnMap` | Hidden | Send an empty message once the pointer leaves the map. | `Elapsed = 0` | `TLanPeer.QueueEmpty` | [`LANPLAY.PAS:1582`](../../../../src/plus/lan/LANPLAY.PAS#L1582) |
+| 5 | any state | frame | `!(Ready && (Along \|\| InTheirView && Elapsed >= 50))` | same state | Wait while the other player would not see it or the last message is under 50 milliseconds old. |  |  | [`LANPLAY.PAS:1578`](../../../../src/plus/lan/LANPLAY.PAS#L1578) |
 
 ## Events
 

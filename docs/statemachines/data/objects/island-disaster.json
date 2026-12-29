@@ -55,7 +55,7 @@
     {
       "id": "start",
       "label": "Kind 2 row starts",
-      "doc": "A disaster row won its start roll with GameFeatureFlags[5] set."
+      "doc": "A disaster row won its start roll with GameFeatureFlags.Disasters set."
     },
     {
       "id": "complete",
@@ -100,7 +100,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "A storm surge hits the island.",
-      "src": "TIMEEVNT.PAS:81"
+      "src": "TIMEEVNT.PAS:83"
     },
     {
       "from": "calm",
@@ -114,7 +114,7 @@
         "SOUND.BeginEarthquake"
       ],
       "doc": "An earthquake starts; the window position is remembered so it can be restored.",
-      "src": "TIMEEVNT.PAS:87"
+      "src": "TIMEEVNT.PAS:89"
     },
     {
       "from": "calm",
@@ -128,7 +128,7 @@
         "SOUND.BeginOilSpill"
       ],
       "doc": "A tanker spills oil.",
-      "src": "TIMEEVNT.PAS:94"
+      "src": "TIMEEVNT.PAS:96"
     },
     {
       "from": "storm-surge",
@@ -142,7 +142,7 @@
         "SCHIRM.RedrawMainMap"
       ],
       "doc": "The surge ends and the companies get storm compensation.",
-      "src": "TIMEEVNT.PAS:153"
+      "src": "TIMEEVNT.PAS:155"
     },
     {
       "from": "earthquake",
@@ -155,7 +155,7 @@
         "SOUND.CreditEarthquakeCompensation"
       ],
       "doc": "The quake ends: compensation is paid and the main and news windows move back to their saved places.",
-      "src": "TIMEEVNT.PAS:159"
+      "src": "TIMEEVNT.PAS:161"
     },
     {
       "from": "oil-spill",
@@ -168,11 +168,11 @@
         "SOUND.FinishOilSpill"
       ],
       "doc": "The oil spill is cleaned up.",
-      "src": "TIMEEVNT.PAS:168"
+      "src": "TIMEEVNT.PAS:170"
     }
   ],
   "notes": [
-    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:144). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
-    "The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1382); PLUS adds only the LanMatch early exit."
+    "The end branch dispatches on the row's own StartMessage.Lo, and only if any of the three flags is set (TIMEEVNT.PAS:146). Two disasters overlapping is not excluded by this code; the map follows one at a time.",
+    "The retail editions share TIMEEVNT.AdvanceTimedEvents and TIMEEVNT.ArmTimedEvent (SCHIRM.PAS:1379); PLUS adds only the LanMatch early exit."
   ]
 }

@@ -252,7 +252,7 @@
     {
       "to": "lan-publish",
       "doc": "Publish the world and the figures of the last game ticks.",
-      "src": "LANPLAY.PAS:1585",
+      "src": "LANPLAY.PAS:1667",
       "from": "lan",
       "event": "lan-publish",
       "calls": [
@@ -262,7 +262,7 @@
     {
       "to": "lan-receive",
       "doc": "Receive a state packet on the active guest.",
-      "src": "LANPLAY.PAS:1069",
+      "src": "LANPLAY.PAS:1123",
       "from": "lan",
       "event": "lan-receive",
       "calls": [
@@ -272,7 +272,7 @@
     {
       "to": "lan-action",
       "doc": "Deliver an action of the guest.",
-      "src": "LANPLAY.PAS:1087",
+      "src": "LANPLAY.PAS:1141",
       "from": "lan",
       "event": "lan-action",
       "calls": [
@@ -302,7 +302,7 @@
     {
       "to": "lan-outcome",
       "doc": "Evaluate match outcome from calendar and company finances.",
-      "src": "ABRECHNE.PAS:373",
+      "src": "ABRECHNE.PAS:331",
       "from": "lan",
       "event": "lan-outcome",
       "calls": [
@@ -312,7 +312,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1397",
+      "src": "MONITOR.PAS:1383",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -342,7 +342,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:988",
+      "src": "FRAMES.PAS:989",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [
@@ -352,7 +352,7 @@
     {
       "to": "lan-sound",
       "doc": "The host passes the island's sounds on to the guest.",
-      "src": "WAVEFX.PAS:233",
+      "src": "WAVEFX.PAS:231",
       "from": "lan",
       "event": "lan-sound",
       "calls": [

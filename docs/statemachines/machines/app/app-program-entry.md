@@ -48,12 +48,12 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Executable loaded | launch |  | Single instance check | Retail looks up its own module by DATEN.GameModuleNameChars. |  | `GetModuleHandle` `GetModuleUsage` | [`HOLIDAY.DPR:70`](../../../../src/main/HOLIDAY.DPR#L70) |
-| 1 | Single instance check | automatic | `other_copy && !win32` | Second copy refused | Retail: the usage count is above one, so the begin block is skipped and the program exits. |  |  | [`HOLIDAY.DPR:71`](../../../../src/main/HOLIDAY.DPR#L71) |
-| 2 | Single instance check | automatic | `other_copy && win32` | Second copy refused | Experimental Win32: the 'Holiday Island' mutex already exists, so the new copy halts. |  | `CreateMutex` `CloseHandle` `Halt` | [`HOLIDAY.DPR:59`](../../../../src/main/HOLIDAY.DPR#L59) |
-| 3 | Single instance check | automatic | `!other_copy` | Creating forms | First copy: title 'Holiday Island' is set and the background form is created before installation paths are checked. | `forms_created = 1` | `Application.CreateForm(THintergrund)` `STATEIO.LoadAndValidateInstallationPaths` | [`HOLIDAY.DPR:80`](../../../../src/main/HOLIDAY.DPR#L80) |
-| 4 | Creating forms | automatic |  | Application.Run | Auction, build menu, file menu, dummy, end menu, finance, help, high score, info box, compass, load, monitor, sabotage, main screen, ending, menu and overview map forms are created, then the message loop starts. | `forms_created = 18` | `Application.CreateForm` `Application.Run` | [`HOLIDAY.DPR:106`](../../../../src/main/HOLIDAY.DPR#L106) |
-| 5 | Application.Run | quit |  | Shutdown | The message loop ended and the saved error mode is restored. |  | `SetErrorMode` | [`HOLIDAY.DPR:116`](../../../../src/main/HOLIDAY.DPR#L116) |
+| 0 | Executable loaded | launch |  | Single instance check | Retail looks up its own module by DATEN.GameModuleNameChars. |  | `GetModuleHandle` `GetModuleUsage` | [`HOLIDAY.DPR:57`](../../../../src/main/HOLIDAY.DPR#L57) |
+| 1 | Single instance check | automatic | `other_copy && !win32` | Second copy refused | Retail: the usage count is above one, so the begin block is skipped and the program exits. |  |  | [`HOLIDAY.DPR:58`](../../../../src/main/HOLIDAY.DPR#L58) |
+| 2 | Single instance check | automatic | `other_copy && win32` | Second copy refused | Experimental Win32: the 'Holiday Island' mutex already exists, so the new copy halts. |  | `CreateMutex` `CloseHandle` `Halt` | [`HOLIDAY.DPR:46`](../../../../src/main/HOLIDAY.DPR#L46) |
+| 3 | Single instance check | automatic | `!other_copy` | Creating forms | First copy: title 'Holiday Island' is set and the background form is created before installation paths are checked. | `forms_created = 1` | `Application.CreateForm(THintergrund)` `STATEIO.LoadAndValidateInstallationPaths` | [`HOLIDAY.DPR:67`](../../../../src/main/HOLIDAY.DPR#L67) |
+| 4 | Creating forms | automatic |  | Application.Run | Auction, build menu, file menu, dummy, end menu, finance, help, high score, info box, compass, load, monitor, sabotage, main screen, ending, menu and overview map forms are created, then the message loop starts. | `forms_created = 18` | `Application.CreateForm` `Application.Run` | [`HOLIDAY.DPR:93`](../../../../src/main/HOLIDAY.DPR#L93) |
+| 5 | Application.Run | quit |  | Shutdown | The message loop ended and the saved error mode is restored. |  | `SetErrorMode` | [`HOLIDAY.DPR:103`](../../../../src/main/HOLIDAY.DPR#L103) |
 
 ## Events
 
@@ -78,6 +78,6 @@ stateDiagram-v2
 
 ## Notes
 
-- Retail: the German game of 1996 uses the second uses list (HOLIDAY.DPR:17) and does not call SetErrorMode; the 1997 builds save SetErrorMode($8001) at HOLIDAY.DPR:68 and restore it at HOLIDAY.DPR:116.
-- Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:53-57). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:101) and calls LANGAME.StopLanGame in the finally block.
+- Retail: the German game of 1996 uses the second uses list (HOLIDAY.DPR:17) and does not call SetErrorMode; the 1997 builds save SetErrorMode($8001) at HOLIDAY.DPR:55 and restore it at HOLIDAY.DPR:103.
+- Experimental: WIN32 names the mutex 'Holiday Island', with a ' Plus' suffix in the Plus edition, or 'Holiday Island Plus LAN Guest' for a LAN guest (HOLIDAY.DPR:40-44). PLUS copies Application.Title into every form caption (HOLIDAY.DPR:88) and calls LANGAME.StopLanGame in the finally block.
 - The program ending through SCHLUSS (Halt(0) after the quit movie) does not return through Application.Run in retail; see app-ending-window.
