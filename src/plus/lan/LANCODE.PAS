@@ -1,8 +1,9 @@
 unit LANCODE;
-{ Codes the worlds and figures a LAN host sends. Both sides keep the last world, the last figures and the same statistics,
-  so a message holds only what those do not predict. One routine codes and decodes each part: a decoder ignores the value
-  it is given and returns the one that was sent. Both sides must code the same messages in the same order.
-  The coder's world changes in place, so a message costs as much time as it has changes, and the search for them. }
+{ Codes the worlds and figures a LAN host sends. Both sides keep the last world, the last figures and the same
+  statistics, so a message holds only what those do not predict. One routine codes and decodes each part: a decoder
+  ignores the value it is given and returns the one that was sent. Both sides must code the same messages in the same
+  order. The coder's world changes in place, so a message costs as much time as it has changes, and the search for them.
+  }
 
 {$R-}{$Q-}
 
@@ -60,8 +61,8 @@ type
     Growths: Integer; { rounds of palm growth so far }
     Changes: PLanChanges; { nil if nobody notes them }
     NotesRatings: Boolean; { else these change without notes }
-    { Of a coder's world: how many changes it and the world last coded had when they were alike, and how many worlds came
-      before it. }
+    { Of a coder's world: how many changes it and the world last coded had when they were alike, and how many worlds
+      came before it. }
     AlikeChanges, AlikeOtherChanges, Number: Integer;
     IslandSeed: TLanIslandSeed;
   end;
@@ -148,7 +149,8 @@ type
     Key, Habit: LongWord;
   end;
 
-  TLanFlag = (lfTick, lfHit, lfDay, lfSound, lfTurn, lfAnswered, lfPing, lfTickTime, lfCalendar, lfSea, lfWorld, lfMoved,
+  TLanFlag = (lfTick, lfHit, lfDay, lfSound, lfTurn, lfAnswered, lfPing, lfTickTime, lfCalendar, lfSea, lfWorld,
+    lfMoved,
     lfOnTime, lfStands);
   TLanNumber = (lnTurn, lnAnswered, lnPing, lnTickTime, lnDayTicks, lnDayLength, lnSea, lnTileX, lnTileY);
 
@@ -187,7 +189,8 @@ type
 
     { Compact L2-resident 16-bit probability models: P in [15..65520], Shift = 4. }
     FHashModels: array[0..65535] of Word;
-    FFlagModels: array[Boolean, TLanFlag] of Word; { by whether many ticks came as expected, as in a message without news }
+    FFlagModels: array[Boolean, TLanFlag] of Word;
+      { by whether many ticks came as expected, as in a message without news }
     FHitModels: array[0..LastLanKind, 0..15] of Word;
     FGoneModels: array[0..LastLanKind] of Word;
     FSkipModels: array[0..LastLanKind] of Word;
@@ -310,8 +313,8 @@ type
     function Expects(New: PLanFigures; const Tick: TLanTick): Boolean;
     { New holds the figures after another tick, or is nil after the last one. False then. }
     function CodeTick(New: PLanFigures; var Tick: TLanTick): Boolean;
-    { Moves the figures on by one tick that brings nothing the coder does not expect. The next message takes that back if the
-      host's ticks were others. }
+    { Moves the figures on by one tick that brings nothing the coder does not expect. The next message takes that back
+      if the host's ticks were others. }
     procedure Foresee;
     procedure ForgetForeseen;
     property Foreseen: Integer read FForeseen;
@@ -346,15 +349,16 @@ function LookAlike(const A, B: TLanFigures; const View: TLanView): Boolean;
 function SameBytes(A, B: PChar; Size: Integer): Integer;
 procedure NoteChange(var Changes: TLanChanges; Cell: Integer);
 procedure NoteManyChanges(var Changes: TLanChanges);
-{ Loads code or data into the caches without waiting for it. Between two ticks the game does so much else that little of what
-  a tick needs is left there, and the processor gets many lines at once almost as fast as one. }
+{ Loads code or data into the caches without waiting for it. Between two ticks the game does so much else that little of
+  what a tick needs is left there, and the processor gets many lines at once almost as fast as one. }
 procedure Fetch(P: Pointer; Bytes: Integer);
 { Whether the changes since then are still there. }
 function HasChanges(Changes: PLanChanges; Since: Integer): Boolean;
-{ Lists the cells in which the grids differ, by rising number. When Old had so many changes and New so many, they were alike.
-  World number 0 has no such notes. The later ones each compare another part of the map as well, so that a change which
-  nobody noted does not last. }
-function ListChangedCells(const Old, New: TLanWorld; OldChanges, NewChanges, Number: Integer; var Cells: TLanCells): Integer;
+{ Lists the cells in which the grids differ, by rising number. When Old had so many changes and New so many, they were
+  alike. World number 0 has no such notes. The later ones each compare another part of the map as well, so that a change
+  which nobody noted does not last. }
+function ListChangedCells(const Old, New: TLanWorld; OldChanges, NewChanges, Number: Integer;
+  var Cells: TLanCells): Integer;
 { Data holds a world's parts one after the other. }
 function WorldIn(const Data: AnsiString; Growths: Integer = 0): TLanWorld;
 { The random numbers for one round of palm growth. Both games draw them, so most palms grow without being sent. }
@@ -445,7 +449,8 @@ const
   YearAccounts = 13; { of the last year, then as many of this one, which end with the total }
   InterestAccount = 23;
   ChargeAccount = 24;
-  FixedChargeAt = LanRulesAt + 4572 + 24 + 16 + 8 + 8; { behind the prices, buildings and other costs of LANWORLD.TWorldRules }
+  FixedChargeAt = LanRulesAt + 4572 + 24 + 16 + 8 + 8;
+    { behind the prices, buildings and other costs of LANWORLD.TWorldRules }
   DayField = AccountsField + (HistoryAt - AccountsAt) div SizeOf(LongInt);
   LastField = DayField + StatusBytes div SizeOf(LongInt);
   Bookings = 251; { from here on: what the game books at once }
@@ -511,8 +516,10 @@ const
     (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31));
 
 type
-  TContext = (cxFlag, cxNumber, cxHeadField, cxHeadGap, cxHeadValue, cxHeadSpent, cxHeadText, cxHeadSample, cxCounts, cxCount, cxOcean, cxHeight, cxCell,
-    cxCoarse, cxRegion, cxMap, cxChanged, cxGap, cxNext, cxMask, cxCellValue, cxList, cxWhere, cxRecord, cxColumn, cxColumnValue, cxColumnSame, cxSite, cxSound,
+  TContext = (cxFlag, cxNumber, cxHeadField, cxHeadGap, cxHeadValue, cxHeadSpent, cxHeadText, cxHeadSample, cxCounts,
+    cxCount, cxOcean, cxHeight, cxCell,
+    cxCoarse, cxRegion, cxMap, cxChanged, cxGap, cxNext, cxMask, cxCellValue, cxList, cxWhere, cxRecord, cxColumn,
+      cxColumnValue, cxColumnSame, cxSite, cxSound,
     cxGuess, cxAllHit, cxHit, cxGone, cxSkip, cxWrong, cxPart, cxNewCount, cxNewSlot, cxNewKind, cxNewSkip, cxNewSame,
     cxNewPart, cxGrowth, cxPlace, cxRun, cxSeed, cxLz, cxBirth);
   PLanCounts = ^TLanCounts;
@@ -797,7 +804,8 @@ begin
   Result := (Changes <> nil) and (Changes^.Count >= Since) and (Changes^.Count - Since <= High(Changes^.Cells) + 1);
 end;
 
-function ListChangedCells(const Old, New: TLanWorld; OldChanges, NewChanges, Number: Integer; var Cells: TLanCells): Integer;
+function ListChangedCells(const Old, New: TLanWorld; OldChanges, NewChanges, Number: Integer;
+  var Cells: TLanCells): Integer;
 var
   X, Cell, First, Count: Integer;
   Grid: TLanGrid;
@@ -1313,7 +1321,8 @@ begin
       if Code <= Middle then
       begin
         High := Middle;
-        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
+        FHashModels[Idx] :=
+          Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Bits := Bits * 2 + 1;
       end
       else
@@ -1343,7 +1352,8 @@ begin
       if Odd(Value shr I) then
       begin
         High := Middle;
-        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
+        FHashModels[Idx] :=
+          Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Bits := Bits * 2 + 1;
       end
       else
@@ -1391,7 +1401,8 @@ begin
       if More then
       begin
         High := Middle;
-        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
+        FHashModels[Idx] :=
+          Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
       end
       else
       begin
@@ -1425,7 +1436,8 @@ begin
       if Code <= Middle then
       begin
         High := Middle;
-        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
+        FHashModels[Idx] :=
+          Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Result := Result * 2 + 1;
       end
       else
@@ -1458,7 +1470,8 @@ begin
       if More then
       begin
         High := Middle;
-        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
+        FHashModels[Idx] :=
+          Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
       end
       else
       begin
@@ -1492,7 +1505,8 @@ begin
       if Odd(Shifted shr I) then
       begin
         High := Middle;
-        FHashModels[Idx] := Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
+        FHashModels[Idx] :=
+          Word((P + (($FFFF - P) shr Paces[P and AgeMask])) and not AgeMask or NextAges[P and AgeMask]);
         Result := Result * 2 + 1;
       end
       else
@@ -1854,7 +1868,8 @@ begin
   Result := NoField;
   if PWord(New)^ <> WorldVersion then Exit;
   if PWord(New + FirstCount)^ <> PWord(@FHeader[FirstCount])^ then Result := SampleRecorded
-  else if not CompareMem(New + AccountsAt, @FHeader[AccountsAt], YearAccounts * SizeOf(LongInt)) then Result := YearClosed
+  else if not CompareMem(New + AccountsAt, @FHeader[AccountsAt], YearAccounts * SizeOf(LongInt)) then Result :=
+    YearClosed
   else
   begin
     Booked := PLongInt(@FHeader[Interest])^ - PLongInt(New + Interest)^;
@@ -2066,26 +2081,30 @@ var
           begin
             if (TY > 0) and (H(TX, TY - 1) > 0) and (Regions^[TX shr 1, TY - 1] = UnassignedId) then
             begin
-              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2; Inc(PendingCount);
+              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2;
+                Inc(PendingCount);
               Dec(TY); Step := 0;
             end
             else if (TY > 0) and (TX + 1 < LanSide) and (H(TX + 1, TY) > 0) and (H(TX + 1, TY - 1) > 0) and
               (Regions^[TX shr 1, TY - 1] = UnassignedId) then
             begin
-              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2; Inc(PendingCount);
+              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2;
+                Inc(PendingCount);
               Inc(TX); Dec(TY); Step := 0;
             end
             else Step := 2;
           end
           else if (TY > 0) and (H(TX, TY - 1) > 0) and (Regions^[TX shr 1, TY - 1] = UnassignedId) then
           begin
-            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2; Inc(PendingCount);
+            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2;
+              Inc(PendingCount);
             Dec(TY); Step := 0;
           end
           else if (TY > 0) and (H(TX - 1, TY) > 0) and (H(TX - 1, TY - 1) > 0) and
             (Regions^[TX shr 1, TY - 1] = UnassignedId) then
           begin
-            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2; Inc(PendingCount);
+            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 2;
+              Inc(PendingCount);
             Dec(TX); Dec(TY); Step := 0;
           end
           else Step := 2;
@@ -2094,26 +2113,30 @@ var
           begin
             if (TY + 1 < LanSide) and (H(TX, TY + 1) > 0) and (Regions^[TX shr 1, TY + 1] = UnassignedId) then
             begin
-              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3; Inc(PendingCount);
+              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3;
+                Inc(PendingCount);
               Inc(TY); Step := 0;
             end
             else if (TY + 1 < LanSide) and (TX + 1 < LanSide) and (H(TX + 1, TY) > 0) and (H(TX + 1, TY + 1) > 0) and
               (Regions^[TX shr 1, TY + 1] = UnassignedId) then
             begin
-              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3; Inc(PendingCount);
+              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3;
+                Inc(PendingCount);
               Inc(TX); Inc(TY); Step := 0;
             end
             else Step := 3;
           end
           else if (TY + 1 < LanSide) and (H(TX, TY + 1) > 0) and (Regions^[TX shr 1, TY + 1] = UnassignedId) then
           begin
-            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3; Inc(PendingCount);
+            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3;
+              Inc(PendingCount);
             Inc(TY); Step := 0;
           end
           else if (TY + 1 < LanSide) and (H(TX - 1, TY) > 0) and (H(TX - 1, TY + 1) > 0) and
             (Regions^[TX shr 1, TY + 1] = UnassignedId) then
           begin
-            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3; Inc(PendingCount);
+            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 3;
+              Inc(PendingCount);
             Dec(TX); Inc(TY); Step := 0;
           end
           else Step := 3;
@@ -2122,7 +2145,8 @@ var
           begin
             if (TX > 0) and (H(TX - 1, TY) > 0) and (Regions^[(TX shr 1) - 1, TY] = UnassignedId) then
             begin
-              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 4; Inc(PendingCount);
+              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 4;
+                Inc(PendingCount);
               Dec(TX); Step := 0;
             end
             else Step := 4;
@@ -2130,7 +2154,8 @@ var
           else if (TX >= 2) and (H(TX - 1, TY) > 0) and (H(TX - 2, TY) > 0) and
             (Regions^[(TX shr 1) - 1, TY] = UnassignedId) then
           begin
-            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 4; Inc(PendingCount);
+            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 4;
+              Inc(PendingCount);
             Dec(TX, 2); Step := 0;
           end
           else Step := 4;
@@ -2140,7 +2165,8 @@ var
             if (TX + 2 < LanSide) and (H(TX + 1, TY) > 0) and (H(TX + 2, TY) > 0) and
               (Regions^[(TX shr 1) + 1, TY] = UnassignedId) then
             begin
-              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 5; Inc(PendingCount);
+              PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 5;
+                Inc(PendingCount);
               Inc(TX, 2); Step := 0;
             end
             else Step := 5;
@@ -2148,7 +2174,8 @@ var
           else if (TX + 1 < LanSide) and (H(TX + 1, TY) > 0) and
             (Regions^[(TX shr 1) + 1, TY] = UnassignedId) then
           begin
-            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 5; Inc(PendingCount);
+            PendingX[PendingCount] := TX; PendingY[PendingCount] := TY; PendingStep[PendingCount] := 5;
+              Inc(PendingCount);
             Inc(TX); Step := 0;
           end
           else Step := 5;
@@ -2392,7 +2419,8 @@ begin
           end;
           ExtraCount := Random(30) + 20;
           for I := 1 to ExtraCount do
-            RaisePolygon((TerrainPathBounds[12, 2] - TerrainPathBounds[12, 0]) * Random(101) div 100 + TerrainPathBounds[12, 0],
+            RaisePolygon((TerrainPathBounds[12, 2] - TerrainPathBounds[12, 0]) * Random(101) div
+              100 + TerrainPathBounds[12, 0],
               (TerrainPathBounds[12, 3] - TerrainPathBounds[12, 1]) * Random(101) div 100 + TerrainPathBounds[12, 1],
               Random(3) + 2);
         end;
@@ -2487,8 +2515,8 @@ begin
   end;
 end;
 
-{ What MAP.GenerateRivers does, with the random numbers that follow the palms. Moving ground fails, and changes nothing, if
-  it would touch a river or reach too far. }
+{ What MAP.GenerateRivers does, with the random numbers that follow the palms. Moving ground fails, and changes nothing,
+  if it would touch a river or reach too far. }
 procedure TLanCoder.GenerateRivers(Count: Integer);
 const
   EditRadius = 36;
@@ -2518,7 +2546,8 @@ var
 
   function Highest(X, Y: Integer): Integer;
   begin
-    Result := MaxInt32(MaxInt32(HeightAt(X, Y), HeightAt(X, Y - 1)), MaxInt32(HeightAt(X - 1, Y), HeightAt(X - 1, Y - 1)));
+    Result :=
+      MaxInt32(MaxInt32(HeightAt(X, Y), HeightAt(X, Y - 1)), MaxInt32(HeightAt(X - 1, Y), HeightAt(X - 1, Y - 1)));
   end;
 
   function IsRiver(X, Y: Integer): Boolean;
@@ -2689,7 +2718,8 @@ var
         end;
         if (AtX >= 1) and (AtY >= 1) and (AtX <= LastInterior) and (AtY <= LastInterior) and
           not (IsRiver(AtX - 1, AtY) or IsRiver(AtX + 1, AtY) or IsRiver(AtX, AtY - 1) or IsRiver(AtX, AtY + 1)) then
-          Scores[Way] := HeightAt(AtX, AtY) + HeightAt(AtX, AtY - 1) + HeightAt(AtX - 1, AtY) + HeightAt(AtX - 1, AtY - 1);
+          Scores[Way] :=
+            HeightAt(AtX, AtY) + HeightAt(AtX, AtY - 1) + HeightAt(AtX - 1, AtY) + HeightAt(AtX - 1, AtY - 1);
         Best := MinInt(Best, Scores[Way]);
       end;
       Left := 0;
@@ -2994,7 +3024,8 @@ begin
     if (X > 0) and (Y < LanSide - 1) then HeightSouthWest := At(lgHeight, West + 1);
     PredH := HeightWest;
     DiffH := (At(lgHeight, Cell) - PredH) and 255;
-    if Bit(Hash4(cxHeight, 0, HeightWest - HeightNorthWest, HeightWest - HeightSouthWest, HeightWest - HeightNorth), DiffH = 0) then
+    if Bit(Hash4(cxHeight, 0, HeightWest - HeightNorthWest, HeightWest - HeightSouthWest, HeightWest - HeightNorth),
+      DiffH = 0) then
       HeightHere := PredH
     else
       HeightHere := Byte(PredH + Signed(Hash2(cxHeight, 1, HeightWest - HeightNorth), ShortInt(DiffH)));
@@ -3636,7 +3667,8 @@ end;
 
 function TLanCoder.GroundKey(Key: LongWord; const Figure: TLanFigure; const Step: TLanStep): LongWord;
 begin
-  Result := Mix(Key, GroundAt(Figure.Parts[fpTileX] + Step.Parts[fpTileX], Figure.Parts[fpTileY] + Step.Parts[fpTileY]));
+  Result :=
+    Mix(Key, GroundAt(Figure.Parts[fpTileX] + Step.Parts[fpTileX], Figure.Parts[fpTileY] + Step.Parts[fpTileY]));
 end;
 
 function StateKey(const Figure: TLanFigure): LongWord;
@@ -3716,7 +3748,8 @@ begin
   for I := 0 to FFigures^.Count - 1 do
   begin
     if I < Index then Figure := @FNext^.Items[I] else Figure := @FFigures^.Items[I];
-    if (I = Index) or not (Figure^.Kind in [Whale, Shark]) or (I < Index) and (FDoubts[I].Sure = RuleGone) then Continue;
+    if (I = Index) or not (Figure^.Kind in [Whale, Shark]) or (I < Index) and (FDoubts[I].Sure = RuleGone) then
+      Continue;
     Result := (Figure^.Parts[fpTileX] = X) and (Figure^.Parts[fpTileY] = Y);
     if Result then Exit;
   end;
@@ -3953,7 +3986,8 @@ begin
         if New = nil then Now := After;
         if Bit(Hash1(cxWrong, 200 + Kind), (Now^.SkipOcclusion = 0) and (Now^.Parts[fpSelector] = 0) and
           (Now^.Parts[fpPixelX] = 0) and (Now^.Parts[fpPixelY] = 0) and (Now^.Parts[fpSecond] = 0) and
-          (Now^.Parts[fpTail] = 0) and (Word(Now^.Parts[fpTileX]) < LanSide) and (Word(Now^.Parts[fpTileY]) < LanSide)) then
+          (Now^.Parts[fpTail] = 0) and (Word(Now^.Parts[fpTileX]) < LanSide) and
+            (Word(Now^.Parts[fpTileY]) < LanSide)) then
         begin
           After^.SkipOcclusion := 0;
           if Bit(Hash1(cxWrong, 250 + Kind), Now^.Value = Value) then After^.Value := Value
@@ -3965,7 +3999,8 @@ begin
           if Bit(Hash1(cxWrong, 280 + Kind), Now^.Parts[fpState] = 0) then After^.Parts[fpState] := 0
           else After^.Parts[fpState] := Signed(Hash2(cxPart, Kind, 102), Now^.Parts[fpState]);
           if (After^.Parts[fpState] >= 0) and
-            RuleActorSprite(Kind, After^.Parts[fpTileX], After^.Parts[fpTileY], After^.Parts[fpState], After^.Parts[fpSprite]) then
+            RuleActorSprite(Kind, After^.Parts[fpTileX], After^.Parts[fpTileY], After^.Parts[fpState],
+              After^.Parts[fpSprite]) then
           begin
             if not Bit(Hash2(cxWrong, Kind, 99), Now^.Parts[fpSprite] = After^.Parts[fpSprite]) then
               After^.Parts[fpSprite] := Signed(Hash2(cxPart, Kind, 103), Now^.Parts[fpSprite]);
@@ -3980,7 +4015,8 @@ begin
           Continue;
         end;
       end
-      else if BitState(FHitModels[Kind, (FDoubts[I].Sure * 2 + Ord((After^.Value = 0) or (After^.Parts[fpState] = 0))) and 15],
+      else if BitState(FHitModels[Kind, (FDoubts[I].Sure * 2 + Ord((After^.Value = 0) or
+        (After^.Parts[fpState] = 0))) and 15],
         (Now <> nil) and SameFigure(Now^, After^)) then
         Continue
       else if BitState(FGoneModels[Kind], (New <> nil) and (Now = nil)) then
@@ -4050,7 +4086,8 @@ begin
   end;
   I := FPlaces[Kind, 0];
   Result := Word(I + Signed(Hash2(cxNewPart, Kind, 0), SmallInt(Place - I)));
-  Result := Result or (Word((I shr 16) + Signed(Hash2(cxNewPart, Kind, 1), SmallInt((Place shr 16) - (I shr 16)))) shl 16);
+  Result :=
+    Result or (Word((I shr 16) + Signed(Hash2(cxNewPart, Kind, 1), SmallInt((Place shr 16) - (I shr 16)))) shl 16);
   for J := PlaceCount - 1 downto 1 do FPlaces[Kind, J] := FPlaces[Kind, J - 1];
   FPlaces[Kind, 0] := Result;
 end;
@@ -4127,7 +4164,8 @@ begin
     if FIsGameWorld and (Figure.Kind in [2, 3]) and
       Bit(Hash1(cxNewSkip, 100 + Figure.Kind), (Figure.SkipOcclusion = 0) and (Figure.Parts[fpSelector] = 0) and
         (Figure.Parts[fpPixelX] = 0) and (Figure.Parts[fpPixelY] = 0) and (Figure.Parts[fpSecond] = 0) and
-        (Figure.Parts[fpTail] = 0) and (Word(Figure.Parts[fpTileX]) < LanSide) and (Word(Figure.Parts[fpTileY]) < LanSide)) then
+        (Figure.Parts[fpTail] = 0) and (Word(Figure.Parts[fpTileX]) < LanSide) and
+          (Word(Figure.Parts[fpTileY]) < LanSide)) then
     begin
       Figure.SkipOcclusion := 0;
       if Bit(Hash2(cxNewSame, Figure.Kind, -1), Figure.Value = Last^.Value) then Figure.Value := Last^.Value
@@ -4144,7 +4182,8 @@ begin
           SmallInt(Figure.Parts[fpState] - Last^.Parts[fpState]));
       Last^.Parts[fpState] := Figure.Parts[fpState];
       if (Figure.Parts[fpState] >= 0) and
-        RuleActorSprite(Figure.Kind, Figure.Parts[fpTileX], Figure.Parts[fpTileY], Figure.Parts[fpState], RuleSprite) and
+        RuleActorSprite(Figure.Kind, Figure.Parts[fpTileX], Figure.Parts[fpTileY], Figure.Parts[fpState],
+          RuleSprite) and
         Bit(Hash2(cxNewSame, Figure.Kind, 99), Figure.Parts[fpSprite] = RuleSprite) then
         Figure.Parts[fpSprite] := RuleSprite
       else
@@ -4166,7 +4205,8 @@ begin
       for Part := fpSelector to High(Part) do
       begin
         if (Part = fpSprite) and FIsGameWorld and (Figure.Parts[fpState] >= 0) and
-          RuleActorSprite(Figure.Kind, Figure.Parts[fpTileX], Figure.Parts[fpTileY], Figure.Parts[fpState], RuleSprite) then
+          RuleActorSprite(Figure.Kind, Figure.Parts[fpTileX], Figure.Parts[fpTileY], Figure.Parts[fpState],
+            RuleSprite) then
         begin
           if Bit(Hash2(cxNewSame, Figure.Kind, 99), Figure.Parts[fpSprite] = RuleSprite) then
           begin
@@ -4408,7 +4448,8 @@ begin
   Fetch(@TLanCoder.TakeAhead, 128);
   Fetch(@SameBytes, 256);
   if FAhead > 0 then
-    with FAheads[FAheadUsed] do Fetch(@FAheadItems[First], (FAheads[FAheadUsed + 1].First - First) * SizeOf(TLanFigure));
+    with FAheads[FAheadUsed] do Fetch(@FAheadItems[First],
+      (FAheads[FAheadUsed + 1].First - First) * SizeOf(TLanFigure));
 end;
 
 function TLanCoder.Expects(New: PLanFigures; const Tick: TLanTick): Boolean;

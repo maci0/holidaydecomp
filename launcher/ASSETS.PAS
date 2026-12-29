@@ -1,7 +1,8 @@
 unit ASSETS;
 { Installs a game from the original CDs, their ISO images, installed copies and the free assets, chosen by asset type.
 
-  All sources use the same file names, so an install takes each file from the first of its sources that has it. Two groups
+  All sources use the same file names,
+    so an install takes each file from the first of its sources that has it. Two groups
   of files must stay together: graphics with the tables of their positions, and scenarios with every text. }
 
 interface
@@ -29,8 +30,8 @@ type
     procedure ReadSector(Sector: LongWord; var Buffer);
     function Index(const Name: string): Integer;
   public
-    { Path is an image, a CD, a game's folder, one of its subfolders, or a folder with one of these. Raises Exception if it
-      has no game files. }
+    { Path is an image, a CD, a game's folder, one of its subfolders, or a folder with one of these. Raises Exception if
+      it has no game files. }
     constructor Create(const Path: string);
     destructor Destroy; override;
     function Has(const Name: string): Boolean;
@@ -72,7 +73,8 @@ type
     function Add(const Path: string): TSourceKind;
     { Adds only a kind that has no source yet or an incomplete one, without raising exceptions. }
     procedure Offer(const Path: string);
-    { The same for a source that is open already, perhaps by another thread. Accept owns it. False if it is not needed. }
+    { The same for a source that is open already, perhaps by another thread. Accept owns it. False if it is not
+      needed. }
     function Accept(Source: TAssetSource; Always: Boolean = False): Boolean;
     { Nothing is left to search for. }
     function Complete: Boolean;
@@ -85,7 +87,8 @@ type
     property Edition: TEdition read FEdition write SetEdition;
     { Original lists the types to take from the CDs. Programs has the 32-bit EXEs and WAVEMIX.DLL; with '' AddPrograms
       brings them. Target must not exist. It gets its name when the game is complete: a failed or stopped installation
-      leaves nothing behind, and one that was killed leaves a folder with the end Unfinished, which the next one removes. }
+      leaves nothing behind, and one that was killed leaves a folder with the end Unfinished,
+        which the next one removes. }
     procedure Install(const Programs, Target: string; Original: TAssetTypes; Progress: TInstallProgress);
     { '' if Install can start with these choices, else why not. }
     function Problem(const Programs: string; Original: TAssetTypes): string;
@@ -94,8 +97,8 @@ type
     function Speaks(Original: TAssetTypes; German: Boolean): Boolean;
     { Of the files in the last plan, which Problem makes. }
     function Bytes: Int64;
-    { Game is the installed one to switch to, or -1. Problem is '' or why chBroken cannot be installed. A game in the other
-      language counts if the sources have no better one. }
+    { Game is the installed one to switch to, or -1. Problem is '' or why chBroken cannot be installed. A game in the
+      other language counts if the sources have no better one. }
     function Choose(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
       var Game: Integer; var Lack: string): TChoice;
     { A word for the name of its folder. }
@@ -104,7 +107,8 @@ type
 
 const
   AssetNames: array[TAssetType] of string = ('graphics', 'movies', 'sound', 'music', 'speech', 'rules');
-  SourceNames: array[TSourceKind] of string = ('original German', 'original German expanded', 'original English', 'free');
+  SourceNames: array[TSourceKind] of string = ('original German', 'original German expanded', 'original English',
+    'free');
   EditionNames: array[TEdition] of string = ('all', 'german', 'expanded', 'english');
 
 procedure RemoveTree(const Folder: string);
@@ -137,7 +141,8 @@ type
 const
   SectorBytes = 2048;
   { Everything else in DATA belongs to the rules. }
-  GraphicsTables = '|ANIMDAT1|ANIMDAT2|ANIMDAT3|ANIMDAT4|BAUMENU|DARSTELL|FILENAME|FLUSSPOS|FONTDAT1|FONTDAT2|GELDMENU|' +
+  GraphicsTables =
+    '|ANIMDAT1|ANIMDAT2|ANIMDAT3|ANIMDAT4|BAUMENU|DARSTELL|FILENAME|FLUSSPOS|FONTDAT1|FONTDAT2|GELDMENU|' +
     'GFXPOS|GROUNDNR|GROUNPOS|HAUSNR|HAUSPOS|INFOBOX|NEINTRAG|PALMEPOS|STRASPOS|UEBERMAP|';
   Extensions = '|.AVI|.BMP|.DAT|.HIS|.MAP|.MID|.TXT|.WAV|';
   Challenges = 6;
@@ -305,8 +310,10 @@ begin
   { A copy may lack a type, but must not have another kind's. }
   for Asset := Low(TAssetType) to High(TAssetType) do
     if (Sizes[Asset] > 0) and ((Asset in Original) <> (atRules in Original)) then
-      raise Exception.Create(FPath + Local(' mixes original and free data. Add the CDs, images or free assets it was made from.',
-        ' mischt originale und freie Daten. F'#252'gen Sie die CDs, Abbilder oder freien Daten hinzu, aus denen es entstand.'));
+      raise Exception.Create(FPath +
+        Local(' mixes original and free data. Add the CDs, images or free assets it was made from.',
+        ' mischt originale und freie Daten. F'#252'gen Sie die CDs, Abbilder oder freien Daten hinzu, ' +
+        'aus denen es entstand.'));
   if not (atRules in Original) then FKind := skFree
   else if not Has('UPGRADE\SZENARIO.TXT') then FKind := skGerman
   else if InGerman(Read('TEXTE\START.TXT')) then FKind := skExpanded
@@ -776,7 +783,8 @@ var
     for I := 0 to Source.FFiles.Count - 1 do
     begin
       Entry := TEntry(Source.FFiles.Objects[I]);
-      if (Entry.Asset = atRules) or (Entry.Group in [grGrafik2, grDeutsch]) or not Upgrade and (Entry.Group = grUpgrade) then
+      if (Entry.Asset = atRules) or (Entry.Group in [grGrafik2, grDeutsch]) or not Upgrade and
+        (Entry.Group = grUpgrade) then
         Continue;
       { Tables describe their own graphics. }
       if (Entry.Asset = atGraphics) and (Entry.Group <> grUpgrade) then Continue;
@@ -927,7 +935,8 @@ end;
 
 function TInstaller.Problem(const Programs: string; Original: TAssetTypes): string;
 const
-  Movies: array[0..17] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE', 'ABSURFER',
+  Movies: array[0..17] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE',
+    'ABSURFER',
     'HAITAUCH', 'MISS', 'OEL', 'PIRANHAS', 'PLEITE', 'RATTEN', 'SAUFBIER', 'SPRENG', 'TITEL', 'TENNIS');
   NewMovies: array[0..5] of string = ('ABFRIES', 'ABCAMPER', 'ABBBONLY', 'ABPRWUND', 'ABHURRY', 'ABCHALLE');
   Needed: array[0..4] of string = ('DATA\HAUSPOS.DAT', 'GRAFIK\FONT.BMP', 'SZENARIO\GELD.HIS', 'MUSIK\HOLIDAY.MID',
@@ -968,7 +977,8 @@ begin
       NeedFree := NeedFree + AssetTitle(Asset);
     end;
   if NeedAllOrig then
-    Result := Local('Add an original CD or its ISO image.', 'F'#252'gen Sie eine Original-CD oder ihr ISO-Abbild hinzu.')
+    Result :=
+      Local('Add an original CD or its ISO image.', 'F'#252'gen Sie eine Original-CD oder ihr ISO-Abbild hinzu.')
   else if NeedAllFree then
     Result := Local('Add the free assets.', 'F'#252'gen Sie die freien Daten hinzu.')
   else if NeedOrig <> '' then
@@ -1146,7 +1156,8 @@ end;
 
 function IsReservedName(const Name: string): Boolean;
 const
-  Reserved = '|CON|PRN|AUX|NUL|COM1|COM2|COM3|COM4|COM5|COM6|COM7|COM8|COM9|LPT1|LPT2|LPT3|LPT4|LPT5|LPT6|LPT7|LPT8|LPT9|';
+  Reserved =
+    '|CON|PRN|AUX|NUL|COM1|COM2|COM3|COM4|COM5|COM6|COM7|COM8|COM9|LPT1|LPT2|LPT3|LPT4|LPT5|LPT6|LPT7|LPT8|LPT9|';
 var
   Stem: string;
   Dot: Integer;
@@ -1204,7 +1215,8 @@ begin
     raise Exception.Create(Into + Local(' already exists.', ' ist schon vorhanden.'));
   Part := Into + Unfinished;
   for Kind := Low(TSourceKind) to High(TSourceKind) do
-    if (FSources[Kind] <> nil) and (PathsOverlap(Into, FSources[Kind].Path) or PathsOverlap(Part, FSources[Kind].Path)) then
+    if (FSources[Kind] <> nil) and (PathsOverlap(Into, FSources[Kind].Path) or PathsOverlap(Part,
+      FSources[Kind].Path)) then
       raise Exception.Create(Into + Local(' overlaps one of the chosen sources.',
         ' '#252'berschneidet sich mit einer gew'#228'hlten Quelle.'));
   Total := Bytes + 1;
@@ -1218,7 +1230,8 @@ begin
     if not ForceDirectories(Part) then
       raise Exception.Create(Into + Local(' cannot be created.', ' kann nicht angelegt werden.'));
     if GetDiskFreeSpaceEx(PChar(Part), Free, Whole, nil) and (Free < Total + 16 * 1024 * 1024) then
-      raise Exception.CreateFmt(Local('The game needs %d MB of free space.', 'Das Spiel braucht %d MB freien Speicher.'),
+      raise Exception.CreateFmt(Local('The game needs %d MB of free space.',
+        'Das Spiel braucht %d MB freien Speicher.'),
         [(Total + 16 * 1024 * 1024 + 1024 * 1024 - 1) div (1024 * 1024)]);
     Done := 0;
     for I := 0 to FPlan.Count - 1 do
@@ -1228,7 +1241,8 @@ begin
       Source := TAssetSource(FPlan.Objects[I]);
       if not Progress(Done * 100 div Total, Name) then Abort;
       if not ForceDirectories(Part + '\' + ExtractFileDir(Name)) then
-        raise Exception.Create(Part + '\' + ExtractFileDir(Name) + Local(' cannot be created.', ' kann nicht angelegt werden.'));
+        raise Exception.Create(Part + '\' + ExtractFileDir(Name) + Local(' cannot be created.',
+          ' kann nicht angelegt werden.'));
       FileName := ExtractFileName(Name);
       if (Source.Kind = skGerman) and (Copy(Name, 1, 8) = 'DEUTSCH\') and
         ((FileName = 'SZENARIO.TXT') or (FileName = 'SCHLUSS.TXT') or (FileName = 'SONSTIGE.TXT')) then
@@ -1248,7 +1262,8 @@ begin
     begin
       AddPrograms(Part);
       Name := MissingPart(Part, gbPlus);
-      if Name <> '' then raise Exception.Create(Local('Cannot write ', 'Nicht beschreibbar: ') + WithSlash(Into) + Name);
+      if Name <> '' then raise Exception.Create(Local('Cannot write ',
+        'Nicht beschreibbar: ') + WithSlash(Into) + Name);
     end;
     if not Progress(100, '') then Abort;
     { A virus scanner can hold a new file for a moment. }

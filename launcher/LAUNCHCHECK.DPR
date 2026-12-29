@@ -62,7 +62,8 @@ begin
   for I := Low(BadAddresses) to High(BadAddresses) do
     Check(not IsAddress(BadAddresses[I]), 'refused address ' + BadAddresses[I]);
   Settings := DefaultSettings;
-  Check((Settings.Scale = 2) and (Settings.MapScale = 2) and Settings.Achievements, 'default 2x scale and achievements');
+  Check((Settings.Scale = 2) and (Settings.MapScale = 2) and Settings.Achievements,
+    'default 2x scale and achievements');
   Settings.German := True;
   Settings.Width := 1280;
   Settings.Height := 960;
@@ -70,8 +71,10 @@ begin
     '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0', 'solo');
   Check(Arguments(Settings, gbPlus, gmHost, '') =
     '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0 /skipintro /host', 'host');
-  Check(Copy(Arguments(Settings, gbPlus, gmHost, Loopback), 76, MaxInt) = '/skipintro /host=127.0.0.1', 'host for a tunnel');
-  Check(Copy(Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3'), 76, MaxInt) = '/skipintro /host /guest=10.0.0.3', 'host with a guest');
+  Check(Copy(Arguments(Settings, gbPlus, gmHost, Loopback), 76, MaxInt) = '/skipintro /host=127.0.0.1',
+    'host for a tunnel');
+  Check(Copy(Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3'), 76, MaxInt) = '/skipintro /host /guest=10.0.0.3',
+    'host with a guest');
   try
     Arguments(Settings, gbPlus, gmHost, '', '10.0.0.3 /evil');
     Check(False, 'unsafe guest rejected');
@@ -87,7 +90,8 @@ begin
   Check(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2') =
     '/de /size=1280x960 /scale=2 /mapscale=2 /fixes /vsync /achievements /fps=0 /join=10.0.0.2', 'guest');
   Settings.PlayerName := 'Ben "B" M'#252'ller';
-  Check(Copy(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2'), 76, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"', 'player name');
+  Check(Copy(Arguments(Settings, gbPlus, gmJoin, '10.0.0.2'), 76, MaxInt) = '/join=10.0.0.2 "/name=Ben B M'#252'ller"',
+    'player name');
   Check(Pos('name', Arguments(Settings, gbPlus, gmSolo, '')) = 0, 'no name in a solo game');
   Settings.Achievements := False;
   Check(Arguments(Settings, gbPlus, gmSolo, '') =
@@ -97,7 +101,8 @@ begin
   Settings.MapScale := 1;
   Check(Arguments(Settings, gbPlus, gmSolo, '') =
     '/de /size=1280x960 /scale=1 /mapscale=1 /fixes /vsync /achievements /fps=0', 'solo 1x');
-  Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''), '32-bit classic');
+  Check((Arguments(Settings, gbEnglish32, gmSolo, '') = '') and (Arguments(Settings, gbGerman32, gmSolo, '') = ''),
+    '32-bit classic');
   Check(Arguments(Settings, gbGerman16, gmSolo, '') = '', 'retail');
 end;
 
@@ -170,13 +175,15 @@ begin
   try
     Recall(User, Own, Settings, Added, Known);
     Former := DefaultSettings;
-    Check((Settings.Folder = '') and (Settings.Build = Former.Build) and (Added.Count + Known.Count = 0), 'first start');
+    Check((Settings.Folder = '') and (Settings.Build = Former.Build) and (Added.Count + Known.Count = 0),
+      'first start');
     { As 0.30.0 left it beside the program. }
     Lines.Text := '[Launcher]'#13#10'Folder=C:\old'#13#10'Size=1280x960'#13#10'PlayerName=Ben'#13#10 +
       '[Folders]'#13#10'Count=1'#13#10'0=C:\added';
     Lines.SaveToFile(Own);
     Recall(User, Own, Settings, Added, Known);
-    Check((Settings.Folder = 'C:\old') and (Settings.Width = 1280) and (Settings.PlayerName = 'Ben'), 'settings of 0.30.0');
+    Check((Settings.Folder = 'C:\old') and (Settings.Width = 1280) and (Settings.PlayerName = 'Ben'),
+      'settings of 0.30.0');
     Check((Added.Text = 'C:\added'#13#10) and (Known.Text = 'C:\old'#13#10), 'games of 0.30.0');
     Known.Add('C:\new');
     Check(Remember(User, Own, Settings, Added, Known) and FileExists(User), 'saved for the user');
@@ -339,7 +346,8 @@ begin
   LoadFont;
   Check(PrintBox(Sheet, tsText, White, 0, 0, 0, 'hello') = 0, 'PrintBox zero width');
   Check(PrintBox(Sheet, tsText, White, 0, 0, -5, 'hello') = 0, 'PrintBox negative width');
-  Check(Pos('....', Fitting(tsSmall, 'C:\very\long\path\to\holiday\island\game', 45, True)) = 0, 'Fitting path no 4 dots');
+  Check(Pos('....', Fitting(tsSmall, 'C:\very\long\path\to\holiday\island\game', 45, True)) = 0,
+    'Fitting path no 4 dots');
   { PrintStub tolerates non-ASCII characters in barcode text safely. }
   PrintStub(Sheet, 100, 0, 0, ikCoral, ikInk, 'OK', '', '32'#228#246, -1, False);
   Raw.Free;
@@ -361,7 +369,8 @@ begin
   Check(InviteCode('--key=' + Code) = Code, 'invite code without an option');
   Check(InviteCode(Code + StringOfChar('A', 2000)) = '', 'endless invite code');
   Check(LastLine('a'#10'2026/12/24 12:17:55 no network'#10'# ended'#10#10) = 'no network', 'last line');
-  Check(LastLine('/usr/bin/tailcat/bin: not found'#10) = '/usr/bin/tailcat/bin: not found', 'last line preserves paths');
+  Check(LastLine('/usr/bin/tailcat/bin: not found'#10) = '/usr/bin/tailcat/bin: not found',
+    'last line preserves paths');
   Check(LastLine('') = '', 'no last line');
   GetTempPath(SizeOf(Buffer), Buffer);
   Name := WithSlash(Buffer) + 'launchcheck' + IntToStr(GetCurrentProcessId) + '.txt';
@@ -463,7 +472,8 @@ end;
 procedure CheckInks;
 begin
   Check(Abs(Contrast(ikFoam, 0) - 21) < 0.01, 'contrast of black and white');
-  Check((Contrast(ikSoft, ikFoam) >= 4.5) and (Contrast(ikSoft, ikSand) >= 4.5) and (Contrast(ikSoft, ikSandDeep) >= 4.5) and
+  Check((Contrast(ikSoft, ikFoam) >= 4.5) and (Contrast(ikSoft, ikSand) >= 4.5) and (Contrast(ikSoft,
+    ikSandDeep) >= 4.5) and
     (Contrast(ikDeep, ikSand) >= 4.5) and (Contrast(ikDeep, ikSun) >= 4.5), 'labels can be read');
   Check((Contrast(ikCoralDeep, ikFoam) >= 4.5) and (Contrast(ikCoralDeep, ikSand) >= 4.5) and
     (Contrast(ikInk, ikCoral) >= 4.5) and (Contrast(ikInk, ikSun) >= 4.5) and (Contrast(ikInk, ikLagoon) >= 4.5),
@@ -472,7 +482,8 @@ end;
 
 procedure CheckPrograms;
 const
-  Names: array[0..4] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32X.EXE', 'HOLIDAY32.EXE', 'WAVEMIX.DLL');
+  Names: array[0..4] of string = ('HOLIDAYPLUS.EXE', 'HOLIDAY32E.EXE', 'HOLIDAY32X.EXE', 'HOLIDAY32.EXE',
+    'WAVEMIX.DLL');
   { 2020 as a DOS date. }
   Oldest = (2020 - 1980) shl 25;
 var
@@ -570,13 +581,15 @@ begin
     MakeFile(Game + '\UPGRADE\SZENARIO.TXT', 5);
     ForceDirectories(Game + '\SPRACHE1');
     Check(DataTitle(GameData(Game)) = 'English CD', 'English data');
-    Check(HasLanguage(Game, gbPlus, False) and not HasLanguage(Game, gbPlus, True), 'German speech without German texts');
+    Check(HasLanguage(Game, gbPlus, False) and not HasLanguage(Game, gbPlus, True),
+      'German speech without German texts');
     Check(SourceKind(Game) = Ord(skEnglish), 'English source');
     MakeFile(Game + '\DEUTSCH\START.TXT', 5);
     Check(DataTitle(GameData(Game)) = 'both CDs', 'data of both CDs');
     Check(HasLanguage(Game, gbPlus, False) and HasLanguage(Game, gbPlus, True), 'two languages');
     Check(Fits(GameData(Game), gbEnglish32) and not Fits(GameData(Game), gbGerman32), 'classic of the English CD');
-    Check(HasLanguage(Game, gbEnglish32, False) and not HasLanguage(Game, gbEnglish32, True), 'English classic language');
+    Check(HasLanguage(Game, gbEnglish32, False) and not HasLanguage(Game, gbEnglish32, True),
+      'English classic language');
     Check(SourceKind(Game) = Ord(skEnglish), 'source of both CDs');
     Installer.Add(Game);
     Check(Installer.Languages(AllAssets) = 'English, Deutsch', 'languages of a copy of both CDs');
@@ -591,7 +604,8 @@ begin
       not Fits(GameData(Game), gbGerman32), 'classic with free assets');
     Check(SourceKind(Game) = Ord(skFree), 'free source');
     SysUtils.DeleteFile(Game + '\' + MarkNames[atMusic]);
-    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbPlus) = MarkNames[atMusic]), 'incomplete data');
+    Check((DataTitle(GameData(Game)) = 'incomplete') and (MissingPart(Game, gbPlus) = MarkNames[atMusic]),
+      'incomplete data');
     { The original installer leaves files on the CD. }
     MakeFile(Base + '\two\setup.dat', 0);
     with TStringList.Create do
@@ -626,10 +640,12 @@ begin
       (Found.IndexOf(Game) >= 0) and (Found.IndexOf(Base + '\two') >= 0), 'found folders');
     { Once read, the window asks no more. }
     MakeFile(Game + '\' + MarkNames[atMusic], 100);
-    Check(HasGameData(Game) and not HasGameData(Base + '\two') and not HasGameData(Game + Unfinished), 'game data check');
+    Check(HasGameData(Game) and not HasGameData(Base + '\two') and not HasGameData(Game + Unfinished),
+      'game data check');
     Info := Survey(Game);
     Check((Info.Builds = [gbPlus, gbEnglish32]) and (Info.Missing[gbPlus] = '') and (Info.Missing[gbEnglish32] = '') and
-      (Info.Missing[gbGerman16] <> '') and (gbPlus in Info.English) and (gbPlus in Info.German) and (Info.Data.Original = []) and
+      (Info.Missing[gbGerman16] <> '') and (gbPlus in Info.English) and (gbPlus in Info.German) and
+        (Info.Data.Original = []) and
       (Info.Titles[gbPlus] = 'Plus') and (Info.Protocol = ''), 'survey');
     { An installation without programs, from a source that was opened elsewhere. }
     Check(Installer.Accept(TAssetSource.Create(Game)) and (Installer.SourcePath(skFree) = Game), 'accepted source');
@@ -693,8 +709,10 @@ end;
 
 procedure MakeSource(const Folder: string; Free: Boolean);
 const
-  Movies: array[0..23] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE', 'ABSURFER',
-    'HAITAUCH', 'MISS', 'OEL', 'PIRANHAS', 'PLEITE', 'RATTEN', 'SAUFBIER', 'SPRENG', 'TITEL', 'TENNIS', 'ABFRIES', 'ABCAMPER',
+  Movies: array[0..23] of string = ('ABENDE', 'ABGELD', 'ABKING', 'ABLEUTE', 'ABLUXUS', 'ABOEKO', 'ABPLEITE',
+    'ABSURFER',
+    'HAITAUCH', 'MISS', 'OEL', 'PIRANHAS', 'PLEITE', 'RATTEN', 'SAUFBIER', 'SPRENG', 'TITEL', 'TENNIS', 'ABFRIES',
+      'ABCAMPER',
     'ABBBONLY', 'ABPRWUND', 'ABHURRY', 'ABCHALLE');
 var
   I: Integer;
@@ -982,7 +1000,8 @@ begin
         'edition ' + EditionNames[Edition] + ': installed');
     end;
     Installer.Edition := edExpanded;
-    Check(Installer.Choose(Copy(Games, 0, 2), 0, AllAssets, gbPlus, True, Game, Lack) = chNew, 'edition: another one is no substitute');
+    Check(Installer.Choose(Copy(Games, 0, 2), 0, AllAssets, gbPlus, True, Game, Lack) = chNew,
+      'edition: another one is no substitute');
     Installer.Remove(skExpanded);
     Check(not Installer.HasOriginal and (Installer.Choose(nil, -1, AllAssets, gbPlus, True, Game, Lack) = chNoOriginal),
       'edition: without its CD');
@@ -992,7 +1011,8 @@ begin
     MakeFile(Base + '\tracks\CD (Track 2).bin', 2352);
     Check(SourceKind(Base + '\tracks') = -1, 'edition: which track has the files');
     MakeText(Base + '\tracks\CD.cue', 'FILE "CD (Track 1).bin" BINARY'#13#10'  TRACK 01 MODE1/2048'#13#10 +
-      '    INDEX 01 00:00:00'#13#10'FILE "CD (Track 2).bin" BINARY'#13#10'  TRACK 02 AUDIO'#13#10'    INDEX 01 00:00:00'#13#10);
+      '    INDEX 01 00:00:00'#13#10'FILE "CD (Track 2).bin" BINARY'#13#10 +
+      '  TRACK 02 AUDIO'#13#10'    INDEX 01 00:00:00'#13#10);
     Check(SourceKind(Base + '\tracks') = Ord(skGerman), 'edition: the folder of a cue sheet');
   finally
     Quiet.Free;
@@ -1055,7 +1075,8 @@ var
   Protocol: string;
 begin
   Protocol := LanProtocol('HOLIDAYPLUS.EXE');
-  Check((Length(Protocol) = 8) and (Copy(Protocol, 1, 5) = 'HILAN') and (StrToIntDef(Copy(Protocol, 6, 3), 0) > 0), 'LAN protocol');
+  Check((Length(Protocol) = 8) and (Copy(Protocol, 1, 5) = 'HILAN') and (StrToIntDef(Copy(Protocol, 6, 3), 0) > 0),
+    'LAN protocol');
   try
     LanProtocol('WAVEMIX.DLL');
     Check(False, 'protocol of another program');
@@ -1178,8 +1199,8 @@ begin
   closesocket(Socket);
 end;
 
-{ Calls of the launcher's own code that can wait for a disk, the registry, the network or another program. While Watching is
-  on, those of the main thread are noted in Calls. }
+{ Calls of the launcher's own code that can wait for a disk, the registry, the network or another program. While
+  Watching is on, those of the main thread are noted in Calls. }
 const
   Watched: array[0..38] of string = ('CreateFileA', 'CreateFileW', 'ReadFile', 'WriteFile', 'FindFirstFileA',
     'GetFileAttributesA', 'GetFileAttributesExA', 'SetFileAttributesA', 'CreateDirectoryA', 'RemoveDirectoryA',
@@ -1383,12 +1404,13 @@ var
     for I := 0 to Desk.Width * Desk.Height - 1 do
       if Desk.Inks[I] <> Shot.Inks[I] then
         for Part := 0 to 2 do
-          if Abs(Integer(Desk.Inks[I] shr (8 * Part) and $FF) - Integer(Shot.Inks[I] shr (8 * Part) and $FF)) > 1 then Exit;
+          if Abs(Integer(Desk.Inks[I] shr (8 * Part) and $FF) - Integer(Shot.Inks[I] shr (8 * Part) and $FF)) > 1 then
+            Exit;
     Result := False;
   end;
 
-  { Passes is how often the picture may change: once when the button goes down, once when it goes up. Later tells whether
-    the click starts something that reports after it. }
+  { Passes is how often the picture may change: once when the button goes down, once when it goes up. Later tells
+    whether the click starts something that reports after it. }
   procedure Click(Item: TFlat; Passes: Integer; const What: string; Later: Boolean = False);
   var
     Place, Before, TotalUs: Integer;
@@ -1549,7 +1571,8 @@ begin
     Settings.PlayerName := 'Anna';
     Settings.Folder := Base + '\games\one';
     Nothing.Add(Base + '\games');
-    Check(Remember(Base + '\' + HomeFolder + '\LAUNCHER.INI', '', Settings, Nothing, Nothing), 'settings for the window');
+    Check(Remember(Base + '\' + HomeFolder + '\LAUNCHER.INI', '', Settings, Nothing, Nothing),
+      'settings for the window');
     WatchCalls;
     { The window reads nothing itself. It waits a moment for the thread that does. }
     Calls := '';
@@ -1597,7 +1620,8 @@ begin
     Click(Item(fkTab, 'Mehrspieler'), 1, 'multiplayer again');
     Name := nil;
     for I := Form.ComponentCount - 1 downto 0 do
-      if (Form.Components[I] is TField) and (TField(Form.Components[I]).Text = 'Anna') then Name := TField(Form.Components[I]);
+      if (Form.Components[I] is TField) and (TField(Form.Components[I]).Text = 'Anna') then Name :=
+        TField(Form.Components[I]);
     Check((Name <> nil) and Name.Visible, 'the field with the name');
     Name.SetFocus;
     Key(VK_END);

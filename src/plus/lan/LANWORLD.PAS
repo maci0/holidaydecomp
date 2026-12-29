@@ -29,8 +29,8 @@ procedure RemoveBuiltChoices;
 procedure GrowPalms;
 { For the guest: so many times in all. }
 procedure ShowPalms(Rounds: Integer);
-{ The header (LanHeaderBytes) of a new English match, with this computer's prices and building data. tools/lan/wire.py makes
-  it too, without those. }
+{ The header (LanHeaderBytes) of a new English match, with this computer's prices and building data. tools/lan/wire.py
+  makes it too, without those. }
 procedure CopyStart(Start: PChar);
 
 type
@@ -47,7 +47,8 @@ var
   WorldStatusSerial: LongWord;
   WorldStatusCode, WorldStatusTileX, WorldStatusTileY: Word;
   WorldError: string;
-  { What else the last world changed for the player to see. WorldMapChanged means the whole map, WorldTiles single tiles of it. }
+  { What else the last world changed for the player to see. WorldMapChanged means the whole map, WorldTiles single tiles
+    of it. }
   WorldMapChanged, WorldRulesChanged: Boolean;
   WorldTileCount: Integer;
   WorldTiles: array of TWorldTile;
@@ -87,8 +88,8 @@ const
   MiddleRating = 50;
 
 type
-  { The host's prices and building data. The players may have different game data: the German CD, the English CD, the free
-    assets or a mix. The guest shows and compares amounts with these. }
+  { The host's prices and building data. The players may have different game data: the German CD, the English CD, the
+    free assets or a mix. The guest shows and compares amounts with these. }
   TWorldRules = packed record
     Prices: GFX.TBuildingPriceTable;
     Buildings: GFX.TPlacementTileRuleTable;
@@ -196,8 +197,8 @@ var
   NotedMapChanges: Integer; { how many of DARSTELL are among them }
   { When this game's map and that of the last world were alike, for ApplyWorld. }
   AlikeChanges, AlikeWorldChanges: Integer;
-  { For the check of a world: 1 for a building site, 2 for a building's first tile. Clearing all of it would take longer than
-    the check. }
+  { For the check of a world: 1 for a building site, 2 for a building's first tile. Clearing all of it would take longer
+    than the check. }
   Coverage: TTileByteGrid;
   CoveredCells: TLanCells;
   CoveredCount: Integer;
@@ -354,7 +355,8 @@ var
   Kind: Integer;
 begin
   Result := False;
-  if (Rules.CurrencyFactor < 1) or (Rules.CurrencyFactor > LargestCurrencyFactor) or (Rules.StatisticsDivisor < 1) then Exit;
+  if (Rules.CurrencyFactor < 1) or (Rules.CurrencyFactor > LargestCurrencyFactor) or (Rules.StatisticsDivisor < 1) then
+    Exit;
   for Kind := 0 to LastBuildingKind do
     with MAP.BuildingAttributesPtr^[Kind] do
       if (Rules.Buildings[Kind].ClassID <> ClassID) or
@@ -630,7 +632,8 @@ var
     Result := False;
     for Grid := Low(Grid) to Pred(lgRating) do
       if Known.Grids[Grid][Cell] <> Grids[Grid][Cell] then Exit;
-    Result := not View.Ratings or SameMark(Known.Grids[lgRating][Cell], Grids[lgRating][Cell], Grids[lgStructure][Cell]);
+    Result :=
+      not View.Ratings or SameMark(Known.Grids[lgRating][Cell], Grids[lgRating][Cell], Grids[lgStructure][Cell]);
   end;
 
   function SameNoted(const Changes: TLanChanges; Since: Integer): Boolean;
@@ -661,7 +664,8 @@ var
     Count := MinInt32(View.TileY + Reach, LastMapTileIndex) - First + 1;
     for X := FirstX to LastX do
       for Grid := Low(Grid) to Pred(lgRating) do
-        if SameBytes(Known.Grids[Grid] + X * LanSide + First, Grids[Grid] + X * LanSide + First, Count) < Count then Exit;
+        if SameBytes(Known.Grids[Grid] + X * LanSide + First, Grids[Grid] + X * LanSide + First, Count) < Count then
+          Exit;
     if View.Ratings then
       for X := FirstX to LastX do
         for Cell := X * LanSide + First to X * LanSide + First + Count - 1 do
@@ -694,7 +698,8 @@ end;
 procedure FetchTick(const Known: TLanWorld);
 begin
   Fetch(@CaptureFigures, 128);
-  Fetch(@Slots^[FirstWorldActor], (MinInt32(ActorSlotHighWater, LastCommonSlot) - FirstWorldActor + 1) * SizeOf(Slots^[0]));
+  Fetch(@Slots^[FirstWorldActor], (MinInt32(ActorSlotHighWater,
+    LastCommonSlot) - FirstWorldActor + 1) * SizeOf(Slots^[0]));
   Fetch(@IsOutdated, 384);
   Fetch(@LiveGrids, 64);
   Fetch(@Known, SizeOf(Known));
@@ -922,8 +927,10 @@ begin
       Height := Old[lgHeight][Cell] <> New[lgHeight][Cell];
       OldStructure := Ord(Old[lgStructure][Cell]);
       OldVariant := Ord(Old[lgVariant][Cell]);
-      RatingOnly := not Height and (Old[lgGround][Cell] = New[lgGround][Cell]) and (Old[lgSlope][Cell] = New[lgSlope][Cell]) and
-        (Old[lgStructure][Cell] = New[lgStructure][Cell]) and (Old[lgVariant][Cell] = New[lgVariant][Cell]) and (Old[lgOwner][Cell] = New[lgOwner][Cell]);
+      RatingOnly :=
+        not Height and (Old[lgGround][Cell] = New[lgGround][Cell]) and (Old[lgSlope][Cell] = New[lgSlope][Cell]) and
+        (Old[lgStructure][Cell] = New[lgStructure][Cell]) and (Old[lgVariant][Cell] = New[lgVariant][Cell]) and
+          (Old[lgOwner][Cell] = New[lgOwner][Cell]);
       if not RatingOnly or not SameMark(Old[lgRating][Cell], New[lgRating][Cell], New[lgStructure][Cell]) then
         Inc(WorldTileCount);
     end;
@@ -946,7 +953,8 @@ var
   begin
     Result := False;
     for I := 0 to Integer(Counts[List]) - 1 do
-      if SameBytes(Old.Lists[List] + I * LanRecordBytes[List], New.Lists[List] + I * LanRecordBytes[List], Bytes) < Bytes then
+      if SameBytes(Old.Lists[List] + I * LanRecordBytes[List], New.Lists[List] + I * LanRecordBytes[List],
+        Bytes) < Bytes then
         Exit;
     Result := True;
   end;
@@ -968,9 +976,11 @@ begin
   end;
   { Each record starts with its place. The kind follows it, in a placement after the ticks. }
   for I := 0 to Integer(Counts[llPlacements]) - 1 do
-    if TPlacements(Pointer(Old.Lists[llPlacements])^)[I].Kind <> TPlacements(Pointer(New.Lists[llPlacements])^)[I].Kind then
+    if TPlacements(Pointer(Old.Lists[llPlacements])^)[I].Kind <>
+      TPlacements(Pointer(New.Lists[llPlacements])^)[I].Kind then
       Exit;
-  Result := SameKeys(llPlacements, 4) and SameKeys(llLodgings, 5) and SameKeys(llFacilities, 5) and SameKeys(llRegions, 2);
+  Result :=
+    SameKeys(llPlacements, 4) and SameKeys(llLodgings, 5) and SameKeys(llFacilities, 5) and SameKeys(llRegions, 2);
 end;
 
 { Before the new map is there: dust where a building goes. }
@@ -1072,8 +1082,10 @@ var
     Ground := Grids^.Ground[X, Y];
     Slope := Grids^.Slope[X, Y];
     Variant := Grids^.Variant[X, Y];
-    if (Ground > LastBridgeSpanTerrainKind) or (Slope > MaxSlopeKind) or (Grids^.Owner[X, Y] > MaxCompanyCount) then Exit;
-    if ((Kind = MAP.RiverBridgeTileKind) and (Variant > 3)) or ((Kind = MAP.BridgeSpanTileKind) and (Variant > 5)) then Exit;
+    if (Ground > LastBridgeSpanTerrainKind) or (Slope > MaxSlopeKind) or (Grids^.Owner[X, Y] > MaxCompanyCount) then
+      Exit;
+    if ((Kind = MAP.RiverBridgeTileKind) and (Variant > 3)) or ((Kind = MAP.BridgeSpanTileKind) and (Variant > 5)) then
+      Exit;
     if ((Y = 0) and (Slope = 3)) or ((Y = LastMapTileIndex) and (Slope = 1)) then Exit;
     Period := 1;
     if Kind <> MAP.EmptyStructureTileKind then
@@ -1141,9 +1153,11 @@ begin
     (IncomingHeader^.CompanyCount < IncomingHeader^.GuestCompany) or (IncomingHeader^.CompanyCount > MaxCompanyCount) or
     (IncomingHeader^.StormSurge > 1) or (IncomingHeader^.Locale > MAP.LocaleFrench) or
     (IncomingHeader^.Month < 1) or (IncomingHeader^.Month > 12) or
-    (IncomingHeader^.Day < 1) or (IncomingHeader^.Day > MonthLengths[IncomingHeader^.Year and 3, IncomingHeader^.Month]) or
+    (IncomingHeader^.Day < 1) or (IncomingHeader^.Day > MonthLengths[IncomingHeader^.Year and 3,
+      IncomingHeader^.Month]) or
     (Integer(IncomingHeader^.RegionCount) > High(SmallInt)) or
-    (Integer(IncomingHeader^.LodgingCount) + IncomingHeader^.FacilityCount + IncomingHeader^.PlacementCount > MaxWorldNodes) then Exit;
+    (Integer(IncomingHeader^.LodgingCount) + IncomingHeader^.FacilityCount +
+      IncomingHeader^.PlacementCount > MaxWorldNodes) then Exit;
   WorldError := 'status';
   if IncomingHeader^.StatusCode = GFX.TileStatusCode then
   begin
@@ -1177,8 +1191,10 @@ begin
       for Series := 1 to IncomingHeader^.CompanyCount do
         for Sample := 0 to Integer(Count) - 1 do
           { Graph 5 (ratings) keeps MinValue = 1 from init even when a company's rating drops to 0. }
-          if ((I = RatingsGraphIndex) and (MinValue > 0) and (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] < 0)) or
-            (((I <> RatingsGraphIndex) or (MinValue <= 0)) and (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] < MinValue)) or
+          if ((I = RatingsGraphIndex) and (MinValue > 0) and (Rows[(First + Sample) mod MaxFinanceHistorySamples,
+            Series] < 0)) or
+            (((I <> RatingsGraphIndex) or (MinValue <= 0)) and (Rows[(First + Sample) mod MaxFinanceHistorySamples,
+              Series] < MinValue)) or
             (Rows[(First + Sample) mod MaxFinanceHistorySamples, Series] > MaxValue) then Exit;
     end;
   CaptureWorld(Live);

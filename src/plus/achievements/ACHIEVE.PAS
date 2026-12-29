@@ -1035,11 +1035,13 @@ begin
   DrawTextBox(DC, FontDesc, DescColor, TextRect, AchievementDesc(Id),
     DT_LEFT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  RightRect := Classes.Rect(Rect.Right - RightW - Margin, Rect.Top + 6 * UIScale, Rect.Right - Margin, Rect.Top + 22 * UIScale);
+  RightRect :=
+    Classes.Rect(Rect.Right - RightW - Margin, Rect.Top + 6 * UIScale, Rect.Right - Margin, Rect.Top + 22 * UIScale);
   DrawTextBox(DC, FontMeta, ColGoldDim, RightRect, CategoryName(Achievements[Id].Category),
     DT_RIGHT or DT_VCENTER or DT_SINGLELINE or DT_END_ELLIPSIS or DT_NOPREFIX);
 
-  RightRect := Classes.Rect(Rect.Right - RightW - Margin, Rect.Top + 24 * UIScale, Rect.Right - Margin, Rect.Bottom - 4 * UIScale);
+  RightRect :=
+    Classes.Rect(Rect.Right - RightW - Margin, Rect.Top + 24 * UIScale, Rect.Right - Margin, Rect.Bottom - 4 * UIScale);
   if Unlocked then
     MetaText := Copy(Progress.UnlockedAt[Id], 1, 10)
   else

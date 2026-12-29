@@ -54,11 +54,13 @@ begin
   Require(not ScenarioAchievement(14, MappedId), 'invalid scenario 14');
 
   { 3. Kind helper predicates. }
-  Require(IsWorldWonderKind(29) and IsWorldWonderKind(60) and IsWorldWonderKind(126) and not IsWorldWonderKind(73), 'wonders');
+  Require(IsWorldWonderKind(29) and IsWorldWonderKind(60) and IsWorldWonderKind(126) and not IsWorldWonderKind(73),
+    'wonders');
   Require(IsAirportKind(40) and IsAirportKind(51) and IsAirportKind(86) and not IsAirportKind(0), 'airports');
   Require(IsJumboAirportKind(50) and IsJumboAirportKind(51) and not IsJumboAirportKind(40), 'jumbo airport');
   Require(IsHarborKind(88) and IsHarborKind(107) and not IsHarborKind(87), 'harbors');
-  Require(IsLuxuryHotelKind(39) and IsLuxuryHotelKind(55) and IsLuxuryHotelKind(56) and not IsLuxuryHotelKind(54), 'luxury hotels');
+  Require(IsLuxuryHotelKind(39) and IsLuxuryHotelKind(55) and IsLuxuryHotelKind(56) and not IsLuxuryHotelKind(54),
+    'luxury hotels');
   Require(IsBridgeKind(11) and IsBridgeKind(52) and not IsBridgeKind(12), 'bridges');
   Require((CountBits(0) = 0) and (CountBits($1F) = 5) and (CountBits($1FF) = 9), 'bit count');
 
@@ -81,10 +83,13 @@ begin
   try
     Require(SaveProgress(TempPath, Progress), 'save progress');
     LoadProgress(TempPath, Loaded);
-    Require(Loaded.Unlocked[achFirstBuild] and (Loaded.UnlockedAt[achFirstBuild] = '2026-12-26 12:00:00'), 'loaded first_build');
-    Require(Loaded.Unlocked[achWinStandard] and (Loaded.UnlockedAt[achWinStandard] = '2026-12-26 13:00:00'), 'loaded win_standard');
+    Require(Loaded.Unlocked[achFirstBuild] and (Loaded.UnlockedAt[achFirstBuild] = '2026-12-26 12:00:00'),
+      'loaded first_build');
+    Require(Loaded.Unlocked[achWinStandard] and (Loaded.UnlockedAt[achWinStandard] = '2026-12-26 13:00:00'),
+      'loaded win_standard');
     Require(not Loaded.Unlocked[achIslandTogether], 'unearned stays locked');
-    Require((Loaded.PalmsPlanted = 17) and (Loaded.EventsHostedMask = 5) and (Loaded.SabotageKindsMask = $15), 'loaded stats');
+    Require((Loaded.PalmsPlanted = 17) and (Loaded.EventsHostedMask = 5) and (Loaded.SabotageKindsMask = $15),
+      'loaded stats');
     Require((UnlockedCount(Loaded) = 2) and (UnlockedPoints(Loaded) = 30), 'loaded totals');
     { Missing and directory paths must not raise unhandled exceptions. }
     LoadProgress(TempPath + '.missing', Loaded);

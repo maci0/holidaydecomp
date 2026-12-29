@@ -12,8 +12,8 @@ function HeardHere: Boolean;
 function PlaysHere(Effect: Word): Boolean;
 { For PlayHeldSounds, if this player hears it. }
 function HoldFromHost(const Sound: TLanSound): Boolean;
-{ Those that this computer makes between HoldSounds(True) and HoldSounds(False) wait until PlayHeldSounds. To start one takes
-  longer than to draw what it belongs to. }
+{ Those that this computer makes between HoldSounds(True) and HoldSounds(False) wait until PlayHeldSounds. To start one
+  takes longer than to draw what it belongs to. }
 procedure HoldSounds(Holds: Boolean);
 procedure PlayHeldSounds;
 { DayTicks counts the ticks of this day. }
@@ -42,7 +42,8 @@ var
 function HeardAt(X, Y: Integer): Boolean;
 begin
   PlaceVisible := DARSTELL.IsMapTileVisible(X, Y);
-  Placed := LanMatch and not LanGuest and LANPLAY.Connected and (X >= 0) and (Y >= 0) and (X < Everywhere) and (Y < Everywhere);
+  Placed :=
+    LanMatch and not LanGuest and LANPLAY.Connected and (X >= 0) and (Y >= 0) and (X < Everywhere) and (Y < Everywhere);
   if Placed then
   begin
     Place.TileX := X;

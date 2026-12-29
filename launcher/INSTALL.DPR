@@ -28,7 +28,8 @@ begin
   WriteLn('/from     an original CD, its ISO image, an installed copy, or the free assets; repeat for several');
   WriteLn('/programs the folder with HOLIDAYPLUS.EXE, WAVEMIX.DLL and the programs of 32-bit Classic: HOLIDAY32E.EXE,');
   WriteLn('          HOLIDAY32X.EXE and HOLIDAY32.EXE; default: this program''s');
-  WriteLn('/edition  the CD to use of several: german (1996), expanded (German, 1997), english, or all for both languages;');
+  WriteLn('/edition  the CD to use of several: german (1996), expanded (German, 1997), english, ' +
+    'or all for both languages;');
   WriteLn('          default: all');
   WriteLn('/TYPE     graphics, movies, sound, music, speech, rules or all; default: original if a /from has it');
   Halt(2);

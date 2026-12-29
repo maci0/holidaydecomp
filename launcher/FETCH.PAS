@@ -161,7 +161,8 @@ begin
       'Zeit'#252'berschreitung beim Download. Pr'#252'fen Sie die Internetverbindung.');
     InternetErrNameNotResolved: Result := Local('Could not find the download server. Check the internet connection.',
       'Der Download-Server wurde nicht gefunden. Pr'#252'fen Sie die Internetverbindung.');
-    InternetErrCannotConnect: Result := Local('Could not connect to the download server. Check the internet connection.',
+    InternetErrCannotConnect: Result :=
+      Local('Could not connect to the download server. Check the internet connection.',
       'Verbindung zum Download-Server fehlgeschlagen. Pr'#252'fen Sie die Internetverbindung.');
     InternetErrSecCertDateInvalid, InternetErrSecCertCnInvalid, InternetErrClientAuthCertNeeded,
     InternetErrInvalidCa, InternetErrSecCertErrors, InternetErrSecCertRevFailed,

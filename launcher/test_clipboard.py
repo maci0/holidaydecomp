@@ -25,11 +25,17 @@ print("claimed", flush=True)
 select.select([x11.XConnectionNumber(display)], [], [], 20)
 clipboard.share(b"%s")
 """ % TEXT.decode()
-OWNER = "from launcher.clipboard import Clipboard; c = Clipboard(); print('claimed', flush=True); c.share(b'%s')" % TEXT.decode()
+OWNER = (
+    "from launcher.clipboard import Clipboard; c = Clipboard(); "
+    "print('claimed', flush=True); c.share(b'%s')"
+) % TEXT.decode()
 READER = "import sys; from launcher.clipboard import Clipboard; sys.stdout.buffer.write(Clipboard().read())"
 
 
-@unittest.skipUnless(shutil.which("Xvfb") and find_library("X11") and find_library("Xfixes"), "needs Xvfb, libX11 and libXfixes")
+@unittest.skipUnless(
+    shutil.which("Xvfb") and find_library("X11") and find_library("Xfixes"),
+    "needs Xvfb, libX11 and libXfixes",
+)
 class ClipboardTest(unittest.TestCase):
     def setUp(self):
         read, write = os.pipe()
@@ -51,13 +57,20 @@ class ClipboardTest(unittest.TestCase):
         return process
 
     def read(self):
-        return subprocess.run([sys.executable, "-c", READER], env=self.environment, stdout=subprocess.PIPE, timeout=20).stdout
+        return subprocess.run(
+            [sys.executable, "-c", READER], env=self.environment, stdout=subprocess.PIPE, timeout=20
+        ).stdout
 
     def share(self):
         with tempfile.TemporaryDirectory() as folder:
             file = Path(folder, "code")
             file.write_bytes(TEXT)
-            subprocess.run([sys.executable, ROOT / "launcher/clipboard.py", file], env=self.environment, check=True, timeout=20)
+            subprocess.run(
+                [sys.executable, ROOT / "launcher/clipboard.py", file],
+                env=self.environment,
+                check=True,
+                timeout=20,
+            )
             self.assertFalse(file.exists())
 
     def test_a_late_owner_is_made_to_claim_the_clipboard(self):

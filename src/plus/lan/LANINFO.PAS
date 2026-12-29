@@ -1,6 +1,7 @@
 unit LANINFO;
 { What the main window shows of a LAN game: a line in the game's message strip while that is empty, and a key with two
-  joined computers after the tool buttons, where the window is wide enough. A click on either opens the Ctrl+F8 display. }
+  joined computers after the tool buttons,
+    where the window is wide enough. A click on either opens the Ctrl+F8 display. }
 interface
 
 uses Windows, Classes;

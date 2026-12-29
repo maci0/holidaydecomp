@@ -27,8 +27,8 @@ procedure ScalePanel(Window: TForm; Image: TImage);
 procedure LayBoard(Window: TForm; Icons: Graphics.TBitmap; IconsLeft, IconsTop, WindowWidth: Integer);
 { Keeps the game's panels above its main window. FullScreen: the forms that cover it. }
 procedure OwnPanels(Game, Picture: TForm; const FullScreen: array of Pointer);
-{ Under Wine, each window would be in the desktop's window switcher, also the closed panels, which are empty but visible.
-  Lists only the largest one from now on. Windows does that itself. }
+{ Under Wine, each window would be in the desktop's window switcher, also the closed panels, which are empty but
+  visible. Lists only the largest one from now on. Windows does that itself. }
 procedure ListOneWindow;
 type
   TMapAtlasKind = (GroundMapAtlas, PalmMapAtlas, House1MapAtlas, House5MapAtlas, House6MapAtlas,

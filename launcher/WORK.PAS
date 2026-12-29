@@ -49,8 +49,8 @@ type
     constructor Create(AWindow: HWND; OnDone: TNotifyEvent);
     destructor Destroy; override;
   end;
-  { The first job: finds out where the launcher keeps things, reads the settings and then surveys the chosen game, or all
-    if there is none. }
+  { The first job: finds out where the launcher keeps things, reads the settings and then surveys the chosen game, or
+    all if there is none. }
   TOpening = class(TFindGames)
   private
     FReady: THandle;
@@ -454,7 +454,8 @@ var
 begin
   Result := False;
   if Folder = '' then Exit;
-  Probe := WithSlash(Folder) + Format('.launcher-%u-%u-%u.tmp', [GetCurrentProcessId, GetCurrentThreadId, GetTickCount]);
+  Probe := WithSlash(Folder) + Format('.launcher-%u-%u-%u.tmp', [GetCurrentProcessId, GetCurrentThreadId,
+    GetTickCount]);
   Test := CreateFile(PChar(Probe), GENERIC_WRITE, 0, nil, CREATE_NEW,
     FILE_ATTRIBUTE_TEMPORARY or FILE_FLAG_DELETE_ON_CLOSE, 0);
   Result := Test <> INVALID_HANDLE_VALUE;
@@ -476,7 +477,8 @@ begin
   if (Len = 0) or (Len >= SizeOf(Temp)) then Exit;
   Len := GetLongPathName(Temp, Long_, SizeOf(Long_));
   if (Len = 0) or (Len >= SizeOf(Long_)) then StrCopy(Long_, Temp);
-  Result := (CompareText(Copy(Folder, 1, StrLen(Temp)), Temp) = 0) or (CompareText(Copy(Folder, 1, StrLen(Long_)), Long_) = 0);
+  Result :=
+    (CompareText(Copy(Folder, 1, StrLen(Temp)), Temp) = 0) or (CompareText(Copy(Folder, 1, StrLen(Long_)), Long_) = 0);
 end;
 
 constructor TOpening.Create(AWindow: HWND; OnDone: TNotifyEvent);
@@ -840,8 +842,10 @@ begin
     Code := GetLastError;
     Error := SysErrorMessage(Code);
     if not Builds[Build].Win32 and (Code in [ERROR_BAD_EXE_FORMAT, ERROR_EXE_MACHINE_TYPE_MISMATCH]) then
-      Error := Local('This Windows cannot run 16-bit programs. Choose a 32-bit version, or install one from this folder.',
-        'Dieses Windows kann keine 16-Bit-Programme starten. W'#228'hlen Sie eine 32-Bit-Version oder installieren Sie ' +
+      Error := Local(
+        'This Windows cannot run 16-bit programs. Choose a 32-bit version, or install one from this folder.',
+        'Dieses Windows kann keine 16-Bit-Programme starten. W'#228'hlen Sie eine 32-Bit-Version ' +
+        'oder installieren Sie ' +
         'eine aus diesem Ordner.');
     Error := Builds[Build].FileName + ': ' + Error;
     Exit;
@@ -882,7 +886,8 @@ begin
   CoInitialize(nil);
   try
     if ShellExecute(0, 'open', PChar(Url), nil, nil, SW_SHOWNORMAL) <= 32 then
-      raise Exception.Create(Local('Open this page in your browser: ', #214'ffnen Sie diese Seite in Ihrem Browser: ') + Url);
+      raise Exception.Create(Local('Open this page in your browser: ',
+        #214'ffnen Sie diese Seite in Ihrem Browser: ') + Url);
   finally
     CoUninitialize;
   end;

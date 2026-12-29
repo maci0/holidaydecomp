@@ -82,7 +82,8 @@ begin
   else
   begin
     I := 1 + Random(3);
-    Insert(StringOfChar(Char(Random(256)), I * Bytes[Changed]), World, At + Random(Counts[Changed] + 1) * Bytes[Changed]);
+    Insert(StringOfChar(Char(Random(256)), I * Bytes[Changed]), World,
+      At + Random(Counts[Changed] + 1) * Bytes[Changed]);
     Inc(Counts[Changed], I);
   end;
   Move(Counts, World[1 + CountsAt], SizeOf(Counts));
@@ -171,7 +172,8 @@ begin
       I := 0;
       while (I < 100) and Victim.CodeTick(nil, Tick) do
       begin
-        Require((Victim.Figures^.Count >= 0) and (Victim.Figures^.Count <= LastLanSlot + 1), 'Figures stay inside the limits');
+        Require((Victim.Figures^.Count >= 0) and (Victim.Figures^.Count <= LastLanSlot + 1),
+          'Figures stay inside the limits');
         Require(Tick.SoundCount <= MaxTickSounds, 'Sounds stay inside the limits');
         Inc(I);
       end;
@@ -237,7 +239,8 @@ begin
     Noted := ListChangedCells(OldWorld, NewWorld, 5000, 7000, 1, Cells^);
     Require(Noted = Listed, 'Noted cells are found');
     Require(HasChanges(@OldChanges, 5000) = (OldChanges.Count - 5000 <= 1024), 'Notes are kept for a while');
-    Require(not HasChanges(@OldChanges, OldChanges.Count + 1) and not HasChanges(nil, 0), 'Notes of another world do not count');
+    Require(not HasChanges(@OldChanges, OldChanges.Count + 1) and not HasChanges(nil, 0),
+      'Notes of another world do not count');
     NoteManyChanges(OldChanges);
     Require(not HasChanges(@OldChanges, OldChanges.Count - 1025), 'Too many changes to note');
     Count := 0;
@@ -353,7 +356,8 @@ end;
 { One figure walks on in regular steps. }
 procedure CheckForesight;
 const
-  Near: TLanView = (TileX: 100; TileY: 100; Sum: 20; Difference: 20; Ratings: False; WholeMap: False; Everything: False);
+  Near: TLanView = (TileX: 100; TileY: 100; Sum: 20; Difference: 20; Ratings: False; WholeMap: False;
+    Everything: False);
   Far: TLanView = (TileX: 200; TileY: 30; Sum: 20; Difference: 20; Ratings: False; WholeMap: False; Everything: False);
 var
   Coder: TLanCoder;
@@ -399,7 +403,8 @@ begin
     Require(not LookAlike(Moved^, Figures^, Near), 'A player sees another step');
     Require(LookAlike(Moved^, Figures^, Far), 'A player far away does not');
     Moved^.Count := 0;
-    Require(not LookAlike(Moved^, Figures^, Near) and not LookAlike(Figures^, Moved^, Near), 'A player sees a figure come and go');
+    Require(not LookAlike(Moved^, Figures^, Near) and not LookAlike(Figures^, Moved^, Near),
+      'A player sees a figure come and go');
     Require(Sees(Near, 100, 100) and not Sees(Near, 200, 30), 'A view has its limits');
     Coder.ForgetForeseen;
     Require((Coder.Foreseen = 0) and not LookAlike(Coder.Figures^, Figures^, Near), 'Foreseen ticks are taken back');
@@ -410,7 +415,8 @@ begin
   end;
 end;
 
-{ One coder pair carries many messages, as a connection does. The receiver foresees ticks between them, and a second one others. }
+{ One coder pair carries many messages, as a connection does. The receiver foresees ticks between them, and a second one
+  others. }
 procedure CheckCoder;
 var
   Round, I, Steps, Growths, Run, Ahead, Days: Integer;
@@ -474,7 +480,8 @@ begin
       Report.HasWorld := (Round = 1) or (Random(4) <> 0);
       Report.Moved := Random(3) = 0;
       if Report.Moved then ChangeFigures(Figures);
-      Require((Round = 1) or (Sender.Differs(WorldIn(World)) = (Sender.CopyWorld <> World)), 'A changed world is noticed');
+      Require((Round = 1) or (Sender.Differs(WorldIn(World)) = (Sender.CopyWorld <> World)),
+        'A changed world is noticed');
       Sender.CodeReport(Report, WorldIn(World, Growths), @Figures);
       Body := Sender.FinishEncoding;
 
@@ -501,7 +508,8 @@ begin
         Require((I < Ahead) or SameLanFigures(Receiver.Figures^, Ticks[I]^.Figures), 'The figures arrive');
         Inc(Days, Ord(Tick.NewDay) - Ord(Ticks[I]^.Tick.NewDay));
         Require(((I < Ahead) or (Days = 0)) and (Tick.SoundCount = Ticks[I]^.Tick.SoundCount) and
-          CompareMem(@Tick.Sounds, @Ticks[I]^.Tick.Sounds, Tick.SoundCount * SizeOf(TLanSound)), 'Days and sounds arrive');
+          CompareMem(@Tick.Sounds, @Ticks[I]^.Tick.Sounds, Tick.SoundCount * SizeOf(TLanSound)),
+            'Days and sounds arrive');
       end;
       Require(not Receiver.CodeTick(nil, Tick), 'No other tick arrives');
       Receiver.CodeReport(Got, None, nil);
@@ -509,14 +517,16 @@ begin
       Require((Got.Turn = Report.Turn) and (Got.Answered = Report.Answered) and (Got.Ping = Report.Ping) and
         (Got.HasWorld = Report.HasWorld) and (Got.Moved = Report.Moved) and
         (Got.TickTime = Report.TickTime) and (Got.OnTime = Report.OnTime) and
-        (Got.Stands = Report.Stands) and CompareMem(@Got.Clock, @Report.Clock, SizeOf(TLanClock)), 'The report arrives');
+        (Got.Stands = Report.Stands) and CompareMem(@Got.Clock, @Report.Clock, SizeOf(TLanClock)),
+          'The report arrives');
       Require(SameLanFigures(Receiver.Figures^, Figures), 'The last figures arrive');
       Receiver.Foresee;
       Mirror.Foresee;
       FastMirror.Foresee;
       Require(SameLanFigures(Receiver.Figures^, Mirror.Figures^) and (Receiver.ForeseenDays = Mirror.ForeseenDays),
         'Both foresee the same');
-      Require(SameLanFigures(Receiver.Figures^, FastMirror.Figures^) and (Receiver.ForeseenDays = FastMirror.ForeseenDays),
+      Require(SameLanFigures(Receiver.Figures^, FastMirror.Figures^) and
+        (Receiver.ForeseenDays = FastMirror.ForeseenDays),
         'CopyForesightFrom foresees the same');
       if Report.HasWorld then
       begin
@@ -571,7 +581,8 @@ begin
   Require(DecideLanOutcome(2056, 50, 1, 100, 0, 0) = 1, 'Player 1 deadline victory');
   Require(DecideLanOutcome(2056, 1, 50, 100, 0, 0) = 2, 'Player 2 deadline victory');
   Require(DecideLanOutcome(2056, 50, 50, 100, 0, 0) = LanDraw, 'Equal net worth at deadline');
-  Require(DecideCoopOutcome(2055, 50, 900, 100, -1) = LanInProgress, 'Together, a richer rival changes nothing before the end');
+  Require(DecideCoopOutcome(2055, 50, 900, 100, -1) = LanInProgress,
+    'Together, a richer rival changes nothing before the end');
   Require(DecideCoopOutcome(2055, -101, -500, 100, -1) = LanCoopLost, 'Together bankrupt');
   Require(DecideCoopOutcome(2055, -101, -500, 100, 0) = LanInProgress, 'Together, bankruptcy requires annual loss');
   Require(DecideCoopOutcome(2056, 50, 50, 100, 0) = LanCoopWon, 'Together as rich as the richest rival');
@@ -827,7 +838,8 @@ begin
 
     { Foresee one tick: PowerPlant (26) advances to counter 7 with (-11, -13) offset; Tennis (4) advances sprite. }
     Receiver.Foresee;
-    Require(Receiver.Figures^.Items[1].Parts[fpSprite] = ((1 + 20 + 20) mod 10) + 24, 'Tennis (kind 4) sprite rule exact');
+    Require(Receiver.Figures^.Items[1].Parts[fpSprite] = ((1 + 20 + 20) mod 10) + 24,
+      'Tennis (kind 4) sprite rule exact');
     Require((Receiver.Figures^.Items[2].Parts[fpSprite] = 234) and
       (Receiver.Figures^.Items[2].Parts[fpPixelX] = -11) and
       (Receiver.Figures^.Items[2].Parts[fpPixelY] = -13), 'PowerPlant (kind 26) sprite and offset rule exact');
@@ -937,7 +949,8 @@ begin
           J := 0;
           while (J < 2000) and Victim.CodeTick(nil, Tick) do
           begin
-            Require((Victim.Figures^.Count >= 0) and (Victim.Figures^.Count <= LastLanSlot + 1), 'Stateful damaged figure bounds');
+            Require((Victim.Figures^.Count >= 0) and (Victim.Figures^.Count <= LastLanSlot + 1),
+              'Stateful damaged figure bounds');
             Inc(J);
           end;
           Victim.CodeReport(Got, None, nil);

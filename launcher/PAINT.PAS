@@ -1,6 +1,6 @@
 unit PAINT;
-{ Shapes, letters and pictures with smooth edges, drawn into memory. GDI has no smooth edges, and its text differs between
-  systems. Positions are in pixels from the top left. }
+{ Shapes, letters and pictures with smooth edges, drawn into memory. GDI has no smooth edges, and its text differs
+  between systems. Positions are in pixels from the top left. }
 
 interface
 
@@ -148,7 +148,8 @@ const
 
 function Mixed(Under, Ink: TInk; Alpha: Integer): TInk;
 begin
-  Result := (((Ink and RedBlueMask - Under and RedBlueMask) * LongWord(Alpha)) shr 8 + Under and RedBlueMask) and RedBlueMask or
+  Result :=
+    (((Ink and RedBlueMask - Under and RedBlueMask) * LongWord(Alpha)) shr 8 + Under and RedBlueMask) and RedBlueMask or
     (((Ink and GreenMask - Under and GreenMask) * LongWord(Alpha)) shr 8 + Under and GreenMask) and GreenMask;
 end;
 
@@ -739,7 +740,8 @@ procedure TShape.Draw(Sheet: TSheet; Ink: TInk; Alpha: Integer);
 var
   Left, Top, W, H, Row: Integer;
 
-  { Adds the part of an edge inside one row: from X0 to X1 in 256ths, Dy of the row's 256 downward or, negative, upward. }
+  { Adds the part of an edge inside one row: from X0 to X1 in 256ths, Dy of the row's 256 downward or, negative,
+    upward. }
   procedure Piece(Y, X0, X1, Dy: Integer);
   var
     Cells: PInks;
@@ -1205,7 +1207,8 @@ begin
   ProofShape.Draw(Proof, WhiteInk);
   SetLength(Result^.Levels, Result^.Width * Result^.Height);
   for Y := 0 to Result^.Height - 1 do
-    for X := 0 to Result^.Width - 1 do Result^.Levels[Y * Result^.Width + X] := Proof.Inks^[Y * Proof.Width + X] and ChannelMask;
+    for X := 0 to Result^.Width - 1 do Result^.Levels[Y * Result^.Width + X] :=
+      Proof.Inks^[Y * Proof.Width + X] and ChannelMask;
 end;
 
 procedure Stamp(Sheet: TSheet; Ink: TInk; const Mask: TMask; X, Y: Integer);

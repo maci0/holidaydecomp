@@ -398,7 +398,8 @@ var
         begin
           LeftPx := ProjectedColumn * TileFullWidth +
             (ANIM.OcclusionTileOffsets[3, OccIdx].GridX - (ProjectedRow and 1)) * TileHalfWidth + ShiftX;
-          BaseY := (ANIM.OcclusionTileOffsets[3, OccIdx].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * TileHalfHeight;
+          BaseY := (ANIM.OcclusionTileOffsets[3,
+            OccIdx].GridY + ProjectedRow + Integer(MAP.ViewportParityBias)) * TileHalfHeight;
         end;
       1:
         begin

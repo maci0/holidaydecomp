@@ -1,11 +1,12 @@
 unit MAINWIN;
-{ The launcher's window: a poster with a boarding pass on it. The pass has a page for each tab, and its stub always holds
-  the one main action of that page. Refresh_ brings the items and the picture in line with the state. No click, key or
-  drawing asks the disk or starts a program: that is for the jobs of WORK, which report here. }
+{ The launcher's window: a poster with a boarding pass on it. The pass has a page for each tab, and its stub always
+  holds the one main action of that page. Refresh_ brings the items and the picture in line with the state. No click,
+  key or drawing asks the disk or starts a program: that is for the jobs of WORK, which report here. }
 
 interface
 
-uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, ExtCtrls, ASSETS, FLAT, GAMES, LOBBY, PAINT, TUNNEL,
+uses Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, ExtCtrls, ASSETS, FLAT, GAMES, LOBBY, PAINT,
+  TUNNEL,
   WORK;
 
 const
@@ -467,7 +468,8 @@ procedure TMainForm.CreateParams(var Params: TCreateParams);
 begin
   inherited CreateParams(Params);
   Params.WinClassName := 'HolidayLauncher';
-  { Without the hidden application window as owner: under Wine 11 it kept the keyboard focus with some window managers. }
+  { Without the hidden application window as owner: under Wine 11 it kept the keyboard focus with some window
+    managers. }
   Params.WndParent := 0;
   Params.ExStyle := Params.ExStyle or WS_EX_APPWINDOW;
 end;
@@ -1070,7 +1072,8 @@ begin
       end;
     if Slot >= 0 then
     begin
-      { Sync only the requested sub-rect, expanding to the full stub rect if touched so PrintStub never caches stale Stage. }
+      { Sync only the requested sub-rect, expanding to the full stub rect if touched so PrintStub never caches stale
+        Stage. }
       SyncArea := Area;
       StubArea := Rect(Px(PassLeft - 2), Px(Perforation - 2), Px(PassLeft + PassWide + 12), Px(PassBottom + 14) + 2);
       if (FStub <> nil) and FStub.Visible and IntersectRect(Overlap, SyncArea, StubArea) then
@@ -1079,7 +1082,8 @@ begin
       Part := Common(SyncArea, BodyRect);
       if not IsRectEmpty(Part) then
         Stage.TakeFrom(FStageCache[Slot].Sheet,
-          Rect(Part.Left - BodyRect.Left, Part.Top - BodyRect.Top, Part.Right - BodyRect.Left, Part.Bottom - BodyRect.Top),
+          Rect(Part.Left - BodyRect.Left, Part.Top - BodyRect.Top, Part.Right - BodyRect.Left,
+            Part.Bottom - BodyRect.Top),
           Part.Left, Part.Top);
       if SyncArea.Bottom > BodyRect.Bottom then
         Stage.Take(FBoards[Wide], Rect(SyncArea.Left, BodyRect.Bottom, SyncArea.Right, SyncArea.Bottom));
@@ -1091,7 +1095,8 @@ begin
     end;
   end;
   FStageSynced := True;
-  Stage.Take(FBoards[Wide], Common(Rect(Px(PassLeft - 10), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(UnitsHigh)),
+  Stage.Take(FBoards[Wide], Common(Rect(Px(PassLeft - 10), Px(PassTop - 4), Px(PassLeft + WidePass + 14),
+    Px(UnitsHigh)),
     Rect(0, 0, Stage.Width, Stage.Height)));
   if FTear = 0 then ComposeStage;
 end;
@@ -1153,7 +1158,8 @@ end;
 { The widest pages need more paper. }
 function TMainForm.PassWide: Double;
 begin
-  if (FPage in [pgLan, pgInstall]) or (FPage = pgPlay) and FUnfolded and (not FirstStart or FNew) then Result := WidePass
+  if (FPage in [pgLan, pgInstall]) or (FPage = pgPlay) and FUnfolded and (not FirstStart or FNew) then Result :=
+    WidePass
   else Result := NarrowPass;
 end;
 
@@ -1431,7 +1437,8 @@ begin
   begin
     if (Wide <> FShownWide) or FShownTorn or not FStageSynced then
     begin
-      { Sync Stage everywhere outside BodyRect (stub background, shadows, wider/torn margins) before setting FStageSynced. }
+      { Sync Stage everywhere outside BodyRect (stub background, shadows, wider/torn margins) before setting
+        FStageSynced. }
       FullRect := Common(Rect(Px(PassLeft - 10), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(UnitsHigh)),
         Rect(0, 0, Stage.Width, Stage.Height));
       Stage.Take(FBoards[Wide], Rect(FullRect.Left, BodyRect.Bottom, FullRect.Right, FullRect.Bottom));
@@ -1445,7 +1452,8 @@ begin
   else
   begin
     if (Wide <> FShownWide) or FShownTorn or not FStageSynced then
-      Stage.Take(FBoards[Wide], Common(Rect(Px(PassLeft - 10), Px(PassTop - 4), Px(PassLeft + WidePass + 14), Px(UnitsHigh)),
+      Stage.Take(FBoards[Wide], Common(Rect(Px(PassLeft - 10), Px(PassTop - 4), Px(PassLeft + WidePass + 14),
+        Px(UnitsHigh)),
         Rect(0, 0, Stage.Width, Stage.Height)))
     else Stage.Take(FBoards[Wide], BodyRect);
     ComposeStage;
@@ -1567,7 +1575,8 @@ begin
     for Build := Low(TBuild) to High(TBuild) do
       if (FGames[I].Missing[Build] = 'German game files') or (FGames[I].Missing[Build] = 'deutsche Spieldateien') then
         FGames[I].Missing[Build] := T('German game files', 'deutsche Spieldateien')
-      else if (FGames[I].Missing[Build] = 'English game files') or (FGames[I].Missing[Build] = 'englische Spieldateien') then
+      else if (FGames[I].Missing[Build] = 'English game files') or
+        (FGames[I].Missing[Build] = 'englische Spieldateien') then
         FGames[I].Missing[Build] := T('English game files', 'englische Spieldateien')
       else if (FGames[I].Missing[Build] = 'German expanded game files') or
         (FGames[I].Missing[Build] = 'Spieldateien der Erweiterten Version') then
@@ -1589,7 +1598,8 @@ begin
   Result := True;
   if (Key = VK_TAB) and (GetKeyState(VK_CONTROL) < 0) and (Opened = nil) then
   begin
-    if GetKeyState(VK_SHIFT) < 0 then ShowPage(TPage((Ord(FPage) + 3) mod 4)) else ShowPage(TPage((Ord(FPage) + 1) mod 4));
+    if GetKeyState(VK_SHIFT) < 0 then ShowPage(TPage((Ord(FPage) + 3) mod 4)) else ShowPage(TPage((Ord(FPage) + 1) mod
+      4));
     Exit;
   end;
   if (GetKeyState(VK_MENU) < 0) and (Opened = nil) and (Key >= Ord('1')) and (Key <= Ord('4')) then
@@ -1620,7 +1630,8 @@ begin
       List.Add(Items[I]);
       Tab := Pos(#9, Items[I]);
       if Tab = 0 then Item := TextWide(tsText, Items[I])
-      else Item := TextWide(tsText, Copy(Items[I], 1, Tab - 1)) + TextWide(tsSmall, Copy(Items[I], Tab + 1, MaxInt)) + 24;
+      else Item :=
+        TextWide(tsText, Copy(Items[I], 1, Tab - 1)) + TextWide(tsSmall, Copy(Items[I], Tab + 1, MaxInt)) + 24;
       if Item + 60 > Wide then Wide := Item + 60;
     end;
     if Wide > 700 then Wide := 700;
@@ -1987,7 +1998,8 @@ begin
       begin
         if Second then FAssets[Asset, Second].Place(Inner + 448 + 124, RowTop + Ord(Asset) * RowStep, 76, High_)
         else FAssets[Asset, Second].Place(Inner + 448 + 198, RowTop + Ord(Asset) * RowStep, 58, High_);
-        if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption := T('Free', 'Frei');
+        if Second then FAssets[Asset, Second].Caption := 'Original' else FAssets[Asset, Second].Caption :=
+          T('Free', 'Frei');
         FAssets[Asset, Second].Checked := (Asset in Original) = Second;
       end;
       Show_(FAssets[Asset, Second], Page and Mix);
@@ -2010,7 +2022,8 @@ begin
   if Page and not (FWork is TInstall) then FInstaller.Edition := edAll;
   Index := Current;
   { With both kinds of files at hand the first start offers a mix, too. }
-  if FirstStart and not FNew and not Working and (FLost = '') and HasOriginal and (FInstaller.SourcePath(skFree) <> '') then
+  if FirstStart and not FNew and not Working and (FLost = '') and HasOriginal and
+    (FInstaller.SourcePath(skFree) <> '') then
   begin
     if FChoseKind and not FWantOriginal then FWish := [] else FWish := AllAssets;
     Decide;
@@ -2029,7 +2042,8 @@ begin
   begin
     if Page or FUses[0].Visible or FAssets[Low(TAssetType), False].Visible then
     begin
-      RefreshChoices(Choosing or Page and PlayJob and FUnfolded and (not FirstStart or FNew), FUnfolded, Inner, 250, 410 / 3,
+      RefreshChoices(Choosing or Page and PlayJob and FUnfolded and (not FirstStart or FNew), FUnfolded, Inner, 250,
+        410 / 3,
         156, MixStep, FWish);
       for Index := 0 to High(FUses) do
       begin
@@ -2097,11 +2111,13 @@ begin
     if GermanCD <> '' then FKinds[True].Detail := FKinds[True].Detail + ShortPath(GermanCD)
     else FKinds[True].Detail := FKinds[True].Detail + ShortPath(FInstaller.SourcePath(skEnglish));
   end
-  else if FSearch <> nil then FKinds[True].Detail := T('Looking for a CD or its ISO image...', 'CD oder ISO-Abbild wird gesucht...')
+  else if FSearch <> nil then FKinds[True].Detail :=
+    T('Looking for a CD or its ISO image...', 'CD oder ISO-Abbild wird gesucht...')
   else FKinds[True].Detail := T('Needs your CD or its ISO image. Choose it here.',
     'Braucht Ihre CD oder ihr ISO-Abbild. Hier w'#228'hlen.');
   if FInstaller.SourcePath(skFree) <> '' then FKinds[False].Detail := ShortPath(FInstaller.SourcePath(skFree))
-  else FKinds[False].Detail := T('New graphics, films and sound. Download, ', 'Neue Grafik, Filme, T'#246'ne. Download, ') + FreeSize;
+  else FKinds[False].Detail :=
+    T('New graphics, films and sound. Download, ', 'Neue Grafik, Filme, T'#246'ne. Download, ') + FreeSize;
   { Beside the choice of files they stand where the version is told. }
   Lacking := Choosing and FNew and not Working and not Searching and
     ((FChoice <> chNew) or not FInstaller.Speaks(FWish, FSettings.German));
@@ -2152,7 +2168,8 @@ begin
       chNew:
         if FInstaller.Speaks(FWish, FSettings.German) then
           Line := T('Not installed yet. In English.', 'Noch nicht installiert. Auf Deutsch.')
-        else Line := T('Without the English CD it speaks only German.', 'Ohne die deutsche CD spricht es nur Englisch.');
+        else Line :=
+          T('Without the English CD it speaks only German.', 'Ohne die deutsche CD spricht es nur Englisch.');
       chNoOriginal, chNoFree:
         if Searching then Line := T('Looking for the files it needs...', 'Die Dateien daf'#252'r werden gesucht...')
         else if FChoice = chNoFree then
@@ -2285,7 +2302,8 @@ begin
     Y := Y + 10 + PrintBox(Stage, tsText, ikDeep, Inner, Y, 412, T('Then the launcher installs the game and starts it.',
       'Danach installiert und startet der Launcher das Spiel.'), 2)
   else if FThenPlay then
-    Y := Y + 10 + PrintBox(Stage, tsText, ikDeep, Inner, Y, 412, T('Then the game starts.', 'Danach startet das Spiel.'), 2);
+    Y := Y + 10 + PrintBox(Stage, tsText, ikDeep, Inner, Y, 412, T('Then the game starts.',
+      'Danach startet das Spiel.'), 2);
   if FNote <> '' then
     if FNoteIsError then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, Y, 412, FNote, 2)
     else PrintBox(Stage, tsSmall, ikInk, Inner, Y, 412, FNote, 2);
@@ -2304,16 +2322,20 @@ begin
   if FLost <> '' then
   begin
     PrintTitle(Stage, ikInk, Inner, 122, 412, T('Where is the game?', 'Wo ist das Spiel?'));
-    PrintBox(Stage, tsText, ikInk, Inner, 186, 412, T('It is no longer in this folder:', 'Es ist nicht mehr in diesem Ordner:'));
+    PrintBox(Stage, tsText, ikInk, Inner, 186, 412, T('It is no longer in this folder:',
+      'Es ist nicht mehr in diesem Ordner:'));
     PrintLine(Stage, tsStrong, ikInk, Inner, 212, FLost, 412, True);
-    PrintBox(Stage, tsText, ikDeep, Inner, 246, 412, T('Connect its drive, or show the launcher where you have moved it. ' +
-      'You can also install the game again.', 'Schlie'#223'en Sie das Laufwerk an oder zeigen Sie dem Launcher den neuen Ordner. ' +
+    PrintBox(Stage, tsText, ikDeep, Inner, 246, 412,
+      T('Connect its drive, or show the launcher where you have moved it. ' +
+      'You can also install the game again.',
+        'Schlie'#223'en Sie das Laufwerk an oder zeigen Sie dem Launcher den neuen Ordner. ' +
       'Sie k'#246'nnen das Spiel auch neu installieren.'), 3);
   end
   else
   begin
     PrintTitle(Stage, ikInk, Inner, 122, 412, T('Install the game', 'Spiel installieren'));
-    PrintLine(Stage, tsText, ikDeep, Inner, 180, T('Which one would you like to play?', 'Was m'#246'chten Sie spielen?'), 412);
+    PrintLine(Stage, tsText, ikDeep, Inner, 180, T('Which one would you like to play?',
+      'Was m'#246'chten Sie spielen?'), 412);
     PrintLine(Stage, tsSection, ikInk, Inner, 382, T('Where is the original game?', 'Wo ist das Originalspiel?'), 412);
   end;
   { In the place of the line above. }
@@ -2351,7 +2373,8 @@ var
     else if (FLobby.State = lsJoining) or FDialing then
       Take(acNone, 'Play', 'Spielen', False, T('Cancel joining first', 'Zuerst den Beitritt abbrechen'))
     else if FNew then
-      if FWork <> nil then Take(acNone, 'Play', 'Spielen', False, T('Another job is running', 'Ein anderer Vorgang l'#228'uft'))
+      if FWork <> nil then Take(acNone, 'Play', 'Spielen', False, T('Another job is running',
+        'Ein anderer Vorgang l'#228'uft'))
       else if FChoice = chNew then
         Take(acBuild, 'Play', 'Spielen', True, T('Installs it first, ', 'Installiert zuerst, ') +
           IntToStr((FNewBytes + 1024 * 1024 - 1) div (1024 * 1024)) + #160'MB')
@@ -2384,7 +2407,8 @@ begin
   if FClosing then Take(acNone, 'Closing...', 'Schlie'#223't...', False)
   else if (FWork <> nil) and
     (((FWork is TSetUpTunnel) and (FPage = pgLan)) or
-    (not (FWork is TSetUpTunnel) and ((Index < 0) or (FPage = pgInstall) or FThenPlay and (FPage in [pgPlay, pgSettings])))) then
+    (not (FWork is TSetUpTunnel) and ((Index < 0) or (FPage = pgInstall) or FThenPlay and (FPage in [pgPlay,
+      pgSettings])))) then
   begin
     FWork.Progress(Percent, Detail);
     if Percent < 0 then Percent := 0;
@@ -2402,18 +2426,22 @@ begin
         else if ExistingInstall >= 0 then
         begin
           if FLobby.State in [lsHosting, lsJoined] then
-            Take(acNone, 'Play existing', 'Vorhandenes spielen', False, T('Leave the lobby first', 'Zuerst die Lobby verlassen'))
+            Take(acNone, 'Play existing', 'Vorhandenes spielen', False, T('Leave the lobby first',
+              'Zuerst die Lobby verlassen'))
           else if (FLobby.State = lsJoining) or FDialing then
-            Take(acNone, 'Play existing', 'Vorhandenes spielen', False, T('Cancel joining first', 'Zuerst den Beitritt abbrechen'))
+            Take(acNone, 'Play existing', 'Vorhandenes spielen', False, T('Cancel joining first',
+              'Zuerst den Beitritt abbrechen'))
           else
-            Take(acPlayExisting, 'Play existing', 'Vorhandenes spielen', (FGame = 0) and (FStarting = nil) and (FWork = nil),
+            Take(acPlayExisting, 'Play existing', 'Vorhandenes spielen', (FGame = 0) and (FStarting = nil) and
+              (FWork = nil),
               ShortPath(FGames[ExistingInstall].Folder));
         end
         else Take(acInstall, 'Install', 'Installieren', FWork = nil);
       pgLan:
         if FSurveyed and (LanGame < 0) then Take(acInstallPage, 'Install the game', 'Spiel installieren')
         else if FLobby.State in [lsBrowsing, lsJoining] then
-          Take(acOpenLobby, 'Open a lobby', 'Lobby '#246'ffnen', (FLobby.State = lsBrowsing) and not FDialing and (FWork = nil) and
+          Take(acOpenLobby, 'Open a lobby', 'Lobby '#246'ffnen', (FLobby.State = lsBrowsing) and not FDialing and
+            (FWork = nil) and
             (LanGame >= 0) and (FGame = 0))
         else if FLobby.State = lsJoined then
           if FLobby.Ready then Take(acNone, 'Waiting for the host', 'Warten auf Gastgeber', False)
@@ -2716,7 +2744,8 @@ begin
     begin
       if FWork <> nil then
       begin
-        SayAsync(T('Wait for the running job to finish first.', 'Warten Sie zuerst, bis der laufende Vorgang beendet ist.'),
+        SayAsync(T('Wait for the running job to finish first.',
+          'Warten Sie zuerst, bis der laufende Vorgang beendet ist.'),
           True, False);
         Refresh_;
         Exit;
@@ -2903,7 +2932,8 @@ begin
     List := TStringList.Create;
     try
       for I := 0 to High(FLobby.Found) do
-        if FLobby.Found[I].Full then List.Add(FLobby.Found[I].Name + T(' (full)', ' (voll)') + #9 + FLobby.Found[I].Address + #9)
+        if FLobby.Found[I].Full then List.Add(FLobby.Found[I].Name + T(' (full)',
+          ' (voll)') + #9 + FLobby.Found[I].Address + #9)
         else List.Add(FLobby.Found[I].Name + #9 + FLobby.Found[I].Address);
       FLobbies.SetItems(List);
     finally
@@ -2968,7 +2998,8 @@ begin
       'Installieren Sie zuerst das Spiel. Eine CD oder die freie Fassung gen'#252'gt.')
   else if FSettings.Internet then Line := T('Open a lobby and send its invite code to the other player.',
     #214'ffnen Sie eine Lobby und schicken Sie dem Mitspieler ihren Einladungscode.')
-  else Line := T('Open a lobby, or join one from the list.', #214'ffnen Sie eine Lobby oder treten Sie einer aus der Liste bei.');
+  else Line :=
+    T('Open a lobby, or join one from the list.', #214'ffnen Sie eine Lobby oder treten Sie einer aus der Liste bei.');
   if Error then PrintBox(Stage, tsSmall, ikCoralDeep, Inner, 364, 316, Line, 4)
   else PrintBox(Stage, tsSmall, ikDeep, Inner, 364, 316, Line, 4);
   if not FSettings.Internet then
@@ -2980,16 +3011,21 @@ begin
   end;
   PrintLine(Stage, tsSection, ikInk, Column, 126, T('Invite code from the host', 'Einladungscode des Gastgebers'));
   Y := 208;
-  Y := Y + PrintBox(Stage, tsText, ikInk, Column, Y, 356, T('One player opens a lobby, copies the invite code and sends it ' +
-    'to the other, who pastes it here.', 'Ein Spieler '#246'ffnet eine Lobby, kopiert den Einladungscode und schickt ihn ' +
+  Y := Y + PrintBox(Stage, tsText, ikInk, Column, Y, 356,
+    T('One player opens a lobby, copies the invite code and sends it ' +
+    'to the other, who pastes it here.',
+      'Ein Spieler '#246'ffnet eine Lobby, kopiert den Einladungscode und schickt ihn ' +
     'dem anderen, der ihn hier einf'#252'gt.')) + 12;
-  Y := Y + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 356, T('The connection is encrypted and needs no account and no open ' +
+  Y := Y + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 356,
+    T('The connection is encrypted and needs no account and no open ' +
     'port. Whoever has the code can enter, so send it privately. It works until the host leaves.',
-    'Die Verbindung ist verschl'#252'sselt und braucht weder Konto noch offenen Port. Wer den Code hat, kann beitreten: ' +
+    'Die Verbindung ist verschl'#252'sselt und braucht weder Konto noch offenen Port. ' +
+    'Wer den Code hat, kann beitreten: ' +
     'Schicken Sie ihn privat. Er gilt, bis der Gastgeber geht.')) + 10;
   if not FHasTailcat then
     PrintBox(Stage, tsSmall, ikDeep, Column, Y, 356, T('The first time, the launcher downloads tailcat by Tailscale ' +
-      '(7'#160'MB), which makes the connection.', 'Beim ersten Mal l'#228'dt der Launcher tailcat von Tailscale (7'#160'MB), ' +
+      '(7'#160'MB), which makes the connection.',
+        'Beim ersten Mal l'#228'dt der Launcher tailcat von Tailscale (7'#160'MB), ' +
       'das die Verbindung herstellt.'), 3);
 end;
 
@@ -3039,11 +3075,13 @@ begin
   Inviting := Hosting and (FTunnel.State <> tsOff) and not FLobby.HasPeer;
   if FLobby.HasPeer and not FLobby.SameGame then
     Line := T('The two games have different LAN versions and cannot play together. Get the same release on both ' +
-      'computers and start it once.', 'Die beiden Spiele haben verschiedene LAN-Versionen und k'#246'nnen nicht zusammen ' +
+      'computers and start it once.',
+        'Die beiden Spiele haben verschiedene LAN-Versionen und k'#246'nnen nicht zusammen ' +
       'spielen. Laden Sie auf beiden Computern dieselbe Version und starten Sie sie einmal.')
   else if FLobby.HostStarted and Hosting then
     Line := T('Choose 2 players or load a LAN game. When the map opens, the other player joins automatically.',
-      'W'#228'hlen Sie 2 Spieler oder laden Sie ein LAN-Spiel. '#214'ffnet sich die Karte, tritt der andere Spieler von selbst bei.')
+      'W'#228'hlen Sie 2 Spieler oder laden Sie ein LAN-Spiel. '#214'ffnet sich die Karte, ' +
+      'tritt der andere Spieler von selbst bei.')
   else if FLobby.HostStarted and FLobby.Ready then
     Line := T('The host is setting up the island. Your game starts by itself.',
       'Der Gastgeber bereitet die Insel vor. Ihr Spiel startet von selbst.')
@@ -3051,19 +3089,23 @@ begin
     Line := T('The host is setting up the island. Your game starts by itself once you are ready.',
       'Der Gastgeber bereitet die Insel vor. Ihr Spiel startet von selbst, sobald Sie bereit sind.')
   else if FLobby.CanStart then
-    if FGame <> 0 then Line := T('Close the running game before starting.', 'Schlie'#223'en Sie zuerst das laufende Spiel.')
+    if FGame <> 0 then Line :=
+      T('Close the running game before starting.', 'Schlie'#223'en Sie zuerst das laufende Spiel.')
     else Line := T('Both players are ready. Start the game.', 'Beide Spieler sind bereit. Starten Sie das Spiel.')
   else if Hosting and FLobby.HasPeer then
     Line := T('You can start the game once the other player is ready.',
       'Sie k'#246'nnen das Spiel starten, sobald der andere Spieler bereit ist.')
-  else if Inviting and (FTunnel.State = tsStarting) then Line := T('Getting an invite code...', 'Einladungscode wird erstellt...')
+  else if Inviting and (FTunnel.State = tsStarting) then Line :=
+    T('Getting an invite code...', 'Einladungscode wird erstellt...')
   else if Inviting and (FTunnel.State = tsFailed) then
-    Line := FTunnel.Error + #13#10 + T('Leave the lobby and open a new one.', 'Verlassen Sie die Lobby und '#246'ffnen Sie eine neue.')
+    Line := FTunnel.Error + #13#10 + T('Leave the lobby and open a new one.',
+      'Verlassen Sie die Lobby und '#246'ffnen Sie eine neue.')
   else if Inviting then
   begin
     if FCopied then Line := T('Copied. ', 'Kopiert. ') else Line := '';
     Line := Line + T('Send the invite code to the other player privately: whoever has it can enter. It works until ' +
-      'you leave the lobby.', 'Schicken Sie den Einladungscode dem anderen Spieler privat: Wer ihn hat, kann beitreten. ' +
+      'you leave the lobby.',
+        'Schicken Sie den Einladungscode dem anderen Spieler privat: Wer ihn hat, kann beitreten. ' +
       'Er gilt, bis Sie die Lobby verlassen.');
   end
   else if Hosting then
@@ -3106,7 +3148,8 @@ procedure TMainForm.CreateLobby(Sender: TObject);
 var
   Address: string;
 begin
-  if (FGame <> 0) or (FStarting <> nil) or not LobbyReady or FSettings.Internet and not SetUpTunnel(CreateLobby) then Exit;
+  if (FGame <> 0) or (FStarting <> nil) or not LobbyReady or FSettings.Internet and not SetUpTunnel(CreateLobby) then
+    Exit;
   FCopied := False;
   Address := '';
   if not FSettings.Internet then FTunnel.Stop else Address := Loopback; { only through the tunnel }
@@ -3657,7 +3700,8 @@ begin
   if not FTargetText.Focused then
     if FTarget <> '' then FTargetText.Text := FTarget else FTargetText.Text := FDefaultTarget;
   if (FTarget <> '') and (FProblem = '') and (FTarget = FSeen) and FSeenExists then
-    FProblem := T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
+    FProblem :=
+      T('The target folder exists. Choose a new one.', 'Der Zielordner ist vorhanden. W'#228'hlen Sie einen neuen.');
 end;
 
 { The choice of an edition takes some of the room of the choice by type. }
@@ -3738,14 +3782,16 @@ begin
   else
   begin
     if FOriginal = [] then
-      Line := T('New graphics, films, sound, speech and texts. ', 'Neue Grafik, Filme, T'#246'ne, Sprache und Texte. ') + Line
+      Line := T('New graphics, films, sound, speech and texts. ',
+        'Neue Grafik, Filme, T'#246'ne, Sprache und Texte. ') + Line
     else Line := T('The game as it was on the CD, with the Plus version. ',
       'Das Spiel wie auf der CD, dazu die Version Plus. ') + Line;
     Y := Y + 10 + PrintBox(Stage, tsSmall, ikDeep, Column, Y, 256, Line, 5);
     I := SameInstall;
     if I >= 0 then
     begin
-      PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'), 256);
+      PrintLine(Stage, tsSmall, ikInk, Column, Y, T('You already have this game:', 'Dieses Spiel haben Sie schon:'),
+        256);
       PrintLine(Stage, tsSmall, ikInk, Column, Y + 18, ShortPath(FGames[I].Folder), 256, True);
     end;
   end;
@@ -4032,7 +4078,8 @@ begin
     begin
       if FPage in [pgPlay, pgInstall] then
       begin
-        Say_(T('Wait for the running job to finish first.', 'Warten Sie zuerst, bis der laufende Vorgang beendet ist.'), False);
+        Say_(T('Wait for the running job to finish first.', 'Warten Sie zuerst, bis der laufende Vorgang beendet ist.'),
+          False);
         Refresh_;
       end
       else MessageBeep(MB_OK);
@@ -4083,7 +4130,8 @@ var
   WasSearching: Boolean;
 begin
   if (FPage = pgInstall) and (FTarget <> '') then Glance;
-  if FSurveyed and (FirstStart or FNew or (FPage = pgInstall)) and FSearched and (GetTickCount - FSearchStart > SearchAgain) then
+  if FSurveyed and (FirstStart or FNew or (FPage = pgInstall)) and FSearched and
+    (GetTickCount - FSearchStart > SearchAgain) then
   begin
     WasSearching := FSearch <> nil;
     SearchSources;
@@ -4223,7 +4271,8 @@ procedure TMainForm.BrowseClick(Sender: TObject);
 var
   Folder: string;
 begin
-  if not PickFolder(T('The game gets a new folder in this one', 'Das Spiel bekommt hierin einen neuen Ordner'), Folder) then Exit;
+  if not PickFolder(T('The game gets a new folder in this one', 'Das Spiel bekommt hierin einen neuen Ordner'),
+    Folder) then Exit;
   FTargetText.Text := WithSlash(Folder) + ExtractFileName(FDefaultTarget);
   TargetChange(nil);
 end;

@@ -537,13 +537,19 @@ var
   VersusOutcome, CoopOutcome: Byte;
 begin
   case Step mod 6 of
-    0: begin Year := 2055; FirstWorth := 100; SecondWorth := -50; Rival := 900; Loan := 100; FirstPrevTotal := -1; SecondPrevTotal := -1; end;
-    1: begin Year := 2055; FirstWorth := 50; SecondWorth := -150; Rival := 200; Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := -1; end;
-    2: begin Year := 2055; FirstWorth := -150; SecondWorth := 50; Rival := 200; Loan := 100; FirstPrevTotal := -1; SecondPrevTotal := 0; end;
-    3: begin Year := 2055; FirstWorth := -150; SecondWorth := -150; Rival := -50; Loan := 100; FirstPrevTotal := -1; SecondPrevTotal := -1; end;
-    4: begin Year := 2056; FirstWorth := RngRange(Rng, 200) - 50; SecondWorth := RngRange(Rng, 200) - 50; Rival := 80; Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := 0; end;
+    0: begin Year := 2055; FirstWorth := 100; SecondWorth := -50; Rival := 900; Loan := 100; FirstPrevTotal := -1;
+      SecondPrevTotal := -1; end;
+    1: begin Year := 2055; FirstWorth := 50; SecondWorth := -150; Rival := 200; Loan := 100; FirstPrevTotal := 0;
+      SecondPrevTotal := -1; end;
+    2: begin Year := 2055; FirstWorth := -150; SecondWorth := 50; Rival := 200; Loan := 100; FirstPrevTotal := -1;
+      SecondPrevTotal := 0; end;
+    3: begin Year := 2055; FirstWorth := -150; SecondWorth := -150; Rival := -50; Loan := 100; FirstPrevTotal := -1;
+      SecondPrevTotal := -1; end;
+    4: begin Year := 2056; FirstWorth := RngRange(Rng, 200) - 50; SecondWorth := RngRange(Rng, 200) - 50; Rival := 80;
+      Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := 0; end;
   else
-    begin Year := 2056 + RngRange(Rng, 5); FirstWorth := 50; SecondWorth := 50; Rival := 50; Loan := 100; FirstPrevTotal := 0; SecondPrevTotal := 0; end;
+    begin Year := 2056 + RngRange(Rng, 5); FirstWorth := 50; SecondWorth := 50; Rival := 50; Loan := 100;
+      FirstPrevTotal := 0; SecondPrevTotal := 0; end;
   end;
   VersusOutcome := DecideLanOutcome(Year, FirstWorth, SecondWorth, Loan, FirstPrevTotal, SecondPrevTotal);
   CoopOutcome := DecideCoopOutcome(Year, FirstWorth, Rival, Loan, FirstPrevTotal);
@@ -563,7 +569,8 @@ begin
     4:
       begin
         if FirstWorth > SecondWorth then Require(VersusOutcome = LanHostWon, 'DecideLanOutcome deadline host win')
-        else if SecondWorth > FirstWorth then Require(VersusOutcome = LanGuestWon, 'DecideLanOutcome deadline guest win')
+        else if SecondWorth > FirstWorth then Require(VersusOutcome = LanGuestWon,
+          'DecideLanOutcome deadline guest win')
         else Require(VersusOutcome = LanDraw, 'DecideLanOutcome deadline draw');
         if FirstWorth >= Rival then Require(CoopOutcome = LanCoopWon, 'DecideCoopOutcome deadline win')
         else Require(CoopOutcome = LanCoopLost, 'DecideCoopOutcome deadline loss');
@@ -742,7 +749,8 @@ var
       Year := PWord(GuestCoder.World.Header + LanHeaderYearAt)^;
       Require((Day = Packet.ExpectedDay) and (Month = Packet.ExpectedMonth) and (Year = Packet.ExpectedYear),
         'Calendar rollover mismatch: got ' + IntToStr(Day) + '/' + IntToStr(Month) + '/' + IntToStr(Year) +
-        ' expected ' + IntToStr(Packet.ExpectedDay) + '/' + IntToStr(Packet.ExpectedMonth) + '/' + IntToStr(Packet.ExpectedYear));
+        ' expected ' + IntToStr(Packet.ExpectedDay) + '/' + IntToStr(Packet.ExpectedMonth) + '/' +
+          IntToStr(Packet.ExpectedYear));
       Inc(Result.CalendarChecks);
     end;
 
@@ -896,7 +904,8 @@ begin
       end;
 
       { Exercise calendar edge dates deterministically: leap year, non-leap Feb, month-end, year-end. }
-      if (not NeedsBaseline) and (not PendingCalendarCheck) and ((Step = 20) or (Step = 60) or (Step = 100) or (Step = 140)) then
+      if (not NeedsBaseline) and (not PendingCalendarCheck) and ((Step = 20) or (Step = 60) or (Step = 100) or
+        (Step = 140)) then
       begin
         case Step of
           20: begin CalDay := 28; CalMonth := 2; CalYear := 1996; end;

@@ -1,6 +1,7 @@
 unit TUNNEL;
 { Connects two launchers over the internet with tailcat (https://github.com/tailscale/tailcat): an encrypted tunnel
-  without an account or an open port. The host serves its lobby and game ports and gets an invite code, which works until
+  without an account or an open port. The host serves its lobby and game ports and gets an invite code,
+    which works until
   the tunnel stops. For a guest with that code, the same ports open on its own computer and lead to the host.
 
   Wine lacks calls the Windows version needs, so under Wine on Linux the Linux version runs, through tunnel.sh. }
@@ -89,7 +90,8 @@ uses Clipbrd, GAMES, LOBBY;
 const
   Version = '0.8.0';
   Site = 'https://github.com/tailscale/tailcat/releases/download/v' + Version + '/';
-  Files: array[Boolean] of string = ('tailcat_' + Version + '_windows_amd64.zip', 'tailcat_' + Version + '_linux_amd64.tar.gz');
+  Files: array[Boolean] of string = ('tailcat_' + Version + '_windows_amd64.zip',
+    'tailcat_' + Version + '_linux_amd64.tar.gz');
   Hashes: array[Boolean] of string = ('55d8c33f474fb2ecac31bc433ab9d713844e2bf80605737b1de9448ada747243',
     '46a243659c28249f42702ecad4af136a388d5c8f7a77a7eaaa77f98495d5ba61');
   MinCode = 40;
@@ -106,11 +108,13 @@ var
   ShareCounter: Integer = 0;
 
 { Not in Delphi 6. Those of kernel32 are missing before Windows 2000, so they are looked up when needed. }
-function CryptAcquireContextA(var Provider: DWORD; Container, Name: PChar; Kind, Flags: DWORD): BOOL; stdcall; external advapi32;
+function CryptAcquireContextA(var Provider: DWORD; Container, Name: PChar; Kind, Flags: DWORD): BOOL; stdcall;
+  external advapi32;
 function CryptReleaseContext(Provider, Flags: DWORD): BOOL; stdcall; external advapi32;
 function CryptCreateHash(Provider, Algorithm, Key, Flags: DWORD; var Hash: DWORD): BOOL; stdcall; external advapi32;
 function CryptHashData(Hash: DWORD; Data: Pointer; Bytes, Flags: DWORD): BOOL; stdcall; external advapi32;
-function CryptGetHashParam(Hash, Param: DWORD; Data: Pointer; var Bytes: DWORD; Flags: DWORD): BOOL; stdcall; external advapi32;
+function CryptGetHashParam(Hash, Param: DWORD; Data: Pointer; var Bytes: DWORD; Flags: DWORD): BOOL; stdcall;
+  external advapi32;
 function CryptDestroyHash(Hash: DWORD): BOOL; stdcall; external advapi32;
 
 function KernelCall(const Name: string): Pointer;
@@ -508,11 +512,13 @@ var
 begin
   @GetUnixName := KernelCall('wine_get_unix_file_name');
   if not Assigned(GetUnixName) then
-    raise Exception.Create(Local('Wine cannot map Linux paths here.', 'Wine kann hier keine Linux-Pfade '#252'bersetzen.'));
+    raise Exception.Create(Local('Wine cannot map Linux paths here.',
+      'Wine kann hier keine Linux-Pfade '#252'bersetzen.'));
   Wide := ExpandFileName(Path);
   Name := GetUnixName(PWideChar(Wide));
   if Name = nil then
-    raise Exception.Create(Local('Cannot map path for Linux: ', 'Pfad kann f'#252'r Linux nicht '#252'bersetzt werden: ') + Path);
+    raise Exception.Create(Local('Cannot map path for Linux: ',
+      'Pfad kann f'#252'r Linux nicht '#252'bersetzt werden: ') + Path);
   Result := UTF8Decode(Name);
   HeapFree(GetProcessHeap, 0, Name);
 end;
@@ -768,7 +774,8 @@ begin
   begin
     Stop;
     FError := Local('Timed out connecting over the internet. Check your connection and try again.',
-      'Zeit'#252'berschreitung bei der Internetverbindung. Pr'#252'fen Sie Ihre Verbindung und versuchen Sie es noch einmal.');
+      'Zeit'#252'berschreitung bei der Internetverbindung. Pr'#252'fen Sie Ihre Verbindung ' +
+      'und versuchen Sie es noch einmal.');
     SetState(tsFailed);
     Exit;
   end;

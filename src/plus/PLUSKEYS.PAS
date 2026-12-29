@@ -93,7 +93,8 @@ begin
       Ord('J'):
         if not LanMatch then Result := False
         else if not LANCURS.FindOtherCursor(DeltaX, DeltaY) then
-          ShowNotice('The other player does not point at the island.', 'Der andere Spieler zeigt gerade nicht auf die Insel.');
+          ShowNotice('The other player does not point at the island.',
+            'Der andere Spieler zeigt gerade nicht auf die Insel.');
     else Result := False;
     end;
 end;

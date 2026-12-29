@@ -10,8 +10,8 @@ extern void *GetMem(uint16_t Size);
    DI, is where the object holds its VMT offset. */
 extern uint8_t ObjectInit(uint16_t VmtOffset);
 extern void ObjectDone(uint16_t VmtOffset);
-/* Delphi's exception blocks: TRY { .. } FINALLY { .. } END_FINALLY, TRY { .. } EXCEPT { .. } END_EXCEPT. asmopt.py replaces
-   the calls with the exception frame. No `return` out of a block. */
+/* Delphi's exception blocks: TRY { .. } FINALLY { .. } END_FINALLY, TRY { .. } EXCEPT { .. } END_EXCEPT.
+   asmopt.py replaces the calls with the exception frame. No `return` out of a block. */
 extern void TryEnter(void);
 extern void TryFinally(void);
 extern void TryExcept(void);

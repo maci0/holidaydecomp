@@ -358,27 +358,35 @@ begin
   end;
   Measure(Jitter, SampleCount, Mean, Highest);
   if SmoothJitter >= 0 then ShownMean := SmoothJitter else ShownMean := Mean;
-  JitterText := Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('Frame jitter', 'Bildschwankung'), ShownMean, Highest]);
+  JitterText :=
+    Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('Frame jitter', 'Bildschwankung'), ShownMean, Highest]);
   Measure(Drawing, SampleCount, Mean, Highest);
   if SmoothDrawing >= 0 then ShownMean := SmoothDrawing else ShownMean := Mean;
   DrawingText := Format('%s %.2f ms, max %.2f', [PLUSVIEW.LocalText('Drawing', 'Zeichnen'), ShownMean, Highest]);
   if DATEN.LanMatch then
   begin
-    SentText := Format('%s %s, %d %s, %.1f KB', [PLUSVIEW.LocalText('Sent', 'Gesendet'), Rate(SentRate), LastTraffic.Sent.Packets,
+    SentText :=
+      Format('%s %s, %d %s, %.1f KB', [PLUSVIEW.LocalText('Sent', 'Gesendet'), Rate(SentRate), LastTraffic.Sent.Packets,
       PLUSVIEW.LocalText('packets', 'Pakete'), LastTraffic.Sent.Bytes / 1024]);
     RecvText := Format('%s %s, %d %s, %.1f KB', [PLUSVIEW.LocalText('Received', 'Empfangen'), Rate(ReceivedRate),
       LastTraffic.Received.Packets, PLUSVIEW.LocalText('packets', 'Pakete'), LastTraffic.Received.Bytes / 1024]);
     Measure(NetworkJitter, SampleCount, Mean, Highest);
-    NetJitterText := Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('Network jitter', 'Netzschwankung'), Mean, Highest]);
+    NetJitterText :=
+      Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('Network jitter', 'Netzschwankung'), Mean, Highest]);
     Measure(Processing, SampleCount, Mean, Highest);
-    ProcText := Format('%s %.0f '#181's, max %.0f', [PLUSVIEW.LocalText('Work per tick', 'Arbeit je Tick'), Mean, Highest]);
+    ProcText :=
+      Format('%s %.0f '#181's, max %.0f', [PLUSVIEW.LocalText('Work per tick', 'Arbeit je Tick'), Mean, Highest]);
     Measure(RoundTrip, SampleCount, Mean, Highest);
-    RttText := Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('There and back', 'Hin und zur'#252'ck'), Mean, Highest]);
+    RttText :=
+      Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('There and back', 'Hin und zur'#252'ck'), Mean, Highest]);
     Measure(OwnDelay, SampleCount, Mean, Highest);
-    DelayText := Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('From line to picture', 'Von Leitung bis Bild'), Mean, Highest]);
+    DelayText :=
+      Format('%s %.1f ms, max %.1f', [PLUSVIEW.LocalText('From line to picture', 'Von Leitung bis Bild'), Mean,
+        Highest]);
     if LANPLAY.Connected then
     begin
-      WorldText := Format('%s %.1f KB, %s %d B', [PLUSVIEW.LocalText('World', 'Spielstand'), LastTraffic.WorldBytes / 1024,
+      WorldText :=
+        Format('%s %.1f KB, %s %d B', [PLUSVIEW.LocalText('World', 'Spielstand'), LastTraffic.WorldBytes / 1024,
         PLUSVIEW.LocalText('last update', 'zuletzt'), LastTraffic.UpdateBytes]);
       if LastTraffic.Desyncs > 0 then
         WorldText := WorldText + Format(', %d %s', [LastTraffic.Desyncs, PLUSVIEW.LocalText('desync', 'Abweichung')]);

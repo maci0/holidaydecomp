@@ -22,7 +22,8 @@ procedure ShareAction(Action: TAction);
 implementation
 
 uses Windows, Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils,
-  ACHIEVE, BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, PLUSVIEW, INFOBOXU, LANCHAT, LANCMD, LANCODE, LANCURS, LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
+  ACHIEVE, BAUMENU, DARSTELL, DATEN, FRAMES, GELDMENU, GFX, PLUSVIEW, INFOBOXU, LANCHAT, LANCMD, LANCODE, LANCURS,
+    LANINFO, LANPLAY, LANSOUND, LANSTATE, LANWORLD,
   MAP, MONITOR, SCHIRM, UBERMENU, UEMAP2, WORLDOBJ;
 
 const
@@ -144,7 +145,8 @@ begin
   Result := (News.Kind <= High(TSharedMonitorMediaNames)) and (News.FirstName <= MaxCompanyCount) and
     (News.SecondName <= MaxCompanyCount) and IsValidPackedMapPoint(News.Point);
   if Result then
-    MONITOR.QueueNewsMessage(News.Kind, News.FirstName, News.SecondName, News.FirstAmount, News.SecondAmount, News.Point, False);
+    MONITOR.QueueNewsMessage(News.Kind, News.FirstName, News.SecondName, News.FirstAmount, News.SecondAmount,
+      News.Point, False);
 end;
 
 function TGameSide.PlaySound(const Sound: TLanSound): Boolean;
@@ -181,7 +183,8 @@ begin
   if LanGuest then
   begin
     if WorldError = '' then ConnectionLabel.Caption := LANPLAY.GuestStatus
-    else ConnectionLabel.Caption := PLUSVIEW.LocalText('Game state rejected (', 'Spielstand abgelehnt (') + WorldError + ')';
+    else ConnectionLabel.Caption :=
+      PLUSVIEW.LocalText('Game state rejected (', 'Spielstand abgelehnt (') + WorldError + ')';
     if not ConnectedNow and WasConnected then LastWorldStatusSerial := 0;
     ConnectionPanel.Visible := not ConnectedNow;
   end;
@@ -578,8 +581,8 @@ begin
   if Info.InfoBoxActive <> 0 then Info.RefreshLanInfoBox;
 end;
 
-{ Both players act at any time. The host acts as the guest's company while it carries out what the guest did, and must not
-  lose what its own player is doing. }
+{ Both players act at any time. The host acts as the guest's company while it carries out what the guest did, and must
+  not lose what its own player is doing. }
 function TGameSide.Act(const Action: TLanAction; var Done: Boolean): Boolean;
 var
   SavedInput: MAP.TPointerInputState;

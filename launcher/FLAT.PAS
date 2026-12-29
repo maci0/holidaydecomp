@@ -41,8 +41,8 @@ function InkToColorRef(Ink: TInk): TColorRef;
 type
   TStyle = (tsTitle, tsValue, tsTab, tsButton, tsSection, tsText, tsStrong, tsSmall);
   TPoster = class;
-  { A part of the poster that takes clicks and keys. It is no window: with Wine, showing and hiding windows took longer than
-    drawing the page. }
+  { A part of the poster that takes clicks and keys. It is no window: with Wine, showing and hiding windows took longer
+    than drawing the page. }
   TItem = class(TComponent)
   private
     FPoster: TPoster;
@@ -185,8 +185,8 @@ type
   public
     Field: TField;
   end;
-  { The window. It draws itself: Compose brings the page to Stage, the items go on Desk above a copy of it, and only what
-    then differs from the window is shown, once for each message. }
+  { The window. It draws itself: Compose brings the page to Stage, the items go on Desk above a copy of it, and only
+    what then differs from the window is shown, once for each message. }
   TPoster = class(TForm)
   private
     FItems: TList; { in the order of the Tab key }
@@ -295,9 +295,11 @@ function TextWide(Style: TStyle; const Text: string): Double;
 { Text that does not fit gets dots at its end, or in the middle of a path. }
 function Fitting(Style: TStyle; const Text: string; W: Double; Path: Boolean = False): string;
 { One line, W wide if W > 0. Y is its top. }
-procedure PrintLine(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y: Double; const Text: string; W: Double = 0; Path: Boolean = False);
+procedure PrintLine(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y: Double; const Text: string; W: Double = 0;
+  Path: Boolean = False);
 { Wraps the text and returns the height it took, at most Lines lines. }
-function PrintBox(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y, W: Double; const Text: string; Lines: Integer = 99): Double;
+function PrintBox(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y, W: Double; const Text: string;
+  Lines: Integer = 99): Double;
 { The largest title that fits. }
 procedure PrintTitle(Sheet: TSheet; Ink: TInk; X, Y, W: Double; const Text: string);
 procedure PrintBlock(Sheet: TSheet; Ink: TInk; X, Y, W, H, Radius: Double);
@@ -495,7 +497,8 @@ begin
   Pen.Clear;
   Pen.Turn := NoTurn;
   Pen.Stroke(R, Trunc(6 * Zoom) + 3, R + Zoom * 3.5, Trunc(6 * Zoom) + 3 + Zoom * 3.5, Zoom * 2.4);
-  Pen.Stroke(R + Zoom * 3.5, Trunc(6 * Zoom) + 3 + Zoom * 3.5, R + Zoom * 10, Trunc(6 * Zoom) + 3 - Zoom * 4, Zoom * 2.4);
+  Pen.Stroke(R + Zoom * 3.5, Trunc(6 * Zoom) + 3 + Zoom * 3.5, R + Zoom * 10, Trunc(6 * Zoom) + 3 - Zoom * 4,
+    Zoom * 2.4);
   BuildIcon(TickMask, -R, -(Trunc(6 * Zoom) + 3), Trunc(10 * Zoom) + 2 * R + 2, Trunc(10 * Zoom) + R + 6);
   { Dropdown chevron centered at (0, 0). }
   R := Trunc(8 * Zoom) + 4;
@@ -528,7 +531,8 @@ begin
   BuildIcon(MenuDotMask, -R, -R, 2 * R + 1, 2 * R + 1);
 end;
 
-procedure StampCornerSolid(Sheet: TSheet; const Corner: TCornerStamp; X0, Y0: Integer; FlipX, FlipY: Boolean; Ink: TInk);
+procedure StampCornerSolid(Sheet: TSheet; const Corner: TCornerStamp; X0, Y0: Integer; FlipX, FlipY: Boolean;
+  Ink: TInk);
 var
   Band, X, Y, SX, SY, L, T, R, B: Integer;
   Level: LongWord;
@@ -798,7 +802,8 @@ begin
   else Result := Prefix + TrimRight(Copy(Head, 1, Low_)) + Dots + Tail;
 end;
 
-procedure PrintLine(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y: Double; const Text: string; W: Double; Path: Boolean);
+procedure PrintLine(Sheet: TSheet; Style: TStyle; Ink: TInk; X, Y: Double; const Text: string; W: Double;
+  Path: Boolean);
 const
   Capital = 0.7; { height, of the size }
 var
@@ -807,7 +812,8 @@ begin
   if Text = '' then Exit;
   Shown := Text;
   if W > 0 then Shown := Fitting(Style, Text, W, Path);
-  WriteOn(Sheet, FaceOf(Style), Ink, X * Zoom, Round((Y + LineHeights[Style] / 2) * Zoom + Capital * SizeOf_(Style) / 2),
+  WriteOn(Sheet, FaceOf(Style), Ink, X * Zoom,
+    Round((Y + LineHeights[Style] / 2) * Zoom + Capital * SizeOf_(Style) / 2),
     SizeOf_(Style), Shown);
 end;
 
@@ -1319,15 +1325,24 @@ end;
 { Code 128, set B: bars and gaps in turn, in modules. }
 function BarsOf(const Text: string): string;
 const
-  Patterns: array[0..106] of string[7] = ('212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312',
-    '132212', '221213', '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
-    '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211', '212123', '212321',
-    '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313', '231113', '231311', '112133', '112331',
-    '132131', '113123', '113321', '133121', '313121', '211331', '231131', '213113', '213311', '213131', '311123', '311321',
-    '331121', '312113', '312311', '332111', '314111', '221411', '431111', '111224', '111422', '121124', '121421', '141122',
-    '141221', '112214', '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112', '134111',
-    '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141', '214121', '412121',
-    '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141', '114131', '311141', '411131', '211412',
+  Patterns: array[0..106] of string[7] = ('212222', '222122', '222221', '121223', '121322', '131222', '122213',
+    '122312',
+    '132212', '221213', '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211',
+      '221132',
+    '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211', '212123',
+      '212321',
+    '232121', '111323', '131123', '131321', '112313', '132113', '132311', '211313', '231113', '231311', '112133',
+      '112331',
+    '132131', '113123', '113321', '133121', '313121', '211331', '231131', '213113', '213311', '213131', '311123',
+      '311321',
+    '331121', '312113', '312311', '332111', '314111', '221411', '431111', '111224', '111422', '121124', '121421',
+      '141122',
+    '141221', '112214', '112412', '122114', '122411', '142112', '142211', '241211', '221114', '413111', '241112',
+      '134111',
+    '111242', '121142', '121241', '114212', '124112', '124211', '411212', '421112', '421211', '212141', '214121',
+      '412121',
+    '111143', '111341', '131141', '114113', '114311', '411113', '411311', '113141', '114131', '311141', '411131',
+      '211412',
     '211214', '211232', '2331112');
   StartB = 104;
   Stop = 106;
@@ -1371,7 +1386,8 @@ var
     Pen.Turn := Scaled(Zoom);
     Pen.Turn.X := DX;
     Pen.Turn.Y := DY;
-    for J := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + J * Pitch, Perforation, Bite + 0.8);
+    for J := 0 to Count - 1 do Pen.Circle(PassLeft + (W - (Count - 1) * Pitch) / 2 + J * Pitch, Perforation,
+      Bite + 0.8);
     Pen.Draw(Sheet, ikInk);
     Pen.Clear;
     Pen.Turn := Prev;
@@ -1614,7 +1630,8 @@ begin
   begin
     Slot := StubNext;
     StubNext := (StubNext + 1) mod Length(StubCache);
-    if (StubCache[Slot].Bitmap = nil) or (StubCache[Slot].Bitmap.Width <> CW) or (StubCache[Slot].Bitmap.Height <> CH) then
+    if (StubCache[Slot].Bitmap = nil) or (StubCache[Slot].Bitmap.Width <> CW) or
+      (StubCache[Slot].Bitmap.Height <> CH) then
     begin
       StubCache[Slot].Bitmap.Free;
       StubCache[Slot].Bitmap := TSheet.CreateRaw(CW, CH);
@@ -2710,7 +2727,8 @@ var
     for J := 0 to FItems.Count - 1 do
     begin
       Item := TItem(FItems[J]);
-      if (Item <> Last) and (Item <> Opened) and Item.Visible and IntersectRect(Dummy, Item.FBounds, Hit) then Item.Draw;
+      if (Item <> Last) and (Item <> Opened) and Item.Visible and IntersectRect(Dummy, Item.FBounds, Hit) then
+        Item.Draw;
     end;
     if (Last <> nil) and Last.Visible and IntersectRect(Dummy, Last.FBounds, Hit) then Last.Draw;
     if (Opened <> nil) and Opened.Visible and IntersectRect(Dummy, Opened.FBounds, Hit) then Opened.Draw;
@@ -2825,7 +2843,8 @@ var
     for K := 0 to FItems.Count - 1 do
     begin
       Item := TItem(FItems[K]);
-      if (Item <> Last) and (Item <> Opened) and Item.Visible and IntersectRect(Dummy, Item.FBounds, Patch) then Item.Draw;
+      if (Item <> Last) and (Item <> Opened) and Item.Visible and IntersectRect(Dummy, Item.FBounds, Patch) then
+        Item.Draw;
     end;
     if (Last <> nil) and Last.Visible and IntersectRect(Dummy, Last.FBounds, Patch) then Last.Draw;
     if (Opened <> nil) and Opened.Visible and IntersectRect(Dummy, Opened.FBounds, Patch) then Opened.Draw;
@@ -2978,7 +2997,8 @@ var
 begin
   Item := nil;
   if FInside then Item := ItemAt(FMouse.X, FMouse.Y);
-  if (Item <> nil) and (not Item.Enabled or (Opened <> nil) and (Item <> Opened)) or (FHeld <> nil) and (Item <> FHeld) then
+  if (Item <> nil) and (not Item.Enabled or (Opened <> nil) and (Item <> Opened)) or (FHeld <> nil) and
+    (Item <> FHeld) then
     Item := nil;
   if Item = FOver then Exit;
   if FOver <> nil then

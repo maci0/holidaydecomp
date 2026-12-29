@@ -19,8 +19,8 @@ type
     TileX, TileY: Byte;
     AcrossX, AcrossY: ShortInt;
   end;
-  { What the guest does shows at once in its own game. The host does the same as soon as it hears of it. Number counts these
-    actions since the players met, so that both draw the same random numbers. }
+  { What the guest does shows at once in its own game. The host does the same as soon as it hears of it. Number counts
+    these actions since the players met, so that both draw the same random numbers. }
   TLanAction = record
     Number: Integer;
     Tried: Boolean; { the guest's game does it too }
@@ -44,9 +44,10 @@ type
     function IsOutdated(const Known: TLanWorld; const View: TLanView): Boolean; virtual; abstract;
     { Done unless the guest's player gets a message instead. }
     function Act(const Action: TLanAction; var Done: Boolean): Boolean; virtual; abstract;
-    { For the guest. The host has not handled the actions in Open yet. HasRead if the player has read what the host answers
-      to another one. }
-    function Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean; virtual; abstract;
+    { For the guest. The host has not handled the actions in Open yet. HasRead if the player has read what the host
+      answers to another one. }
+    function Apply(const World: TLanWorld; const Open: array of TLanAction; HasRead: Boolean): Boolean; virtual;
+      abstract;
     function ShowFigures(const Figures: TLanFigures; Foreseen: Boolean): Boolean; virtual; abstract;
     { So many days have begun since the last world. }
     procedure ShowDate(DaysAhead: Integer); virtual; abstract;
@@ -69,7 +70,8 @@ type
     Pings, PingMicroseconds: Integer; { measurements of the way there and back, and the last one }
     { Ticks of the host's game, and the time this game spent on coding or decoding and installing them. }
     Ticks, TickMicroseconds: Integer;
-    { For the guest how far ticks came from when they were due, for the host how much a ping differed from the one before. }
+    { For the guest how far ticks came from when they were due, for the host how much a ping differed from the one
+      before. }
     Deviations, JitterMicroseconds: Integer;
     HashChecks, Desyncs: Integer;
     LastDesyncWorld, LastDesyncExpected, LastDesyncActual: LongWord;
@@ -91,8 +93,8 @@ function GuestStatus: string;
 { Milliseconds that a message from the other game is overdue, or 0. }
 function Silence: Integer;
 procedure InvalidateGuestTurn;
-{ From the guest to the host. Returns the action's number, or 0 if it was not sent. Call EndAction if the guest's game could
-  not do it. }
+{ From the guest to the host. Returns the action's number, or 0 if it was not sent. Call EndAction if the guest's game
+  could not do it. }
 function SendAction(const Data: AnsiString; Tried: Boolean): Integer;
 procedure EndAction(Number: Integer; Tried, Refused: Boolean);
 { Installs the host's world again. }
@@ -112,8 +114,8 @@ procedure Publish;
 procedure PublishSoon;
 { The host's figures have moved. Pace is the time in milliseconds that a tick should take. }
 procedure EndHostTick(const Clock: TLanClock; Pace: Integer);
-{ The guest's game makes each tick at the moment when the host's does. It works out what the figures do and shows it. The
-  host tells what comes out otherwise. }
+{ The guest's game makes each tick at the moment when the host's does. It works out what the figures do and shows it.
+  The host tells what comes out otherwise. }
 function GuestTickDue: Boolean;
 procedure PlayGuestTick;
 { Milliseconds until the guest's next tick is due. }
@@ -149,8 +151,8 @@ const
   KindBits = 3;
   MaxHeaderBytes = 4;
   SocketMessage = WM_USER;
-  { The guest foresees most of what the host's game does. The host sends a message at once if the guest sees something else,
-    if its game stops, and otherwise only this often. In milliseconds. }
+  { The guest foresees most of what the host's game does. The host sends a message at once if the guest sees something
+    else, if its game stops, and otherwise only this often. In milliseconds. }
   StateInterval = 10000;
   HashInterval = StateInterval; { periodic confirmed world-state hash check }
   ResyncInterval = 60000; { minimum time between automatic desync reconnects }
@@ -206,8 +208,9 @@ type
     Version: Word;
     Start: LongWord; { a checksum of TLanSide.CopyStart }
   end;
-  { Moments are told apart by their sizes. A pointer near the middle of the sender's view: from the lowest bit on, six bits
-    each for the tiles from there and the way from the middle of the tile in 32nds, which is one pixel of the map. }
+  { Moments are told apart by their sizes. A pointer near the middle of the sender's view: from the lowest bit on, six
+    bits each for the tiles from there and the way from the middle of the tile in 32nds, which is one pixel of the map.
+    }
   TNearCursor = array[0..2] of Byte;
   TLoneSound = packed record
     Sound: TLanSound;
@@ -266,8 +269,8 @@ type
     FTick: TLanTick;
     FAfterTick: Boolean;
     FPace, FMeasuredTicks, FToldTickTime: Integer;
-    { In milliseconds: when the host's last tick was over, and how long its ticks take. For the guest when its next tick could
-      arrive from the host, and how long before it makes that tick. }
+    { In milliseconds: when the host's last tick was over, and how long its ticks take. For the guest when its next tick
+      could arrive from the host, and how long before it makes that tick. }
     FTickedAt, FTickTime, FDue, FLead: Extended;
     FLeastLate: Extended; { of the last FLateMessages }
     FLateMessages: Integer;
@@ -520,7 +523,8 @@ begin
     raise Exception.Create(Local('Invalid host address: ', 'Ung'#252'ltige Adresse des Gastgebers: ') + Address);
   FListener := NewSocket;
   if FListener = INVALID_SOCKET then
-    raise Exception.Create(Local('Could not open the LAN listener.', 'Der LAN-Port konnte nicht ge'#246'ffnet werden.'));
+    raise Exception.Create(Local('Could not open the LAN listener.',
+      'Der LAN-Port konnte nicht ge'#246'ffnet werden.'));
   FillChar(Addr, SizeOf(Addr), 0);
   Addr.sin_family := AF_INET;
   Addr.sin_port := htons(LanPort);
@@ -624,7 +628,8 @@ end;
 
 function TLanPeer.Unreachable: string;
 begin
-  if FPeerIP = Loopback then Result := Local('The other player could not be reached.', 'Der andere Spieler ist nicht erreichbar.')
+  if FPeerIP = Loopback then Result :=
+    Local('The other player could not be reached.', 'Der andere Spieler ist nicht erreichbar.')
   else Result := FPeerIP + Local(' could not be reached.', ' ist nicht erreichbar.');
 end;
 
@@ -667,7 +672,8 @@ begin
   Addr.sin_port := htons(LanPort);
   Addr.sin_addr.S_addr := FRemoteAddress;
   OpenSocket(S, psConnecting);
-  if FPeerIP = Loopback then SetStatus(Local('Connecting to the other player...', 'Verbinde mit dem anderen Spieler...'))
+  if FPeerIP = Loopback then SetStatus(Local('Connecting to the other player...',
+    'Verbinde mit dem anderen Spieler...'))
   else SetStatus(Local('Connecting to ', 'Verbinde mit ') + FPeerIP + '...');
   if connect(S, Addr, SizeOf(Addr)) = 0 then
   begin
@@ -883,7 +889,8 @@ begin
       FSent := 0;
     end;
   end
-  else if (Sent = 0) or (WSAGetLastError <> WSAEWOULDBLOCK) then Drop(Local('Connection lost.', 'Verbindung unterbrochen.'), True);
+  else if (Sent = 0) or (WSAGetLastError <> WSAEWOULDBLOCK) then Drop(Local('Connection lost.',
+    'Verbindung unterbrochen.'), True);
 end;
 
 function TLanPeer.PacketIsAllowed: Boolean;
@@ -1093,7 +1100,8 @@ begin
         Own := OwnHello;
         if (FBytes <> SizeOf(THello)) or (THello(FBodyPtr^).Version <> Own.Version) then
         begin
-          Drop(Local('The guest has another version of the game.', 'Der Gast hat eine andere Version des Spiels.'), False);
+          Drop(Local('The guest has another version of the game.', 'Der Gast hat eine andere Version des Spiels.'),
+            False);
           Exit;
         end;
         if THello(FBodyPtr^).Start <> Own.Start then FCoder.ForgetStart;
@@ -1117,7 +1125,8 @@ begin
         SetStatus(Local('Connected. Waiting for game state...', 'Verbunden. Warte auf Spielstand...'));
       end;
     MsgDeclined: Drop(Local('Host declined the connection.', 'Gastgeber hat die Verbindung abgelehnt.'), False);
-    MsgBusy: Drop(Local('The host already has a guest or approval request.', 'Gastgeber hat bereits einen Gast oder eine Anfrage.'), True);
+    MsgBusy: Drop(Local('The host already has a guest or approval request.',
+      'Gastgeber hat bereits einen Gast oder eine Anfrage.'), True);
     MsgState:
       begin
         Result := ReceiveState;
@@ -1164,7 +1173,8 @@ begin
   FBytes := Header shr KindBits;
   if (B >= VarintContinueBit) or not PacketIsAllowed then
   begin
-    Drop(Local('Invalid LAN message or incompatible version.', 'Ung'#252'ltige LAN-Nachricht oder falsche Version.'), False);
+    Drop(Local('Invalid LAN message or incompatible version.', 'Ung'#252'ltige LAN-Nachricht oder falsche Version.'),
+      False);
     Exit;
   end;
   if FInLen - At < FBytes then Exit;
@@ -1205,7 +1215,8 @@ begin
     begin
       if FInLen > MaxInBufferBytes - RecvBufferBytes then
       begin
-        Drop(Local('Invalid LAN message or incompatible version.', 'Ung'#252'ltige LAN-Nachricht oder falsche Version.'), False);
+        Drop(Local('Invalid LAN message or incompatible version.',
+          'Ung'#252'ltige LAN-Nachricht oder falsche Version.'), False);
         Exit;
       end;
       NewCap := FInCap;
@@ -1427,9 +1438,9 @@ begin
   FSide.ShowPalms(FCoder.ShownGrowths);
 end;
 
-{ Sets the guest's clock by a message. It brought Added ticks when Before ticks were foreseen. The clock follows the messages
-  that take the shortest way, so that a late one changes nothing if it brings what was foreseen. Returns how many ticks the
-  guest stays ahead of the message. }
+{ Sets the guest's clock by a message. It brought Added ticks when Before ticks were foreseen. The clock follows the
+  messages that take the shortest way, so that a late one changes nothing if it brings what was foreseen. Returns how
+  many ticks the guest stays ahead of the message. }
 function TLanPeer.SetClock(Before, Added: Integer; OnTime: Boolean): Integer;
 var
   Now, Due, Late: Extended;
@@ -1574,7 +1585,8 @@ begin
   if (FCursorOnMap = FCursorSent) and
     (not FCursorOnMap or CompareMem(@FCursor, @FSentCursor, SizeOf(FCursor))) then Exit;
   Seen := (FCursorOnMap and Sees(FOtherView, FCursor.TileX, FCursor.TileY) or
-    FCursorSent and Sees(FOtherView, FSentCursor.TileX, FSentCursor.TileY)) and (GetTickCount - FCursorAt >= CursorInterval);
+    FCursorSent and Sees(FOtherView, FSentCursor.TileX, FSentCursor.TileY)) and
+      (GetTickCount - FCursorAt >= CursorInterval);
   if not Seen and not Along and ((FSendLen = 0) or (FSent > 0)) then Exit;
   FCursorAt := GetTickCount;
   FCursorSent := FCursorOnMap;
@@ -1626,7 +1638,8 @@ begin
     Now := GetTickCount;
     case FState of
       psHello:
-        if Now - FOpened >= ConnectTimeout then Drop(Local('Guest did not start the LAN handshake.', 'Gast hat keine LAN-Anfrage gesendet.'), False);
+        if Now - FOpened >= ConnectTimeout then Drop(Local('Guest did not start the LAN handshake.',
+          'Gast hat keine LAN-Anfrage gesendet.'), False);
       psApproval:
         if Now - FOpened >= ApprovalTimeout then
           if not FHosting and (FPeerIP = Loopback) then Drop(Unreachable, False)
@@ -1650,7 +1663,8 @@ begin
           FPublishNow := False;
           FLastState := GetTickCount;
           { A game that has ended has nothing else to send. }
-          if (not PublishState or (FAsks < FirstAsks) or (GetTickCount - FLastAsk >= AskInterval)) and (FState = psActive) and
+          if (not PublishState or (FAsks < FirstAsks) or (GetTickCount - FLastAsk >= AskInterval)) and
+            (FState = psActive) and
             (FAskedAt = 0) then
           begin
             Inc(FAsks);
@@ -1902,7 +1916,9 @@ end;
 
 function SendText(const Text: AnsiString): Boolean;
 begin
-  Result := Connected and (Text <> '') and (Length(Text) <= LanMaxTextLength) and (Peer.FSendLen - Peer.FSent <= ActionQueueLimit);
+  Result :=
+    Connected and (Text <> '') and (Length(Text) <= LanMaxTextLength) and
+      (Peer.FSendLen - Peer.FSent <= ActionQueueLimit);
   if not Result then Exit;
   Peer.Queue(MsgNote, PChar(Text)^, Length(Text) + 1);
   if not Peer.FInTick then Peer.Flush;

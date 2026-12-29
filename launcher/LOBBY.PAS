@@ -212,7 +212,8 @@ begin
   end;
 end;
 
-{ This computer has the network's first address, usually because it made the network: Docker, a virtual machine, a hotspot. }
+{ This computer has the network's first address, usually because it made the network: Docker, a virtual machine, a
+  hotspot. }
 function IsOwn(const Network: TNetwork): Boolean;
 begin
   Result := Network.Address and not Network.Mask = HostOffsetOne;
@@ -430,7 +431,8 @@ begin
       raise Exception.CreateFmt(Local('TCP port %d is blocked by the system or firewall.',
         'TCP-Port %d wird vom System oder der Firewall blockiert.'), [LobbyPort])
     else
-      raise Exception.Create(Local('Cannot open lobby: ', 'Lobby konnte nicht ge'#246'ffnet werden: ') + SysErrorMessage(Err));
+      raise Exception.Create(Local('Cannot open lobby: ',
+        'Lobby konnte nicht ge'#246'ffnet werden: ') + SysErrorMessage(Err));
   end;
   FName := CleanName;
   FProtocol := Protocol;

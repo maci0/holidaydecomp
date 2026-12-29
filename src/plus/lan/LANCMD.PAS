@@ -44,8 +44,8 @@ const
   DustMargin = 5; { ticks }
   CommandSizeCheck = 1 div Ord(SizeOf(TCommand) = 6);
 
-{ Buildings that the menu offers. A company builds some kinds once: they leave its own player's menu then, and the host cannot
-  see the guest's. }
+{ Buildings that the menu offers. A company builds some kinds once: they leave its own player's menu then, and the host
+  cannot see the guest's. }
 function CanSelectBuilding(Kind: Byte): Boolean;
 var
   Menu: TBaumenue;
@@ -76,7 +76,9 @@ begin
         OpBuild: Result := CanSelectBuilding(Argument) or (Argument < GFX.BuildingKindCount) and
           (GFX.PPlacementTileRuleTable(BuildingAttributesPtr)^[Argument].BuildChoiceExclusionCode = 1);
         OpConstructionLine, OpDemolish, OpLowerTerrain, OpRaiseTerrain: ;
-        OpFinance: Result := Argument in [FinanceItemNextRenovation..FinanceItemMoreAdvertising, FinanceItemTakeLoan, FinanceItemRepayLoan];
+        OpFinance: Result :=
+          Argument in [FinanceItemNextRenovation..FinanceItemMoreAdvertising, FinanceItemTakeLoan,
+            FinanceItemRepayLoan];
         OpBuildingAction: Result := Argument in [BuildingActionRepair..BuildingActionSpeedup];
         OpSabotage: Result := Argument < AUKTION.SabotageActionCount;
       else
@@ -135,7 +137,8 @@ begin
   case MAP.ActiveMapToolMode of
     MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
-        if MAP.ActiveMapToolMode = MapToolRaiseTerrain then Operation := OpRaiseTerrain else Operation := OpLowerTerrain;
+        if MAP.ActiveMapToolMode = MapToolRaiseTerrain then Operation := OpRaiseTerrain else Operation :=
+          OpLowerTerrain;
         MAPCURS.ReadCursorMapCellAbovePointer(Point);
         if DATEN.MapFacing in [1, 2] then Dec(Point.X);
         if DATEN.MapFacing in [2, 3] then Dec(Point.Y);
@@ -208,7 +211,8 @@ begin
     case Operation of
       OpBuild:
         begin
-          if LanCoop and not (LanGuest and LanActsForGuest) and not CanSelectBuilding(Argument) then Status := MAP.StatusNotPossible
+          if LanCoop and not (LanGuest and LanActsForGuest) and not CanSelectBuilding(Argument) then Status :=
+            MAP.StatusNotPossible
           else Status := GFX.ValidateTilePlacement(X, Y, Argument, ActiveCompany, Cost);
           if Status = MAP.StatusSuccess then
           begin

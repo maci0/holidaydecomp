@@ -13,7 +13,8 @@ procedure ShowNotice(const English, German: AnsiString);
 function IsChatInput(const Msg: TMsg): Boolean;
 
 implementation
-uses Controls, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils, DATEN, GFX, PLUSVIEW, LANCURS, LANPLAY, MAP, SCHIRM;
+uses Controls, ExtCtrls, Forms, Graphics, Messages, StdCtrls, SysUtils, DATEN, GFX, PLUSVIEW, LANCURS, LANPLAY, MAP,
+  SCHIRM;
 
 const
   MaxLines = 6;
@@ -64,7 +65,8 @@ var
 begin
   Result := '';
   for I := 1 to Length(Text) do
-    if (Text[I] >= ' ') and (Text[I] <> KeyDeleteChar) and (Length(Result) < LanMaxTextLength) then Result := Result + Text[I];
+    if (Text[I] >= ' ') and (Text[I] <> KeyDeleteChar) and (Length(Result) < LanMaxTextLength) then Result :=
+      Result + Text[I];
   Result := Trim(Result);
 end;
 
@@ -174,7 +176,8 @@ begin
   if Text = '' then Exit;
   DescribePlayer(1 + Ord(LanGuest), Name, Mark);
   if LANPLAY.SendText(Text) then Add(Name + ': ' + Text, Mark)
-  else ShowNotice('Not sent: the other player is not connected.', 'Nicht gesendet: Der andere Spieler ist nicht verbunden.');
+  else ShowNotice('Not sent: the other player is not connected.',
+    'Nicht gesendet: Der andere Spieler ist nicht verbunden.');
 end;
 
 { The character, not the key: the edit would beep at either one. }
@@ -199,7 +202,8 @@ begin
   Box := TChatBox.Create(Owner);
   Box.Visible := False;
   Box.ControlStyle := Box.ControlStyle + [csOpaque];
-  Box.SetBounds(Map.Left + Margin * UIScale, Map.Top, GFX.MinInt32(BoxWidth * UIScale, Map.Width - 2 * Margin * UIScale), 1);
+  Box.SetBounds(Map.Left + Margin * UIScale, Map.Top, GFX.MinInt32(BoxWidth * UIScale,
+    Map.Width - 2 * Margin * UIScale), 1);
   Box.Font.Name := 'Arial';
   Box.Font.Height := -12 * UIScale;
   Box.Parent := THauptschirm(MainScreenFormPtr);

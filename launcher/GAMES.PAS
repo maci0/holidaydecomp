@@ -84,12 +84,12 @@ function Local(const English, German: string): string;
 function DefaultSettings: TSettings;
 procedure LoadSettings(const IniName: string; var Settings: TSettings; Folders: TStrings);
 procedure SaveSettings(const IniName: string; const Settings: TSettings; Folders: TStrings; Known: TStrings = nil);
-{ The settings, the added folders and the known games belong to the user, so that every copy of the launcher finds them in
-  UserIni. Until 0.30.0 each copy had its own OwnIni: the newer of the two files has the settings, and the folders and
-  games of both count. Either name can be ''. }
+{ The settings, the added folders and the known games belong to the user, so that every copy of the launcher finds them
+  in UserIni. Until 0.30.0 each copy had its own OwnIni: the newer of the two files has the settings, and the folders
+  and games of both count. Either name can be ''. }
 procedure Recall(const UserIni, OwnIni: string; var Settings: TSettings; Added, Known: TStrings);
-{ Writes UserIni, and OwnIni if it is there or the only one. Games that another launcher has added meanwhile stay. False if
-  neither file can be written. }
+{ Writes UserIni, and OwnIni if it is there or the only one. Games that another launcher has added meanwhile stay. False
+  if neither file can be written. }
 function Remember(const UserIni, OwnIni: string; const Settings: TSettings; Added, Known: TStrings): Boolean;
 { Lists the folders with a game: Base, its subfolders, those of Base\play and of play beside Base, the same for Home,
   Added with its subfolders, and Known. Beside a known folder that is gone it looks for its new name. }
@@ -114,7 +114,8 @@ function HasLanguage(const Folder: string; Build: TBuild; German: Boolean): Bool
 { '' if the game can start, else what is missing. PrepareFolder supplies a missing setup.dat. }
 function MissingPart(const Folder: string; Build: TBuild): string;
 procedure PrepareFolder(const Folder: string);
-{ The types whose file has the size it has on the CDs. Bilingual: the data has a DEUTSCH folder, as all free data does. }
+{ The types whose file has the size it has on the CDs. Bilingual: the data has a DEUTSCH folder, as all free data
+  does. }
 function OriginalTypes(const Sizes: TMarkSizes; Bilingual: Boolean): TAssetTypes;
 function GameData(const Folder: string): TGameData;
 { Start is the start of TEXTE\START.TXT. }
@@ -122,21 +123,22 @@ function InGerman(const Start: string): Boolean;
 function EditionTitle(Edition: TEdition): string;
 { Such as 'free assets' or 'German CD'. }
 function DataTitle(const Data: TGameData): string;
-{ What the player calls it, such as 'Mix, German', or 'Free version' if it speaks both languages. Its folder tells two of
-  the same name apart. }
+{ What the player calls it, such as 'Mix, German', or 'Free version' if it speaks both languages. Its folder tells two
+  of the same name apart. }
 function GameName(const Game: TGame): string;
 { For a mix: which types are original. }
 function DataDetails(const Data: TGameData): string;
-{ A complete game with exactly these original files and free ones for the rest, in this language and with this program if
-  such a game can have it, or -1. Current goes first. An Edition other than edAll decides the language. }
+{ A complete game with exactly these original files and free ones for the rest, in this language and with this program
+  if such a game can have it, or -1. Current goes first. An Edition other than edAll decides the language. }
 function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; Build: TBuild; German: Boolean;
   AnyLanguage: Boolean = False; Edition: TEdition = edAll): Integer;
 function AssetTitle(Asset: TAssetType): string;
 function ParseSize(const Text: string; var Width, Height: Integer): Boolean;
 function IsAddress(const Text: string): Boolean;
-{ Address is the host's, or for a host its only one that guests can reach. The game lets a player from the address Guest in
-  without asking. }
-function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string; const Guest: string = ''): string;
+{ Address is the host's, or for a host its only one that guests can reach. The game lets a player from the address Guest
+  in without asking. }
+function Arguments(const Settings: TSettings; Build: TBuild; Mode: TMode; const Address: string;
+  const Guest: string = ''): string;
 { Names the LAN messages the game program understands (WireHello in LANPLAY.PAS). Raises Exception. }
 function LanProtocol(const FileName: string): string;
 { When a Delphi program or library was linked, as a DOS date and time. File dates tell only when it was copied. 0 for
@@ -739,7 +741,8 @@ begin
     Result := DirectoryExists(Layout.Root + 'UPGRADE') and DirectoryExists(Layout.Speech + 'SPRACHE1') and
       not GermanTexts(Layout.Root)
   else Result := FileExists(Layout.Root + 'DEUTSCH\START.TXT') or
-    { The HD game reads the German CDs' own files. An English installation can have German speech, but no German texts. }
+    { The HD game reads the German CDs' own files. An English installation can have German speech, but no German
+      texts. }
     (FileExists(Layout.Root + 'TEXTE\START.TXT') and
     (not DirectoryExists(Layout.Root + 'UPGRADE') or GermanTexts(Layout.Root)) and
     DirectoryExists(Layout.Speech + 'SPRADEU1'));
@@ -930,7 +933,9 @@ function FindMix(const Games: TGames; Current: Integer; Original: TAssetTypes; B
   begin
     Needed := Build;
     if not Builds[Build].Win32 or not Fits(Game.Data, Build) then Needed := gbPlus;
-    Result := IsEdition(Game.Data) and (Game.Data.Original = Original) and (Game.Data.Free = AllAssets - Original) and (Needed in Game.Builds) and
+    Result :=
+      IsEdition(Game.Data) and (Game.Data.Original = Original) and (Game.Data.Free = AllAssets - Original) and
+        (Needed in Game.Builds) and
       (Game.Missing[Needed] = '') and ((German or AnyLanguage) and (Needed in Game.German) or
       (not German or AnyLanguage) and (Needed in Game.English));
   end;
@@ -1041,7 +1046,8 @@ begin
       end;
     gmJoin:
       begin
-        if not IsAddress(Address) then raise Exception.Create(Local('Invalid address: ', 'Ung'#252'ltige Adresse: ') + Address);
+        if not IsAddress(Address) then raise Exception.Create(Local('Invalid address: ',
+          'Ung'#252'ltige Adresse: ') + Address);
         Result := Result + ' /join=' + Address;
       end;
   end;
@@ -1070,13 +1076,16 @@ begin
   end;
   At := Pos(Mark, Data);
   if At = 0 then
-    raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
+    raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.',
+      ' geh'#246'rt nicht zu diesem Launcher.'));
   Result := Copy(Data, At + Length(Mark), Digits);
   if Length(Result) <> Digits then
-    raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
+    raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.',
+      ' geh'#246'rt nicht zu diesem Launcher.'));
   for I := 1 to Digits do
     if not (Result[I] in ['0'..'9', 'A'..'Z', 'a'..'z', '-', '_']) then
-      raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.', ' geh'#246'rt nicht zu diesem Launcher.'));
+      raise Exception.Create(ExtractFileName(FileName) + Local(' does not belong to this launcher.',
+        ' geh'#246'rt nicht zu diesem Launcher.'));
 end;
 
 function BuildTime(Program_: TCustomMemoryStream): LongWord;
