@@ -72,7 +72,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 - Retail: both editions call MODEBAR.DeactivateModeButton (PAUSE.PAS:76) to clear ModeButtonStates[1].
 - Experimental: HD builds scale the panel with ScalePanel (PAUSE.PAS:65).
-- SaveAndDisableOtherWindows(11) (DATEN.PAS:1234) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
+- SaveAndDisableOtherWindows(11) (DATEN.PAS:1226) skips only WindowIndexOptions (10) and WindowIndexPause (11), disabling WindowIndexMainScreen (13) and its mode bar; pause-button-again is therefore unreachable via UI clicks while the pause window is shown.
 
 ### [Start window: new island, scenario, load or quit](machines/app/app-start-window.md)
 
@@ -318,7 +318,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
 - Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2203); the simulator folds them into the segment-end transition.
-- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2476), and only for vehicles on screen, so off-screen jams never clear this way.
+- In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2473), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1226).
 - The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1426).
 
