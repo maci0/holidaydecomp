@@ -44647,6 +44647,14 @@ purpose = "Local generated table calibration unit; not linked by the game."
 [source.files."src/main/DATAVAL.PAS".MAIN]
 purpose = "zero-storage views and isolated compiler calibration, unlinked from the game"
 
+[source.files."src/main/GRAPHICS.PAS".MAIN]
+purpose = "Reconstructed VCL Graphics unit staged from src/runtime/GRAPHICS.PAS"
+
+[source.files."src/main/GRAPHICS.PAS".ENGLISH]
+purpose = "Reconstructed VCL Graphics unit staged from src/runtime/GRAPHICS.PAS"
+
+[source.files."src/main/GRAPHICS.PAS".ERWEITERT]
+purpose = "Reconstructed VCL Graphics unit staged from src/runtime/GRAPHICS.PAS"
 ["ENGLISH.0x00190002"]
 size = 60
 note = "Source body: candidate; not a byte-match verdict."
