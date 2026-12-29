@@ -158,6 +158,8 @@ end;
 { ADDRESS: ERWEITERT 0x000e0294 }
 { ADDRESS: MAIN 0x000d0288 }
 procedure TSchlussform.LoadEndingText;
+const
+  EndingScenarioLineCount = {$IFDEF EXPANDED}14{$ELSE}8{$ENDIF};
 var
   CaptionFile: System.Text;
   TextLine: string;
@@ -205,143 +207,81 @@ begin
   begin
     ReadLn(CaptionFile, TextLine);
     SummaryLabels[4].Text := TextLine;
-    {$IFDEF PLUS}
-    if MAP.GermanRetailMedia then SkipEndingTextLines(CaptionFile, 16)
-    else SkipEndingTextLines(CaptionFile, 28);
-{$ELSE}
-    SkipEndingTextLines(CaptionFile, {$IFDEF EXPANDED}28{$ELSE}16{$ENDIF});
-{$ENDIF}
+    SkipEndingTextLines(CaptionFile,
+      EndingScenarioLineCount * 2{$IFDEF PLUS} - 12 * Ord(MAP.GermanRetailMedia){$ENDIF});
   end
   else
   begin
     ReadLn(CaptionFile);
     if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] = 0 then
-      {$IFDEF PLUS}
-    if MAP.GermanRetailMedia then SkipEndingTextLines(CaptionFile, 8)
-    else SkipEndingTextLines(CaptionFile, 14);
-{$ELSE}
-    SkipEndingTextLines(CaptionFile, {$IFDEF EXPANDED}14{$ELSE}8{$ENDIF});
-{$ENDIF}
+      SkipEndingTextLines(CaptionFile,
+        EndingScenarioLineCount{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
+      DATEN.ScenarioRetirement:
+        begin
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 1{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioTutorial:
+        begin
+          ReadLn(CaptionFile);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 2{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioMoney:
+        begin
+          SkipEndingTextLines(CaptionFile, 2);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 3{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioGuests:
+        begin
+          SkipEndingTextLines(CaptionFile, 3);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 4{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioKing:
+        begin
+          SkipEndingTextLines(CaptionFile, 4);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 5{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioLuxury:
+        begin
+          SkipEndingTextLines(CaptionFile, 5);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 6{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioSurfer:
+        begin
+          SkipEndingTextLines(CaptionFile, 6);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
+          SkipEndingTextLines(CaptionFile,
+            EndingScenarioLineCount - 7{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
+        end;
+      DATEN.ScenarioEco:
+        begin
+          SkipEndingTextLines(CaptionFile, 7);
+          ReadLn(CaptionFile, TextLine);
+          SummaryLabels[4].Text := TextLine;
 {$IFDEF EXPANDED}
-{$IFDEF PLUS}
-  if MAP.GermanRetailMedia then
-  begin
-    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
-      DATEN.ScenarioRetirement:
-        begin
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 7);
-        end;
-      DATEN.ScenarioTutorial:
-        begin
-          ReadLn(CaptionFile);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 6);
-        end;
-      DATEN.ScenarioMoney:
-        begin
-          SkipEndingTextLines(CaptionFile, 2);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 5);
-        end;
-      DATEN.ScenarioGuests:
-        begin
-          SkipEndingTextLines(CaptionFile, 3);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 4);
-        end;
-      DATEN.ScenarioKing:
-        begin
-          SkipEndingTextLines(CaptionFile, 4);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 3);
-        end;
-      DATEN.ScenarioLuxury:
-        begin
-          SkipEndingTextLines(CaptionFile, 5);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 2);
-        end;
-      DATEN.ScenarioSurfer:
-        begin
-          SkipEndingTextLines(CaptionFile, 6);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 1);
-        end;
-      DATEN.ScenarioEco:
-        begin
-          SkipEndingTextLines(CaptionFile, 7);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-        end;
-    end;
-  end
-  else
+          {$IFDEF PLUS}if not MAP.GermanRetailMedia then {$ENDIF}SkipEndingTextLines(CaptionFile, 6);
 {$ENDIF}
-  begin
-    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
-      DATEN.ScenarioRetirement:
-        begin
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 13);
         end;
-      DATEN.ScenarioTutorial:
-        begin
-          ReadLn(CaptionFile);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 12);
-        end;
-      DATEN.ScenarioMoney:
-        begin
-          SkipEndingTextLines(CaptionFile, 2);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 11);
-        end;
-      DATEN.ScenarioGuests:
-        begin
-          SkipEndingTextLines(CaptionFile, 3);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 10);
-        end;
-      DATEN.ScenarioKing:
-        begin
-          SkipEndingTextLines(CaptionFile, 4);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 9);
-        end;
-      DATEN.ScenarioLuxury:
-        begin
-          SkipEndingTextLines(CaptionFile, 5);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 8);
-        end;
-      DATEN.ScenarioSurfer:
-        begin
-          SkipEndingTextLines(CaptionFile, 6);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 7);
-        end;
-      DATEN.ScenarioEco:
-        begin
-          SkipEndingTextLines(CaptionFile, 7);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 6);
-        end;
+{$IFDEF EXPANDED}
       DATEN.ScenarioEastFrisia:
         begin
           SkipEndingTextLines(CaptionFile, 8);
@@ -383,73 +323,11 @@ begin
           ReadLn(CaptionFile, TextLine);
           SummaryLabels[4].Text := TextLine;
         end;
-    end;
-  end;
-{$ELSE}
-    case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
-      DATEN.ScenarioRetirement:
-        begin
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 7);
-        end;
-      DATEN.ScenarioTutorial:
-        begin
-          ReadLn(CaptionFile);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 6);
-        end;
-      DATEN.ScenarioMoney:
-        begin
-          SkipEndingTextLines(CaptionFile, 2);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 5);
-        end;
-      DATEN.ScenarioGuests:
-        begin
-          SkipEndingTextLines(CaptionFile, 3);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 4);
-        end;
-      DATEN.ScenarioKing:
-        begin
-          SkipEndingTextLines(CaptionFile, 4);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 3);
-        end;
-      DATEN.ScenarioLuxury:
-        begin
-          SkipEndingTextLines(CaptionFile, 5);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 2);
-        end;
-      DATEN.ScenarioSurfer:
-        begin
-          SkipEndingTextLines(CaptionFile, 6);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-          SkipEndingTextLines(CaptionFile, 1);
-        end;
-      DATEN.ScenarioEco:
-        begin
-          SkipEndingTextLines(CaptionFile, 7);
-          ReadLn(CaptionFile, TextLine);
-          SummaryLabels[4].Text := TextLine;
-        end;
-    end;
 {$ENDIF}
+    end;
     if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0 then
-      {$IFDEF PLUS}
-    if MAP.GermanRetailMedia then SkipEndingTextLines(CaptionFile, 8)
-    else SkipEndingTextLines(CaptionFile, 14);
-{$ELSE}
-    SkipEndingTextLines(CaptionFile, {$IFDEF EXPANDED}14{$ELSE}8{$ENDIF});
-{$ENDIF}
+      SkipEndingTextLines(CaptionFile,
+        EndingScenarioLineCount{$IFDEF PLUS} - 6 * Ord(MAP.GermanRetailMedia){$ENDIF});
   end;
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[5].Text := TextLine + ' ' + GFX.FormatScaledInteger(ABRECHNE.ComputeActorNetWorth(1));

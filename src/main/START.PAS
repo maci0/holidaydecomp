@@ -1300,14 +1300,11 @@ begin
 {$IFDEF EXPANDED}
 {$IFDEF PLUS}
   if not MAP.GermanRetailMedia then
+{$ENDIF}
   begin
     ScenarioToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
     ScenarioToggleSelectedBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
   end;
-{$ELSE}
-  ScenarioToggleBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2.bmp');
-  ScenarioToggleSelectedBitmap.LoadFromFile(MAP.UpgradeDirectoryPath + 'strakn2p.bmp');
-{$ENDIF}
 {$ENDIF}
   YellowToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'stgelb.bmp');
   OrangeToggleBitmap.LoadFromFile(MAP.BitmapDirectory + 'storan.bmp');
