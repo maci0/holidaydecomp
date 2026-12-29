@@ -1104,14 +1104,14 @@ begin
         else
         begin
           PairedActorIndex := ActorIndex + MAP.AirShadowActorSlotOffset;
-          Slots^[ActorIndex].KindSpecificFirstWord := 3;
+          Slots^[ActorIndex].KindSpecificFirstWord := MAP.HelicopterStatePreTakeoffWait;
           Slots^[ActorIndex].Kind := Byte(Kind);
           Slots^[ActorIndex].Position := Position;
           Slots^[ActorIndex].UnusedSlotFlag := 1;
           Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 1;
           Slots^[ActorIndex].Visible := 1;
           Slots^[ActorIndex].KindSpecificSelector := Random(8);
-          Slots^[ActorIndex].KindSpecificState := 20;
+          Slots^[ActorIndex].KindSpecificState := MAP.HelicopterWaitTicks;
           Slots^[ActorIndex].KindSpecificValue :=
             CoordinateFrameRanges[Slots^[ActorIndex].KindSpecificSelector].InitialFrame;
           Slots^[ActorIndex].SpriteIndex := 408;

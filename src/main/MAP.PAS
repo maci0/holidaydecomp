@@ -23,6 +23,14 @@ const
   LastAirActorSlot = 1500;
   AirShadowActorSlotOffset = 100;
   AirActorCruiseElevation = 220;
+  HelicopterStateAscend = 0;
+  HelicopterStateDescend = 1;
+  HelicopterStateCruise = 2;
+  HelicopterStatePreTakeoffWait = 3;
+  HelicopterStatePostLandingWait = 4;
+  HelicopterWaitTicks = 20;
+  HarborShipSailingState = 0;
+  HarborShipDockWaitTicks = 100;
   RedTileOverlaySpriteBase = 380;
   FullBuildingCondition = 127;
   NeutralCoarseMapValue = 127;

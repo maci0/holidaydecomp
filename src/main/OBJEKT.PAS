@@ -939,7 +939,7 @@ begin
         end;
       MAP.HarborShip1ActorKind, MAP.HarborShip2ActorKind, MAP.HarborShip3ActorKind:
         begin
-          if Slots^[ActorIndex].SignedState = 0 then
+          if Slots^[ActorIndex].SignedState = MAP.HarborShipSailingState then
           begin
             Inc(Slots^[ActorIndex].KindSpecificValue);
             if Slots^[ActorIndex].KindSpecificValue > 15 then
@@ -983,7 +983,7 @@ begin
                       Slots^[ActorIndex].TargetPoint.Y) then
                   begin
                     Slots^[ActorIndex].TargetPoint := Slots^[ActorIndex].OriginPoint;
-                    Slots^[ActorIndex].SignedState := 100;
+                    Slots^[ActorIndex].SignedState := MAP.HarborShipDockWaitTicks;
                     Slots^[ActorIndex].SignedSelector := ResolveAdjacentHarborHeading(ActorIndex);
                     if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                       PlaySoundEffect(SoundFoghorn);
@@ -1043,13 +1043,13 @@ begin
       MAP.HelicopterActorKind:
         begin
           case Slots^[ActorIndex].TargetPoint.X of
-            3:
+            MAP.HelicopterStatePreTakeoffWait:
               begin
                 Dec(Slots^[ActorIndex].SignedState);
                 if Slots^[ActorIndex].SignedState = 0 then
-                  Slots^[ActorIndex].TargetPoint.X := 0;
+                  Slots^[ActorIndex].TargetPoint.X := MAP.HelicopterStateAscend;
               end;
-            4:
+            MAP.HelicopterStatePostLandingWait:
               begin
                 Dec(Slots^[ActorIndex].SignedState);
                 if Slots^[ActorIndex].SignedState = 0 then
@@ -1059,7 +1059,7 @@ begin
                     Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
                 end;
               end;
-            0:
+            MAP.HelicopterStateAscend:
               begin
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundHelicopter);
@@ -1068,7 +1068,7 @@ begin
                     Slots^[ActorIndex].ElevationPixels + 3
                 else
                 begin
-                  Slots^[ActorIndex].TargetPoint.X := 2;
+                  Slots^[ActorIndex].TargetPoint.X := MAP.HelicopterStateCruise;
                   Slots^[ActorIndex].TargetPoint.Y := 8;
                   Slots^[ActorIndex].OriginPoint.Y := 0;
                   Slots^[ActorIndex].SignedState := Random(5) + 3;
@@ -1076,7 +1076,7 @@ begin
                     Slots^[ActorIndex].SignedState;
                 end;
               end;
-            1:
+            MAP.HelicopterStateDescend:
               if Slots^[ActorIndex].ElevationPixels > 0 then
               begin
                 Slots^[ActorIndex].ElevationPixels :=
@@ -1084,11 +1084,11 @@ begin
                 if Slots^[ActorIndex].ElevationPixels <= 0 then
                 begin
                   Slots^[ActorIndex].ElevationPixels := 0;
-                  Slots^[ActorIndex].TargetPoint.X := 4;
-                  Slots^[ActorIndex].SignedState := 20;
+                  Slots^[ActorIndex].TargetPoint.X := MAP.HelicopterStatePostLandingWait;
+                  Slots^[ActorIndex].SignedState := MAP.HelicopterWaitTicks;
                 end;
               end;
-            2:
+            MAP.HelicopterStateCruise:
               begin
                 Inc(Slots^[ActorIndex].KindSpecificValue);
                 if Slots^[ActorIndex].KindSpecificValue >
@@ -1120,7 +1120,7 @@ begin
                       AdjustOctantDirectionOnce(Slots^[ActorIndex].SignedSelector + 1);
                     Dec(Slots^[ActorIndex].TargetPoint.Y);
                     if Slots^[ActorIndex].TargetPoint.Y = 0 then
-                      Slots^[ActorIndex].TargetPoint.X := 1;
+                      Slots^[ActorIndex].TargetPoint.X := MAP.HelicopterStateDescend;
                   end;
                   Slots^[ActorIndex].KindSpecificValue :=
                     ANIM.CoordinateFrameRanges[Slots^[ActorIndex].SignedSelector].InitialFrame;

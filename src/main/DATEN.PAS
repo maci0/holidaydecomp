@@ -1003,6 +1003,11 @@ begin
   end;
 end;
 
+const
+  StatsCategoryPowerPlant = 7;
+  StatsCategorySewagePlant = 8;
+  StatsCategoryNone = 10;
+
 { ADDRESS: ENGLISH 0x000233ba }
 { ADDRESS: ERWEITERT 0x000233cc }
 { ADDRESS: MAIN 0x00022493 }
@@ -1017,15 +1022,15 @@ begin
       else if MAP.BuildingAttributesPtr^[TileKind].ClassID = MAP.UtilityBuildingClassId then
         case TileKind of
           28: GetTileStatisticsCategory := 9;
-          MAP.PowerPlantTileKind: GetTileStatisticsCategory := 7;
-          MAP.SewagePlantTileKind: GetTileStatisticsCategory := 8;
+          MAP.PowerPlantTileKind: GetTileStatisticsCategory := StatsCategoryPowerPlant;
+          MAP.SewagePlantTileKind: GetTileStatisticsCategory := StatsCategorySewagePlant;
         else
-          GetTileStatisticsCategory := 10;
+          GetTileStatisticsCategory := StatsCategoryNone;
         end
       else
-        GetTileStatisticsCategory := 10;
+        GetTileStatisticsCategory := StatsCategoryNone;
   else
-    GetTileStatisticsCategory := 10;
+    GetTileStatisticsCategory := StatsCategoryNone;
   end;
 end;
 
