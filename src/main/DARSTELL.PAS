@@ -610,23 +610,23 @@ var
   Color, RatingBand: Byte;
   ObjectIndex, GroundIndex: Integer;
   AllowGround, HasObject: Boolean;
-  R: TMapColumnRenderState {$IFNDEF WIN32}absolute SlopeRotationTablePtr{$ENDIF};
+  State: TMapColumnRenderState {$IFNDEF WIN32}absolute SlopeRotationTablePtr{$ENDIF};
   MainMapWindow: SCHIRM.THauptschirm absolute MainScreenFormPtr;
 begin
 {$IFDEF WIN32}
   { Win32 globals need not occupy consecutive addresses. }
-  FillChar(R, SizeOf(R), 0);
-  R.SlopeRotations := SlopeRotationTablePtr;
-  R.RiverRotations := RotatedRiverTilesPtr;
-  R.RoadRotations := RotatedRoadTilesPtr;
-  R.RowStepX := RowStepXTablePtr;
-  R.RowStepY := RowStepYTablePtr;
-  R.ColumnOffsetX := ColumnTileXOffsetsPtr;
-  R.RowOffsetX := RowTileXOffsetsPtr;
-  R.ColumnOffsetY := ColumnTileYOffsetsPtr;
-  R.RowOffsetY := RowTileYOffsetsPtr;
-  R.RatingMarks := RenderRatingMarkRectsPtr;
-  R.OwnerMarks := RenderOwnerMarkRectsPtr;
+  FillChar(State, SizeOf(State), 0);
+  State.SlopeRotations := SlopeRotationTablePtr;
+  State.RiverRotations := RotatedRiverTilesPtr;
+  State.RoadRotations := RotatedRoadTilesPtr;
+  State.RowStepX := RowStepXTablePtr;
+  State.RowStepY := RowStepYTablePtr;
+  State.ColumnOffsetX := ColumnTileXOffsetsPtr;
+  State.RowOffsetX := RowTileXOffsetsPtr;
+  State.ColumnOffsetY := ColumnTileYOffsetsPtr;
+  State.RowOffsetY := RowTileYOffsetsPtr;
+  State.RatingMarks := RenderRatingMarkRectsPtr;
+  State.OwnerMarks := RenderOwnerMarkRectsPtr;
 {$ENDIF}
   DATEN.ActorUpdateFlags.ActorFrameEnabled := 0;
 {$IFDEF PLUS}
@@ -644,118 +644,118 @@ begin
   MainMapCanvasHandle := MainMapWindow.Hauptbild.Canvas.Handle;
 {$ENDIF}
   if Shift < 0 then
-    R.LimitY := (-Shift) * 16
+    State.LimitY := (-Shift) * 16
   else
 {$IFDEF PLUS}
-    R.LimitY := HDMapHeight;
+    State.LimitY := HDMapHeight;
 {$ELSE}
-    R.LimitY := DATEN.MapImageHeightWord;
+    State.LimitY := DATEN.MapImageHeightWord;
 {$ENDIF}
   if Shift > 0 then
     StartRow := 26 - Shift
   else
     StartRow := 0;
-  R.ScreenX := First * 32;
-  R.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
+  State.ScreenX := First * 32;
+  State.ColumnParity := ((First mod 2) + Integer(ViewportParityBias)) mod 2;
 {$IFDEF PLUS}
-  MapSurfaceBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
-    R.LimitY - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS);
+  MapSurfaceBlt(MainMapCanvasHandle, State.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
+    State.LimitY - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS);
 {$ELSE}
   if Shift < 0 then
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, (-Shift) * 16,
+    WinProcs.BitBlt(MainMapCanvasHandle, State.ScreenX, 0, (Last + 1 - First) * 32, (-Shift) * 16,
       MainMapCanvasHandle, 0, 0, BLACKNESS)
   else if Shift > 0 then
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
+    WinProcs.BitBlt(MainMapCanvasHandle, State.ScreenX, StartRow * 16, (Last + 1 - First) * 32,
       DATEN.MapImageHeightWord - StartRow * 16, MainMapCanvasHandle, 0, 0, BLACKNESS)
   else
-    WinProcs.BitBlt(MainMapCanvasHandle, R.ScreenX, 0, (Last + 1 - First) * 32, DATEN.MapImageHeightWord,
+    WinProcs.BitBlt(MainMapCanvasHandle, State.ScreenX, 0, (Last + 1 - First) * 32, DATEN.MapImageHeightWord,
       MainMapCanvasHandle, 0, 0, BLACKNESS);
 {$ENDIF}
-  for {$IFDEF WIN32}ColumnIndex{$ELSE}R.ColumnIndex{$ENDIF} := First to Last do
+  for {$IFDEF WIN32}ColumnIndex{$ELSE}State.ColumnIndex{$ENDIF} := First to Last do
   begin
 {$IFDEF WIN32}
-    R.ColumnIndex := ColumnIndex;
+    State.ColumnIndex := ColumnIndex;
 {$ENDIF}
-    R.ScreenY := StartRow * 16 + (-16);
+    State.ScreenY := StartRow * 16 + (-16);
 {$IFDEF PLUS}
-    HDColumnOrigin(R.ColumnIndex, R.ColumnParity, R.WorldX, R.WorldY);
+    HDColumnOrigin(State.ColumnIndex, State.ColumnParity, State.WorldX, State.WorldY);
 {$ELSE}
-    R.WorldX := R.ColumnOffsetX^[MapFacing, R.ColumnParity, R.ColumnIndex] + ViewportOriginXSigned +
-      R.RowOffsetX^[MapFacing, R.ColumnParity, StartRow];
-    R.WorldY := R.ColumnOffsetY^[MapFacing, R.ColumnParity, R.ColumnIndex] + ViewportOriginYSigned +
-      R.RowOffsetY^[MapFacing, R.ColumnParity, StartRow];
+    State.WorldX := State.ColumnOffsetX^[MapFacing, State.ColumnParity, State.ColumnIndex] + ViewportOriginXSigned +
+      State.RowOffsetX^[MapFacing, State.ColumnParity, StartRow];
+    State.WorldY := State.ColumnOffsetY^[MapFacing, State.ColumnParity, State.ColumnIndex] + ViewportOriginYSigned +
+      State.RowOffsetY^[MapFacing, State.ColumnParity, StartRow];
 {$ENDIF}
-    R.RowParity := (1 - R.ColumnParity + StartRow) mod 2;
-    R.GroundMaskPending := False;
+    State.RowParity := (1 - State.ColumnParity + StartRow) mod 2;
+    State.GroundMaskPending := False;
 {$IFDEF PLUS}
-    while R.ScreenY + 2 * ReachBelow <= BandTop do
+    while State.ScreenY + 2 * ReachBelow <= BandTop do
     begin
-      R.ScreenY := R.ScreenY + 16;
-      R.WorldX := R.WorldX + R.RowStepX^[MapFacing, R.RowParity];
-      R.WorldY := R.WorldY + R.RowStepY^[MapFacing, R.RowParity];
-      R.RowParity := 1 - R.RowParity;
+      State.ScreenY := State.ScreenY + 16;
+      State.WorldX := State.WorldX + State.RowStepX^[MapFacing, State.RowParity];
+      State.WorldY := State.WorldY + State.RowStepY^[MapFacing, State.RowParity];
+      State.RowParity := 1 - State.RowParity;
     end;
 {$ENDIF}
     repeat
       RenderedTilePainted := 0;
-      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and
-        (R.WorldY <= MAP.LastMapTileIndex) then
+      if (State.WorldX >= 0) and (State.WorldY >= 0) and (State.WorldX <= MAP.LastMapTileIndex) and
+        (State.WorldY <= MAP.LastMapTileIndex) then
       begin
-        R.TerrainElevation := GetViewCornerHeight(R.WorldX, R.WorldY);
-        R.SlopeKind := R.SlopeRotations^[MapFacing, TerrainSlopeKindMap^[R.WorldX, R.WorldY]];
-        R.GroundKind := TerrainBaseKindMap^[R.WorldX, R.WorldY];
-        R.StructureKind := StructureTileKindMap^[R.WorldX, R.WorldY];
-        R.TileVariant := TileVisualVariantMap^[R.WorldX, R.WorldY];
+        State.TerrainElevation := GetViewCornerHeight(State.WorldX, State.WorldY);
+        State.SlopeKind := State.SlopeRotations^[MapFacing, TerrainSlopeKindMap^[State.WorldX, State.WorldY]];
+        State.GroundKind := TerrainBaseKindMap^[State.WorldX, State.WorldY];
+        State.StructureKind := StructureTileKindMap^[State.WorldX, State.WorldY];
+        State.TileVariant := TileVisualVariantMap^[State.WorldX, State.WorldY];
         if DATEN.StormSurgeActive <> 0 then
-          case GetMinCellHeight(R.WorldX, R.WorldY) of
+          case GetMinCellHeight(State.WorldX, State.WorldY) of
             0:
               begin
-                if R.GroundKind >= FirstRiverBridgeTerrainKind then R.GroundKind := WaterTerrainKind;
-                R.TerrainElevation := 1;
-                case R.SlopeKind of
-                  8, 9, 11: R.SlopeKind := R.SlopeKind - 4;
+                if State.GroundKind >= FirstRiverBridgeTerrainKind then State.GroundKind := WaterTerrainKind;
+                State.TerrainElevation := 1;
+                case State.SlopeKind of
+                  8, 9, 11: State.SlopeKind := State.SlopeKind - 4;
                   10:
                     begin
-                      R.SlopeKind := 6;
-                      Inc(R.TerrainElevation);
+                      State.SlopeKind := 6;
+                      Inc(State.TerrainElevation);
                     end;
                 else
-                  R.SlopeKind := FlatTerrainSlopeKind;
+                  State.SlopeKind := FlatTerrainSlopeKind;
                 end;
-                if R.StructureKind <> PalmTreeTileKind then
+                if State.StructureKind <> PalmTreeTileKind then
                 begin
-                  R.TileVariant := 0;
-                  R.StructureKind := EmptyStructureTileKind;
+                  State.TileVariant := 0;
+                  State.StructureKind := EmptyStructureTileKind;
                 end
                 else
-                  R.TileVariant :=
-                    Integer(R.TileVariant) mod TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
+                  State.TileVariant :=
+                    Integer(State.TileVariant) mod TileRenderDefinitionsPtr^[State.StructureKind].FramePeriod;
               end;
             1:
               begin
-                case R.GroundKind of
-                  71: R.GroundKind := 83;
-                  74: R.GroundKind := 84;
-                  77: R.GroundKind := 85;
-                  80: R.GroundKind := 86;
+                case State.GroundKind of
+                  71: State.GroundKind := 83;
+                  74: State.GroundKind := 84;
+                  77: State.GroundKind := 85;
+                  80: State.GroundKind := 86;
                 else
-                  R.GroundKind := WaterTerrainKind;
+                  State.GroundKind := WaterTerrainKind;
                 end;
-                if R.StructureKind <> PalmTreeTileKind then
+                if State.StructureKind <> PalmTreeTileKind then
                 begin
-                  R.TileVariant := 0;
-                  R.StructureKind := EmptyStructureTileKind;
+                  State.TileVariant := 0;
+                  State.StructureKind := EmptyStructureTileKind;
                 end
                 else
-                  R.TileVariant :=
-                    Integer(R.TileVariant) mod TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
+                  State.TileVariant :=
+                    Integer(State.TileVariant) mod TileRenderDefinitionsPtr^[State.StructureKind].FramePeriod;
               end;
           end;
 {$IFDEF PLUS}
-        if (R.GroundKind >= FirstBridgeSpanTerrainKind) and (R.GroundKind <= LastBridgeSpanTerrainKind) then
-          R.GroundKind := WaterTerrainKind;
+        if (State.GroundKind >= FirstBridgeSpanTerrainKind) and (State.GroundKind <= LastBridgeSpanTerrainKind) then
+          State.GroundKind := WaterTerrainKind;
 {$ENDIF}
-        if R.StructureKind = EmptyStructureTileKind then
+        if State.StructureKind = EmptyStructureTileKind then
         begin
           AllowGround := True;
           HasObject := False;
@@ -764,70 +764,72 @@ begin
         begin
           HasObject := True;
           ObjectIndex :=
-            TileRenderDefinitionsPtr^[R.StructureKind].FirstObjectIndex +
-            Integer(RotateTileKindAndFrame(R.StructureKind, R.TileVariant)) mod
-            TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
+            TileRenderDefinitionsPtr^[State.StructureKind].FirstObjectIndex +
+            Integer(RotateTileKindAndFrame(State.StructureKind, State.TileVariant)) mod
+            TileRenderDefinitionsPtr^[State.StructureKind].FramePeriod;
           if BuildingPositionsPtr^[ObjectIndex].Ground = 1 then
             AllowGround := True
           else
             AllowGround := False;
         end;
         if AllowGround then
-          if R.GroundKind >= FirstRoadTerrainKind then
+          if State.GroundKind >= FirstRoadTerrainKind then
           begin
-            if R.GroundKind < FirstRiverBridgeTerrainKind then
+            if State.GroundKind < FirstRiverBridgeTerrainKind then
             begin
               { The "+ 0" is kept: dropping it changes the generated code. }
-              SpriteDescriptorIndex := R.RoadRotations^[MapFacing, R.GroundKind - FirstRoadTerrainKind + 0];
-              R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights[R.SlopeKind];
-              if R.DestinationY <= R.LimitY then
+              SpriteDescriptorIndex := State.RoadRotations^[MapFacing, State.GroundKind - FirstRoadTerrainKind + 0];
+              State.DestinationY := State.ScreenY - Integer(State.TerrainElevation) * 9 -
+                DATEN.TerrainSlopeHeights[State.SlopeKind];
+              if State.DestinationY <= State.LimitY then
               begin
-                if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
+                if State.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
                 begin
                   BitBlt
-                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-                    MinInt32(R.LimitY - R.DestinationY,
+                    (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+                    MinInt32(State.LimitY - State.DestinationY,
                       TerrainPositionTables.RoadPositionsPtr^[SpriteDescriptorIndex].Height), GroundAtlasDC,
                     TerrainPositionTables.RoadPositionsPtr^[SpriteDescriptorIndex].MaskX +
-                      Integer(R.RowParity) * 32,
+                      Integer(State.RowParity) * 32,
                     TerrainPositionTables.RoadPositionsPtr^[SpriteDescriptorIndex].MaskY, SRCAND);
-                  R.GroundMaskPending := False;
+                  State.GroundMaskPending := False;
                 end;
                 BitBlt
-                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-                  MinInt32(R.LimitY - R.DestinationY,
+                  (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+                  MinInt32(State.LimitY - State.DestinationY,
                     TerrainPositionTables.RoadPositionsPtr^[SpriteDescriptorIndex].Height), GroundAtlasDC,
                   TerrainPositionTables.RoadPositionsPtr^[SpriteDescriptorIndex].ImageX +
-                    Integer(R.RowParity) * 32,
+                    Integer(State.RowParity) * 32,
                   TerrainPositionTables.RoadPositionsPtr^[SpriteDescriptorIndex].ImageY,
                   SRCPAINT);
                 RenderedTilePainted := 1;
               end;
             end
-            else if R.GroundKind <= LastRiverTerrainKind then
+            else if State.GroundKind <= LastRiverTerrainKind then
             begin
-              SpriteDescriptorIndex := R.RiverRotations^[MapFacing, R.GroundKind - FirstRiverBridgeTerrainKind];
-              R.DestinationY := R.ScreenY - Integer(R.TerrainElevation) * 9 - DATEN.TerrainSlopeHeights[R.SlopeKind];
-              if R.DestinationY <= R.LimitY then
+              SpriteDescriptorIndex := State.RiverRotations^[MapFacing, State.GroundKind - FirstRiverBridgeTerrainKind];
+              State.DestinationY := State.ScreenY - Integer(State.TerrainElevation) * 9 -
+                DATEN.TerrainSlopeHeights[State.SlopeKind];
+              if State.DestinationY <= State.LimitY then
               begin
-                if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
+                if State.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
                 begin
                   BitBlt
-                    (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-                    MinInt32(R.LimitY - R.DestinationY,
+                    (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+                    MinInt32(State.LimitY - State.DestinationY,
                       TerrainPositionTables.RiverPositionsPtr^[SpriteDescriptorIndex].Height), GroundAtlasDC,
                     TerrainPositionTables.RiverPositionsPtr^[SpriteDescriptorIndex].MaskX +
-                      Integer(R.RowParity) * 32,
+                      Integer(State.RowParity) * 32,
                     TerrainPositionTables.RiverPositionsPtr^[SpriteDescriptorIndex].MaskY,
                     SRCAND);
-                  R.GroundMaskPending := False;
+                  State.GroundMaskPending := False;
                 end;
                 BitBlt
-                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-                  MinInt32(R.LimitY - R.DestinationY,
+                  (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+                  MinInt32(State.LimitY - State.DestinationY,
                     TerrainPositionTables.RiverPositionsPtr^[SpriteDescriptorIndex].Height), GroundAtlasDC,
                   TerrainPositionTables.RiverPositionsPtr^[SpriteDescriptorIndex].ImageX +
-                    Integer(R.RowParity) * 32,
+                    Integer(State.RowParity) * 32,
                   TerrainPositionTables.RiverPositionsPtr^[SpriteDescriptorIndex].ImageY, SRCPAINT);
                 RenderedTilePainted := 1;
               end;
@@ -835,143 +837,152 @@ begin
           end
           else
           begin
-            GroundIndex := DATEN.ConstructionPreviewSprites.SpriteBase[R.GroundKind] + R.SlopeKind;
-            if R.StructureKind = EmptyStructureTileKind then
+            GroundIndex := DATEN.ConstructionPreviewSprites.SpriteBase[State.GroundKind] + State.SlopeKind;
+            if State.StructureKind = EmptyStructureTileKind then
               SpriteDescriptorIndex :=
-                Integer(GroundNumberTablePtr^[GroundIndex].FirstSprite) + R.TileVariant
+                Integer(GroundNumberTablePtr^[GroundIndex].FirstSprite) + State.TileVariant
             else
               SpriteDescriptorIndex := Integer(GroundNumberTablePtr^[GroundIndex].FirstSprite) +
-                Integer(R.TileVariant) div TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
-            ElevationPixelOffset := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights[R.SlopeKind];
-            R.DestinationY := R.ScreenY - ElevationPixelOffset;
-            if R.DestinationY <= R.LimitY then
+                Integer(State.TileVariant) div TileRenderDefinitionsPtr^[State.StructureKind].FramePeriod;
+            ElevationPixelOffset := Integer(State.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights[State.SlopeKind];
+            State.DestinationY := State.ScreenY - ElevationPixelOffset;
+            if State.DestinationY <= State.LimitY then
             begin
               { Clear overlapping edges before compositing replacement terrain. }
-              if R.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
+              if State.GroundMaskPending {$IFDEF PLUS}or FixTerrainMasks{$ENDIF} then
               begin
                 BitBlt
-                  (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
+                  (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
                   MinInt32(GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].Height,
-                    R.LimitY - R.DestinationY), GroundAtlasDC,
-                  GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].MaskX + Integer(R.RowParity) * 32,
+                    State.LimitY - State.DestinationY), GroundAtlasDC,
+                  GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].MaskX + Integer(State.RowParity) * 32,
                   GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].MaskY, SRCAND);
-                R.GroundMaskPending := False;
+                State.GroundMaskPending := False;
               end;
               BitBlt
-                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
+                (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
                 MinInt32(GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].Height,
-                  R.LimitY - R.DestinationY), GroundAtlasDC,
-                GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].ImageX + Integer(R.RowParity) * 32,
+                  State.LimitY - State.DestinationY), GroundAtlasDC,
+                GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].ImageX + Integer(State.RowParity) * 32,
                 GraphicResources.GroundPositionsPtr^[SpriteDescriptorIndex].ImageY, SRCPAINT);
               RenderedTilePainted := 1;
             end;
           end;
         if HasObject then
         begin
-          R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
-          if (R.SlopeKind <> FlatTerrainSlopeKind) and (BuildingPositionsPtr^[ObjectIndex].Roof = 1) then
+          State.ObjectElevation := GetMaxCellHeight(State.WorldX, State.WorldY);
+          if (State.SlopeKind <> FlatTerrainSlopeKind) and (BuildingPositionsPtr^[ObjectIndex].Roof = 1) then
           begin
-            ElevationPixelOffset := R.ObjectElevation * 9 + DATEN.ConstructionPreviewSprites.HeightBias;
-            if R.TerrainElevation = R.ObjectElevation then
+            ElevationPixelOffset := State.ObjectElevation * 9 + DATEN.ConstructionPreviewSprites.HeightBias;
+            if State.TerrainElevation = State.ObjectElevation then
               RenderedTileImageHeight := DATEN.ConstructionPreviewSprites.Height - 9
             else
               RenderedTileImageHeight := DATEN.ConstructionPreviewSprites.Height;
-            R.DestinationY := R.ScreenY - ElevationPixelOffset;
-            if R.DestinationY <= R.LimitY then
+            State.DestinationY := State.ScreenY - ElevationPixelOffset;
+            if State.DestinationY <= State.LimitY then
             begin
               BitBlt
-                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-                MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), HouseAtlasDC,
-                Integer(R.RowParity) * 32 + DATEN.ConstructionPreviewSprites.MaskX,
+                (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+                MinInt32(State.LimitY - State.DestinationY, RenderedTileImageHeight), HouseAtlasDC,
+                Integer(State.RowParity) * 32 + DATEN.ConstructionPreviewSprites.MaskX,
                 DATEN.ConstructionPreviewSprites.MaskY, SRCAND);
               BitBlt
-                (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-                MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), HouseAtlasDC,
-                Integer(R.RowParity) * 32 + DATEN.ConstructionPreviewSprites.SourceX,
+                (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+                MinInt32(State.LimitY - State.DestinationY, RenderedTileImageHeight), HouseAtlasDC,
+                Integer(State.RowParity) * 32 + DATEN.ConstructionPreviewSprites.SourceX,
                 DATEN.ConstructionPreviewSprites.SourceY, SRCPAINT);
-              R.GroundMaskPending := True;
+              State.GroundMaskPending := True;
               RenderedTilePainted := 1;
             end;
           end;
-          RenderedObjectSheet := TileRenderDefinitionsPtr^[R.StructureKind].ObjectSheetIndex;
+          RenderedObjectSheet := TileRenderDefinitionsPtr^[State.StructureKind].ObjectSheetIndex;
           SpriteDescriptorIndex := ObjectIndex;
-          ElevationPixelOffset := R.ObjectElevation * 9 + BuildingPositionsPtr^[SpriteDescriptorIndex].Top;
-          R.HalfWidth := BuildingPositionsPtr^[SpriteDescriptorIndex].HalfWidth;
-          R.SpanWidth := (1 - R.RowParity * 2) *
-            (32 - R.HalfWidth - BuildingPositionsPtr^[SpriteDescriptorIndex].UnsignedWidth * R.RowParity);
-          R.DestinationY := R.ScreenY - ElevationPixelOffset;
-          if R.DestinationY <= R.LimitY then
+          ElevationPixelOffset := State.ObjectElevation * 9 + BuildingPositionsPtr^[SpriteDescriptorIndex].Top;
+          State.HalfWidth := BuildingPositionsPtr^[SpriteDescriptorIndex].HalfWidth;
+          State.SpanWidth := (1 - State.RowParity * 2) *
+            (32 - State.HalfWidth - BuildingPositionsPtr^[SpriteDescriptorIndex].UnsignedWidth * State.RowParity);
+          State.DestinationY := State.ScreenY - ElevationPixelOffset;
+          if State.DestinationY <= State.LimitY then
           begin
             BitBlt
-              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-              MinInt32(R.LimitY - R.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
+              (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
+              MinInt32(State.LimitY - State.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
               BitmapCanvases.Values[RenderedObjectSheet],
-              BuildingPositionsPtr^[SpriteDescriptorIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
+              BuildingPositionsPtr^[SpriteDescriptorIndex].MaskX + (32 - State.HalfWidth) * State.RowParity,
               BuildingPositionsPtr^[SpriteDescriptorIndex].MaskY, SRCAND);
             BitBlt
-              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-              MinInt32(R.LimitY - R.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
+              (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
+              MinInt32(State.LimitY - State.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
               BitmapCanvases.Values[RenderedObjectSheet],
-              BuildingPositionsPtr^[SpriteDescriptorIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
+              BuildingPositionsPtr^[SpriteDescriptorIndex].SourceX + (32 - State.HalfWidth) * State.RowParity,
               BuildingPositionsPtr^[SpriteDescriptorIndex].SourceY, SRCINVERT);
             RenderedTilePainted := 1;
           end;
           if BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay >= 1 then
             if DATEN.MapOverlayFlags.OwnershipOverlay <> 0 then
             begin
-              Color := DATEN.OwnerColorState.PaletteIndices[TileOwnerIdMap^[R.WorldX, R.WorldY]];
-              ElevationPixelOffset := R.ObjectElevation * 9 +
-                R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].Top;
-              R.HalfWidth := R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].HalfWidth;
-              R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth -
-                R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].UnsignedWidth *
-                  R.RowParity);
+              Color := DATEN.OwnerColorState.PaletteIndices[TileOwnerIdMap^[State.WorldX, State.WorldY]];
+              ElevationPixelOffset := State.ObjectElevation * 9 +
+                State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].Top;
+              State.HalfWidth :=
+                State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].HalfWidth;
+              State.SpanWidth := (1 - State.RowParity * 2) * (32 - State.HalfWidth -
+                State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].UnsignedWidth *
+                  State.RowParity);
               RenderedTileImageHeight :=
-                R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].Height;
-              R.DestinationY := R.ScreenY - ElevationPixelOffset;
-              if R.DestinationY <= R.LimitY then
+                State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].Height;
+              State.DestinationY := State.ScreenY - ElevationPixelOffset;
+              if State.DestinationY <= State.LimitY then
               begin
                 BitBlt
-                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-                  MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
-                  R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].MaskX +
-                    (32 - R.HalfWidth) * R.RowParity,
-                  R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].MaskY, SRCAND);
+                  (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
+                  MinInt32(State.LimitY - State.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
+                  State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].MaskX +
+                    (32 - State.HalfWidth) * State.RowParity,
+                  State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].MaskY, SRCAND);
                 BitBlt
-                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-                  MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
-                  R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].SourceX +
-                    (32 - R.HalfWidth) * R.RowParity,
-                  R.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].SourceY, SRCPAINT);
+                  (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
+                  MinInt32(State.LimitY - State.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
+                  State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].SourceX +
+                    (32 - State.HalfWidth) * State.RowParity,
+                  State.OwnerMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, Color].SourceY, SRCPAINT);
                 RenderedTilePainted := 1;
               end;
             end
             else if DATEN.MapOverlayFlags.RatingOverlay <> 0 then
             begin
-              RatingBand := MinInt32(10, Integer(TileRatingMap^[R.WorldX, R.WorldY]) div 10);
-              ElevationPixelOffset := R.ObjectElevation * 9 +
-                R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].Top;
-              R.HalfWidth := R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].HalfWidth;
-              R.SpanWidth := (1 - R.RowParity * 2) * (32 - R.HalfWidth -
-                R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].UnsignedWidth *
-                  R.RowParity);
+              RatingBand := MinInt32(10, Integer(TileRatingMap^[State.WorldX, State.WorldY]) div 10);
+              ElevationPixelOffset := State.ObjectElevation * 9 +
+                State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].Top;
+              State.HalfWidth :=
+                State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].HalfWidth;
+              State.SpanWidth := (1 - State.RowParity * 2) * (32 - State.HalfWidth -
+                State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].UnsignedWidth *
+                  State.RowParity);
               RenderedTileImageHeight :=
-                R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].Height;
-              R.DestinationY := R.ScreenY - ElevationPixelOffset;
-              if R.DestinationY <= R.LimitY then
+                State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].Height;
+              State.DestinationY := State.ScreenY - ElevationPixelOffset;
+              if State.DestinationY <= State.LimitY then
               begin
                 BitBlt
-                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-                  MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
-                  R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].MaskX +
-                    (32 - R.HalfWidth) * R.RowParity,
-                  R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].MaskY, SRCAND);
+                  (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
+                  MinInt32(State.LimitY - State.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
+                  State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].MaskX +
+                    (32 - State.HalfWidth) * State.RowParity,
+                  State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].MaskY, SRCAND);
                 BitBlt
-                  (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
-                  MinInt32(R.LimitY - R.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
-                  R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].SourceX +
-                    (32 - R.HalfWidth) * R.RowParity,
-                  R.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].SourceY, SRCPAINT);
+                  (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
+                  MinInt32(State.LimitY - State.DestinationY, RenderedTileImageHeight), GroundAtlasDC,
+                  State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].SourceX +
+                    (32 - State.HalfWidth) * State.RowParity,
+                  State.RatingMarks^[BuildingPositionsPtr^[SpriteDescriptorIndex].Overlay, RatingBand].SourceY,
+                  SRCPAINT);
                 RenderedTilePainted := 1;
               end;
             end;
@@ -979,101 +990,103 @@ begin
       end
       else
       begin
-        R.DestinationY := R.ScreenY;
-        if DATEN.StormSurgeActive <> 0 then R.DestinationY := R.DestinationY - 9;
-        if R.DestinationY <= R.LimitY then
+        State.DestinationY := State.ScreenY;
+        if DATEN.StormSurgeActive <> 0 then State.DestinationY := State.DestinationY - 9;
+        if State.DestinationY <= State.LimitY then
         begin
           BitBlt
-            (MainMapCanvasHandle, R.ScreenX, R.DestinationY, RenderTileHalfWidths[R.RowParity],
-            MinInt32(R.LimitY - R.DestinationY, 32), GroundAtlasDC,
-            Integer(R.RowParity) * 32 + GraphicResources.GraphicPositionsPtr^[54].ImageX,
+            (MainMapCanvasHandle, State.ScreenX, State.DestinationY, RenderTileHalfWidths[State.RowParity],
+            MinInt32(State.LimitY - State.DestinationY, 32), GroundAtlasDC,
+            Integer(State.RowParity) * 32 + GraphicResources.GraphicPositionsPtr^[54].ImageX,
             GraphicResources.GraphicPositionsPtr^[54].ImageY, SRCPAINT);
           RenderedTilePainted := 1;
         end;
       end;
-      R.ScreenY := R.ScreenY + 16;
-      R.WorldX := R.WorldX + R.RowStepX^[MapFacing, R.RowParity];
-      R.WorldY := R.WorldY + R.RowStepY^[MapFacing, R.RowParity];
-      R.RowParity := 1 - R.RowParity;
-    until (RenderedTilePainted = 0){$IFDEF PLUS} or (R.ScreenY >= BandBottom + ReachAbove){$ENDIF};
-    for {$IFDEF WIN32}ExtraRowIndex{$ELSE}R.ExtraRowIndex{$ENDIF} := 1 to
+      State.ScreenY := State.ScreenY + 16;
+      State.WorldX := State.WorldX + State.RowStepX^[MapFacing, State.RowParity];
+      State.WorldY := State.WorldY + State.RowStepY^[MapFacing, State.RowParity];
+      State.RowParity := 1 - State.RowParity;
+    until (RenderedTilePainted = 0){$IFDEF PLUS} or (State.ScreenY >= BandBottom + ReachAbove){$ENDIF};
+    for {$IFDEF WIN32}ExtraRowIndex{$ELSE}State.ExtraRowIndex{$ENDIF} := 1 to
       {$IFDEF PLUS}15 * (1 - RenderedTilePainted){$ELSE}15{$ENDIF} do
     begin
 {$IFDEF WIN32}
-      R.ExtraRowIndex := ExtraRowIndex;
+      State.ExtraRowIndex := ExtraRowIndex;
 {$ENDIF}
-      if (R.WorldX >= 0) and (R.WorldY >= 0) and (R.WorldX <= MAP.LastMapTileIndex) and
-        (R.WorldY <= MAP.LastMapTileIndex) then
+      if (State.WorldX >= 0) and (State.WorldY >= 0) and (State.WorldX <= MAP.LastMapTileIndex) and
+        (State.WorldY <= MAP.LastMapTileIndex) then
       begin
-        R.TerrainElevation := TerrainHeightMap^[R.WorldX, R.WorldY];
-        R.StructureKind := StructureTileKindMap^[R.WorldX, R.WorldY];
-        R.TileVariant := TileVisualVariantMap^[R.WorldX, R.WorldY];
-        if R.StructureKind <> EmptyStructureTileKind then
+        State.TerrainElevation := TerrainHeightMap^[State.WorldX, State.WorldY];
+        State.StructureKind := StructureTileKindMap^[State.WorldX, State.WorldY];
+        State.TileVariant := TileVisualVariantMap^[State.WorldX, State.WorldY];
+        if State.StructureKind <> EmptyStructureTileKind then
         begin
-          R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
+          State.ObjectElevation := GetMaxCellHeight(State.WorldX, State.WorldY);
           SpriteDescriptorIndex :=
-            TileRenderDefinitionsPtr^[R.StructureKind].FirstObjectIndex +
-            Integer(RotateTileKindAndFrame(R.StructureKind, R.TileVariant)) mod
-            TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
-          ElevationPixelOffset := R.ObjectElevation * 9 + BuildingPositionsPtr^[SpriteDescriptorIndex].Top;
-          R.DestinationY := R.ScreenY - ElevationPixelOffset;
-          if R.DestinationY <= R.LimitY then
+            TileRenderDefinitionsPtr^[State.StructureKind].FirstObjectIndex +
+            Integer(RotateTileKindAndFrame(State.StructureKind, State.TileVariant)) mod
+            TileRenderDefinitionsPtr^[State.StructureKind].FramePeriod;
+          ElevationPixelOffset := State.ObjectElevation * 9 + BuildingPositionsPtr^[SpriteDescriptorIndex].Top;
+          State.DestinationY := State.ScreenY - ElevationPixelOffset;
+          if State.DestinationY <= State.LimitY then
           begin
-            R.HalfWidth := BuildingPositionsPtr^[SpriteDescriptorIndex].HalfWidth;
-            R.SpanWidth := (1 - R.RowParity * 2) *
-              (32 - R.HalfWidth - BuildingPositionsPtr^[SpriteDescriptorIndex].UnsignedWidth * R.RowParity);
-            RenderedObjectSheet := TileRenderDefinitionsPtr^[R.StructureKind].ObjectSheetIndex;
+            State.HalfWidth := BuildingPositionsPtr^[SpriteDescriptorIndex].HalfWidth;
+            State.SpanWidth := (1 - State.RowParity * 2) *
+              (32 - State.HalfWidth - BuildingPositionsPtr^[SpriteDescriptorIndex].UnsignedWidth * State.RowParity);
+            RenderedObjectSheet := TileRenderDefinitionsPtr^[State.StructureKind].ObjectSheetIndex;
             BitBlt
-              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+              (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
 {$IFDEF PLUS}
-              MinInt32(R.LimitY - R.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
+              MinInt32(State.LimitY - State.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
 {$ELSE}
-              R.LimitY - R.DestinationY,
+              State.LimitY - State.DestinationY,
 {$ENDIF}
               BitmapCanvases.Values[RenderedObjectSheet],
-              BuildingPositionsPtr^[SpriteDescriptorIndex].MaskX + (32 - R.HalfWidth) * R.RowParity,
+              BuildingPositionsPtr^[SpriteDescriptorIndex].MaskX + (32 - State.HalfWidth) * State.RowParity,
               BuildingPositionsPtr^[SpriteDescriptorIndex].MaskY, SRCAND);
             BitBlt
-              (MainMapCanvasHandle, (1 - R.RowParity) * R.HalfWidth + R.ScreenX, R.DestinationY, R.SpanWidth,
+              (MainMapCanvasHandle, (1 - State.RowParity) * State.HalfWidth + State.ScreenX, State.DestinationY,
+              State.SpanWidth,
 {$IFDEF PLUS}
-              MinInt32(R.LimitY - R.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
+              MinInt32(State.LimitY - State.DestinationY, BuildingPositionsPtr^[SpriteDescriptorIndex].Height),
 {$ELSE}
-              R.LimitY - R.DestinationY,
+              State.LimitY - State.DestinationY,
 {$ENDIF}
               BitmapCanvases.Values[RenderedObjectSheet],
-              BuildingPositionsPtr^[SpriteDescriptorIndex].SourceX + (32 - R.HalfWidth) * R.RowParity,
+              BuildingPositionsPtr^[SpriteDescriptorIndex].SourceX + (32 - State.HalfWidth) * State.RowParity,
               BuildingPositionsPtr^[SpriteDescriptorIndex].SourceY, SRCPAINT);
           end;
         end;
       end;
-      R.ScreenY := R.ScreenY + 16;
-      R.WorldX := R.WorldX + R.RowStepX^[MapFacing, R.RowParity];
-      R.WorldY := R.WorldY + R.RowStepY^[MapFacing, R.RowParity];
-      R.RowParity := 1 - R.RowParity;
+      State.ScreenY := State.ScreenY + 16;
+      State.WorldX := State.WorldX + State.RowStepX^[MapFacing, State.RowParity];
+      State.WorldY := State.WorldY + State.RowStepY^[MapFacing, State.RowParity];
+      State.RowParity := 1 - State.RowParity;
     end;
-    R.ScreenX := R.ScreenX + 32;
-    R.ColumnParity := 1 - R.ColumnParity;
+    State.ScreenX := State.ScreenX + 32;
+    State.ColumnParity := 1 - State.ColumnParity;
   end;
 {$IFDEF WIN32}
-  RenderSpanWidth := R.SpanWidth;
-  RenderHalfWidth := R.HalfWidth;
-  RenderObjectElevation := R.ObjectElevation;
-  RenderRowParity := R.RowParity;
-  RenderColumnParity := R.ColumnParity;
-  RenderExtraRowIndex := R.ExtraRowIndex;
-  RenderColumnIndex := R.ColumnIndex;
-  RenderScreenX := R.ScreenX;
-  RenderScreenY := R.ScreenY;
-  RenderDestinationY := R.DestinationY;
-  RenderLimitY := R.LimitY;
-  RenderWorldX := R.WorldX;
-  RenderWorldY := R.WorldY;
-  RenderGroundMaskPending := Ord(R.GroundMaskPending);
-  RenderTerrainElevation := R.TerrainElevation;
-  RenderSlopeKind := R.SlopeKind;
-  RenderGroundKind := R.GroundKind;
-  RenderStructureKind := R.StructureKind;
-  RenderTileVariant := R.TileVariant;
+  RenderSpanWidth := State.SpanWidth;
+  RenderHalfWidth := State.HalfWidth;
+  RenderObjectElevation := State.ObjectElevation;
+  RenderRowParity := State.RowParity;
+  RenderColumnParity := State.ColumnParity;
+  RenderExtraRowIndex := State.ExtraRowIndex;
+  RenderColumnIndex := State.ColumnIndex;
+  RenderScreenX := State.ScreenX;
+  RenderScreenY := State.ScreenY;
+  RenderDestinationY := State.DestinationY;
+  RenderLimitY := State.LimitY;
+  RenderWorldX := State.WorldX;
+  RenderWorldY := State.WorldY;
+  RenderGroundMaskPending := Ord(State.GroundMaskPending);
+  RenderTerrainElevation := State.TerrainElevation;
+  RenderSlopeKind := State.SlopeKind;
+  RenderGroundKind := State.GroundKind;
+  RenderStructureKind := State.StructureKind;
+  RenderTileVariant := State.TileVariant;
 {$ENDIF}
 {$IFDEF PLUS}
   MAPRENDER.FlushPendingMask;

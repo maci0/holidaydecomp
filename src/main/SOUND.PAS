@@ -583,19 +583,19 @@ procedure SpawnSurfChampionshipActors(Y, X: Integer);
 var
   TargetY, TargetX, AttemptIndex: Integer;
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
+  PackedTile: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
 begin
 {$IFDEF WIN32}
-  XY := PackTile(X, Y);
+  PackedTile := PackTile(X, Y);
 {$ENDIF}
   for AttemptIndex := 1 to 5 do
     if FindClearFlatWaterTileDistance(15, X, Y, X + 1, Y + 1, @TargetX, @TargetY) <> TileDistanceNotFound then
       case Random(2) of
         0:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, MAP.Surfer1ActorKind) then
+          if TrySpawnOriginLinkedActor(PackedTile, TargetY, TargetX, MAP.Surfer1ActorKind) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
         1:
-          if TrySpawnOriginLinkedActor(XY, TargetY, TargetX, MAP.Surfer2ActorKind) then
+          if TrySpawnOriginLinkedActor(PackedTile, TargetY, TargetX, MAP.Surfer2ActorKind) then
             Inc(PrimaryActorTileStateMap^[X, Y]);
       end;
 end;
@@ -743,24 +743,25 @@ end;
 procedure ApplySuccessfulSabotageEffects(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
+  PackedTile: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
 begin
 {$IFDEF WIN32}
-  XY := PackTile(X, Y);
+  PackedTile := PackTile(X, Y);
 {$ENDIF}
   case Kind of
-    MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
-    MAP.SabotageSharkDiver: SpawnActorAtPosition(XY, MAP.SharkActorKind);
+    MAP.SabotagePiranhas:
+      MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
+    MAP.SabotageSharkDiver: SpawnActorAtPosition(PackedTile, MAP.SharkActorKind);
     MAP.SabotageBomb: ClearSabotageTargetAtTile(Y, X);
-    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
-    MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageStinkBomb:
+      MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
+    MAP.SabotageRats:
+      MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageRunwaySoap: ;
     MAP.SabotageConstructionDelay:
-      MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsConstructionStrike, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageSmearCampaign:
-      MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsResortOwnerCriticized, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageRoad: ClearSabotageTargetAtTile(Y, X);
   end;
 {$IFDEF PLUS}
@@ -774,30 +775,31 @@ end;
 procedure ApplyDetectedSabotagePenalty(Actor: Byte; Kind: ShortInt; Y, X: Integer);
 var
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
+  PackedTile: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
 begin
 {$IFDEF WIN32}
-  XY := PackTile(X, Y);
+  PackedTile := PackTile(X, Y);
 {$ENDIF}
   ActorStatusPtr^.Ratings[Actor] := GFX.MaxInt32(0, ActorStatusPtr^.Ratings[Actor] - 50);
   case Kind of
     MAP.SabotagePiranhas:
-      MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageSharkDiver:
-      MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
-    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
-    MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
+    MAP.SabotageBomb:
+      MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
+    MAP.SabotageStinkBomb:
+      MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
+    MAP.SabotageRats:
+      MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageRunwaySoap:
-      MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageConstructionDelay:
-      MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+      MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
     MAP.SabotageSmearCampaign:
-      MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
-      False);
+      MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
+    MAP.SabotageRoad:
+      MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False);
   end;
 end;
 
@@ -807,12 +809,12 @@ end;
 procedure ChargeAndAttemptSabotage(Actor: Byte; Kind: ShortInt; Y, X: Integer; Delay: Word);
 var
   { The native calls push Y:X as one stack LongInt. }
-  XY: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
+  PackedTile: LongInt {$IFNDEF WIN32}absolute X{$ENDIF};
   EventIndex: Integer;
   Queued: Boolean;
 begin
 {$IFDEF WIN32}
-  XY := PackTile(X, Y);
+  PackedTile := PackTile(X, Y);
 {$ENDIF}
   WORLDOBJ.AdjustActorBalance(-MAP.SabotageActionsPtr^[Kind].Cost, Actor);
   if Actor = ActiveCompany then
@@ -820,12 +822,12 @@ begin
     GELDMENU.TGeldmenuform(FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
       -MAP.SabotageActionsPtr^[Kind].Cost);
     GELDMENU.TGeldmenuform(FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
-    ANIM.SpawnFloatingValueIndicator(XY, MAP.SabotageActionsPtr^[Kind].Cost);
+    ANIM.SpawnFloatingValueIndicator(PackedTile, MAP.SabotageActionsPtr^[Kind].Cost);
   end;
   if Random(100) < 30 then
   begin
     if Random(100) < 50 then
-      MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
+      MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False)
     else
       ApplyDetectedSabotagePenalty(Actor, Kind, Y, X);
   end
@@ -841,14 +843,14 @@ begin
         MAP.SabotageEventSlotsPtr^[EventIndex].InitiatingActor := Actor;
         MAP.SabotageEventSlotsPtr^[EventIndex].TargetOwner := TileOwnerIdMap^[X, Y];
         MAP.SabotageEventSlotsPtr^[EventIndex].Kind := Kind;
-        MAP.SabotageEventSlotsPtr^[EventIndex].Location := XY;
+        MAP.SabotageEventSlotsPtr^[EventIndex].Location := PackedTile;
         MAP.SabotageEventSlotsPtr^[EventIndex].Delay := Delay;
         MAP.SabotageEventSlotsPtr^[EventIndex].Used := 1;
       end;
       Inc(EventIndex);
     end;
     if not Queued then
-      MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False)
+      MONITOR.QueueNewsMessage(MAP.NewsSaboteurLeftIsland, Actor, TileOwnerIdMap^[X, Y], 0, 0, PackedTile, False)
     else
       ApplySuccessfulSabotageEffects(Actor, Kind, Y, X);
   end;

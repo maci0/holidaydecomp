@@ -684,8 +684,7 @@ type
     Balances, LoanBalances, LoanCharges, GuestCounts: array[1..8] of LongInt;
     PrimaryWaveDivisor, SecondaryWaveDivisor: SmallInt;
   end;
-  TIsometricGridPoint = UIBASE.TBuildCoordinate;
-  TIsometricCoordinateGrid = array[0..10, 0..60] of TIsometricGridPoint;
+  TIsometricCoordinateGrid = array[0..10, 0..60] of UIBASE.TBuildCoordinate;
 const
   { Mirrors DATEN.CommonMenuCaptionCount; MAP interface cannot use DATEN. }
   CommonMenuCaptionCount = {$IFDEF EXPANDED}25{$ELSE}24{$ENDIF};
@@ -885,7 +884,7 @@ var
   WindowDragCursor: TPoint;
   WindowDragOffset: TPoint;
   ModeButtonCanvasHandle: HDC;
-  SavedMapPoint: TIsometricGridPoint;
+  SavedMapPoint: UIBASE.TBuildCoordinate;
   SavedOnlyCell: Pointer;
   HoldMouseHistory: Byte;
   ActiveMapToolMode: Word;
@@ -927,7 +926,7 @@ var
   WaveOutputState: TWaveOutputStateView;
   DragPreviewStartX: SmallInt;
   DragPreviewStartY: SmallInt;
-  DragPreviewEnd: TIsometricGridPoint;
+  DragPreviewEnd: UIBASE.TBuildCoordinate;
   DragPreviewActiveFlag: Byte;
   PlayerSetupSnapshot: TPlayerSetupSnapshotView;
   BackgroundFormPtr: Forms.TForm;
@@ -1094,7 +1093,7 @@ var
   SpawnedSharkCount: Word;
   PreviewKind: Word;
   ActorSlotHighWater: Word;
-  PreviewOrigin: TIsometricGridPoint;
+  PreviewOrigin: UIBASE.TBuildCoordinate;
   ProjectedTileRow: SmallInt;
   ProjectedTileColumn: SmallInt;
   VisibleActorCount: SmallInt;
@@ -1105,7 +1104,7 @@ var
   PointerInput: TPointerInputState;
   EventCompensationAmount: LongInt;
   EventCompensationEnabled: Byte;
-  OilSpillCenter: TIsometricGridPoint;
+  OilSpillCenter: UIBASE.TBuildCoordinate;
   SabotageEventSlotsPtr: PSabotageEventSlots;
   BuildingEventSlotsPtr: PBuildingEventSlots;
   AIWaitTicks: array[1..8] of Word;

@@ -713,20 +713,14 @@ end;
 { ADDRESS: ERWEITERT 0x00131a25 }
 { ADDRESS: MAIN 0x00121a25 }
 procedure SpawnActorsForTileKind(Coord: LongInt);
-type
-  TEventCoordPair = packed record
-    case Word of
-      0: (Value: LongInt);
-      1: (X, Y: SmallInt);
-  end;
 var
   UnusedFrameLongA: LongInt;
-  SpawnCoord, OffsetCoord: TEventCoordPair;
+  SpawnCoord, OffsetCoord: MAP.TActorTilePosition;
   UnusedFrameLongB: LongInt;
   UnusedFrameWord: Word;
 begin
   SpawnCoord.Value := Coord;
-  case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
+  case DUMMY.ReadBoundedStructureTileKind(MAP.TActorTilePosition(Coord).X, MAP.TActorTilePosition(Coord).Y) of
     MAP.TennisCourtTileKind:
       if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X,
         MAP.TennisActorKind, 0) then

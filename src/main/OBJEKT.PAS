@@ -253,15 +253,9 @@ end;
 { ADDRESS: ERWEITERT 0x001404f9 }
 { ADDRESS: MAIN 0x001304f9 }
 procedure ChooseActorDetourOrRemove(ActorIndex: Word);
-type
-  TDetourTilePoint = packed record
-    case Byte of
-      0: (TileX, TileY: Word);
-      1: (Position: LongInt);
-  end;
 var
   ProbeIndex, ChoiceIndex: Word;
-  ProbeTile: TDetourTilePoint;
+  ProbeTile: TActorTilePosition;
   Direction: Integer;
   Clear, Found: Boolean;
   RandomRow: Word;
@@ -275,11 +269,11 @@ begin
         ActorDetourDirectionOrders[RandomRow, ChoiceIndex]);
     for ProbeIndex := 0 to 9 do
     begin
-      ProbeTile.TileX := Slots^[ActorIndex].TileX + Word(ANIM.MotionDeltas[Direction].X) * ProbeIndex;
-      ProbeTile.TileY := Slots^[ActorIndex].TileY + Word(ANIM.MotionDeltas[Direction].Y) * ProbeIndex;
-      if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
-        (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> FlatTerrainSlopeKind) or
-        IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
+      ProbeTile.X := Slots^[ActorIndex].TileX + Word(ANIM.MotionDeltas[Direction].X) * ProbeIndex;
+      ProbeTile.Y := Slots^[ActorIndex].TileY + Word(ANIM.MotionDeltas[Direction].Y) * ProbeIndex;
+      if (ReadBoundedTerrainBaseKind(ProbeTile.X, ProbeTile.Y) <> WaterTerrainKind) or
+        (ReadBoundedTerrainSlopeKind(ProbeTile.X, ProbeTile.Y) <> FlatTerrainSlopeKind) or
+        IsOutsideInnerMapBounds(ActorIndex, ProbeTile.X, ProbeTile.Y) then
       begin
         Clear := False;
         Break;
@@ -300,15 +294,15 @@ begin
   begin
     for ChoiceIndex := 0 to 5 do
     begin
-      ProbeTile.Position := Slots^[ActorIndex].Position;
+      ProbeTile.Value := Slots^[ActorIndex].Position;
       Clear := True;
       Direction := AdjustOctantDirectionOnce(Integer(Slots^[ActorIndex].KindSpecificSelector) +
           ActorDetourDirectionOrders[RandomRow, ChoiceIndex]);
       { kept: ProbeTile never moves, so this pass tests the actor's own tile five times; Direction is not read. }
       for ProbeIndex := 0 to 4 do
-        if (ReadBoundedTerrainBaseKind(ProbeTile.TileX, ProbeTile.TileY) <> WaterTerrainKind) or
-          (ReadBoundedTerrainSlopeKind(ProbeTile.TileX, ProbeTile.TileY) <> FlatTerrainSlopeKind) or
-          IsOutsideInnerMapBounds(ActorIndex, ProbeTile.TileX, ProbeTile.TileY) then
+        if (ReadBoundedTerrainBaseKind(ProbeTile.X, ProbeTile.Y) <> WaterTerrainKind) or
+          (ReadBoundedTerrainSlopeKind(ProbeTile.X, ProbeTile.Y) <> FlatTerrainSlopeKind) or
+          IsOutsideInnerMapBounds(ActorIndex, ProbeTile.X, ProbeTile.Y) then
         begin
           Clear := False;
           Break;

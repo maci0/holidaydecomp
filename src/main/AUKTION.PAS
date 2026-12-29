@@ -19,7 +19,6 @@ type
     Left, Top, Right, Bottom: SmallInt;
   end;
 
-  TAuctionSpritePosition = packed record X, Y: SmallInt; end;
   TAuktionsform = class(TForm)
     AuktionsImage: TImage;
     Timer1: TTimer;
@@ -48,11 +47,11 @@ const
     (Left: 197; Top: 35; Right: 300; Bottom: 61),
     (Left: 16; Top: 0; Right: 340; Bottom: 16),
     (Left: 0; Top: 0; Right: 16; Bottom: 16));
-  AuctionStageSpritePositions: array[0..6] of TAuctionSpritePosition = (
+  AuctionStageSpritePositions: array[0..6] of UIBASE.TBuildCoordinate = (
     (X: 0; Y: 41), (X: 54; Y: 41), (X: 108; Y: 41),
     (X: 0; Y: 75), (X: 54; Y: 75), (X: 108; Y: 75),
     (X: 0; Y: 109));
-  AuctionSideSpritePositions: array[0..3] of TAuctionSpritePosition = (
+  AuctionSideSpritePositions: array[0..3] of UIBASE.TBuildCoordinate = (
     (X: 54; Y: 109), (X: 106; Y: 109), (X: 0; Y: 143), (X: 52; Y: 143));
 
 procedure CloseAuctionWindow;
