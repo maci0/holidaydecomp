@@ -165,13 +165,13 @@ class BaumenuHitTest(unittest.TestCase):
         aliases = [a for name in data_names for a in re.findall(r"^  " + name + r": [^\n]* absolute " + name + "_L0000;", data, re.M)]
         # This isolated probe reads byte views only; it never uses the VMT slots.
         logical = decompile.Image(ORIGINAL).data_segment()
-        for name, start, size in (("Data1400Prefix", 0x1400, 202),
+        for name, start, size in (("BuildMenuCycleLeadSpacer", 0x1400, 202),
                                   ("BuildMenuCycleStorage", 0x14CA, 28),
-                                  ("Data1400Tail", 0x14E6, 282)):
+                                  ("BuildMenuCycleTailSpacer", 0x14E6, 282)):
             constants.append(gen_data._decl(name, logical.at(start, size)))
         cycle_type = re.search(r"TBuildMenuCycleKeys = packed record.*?end;",
                                (ROOT / "src/data/UIBASE.INC").read_text(), re.S).group(0)
-        aliases.extend(("  Data1400:array[0..511]of Byte absolute Data1400Prefix;",
+        aliases.extend(("  BuildMenuDataSpan:array[0..511]of Byte absolute BuildMenuCycleLeadSpacer;",
                         "  BuildMenuCycleKeys:TBuildMenuCycleKeys absolute BuildMenuCycleStorage;"))
         (work / "DATAVAL.PAS").write_text("unit DataVal;interface\ntype\n" + cycle_type + "\n" + music_type
                                           + "\nconst\n" + "\n".join(constants)
@@ -202,7 +202,7 @@ class BaumenuHitTest(unittest.TestCase):
                            "InspectLayout(MAP.SelectedHighScoreCategory,MAP.HighScoreCaptionsPtr,MAP.FinanceMenuFormPtr);\n"
                            "InspectBitmapStorage(MAP.MapDirectory,MAP.SharedButtonBitmaps[0],\n"
                            "  MAP.SharedButtonBitmaps[1],MAP.GraphicResources,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr);\n"
-                           "InspectListOwners(DataVal.Data1400,DataVal.Data1400[$CA],DataVal.Data1400[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr,\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
+                           "InspectListOwners(DataVal.BuildMenuDataSpan,DataVal.BuildMenuDataSpan[$CA],DataVal.BuildMenuDataSpan[$CC],\nMAP.BuildingShortNamesPtr,MAP.SharedTextPointers,MAP.SharedTextPointers.CurrencyTextPtr,\nMAP.MainMenuItemWord,MAP.ActiveMapToolMode,\nMAP.BuildMenuFormPtr,MAP.MainScreenFormPtr);\n"
                            "InspectBank(MAP.BuildingAttributesPtr,MAP.SelectedConstructionKindWord);\nInspectForms(MAP.BuildMenuFormPtr,MAP.MainScreenFormPtr,MAP.WindowDragOffset,MAP.WindowDragCursor);\nInspectControl(MAP.MainMenuItemWord,MAP.MainMenuItemIndex,MAP.ActiveMapToolMode,MAP.HoldMouseHistory,\n"
                            "  MAP.SelectedConstructionKindWord,MAP.DisplayWidth,MAP.DisplayHeight);\n"
                            "GetMem(P,SizeOf(TBuildMenuHitTable));\nProbeForm.ControlBounds:=P;\nProbeForm.LayoutIndex:=2;\n"

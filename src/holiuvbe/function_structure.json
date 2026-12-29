@@ -105,473 +105,498 @@
     "name": "UV_getClockStr"
   },
   {
-    "va": 3746,
-    "size": 24,
-    "name": "sub_00ea2"
+    "va": 3472,
+    "size": 251,
+    "name": "_wstart_"
   },
   {
-    "va": 3771,
-    "size": 39,
-    "name": "sub_00ebb"
+    "va": 3723,
+    "size": 17,
+    "name": "__exit_"
   },
   {
-    "va": 3813,
-    "size": 45,
-    "name": "sub_00ee5"
+    "va": 3740,
+    "size": 4,
+    "name": "__GETDS"
   },
   {
-    "va": 4004,
-    "size": 62,
-    "name": "sub_00fa4"
+    "va": 3744,
+    "size": 1,
+    "name": "_big_code_"
   },
   {
-    "va": 4324,
-    "size": 51,
-    "name": "sub_010e4"
+    "va": 3745,
+    "size": 25,
+    "name": "exit_"
   },
   {
-    "va": 4388,
-    "size": 54,
-    "name": "sub_01124"
-  },
-  {
-    "va": 4497,
-    "size": 70,
-    "name": "sub_01191"
-  },
-  {
-    "va": 4568,
-    "size": 59,
-    "name": "sub_011d8"
-  },
-  {
-    "va": 4766,
-    "size": 56,
-    "name": "sub_0129e"
-  },
-  {
-    "va": 4977,
-    "size": 33,
-    "name": "sub_01371"
-  },
-  {
-    "va": 5072,
-    "size": 15,
-    "name": "sub_013d0"
-  },
-  {
-    "va": 5087,
-    "size": 81,
-    "name": "sub_013df"
-  },
-  {
-    "va": 5298,
+    "va": 3770,
     "size": 42,
-    "name": "sub_014b2"
+    "name": "_exit_"
   },
   {
-    "va": 5448,
-    "size": 40,
-    "name": "sub_01548"
+    "va": 3812,
+    "size": 191,
+    "name": "ftell_"
   },
   {
-    "va": 5827,
-    "size": 85,
-    "name": "sub_016c3"
+    "va": 4003,
+    "size": 320,
+    "name": "fseek_"
   },
   {
-    "va": 5950,
-    "size": 33,
-    "name": "sub_0173e"
+    "va": 4323,
+    "size": 64,
+    "name": "strncpy_"
   },
   {
-    "va": 6032,
-    "size": 29,
-    "name": "sub_01790"
+    "va": 4387,
+    "size": 109,
+    "name": "strncmp_"
   },
   {
-    "va": 6074,
-    "size": 133,
-    "name": "sub_017ba"
+    "va": 4496,
+    "size": 71,
+    "name": "sprintf_"
   },
   {
-    "va": 6208,
-    "size": 29,
-    "name": "sub_01840"
+    "va": 4567,
+    "size": 409,
+    "name": "__open_flags_"
   },
   {
-    "va": 6380,
-    "size": 34,
-    "name": "sub_018ec"
+    "va": 4976,
+    "size": 95,
+    "name": "_fsopen_"
   },
   {
-    "va": 6422,
-    "size": 44,
-    "name": "sub_01916"
+    "va": 5071,
+    "size": 226,
+    "name": "fopen_"
   },
   {
-    "va": 6469,
-    "size": 32,
-    "name": "sub_01945"
+    "va": 5297,
+    "size": 150,
+    "name": "freopen_"
   },
   {
-    "va": 6622,
-    "size": 22,
-    "name": "sub_019de"
+    "va": 5447,
+    "size": 502,
+    "name": "fread_"
   },
   {
-    "va": 6645,
-    "size": 104,
-    "name": "sub_019f5"
+    "va": 5949,
+    "size": 82,
+    "name": "fclose_"
   },
   {
-    "va": 6900,
-    "size": 13,
-    "name": "sub_01af4"
+    "va": 6031,
+    "size": 42,
+    "name": "__shutdown_stream_"
   },
   {
-    "va": 6914,
-    "size": 8,
-    "name": "sub_01b02"
+    "va": 6073,
+    "size": 134,
+    "name": "__MkTmpFile_"
   },
   {
-    "va": 6923,
-    "size": 16,
-    "name": "sub_01b0b"
+    "va": 6207,
+    "size": 172,
+    "name": "__doclose_"
   },
   {
-    "va": 6940,
-    "size": 28,
-    "name": "sub_01b1c"
+    "va": 6379,
+    "size": 42,
+    "name": "unlink_"
   },
   {
-    "va": 6969,
-    "size": 16,
-    "name": "sub_01b39"
+    "va": 6421,
+    "size": 131,
+    "name": "strrchr_"
   },
   {
-    "va": 6986,
-    "size": 10,
-    "name": "sub_01b4a"
-  },
-  {
-    "va": 6997,
-    "size": 50,
-    "name": "sub_01b55"
-  },
-  {
-    "va": 7062,
-    "size": 52,
-    "name": "sub_01b96"
-  },
-  {
-    "va": 7211,
-    "size": 37,
-    "name": "sub_01c2b"
-  },
-  {
-    "va": 7423,
-    "size": 50,
-    "name": "sub_01cff"
-  },
-  {
-    "va": 7744,
-    "size": 126,
-    "name": "sub_01e40"
-  },
-  {
-    "va": 8325,
-    "size": 59,
-    "name": "sub_02085"
-  },
-  {
-    "va": 8456,
-    "size": 98,
-    "name": "sub_02108"
-  },
-  {
-    "va": 8774,
-    "size": 16,
-    "name": "sub_02246"
-  },
-  {
-    "va": 8790,
-    "size": 70,
-    "name": "sub_02256"
-  },
-  {
-    "va": 9323,
-    "size": 43,
-    "name": "sub_0246b"
-  },
-  {
-    "va": 10218,
-    "size": 10,
-    "name": "sub_027ea"
-  },
-  {
-    "va": 10247,
-    "size": 59,
-    "name": "sub_02807"
-  },
-  {
-    "va": 10307,
-    "size": 28,
-    "name": "sub_02843"
-  },
-  {
-    "va": 10652,
-    "size": 68,
-    "name": "sub_0299c"
-  },
-  {
-    "va": 10802,
-    "size": 56,
-    "name": "sub_02a32"
-  },
-  {
-    "va": 10883,
-    "size": 72,
-    "name": "sub_02a83"
-  },
-  {
-    "va": 11144,
-    "size": 61,
-    "name": "sub_02b88"
-  },
-  {
-    "va": 11266,
-    "size": 50,
-    "name": "sub_02c02"
-  },
-  {
-    "va": 11323,
-    "size": 51,
-    "name": "sub_02c3b"
-  },
-  {
-    "va": 11375,
-    "size": 36,
-    "name": "sub_02c6f"
-  },
-  {
-    "va": 11526,
-    "size": 50,
-    "name": "sub_02d06"
-  },
-  {
-    "va": 11610,
-    "size": 38,
-    "name": "sub_02d5a"
-  },
-  {
-    "va": 11771,
-    "size": 23,
-    "name": "sub_02dfb"
-  },
-  {
-    "va": 11815,
-    "size": 141,
-    "name": "sub_02e27"
-  },
-  {
-    "va": 12041,
-    "size": 78,
-    "name": "sub_02f09"
-  },
-  {
-    "va": 12137,
-    "size": 10,
-    "name": "sub_02f69"
-  },
-  {
-    "va": 12148,
-    "size": 25,
-    "name": "sub_02f74"
-  },
-  {
-    "va": 12215,
-    "size": 11,
-    "name": "sub_02fb7"
-  },
-  {
-    "va": 12227,
-    "size": 12,
-    "name": "sub_02fc3"
-  },
-  {
-    "va": 12247,
-    "size": 14,
-    "name": "sub_02fd7"
-  },
-  {
-    "va": 12262,
-    "size": 43,
-    "name": "sub_02fe6"
-  },
-  {
-    "va": 12361,
-    "size": 55,
-    "name": "sub_03049"
-  },
-  {
-    "va": 12561,
-    "size": 101,
-    "name": "sub_03111"
-  },
-  {
-    "va": 12663,
-    "size": 10,
-    "name": "sub_03177"
-  },
-  {
-    "va": 12674,
-    "size": 36,
-    "name": "sub_03182"
-  },
-  {
-    "va": 12781,
-    "size": 23,
-    "name": "sub_031ed"
-  },
-  {
-    "va": 12842,
-    "size": 117,
-    "name": "sub_0322a"
-  },
-  {
-    "va": 12960,
-    "size": 45,
-    "name": "sub_032a0"
-  },
-  {
-    "va": 13006,
-    "size": 12,
-    "name": "sub_032ce"
-  },
-  {
-    "va": 13019,
-    "size": 10,
-    "name": "sub_032db"
-  },
-  {
-    "va": 13044,
-    "size": 25,
-    "name": "sub_032f4"
-  },
-  {
-    "va": 13078,
-    "size": 19,
-    "name": "sub_03316"
-  },
-  {
-    "va": 13198,
-    "size": 10,
-    "name": "sub_0338e"
-  },
-  {
-    "va": 13287,
-    "size": 10,
-    "name": "sub_033e7"
-  },
-  {
-    "va": 13298,
-    "size": 29,
-    "name": "sub_033f2"
-  },
-  {
-    "va": 13588,
-    "size": 26,
-    "name": "sub_03514"
-  },
-  {
-    "va": 13731,
-    "size": 16,
-    "name": "sub_035a3"
-  },
-  {
-    "va": 13748,
-    "size": 12,
-    "name": "sub_035b4"
-  },
-  {
-    "va": 13760,
-    "size": 41,
-    "name": "sub_035c0"
-  },
-  {
-    "va": 13888,
-    "size": 13,
-    "name": "sub_03640"
-  },
-  {
-    "va": 13902,
-    "size": 25,
-    "name": "sub_0364e"
-  },
-  {
-    "va": 14001,
-    "size": 50,
-    "name": "sub_036b1"
-  },
-  {
-    "va": 14052,
-    "size": 33,
-    "name": "sub_036e4"
-  },
-  {
-    "va": 14513,
+    "va": 6552,
     "size": 30,
-    "name": "sub_038b1"
+    "name": "__InitRtns"
   },
   {
-    "va": 14597,
-    "size": 58,
-    "name": "sub_03905"
+    "va": 6582,
+    "size": 25,
+    "name": "__FiniRtns"
   },
   {
-    "va": 14701,
-    "size": 28,
-    "name": "sub_0396d"
+    "va": 6607,
+    "size": 6,
+    "name": "__FInitRtns"
   },
   {
-    "va": 14730,
-    "size": 21,
-    "name": "sub_0398a"
+    "va": 6613,
+    "size": 7,
+    "name": "__FFiniRtns"
   },
   {
-    "va": 14950,
-    "size": 116,
-    "name": "sub_03a66"
+    "va": 6620,
+    "size": 1,
+    "name": "__DOSseg__"
   },
   {
-    "va": 15269,
-    "size": 28,
-    "name": "sub_03ba5"
+    "va": 6621,
+    "size": 23,
+    "name": "tell_"
   },
   {
-    "va": 15451,
-    "size": 15,
-    "name": "sub_03c5b"
+    "va": 6644,
+    "size": 255,
+    "name": "__flush_"
   },
   {
-    "va": 15604,
-    "size": 20,
-    "name": "sub_03cf4"
+    "va": 6899,
+    "size": 14,
+    "name": "__set_EDOM_"
   },
   {
-    "va": 15727,
-    "size": 20,
-    "name": "sub_03d6f"
+    "va": 6913,
+    "size": 9,
+    "name": "__set_ERANGE_"
   },
   {
-    "va": 15807,
-    "size": 10,
-    "name": "sub_03dbf"
+    "va": 6922,
+    "size": 17,
+    "name": "__set_EINVAL_"
   },
   {
-    "va": 15933,
+    "va": 6939,
+    "size": 29,
+    "name": "__set_errno_"
+  },
+  {
+    "va": 6968,
+    "size": 17,
+    "name": "__set_doserrno_"
+  },
+  {
+    "va": 6985,
+    "size": 11,
+    "name": "_lseek_"
+  },
+  {
+    "va": 6996,
+    "size": 65,
+    "name": "lseek_"
+  },
+  {
+    "va": 7061,
+    "size": 3156,
+    "name": "__prtf_"
+  },
+  {
+    "va": 10217,
+    "size": 11,
+    "name": "_tolower_"
+  },
+  {
+    "va": 10228,
+    "size": 18,
+    "name": "tolower_"
+  },
+  {
+    "va": 10246,
+    "size": 60,
+    "name": "open_"
+  },
+  {
+    "va": 10306,
+    "size": 495,
+    "name": "sopen_"
+  },
+  {
+    "va": 10801,
+    "size": 81,
+    "name": "__set_binary_"
+  },
+  {
+    "va": 10882,
+    "size": 257,
+    "name": "__allocfp_"
+  },
+  {
+    "va": 11139,
+    "size": 126,
+    "name": "__freefp_"
+  },
+  {
+    "va": 11265,
+    "size": 57,
+    "name": "__purgefp_"
+  },
+  {
+    "va": 11322,
+    "size": 52,
+    "name": "__chktty_"
+  },
+  {
+    "va": 11374,
+    "size": 151,
+    "name": "__ioalloc_"
+  },
+  {
+    "va": 11525,
+    "size": 84,
+    "name": "__qread_"
+  },
+  {
+    "va": 11609,
+    "size": 161,
+    "name": "fgetc_"
+  },
+  {
+    "va": 11770,
+    "size": 44,
+    "name": "__filbuf_"
+  },
+  {
+    "va": 11814,
+    "size": 222,
+    "name": "__fill_buffer_"
+  },
+  {
+    "va": 12036,
+    "size": 4,
+    "name": "getpid_"
+  },
+  {
+    "va": 12040,
+    "size": 96,
+    "name": "__close_"
+  },
+  {
+    "va": 12136,
+    "size": 11,
+    "name": "free_"
+  },
+  {
+    "va": 12147,
+    "size": 67,
+    "name": "_ffree_"
+  },
+  {
+    "va": 12214,
     "size": 12,
-    "name": "sub_03e3d"
+    "name": "remove_"
+  },
+  {
+    "va": 12226,
+    "size": 20,
+    "name": "_dosret0_"
+  },
+  {
+    "va": 12246,
+    "size": 15,
+    "name": "_dosretax_"
+  },
+  {
+    "va": 12261,
+    "size": 99,
+    "name": "__set_errno_dos_"
+  },
+  {
+    "va": 12360,
+    "size": 151,
+    "name": "__qwrite_"
+  },
+  {
+    "va": 12511,
+    "size": 6,
+    "name": "__get_errno_ptr_"
+  },
+  {
+    "va": 12517,
+    "size": 43,
+    "name": "__get_doserrno_ptr_"
+  },
+  {
+    "va": 12560,
+    "size": 102,
+    "name": "utoa_"
+  },
+  {
+    "va": 12662,
+    "size": 11,
+    "name": "_itoa_"
+  },
+  {
+    "va": 12673,
+    "size": 47,
+    "name": "itoa_"
+  },
+  {
+    "va": 12720,
+    "size": 121,
+    "name": "__U4M"
+  },
+  {
+    "va": 12841,
+    "size": 118,
+    "name": "ultoa_"
+  },
+  {
+    "va": 12959,
+    "size": 46,
+    "name": "ltoa_"
+  },
+  {
+    "va": 13005,
+    "size": 13,
+    "name": "_ltoa_"
+  },
+  {
+    "va": 13018,
+    "size": 11,
+    "name": "_toupper_"
+  },
+  {
+    "va": 13029,
+    "size": 14,
+    "name": "toupper_"
+  },
+  {
+    "va": 13043,
+    "size": 34,
+    "name": "isatty_"
+  },
+  {
+    "va": 13077,
+    "size": 93,
+    "name": "__IOMode_"
+  },
+  {
+    "va": 13170,
+    "size": 27,
+    "name": "__SetIOMode_"
+  },
+  {
+    "va": 13197,
+    "size": 11,
+    "name": "strcmpi_"
+  },
+  {
+    "va": 13208,
+    "size": 78,
+    "name": "stricmp_"
+  },
+  {
+    "va": 13286,
+    "size": 11,
+    "name": "malloc_"
+  },
+  {
+    "va": 13297,
+    "size": 290,
+    "name": "_fmalloc_"
+  },
+  {
+    "va": 13587,
+    "size": 143,
+    "name": "__InitFiles_"
+  },
+  {
+    "va": 13730,
+    "size": 17,
+    "name": "__full_io_exit_"
+  },
+  {
+    "va": 13747,
+    "size": 140,
+    "name": "fcloseall_"
+  },
+  {
+    "va": 13887,
+    "size": 14,
+    "name": "flushall_"
+  },
+  {
+    "va": 13901,
+    "size": 99,
+    "name": "__flushall_"
+  },
+  {
+    "va": 14000,
+    "size": 51,
+    "name": "getche_"
+  },
+  {
+    "va": 14051,
+    "size": 109,
+    "name": "_nfree_"
+  },
+  {
+    "va": 14160,
+    "size": 164,
+    "name": "__MemAllocator"
+  },
+  {
+    "va": 14324,
+    "size": 272,
+    "name": "__MemFree"
+  },
+  {
+    "va": 14596,
+    "size": 104,
+    "name": "__exit_with_msg_"
+  },
+  {
+    "va": 14700,
+    "size": 29,
+    "name": "__fatal_runtime_error_"
+  },
+  {
+    "va": 14729,
+    "size": 220,
+    "name": "__AllocSeg_"
+  },
+  {
+    "va": 14949,
+    "size": 316,
+    "name": "__GrowSeg_"
+  },
+  {
+    "va": 15265,
+    "size": 3,
+    "name": "__fmemneed_"
+  },
+  {
+    "va": 15268,
+    "size": 182,
+    "name": "_nmalloc_"
+  },
+  {
+    "va": 15450,
+    "size": 36,
+    "name": "__EnterWVIDEO_"
+  },
+  {
+    "va": 15486,
+    "size": 240,
+    "name": "_heapenable_"
+  },
+  {
+    "va": 15726,
+    "size": 77,
+    "name": "__ExpandDGROUP_"
+  },
+  {
+    "va": 15803,
+    "size": 3,
+    "name": "__nmemneed_"
+  },
+  {
+    "va": 15806,
+    "size": 126,
+    "name": "_nheapmin_"
+  },
+  {
+    "va": 15932,
+    "size": 47,
+    "name": "_nheapshrink_"
   }
 ]

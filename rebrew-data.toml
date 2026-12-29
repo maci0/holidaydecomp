@@ -107,9 +107,9 @@ size = 12
 section = ".data"
 file = "src/main/DATEN.PAS"
 kind = "DATA"
-note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by DATEN.ClassSlotIndexBytes. The canonical typed alias lives in GFX; DATEN and other callers reference that declaration. Generated data includes own storage once, and DATAVAL provides zero-storage compatibility views. No stored byte verdict."
+note = "Owned typed constant ClassSlotIndices in DATEN.INC (12 signed class-to-slot bytes)."
 updated_by = "data"
-updated_at = "2026-12-29T04:20:45+00:00"
+updated_at = "2026-12-29T09:26:47+00:00"
 backing = ""
 
 ["MAIN.0x002236a0"]
@@ -272,9 +272,9 @@ size = 32
 section = ".data"
 file = "src/main/DATEN.PAS"
 kind = "DATA"
-note = "Zero-storage DATEN view shared by line placement and construction preview over RestrictedLineTerrainKindHeadBytes and Data1400_L0000; complete adjoining layout checked in the current link. No new global allocation or byte verdict."
+note = "Owned typed constant RestrictedLineTerrainKinds in DATEN.INC (32-byte UIBASE.TByteSet)."
 updated_by = "data"
-updated_at = "2026-12-27T10:02:56+00:00"
+updated_at = "2026-12-29T09:26:47+00:00"
 
 ["MAIN.0x00223620"]
 storage_kind = "literal"
@@ -1742,9 +1742,9 @@ type = "string[12]"
 name = "SelectedMapFileName"
 size = 13
 file = "src/main/DATEN.PAS"
-note = "Zero-storage filename view over the generated pool. Native 7:3A95 passes maximum length 12 to the string assignment helper at DS 1322; complete 13-byte extent fits before the next scalar at 1330. Native and compiled addresses are separate; no byte verdict."
+note = "Owned typed constant SelectedMapFileName in DATEN.INC (string[12], 13 bytes)."
 updated_by = "data"
-updated_at = "2026-12-29T04:20:45+00:00"
+updated_at = "2026-12-29T09:26:47+00:00"
 section = ".data"
 kind = "DATA"
 
@@ -1754,9 +1754,9 @@ type = "array[-1..11] of Byte"
 name = "ClassCategories"
 size = 13
 file = "src/main/DATEN.PAS"
-note = "Existing nonallocating biased category view. Index zero is logical DS 1341. The declared thirteen-byte view crosses generated pool pieces; it is not a standalone allocation or an original allocation-extent claim. No byte verdict."
+note = "Zero-storage biased ClassCategories view in DATEN.PAS over ClassCategoriesStorage (DS:1340..134C)."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T09:26:47+00:00"
 backing = "ClassCategoriesStorage"
 section = ".data"
 kind = "DATA"
