@@ -93,11 +93,11 @@ type = "Byte"
 name = "CreditEmptyCaption"
 size = 1
 section = ".text"
-file = "src/main/GFX.PAS"
+file = "src/main/CREDIT.PAS"
 kind = "STRING"
-note = "Native zero-length Pascal caption at CS:3C41. ShowCredits passes the compiler-emitted empty string literal to CornerCloseButton. Its zero length byte now belongs to the code segment immediately before the initializer, without a separate data-segment allocation. Absolute code placement and a stored byte verdict remain unverified."
+note = "Native zero-length Pascal caption at CS:3C41. ShowCredits passes the compiler-emitted empty string literal to CreditCornerCloseButton. Its zero length byte belongs to the code segment immediately before the initializer, without a separate data-segment allocation. Absolute code placement and a stored byte verdict remain unverified."
 updated_by = "data"
-updated_at = "2026-12-01T08:28:58+00:00"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x0022134c"]
 storage_kind = "literal"
@@ -151,28 +151,28 @@ updated_at = "2026-12-29T05:04:47+00:00"
 ["MAIN.0x002264b0"]
 storage_kind = "alias"
 backing = "WindowUiState"
-type = "PFinanceAdvertisingCaptions"
+type = "PAdvertisingCaptions"
 name = "AdvertisingCaptionsPtr"
 size = 4
 section = ".bss"
-file = "src/main/GELDMENU.PAS"
+file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Nonallocating Names.AdvertisingCaptions pointer view at WindowUiStateStorage plus 86. MoDatyp.txt identifies WerbungToText: eight String[20] captions, allocated as 168 bytes. The MAP pointer remains the storage owner; no placement verdict."
+note = "WindowUiState.AdvertisingCaptionsPtr field at WindowUiState plus 86. MoDatyp.txt identifies WerbungToText: eight String[20] captions, allocated as 168 bytes. The MAP pointer remains the storage owner; no placement verdict."
 updated_by = "data"
-updated_at = "2026-12-28T15:51:08+00:00"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x002264b4"]
 storage_kind = "alias"
 backing = "WindowUiState"
-type = "PFinanceRenovationCaptions"
+type = "PRenovationCaptions"
 name = "RenovationCaptionsPtr"
 size = 4
 section = ".bss"
-file = "src/main/GELDMENU.PAS"
+file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Nonallocating Names.RenovationCaptions pointer view at WindowUiStateStorage plus 90. MoDatyp.txt identifies RenovierungToText: six String[20] captions, allocated as 126 bytes. The MAP pointer remains the storage owner; no placement verdict."
+note = "WindowUiState.RenovationCaptionsPtr field at WindowUiState plus 90. MoDatyp.txt identifies RenovierungToText: six String[20] captions, allocated as 126 bytes. The MAP pointer remains the storage owner; no placement verdict."
 updated_by = "data"
-updated_at = "2026-12-28T15:51:08+00:00"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x00221334"]
 storage_kind = "object"
@@ -1688,52 +1688,28 @@ updated_by = "data"
 updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00226fb4"]
-name = "MenuWindowOffset"
-kind = "DATA"
-type = "Word"
-size = 2
+name = "MenuFormPtr"
+kind = "GLOBAL"
+type = "Forms.TForm"
+size = 4
 section = ".bss"
 file = "src/main/MAP.PAS"
-storage_kind = "span"
-note = "Two-byte component of existing native menu far-pointer storage, paired with MenuWindowSelector. This span does not assert a separate pointer allocation or byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
-
-["MAIN.0x00226fb6"]
-name = "MenuWindowSelector"
-kind = "DATA"
-type = "array[0..1] of Byte"
-size = 2
-section = ".bss"
-file = "src/main/MAP.PAS"
-storage_kind = "span"
-note = "Two-byte component of existing native menu far-pointer storage, paired with MenuWindowOffset. This span does not assert a separate pointer allocation or byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "object"
+note = "Direct Forms.TForm global holding the overview/menu form pointer (UBERMENU.Tumenuform)."
+updated_by = "data"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x00226fc0"]
-name = "MenuEntriesOffset"
-kind = "DATA"
-type = "Word"
-size = 2
+name = "MenuEntriesPtr"
+kind = "GLOBAL"
+type = "PMenuEntryTable"
+size = 4
 section = ".bss"
 file = "src/main/MAP.PAS"
-storage_kind = "span"
-note = "Two-byte component of existing native menu far-pointer storage, paired with MenuEntriesSelector. This span does not assert a separate pointer allocation or byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
-
-["MAIN.0x00226fc2"]
-name = "MenuEntriesSelector"
-kind = "DATA"
-type = "Word"
-size = 2
-section = ".bss"
-file = "src/main/MAP.PAS"
-storage_kind = "span"
-note = "Two-byte component of existing native menu far-pointer storage, paired with MenuEntriesOffset. This span does not assert a separate pointer allocation or byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+storage_kind = "object"
+note = "Direct PMenuEntryTable global holding the active menu entry list."
+updated_by = "data"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x00221322"]
 storage_kind = "object"
@@ -1825,15 +1801,15 @@ updated_at = "2026-12-02T17:30:54+00:00"
 ["MAIN.0x002265e8"]
 storage_kind = "object"
 backing = ""
-type = "TInfoBoxTablePointers"
+type = "TInfoBoxTableView"
 name = "InfoBoxTables"
 size = 20
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Direct TInfoBoxTablePointers global (5 far pointers)."
+note = "Direct TInfoBoxTableView global (5 far pointers)."
 updated_by = "data"
-updated_at = "2026-12-28T15:51:08+00:00"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x00226058"]
 storage_kind = "object"
@@ -1864,15 +1840,15 @@ updated_at = "2026-12-28T15:51:15+00:00"
 ["MAIN.0x002270e2"]
 storage_kind = "object"
 backing = ""
-type = "TAIQueueView"
+type = "TAIQueuePointers"
 name = "AIQueues"
 size = 12
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Direct TAIQueueView global (3 far pointers)."
+note = "Direct TAIQueuePointers global (3 far pointers)."
 updated_by = "data"
-updated_at = "2026-12-28T15:51:08+00:00"
+updated_at = "2026-12-29T18:43:25+00:00"
 
 ["MAIN.0x002264f6"]
 storage_kind = "object"
