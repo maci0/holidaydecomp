@@ -1867,7 +1867,7 @@ begin
                     MAP.Slots^[ActorIndex].OriginPoint.Y] := MAP.EmptyActorTileState;
                   Dec(MAP.Slots^[ActorIndex].PositionPoint.X);
                   ANIM.SpawnActorAtPosition(MAP.Slots^[ActorIndex].PositionPoint.Value, MAP.ExplosionActorKind);
-                  WORLDOBJ.DemolishTileOrBuilding(MAP.Slots^[ActorIndex].PositionPoint.Raw, 0);
+                  WORLDOBJ.DemolishTileOrBuilding(MAP.Slots^[ActorIndex].PositionPoint.Value, 0);
                   ANIM.RemoveActorSlot(ActorIndex);
                 end;
               62:
@@ -1877,7 +1877,7 @@ begin
                     MAP.Slots^[ActorIndex].OriginPoint.Y] := MAP.EmptyActorTileState;
                   Dec(MAP.Slots^[ActorIndex].PositionPoint.Y);
                   ANIM.SpawnActorAtPosition(MAP.Slots^[ActorIndex].PositionPoint.Value, MAP.ExplosionActorKind);
-                  WORLDOBJ.DemolishTileOrBuilding(MAP.Slots^[ActorIndex].PositionPoint.Raw, 0);
+                  WORLDOBJ.DemolishTileOrBuilding(MAP.Slots^[ActorIndex].PositionPoint.Value, 0);
                   ANIM.RemoveActorSlot(ActorIndex);
                 end;
             end;

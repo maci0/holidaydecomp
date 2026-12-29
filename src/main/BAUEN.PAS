@@ -1396,7 +1396,7 @@ begin
             else
             begin
               ClearTileActorsAndSpawnDemolition(DemolitionTarget.Y, DemolitionTarget.X);
-              DemolishTileOrBuilding(Pointer(DemolitionTarget), Actor);
+              DemolishTileOrBuilding(LongInt(DemolitionTarget), Actor);
               ClearToolPreviewActorSlots(DemolitionTarget.Y, DemolitionTarget.X);
             end;
             MAP.AITaskStateTablePtr^[Actor] := TaskStatePlanNextStep;

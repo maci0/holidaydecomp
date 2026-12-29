@@ -386,7 +386,7 @@ var
   TileY, TileX, ActorIndex: Integer;
   SavedSoundEffectsEnabled: Byte;
 {$IFNDEF WIN32}
-  PackedTile: Pointer absolute TileX;
+  PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   SavedSoundEffectsEnabled := DATEN.GameFeatureFlags.SoundEffects;
@@ -398,7 +398,7 @@ begin
             (TerrainBaseKindMap^[TileX, TileY] <= LastRiverBridgeTerrainKind))) and
         (TileOwnerIdMap^[TileX, TileY] = Actor) then
       begin
-        WORLDOBJ.DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
+        WORLDOBJ.DemolishTileOrBuilding({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, 0);
         if (PrimaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) or
           (SecondaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) then
           for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
@@ -419,7 +419,7 @@ procedure ApplyStormSurge;
 var
   TileY, TileX, ActorIndex: Integer;
 {$IFNDEF WIN32}
-  PackedTile: Pointer absolute TileX;
+  PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   EventCompensationEnabled := DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag];
@@ -433,7 +433,7 @@ begin
           if TileOwnerIdMap^[TileX, TileY] = 1 then
             EventCompensationAmount := EventCompensationAmount +
               BuildingPricesPtr^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
-          WORLDOBJ.DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
+          WORLDOBJ.DemolishTileOrBuilding({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, 0);
         end;
         if (GFX.GetMinCellHeight(TileX, TileY) <= 1) and
           ((PrimaryActorTileStateMap^[TileX, TileY] <> EmptyActorTileState) or
@@ -478,7 +478,7 @@ procedure ApplyEarthquakeDamageBatch;
 var
   SampleIndex, TileY, TileX: Word;
 {$IFNDEF WIN32}
-  PackedTile: Pointer absolute TileX;
+  PackedTile: LongInt absolute TileX;
 {$ENDIF}
 begin
   for SampleIndex := 1 to 100 do
@@ -491,7 +491,7 @@ begin
         EventCompensationAmount := EventCompensationAmount +
           BuildingPricesPtr^[StructureTileKindMap^[TileX, TileY]].BasePrice div 2;
       ClearTileActorsAndSpawnDemolition(TileY, TileX);
-      DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(TileX, TileY)){$ELSE}PackedTile{$ENDIF}, 0);
+      DemolishTileOrBuilding({$IFDEF WIN32}PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, 0);
     end;
   end;
 end;
@@ -597,12 +597,12 @@ var
   TileY, TileX: Integer;
   Kind: Byte;
 {$IFNDEF WIN32}
-  PackedTile: Pointer absolute X;
+  PackedTile: LongInt absolute X;
 {$ENDIF}
 begin
   Kind := StructureTileKindMap^[X, Y];
   ClearTileActorsAndSpawnDemolition(Y, X);
-  DemolishTileOrBuilding({$IFDEF WIN32}Pointer(PackTile(X, Y)){$ELSE}PackedTile{$ENDIF}, 0);
+  DemolishTileOrBuilding({$IFDEF WIN32}PackTile(X, Y){$ELSE}PackedTile{$ENDIF}, 0);
   ClearToolPreviewActorSlots(Y, X);
   if not (Kind in TerrainLikeStructureKinds) then
     for TileX := X to MAP.TileRenderDefinitionsPtr^[Kind].Width + X - 1 do

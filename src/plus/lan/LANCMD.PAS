@@ -228,7 +228,7 @@ begin
           MAP.PointerInput.DragStartTerrainKind := DUMMY.ReadBoundedTerrainBaseKind(X, Y);
           WORLDOBJ.TryPlaceConstructionLine(Y, X, EndY, EndX, LastPoint, ActiveCompany);
         end;
-      OpDemolish: WORLDOBJ.DemolishTileOrBuilding(Pointer(Position), ActiveCompany);
+      OpDemolish: WORLDOBJ.DemolishTileOrBuilding(Position, ActiveCompany);
       OpFinance: GELDMENU.ApplyLanFinanceAction(Argument);
       OpBuildingAction: INFOBOXU.ApplyLanBuildingAction(Argument, Position);
       OpLowerTerrain, OpRaiseTerrain:

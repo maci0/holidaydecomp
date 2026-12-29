@@ -37,7 +37,7 @@ procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte;
 procedure CompleteTimedPlacement(PlacementPtr: UIBASE.PPlacementNode);
 function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var LastPoint: TConstructionPoint;
   Actor: Byte): Boolean;
-procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
+procedure DemolishTileOrBuilding(PackedPoint: LongInt; Actor: Byte);
 procedure InitializeFinanceAndRegionState;
 procedure ReleaseRegionAndActorState;
 procedure WriteFinanceAndStatisticsState(var StateFile: file);
@@ -1085,7 +1085,7 @@ end;
 { ADDRESS: ENGLISH 0x0010280b }
 { ADDRESS: ERWEITERT 0x0010280b }
 { ADDRESS: MAIN 0x000f280b }
-procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
+procedure DemolishTileOrBuilding(PackedPoint: LongInt; Actor: Byte);
 type
   TPoint = TConstructionPoint;
 var
@@ -1118,7 +1118,7 @@ var
 {$F+}
 
 begin
-  if not GFX.IsValidPackedMapPoint(LongInt(PackedPoint)) then
+  if not GFX.IsValidPackedMapPoint(PackedPoint) then
   begin
     if Actor = ActiveCompany then GFX.ShowStatusMessage(MAP.StatusNotPossible);
   end
@@ -1150,7 +1150,7 @@ begin
               FinanceMenuForm.AddFinanceAccountValue(FinanceAccountPeriodLast, -Cost);
               FinanceMenuForm.RefreshFinanceTotalsIfVisible;
             end;
-            GFX.NormalizeMapPoint(LongInt(PackedPoint), GFX.PMapPoint(@Origin)^);
+            GFX.NormalizeMapPoint(PackedPoint, GFX.PMapPoint(@Origin)^);
             if Actor = ActiveCompany then ANIM.SpawnFloatingValueIndicator(LongInt(Origin), Cost);
             ClearStoredNodeTouristTiles(Origin.Y, Origin.X);
             RemoveLinkedActorsForSelectedKinds(Origin.Y, Origin.X);
@@ -1227,7 +1227,7 @@ begin
           FinanceMenuForm.AddFinanceAccountValue(FinanceAccountPeriodLast,
             -MAP.ConstructionCosts.DemolitionPerTile);
           FinanceMenuForm.RefreshFinanceTotalsIfVisible;
-          ANIM.SpawnFloatingValueIndicator(LongInt(PackedPoint), MAP.ConstructionCosts.DemolitionPerTile);
+          ANIM.SpawnFloatingValueIndicator(PackedPoint, MAP.ConstructionCosts.DemolitionPerTile);
         end;
         MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 0;
         if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X,

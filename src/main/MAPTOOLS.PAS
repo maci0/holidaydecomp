@@ -79,10 +79,10 @@ end;
 { ADDRESS: MAIN 0x00053c90 }
 procedure DemolishAtCursor(Actor: Byte);
 var
-  CursorCell: TPackedMapPointArgument;
+  CursorCell: GFX.TSignedMapPoint;
 begin
   MAPCURS.ReadCursorMapCell(CursorCell);
-  WORLDOBJ.DemolishTileOrBuilding(CursorCell.Value, Actor);
+  WORLDOBJ.DemolishTileOrBuilding(LongInt(CursorCell), Actor);
 end;
 
 { ADDRESS: ENGLISH 0x00033e04 }

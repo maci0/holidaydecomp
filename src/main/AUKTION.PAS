@@ -21,12 +21,6 @@ type
     Left, Top, Right, Bottom: SmallInt;
   end;
 
-  TPackedMapPointArgument = packed record
-    case Byte of
-      0: (X, Y: SmallInt);
-      1: (Value: Pointer);
-  end;
-  TAuctionCanvasHandle = HDC;
   TAuctionSpritePosition = packed record X, Y: SmallInt; end;
   TAuktionsform = class(TForm)
     AuktionsImage: TImage;

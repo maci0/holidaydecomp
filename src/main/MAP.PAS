@@ -173,7 +173,6 @@ type
     case Byte of
       0: (X, Y: SmallInt);
       1: (Value: LongInt);
-      2: (Raw: Pointer);
   end;
   TActorRuntimeStateView = packed record
     case Byte of
