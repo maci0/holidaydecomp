@@ -870,9 +870,9 @@ begin
             GroundIndex := DATEN.ConstructionPreviewSprites.SpriteBase[R.GroundKind] + R.SlopeKind;
             if R.StructureKind = EmptyStructureTileKind then
               SpriteDescriptorIndex :=
-                Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) + R.TileVariant
+                Integer(GroundNumberTablePtr^[GroundIndex].FirstSprite) + R.TileVariant
             else
-              SpriteDescriptorIndex := Integer(PGroundFrameEntries(GroundNumberTablePtr)^[GroundIndex].FirstSprite) +
+              SpriteDescriptorIndex := Integer(GroundNumberTablePtr^[GroundIndex].FirstSprite) +
                 Integer(R.TileVariant) div TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
             ElevationPixelOffset := Integer(R.TerrainElevation) * 9 + DATEN.TerrainSlopeHeights[R.SlopeKind];
             R.DestinationY := R.ScreenY - ElevationPixelOffset;

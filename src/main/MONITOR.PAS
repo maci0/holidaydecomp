@@ -1746,7 +1746,7 @@ begin
       ReadLn(DataFile, DataLine);
     for FieldIndex := 0 to 1 do
     begin
-      MAP.GroundNumberTablePtr^[RowIndex, FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
+      MAP.GroundNumberTablePtr^[RowIndex].Words[FieldIndex] := StrToInt(Copy(DataLine, 1, 5));
       Delete(DataLine, 1, 5);
     end;
   end;

@@ -1632,12 +1632,12 @@ begin
         begin
           if SpriteOrActorIndex = 9 then
             SpriteOrActorIndex :=
-              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[
+              Integer(MAP.GroundNumberTablePtr^[
                 DATEN.ConstructionPreviewSprites.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite)
           else if DUMMY.ReadBoundedStructureTileKind(TileX, TileY) <> EmptyStructureTileKind then
             SpriteOrActorIndex :=
-              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[
+              Integer(MAP.GroundNumberTablePtr^[
                 DATEN.ConstructionPreviewSprites.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY) div
@@ -1645,7 +1645,7 @@ begin
                   TileY)].FramePeriod
           else
             SpriteOrActorIndex :=
-              Integer(MAP.PGroundFrameEntries(MAP.GroundNumberTablePtr)^[
+              Integer(MAP.GroundNumberTablePtr^[
                 DATEN.ConstructionPreviewSprites.SpriteBase[SpriteOrActorIndex] +
                   GetRotatedSlopeKind(TileX, TileY)].FirstSprite) +
               DUMMY.ReadBoundedTileVisualVariant(TileX, TileY);

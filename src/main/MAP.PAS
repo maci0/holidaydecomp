@@ -130,8 +130,9 @@ type
   PString = ^ShortString;
 {$ENDIF}
   TGroundFrameEntry = packed record
-    FrameCount: Word;
-    FirstSprite: Word;
+    case Byte of
+      0: (FrameCount, FirstSprite: Word);
+      1: (Words: array[0..1] of Word);
   end;
   TMapTilePoint = packed record
     X: Word;
@@ -832,7 +833,7 @@ var
   SpeechDirectoryPaths: array[0..2] of string[144];
   SharedButtonBitmaps: array[0..8] of Graphics.TBitmap;
   GraphicResources: TGraphicResourceStateView;
-  GroundNumberTablePtr: PGroundNumberWords;
+  GroundNumberTablePtr: PGroundFrameEntries;
   TerrainPositionTables: TTerrainPositionPointers;
   TileRenderDefinitionsPtr: PByteIndexedFootprints;
   BuildingPositionsPtr: PAllocatedBuildingSpritePositions;
@@ -2410,7 +2411,7 @@ begin
       end;
       if TerrainBaseKindMap^[X, Y] <> GrassSandTerrainKind then
         if TileVisualVariantMap^[X, Y] >=
-          Integer(PGroundFrameEntries(GroundNumberTablePtr)^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
+          Integer(GroundNumberTablePtr^[TerrainSlopeTableOffsets[TerrainBaseKindMap^[X, Y]] +
                 TerrainSlopeKindMap^[X, Y]].FrameCount) then
           TileVisualVariantMap^[X, Y] := 0;
     end;
