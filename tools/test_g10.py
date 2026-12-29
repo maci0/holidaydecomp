@@ -933,7 +933,6 @@ class LaneBodiesTest(unittest.TestCase):
                                         'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
                                         'PRegionState', 'TRegionState'))
         probe_types = (actor_types + '\n' + event_types + footprint_type + '\n' + rule_types + '\n' + accounting_types +
-            '  PAccountingKinds = ^TPlacementTileRuleTable;\n'
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
             '  PFootprintViews = ^TFootprintViews;\n')
         probe_source = source.read_text().replace('MAP.', '').replace('GFX.', '').replace('SCHLUSS.', '')

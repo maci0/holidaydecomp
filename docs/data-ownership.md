@@ -36,7 +36,7 @@ Save header (6 B): `1.000` German, `1.100` English (4th byte only; format string
 
 ## Control lookup tables
 
-Typed constants in `DATEN.INC`: `ModeBarGeometry` (signed `SmallInt` image height + 23×4 B signed Left/Right bounds), `BuildMenuCycleKeys` (2 signed visible-row limits for layouts 1/2 + two 12 B arrow maps indexed `9..20`), `TOwnerColorState` (with `PaletteIndices` variant), and zero-storage `ConstructionPreviewSprites` (sprite-base byte + `TTileDrawParametersView` variant over `TerrainSlopeTableOffsets`).
+Typed constants in `DATEN.INC`: `ModeBarGeometry` (signed `SmallInt` image height + 23×4 B signed Left/Right bounds), `BuildMenuCycleKeys` (2 signed visible-row limits for layouts 1/2 + two 12 B arrow maps indexed `9..20`), `TOwnerColorState` (with `PaletteIndices` variant), and zero-storage `ConstructionPreviewSprites` (sprite-base byte + tile draw parameters variant over `TerrainSlopeTableOffsets`).
 
 ## Isometric coordinate grid
 

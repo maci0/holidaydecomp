@@ -137,16 +137,16 @@ updated_by = "data"
 updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x0022645a"]
-storage_kind = "span"
-type = "array[0..95] of Byte"
-name = "WindowUiStateStorage"
+storage_kind = "object"
+type = "TWindowUiStateView"
+name = "WindowUiState"
 size = 96
 section = ".bss"
 file = "src/main/MAP.PAS"
-kind = "DATA"
-note = "Existing MAP-owned 96-byte UI state span: saved enabled bytes, seventeen window references, advertising and renovation caption pointers, and the latched info-box flag. No new allocation or placement verdict."
+kind = "GLOBAL"
+note = "Single MAP storage owner at native DS:645A (96 B TWindowUiStateView)."
 updated_by = "data"
-updated_at = "2026-12-04T09:47:03+00:00"
+updated_at = "2026-12-29T05:04:47+00:00"
 
 ["MAIN.0x002264b0"]
 storage_kind = "alias"
