@@ -59,7 +59,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "THintergrund.LoadMapFlag: 1 when the load dialog (LADEN.PAS:253) chose a saved island, 0 for a new game from the start window."
+      "doc": "THintergrund.LoadMapFlag: 1 when the load dialog (LADEN.PAS:251) chose a saved island, 0 for a new game from the start window."
     },
     {
       "name": "scenario",
@@ -135,7 +135,7 @@
     { "from": "enter-game", "to": "load-saved", "guard": "load_map", "calls": ["SCHIRM.InitializeMainWindowControls", "LoadSavedGame"], "doc": "A saved island was chosen in the load dialog and is read over the generated map.", "src": "BACKGROU.PAS:599" },
     { "from": "enter-game", "to": "load-scenario", "guard": "!load_map && scenario", "calls": ["SCHIRM.InitializeMainWindowControls", "LoadSavedGame"], "doc": "A scenario was chosen; its .his file and settings are applied.", "src": "BACKGROU.PAS:608" },
     { "from": "enter-game", "to": "in-game", "guard": "!load_map && !scenario", "calls": ["SCHIRM.InitializeMainWindowControls", "WASNUN.HideProgressWindow", "SCHIRM.ActivateMainWindowAfterStartup"], "doc": "A free game starts on the freshly generated island.", "src": "BACKGROU.PAS:753" },
-    { "from": "load-saved", "to": "load-scenario", "guard": "scenario", "doc": "Both flags are tested independently, so the code allows both blocks; the retail load dialog clears ScenarioModeFlag (LADEN.PAS:254), so this edge is not reached from it.", "src": "BACKGROU.PAS:608" },
+    { "from": "load-saved", "to": "load-scenario", "guard": "scenario", "doc": "Both flags are tested independently, so the code allows both blocks; the retail load dialog clears ScenarioModeFlag (LADEN.PAS:252), so this edge is not reached from it.", "src": "BACKGROU.PAS:608" },
     { "from": "load-saved", "to": "in-game", "guard": "!scenario", "calls": ["WASNUN.HideProgressWindow", "SCHIRM.ActivateMainWindowAfterStartup"], "doc": "Saved island loaded; the main screen takes over.", "src": "BACKGROU.PAS:753" },
     { "from": "load-scenario", "to": "in-game", "calls": ["BAUEN.InitializeActorBuildSeeds", "WASNUN.HideProgressWindow", "SCHIRM.ActivateMainWindowAfterStartup"], "doc": "Scenario applied; the main screen takes over.", "src": "BACKGROU.PAS:753" }
   ],
@@ -143,6 +143,6 @@
     "Retail: line numbers cite the {$IFDEF EXPANDED} case of 1997 (BACKGROU.PAS:208-753). The case of the German game of 1996 (BACKGROU.PAS:754-764) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:754) and goes 420 -> 422 (BACKGROU.PAS:754) instead of 420 -> 100.",
     "Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:143) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.",
     "Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.",
-    "The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice."
+    "The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:251) on the same path. Load dialog internals are out of this slice."
   ]
 }

@@ -109,7 +109,7 @@
     {
       "to": "cooldown",
       "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
-      "src": "WAVEFX.PAS:248",
+      "src": "WAVEFX.PAS:277",
       "from": "ready",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay > 0",
@@ -123,7 +123,7 @@
     {
       "to": "ready",
       "doc": "Submit the effect on the least-recently-used channel and set the replay countdown.",
-      "src": "WAVEFX.PAS:248",
+      "src": "WAVEFX.PAS:277",
       "from": "ready",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2)) && replay_delay == 0",
@@ -137,7 +137,7 @@
     {
       "to": "cooldown",
       "doc": "Suppress repeated playback while the effect countdown is nonzero.",
-      "src": "WAVEFX.PAS:238",
+      "src": "WAVEFX.PAS:267",
       "from": "cooldown",
       "event": "play",
       "guard": "wave_feature && effects_feature && (requested == tracked || (requested == 43 && tracked == 3) || (requested == 44 && tracked == 2))"
@@ -145,7 +145,7 @@
     {
       "to": "cooldown",
       "doc": "Decrement a positive countdown with more than one tick left.",
-      "src": "EREIGN.PAS:1901",
+      "src": "EREIGN.PAS:1895",
       "from": "cooldown",
       "event": "actor-tick",
       "guard": "remaining > 1",
@@ -156,7 +156,7 @@
     {
       "to": "ready",
       "doc": "Reach zero on the last remaining countdown tick.",
-      "src": "EREIGN.PAS:1901",
+      "src": "EREIGN.PAS:1895",
       "from": "cooldown",
       "event": "actor-tick",
       "guard": "remaining == 1",
@@ -167,7 +167,7 @@
     {
       "to": "ready",
       "doc": "Reset the replay counter while opening each sample during mixer initialization.",
-      "src": "WAVEFX.PAS:210",
+      "src": "WAVEFX.PAS:239",
       "from": "*",
       "event": "initialize",
       "guard": "wave_feature",

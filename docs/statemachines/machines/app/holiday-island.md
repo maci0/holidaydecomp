@@ -73,8 +73,8 @@ stateDiagram-v2
 | 7 | Construction and objects | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WORLDOBJ.PAS:854`](../../../../src/main/WORLDOBJ.PAS#L854) |
 | 8 | Explore the island | explore-economy |  | Money and accounting | See how accounting processes company finances and checks scenario outcomes. |  |  | [`ABRECHNE.PAS:2104`](../../../../src/main/ABRECHNE.PAS#L2104) |
 | 9 | Money and accounting | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`ABRECHNE.PAS:2104`](../../../../src/main/ABRECHNE.PAS#L2104) |
-| 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:247`](../../../../src/main/WAVEFX.PAS#L247) |
-| 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:247`](../../../../src/main/WAVEFX.PAS#L247) |
+| 10 | Explore the island | explore-media |  | Graphics and sound | Follow map redraws, animated objects and the rules for playing sound effects. |  |  | [`WAVEFX.PAS:276`](../../../../src/main/WAVEFX.PAS#L276) |
+| 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:276`](../../../../src/main/WAVEFX.PAS#L276) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:51`](../../../../src/main/STATEIO.PAS#L51) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:51`](../../../../src/main/STATEIO.PAS#L51) |
 | 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:630`](../../../../src/plus/lan/LANGAME.PAS#L630) |

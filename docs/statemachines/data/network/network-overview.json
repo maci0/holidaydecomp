@@ -312,7 +312,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1392",
+      "src": "MONITOR.PAS:1381",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [
@@ -342,7 +342,7 @@
     {
       "to": "lan-pointer-view",
       "doc": "The other player's pointer glides over the map.",
-      "src": "FRAMES.PAS:990",
+      "src": "FRAMES.PAS:989",
       "from": "lan",
       "event": "lan-pointer-view",
       "calls": [
@@ -352,7 +352,7 @@
     {
       "to": "lan-sound",
       "doc": "The host passes the island's sounds on to the guest.",
-      "src": "WAVEFX.PAS:231",
+      "src": "WAVEFX.PAS:260",
       "from": "lan",
       "event": "lan-sound",
       "calls": [

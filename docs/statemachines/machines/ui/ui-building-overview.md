@@ -41,14 +41,14 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Hidden | show-overview |  | Shown | Initialize, center and draw the building overview. |  | `InitializeMenu` `DrawMenuModeHeader` `DrawMenuRows` | [`UBERMENU.PAS:474`](../../../../src/main/UBERMENU.PAS#L474) |
-| 1 | Shown | close-overview |  | Hidden | Hide the building overview after activation of the close button. |  | `HideMenu` | [`UBERMENU.PAS:219`](../../../../src/main/UBERMENU.PAS#L219) |
-| 2 | Shown | locate-building | `selected <= lastRow` | Shown | Recenter the main viewport on the selected building. |  | `RecenterMainMapViewport` | [`UBERMENU.PAS:147`](../../../../src/main/UBERMENU.PAS#L147) |
-| 3 | Shown | repair-building | `selected <= lastRow` | Shown | Repair the selected building and redraw the overview rows. |  | `RepairBuilding` `DrawMenuRows` | [`UBERMENU.PAS:135`](../../../../src/main/UBERMENU.PAS#L135) |
-| 4 | Shown | decrease-charge | `selected <= lastRow && (mode == 0 \|\| mode == 1)` | Shown | Decrease the selected building unit fee and redraw. |  | `StepFeeDown` `DrawMenuRows` | [`UBERMENU.PAS:173`](../../../../src/main/UBERMENU.PAS#L173) |
-| 5 | Shown | decrease-charge | `selected <= lastRow && mode != 0 && mode != 1` | Shown | Decrease the selected building category price and redraw. |  | `StepPriceDown` `DrawMenuRows` | [`UBERMENU.PAS:176`](../../../../src/main/UBERMENU.PAS#L176) |
-| 6 | Shown | increase-charge | `selected <= lastRow && (mode == 0 \|\| mode == 1)` | Shown | Increase the selected building unit fee and redraw. |  | `StepFeeUp` `DrawMenuRows` | [`UBERMENU.PAS:205`](../../../../src/main/UBERMENU.PAS#L205) |
-| 7 | Shown | increase-charge | `selected <= lastRow && mode != 0 && mode != 1` | Shown | Increase the selected building category price and redraw. |  | `StepPriceUp` `DrawMenuRows` | [`UBERMENU.PAS:208`](../../../../src/main/UBERMENU.PAS#L208) |
+| 0 | Hidden | show-overview |  | Shown | Initialize, center and draw the building overview. |  | `InitializeMenu` `DrawMenuModeHeader` `DrawMenuRows` | [`UBERMENU.PAS:468`](../../../../src/main/UBERMENU.PAS#L468) |
+| 1 | Shown | close-overview |  | Hidden | Hide the building overview after activation of the close button. |  | `HideMenu` | [`UBERMENU.PAS:213`](../../../../src/main/UBERMENU.PAS#L213) |
+| 2 | Shown | locate-building | `selected <= lastRow` | Shown | Recenter the main viewport on the selected building. |  | `RecenterMainMapViewport` | [`UBERMENU.PAS:141`](../../../../src/main/UBERMENU.PAS#L141) |
+| 3 | Shown | repair-building | `selected <= lastRow` | Shown | Repair the selected building and redraw the overview rows. |  | `RepairBuilding` `DrawMenuRows` | [`UBERMENU.PAS:129`](../../../../src/main/UBERMENU.PAS#L129) |
+| 4 | Shown | decrease-charge | `selected <= lastRow && (mode == 0 \|\| mode == 1)` | Shown | Decrease the selected building unit fee and redraw. |  | `StepFeeDown` `DrawMenuRows` | [`UBERMENU.PAS:167`](../../../../src/main/UBERMENU.PAS#L167) |
+| 5 | Shown | decrease-charge | `selected <= lastRow && mode != 0 && mode != 1` | Shown | Decrease the selected building category price and redraw. |  | `StepPriceDown` `DrawMenuRows` | [`UBERMENU.PAS:170`](../../../../src/main/UBERMENU.PAS#L170) |
+| 6 | Shown | increase-charge | `selected <= lastRow && (mode == 0 \|\| mode == 1)` | Shown | Increase the selected building unit fee and redraw. |  | `StepFeeUp` `DrawMenuRows` | [`UBERMENU.PAS:199`](../../../../src/main/UBERMENU.PAS#L199) |
+| 7 | Shown | increase-charge | `selected <= lastRow && mode != 0 && mode != 1` | Shown | Increase the selected building category price and redraw. |  | `StepPriceUp` `DrawMenuRows` | [`UBERMENU.PAS:202`](../../../../src/main/UBERMENU.PAS#L202) |
 
 ## Events
 

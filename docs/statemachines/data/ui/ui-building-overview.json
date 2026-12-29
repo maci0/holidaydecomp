@@ -111,7 +111,7 @@
       "from": "hidden",
       "to": "shown",
       "doc": "Initialize, center and draw the building overview.",
-      "src": "UBERMENU.PAS:474",
+      "src": "UBERMENU.PAS:468",
       "event": "show-overview",
       "calls": [
         "InitializeMenu",
@@ -123,7 +123,7 @@
       "from": "shown",
       "to": "hidden",
       "doc": "Hide the building overview after activation of the close button.",
-      "src": "UBERMENU.PAS:219",
+      "src": "UBERMENU.PAS:213",
       "event": "close-overview",
       "calls": [
         "HideMenu"
@@ -133,7 +133,7 @@
       "from": "shown",
       "to": "shown",
       "doc": "Recenter the main viewport on the selected building.",
-      "src": "UBERMENU.PAS:147",
+      "src": "UBERMENU.PAS:141",
       "event": "locate-building",
       "guard": "selected <= lastRow",
       "calls": [
@@ -144,7 +144,7 @@
       "from": "shown",
       "to": "shown",
       "doc": "Repair the selected building and redraw the overview rows.",
-      "src": "UBERMENU.PAS:135",
+      "src": "UBERMENU.PAS:129",
       "event": "repair-building",
       "guard": "selected <= lastRow",
       "calls": [
@@ -156,7 +156,7 @@
       "from": "shown",
       "to": "shown",
       "doc": "Decrease the selected building unit fee and redraw.",
-      "src": "UBERMENU.PAS:173",
+      "src": "UBERMENU.PAS:167",
       "event": "decrease-charge",
       "guard": "selected <= lastRow && (mode == 0 || mode == 1)",
       "calls": [
@@ -168,7 +168,7 @@
       "from": "shown",
       "to": "shown",
       "doc": "Decrease the selected building category price and redraw.",
-      "src": "UBERMENU.PAS:176",
+      "src": "UBERMENU.PAS:170",
       "event": "decrease-charge",
       "guard": "selected <= lastRow && mode != 0 && mode != 1",
       "calls": [
@@ -180,7 +180,7 @@
       "from": "shown",
       "to": "shown",
       "doc": "Increase the selected building unit fee and redraw.",
-      "src": "UBERMENU.PAS:205",
+      "src": "UBERMENU.PAS:199",
       "event": "increase-charge",
       "guard": "selected <= lastRow && (mode == 0 || mode == 1)",
       "calls": [
@@ -192,7 +192,7 @@
       "from": "shown",
       "to": "shown",
       "doc": "Increase the selected building category price and redraw.",
-      "src": "UBERMENU.PAS:208",
+      "src": "UBERMENU.PAS:202",
       "event": "increase-charge",
       "guard": "selected <= lastRow && mode != 0 && mode != 1",
       "calls": [

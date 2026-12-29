@@ -105,7 +105,7 @@
       "role": "output",
       "type": "bool",
       "init": 0,
-      "doc": "THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:253)."
+      "doc": "THintergrund.LoadMapFlag written by Start: 0 for a new island. The load dialog sets it to 1 (LADEN.PAS:251)."
     }
   ],
   "events": [
@@ -198,7 +198,7 @@
         "START.ShowStartWindow"
       ],
       "doc": "The setup screen opens in free-game mode; InitializeStartWindow clears the scenario flag.",
-      "src": "START.PAS:1531"
+      "src": "START.PAS:1528"
     },
     {
       "from": "free-game",
@@ -289,7 +289,7 @@
         "CloseMapLoader"
       ],
       "doc": "Cancel in the load dialog re-enables the start form; it was opened from free-game setup, so that setup is shown again.",
-      "src": "LADEN.PAS:132"
+      "src": "LADEN.PAS:130"
     },
     {
       "from": "load-dialog",
@@ -301,7 +301,7 @@
         "CloseMapLoader"
       ],
       "doc": "Cancel leaves MAP.StartScenarioModeActive untouched, so a dialog opened from scenario setup returns to scenario setup.",
-      "src": "LADEN.PAS:132"
+      "src": "LADEN.PAS:130"
     },
     {
       "from": "load-dialog",
@@ -311,7 +311,7 @@
         "load_map = 1"
       ],
       "doc": "The dialog picked an island: LADEN.PAS hides the start form, arms the timer with tag 1000, sets LoadMapFlag and clears ScenarioModeFlag.",
-      "src": "LADEN.PAS:253"
+      "src": "LADEN.PAS:251"
     },
     {
       "from": "free-game",
@@ -343,13 +343,13 @@
         "Application.Terminate"
       ],
       "doc": "Alt+F4 on the start form also terminates, from either mode.",
-      "src": "START.PAS:1716"
+      "src": "START.PAS:1713"
     }
   ],
   "notes": [
-    "Retail: the 1997 builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1631); the German game of 1996 handles only toggles 1 to 6.",
+    "Retail: the 1997 builds offer scenario toggles 1 to 6 and 8 to 13 (TStartform.BildMouseDown, START.PAS:1628); the German game of 1996 handles only toggles 1 to 6.",
     "Experimental: under PLUS a LAN match replaces the load dialog with a .lan open dialog (START.PAS:531-556) and Start calls InitializeLanCompanies; those paths are not modelled.",
     "TStartAuxiliaryButton.Activate and TStartform.SprachButtonClick have empty bodies (START.PAS:360, START.PAS:1065).",
-    "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:132, load at LADEN.PAS:253, which also clears ScenarioModeFlag (LADEN.PAS:254)."
+    "Load dialog exits are cited from LADEN.PAS: cancel at LADEN.PAS:130, load at LADEN.PAS:251, which also clears ScenarioModeFlag (LADEN.PAS:252)."
   ]
 }

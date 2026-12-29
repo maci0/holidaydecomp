@@ -218,7 +218,7 @@
       "event": "schedule",
       "guard": "lanMatch != 0",
       "doc": "PLUS (experimental): auctions are skipped in a LAN match.",
-      "src": "AUKTION.PAS:271"
+      "src": "AUKTION.PAS:262"
     },
     {
       "from": "idle",
@@ -229,7 +229,7 @@
         "ScheduleAuction"
       ],
       "doc": "Start price and selector stored; Timer2 enabled.",
-      "src": "AUKTION.PAS:276"
+      "src": "AUKTION.PAS:267"
     },
     {
       "from": "scheduled",
@@ -237,7 +237,7 @@
       "event": "timer2",
       "guard": "speechOpen != 0",
       "doc": "The news speech is still open; keep waiting.",
-      "src": "AUKTION.PAS:660"
+      "src": "AUKTION.PAS:651"
     },
     {
       "from": "scheduled",
@@ -248,7 +248,7 @@
         "BeginAuction"
       ],
       "doc": "Speech done: Timer2 stops and BeginAuction runs.",
-      "src": "AUKTION.PAS:663"
+      "src": "AUKTION.PAS:654"
     },
     {
       "from": "begin",
@@ -258,7 +258,7 @@
         "ResolveAuctionWithComputerBid"
       ],
       "doc": "Resort sale among computer owners: no window.",
-      "src": "AUKTION.PAS:444"
+      "src": "AUKTION.PAS:435"
     },
     {
       "from": "begin",
@@ -273,7 +273,7 @@
         "DATEN.SaveAndDisableOtherWindows"
       ],
       "doc": "Window opens idle under the start button option; game animation pauses and other windows are disabled.",
-      "src": "AUKTION.PAS:530"
+      "src": "AUKTION.PAS:521"
     },
     {
       "from": "begin",
@@ -288,7 +288,7 @@
         "DATEN.SaveAndDisableOtherWindows"
       ],
       "doc": "Window opens with bidding already running.",
-      "src": "AUKTION.PAS:540"
+      "src": "AUKTION.PAS:531"
     },
     {
       "from": "window-idle",
@@ -298,7 +298,7 @@
         "active = 1"
       ],
       "doc": "The player starts the auction.",
-      "src": "AUKTION.PAS:889"
+      "src": "AUKTION.PAS:880"
     },
     {
       "from": "window-idle",
@@ -312,7 +312,7 @@
         "CloseAuctionWindow"
       ],
       "doc": "Pass before starting: the computer resolves and the window closes on release.",
-      "src": "AUKTION.PAS:875"
+      "src": "AUKTION.PAS:866"
     },
     {
       "from": "bidding",
@@ -326,7 +326,7 @@
         "CloseAuctionWindow"
       ],
       "doc": "Pass: computer bidders resolve; mouse-up closes the window.",
-      "src": "AUKTION.PAS:875"
+      "src": "AUKTION.PAS:866"
     },
     {
       "from": "*",
@@ -340,7 +340,7 @@
         "CloseAuctionWindow"
       ],
       "doc": "Close box: mouse-down resolves, mouse-up closes when still open.",
-      "src": "AUKTION.PAS:742"
+      "src": "AUKTION.PAS:733"
     },
     {
       "from": "*",
@@ -354,7 +354,7 @@
         "ResolveAuctionWithComputerBid"
       ],
       "doc": "Keyboard close: the window closes first, then the computer resolves.",
-      "src": "AUKTION.PAS:1009"
+      "src": "AUKTION.PAS:1000"
     },
     {
       "from": "bidding",
@@ -368,7 +368,7 @@
         "SettleWinningAuctionBid"
       ],
       "doc": "Timer1 fires after the third hammer stroke: the window closes if open and the high bidder pays.",
-      "src": "AUKTION.PAS:652"
+      "src": "AUKTION.PAS:643"
     },
     {
       "from": "computer-resolve",
@@ -377,23 +377,23 @@
         "SCHIRM.ResumeMainAnimationTimer"
       ],
       "doc": "Resolution done; animation resumes after CloseAuctionWindow.",
-      "src": "AUKTION.PAS:436"
+      "src": "AUKTION.PAS:427"
     },
     {
       "from": "settle",
       "to": "idle",
       "doc": "Settlement done.",
-      "src": "AUKTION.PAS:402"
+      "src": "AUKTION.PAS:393"
     }
   ],
   "notes": [
     "The pass and close-box buttons call ResolveAuctionWithComputerBid on mouse-down and CloseAuctionWindow on mouse-up, so the lot can go to a rival even if the player releases outside the button.",
-    "Timer1Timer always calls SettleWinningAuctionBid; CloseAuctionWindow sets Timer1.Tag := 1 (AUKTION.PAS:184) and disables Timer3, never Timer1. FormKeyDown (AUKTION.PAS:1009) handles Escape, Space and Alt+F4 without checking Timer1.Enabled (unlike knopfimageMouseDown), calling CloseAuctionWindow and ResolveAuctionWithComputerBid; when Timer1 subsequently fires, it skips CloseAuctionWindow (Tag = 1) and calls SettleWinningAuctionBid a second time on the updated Auction.Bidder and Auction.Amounts[0].",
+    "Timer1Timer always calls SettleWinningAuctionBid; CloseAuctionWindow sets Timer1.Tag := 1 (AUKTION.PAS:175) and disables Timer3, never Timer1. FormKeyDown (AUKTION.PAS:1000) handles Escape, Space and Alt+F4 without checking Timer1.Enabled (unlike knopfimageMouseDown), calling CloseAuctionWindow and ResolveAuctionWithComputerBid; when Timer1 subsequently fires, it skips CloseAuctionWindow (Tag = 1) and calls SettleWinningAuctionBid a second time on the updated Auction.Bidder and Auction.Amounts[0].",
     "ResolveAuctionWithComputerBid: Win16 sets Attempt := 100 to stop its loop, WIN32 (experimental) uses Break, because Win32 Delphi forbids assigning the loop variable.",
     "Bid window scaling under {$IFDEF HD} is experimental only.",
     "The expanded German game (ERWEITERT) draws a rival's bid budget in 20 steps instead of 1000 (BAUEN.PAS:152)."
   ],
   "findings": [
-    "Escape, Space, or Alt+F4 during the hammer delay settles the lot twice (AUKTION.PAS:651, 1009): CloseAuctionWindow sets Timer1.Tag := 1 without disabling Timer1, so ResolveAuctionWithComputerBid settles once and Timer1Timer settles again."
+    "Escape, Space, or Alt+F4 during the hammer delay settles the lot twice (AUKTION.PAS:642, 1000): CloseAuctionWindow sets Timer1.Tag := 1 without disabling Timer1, so ResolveAuctionWithComputerBid settles once and Timer1Timer settles again."
   ]
 }

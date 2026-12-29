@@ -475,6 +475,7 @@ Game functions cited as the source of a machine.
 | `TSchlussform.ShowGameOutcomeMovie` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `TSchlussform.ShowQuitMovie` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
 | `TSchlussform.Timer1Timer` | [Ending window: outcome movie, summary and quit movie](machines/app/app-ending-window.md) | source |
+| `TStartClosedPathModeToggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartExitButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartform.FormKeyDown` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartform.InitializeStartWindow` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
@@ -484,8 +485,7 @@ Game functions cited as the source of a machine.
 | `TStartGameButton.Activate` | [Holiday Island application flow](machines/app/app-overview.md) | source |
 | `TStartGameButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartLoadButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
-| `TStartMode0Toggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
-| `TStartMode1Toggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
+| `TStartScatteredModeToggle.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TStartScenarioModeButton.Activate` | [Start window: new island, scenario, load or quit](machines/app/app-start-window.md) | source |
 | `TUebersichtsmap2.ActivateOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |
 | `TUebersichtsmap2.CloseOverviewWindow` | [Overview map window](machines/world/overview-window.md) | source |

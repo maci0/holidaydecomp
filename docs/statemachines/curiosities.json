@@ -13,7 +13,7 @@
     "category": "odd",
     "machine": "auction-settlement",
     "text": "Winning Stonehenge, the Easter Island statues, the Eiffel Tower, or the Statue of Liberty debits the bid and grants a construction choice. For the human bidder the choice goes straight into the build menu.",
-    "evidence": ["src/main/AUKTION.PAS:283-322", "src/main/AUKTION.PAS:334-346", "src/main/SOUND.PAS:254-288"],
+    "evidence": ["src/main/AUKTION.PAS:274-313", "src/main/AUKTION.PAS:325-337", "src/main/SOUND.PAS:219-253"],
     "basis": "source"
   },
   {
@@ -38,7 +38,7 @@
     "category": "bug",
     "machine": "sabotage-target-selection",
     "text": "Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.",
-    "evidence": ["src/main/SOUND.PAS:888-918"],
+    "evidence": ["src/main/SOUND.PAS:855-885"],
     "basis": "source"
   },
   {
@@ -46,7 +46,7 @@
     "category": "odd",
     "machine": "sabotage-attempt",
     "text": "The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.",
-    "evidence": ["src/main/SOUND.PAS:836-873"],
+    "evidence": ["src/main/SOUND.PAS:803-840"],
     "basis": "source"
   },
   {
@@ -55,7 +55,7 @@
     "machine": "plane-landing",
     "machines": ["sabotage-attempt"],
     "text": "A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.",
-    "evidence": ["src/main/EREIGN.PAS:1647-1696", "src/main/EREIGN.PAS:1860-1881", "src/main/SOUND.PAS:496-521", "src/main/SOUND.PAS:663-667"],
+    "evidence": ["src/main/EREIGN.PAS:1641-1690", "src/main/EREIGN.PAS:1854-1875", "src/main/SOUND.PAS:461-486", "src/main/SOUND.PAS:628-632"],
     "basis": "source"
   },
   {
@@ -63,7 +63,7 @@
     "category": "odd",
     "machine": "whale-actor",
     "text": "Every 28 animation steps, a whale takes a map step selected by the current view facing. If the next tile is outside the interior, occupied in the primary actor layer, or anything other than flat water, the whale disappears.",
-    "evidence": ["src/main/OBJEKT.PAS:680-737"],
+    "evidence": ["src/main/OBJEKT.PAS:674-731"],
     "basis": "source"
   },
   {
@@ -71,7 +71,7 @@
     "category": "dead",
     "machine": "ui-main-animation-timer",
     "text": "After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.",
-    "evidence": ["src/main/EREIGN.PAS:951-982"],
+    "evidence": ["src/main/EREIGN.PAS:945-976"],
     "basis": "source"
   },
   {
@@ -80,7 +80,7 @@
     "machine": "oil-spill-picking",
     "machines": ["island-disaster"],
     "text": "The spill searches for flat water two tiles from sand. If all 1,001 attempts miss, the code still applies the area effect at the last sampled coordinate, which may be on land.",
-    "evidence": ["src/main/SOUND.PAS:301-338"],
+    "evidence": ["src/main/SOUND.PAS:266-303"],
     "basis": "source"
   }
 ]

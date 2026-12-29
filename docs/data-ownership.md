@@ -80,7 +80,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (signed `SmallInt` image heigh
 
 - `SCHIRM.MainControlLayoutRows`: 11×5 signed Integers in `SCHIRM.INC`.
 - `MAP.FileMenuState` (18 B `TFileMenuStorageView`): 2 pointers (`BackgroundBitmapPtr: Graphics.TBitmap` + form ptr), 2 action bytes, `MapNameHead: PMapFileNameNode`, Word `MapCount`, cache byte, 1 B unresolved.
-- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word); `PreviewOrigin` (`TIsometricGridPoint`); `OptionsFormPtr` (4 B).
+- `ToolPreviewState` (8 B: 3 Words + 2 Bytes); `PreviewKind` (Word); `PreviewOrigin` (`UIBASE.TBuildCoordinate`); `OptionsFormPtr` (4 B).
 - `TDateimenue` (`DATMENU.PAS`): declares `FileNameInput` (`UIBASE.TTextInput`), file list, and up/down button fields directly.
 
 ## Start-screen caption owners
@@ -89,7 +89,7 @@ Typed constants in `DATEN.INC`: `ModeBarGeometry` (signed `SmallInt` image heigh
 
 ## Scenario building-choice views
 
-`SetScenario10BuildingChoiceCount` uses `MAP.AIQueues` (`AIQueuePtrs.BuildingChoiceBuckets`, 533 B = 13×41 B allocated by `InitializeBuildState`) via `TBuildingChoiceTable` to write 7 at row 10 byte 0. `ResetBuildMode14Scroll` indexes `FirstVisibleChoice^[14]` (lower bound 9; index 14 = offset +10; broader role unresolved).
+`SetScenario10BuildingChoiceCount` uses `MAP.AIQueues` (`BuildingChoiceBuckets`, 533 B = 13×41 B allocated by `InitializeBuildState`) via `TBuildingChoiceTable` to write 7 at row 10 byte 0. `ResetBuildMode14Scroll` indexes `FirstVisibleChoice^[14]` (lower bound 9; index 14 = offset +10; broader role unresolved).
 
 Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main-window input uses shared scrollbar/thumb/modifier state with packed X/Y + 4 B panning-anchor union. News-monitor callbacks use `THauptschirm.Hauptbild` via `MainScreenFormPtr`.
 

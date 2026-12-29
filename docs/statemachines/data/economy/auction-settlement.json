@@ -149,14 +149,14 @@
         "ResolveAuctionWithComputerBid"
       ],
       "doc": "The computer bidders get the lot.",
-      "src": "AUKTION.PAS:412"
+      "src": "AUKTION.PAS:403"
     },
     {
       "from": "resolve",
       "to": "offers",
       "guard": "maxRival > price",
       "doc": "Some rival can pay more than the price.",
-      "src": "AUKTION.PAS:414"
+      "src": "AUKTION.PAS:405"
     },
     {
       "from": "resolve",
@@ -166,14 +166,14 @@
         "SOUND.ClearActorOwnedMapObjects"
       ],
       "doc": "No rival can pay and the lot is a bankrupt rival.",
-      "src": "AUKTION.PAS:434"
+      "src": "AUKTION.PAS:425"
     },
     {
       "from": "resolve",
       "to": "done",
       "guard": "maxRival <= price && selector != 22",
       "doc": "No rival can pay; the lot is not sold.",
-      "src": "AUKTION.PAS:434"
+      "src": "AUKTION.PAS:425"
     },
     {
       "from": "offers",
@@ -186,14 +186,14 @@
         "SettleWinningAuctionBid"
       ],
       "doc": "A rival accepts an offer below its limit.",
-      "src": "AUKTION.PAS:428"
+      "src": "AUKTION.PAS:419"
     },
     {
       "from": "offers",
       "to": "done",
       "guard": "offerHit == 0",
       "doc": "101 attempts without a match: unsold, and a selector-22 rival is not cleared.",
-      "src": "AUKTION.PAS:417"
+      "src": "AUKTION.PAS:408"
     },
     {
       "from": "start",
@@ -203,7 +203,7 @@
         "SettleWinningAuctionBid"
       ],
       "doc": "Hammer settlement from Timer1.",
-      "src": "AUKTION.PAS:652"
+      "src": "AUKTION.PAS:643"
     },
     {
       "from": "charge",
@@ -215,7 +215,7 @@
         "SOUND.DispatchBuildingChoiceForActor"
       ],
       "doc": "Landmark or sponsorship lot.",
-      "src": "AUKTION.PAS:296"
+      "src": "AUKTION.PAS:287"
     },
     {
       "from": "charge",
@@ -226,7 +226,7 @@
         "SOUND.SetBuildingFootprintOwner"
       ],
       "doc": "Selector 21.",
-      "src": "AUKTION.PAS:348"
+      "src": "AUKTION.PAS:339"
     },
     {
       "from": "charge",
@@ -237,42 +237,42 @@
         "SOUND.ReplaceActorOwnershipGridValue"
       ],
       "doc": "Selector 22.",
-      "src": "AUKTION.PAS:359"
+      "src": "AUKTION.PAS:350"
     },
     {
       "from": "charge",
       "to": "done",
       "guard": "!(selector == 7 || selector == 85 || selector == 10 || selector == 1 || selector == 6 || selector == 8 || selector == 13 || selector == 16 || selector == 60 || selector == 51 || selector == 19 || selector == 57 || selector == 54 || selector == 21 || selector == 22)",
       "doc": "Any other selector: only the charge applies.",
-      "src": "AUKTION.PAS:401"
+      "src": "AUKTION.PAS:392"
     },
     {
       "from": "landmark",
       "to": "done",
       "doc": "Lot applied.",
-      "src": "AUKTION.PAS:402"
+      "src": "AUKTION.PAS:393"
     },
     {
       "from": "resort-sale",
       "to": "done",
       "doc": "Lot applied.",
-      "src": "AUKTION.PAS:358"
+      "src": "AUKTION.PAS:349"
     },
     {
       "from": "buyout",
       "to": "done",
       "doc": "Lot applied.",
-      "src": "AUKTION.PAS:363"
+      "src": "AUKTION.PAS:354"
     },
     {
       "from": "liquidate",
       "to": "done",
       "doc": "Rival removed.",
-      "src": "AUKTION.PAS:435"
+      "src": "AUKTION.PAS:426"
     }
   ],
   "notes": [
-    "When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:434) does not run. Because ABRECHNE.PAS:1894 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.",
+    "When Max(Amounts[2..8]) > Amounts[0] on a selector-22 lot and all 101 random offers miss, the loop exits without settling and the else branch (ClearActorOwnedMapObjects, AUKTION.PAS:425) does not run. Because ABRECHNE.PAS:1894 already set BankruptcyEventIssuedBytes[Actor] := 1 before arming liquidation, the bankrupt rival's buildings stay on the map under that retired actor's ID.",
     "The winner's balance is charged before the lot effect, and the player's charge goes to the Investments finance row.",
     "Win16 ends the offer loop with Attempt := 100; WIN32 (experimental) uses Break."
   ]
