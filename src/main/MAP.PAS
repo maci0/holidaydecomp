@@ -3506,8 +3506,8 @@ begin
   ReadMapDataGrid(Workspace.SecondaryPolygonCount^);
   ReadMapDataGrid(Workspace.PrimaryPolygonRadius^);
   ReadMapDataGrid(Workspace.SecondaryPolygonRadius^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[PrimaryPolygonJitterSlot])^);
-  ReadMapDataGrid(PMapDataGrid(MapWorkspacePointers[SecondaryPolygonJitterSlot])^);
+  ReadMapDataGrid(TMapDataGrid(Workspace.PrimaryPolygonJitter^));
+  ReadMapDataGrid(TMapDataGrid(Workspace.SecondaryPolygonJitter^));
   Close(MapFile);
 end;
 {$I+}

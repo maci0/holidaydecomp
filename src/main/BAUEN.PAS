@@ -911,9 +911,6 @@ end;
 { ADDRESS: ERWEITERT 0x00161dfb }
 { ADDRESS: MAIN 0x00151ded }
 function SelectQueuedRouteStart(Actor: Byte): Boolean;
-type
-  TRouteStartMapPoints = array[2..8] of GFX.TMapPoint;
-  PRouteStartMapPoints = ^TRouteStartMapPoints;
 var
   QueueCount, QueueIndex: Byte;
 begin
@@ -925,7 +922,7 @@ begin
       QueueIndex := Random(QueueCount) + 1;
       MAP.AIConstruction.RouteStartDirections^[Actor] :=
         GFX.GetCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor], QueueIndex,
-          PRouteStartMapPoints(MAP.AIConstruction.RouteStartPoints)^[Actor]);
+          GFX.TMapPoint(MAP.AIConstruction.RouteStartPoints^[Actor]));
       GFX.RemoveCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor], QueueIndex);
       SelectQueuedRouteStart := True;
     end
@@ -940,7 +937,7 @@ begin
       QueueIndex := Random(QueueCount) + 1;
       MAP.AIConstruction.RouteStartDirections^[Actor] :=
         GFX.GetCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor], QueueIndex,
-          PRouteStartMapPoints(MAP.AIConstruction.RouteStartPoints)^[Actor]);
+          GFX.TMapPoint(MAP.AIConstruction.RouteStartPoints^[Actor]));
       GFX.RemoveCoordinateQueueEntry(MAP.AIQueues.RouteCandidateQueues^[Actor], QueueIndex);
       SelectQueuedRouteStart := True;
     end
@@ -1517,8 +1514,6 @@ end;
 { ADDRESS: ERWEITERT 0x00163566 }
 { ADDRESS: MAIN 0x00153558 }
 procedure ResetActorBuildStates;
-type
-  PConstructionActorCells = ^TConstructionActorCells;
 var
   Actor: Byte;
   StepByteIndex, CategoryIndex: ShortInt;
@@ -1553,7 +1548,7 @@ begin
       MAP.AIConstruction.CandidatePoints^[Actor];
     MAP.AIConstruction.RouteStartDirections^[Actor] := 0;
     for StepByteIndex := 4 to 11 do
-      PConstructionActorCells(AIBuildStepStateTablePtr)^[Actor, StepByteIndex] := 0;
+      AIBuildStepStateTablePtr^[Actor].Bytes[StepByteIndex] := 0;
   end;
   MAP.AIConstruction.TaskIteration := 0;
 end;
@@ -1563,8 +1558,6 @@ end;
 { ADDRESS: ERWEITERT 0x001637e8 }
 { ADDRESS: MAIN 0x001537da }
 procedure LoadActorBuildingRules;
-type
-  PBuildingRuleRows = ^TBuildingRuleRows;
 var
   CategoryIndex, RuleEntryIndex: ShortInt;
   RulesFile: TextFile;
@@ -1578,9 +1571,9 @@ begin
     begin
       Read(RulesFile, RuleValue);
       if RuleValue < 0 then
-        PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := UnusedBuildingRuleValue
+        AIBuildingRulesTablePtr^[CategoryIndex].Values[RuleEntryIndex] := UnusedBuildingRuleValue
       else
-        PBuildingRuleRows(AIBuildingRulesTablePtr)^[CategoryIndex, RuleEntryIndex] := Byte(RuleValue);
+        AIBuildingRulesTablePtr^[CategoryIndex].Values[RuleEntryIndex] := Byte(RuleValue);
     end;
   CloseFile(RulesFile);
   {$I+}

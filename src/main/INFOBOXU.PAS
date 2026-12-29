@@ -17,8 +17,10 @@ type
   PInfoGroupLayouts = UIBASE.PInfoGroupLayouts;
   PIntegerValue = ^Integer;
   TInfoBoxTextRowLayout = packed record
-    HeightAdvance, LeadingTextLeft, LeadingTextRight, ValueTextLeft, ValueTextRight, TrailingTextLeft,
-      TrailingTextRight, Spare, MinimumWindowWidth: Integer;
+    case Byte of
+      0: (HeightAdvance, LeadingTextLeft, LeadingTextRight, ValueTextLeft, ValueTextRight, TrailingTextLeft,
+          TrailingTextRight, Spare, MinimumWindowWidth: Integer);
+      1: (Values: array[0..8] of Integer);
   end;
   TInfoBoxTextRowLayouts = array[0..16] of TInfoBoxTextRowLayout;
   PInfoBoxTextRowLayouts = ^TInfoBoxTextRowLayouts;
@@ -399,9 +401,6 @@ end;
 { ADDRESS: ERWEITERT 0x00070e13 }
 { ADDRESS: MAIN 0x00070e13 }
 procedure TInfobox2.LoadInfoBoxData;
-type
-  TInfoBoxGeometryWords = array[0..16, 0..8] of Integer;
-  PInfoBoxGeometryWords = ^TInfoBoxGeometryWords;
 const
   LayoutFieldWidth = 5;
   AlignmentKeywordWidth = 5;
@@ -448,7 +447,7 @@ begin
       Halt;
     for Column := 0 to 8 do
     begin
-      PInfoBoxGeometryWords(TextRows)^[RowIndex, Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
+      TextRows^[RowIndex].Values[Column] := StrToInt(Copy(Line, 1, LayoutFieldWidth));
       Delete(Line, 1, LayoutFieldWidth);
     end;
   end;

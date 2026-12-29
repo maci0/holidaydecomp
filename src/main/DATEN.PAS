@@ -111,10 +111,8 @@ const
   StartupStageIdleBeforeSession = 1225;
   StartupStageEnterGame = 1500;
 type
-  TStateWindows = array[0..16] of TForm;
-  PStateWindows = ^TStateWindows;
 {$IFDEF WIN32}
-  TWindowStateTable = TStateWindows;
+  TWindowStateTable = array[0..16] of TForm;
 {$ELSE}
   TWindowStateView = packed record
     LeadingFormFields: array[0..29] of Byte;
@@ -625,12 +623,6 @@ end;
 { ADDRESS: ERWEITERT 0x00022771 }
 { ADDRESS: MAIN 0x00021838 }
 procedure TListCallbacks.Draw(Image: TImage);
-type
-  { One element suffices to scale by the 256-byte record-string size.
-    A lower bound of 1 gives base + (ItemIndex-1)*256 via native shl 8 then
-    add $FF00, without a dec before shifting. }
-  TStrVec = array[1..1] of string;
-  PStrVec = ^TStrVec;
 var
   ItemIndex: Integer;
   VisibleRow: Word;
@@ -643,11 +635,11 @@ begin
     if ItemIndex = SelectedIndex then
       DrawBitmapText(Image, Word(SelectedFontIndex), Left,
         VisibleRow * Word(RowHeight) + Word(Top),
-        Width, 0, TextAlignCenter, PStrVec(Items)^[ItemIndex])
+        Width, 0, TextAlignCenter, Items^[ItemIndex])
     else
       DrawBitmapText(Image, Word(NormalFontIndex), Left,
         VisibleRow * Word(RowHeight) + Word(Top),
-        Width, 0, TextAlignCenter, PStrVec(Items)^[ItemIndex]);
+        Width, 0, TextAlignCenter, Items^[ItemIndex]);
     Inc(VisibleRow);
   end;
 end;
@@ -1101,7 +1093,7 @@ begin
 {$ENDIF}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
-      PStateWindows(@MAP.WindowUiState.References)^[WindowIndex].Hide;
+      MAP.WindowUiState.References[WindowIndex].Hide;
   ReleaseGameSession;
   MAP.BackgroundFormPtr.Refresh;
 {$IFDEF EXPANDED}

@@ -2062,12 +2062,9 @@ end;
 { ADDRESS: ERWEITERT 0x00124bfa }
 { ADDRESS: MAIN 0x00114bfa }
 function GetRotatedSlopeKind(TileX, TileY: Word): Byte;
-type
-  TRotatedSlopeKindRows = array[0..0, 0..18] of Byte;
-  PRotatedSlopeKindRows = ^TRotatedSlopeKindRows;
 begin
   GetRotatedSlopeKind :=
-    PRotatedSlopeKindRows(SlopeRotationTablePtr)^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)];
+    SlopeRotationTablePtr^[MapFacing, DUMMY.ReadBoundedTerrainSlopeKind(TileX, TileY)];
 end;
 
 { ADDRESS: ENGLISH 0x00124c27 }

@@ -210,15 +210,17 @@ type
   TActorWordTable = array[2..8] of Word;
   PActorWordTable = ^TActorWordTable;
   TBuildStepCounters = packed record
-    UnreadPrefix: array[0..1] of Byte;
-    SeedAttempts: Byte;
-    UnreadAfterSeedAttempts: Byte;
-    ConstructionAttempts: Byte;
-    UnreadBeforeIslandFailures: array[0..2] of Byte;
-    IslandSearchFailures: Byte;
-    UnreadBeforeRoadSearchAttempts: Byte;
-    RoadPointSearchAttempts: Byte;
-    UnreadSuffix: Byte;
+    case Byte of
+      0: (UnreadPrefix: array[0..1] of Byte;
+          SeedAttempts: Byte;
+          UnreadAfterSeedAttempts: Byte;
+          ConstructionAttempts: Byte;
+          UnreadBeforeIslandFailures: array[0..2] of Byte;
+          IslandSearchFailures: Byte;
+          UnreadBeforeRoadSearchAttempts: Byte;
+          RoadPointSearchAttempts: Byte;
+          UnreadSuffix: Byte);
+      1: (Bytes: array[0..11] of Byte);
   end;
   TActorBuildStepCounters = array[2..257] of TBuildStepCounters;
   PActorBuildStepCounters = ^TActorBuildStepCounters;
@@ -234,8 +236,10 @@ type
   TConstructionActorPoints = array[2..8] of TBuildCoordinate;
   PConstructionActorPoints = ^TConstructionActorPoints;
   TBuildingChoiceRuleView = packed record
-    RequiredBaseScore, AllowedClass1, AllowedClass2, AllowedBuilding1, AllowedBuilding2,
-      AllowedBuilding3, AllowedBuilding4: Byte;
+    case Byte of
+      0: (RequiredBaseScore, AllowedClass1, AllowedClass2, AllowedBuilding1, AllowedBuilding2,
+            AllowedBuilding3, AllowedBuilding4: Byte);
+      1: (Values: array[0..6] of Byte);
   end;
   TBuildingChoiceRuleTable = array[0..12] of TBuildingChoiceRuleView;
   PBuildingChoiceRuleTable = ^TBuildingChoiceRuleTable;

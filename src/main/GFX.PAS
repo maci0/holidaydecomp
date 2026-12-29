@@ -364,9 +364,9 @@ begin
   if (ClassID >= 2) and (ClassID <> 7) and (ClassID <= MAP.UtilityBuildingClassId) then
     if ClassID <= MAP.HarborBuildingClassId then
       GetMappedCategoryName :=
-        INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[DATEN.ClassSlotIndices[ClassID]]
+        MAP.InfoBoxTables.CategoryNames^[DATEN.ClassSlotIndices[ClassID]]
     else
-      GetMappedCategoryName := INFOBOXU.PInfoBoxCategoryTable(MAP.InfoBoxTables.CategoryNames)^[7];
+      GetMappedCategoryName := MAP.InfoBoxTables.CategoryNames^[7];
 end;
 
 { ADDRESS: ENGLISH 0x0006164b }
@@ -1367,7 +1367,7 @@ begin
   if not ActsForGuest then
 {$ENDIF}
   DATEN.StatusMessageTicks := 20;
-  DrawStatusText(PStatusMessageTable(MAP.StatusMessagesPtr)^[MessageIndex]);
+  DrawStatusText(MAP.StatusMessagesPtr^[MessageIndex]);
 {$IFDEF PLUS}
   if ActsForGuest then LanCompanyStatusCode := MessageIndex;
 {$ENDIF}
@@ -1391,7 +1391,7 @@ begin
 {$ENDIF}
       DATEN.StatusMessageTicks := 20;
       DrawStatusText(MAP.BuildingShortNamesPtr^[Kind] + ' ' +
-        PStatusMessageTable(MAP.StatusMessagesPtr)^[MAP.StatusInTheWay]);
+        MAP.StatusMessagesPtr^[MAP.StatusInTheWay]);
 {$IFDEF PLUS}
       if ActsForGuest then
       begin

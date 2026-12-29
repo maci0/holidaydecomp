@@ -58,7 +58,7 @@ const
   OverviewScrollLineForward = 4;
 
 type
-  TOverviewControlBounds = packed record Left, Top, Right, Bottom: Word; end;
+  TOverviewControlBounds = packed record case Byte of 0:(Left,Top,Right,Bottom:Word); 1:(Values:array[0..3] of SmallInt); end;
   TOverviewLayoutBounds = array[0..1, 0..21] of TOverviewControlBounds;
   POverviewLayoutBounds = ^TOverviewLayoutBounds;
   TOverviewLayerAtlasBounds = array[16..21] of TOverviewControlBounds;
@@ -2202,11 +2202,6 @@ end;
 { ADDRESS: ERWEITERT 0x001841ad }
 { ADDRESS: MAIN 0x001741ad }
 procedure TUebersichtsmap2.LoadOverviewCaptionsAndBounds;
-type
-  TPressedAtlasBoundWords = array[16..21, 0..3] of SmallInt;
-  PPressedAtlasBoundWords = ^TPressedAtlasBoundWords;
-  TLayoutBoundWords = array[0..1, 0..21, 0..3] of SmallInt;
-  PLayoutBoundWords = ^TLayoutBoundWords;
 const
   BoundsFieldWidth = 5;
 var
@@ -2245,7 +2240,7 @@ begin
       Halt(0);
     for BoundIndex := 0 to 3 do
     begin
-      PPressedAtlasBoundWords(PressedLayerAtlasBounds)^[ControlIndex, BoundIndex] :=
+      PressedLayerAtlasBounds^[ControlIndex].Values[BoundIndex] :=
         StrToInt(Copy(DataLine, 1, BoundsFieldWidth));
       Delete(DataLine, 1, BoundsFieldWidth);
     end;
@@ -2263,7 +2258,7 @@ begin
         Halt(0);
       for BoundIndex := 0 to 3 do
       begin
-        PLayoutBoundWords(LayoutControlBounds)^[Layout, ControlIndex, BoundIndex] :=
+        LayoutControlBounds^[Layout, ControlIndex].Values[BoundIndex] :=
           StrToInt(Copy(DataLine, 1, BoundsFieldWidth));
         Delete(DataLine, 1, BoundsFieldWidth);
       end;

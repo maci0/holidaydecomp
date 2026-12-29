@@ -251,7 +251,7 @@ begin
   {$I-}
   for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
     if WindowIndex <> WindowIndexFileMenu then
-      with PStateWindows(@MAP.WindowUiState.References)^[WindowIndex] do
+      with MAP.WindowUiState.References[WindowIndex] do
       begin
 {$IFDEF PLUS}
         RestoreGeometry := (WindowIndex <> WindowIndexMainScreen) and

@@ -154,7 +154,7 @@ begin
     if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
     begin
       CornerHeight := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-      SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+      SlopeVariant := MAP.SlopeRotationTablePtr^[DATEN.MapFacing,
         MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
     end
     else
@@ -174,7 +174,7 @@ begin
       if (WorldX >= 0) and (WorldY >= 0) and (WorldX <= MAP.LastMapTileIndex) and (WorldY <= MAP.LastMapTileIndex) then
       begin
         CornerHeight := DARSTELL.GetViewCornerHeight(WorldX, WorldY);
-        SlopeVariant := DARSTELL.PSlopeRotationRows(MAP.SlopeRotationTablePtr)^[DATEN.MapFacing,
+        SlopeVariant := MAP.SlopeRotationTablePtr^[DATEN.MapFacing,
           MAP.TerrainSlopeKindMap^[WorldX, WorldY]];
       end
       else
