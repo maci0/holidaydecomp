@@ -257,12 +257,14 @@ begin
             NewsIndex].TemplateCode div 3][TemplateCharIndex] of
             '1':
               begin
-                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(MAP.NewsQueuePtr^[NewsIndex].FirstAmount);
+                FormattedMessage :=
+                  FormattedMessage + GFX.FormatScaledInteger(MAP.NewsQueuePtr^[NewsIndex].FirstAmount);
                 Inc(TemplateCharIndex);
               end;
             '2':
               begin
-                FormattedMessage := FormattedMessage + GFX.FormatScaledInteger(MAP.NewsQueuePtr^[NewsIndex].SecondAmount);
+                FormattedMessage :=
+                  FormattedMessage + GFX.FormatScaledInteger(MAP.NewsQueuePtr^[NewsIndex].SecondAmount);
                 Inc(TemplateCharIndex);
               end;
           end;
@@ -339,7 +341,8 @@ begin
   WinProcs.BitBlt(MAP.NewsDestCanvasHandle, 0, 0, MonitorWindowWidth, MonitorImageHeight,
     MAP.NewsBackCanvasHandle, 0, 0, SRCCOPY);
   MAP.NewsEntryPhotoPtr := Graphics.TBitmap.Create;
-  MAP.NewsEntryPhotoPtr.LoadFromFile(MAP.BitmapDirectory + MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[NewsIndex].Kind].Image);
+  MAP.NewsEntryPhotoPtr.LoadFromFile(MAP.BitmapDirectory +
+    MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[NewsIndex].Kind].Image);
   MAP.NewsSourceCanvasHandle := MAP.NewsEntryPhotoPtr.Canvas.Handle;
 {$IFDEF PLUS}
   MAP.NewsDestCanvasHandle := LogicalCanvas(TV.tvimage).Handle;
@@ -393,7 +396,8 @@ begin
           MAP.NewsQueuePtr^[ShiftIndex].Kind := MAP.NewsQueuePtr^[ShiftIndex + 1].Kind;
           MAP.NewsQueuePtr^[ShiftIndex].DateText := MAP.NewsQueuePtr^[ShiftIndex + 1].DateText;
           MAP.NewsQueuePtr^[ShiftIndex].EventPoint := MAP.NewsQueuePtr^[ShiftIndex + 1].EventPoint;
-          MAP.NewsQueuePtr^[ShiftIndex].PreviousViewportOrigin := MAP.NewsQueuePtr^[ShiftIndex + 1].PreviousViewportOrigin;
+          MAP.NewsQueuePtr^[ShiftIndex].PreviousViewportOrigin :=
+            MAP.NewsQueuePtr^[ShiftIndex + 1].PreviousViewportOrigin;
         end;
 {$IFDEF WIN32}
       Break;
@@ -430,7 +434,8 @@ begin
         if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+          TV.MediaPlayer2.FileName :=
+            MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -454,7 +459,8 @@ begin
         if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+          TV.MediaPlayer2.FileName :=
+            MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -478,7 +484,8 @@ begin
         if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+          TV.MediaPlayer2.FileName :=
+            MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -502,7 +509,8 @@ begin
         if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+          TV.MediaPlayer2.FileName :=
+            MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;
@@ -519,7 +527,8 @@ begin
         if (DATEN.NewsAudioAndPauseFlags.AudioEnabled <> 0) and
           (MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound <> 'kein') then
         begin
-          TV.MediaPlayer2.FileName := MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
+          TV.MediaPlayer2.FileName :=
+            MAP.SpeechDirectoryPaths[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].TemplateCode mod 3] +
             MAP.NewsMediaNamesPtr^[MAP.NewsQueuePtr^[MAP.SelectedNewsIndex].Kind].Sound;
           TV.MediaPlayer2.Open;
           MAP.NewsSpeechOpen := 1;

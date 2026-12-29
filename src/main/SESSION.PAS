@@ -87,7 +87,8 @@ begin
   ReadLn(DataFile);
   for EntryIndex := 0 to 9 do
   begin
-    for ColumnIndex := 0 to 9 do Read(DataFile, MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex, ColumnIndex]);
+    for ColumnIndex :=
+      0 to 9 do Read(DataFile, MAP.EconomyModelState.Statistics.StatisticsMatrix^[EntryIndex, ColumnIndex]);
     ReadLn(DataFile);
   end;
   ReadLn(DataFile);

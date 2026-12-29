@@ -391,7 +391,8 @@ begin
   WinProcs.BitBlt(LogicalCanvas(MenuForm.bild).Handle,
     184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
 {$ELSE}
-  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249, SRCCOPY);
+  WinProcs.BitBlt(MenuForm.bild.Canvas.Handle, 184, 249, 99, 16, MenuForm.BackgroundBitmap.Canvas.Handle, 184, 249,
+    SRCCOPY);
 {$ENDIF}
   case SelectedMode of
     0, 1: DrawBitmapText(MenuForm.bild, GFX.FontBody, 180, 249, 103, 0, TextAlignCenter,
@@ -914,11 +915,13 @@ begin
   TerrainKind := ReadBoundedTerrainBaseKind(TileX, TileY);
   case ReadBoundedTerrainSlopeKind(TileX, TileY) of
     FlatTerrainSlopeKind:
-      if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 0) or
+      if (((ReadBoundedTileVisualVariant(TileX + 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX + 1,
+        TileY) = 0) or
             (ReadBoundedTileVisualVariant(TileX + 1, TileY) = 2)) and
           (ReadBoundedTerrainBaseKind(TileX + 1, TileY) >= FirstBridgeSpanTerrainKind) and
           (ReadBoundedTerrainBaseKind(TileX + 1, TileY) <= LastBridgeSpanTerrainKind)) or
-        (((ReadBoundedTileVisualVariant(TileX - 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX - 1, TileY) = 0) or
+        (((ReadBoundedTileVisualVariant(TileX - 1, TileY) = 4) or (ReadBoundedTileVisualVariant(TileX - 1,
+          TileY) = 0) or
             (ReadBoundedTileVisualVariant(TileX - 1, TileY) = 2)) and
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) >= FirstBridgeSpanTerrainKind) and
           (ReadBoundedTerrainBaseKind(TileX - 1, TileY) <= LastBridgeSpanTerrainKind)) then

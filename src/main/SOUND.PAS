@@ -365,7 +365,8 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
-    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+      EventCompensationAmount);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
   for ActorIndex := MAP.ActorSlotHighWaterStart to Integer(ActorSlotHighWater) do
@@ -455,7 +456,8 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
-    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+      EventCompensationAmount);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
 end;
@@ -502,7 +504,8 @@ begin
   if EventCompensationEnabled <> 0 then
   begin
     WORLDOBJ.AdjustActorBalance(EventCompensationAmount, DATEN.ActiveCompany);
-    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast, EventCompensationAmount);
+    GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).AddFinanceAccountValue(FinanceAccountPeriodLast,
+      EventCompensationAmount);
     GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).RefreshFinanceTotalsIfVisible;
   end;
 end;
@@ -716,7 +719,8 @@ begin
                   53:
                     ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                       GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 50);
-                  52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, Location, True);
+                  52: MONITOR.QueueNewsMessage(MAP.NewsTennisEventCrowds, TileOwnerIdMap^[X, Y], 0, 0, 0, Location,
+                    True);
                   2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                   1: ReplaceBuildingFootprintKind(Y, X, MAP.TennisArenaIdleTileKind);
                 end;
@@ -753,7 +757,8 @@ begin
                 23:
                   ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] :=
                     GFX.MinInt32(100, ActorStatusPtr^.Ratings[TileOwnerIdMap^[X, Y]] + 30);
-                20: MONITOR.QueueNewsMessage(MAP.NewsMissHolidayContestRunning, TileOwnerIdMap^[X, Y], 0, 0, 0, Location,
+                20: MONITOR.QueueNewsMessage(MAP.NewsMissHolidayContestRunning, TileOwnerIdMap^[X, Y], 0, 0, 0,
+                  Location,
                   True);
                 2: GFX.ScaleCoarseMapDiamondAndRedraw(X, Y, 160, 1, 1);
                 1: ReplaceBuildingFootprintKind(Y, X, StructureTileKindMap^[X, Y] - 2);
@@ -779,10 +784,12 @@ begin
   XY := PackTile(X, Y);
 {$ENDIF}
   case Kind of
-    MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotagePiranhas: MONITOR.QueueNewsMessage(MAP.NewsPoolAccidents, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
     MAP.SabotageSharkDiver: SpawnActorAtPosition(XY, MAP.SharkActorKind);
     MAP.SabotageBomb: ClearSabotageTargetAtTile(Y, X);
-    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStenchAttack, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsRatPlague, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRunwaySoap: ;
     MAP.SabotageConstructionDelay:
@@ -813,8 +820,10 @@ begin
       MONITOR.QueueNewsMessage(MAP.NewsPiranhaSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSharkDiver:
       MONITOR.QueueNewsMessage(MAP.NewsHotelierBehindSabotage, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageBomb: MONITOR.QueueNewsMessage(MAP.NewsBombAttackThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
+    MAP.SabotageStinkBomb: MONITOR.QueueNewsMessage(MAP.NewsStinkBombsSolved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
     MAP.SabotageRats: MONITOR.QueueNewsMessage(MAP.NewsSaboteurArrested, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageRunwaySoap:
       MONITOR.QueueNewsMessage(MAP.NewsRunwaySoapRemoved, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
@@ -822,7 +831,8 @@ begin
       MONITOR.QueueNewsMessage(MAP.NewsBriberyUncovered, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
     MAP.SabotageSmearCampaign:
       MONITOR.QueueNewsMessage(MAP.NewsHotelierSuspected, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
-    MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY, False);
+    MAP.SabotageRoad: MONITOR.QueueNewsMessage(MAP.NewsRoadSabotageThwarted, Actor, TileOwnerIdMap^[X, Y], 0, 0, XY,
+      False);
   end;
 end;
 

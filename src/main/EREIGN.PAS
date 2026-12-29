@@ -305,7 +305,8 @@ begin
           if (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] >= MAP.FirstRiverBridgeTerrainKind) and
             (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] <= MAP.LastRiverTerrainKind) then
             PreviewInvalid :=
-              not (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in DATEN.RestrictedLineTerrainKinds)
+              not (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X,
+                MAP.PreviewOrigin.Y] in DATEN.RestrictedLineTerrainKinds)
           else
             PreviewInvalid := False;
         end
@@ -367,7 +368,8 @@ begin
                     MAP.AirportBuildingClassId) then
                   PreviewInvalid := False;
               MAP.SabotageConstructionDelay:
-                if MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] = MAP.ConstructionSiteTileKind then
+                if MAP.StructureTileKindMap^[MAP.PreviewOrigin.X,
+                  MAP.PreviewOrigin.Y] = MAP.ConstructionSiteTileKind then
                   PreviewInvalid := False;
               MAP.SabotageSmearCampaign:
                 if not (MAP.StructureTileKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] in
@@ -375,7 +377,8 @@ begin
                   PreviewInvalid := False;
               MAP.SabotageRoad:
                 if (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] >= MAP.FirstRoadTerrainKind) and
-                  (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X, MAP.PreviewOrigin.Y] <= MAP.LastRiverBridgeTerrainKind) then
+                  (MAP.TerrainBaseKindMap^[MAP.PreviewOrigin.X,
+                    MAP.PreviewOrigin.Y] <= MAP.LastRiverBridgeTerrainKind) then
                   PreviewInvalid := False;
             end;
     end;
@@ -482,7 +485,8 @@ begin
     MapToolRaiseTerrain, MapToolLowerTerrain:
       begin
         ReadCursorMapCellAbovePointer(HoveredTileX);
-        { kept: the mode 6 and 7 arms below set Kind again before any read; dropping this store changes the generated code. }
+        { kept: the mode 6 and 7 arms below set Kind again before any read; dropping this store changes the generated
+          code. }
         Slots^[0].Kind := MAP.EmptyActorKind;
         ToolPreviewState.ActorCount := 0;
         Slots^[0].SignedTileX := HoveredTileX;
@@ -1175,8 +1179,10 @@ begin
                   104..107:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 0 then
                     begin
-                      OffsetTileX := ANIM.QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
-                      OffsetTileY := ANIM.QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
+                      OffsetTileX :=
+                        ANIM.QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].X + X;
+                      OffsetTileY :=
+                        ANIM.QuadSpawnOffsets[DATEN.MapFacing, DUMMY.ReadBoundedStructureTileKind(X, Y)].Y + Y;
                       if Random(10) = 1 then
                         if not ANIM.HasActorSpawnConflict(OffsetTileY, OffsetTileX, 51, 0) then
                           ANIM.SpawnActorAtPosition(PackedTile, 51);
@@ -1554,7 +1560,8 @@ begin
                       if (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                             MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                               DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
-                                MAP.Slots^[ActorIndex].PositionPoint.Y) - MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
+                                MAP.Slots^[ActorIndex].PositionPoint.Y) -
+                                  MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
                         (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                             MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                               DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
@@ -1641,7 +1648,8 @@ begin
                     if (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                           MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
-                              MAP.Slots^[ActorIndex].PositionPoint.Y) - MAP.FirstAirportTileKind].PrimaryDescentVariant)) or
+                              MAP.Slots^[ActorIndex].PositionPoint.Y) -
+                                MAP.FirstAirportTileKind].PrimaryDescentVariant)) or
                       (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                           MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
@@ -1741,7 +1749,8 @@ begin
                     if (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                           MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
-                              MAP.Slots^[ActorIndex].PositionPoint.Y) - MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
+                              MAP.Slots^[ActorIndex].PositionPoint.Y) -
+                                MAP.FirstAirportTileKind].PrimaryAscentVariant)) or
                       (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                           MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,

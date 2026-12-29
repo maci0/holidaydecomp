@@ -103,7 +103,8 @@ begin
       PreviousTrackIndex := MAP.SelectedMusicTrack;
       Inc(MAP.SelectedMusicTrack);
       if MAP.SelectedMusicTrack > MAP.LastMidiTrack then MAP.SelectedMusicTrack := 0;
-      while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
+      while (MAP.MusicTrackEnabledFlags[MAP.SelectedMusicTrack] = 0) and
+        (PreviousTrackIndex <> MAP.SelectedMusicTrack) do
       begin
         Inc(MAP.SelectedMusicTrack);
         if MAP.SelectedMusicTrack > MAP.LastMidiTrack then MAP.SelectedMusicTrack := 0;

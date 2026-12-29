@@ -51,7 +51,8 @@ type
 
 implementation
 
-uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND, MAP;
+uses {$IFDEF PLUS}PLUSVIEW, {$ENDIF}WinProcs, WinTypes, SCHIRM, ENDE, GFX, MONITOR, SCHLUSS, WORLDOBJ, UBERMENU, SOUND,
+  MAP;
 
 const
   CompassSouthButton = 0;

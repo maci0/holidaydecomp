@@ -53,16 +53,16 @@ type
 var
   HDMapWidth, HDMapHeight, HDColumnInset, HDRowInset, HDLastColumn: Integer;
   MapRedrawn: Boolean; { the window may show an older map; FRAMES repaints it and clears this }
-  { Where the map last changed for a player to see: the change with number N is at N mod (High(MapChanges) + 1). Each asks
-    for a redraw, and a rating that comes with another mark for one of the overview. }
+  { Where the map last changed for a player to see: the change with number N is at N mod (High(MapChanges) + 1).
+    Each asks for a redraw, and a rating that comes with another mark for one of the overview. }
   MapChanges: array[0..63] of TMapChange;
   MapChangeCount: Integer;
 procedure NoteMapChange(TileX, TileY, TileWidth, TileHeight: Integer);
 { Between these two, RedrawMapRect only notes its columns. The second draws each noted column once. }
 procedure HoldMapColumns;
 procedure DrawHeldMapColumns;
-{ RedrawMapRect for a tile with a new structure, variant or ground at the same height. While the columns are held, only the
-  rows that its old or its new picture reaches are drawn. }
+{ RedrawMapRect for a tile with a new structure, variant or ground at the same height. While the columns are held,
+  only the rows that its old or its new picture reaches are drawn. }
 procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
 procedure HDColumnOrigin(Column, Parity: Integer; var X, Y: Integer);
 procedure RefreshMapAtlasHandles;

@@ -973,7 +973,8 @@ var
   Eligible: Boolean;
 begin
   Eligible := False;
-  if IsValidMapPoint(Integer(TileX), Integer(TileY)) and (GetRegionIdAtCell(Integer(TileX), Integer(TileY)) = RegionId) then
+  if IsValidMapPoint(Integer(TileX), Integer(TileY)) and (GetRegionIdAtCell(Integer(TileX),
+    Integer(TileY)) = RegionId) then
     if (MAP.TerrainBaseKindMap^[TileX, TileY] >= MAP.FirstRoadTerrainKind) and
       (MAP.TerrainBaseKindMap^[TileX, TileY] <= MAP.LastRiverBridgeTerrainKind) then
       Eligible := True

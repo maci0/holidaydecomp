@@ -417,7 +417,8 @@ begin
           RestoreFinanceReleasedItem(FinanceItemNextRenovation);
           if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
           begin
-            DATEN.RenovationPeriods[ActiveCompany - 1] := RenovationCycleNext[DATEN.RenovationPeriods[ActiveCompany - 1]];
+            DATEN.RenovationPeriods[ActiveCompany - 1] :=
+              RenovationCycleNext[DATEN.RenovationPeriods[ActiveCompany - 1]];
             DrawFinanceText(FinanceItemRenovationPeriod, FinanceStyleCenterRedraw,
               MAP.WindowUiState.RenovationCaptionsPtr^[DATEN.RenovationPeriods[ActiveCompany - 1]]);
           end;
@@ -483,7 +484,8 @@ const
 { ADDRESS: ENGLISH 0x000f0820 }
 { ADDRESS: ERWEITERT 0x000f0820 }
 { ADDRESS: MAIN 0x000e0820 }
-procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 begin
   if (Button = mbLeft) and (HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) <> 0) then
   begin
@@ -519,7 +521,8 @@ end;
 { ADDRESS: ENGLISH 0x000f096d }
 { ADDRESS: ERWEITERT 0x000f096d }
 { ADDRESS: MAIN 0x000e096d }
-procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TGeldmenuform.UeberschriftImageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 begin
   if (Button = mbLeft) and (FinancePressedButton = FinanceItemTitleClose) then
   begin
@@ -694,7 +697,8 @@ begin
       GFX.DrawBitmapText(Image, GFX.FontAlert, FinanceItemBounds^[ItemIndex].Left, FinanceItemBounds^[ItemIndex].Top,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignRight, Text);
     FinanceStyleCenterPressed:
-      GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left + 1, FinanceItemBounds^[ItemIndex].Top + 1,
+      GFX.DrawBitmapText(Image, GFX.FontBody, FinanceItemBounds^[ItemIndex].Left + 1,
+        FinanceItemBounds^[ItemIndex].Top + 1,
         FinanceItemBounds^[ItemIndex].Right - FinanceItemBounds^[ItemIndex].Left + 1, 0, TextAlignCenter, Text);
   end;
 end;

@@ -58,7 +58,8 @@ const
   OverviewScrollLineForward = 4;
 
 type
-  TOverviewControlBounds = packed record case Byte of 0:(Left,Top,Right,Bottom:Word); 1:(Values:array[0..3] of SmallInt); end;
+  TOverviewControlBounds = packed record case Byte of 0:(Left,Top,Right,Bottom:Word);
+    1:(Values:array[0..3] of SmallInt); end;
   TOverviewLayoutBounds = array[0..1, 0..21] of TOverviewControlBounds;
   POverviewLayoutBounds = ^TOverviewLayoutBounds;
   TOverviewLayerAtlasBounds = array[16..21] of TOverviewControlBounds;
@@ -626,7 +627,8 @@ begin
       ((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel),
       AtlasBackdropWidth,
       Integer(BottomPixel) -
-        (((Integer(BottomPixel) - Integer(TopPixel)) div AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
+        (((Integer(BottomPixel) - Integer(TopPixel)) div
+          AtlasBackdropHeight) * AtlasBackdropHeight + Integer(TopPixel)),
       SourceDC, 0, 0, SRCCOPY);
   WinProcs.BitBlt(DestinationDC,
     ((Integer(RightPixel) - Integer(LeftPixel)) div AtlasBackdropWidth) * AtlasBackdropWidth + Integer(LeftPixel),
@@ -962,7 +964,8 @@ end;
 { ADDRESS: ENGLISH 0x00181684 }
 { ADDRESS: ERWEITERT 0x00181684 }
 { ADDRESS: MAIN 0x00171684 }
-procedure TUebersichtsmap2.RedrawOverviewMapCellRect(LayerMask: Byte; FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
+procedure TUebersichtsmap2.RedrawOverviewMapCellRect(LayerMask: Byte;
+  FirstCellX, FirstCellY, LastCellX, LastCellY: Word;
   ExpandLayerBounds: Byte);
 {$IFDEF WIN32}
 var
@@ -1161,7 +1164,8 @@ end;
 { ADDRESS: ENGLISH 0x00181c74 }
 { ADDRESS: ERWEITERT 0x00181c74 }
 { ADDRESS: MAIN 0x00171c74 }
-procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TUebersichtsmap2.UmschaltbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 var
   SourceDC, DestinationDC: HDC;
 begin
@@ -1182,7 +1186,8 @@ end;
 { ADDRESS: ENGLISH 0x00181d21 }
 { ADDRESS: ERWEITERT 0x00181d21 }
 { ADDRESS: MAIN 0x00171d21 }
-procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TUebersichtsmap2.UmschaltbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 var
   SourceDC, DestinationDC: HDC;
 begin
@@ -1354,7 +1359,8 @@ end;
 { ADDRESS: ENGLISH 0x0018222b }
 { ADDRESS: ERWEITERT 0x0018222b }
 { ADDRESS: MAIN 0x0017222b }
-procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TUebersichtsmap2.NSScrollBildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 var
   SourceDC, DestinationDC: HDC;
 begin
@@ -1428,7 +1434,8 @@ end;
 { ADDRESS: ENGLISH 0x001824a1 }
 { ADDRESS: ERWEITERT 0x001824a1 }
 { ADDRESS: MAIN 0x001724a1 }
-procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TUebersichtsmap2.NSScrollBildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 var
   UnusedFrameLong: LongInt;
 begin
@@ -1457,7 +1464,8 @@ end;
 { ADDRESS: ENGLISH 0x0018257f }
 { ADDRESS: ERWEITERT 0x0018257f }
 { ADDRESS: MAIN 0x0017257f }
-procedure TUebersichtsmap2.InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue, ScrollValue: Integer);
+procedure TUebersichtsmap2.InitializeOverviewHorizontalScroll(MinimumScrollValue, MaximumScrollValue,
+  ScrollValue: Integer);
 begin
   HorizontalScrollMinimum := MinimumScrollValue;
   HorizontalScrollMaximum := MaximumScrollValue;
@@ -2077,7 +2085,8 @@ end;
 { ADDRESS: ENGLISH 0x00183d2b }
 { ADDRESS: ERWEITERT 0x00183d2b }
 { ADDRESS: MAIN 0x00173d2b }
-procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure TUebersichtsmap2.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 begin
   if PressedControl = OverviewCtrlHeadingClose then
   begin
@@ -2161,7 +2170,8 @@ begin
     LayoutOverviewControls;
     SelectOverviewLayer(OverviewNoLayerControl);
     SyncOverviewScrollThumbs;
-    Height := (Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlWindow].Bottom) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
+    Height :=
+      (Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlWindow].Bottom) + 1){$IFDEF PLUS} * UIScale{$ENDIF};
   end
   else
   begin

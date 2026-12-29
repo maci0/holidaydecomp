@@ -305,7 +305,8 @@ end;
 procedure LoadAndValidateInstallationPaths;
 const
   MissingSetupMessage = 'Bitte starten Sie zun'#228'chst SETUP.EXE von der HOLIDAY ISLAND CD.';
-  MissingMediaMessage = 'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
+  MissingMediaMessage =
+    'Bitte legen Sie die HOLIDAY ISLAND CD in das CD-Rom Laufwerk und starten Sie HOLIDAY ISLAND neu.';
 var
   SetupFile: Text;
   SetupLine: string;

@@ -665,7 +665,8 @@ type
 
 type
   TIconDIBColors = array[0..1] of LongInt; PIconDIBColors = ^TIconDIBColors;
-  TCoreDIBInfo = record bmiHeader: TBitmapCoreHeader; Colors: array[0..0] of TRGBTriple; end; PCoreDIBInfo = ^TCoreDIBInfo;
+  TCoreDIBInfo = record bmiHeader: TBitmapCoreHeader; Colors: array[0..0] of TRGBTriple; end;
+    PCoreDIBInfo = ^TCoreDIBInfo;
 
 type
   { Only the default registry records' complete 16-byte extent is established. }
@@ -1397,7 +1398,8 @@ begin
     OldTextColor := SetTextColor(FHandle, clBlack);
     OldBkColor := SetBkColor(FHandle, clWhite);
     StretchBlt(FHandle, Dest.Left, Dest.Top, Dest.Right - Dest.Left, Dest.Bottom - Dest.Top,
-      Mask.Canvas.FHandle, Source.Left, Source.Top, Source.Right - Source.Left, Source.Bottom - Source.Top, ROP_DSPDxax);
+      Mask.Canvas.FHandle, Source.Left, Source.Top, Source.Right - Source.Left, Source.Bottom - Source.Top,
+        ROP_DSPDxax);
     SetTextColor(FHandle, OldTextColor);
     SetBkColor(FHandle, OldBkColor);
   finally
@@ -1984,7 +1986,8 @@ begin
             RealizePalette(DC);
           end;
           try
-            Bitmap := CreateDIBitmap(DC, PBitmapInfoHeader(@bmiHeader)^, CBM_INIT, Bits, PBitmapInfo(Info)^, DIB_RGB_COLORS);
+            Bitmap :=
+              CreateDIBitmap(DC, PBitmapInfoHeader(@bmiHeader)^, CBM_INIT, Bits, PBitmapInfo(Info)^, DIB_RGB_COLORS);
             if Bitmap = 0 then OutOfResources;
           finally
             if OldPalette <> 0 then SelectPalette(DC, OldPalette, False);
@@ -3257,7 +3260,8 @@ begin
   Canvas.RequiredState([csHandleValid, csFontValid, csPenValid, csBrushValid]);
   if not Monochrome then SetStretchBltMode(ACanvas.Handle, COLORONCOLOR);
   with Rect, FImage do
-    StretchBlt(ACanvas.Handle, Left, Top, Right - Left, Bottom - Top, Canvas.FHandle, 0, 0, FWidth, FHeight, ACanvas.CopyMode);
+    StretchBlt(ACanvas.Handle, Left, Top, Right - Left, Bottom - Top, Canvas.FHandle, 0, 0, FWidth, FHeight,
+      ACanvas.CopyMode);
 end;
 
 {$F+}
@@ -3414,7 +3418,8 @@ begin
 end;
 
 {$F+}
-procedure TBitmap.NewImage(NewHandle: Word; NewPalette: Word; NewWidth: Integer; NewHeight: Integer; NewMonochrome: Boolean;
+procedure TBitmap.NewImage(NewHandle: Word; NewPalette: Word; NewWidth: Integer; NewHeight: Integer;
+  NewMonochrome: Boolean;
   NewImage: TMemoryStream);
 var
   Image: TBitmapImage;

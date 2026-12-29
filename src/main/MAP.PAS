@@ -1836,8 +1836,10 @@ begin
           EditResult := StatusPlayerCannotAfford;
       if EditResult = StatusSuccess then
       begin
-        for ScanX := Integer(GFX.MaxInt32(0, X - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, X + EditRadius)) do
-          for ScanY := Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
+        for ScanX :=
+          Integer(GFX.MaxInt32(0, X - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, X + EditRadius)) do
+          for ScanY :=
+            Integer(GFX.MaxInt32(0, Y - EditRadius)) to Integer(GFX.MinInt32(LastMapTileIndex, Y + EditRadius)) do
           begin
             TerrainHeightMap^[ScanX, ScanY] :=
               Workspace.TerrainEditHeight^.Cells[ScanX - X, ScanY - Y];
@@ -2197,7 +2199,8 @@ begin
           Inc(NextRegionId);
         end;
       end
-      else if (TerrainHeightMap^[ScanColumn, ScanRow] > 0) and (TileRegionIdHalfMap^[ScanColumn div 2, ScanRow] = 0) then
+      else if (TerrainHeightMap^[ScanColumn, ScanRow] > 0) and (TileRegionIdHalfMap^[ScanColumn div 2,
+        ScanRow] = 0) then
       begin
         FloodFillLandRegion(ScanColumn, ScanRow);
         Inc(NextRegionId);
@@ -2705,7 +2708,8 @@ begin
   PolygonRadiusLimit := MinInt32(39, PolygonRadiusLimit);
   for TileX := CenterX - CircleRadius to CenterX + CircleRadius do
     for TileY := CenterY - CircleRadius to CenterY + CircleRadius do
-      if (SquareInt32(TileX - CenterX) + SquareInt32(TileY - CenterY) <= RadiusSquared) and (Random(ScatterOdds) = 0) then
+      if (SquareInt32(TileX - CenterX) + SquareInt32(TileY - CenterY) <= RadiusSquared) and
+        (Random(ScatterOdds) = 0) then
       begin
         PolygonRadius := Random(PolygonRadiusLimit - 4) + 4;
         case PolygonRadius of

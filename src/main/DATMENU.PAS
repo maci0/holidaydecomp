@@ -694,7 +694,8 @@ begin
   if MAP.GermanRetailMedia then
   begin
     if Button = mbLeft then HandleGermanRetailFileMenuMouseUp(Self, X, Y);
-    if FileListDownButton.HandleMouseUp(X, Y, Dateimenuebild) or FileListUpButton.HandleMouseUp(X, Y, Dateimenuebild) then
+    if FileListDownButton.HandleMouseUp(X, Y, Dateimenuebild) or FileListUpButton.HandleMouseUp(X, Y,
+      Dateimenuebild) then
       Dateimenuebild.Refresh;
     Exit;
   end;

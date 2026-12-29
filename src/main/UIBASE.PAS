@@ -400,7 +400,8 @@ type
     Next: PMenuEntryView;
     case Byte of
       0: (RequestedQuantity: LongInt; OccupiedGuests: SmallInt; UnitFee: LongInt);
-      1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte; CategoryPrice: LongInt);
+      1: (AllocatedQuantity, CategoryRequestedQuantity: LongInt; ValueBand, AllocatedPercent: Byte;
+        CategoryPrice: LongInt);
   end;
   TMenuEntryTable = array[0..500] of PMenuEntryView;
   PMenuEntryTable = ^TMenuEntryTable;
@@ -591,7 +592,8 @@ const
 { ADDRESS: ENGLISH 0x00190002 }
 { ADDRESS: ERWEITERT 0x00190002 }
 { ADDRESS: MAIN 0x00180002 }
-constructor TBitmapControl.Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer; InitiallyEnabled: Byte);
+constructor TBitmapControl.Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer;
+  InitiallyEnabled: Byte);
 begin
   Top := InitialTop;
   Left := InitialLeft;

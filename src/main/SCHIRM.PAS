@@ -1063,7 +1063,8 @@ end;
 { ADDRESS: ENGLISH 0x00041b8e }
 { ADDRESS: ERWEITERT 0x00041b8e }
 { ADDRESS: MAIN 0x00041b8e }
-procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure THauptschirm.UeberschriftbildMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 begin
   TitleDoubleClick := Byte(ssDouble in Shift);
   WinProcs.GetCursorPos(MAP.WindowDragOffset);
@@ -1108,7 +1109,8 @@ const
 { ADDRESS: ENGLISH 0x00041c58 }
 { ADDRESS: ERWEITERT 0x00041c58 }
 { ADDRESS: MAIN 0x00041c58 }
-procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+procedure THauptschirm.UeberschriftbildMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
 begin
   if TitleDoubleClick = 0 then
     MainScreenForm.ClientHeight := MainControlLayoutRows[WindowRow].Height;
@@ -1433,7 +1435,8 @@ begin
       GuestHasTick := True;
 {$ENDIF}
       ANIM.CollectAndSortVisibleActors;
-      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
+      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and
+        (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.UpdateMapToolPreview;
 {$IFDEF PLUS}
@@ -1441,11 +1444,13 @@ begin
       begin
 {$ENDIF}
       ANIM.RenderSortedVisibleActors;
-      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
+      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and
+        (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RenderMapToolPreview;
       MainScreenForm.Hauptbild.Repaint;
-      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
+      if ((Integer(MAP.ActiveMapToolMode) <= MapToolSabotage) and
+        (Integer(MAP.ActiveMapToolMode) >= MapToolDemolish)) or
         (MAP.ActiveMapToolMode = MapToolRaiseTerrain) or (MAP.ActiveMapToolMode = MapToolLowerTerrain) then
         EREIGN.RestoreObjectBackgroundRects;
       EREIGN.RestoreSortedObjectBackgroundRects;
@@ -1519,7 +1524,8 @@ begin
   PressedCompassBitmap := Graphics.TBitmap.Create;
   CompassBitmap.LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
   PressedCompassBitmap.LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
-  MainCompassToggle.Initialize(@CompassBitmap, @PressedCompassBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 0, 0, 16, 16);
+  MainCompassToggle.Initialize(@CompassBitmap, @PressedCompassBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 0, 0, 16,
+    16);
   MainCompassToggle.Enable(eckimage);
   with CloseBild do
   begin

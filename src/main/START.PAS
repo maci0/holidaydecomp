@@ -48,7 +48,8 @@ type
   TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
-  TStartScenarioToggleBase = {$IFDEF EXPANDED}DATEN.TScenarioToggleCallbacks{$ELSE}DATEN.TExtendedToggleCallbacks{$ENDIF};
+  TStartScenarioToggleBase =
+    {$IFDEF EXPANDED}DATEN.TScenarioToggleCallbacks{$ELSE}DATEN.TExtendedToggleCallbacks{$ENDIF};
   TStartScenario1Toggle = object(TStartScenarioToggleBase)
     procedure Activate; virtual;
   end;
@@ -547,7 +548,8 @@ begin
           DATEN.LanResumeFile := Dialog.FileName;
         end
         else if MAP.LocaleMode = MAP.LocaleGerman then
-          MessageDlg('Dieser LAN-Spielstand fehlt, ist besch'#228'digt oder hat ein anderes Format.', mtError, [mbOK], 0)
+          MessageDlg('Dieser LAN-Spielstand fehlt, ist besch'#228'digt oder hat ein anderes Format.', mtError, [mbOK],
+            0)
         else
           MessageDlg('The LAN save is missing, damaged or uses an unsupported format.', mtError, [mbOK], 0);
     finally

@@ -158,7 +158,8 @@ uses {$IFDEF PLUS}MAPRENDER, PLUSVIEW, {$ENDIF}
   WINPROCS, WINTYPES, MMSYSTEM, SESSION, MODEBAR, BACKGROU, DATEN, MAPCURS, MAPTOOLS, SCHIRM, ENDE, GFX, DARSTELL,
   WAVEFX, SCHLUSS, SOUND, MAP;
 {$ELSE}
-uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, MODEBAR, MIDIPLAY, MAPCURS, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS, SOUND,
+uses WinProcs, WinTypes, MMSystem, BACKGROU, DATEN, MODEBAR, MIDIPLAY, MAPCURS, SCHIRM, ENDE, GFX, DARSTELL, SCHLUSS,
+  SOUND,
   WAVEFX, MAP;
 {$ENDIF}
 
@@ -531,8 +532,10 @@ begin
   FirstTile := Word(MAP.TileRenderDefinitionsPtr^[Kind].FirstObjectIndex);
   { kept: VariantSpan is not read; dropping the store changes the generated code. }
   VariantSpan := Word(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);
-  ClipWidth := ControlBounds^[LayoutIndex, BuildCtrlPreview].Right - ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1;
-  ClipHeight := ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom - ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1;
+  ClipWidth :=
+    ControlBounds^[LayoutIndex, BuildCtrlPreview].Right - ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + 1;
+  ClipHeight :=
+    ControlBounds^[LayoutIndex, BuildCtrlPreview].Bottom - ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + 1;
   { kept: the original never reads CenterX/CenterY; dropping the stores changes the generated code. }
   CenterX := ControlBounds^[LayoutIndex, BuildCtrlPreview].Left + ClipWidth div 2;
   CenterY := ControlBounds^[LayoutIndex, BuildCtrlPreview].Top + ClipHeight div 2;
@@ -1427,7 +1430,8 @@ begin
 {$ENDIF}
   case Key of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
-    VK_F1..VK_F12, Ord('1')..Ord('9'), VK_PAUSE: SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);
+    VK_F1..VK_F12, Ord('1')..Ord('9'), VK_PAUSE: SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key,
+      Shift);
     VK_RIGHT:
       begin
         MAP.MainMenuItemIndex := DATEN.BuildMenuCycleKeys.NextMode[BuildMode];

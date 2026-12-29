@@ -361,7 +361,8 @@ begin
         MONITOR.QueueNewsMessage(MAP.NewsResortBoughtOut,
           MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex,
           MAP.AuctionDecisions.Bidder, MAP.AuctionDecisions.Amounts[0], 0, ViewportPosition, False);
-        SOUND.ReplaceActorOwnershipGridValue(Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
+        SOUND.ReplaceActorOwnershipGridValue(
+          Byte(MAP.TimedEventTablePtr^[MAP.ActorLiquidationEventIndex].FirstNameIndex),
           Byte(MAP.AuctionDecisions.Bidder));
       end;
     MAP.NewsBigBenAuction:
@@ -392,7 +393,8 @@ begin
       end;
     MAP.NewsPyramidAuction:
       begin
-        MONITOR.QueueNewsMessage(MAP.NewsPyramidSold, MAP.AuctionDecisions.Bidder, 0, MAP.AuctionDecisions.Amounts[0], 0,
+        MONITOR.QueueNewsMessage(MAP.NewsPyramidSold, MAP.AuctionDecisions.Bidder, 0, MAP.AuctionDecisions.Amounts[0],
+          0,
           ViewportPosition, False);
         SOUND.DispatchBuildingChoiceForActor(MAP.PyramidTileKind, Byte(MAP.AuctionDecisions.Bidder));
       end;
@@ -439,7 +441,8 @@ end;
 procedure BeginAuction(Selector, Amount: LongInt);
 begin
   BAUEN.InitializeAuctionBidLimits(Amount);
-  if (Selector = MAP.NewsBuildingAuction) and (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then
+  if (Selector = MAP.NewsBuildingAuction) and
+    (MAP.TimedEventTablePtr^[MAP.BuildingAuctionEventIndex].FirstNamePair = 1) then
     ResolveAuctionWithComputerBid
   else
   begin
@@ -508,7 +511,8 @@ begin
     MAP.AuctionDecisions.AuctionAnimationBitmapPtr := Graphics.TBitmap.Create;
     MAP.AuctionDecisions.AuctionAnimationBitmapPtr.LoadFromFile(MAP.BitmapDirectory + 'auktanim.BMP');
     MAP.AuctionDecisions.WorkBitmapPtr := Graphics.TBitmap.Create;
-    MAP.AuctionDecisions.WorkBitmapPtr.LoadFromFile(MAP.BitmapDirectory + MAP.NewsMediaNamesPtr^[Integer(Selector)].Image);
+    MAP.AuctionDecisions.WorkBitmapPtr.LoadFromFile(MAP.BitmapDirectory +
+      MAP.NewsMediaNamesPtr^[Integer(Selector)].Image);
     MAP.AuctionDecisions.WorkBitmapDC := MAP.AuctionDecisions.WorkBitmapPtr.Canvas.Handle;
     MAP.AuctionDecisions.BackgroundCopyDC := AuctionForm.AuktionsImage.Canvas.Handle;
     WinProcs.BitBlt(MAP.AuctionDecisions.BackgroundCopyDC, 54, 42, 125, 125, MAP.AuctionDecisions.WorkBitmapDC, 0, 0,

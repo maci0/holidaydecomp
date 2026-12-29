@@ -95,7 +95,8 @@ var
   Cost: LongInt;
 begin
   MAPCURS.ReadCursorMapCell(CursorCell);
-  PlacementResult := GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
+  PlacementResult :=
+    GFX.ValidateTilePlacement(CursorCell.X, CursorCell.Y, MAP.SelectedConstructionKindByte, Actor, Cost);
   if PlacementResult = MAP.StatusSuccess then
   begin
     PlaySoundEffect(SoundKlong);

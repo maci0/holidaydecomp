@@ -143,7 +143,8 @@ var
   var
     AvailableFunds: LongInt;
   begin
-    AvailableFunds := GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) + MAP.FinanceTerms.LoanLimit;
+    AvailableFunds :=
+      GetActorBalance(ActorIndex) - WORLDOBJ.GetActorLoanBalance(ActorIndex) + MAP.FinanceTerms.LoanLimit;
     if Amount > AvailableFunds then
       ComputeRandomizedBidBudget := 0
     else
@@ -331,7 +332,8 @@ var
 begin
   CategoryIndex := MAP.AIChosenCategoryTablePtr^[Actor];
   ChoiceSelected := False;
-  { kept: each while loop below runs once, since its body sets CandidateFound; plain statements change the generated code. }
+  { kept: each while loop below runs once, since its body sets CandidateFound; plain statements change the generated
+    code. }
   case CategoryIndex of
     0:
       begin
@@ -465,7 +467,8 @@ begin
     while (Height + TileY - 1 + 3 >= ScanY) and not StripCovered do
     begin
       if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind) and
-        (TerrainBaseKindMap^[ScanX, ScanY] <= LastRiverBridgeTerrainKind) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
+        (TerrainBaseKindMap^[ScanX, ScanY] <= LastRiverBridgeTerrainKind) and (TileOwnerIdMap^[ScanX,
+          ScanY] = Actor) then
         StripCovered := True;
       Inc(ScanY);
     end;
@@ -484,7 +487,8 @@ begin
       while (Width + TileX - 1 + 3 >= ScanX) and not StripCovered do
       begin
         if IsValidMapPoint(ScanX, ScanY) and (TerrainBaseKindMap^[ScanX, ScanY] >= FirstRoadTerrainKind) and
-          (TerrainBaseKindMap^[ScanX, ScanY] <= LastRiverBridgeTerrainKind) and (TileOwnerIdMap^[ScanX, ScanY] = Actor) then
+          (TerrainBaseKindMap^[ScanX, ScanY] <= LastRiverBridgeTerrainKind) and (TileOwnerIdMap^[ScanX,
+            ScanY] = Actor) then
           StripCovered := True;
         Inc(ScanX);
       end;
@@ -601,7 +605,8 @@ var
           while (MAP.TileRenderDefinitionsPtr^[BuildingKind].Height + SiteY - 1 + 2 >= ScanY) and
             not MatchingTileFound do
           begin
-            if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX, ScanY] in TerrainLikeStructureKinds) and
+            if IsValidMapPoint(ScanX, ScanY) and not (StructureTileKindMap^[ScanX,
+              ScanY] in TerrainLikeStructureKinds) and
               (TileOwnerIdMap^[ScanX, ScanY] = Actor) and
               ((SmallInt(MAP.BuildingAttributesPtr^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 0) or
                 (SmallInt(MAP.BuildingAttributesPtr^[StructureTileKindMap^[ScanX, ScanY]].ClassID) = 1)) then
@@ -709,7 +714,8 @@ begin
   for TileX := FootprintOrigin.X - 2 to FootprintMaxX + 2 do
     for TileY := FootprintOrigin.Y - 2 to FootprintMaxY + 2 do
       if (StructureTileKindMap^[TileX, TileY] in DATEN.TerrainLikeStructureKinds) and
-        (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX, TileY) > 0) then
+        (TerrainSlopeKindMap^[TileX, TileY] in DATEN.BuildRouteSlopeKinds) and (GFX.GetMinCellHeight(TileX,
+          TileY) > 0) then
       begin
         GFX.AppendCoordinateQueueEntry(MAP.AIQueues.FootprintRouteQueues^[Actor],
           TileY, TileX, 0);
@@ -824,7 +830,8 @@ begin
         else if TerrainHeightMap^[TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1] <>
           GFX.MinInt32(10, MAP.AITargetHeights[Actor]) then
         begin
-          LevelingResult := MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
+          LevelingResult :=
+            MAP.StepVertexTowardHeightWithCost(TileX + FootprintOrigin.X - 1, TileY + FootprintOrigin.Y - 1,
             GFX.MinInt32(10, MAP.AITargetHeights[Actor]), Actor, Cost);
           TileHandled := True;
         end;

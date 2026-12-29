@@ -29,7 +29,8 @@ procedure TransformStatisticsVector(Vector: UIBASE.PRegionStatisticsRow);
 procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
 function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): UIBASE.PRegionChildCoordinatesView;
-procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
+procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte;
+  var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 function FindPlacementContainingPoint(TileY, TileX: SmallInt): UIBASE.PPlacementNode;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
@@ -675,7 +676,8 @@ end;
 { ADDRESS: ENGLISH 0x001017a0 }
 { ADDRESS: ERWEITERT 0x001017a0 }
 { ADDRESS: MAIN 0x000f17a0 }
-procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
+procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte;
+  var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
 var
   LodgingNode: SCHLUSS.PLodgingNode;
@@ -958,10 +960,12 @@ begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(StartX, StartY));
   if (MAP.PointerInput.DragStartTerrainKind <> MAP.WaterTerrainKind) and
     (MAP.PointerInput.DragStartTerrainKind <> MAP.ShoreTerrainKind) then
-    Region^.SecondaryRegionCount := Region^.SecondaryRegionCount + GFX.MaxInt32(Abs(StartX - EndX), Abs(StartY - EndY)) + 1;
+    Region^.SecondaryRegionCount :=
+      Region^.SecondaryRegionCount + GFX.MaxInt32(Abs(StartX - EndX), Abs(StartY - EndY)) + 1;
   for TileX := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartX, EndX) - 5 + 1 - 4), MAP.LastMapTileIndex)) to
     SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartX, EndX) + 5 - 1), 0)) do
-    for TileY := SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY) - 5 + 1 - 4), MAP.LastMapTileIndex)) to
+    for TileY :=
+      SmallInt(GFX.MinInt32(GFX.MaxInt32(0, GFX.MinInt32(StartY, EndY) - 5 + 1 - 4), MAP.LastMapTileIndex)) to
       SmallInt(GFX.MaxInt32(GFX.MinInt32(MAP.LastMapTileIndex, GFX.MaxInt32(StartY, EndY) + 5 - 1), 0)) do
       if (MAP.StructureTileKindMap^[TileX, TileY] < GFX.BuildingKindCount) and
         (MAP.TileVisualVariantMap^[TileX, TileY] = 0) then
@@ -998,7 +1002,8 @@ begin
   if GFX.IsValidPackedMapPoint(PackedStart) and GFX.IsValidPackedMapPoint(PackedEnd) then
   begin
     if (Actor = ActiveCompany) and
-      (MAP.ConstructionCosts.LinePlacementPerTile * GFX.MaxInt32(GFX.MaxInt32(StartY, EndY) - GFX.MinInt32(StartY, EndY) + 1,
+      (MAP.ConstructionCosts.LinePlacementPerTile * GFX.MaxInt32(GFX.MaxInt32(StartY, EndY) - GFX.MinInt32(StartY,
+        EndY) + 1,
           GFX.MaxInt32(StartX, EndX) - GFX.MinInt32(StartX, EndX) + 1) > GetActorBalance(ActiveCompany)) then
     begin
       GFX.ShowStatusMessage(MAP.StatusPlayerCannotAfford);
@@ -1010,7 +1015,8 @@ begin
       TryPlaceConstructionLine := True;
       RefreshRegionNodeDistanceLookupsAroundLine(StartX, StartY, LastX, LastY);
       UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewRouteArea(StartX, StartY, LastX, LastY);
-      DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX) - 1), SmallInt(GFX.MinInt32(StartY, LastY) - 1),
+      DARSTELL.RedrawMapBetweenPoints(SmallInt(GFX.MinInt32(StartX, LastX) - 1), SmallInt(GFX.MinInt32(StartY,
+        LastY) - 1),
         SmallInt(GFX.MaxInt32(StartX, LastX) + 1), SmallInt(GFX.MaxInt32(StartY, LastY) + 1));
       Cost := MAP.ConstructionCosts.LinePlacementPerTile * NewlyOwnedTileCount;
       AdjustActorBalance(-Cost, Actor);
@@ -1197,7 +1203,8 @@ begin
             MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1,
             MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1);
           UEMAP2.TUebersichtsmap2(MAP.OverviewMapFormPtr).RefreshOverviewPlacementArea(CellX, CellY,
-            MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1, MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1);
+            MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1,
+              MAP.TileRenderDefinitionsPtr^[Kind].Height + CellY - 1);
         end;
         SCHLUSS.RemovePlacementNode(Node);
       end;
@@ -1223,11 +1230,13 @@ begin
           ANIM.SpawnFloatingValueIndicator(LongInt(PackedPoint), MAP.ConstructionCosts.DemolitionPerTile);
         end;
         MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := 0;
-        if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] >= MAP.FirstRiverBridgeTerrainKind) and
+        if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X,
+          TPoint(PackedPoint).Y] >= MAP.FirstRiverBridgeTerrainKind) and
           (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <= MAP.LastRiverBridgeTerrainKind) then
         begin
           MAP.StructureTileKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] := MAP.EmptyStructureTileKind;
-          case MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] - MAP.FirstRiverBridgeTerrainKind of
+          case MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X,
+            TPoint(PackedPoint).Y] - MAP.FirstRiverBridgeTerrainKind of
             0: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] :=
               MAP.FirstBridgeableRiverTerrainKind;
             1: MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] :=
@@ -1248,7 +1257,8 @@ begin
         ANIM.ClearToolPreviewActorSlots(TPoint(PackedPoint).Y, TPoint(PackedPoint).X);
       end;
     end
-    else if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] >= MAP.FirstBridgeSpanTerrainKind) and
+    else if (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X,
+      TPoint(PackedPoint).Y] >= MAP.FirstBridgeSpanTerrainKind) and
       (MAP.TerrainBaseKindMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <= MAP.LastBridgeSpanTerrainKind) then
     begin
       if (Actor <> 0) and (MAP.TileOwnerIdMap^[TPoint(PackedPoint).X, TPoint(PackedPoint).Y] <> Actor) then
@@ -1432,7 +1442,8 @@ begin
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.LoanCharges, SizeOf(MAP.ActorLedgerAndWave.LoanCharges));
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.GuestCounts, SizeOf(MAP.ActorLedgerAndWave.GuestCounts));
   BlockWrite(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.PrimaryWaveDivisor));
-  BlockWrite(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.SecondaryWaveDivisor));
+  BlockWrite(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor,
+    SizeOf(MAP.ActorLedgerAndWave.SecondaryWaveDivisor));
   {$I+}
 end;
 
@@ -1450,7 +1461,8 @@ begin
   BlockRead(StateFile, MAP.ActorLedgerAndWave.LoanCharges, SizeOf(MAP.ActorLedgerAndWave.LoanCharges));
   BlockRead(StateFile, MAP.ActorLedgerAndWave.GuestCounts, SizeOf(MAP.ActorLedgerAndWave.GuestCounts));
   BlockRead(StateFile, MAP.ActorLedgerAndWave.PrimaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.PrimaryWaveDivisor));
-  BlockRead(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor, SizeOf(MAP.ActorLedgerAndWave.SecondaryWaveDivisor));
+  BlockRead(StateFile, MAP.ActorLedgerAndWave.SecondaryWaveDivisor,
+    SizeOf(MAP.ActorLedgerAndWave.SecondaryWaveDivisor));
   {$I+}
 end;
 end.

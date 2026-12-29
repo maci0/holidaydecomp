@@ -1149,7 +1149,8 @@ begin
   Found := False;
   if (TileX = MAP.FacilityHeadOffset^.UnsignedX) and (TileY = MAP.FacilityHeadOffset^.UnsignedY) then
   begin
-    Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.FacilityHeadOffset^.UnsignedX, MAP.FacilityHeadOffset^.UnsignedY));
+    Parent :=
+      FindRegionById(GFX.GetRegionIdAtCell(MAP.FacilityHeadOffset^.UnsignedX, MAP.FacilityHeadOffset^.UnsignedY));
     RemoveFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(MAP.FacilityHeadOffset));
     MAP.FacilityHeadOffset := MAP.FacilityHeadOffset^.Next;
     FreeMem(Current, FacilityNodeBytes);

@@ -210,7 +210,8 @@ begin
   case ShortInt(DATEN.ScenarioStateFlags.ActiveScenarioIndex) of
     DATEN.ScenarioRetirement: ScenarioWon := Calendar^.GetYear = 2056;
     DATEN.ScenarioMoney: ScenarioWon := ComputeActorNetWorth(1) >= 50000000;
-    DATEN.ScenarioGuests: ScenarioWon := GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
+    DATEN.ScenarioGuests: ScenarioWon :=
+      GELDMENU.TGeldmenuform(FinanceMenuFormPtr).SumRecentFinanceHistory(1) >= 120000;
     DATEN.ScenarioKing:
       ScenarioWon :=
         (ActorStatusPtr^.BankruptcyEventIssuedBytes[1] = 0) and
@@ -288,7 +289,8 @@ begin
 end;
 
 {$IFDEF PLUS}
-{ LAN games have no auctions, so nobody can buy a bankrupt rival. As in a solo auction without bids, its property goes. }
+{ LAN games have no auctions, so nobody can buy a bankrupt rival. As in a solo auction without bids, its property
+  goes. }
 procedure CloseBankruptRivals;
 var
   Actor: Integer;
@@ -1017,7 +1019,8 @@ begin
         AccountingOwnerLedgerRows[10, 1] := WORLDOBJ.GetActorLoanInterestCharge(1);
         for LoopIndex := 2 to DATEN.ActorCountState.LastConfiguredActorIndex do
           AccountingOwnerLedgerRows[10, LoopIndex] := WORLDOBJ.GetActorLoanInterestCharge(Byte(LoopIndex)) div 6;
-        AccountingOwnerLedgerRows[9, 1] := AccountingOwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
+        AccountingOwnerLedgerRows[9, 1] :=
+          AccountingOwnerLedgerRows[9, 1] - MAP.EconomyModelState.Statistics.FixedCharge;
 {$IFDEF PLUS}
         if HumanCount = 2 then
         begin
@@ -1141,10 +1144,13 @@ begin
                       ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(50, LongInt(CompositePercent), 3),
                         LongInt(BandCompositePercents[QuantizeBaseValueBand(Fee)]), 4),
                       NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 5), 5),
-                    NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6), 6),
+                    NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 6),
+                      6),
                   NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 7), 7);
                 MAP.SecondWeightedScore :=
-                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreState.ScoreInput)),
+                  ApplyWeightedScoreFactor(
+                    ApplyWeightedScoreFactor(
+                      LongInt(Byte(DATEN.AccountingScoreState.ScoreInput)),
                       MAP.FirstWeightedScore, 9), LongInt(ValueRatioScore), 8);
                 RequestedQuantity := MinInt32(BuildingAttributesPtr^[Kind].Capacity,
                   (BuildingAttributesPtr^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
@@ -1435,7 +1441,8 @@ begin
                 MaximumPercent) div (LongInt(BuildingAttributesPtr^[Kind].Capacity) * 30),
                 WeightedTargetPercent, ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
             ValueBand :=
-              QuantizeCategoryValueBand((Price * MaximumPercent) div (LongInt(BuildingAttributesPtr^[Kind].Capacity) * 30),
+              QuantizeCategoryValueBand((Price * MaximumPercent) div
+                (LongInt(BuildingAttributesPtr^[Kind].Capacity) * 30),
                 ShortInt(DATEN.GetTileStatisticsCategory(Kind)));
           end;
           FacilityAccountingCursor := FacilityAccountingCursor^.Next;
@@ -1495,7 +1502,8 @@ begin
                             Boards[0].CategoryRows[ShortInt(DATEN.GetTileStatisticsCategory(Kind))].Bands[ValueBand])),
                             14), 14),
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 15), 15),
-                      NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 16),
+                      NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]),
+                        16),
                       16),
                     NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 17), 17)
                 else
@@ -1506,11 +1514,14 @@ begin
                           NormalizeScorePercent(LongInt(ComputeClampedHalfPercentRatio(Boards[2].Total,
                             Boards[0].CategoryValues[ShortInt(DATEN.GetTileStatisticsCategory(Kind))])), 18), 18),
                         NormalizeScorePercent(LongInt(ActorStatusPtr^.Ratings[TileOwnerIdMap^[TileX, TileY]]), 19), 19),
-                      NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]), 20),
+                      NormalizeScorePercent(LongInt(ActorStatusPtr^.AdvertisingLevels[TileOwnerIdMap^[TileX, TileY]]),
+                        20),
                       20),
                     NormalizeScorePercent(LongInt(GlobalStatisticsPtr^.WaveValue), 21), 21);
                 MAP.SecondWeightedScore :=
-                  ApplyWeightedScoreFactor(ApplyWeightedScoreFactor(LongInt(Byte(DATEN.AccountingScoreState.ScoreInput)),
+                  ApplyWeightedScoreFactor(
+                    ApplyWeightedScoreFactor(
+                      LongInt(Byte(DATEN.AccountingScoreState.ScoreInput)),
                       LongInt(ValueRatioScore), 22), MAP.FirstWeightedScore, 23);
                 RequestedQuantity := MinInt32(BuildingAttributesPtr^[Kind].Capacity,
                   (BuildingAttributesPtr^[Kind].Capacity * MAP.SecondWeightedScore + 50) div PercentDivisor);
@@ -1620,7 +1631,8 @@ begin
             while FacilityReferenceCursor <> nil do
             begin
               with FacilityReferenceCursor^.FacilityNode^ do
-                if not (Kind in DATEN.ResetAmountBuildingKinds) and not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
+                if not (Kind in DATEN.ResetAmountBuildingKinds) and
+                  not (Kind in DATEN.RevenueRateCappedBuildingKinds) then
                 begin
                   CategoryIndex := ShortInt(DATEN.GetTileStatisticsCategory(Kind));
                   case DATEN.ClassCategories[BuildingAttributesPtr^[Kind].ClassID] of
@@ -1630,7 +1642,8 @@ begin
                         AllocatedQuantity := RequestedQuantity
                       else if Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand] > 0 then
                       begin
-                        MAP.AccountingTotal := Boards[3].CategoryRows[CategoryIndex].Bands[ValueBand] * RequestedQuantity;
+                        MAP.AccountingTotal :=
+                          Boards[3].CategoryRows[CategoryIndex].Bands[ValueBand] * RequestedQuantity;
                         MAP.CategoryBandRemainders[CategoryIndex, ValueBand] :=
                           MAP.CategoryBandRemainders[CategoryIndex, ValueBand] +
                           MAP.AccountingTotal mod Boards[2].CategoryRows[CategoryIndex].Bands[ValueBand];
@@ -1842,7 +1855,8 @@ begin
         for LoopIndex := 1 to DATEN.ActorCountState.LastConfiguredActorIndex do
           if ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex] > 0 then
             ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] :=
-              ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] div ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex]
+              ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] div
+                ActorStatusPtr^.ClassOneOrTwoValueTotals[LoopIndex]
           else
             ActorStatusPtr^.WeightedValueRatioAverages[LoopIndex] := 50;
       end;

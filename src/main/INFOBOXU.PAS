@@ -226,7 +226,8 @@ begin
           FirstRoadTerrainKind..FirstGrassRoadTerrainKind - 1: ValueText := Labels^[5];
           FirstGrassRoadTerrainKind..LastGrassRoadTerrainKind: ValueText := Labels^[6];
           LastGrassRoadTerrainKind + 1..FirstRiverBridgeTerrainKind - 1: ValueText := Labels^[7];
-          FirstRiverBridgeTerrainKind..LastRiverBridgeTerrainKind, FirstBridgeSpanTerrainKind..LastBridgeSpanTerrainKind:
+          FirstRiverBridgeTerrainKind..LastRiverBridgeTerrainKind,
+            FirstBridgeSpanTerrainKind..LastBridgeSpanTerrainKind:
             ValueText := Labels^[8];
           LastRiverBridgeTerrainKind + 1..LastRiverTerrainKind: ValueText := Labels^[9];
         end;
