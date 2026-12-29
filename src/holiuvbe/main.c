@@ -8,6 +8,7 @@
 int _cdecl UV_install(char *driverDir,int ignoreVBE,int analyseModes);
 void _cdecl UV_exit(void);
 
+/* ADDRESS: HOLIUVBE 0x00000000 */
 int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     LPSTR lpCmdLine, int nCmdShow)
 {

@@ -73,7 +73,7 @@ module = "HOLIUVBE"
 # Inspection profile only. The exact build is tools/build_holiuvbe.py
 # (Watcom C/C++ 10.5 CD); see docs/game-binaries.md.
 profile = "watcom-2.0-win16"
-cflags = ""
+cflags = "-zq -bt=windows -ml -zW -s"
 base_cflags = ""
 
 [compiler]

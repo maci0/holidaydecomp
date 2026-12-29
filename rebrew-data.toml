@@ -1938,3 +1938,94 @@ kind = "GLOBAL"
 note = "Direct string[144] bitmap directory global set by installation path setup."
 updated_by = "data"
 updated_at = "2026-12-28T15:51:08+00:00"
+
+["HOLIUVBE.0x000103f0"]
+storage_kind = "object"
+link_symbol = "_driverSel"
+type = "unsigned int"
+name = "driverSel"
+size = 2
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA zero-initialized global in uvbelib.c (0002:03f0)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"
+
+["HOLIUVBE.0x000103f2"]
+storage_kind = "object"
+link_symbol = "_driverOff"
+type = "unsigned int"
+name = "driverOff"
+size = 2
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA zero-initialized global in uvbelib.c (0002:03f2)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"
+
+["HOLIUVBE.0x000103f4"]
+storage_kind = "object"
+link_symbol = "_vbeSel"
+type = "unsigned int"
+name = "vbeSel"
+size = 2
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA zero-initialized global in uvbelib.c (0002:03f4)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"
+
+["HOLIUVBE.0x000103f6"]
+storage_kind = "object"
+link_symbol = "_vbeOff"
+type = "unsigned int"
+name = "vbeOff"
+size = 2
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA zero-initialized global in uvbelib.c (0002:03f6)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"
+
+["HOLIUVBE.0x000103f8"]
+storage_kind = "object"
+link_symbol = "_oldInt10"
+type = "long"
+name = "oldInt10"
+size = 4
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA zero-initialized global in uvbelib.c (0002:03f8)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"
+
+["HOLIUVBE.0x000103fc"]
+storage_kind = "object"
+link_symbol = "_oldInt2F"
+type = "long"
+name = "oldInt2F"
+size = 4
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA zero-initialized global in uvbelib.c (0002:03fc)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"
+
+["HOLIUVBE.0x00010400"]
+storage_kind = "object"
+link_symbol = "____xyz1234___"
+type = "int"
+name = "___xyz1234___"
+size = 4
+section = ".data"
+file = "src/holiuvbe/uvbelib.c"
+kind = "GLOBAL"
+note = "Watcom _DATA SciTech banner-suppression flag in uvbelib.c (0002:0400)."
+updated_by = "data"
+updated_at = "2026-12-29T09:05:19+00:00"

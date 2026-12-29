@@ -1,98 +1,108 @@
 [
   {
     "va": 0,
-    "size": 119,
-    "name": "sub_00000"
+    "size": 156,
+    "name": "WinMain"
+  },
+  {
+    "va": 160,
+    "size": 32,
+    "name": "FATAL_noVBE"
   },
   {
     "va": 192,
     "size": 87,
-    "name": "sub_000c0"
+    "name": "fileSize"
   },
   {
     "va": 280,
     "size": 106,
-    "name": "sub_00118"
+    "name": "CallVBE"
   },
   {
     "va": 388,
-    "size": 65,
-    "name": "sub_00184"
+    "size": 281,
+    "name": "UVisInstalled"
   },
   {
     "va": 672,
-    "size": 63,
-    "name": "sub_002a0"
+    "size": 174,
+    "name": "VBEdetectInt"
+  },
+  {
+    "va": 848,
+    "size": 164,
+    "name": "disableLowResModes"
   },
   {
     "va": 1012,
-    "size": 53,
-    "name": "sub_003f4"
+    "size": 61,
+    "name": "ClearMessageQueue"
+  },
+  {
+    "va": 1076,
+    "size": 1,
+    "name": "displayBanner"
   },
   {
     "va": 1112,
-    "size": 247,
-    "name": "sub_00458"
+    "size": 408,
+    "name": "generateDRVFile"
   },
   {
-    "va": 1524,
-    "size": 51,
-    "name": "sub_005f4"
+    "va": 1520,
+    "size": 1492,
+    "name": "UV_install"
   },
   {
-    "va": 2704,
-    "size": 251,
-    "name": "sub_00a90"
+    "va": 3012,
+    "size": 96,
+    "name": "UV_exit"
   },
   {
-    "va": 3016,
-    "size": 89,
-    "name": "sub_00bc8"
+    "va": 3108,
+    "size": 80,
+    "name": "UV_getDriverPath"
   },
   {
-    "va": 3112,
-    "size": 62,
-    "name": "sub_00c28"
+    "va": 3188,
+    "size": 24,
+    "name": "UV_getCopyrightStr"
   },
   {
-    "va": 3192,
-    "size": 17,
-    "name": "sub_00c78"
+    "va": 3212,
+    "size": 24,
+    "name": "UV_getMajorVersion"
   },
   {
-    "va": 3216,
-    "size": 17,
-    "name": "sub_00c90"
+    "va": 3236,
+    "size": 24,
+    "name": "UV_getMinorVersion"
   },
   {
-    "va": 3240,
-    "size": 17,
-    "name": "sub_00ca8"
+    "va": 3260,
+    "size": 48,
+    "name": "UV_getReleaseDate"
   },
   {
-    "va": 3264,
-    "size": 17,
-    "name": "sub_00cc0"
+    "va": 3308,
+    "size": 92,
+    "name": "UV_getErrorStr"
   },
   {
-    "va": 3312,
-    "size": 21,
-    "name": "sub_00cf0"
+    "va": 3400,
+    "size": 20,
+    "name": "UV_getSuperVGAStr"
   },
   {
-    "va": 3404,
-    "size": 15,
-    "name": "sub_00d4c"
+    "va": 3420,
+    "size": 20,
+    "name": "UV_getDACStr"
   },
   {
-    "va": 3424,
-    "size": 15,
-    "name": "sub_00d60"
-  },
-  {
-    "va": 3444,
-    "size": 15,
-    "name": "sub_00d74"
+    "va": 3440,
+    "size": 19,
+    "name": "UV_getClockStr"
   },
   {
     "va": 3746,

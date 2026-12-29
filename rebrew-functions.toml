@@ -130646,3 +130646,129 @@ similarity = 91.304347
 writer = "verify"
 status = "EXACT"
 measured_at = "2026-12-28T07:15:40+00:00"
+
+["HOLIUVBE.0x00000000"]
+file = "src/holiuvbe/main.c"
+name = "WinMain"
+kind = "FUNCTION"
+symbol = "_WinMain"
+
+["HOLIUVBE.0x000000a0"]
+file = "src/holiuvbe/uvbelib.c"
+name = "FATAL_noVBE"
+kind = "FUNCTION"
+symbol = "_FATAL_noVBE"
+
+["HOLIUVBE.0x000000c0"]
+file = "src/holiuvbe/uvbelib.c"
+name = "fileSize"
+kind = "FUNCTION"
+symbol = "_fileSize"
+
+["HOLIUVBE.0x00000118"]
+file = "src/holiuvbe/uvbelib.c"
+name = "CallVBE"
+kind = "FUNCTION"
+symbol = "_CallVBE"
+
+["HOLIUVBE.0x00000184"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UVisInstalled"
+kind = "FUNCTION"
+symbol = "_UVisInstalled"
+
+["HOLIUVBE.0x000002a0"]
+file = "src/holiuvbe/uvbelib.c"
+name = "VBEdetectInt"
+kind = "FUNCTION"
+symbol = "_VBEdetectInt"
+
+["HOLIUVBE.0x00000350"]
+file = "src/holiuvbe/uvbelib.c"
+name = "disableLowResModes"
+kind = "FUNCTION"
+symbol = "_disableLowResModes"
+
+["HOLIUVBE.0x000003f4"]
+file = "src/holiuvbe/uvbelib.c"
+name = "ClearMessageQueue"
+kind = "FUNCTION"
+symbol = "_ClearMessageQueue"
+
+["HOLIUVBE.0x00000434"]
+file = "src/holiuvbe/uvbelib.c"
+name = "displayBanner"
+kind = "FUNCTION"
+symbol = "_displayBanner"
+
+["HOLIUVBE.0x00000458"]
+file = "src/holiuvbe/uvbelib.c"
+name = "generateDRVFile"
+kind = "FUNCTION"
+symbol = "_generateDRVFile"
+
+["HOLIUVBE.0x000005f0"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_install"
+kind = "FUNCTION"
+symbol = "_UV_install"
+
+["HOLIUVBE.0x00000bc4"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_exit"
+kind = "FUNCTION"
+symbol = "_UV_exit"
+
+["HOLIUVBE.0x00000c24"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getDriverPath"
+kind = "FUNCTION"
+symbol = "_UV_getDriverPath"
+
+["HOLIUVBE.0x00000c74"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getCopyrightStr"
+kind = "FUNCTION"
+symbol = "_UV_getCopyrightStr"
+
+["HOLIUVBE.0x00000c8c"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getMajorVersion"
+kind = "FUNCTION"
+symbol = "_UV_getMajorVersion"
+
+["HOLIUVBE.0x00000ca4"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getMinorVersion"
+kind = "FUNCTION"
+symbol = "_UV_getMinorVersion"
+
+["HOLIUVBE.0x00000cbc"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getReleaseDate"
+kind = "FUNCTION"
+symbol = "_UV_getReleaseDate"
+
+["HOLIUVBE.0x00000cec"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getErrorStr"
+kind = "FUNCTION"
+symbol = "_UV_getErrorStr"
+
+["HOLIUVBE.0x00000d48"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getSuperVGAStr"
+kind = "FUNCTION"
+symbol = "_UV_getSuperVGAStr"
+
+["HOLIUVBE.0x00000d5c"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getDACStr"
+kind = "FUNCTION"
+symbol = "_UV_getDACStr"
+
+["HOLIUVBE.0x00000d70"]
+file = "src/holiuvbe/uvbelib.c"
+name = "UV_getClockStr"
+kind = "FUNCTION"
+symbol = "_UV_getClockStr"

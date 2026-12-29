@@ -150,6 +150,7 @@ ibool           ___xyz1234___ = 0;
 
 /*----------------------------- Implementation ----------------------------*/
 
+/* ADDRESS: HOLIUVBE 0x000000a0 */
 static void FATAL_noVBE(void)
 {
     /* original binary quirk: "implemenation" spelling is verbatim from retail holiuvbe.exe */
@@ -162,6 +163,7 @@ static void FATAL_noVBE(void)
     exit(1);
 }
 
+/* ADDRESS: HOLIUVBE 0x000000c0 */
 static long fileSize(FILE *f)
 {
     long    size,oldpos = ftell(f);
@@ -172,6 +174,7 @@ static long fileSize(FILE *f)
     return size;
 }
 
+/* ADDRESS: HOLIUVBE 0x00000118 */
 static void CallVBE(RMREGS *regs, void *buffer, int size)
 {
     RMSREGS     sregs;
@@ -183,6 +186,7 @@ static void CallVBE(RMREGS *regs, void *buffer, int size)
     PM_memcpynf(buffer, vbeSel, vbeOff, size);
 }
 
+/* ADDRESS: HOLIUVBE 0x00000184 */
 static UV_info * UVisInstalled(void)
 {
     uint            off,sel;
@@ -213,6 +217,7 @@ static UV_info * UVisInstalled(void)
     return &uvInfo;
 }
 
+/* ADDRESS: HOLIUVBE 0x000002a0 */
 static int VBEdetectInt(void)
 {
     uint        off,sel;
@@ -235,6 +240,7 @@ static int VBEdetectInt(void)
     return vgaInfo.VESAVersion;
 }
 
+/* ADDRESS: HOLIUVBE 0x00000350 */
 static void disableLowResModes(UV_driverPUB *driver)
 {
     ushort  *p = driver->validModes,*q;
@@ -260,6 +266,7 @@ static void disableLowResModes(UV_driverPUB *driver)
         }
 }
 
+/* ADDRESS: HOLIUVBE 0x000003f4 */
 static void ClearMessageQueue(void)
 {
     MSG msg;
@@ -269,10 +276,12 @@ static void ClearMessageQueue(void)
         }
 }
 
+/* ADDRESS: HOLIUVBE 0x00000434 */
 static void displayBanner(void)
 {
 }
 
+/* ADDRESS: HOLIUVBE 0x00000458 */
 static int generateDRVFile(char *driverDir,ibool analyseModes)
 {
     int         retVal;
@@ -328,6 +337,7 @@ static int generateDRVFile(char *driverDir,ibool analyseModes)
         }
 }
 
+/* ADDRESS: HOLIUVBE 0x000005f0 */
 int _cdecl UV_install(char *driverDir0,ibool ignoreVBE,
     ibool analyseModes)
 {
@@ -469,6 +479,7 @@ DontInstall:
     return errCode;
 }
 
+/* ADDRESS: HOLIUVBE 0x00000bc4 */
 void _cdecl UV_exit(void)
 {
     if (oldInt10) {
@@ -485,6 +496,7 @@ static char *release_major = "5";
 static char *release_minor = "3";
 static char *release_date = "Sep 04 1996 - Build 52";
 
+/* ADDRESS: HOLIUVBE 0x00000c24 */
 void _cdecl UV_getDriverPath(char *argv0, char *buf)
 {
     char    *p;
@@ -501,18 +513,23 @@ void _cdecl UV_getDriverPath(char *argv0, char *buf)
         }
 }
 
+/* ADDRESS: HOLIUVBE 0x00000c74 */
 char * _cdecl UV_getCopyrightStr(void)
 { return copyright_str; }
 
+/* ADDRESS: HOLIUVBE 0x00000c8c */
 char * _cdecl UV_getMajorVersion(void)
 { return release_major; }
 
+/* ADDRESS: HOLIUVBE 0x00000ca4 */
 char * _cdecl UV_getMinorVersion(void)
 { return release_minor; }
 
+/* ADDRESS: HOLIUVBE 0x00000cbc */
 char * _cdecl UV_getReleaseDate(void)
 { return release_date; }
 
+/* ADDRESS: HOLIUVBE 0x00000cec */
 char * _cdecl UV_getErrorStr(int err)
 {
     switch (err) {
@@ -542,11 +559,14 @@ char * _cdecl UV_getErrorStr(int err)
     return "Unknown error code from UV_install!";
 }
 
+/* ADDRESS: HOLIUVBE 0x00000d48 */
 char * _cdecl UV_getSuperVGAStr(void)
 { return SuperVGAName; }
 
+/* ADDRESS: HOLIUVBE 0x00000d5c */
 char * _cdecl UV_getDACStr(void)
 { return DACName; }
 
+/* ADDRESS: HOLIUVBE 0x00000d70 */
 char * _cdecl UV_getClockStr(void)
 { return ClockName; }
