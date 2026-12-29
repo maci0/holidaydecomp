@@ -11,9 +11,6 @@ uses WinTypes, Buttons, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, 
 type
   PFileNameNode = UIBASE.PMapFileNameNode;
   TFileNameNode = UIBASE.TMapFileNameNode;
-  { One-row view of the native name buffer; its row count is not recovered. }
-  TFileMenuNameRows = array[1..1] of string;
-  PFileMenuNameRows = ^TFileMenuNameRows;
   TFileMenuBounds = packed record
     Left, Top, Right, Bottom: SmallInt;
   end;
@@ -32,9 +29,9 @@ type
 {$ENDIF}
   THighScoreTable = UIBASE.THighScoreTable;
   PHighScoreTable = UIBASE.PHighScoreTable;
-  TProgressMessage = string;
-  TProgressMessageTable = array[0..3] of TProgressMessage;
-  PProgressMessageTable = ^TProgressMessageTable;
+  TProgressMessage = UIBASE.TProgressMessage;
+  TProgressMessageTable = UIBASE.TProgressMessageTable;
+  PProgressMessageTable = UIBASE.PProgressMessageTable;
   TScoreCaptionRows = UIBASE.TScoreCaptionRows;
   PScoreCaptionRows = UIBASE.PScoreCaptionRows;
   TFileListUpButton = object(DATEN.TButtonCallbacks)
@@ -155,7 +152,7 @@ begin
   begin
     HandlePointerEvent := True;
     if (SelectedIndex <= ItemCount) and (SelectedIndex >= 1) then
-      FileMenuForm.FileNameInput.Text := PFileMenuNameRows(Items)^[SelectedIndex];
+      FileMenuForm.FileNameInput.Text := Items^[SelectedIndex];
     FileMenuForm.FileNameInput.RestoreBackground(
       FileMenuForm.Dateimenuebild,
       MAP.FileMenuState.BackgroundBitmapPtr);
@@ -876,7 +873,7 @@ begin
     Screen.Cursor := crHourGlass;
     DATEN.RestoreMainMapScrollbarBackgrounds;
     LoadSavedGame(MAP.MapDirectory +
-      PFileMenuNameRows(FileList.Items)^[FileList.SelectedIndex] + '.map');
+      FileList.Items^[FileList.SelectedIndex] + '.map');
     Screen.Cursor := crDefault;
     DATEN.RefreshGameWindowState;
     BringToFront;
@@ -904,7 +901,7 @@ begin
     begin
       Screen.Cursor := crHourGlass;
       {$IFDEF WIN32}SysUtils.{$ENDIF}DeleteFile(MAP.MapDirectory +
-        PFileMenuNameRows(FileList.Items)^[FileList.SelectedIndex] + '.map');
+        FileList.Items^[FileList.SelectedIndex] + '.map');
       MAP.FileMenuState.MapListCached := 0;
       FileList.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
       PopulateFileMenuMapList;
@@ -1019,7 +1016,7 @@ begin
   with FileList do
   begin
     for RowIndex := 1 to Integer(MAP.FileMenuState.MapCount) do
-      PFileMenuNameRows(Items)^[RowIndex] := GetFileMenuMapNameAt(RowIndex - 1);
+      Items^[RowIndex] := GetFileMenuMapNameAt(RowIndex - 1);
     ItemCount := Integer(MAP.FileMenuState.MapCount);
     FirstVisibleIndex := 1;
   end;

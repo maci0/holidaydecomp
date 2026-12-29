@@ -1347,7 +1347,7 @@ begin
       end;
     FinanceViewCashBalance, FinanceViewNetWorth, FinanceViewGuests, FinanceViewRatings:
       DrawFinanceText(FinanceItemGraphTitle, FinanceStyleCenter,
-        DATEN.PContextHintRows(MAP.ContextHints)^[FinanceModeNameIndices[ShortInt(FinanceViewMode)]]);
+        MAP.ContextHints^[FinanceModeNameIndices[ShortInt(FinanceViewMode)]]);
   end;
 end;
 

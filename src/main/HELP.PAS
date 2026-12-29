@@ -82,7 +82,7 @@ begin
     Bild.Canvas.Draw(0, 0, HintBitmap);
 {$ENDIF}
     GFX.DrawBitmapText(Bild, GFX.FontBody, 0, 1, 150, 1, TextAlignCenter,
-      DATEN.PContextHintRows(MAP.ContextHints)^[Kind]);
+      MAP.ContextHints^[Kind]);
     Top := Integer(GFX.MinInt32(LongInt(Y), LongInt(MAP.DisplayHeight -
       {$IFDEF PLUS}Bild.Height{$ELSE}16{$ENDIF})));
     Left := Integer(GFX.MinInt32(LongInt(X), LongInt(MAP.DisplayWidth - Width)));

@@ -11,8 +11,6 @@ uses ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UIBASE, INFO
 type
   PMapFileNameNode = UIBASE.PMapFileNameNode;
   TMapFileNameNode = UIBASE.TMapFileNameNode;
-  TMapFileNameRows = array[1..255] of string[255];
-  PMapFileNameRows = ^TMapFileNameRows;
   TLoaderUpButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
@@ -237,7 +235,7 @@ begin
   with MapList do
   begin
     for RowIndex := 1 to MAP.MapFileCacheCount do
-      PMapFileNameRows(Items)^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
+      Items^[RowIndex] := GetMapFileNameAt(RowIndex - 1);
     ItemCount := MAP.MapFileCacheCount;
     FirstVisibleIndex := 1;
   end;
@@ -249,7 +247,7 @@ end;
 procedure TLadenForm.QueueSelectedMapLoad;
 begin
   DATEN.SelectedMapFileName :=
-    PMapFileNameRows(MapList.Items)^[MapList.SelectedIndex] + '.map';
+    MapList.Items^[MapList.SelectedIndex] + '.map';
   TForm(MAP.StartFormPtr).Hide;
   BACKGROU.THintergrund(BackgroundFormPtr).Timer1.Tag := DATEN.StartupStageFinishStartMenu;
   BACKGROU.THintergrund(BackgroundFormPtr).LoadMapFlag := 1;

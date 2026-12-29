@@ -14,6 +14,7 @@ const
 {$ELSE}
   ControlExtraBytes = 0;
 {$ENDIF}
+  ContextHintCount = 35;
   ControlButtonBytes = 278 + ControlExtraBytes;
   VkGermanUUmlaut = 186;
   VkOemPlus = 187;
@@ -506,10 +507,17 @@ type
     function HandleMouseMove(MouseX, MouseY: Integer; Image: Pointer): Boolean;
     function HandleMouseUp(MouseX, MouseY: Integer; Image: Pointer): Boolean;
   end;
+  TContextHintRows = array[0..ContextHintCount - 1] of string[30];
+  PContextHintRows = ^TContextHintRows;
+  TProgressMessage = string;
+  TProgressMessageTable = array[0..3] of TProgressMessage;
+  PProgressMessageTable = ^TProgressMessageTable;
+  TBitmapListItems = array[1..100] of string;
+  PBitmapListItems = ^TBitmapListItems;
   TBitmapList = object(TBitmapControl)
     BackgroundBitmap: POwnedBitmapReference;
     NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;
-    Items: Pointer;
+    Items: PBitmapListItems;
     SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
     procedure Draw(Image: Pointer); virtual;
     procedure OnSelectionChange; virtual;
@@ -707,9 +715,6 @@ begin
   TextAlignment := InitialTextAlignment;
   FontIndex := InitialFontIndex;
 end;
-
-type
-  TBitmapListItems = array[1..100] of string;
 
 { ADDRESS: ENGLISH 0x00190316 }
 { ADDRESS: ERWEITERT 0x00190316 }

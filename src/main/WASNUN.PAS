@@ -19,7 +19,7 @@ type
   private
     ProgressPercent: Word;
     ProgressMessageText: string;
-    ProgressMessageBuffer: Pointer;
+    ProgressMessageBuffer: UIBASE.PProgressMessageTable;
     ProgressBackgroundBitmap, ProgressPercentBaseBitmap, ProgressPercentOverlayBitmap: TBitmap;
     ProgressIndicator: UIBASE.TBitmapPercentIndicator;
   public
@@ -57,7 +57,7 @@ begin
   for MessageIndex := 0 to 3 do
   begin
     ReadLn(MessageFile, MessageText);
-    PProgressMessageTable(ProgressMessageBuffer)^[MessageIndex] := MessageText;
+    ProgressMessageBuffer^[MessageIndex] := MessageText;
   end;
   System.Close(MessageFile);
   {$I+}
@@ -111,7 +111,7 @@ end;
 { ADDRESS: MAIN 0x00083748 }
 procedure TWasNunForm.ShowProgressMessage(MessageIndex: ShortInt);
 begin
-  DrawProgressWindow(PProgressMessageTable(ProgressMessageBuffer)^[MessageIndex], 0);
+  DrawProgressWindow(ProgressMessageBuffer^[MessageIndex], 0);
 end;
 
 { ADDRESS: ENGLISH 0x00053a09 }

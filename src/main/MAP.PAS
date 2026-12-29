@@ -1146,7 +1146,7 @@ var
   { ADDRESS: MAIN 0x00227376 }
   UnusedTextBuffer: Pointer;
   { ADDRESS: MAIN 0x0022737a }
-  ContextHints: Pointer;
+  ContextHints: PContextHintRows;
 
 implementation
 
@@ -1993,9 +1993,9 @@ const
   UnassignedRegionId = $FFFF;
 var
   NextRegionId: Word;
-  PendingTileXs: Pointer;
-  PendingTileYs: Pointer;
-  PendingSteps: Pointer;
+  PendingTileXs: PMapByteValues;
+  PendingTileYs: PMapByteValues;
+  PendingSteps: PMapByteValues;
   ScanColumn: Byte;
   ScanRow: Byte;
   { ADDRESS: ENGLISH 0x001723c3 }
@@ -2016,9 +2016,9 @@ var
     { ADDRESS: MAIN 0x001622dd }
     procedure PushState(NextStep: Byte);
     begin
-      PMapByteValues(PendingTileXs)^[PendingCount] := TileX;
-      PMapByteValues(PendingTileYs)^[PendingCount] := TileY;
-      PMapByteValues(PendingSteps)^[PendingCount] := NextStep;
+      PendingTileXs^[PendingCount] := TileX;
+      PendingTileYs^[PendingCount] := TileY;
+      PendingSteps^[PendingCount] := NextStep;
       Inc(PendingCount);
     end;
     { ADDRESS: ENGLISH 0x0017233b }
@@ -2027,9 +2027,9 @@ var
     procedure PopState;
     begin
       Dec(PendingCount);
-      TileX := PMapByteValues(PendingTileXs)^[PendingCount];
-      TileY := PMapByteValues(PendingTileYs)^[PendingCount];
-      ResumeStep := PMapByteValues(PendingSteps)^[PendingCount];
+      TileX := PendingTileXs^[PendingCount];
+      TileY := PendingTileYs^[PendingCount];
+      ResumeStep := PendingSteps^[PendingCount];
     end;
     { ADDRESS: ENGLISH 0x0017239a }
     { ADDRESS: ERWEITERT 0x0017239a }

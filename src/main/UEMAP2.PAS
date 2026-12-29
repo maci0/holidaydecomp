@@ -67,6 +67,8 @@ type
   TOverviewLayerMask = set of 0..7;
   TOverviewAtlasLookup = function(CellX, CellY: Word): Word;
 
+  THeadingCaptionLines = array[1..1] of string[255];
+  PHeadingCaptionLines = ^THeadingCaptionLines;
   TUebersichtsmap2 = class(TForm)
     Ueberschriftbild: TImage;
     Umschaltbild: TImage;
@@ -89,7 +91,7 @@ type
     ScrollUpPressed: Byte;
     ScrollDownPressed: Byte;
     PressedLayerAtlasBounds: POverviewLayerAtlasBounds;
-    HeadingCaption: Pointer;
+    HeadingCaption: PHeadingCaptionLines;
     MapScrollPixelX: Word;
     MapScrollPixelY: Word;
     HeadingDragOffset, HeadingDragCursor: TPoint;
@@ -1910,7 +1912,7 @@ begin
   DrawOverviewCloseCaption;
   GFX.DrawBitmapText(Ueberschriftbild, GFX.FontBody, 0, 2,
     Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlHeading].Right), 1,
-    TextAlignCenter, PString(HeadingCaption)^);
+    TextAlignCenter, HeadingCaption^[1]);
 end;
 
 { ADDRESS: ENGLISH 0x001837f5 }
@@ -2201,8 +2203,6 @@ end;
 { ADDRESS: MAIN 0x001741ad }
 procedure TUebersichtsmap2.LoadOverviewCaptionsAndBounds;
 type
-  THeadingCaptionLines = array[1..1] of string[255];
-  PHeadingCaptionLines = ^THeadingCaptionLines;
   TPressedAtlasBoundWords = array[16..21, 0..3] of SmallInt;
   PPressedAtlasBoundWords = ^TPressedAtlasBoundWords;
   TLayoutBoundWords = array[0..1, 0..21, 0..3] of SmallInt;
@@ -2228,7 +2228,7 @@ begin
       ReadLn(InputFile, DataLine)
     else
       Halt(0);
-    PHeadingCaptionLines(HeadingCaption)^[ControlIndex] := DataLine;
+    HeadingCaption^[ControlIndex] := DataLine;
   end;
   System.Close(InputFile);
   System.Assign(InputFile, MAP.GameDataDirectory + 'Uebermap.dat');

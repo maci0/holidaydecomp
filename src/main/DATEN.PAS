@@ -38,7 +38,7 @@ const
   CommonMenuCaptionCount = 24;
   FileMenuBoundsCount = 21;
 {$ENDIF}
-  ContextHintCount = 35;
+  ContextHintCount = UIBASE.ContextHintCount;
   TileDistanceNotFound = $FFFF;
   EconomyDifficultyEasy = 0;
   EconomyDifficultyNormal = 1;
@@ -126,8 +126,8 @@ type
   TWindowStateTable = array[0..16] of PWindowStateView;
 {$ENDIF}
   PWindowStateTable = ^TWindowStateTable;
-  TContextHintRows = array[0..ContextHintCount - 1] of string[30];
-  PContextHintRows = ^TContextHintRows;
+  TContextHintRows = UIBASE.TContextHintRows;
+  PContextHintRows = UIBASE.PContextHintRows;
   TFacingRotationTables = packed record
     NextFacing, PreviousFacing: array[0..3] of Byte;
   end;

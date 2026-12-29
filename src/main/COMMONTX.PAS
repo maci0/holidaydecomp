@@ -48,7 +48,7 @@ begin
   end;
   ReadLn(CaptionFile);
   for HintIndex := 0 to DATEN.ContextHintCount - 1 do
-    ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);
+    ReadLn(CaptionFile, ContextHints^[HintIndex]);
   Close(CaptionFile);
   {$I+}
 end;
