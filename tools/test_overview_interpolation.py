@@ -53,8 +53,14 @@ class OverviewInterpolationTest(unittest.TestCase):
             .group().strip().replace("TUebersichtsmap2.", "")
             for body in bodies
         )
-        grid = [next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
-                for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds")]
+        lines = source.splitlines()
+        grid = []
+        for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds", "TOverviewLayerAtlasBounds", "POverviewLayerAtlasBounds"):
+            idx = next(i for i, line in enumerate(lines) if line.startswith("  " + name + " ="))
+            end = idx
+            if "record" in lines[idx] and not lines[idx].rstrip().endswith("end;"):
+                end = next(i for i in range(idx + 1, len(lines)) if lines[i].rstrip().endswith("end;"))
+            grid.append("\n".join(lines[idx:end + 1]))
 
         def method_declaration(name):
             return next(line.strip() for line in source.splitlines()

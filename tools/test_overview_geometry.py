@@ -37,8 +37,15 @@ class OverviewGeometryTest(unittest.TestCase):
                          for name in ("PanOverviewMap", "SetOverviewVerticalThumb", "SetOverviewHorizontalThumb")]
         method_decl = callback[:callback.index(");") + 2].replace("TUebersichtsmap2.", "")
         method_decl += "\n    " + press[:press.index(");") + 2].replace("TUebersichtsmap2.", "")
-        grid = "\n".join(next(line for line in source.splitlines() if line.startswith("  " + name + " ="))
-                         for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"))
+        lines = source.splitlines()
+        grid_decls = []
+        for name in ("TOverviewControlBounds", "TOverviewLayoutBounds", "POverviewLayoutBounds"):
+            idx = next(i for i, line in enumerate(lines) if line.startswith("  " + name + " ="))
+            end = idx
+            if "record" in lines[idx] and not lines[idx].rstrip().endswith("end;"):
+                end = next(i for i in range(idx + 1, len(lines)) if lines[i].rstrip().endswith("end;"))
+            grid_decls.append("\n".join(lines[idx:end + 1]))
+        grid = "\n".join(grid_decls)
         overview_consts = source[source.index("\nconst\n") + 1:source.index("\ntype\n")]
         work = ROOT / ".scratch/overview-geometry-test"
         work.mkdir(parents=True, exist_ok=True)
