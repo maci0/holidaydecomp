@@ -1258,7 +1258,7 @@ begin
   if ActiveToolLayoutShown <> 0 then
   begin
     Height := Baumenuebild.Height;
-    RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
+    RaiseGamePanel(Self, MAP.MainScreenFormPtr);
   end;
 {$ENDIF}
   RestoreBuildMenuControlBitmap(BuildCtrlWindow);
@@ -1299,7 +1299,7 @@ begin
   ActiveToolLayoutShown := 1;
 {$IFDEF PLUS}
   Height := Baumenuebild.Height;
-  RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
+  RaiseGamePanel(Self, MAP.MainScreenFormPtr);
 {$ELSE}
   Left := GFX.MinInt32(Left, MAP.DisplayWidth - Width - 1);
   Height := ControlBounds^[LayoutIndex, BuildCtrlWindow].Bottom + 1;
@@ -1315,7 +1315,7 @@ begin
   PlaySoundEffect(SoundWindowClose);
   Height := 0;
   ActiveToolLayoutShown := 0;
-  TControl(MAP.MainScreenFormPtr).BringToFront;
+  MAP.MainScreenFormPtr.BringToFront;
 end;
 
 { ADDRESS: ENGLISH 0x00032d27 }
@@ -1380,7 +1380,7 @@ begin
   RestoreBuildMenuControlBitmap(BuildCtrlWindow);
   ActiveToolLayoutShown := 0;
 {$IFDEF PLUS}
-  Top := TControl(MAP.MainScreenFormPtr).Top + 59 * UIScale;
+  Top := MAP.MainScreenFormPtr.Top + 59 * UIScale;
 {$ELSE}
   Top := (MAP.DisplayHeight - 480) div 2 + 59;
 {$ENDIF}
@@ -1458,7 +1458,7 @@ begin
     Ord('R'): RotateSelectedBuildingChoice;
     VK_SPACE: CollapseBuildMenu;
 {$ELSE}
-    VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+    VK_SPACE: MAP.MainScreenFormPtr.BringToFront;
 {$ENDIF}
   end;
 end;

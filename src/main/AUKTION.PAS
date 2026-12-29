@@ -195,7 +195,7 @@ begin
   AuctionForm.leiste.Visible := False;
   AuctionForm.knopfimage.Visible := False;
   AuctionForm.Visible := False;
-  TForm(MAP.MainScreenFormPtr).Show;
+  MAP.MainScreenFormPtr.Show;
   MAP.AuctionDecisions.AuctionBackgroundBitmapPtr.Free;
   MAP.AuctionDecisions.WorkBitmapPtr.Free;
   MAP.AuctionDecisions.AuctionAnimationBitmapPtr.Free;

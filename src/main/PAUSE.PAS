@@ -76,7 +76,7 @@ begin
   DeactivateModeButton(ModeButtonPause);
   DATEN.RestoreWindowEnabledStates;
   PauseBitmap.Free;
-  TWinControl(MAP.MainScreenFormPtr).SetFocus;
+  MAP.MainScreenFormPtr.SetFocus;
   SCHIRM.ResumeMainAnimationTimer;
   Close;
 end;

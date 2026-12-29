@@ -448,7 +448,7 @@ begin
     if IsFileMenuRegionHit(X, Y, GermanFileMenuRegionQuitHit) then
     begin
       FileMenuForm.Hide;
-      TForm(MAP.EndFormPtr).Show;
+      MAP.EndFormPtr.Show;
     end;
   end
   else if MAP.FileMenuState.PressedRegion = FileMenuRegionLoadHit then
@@ -742,7 +742,7 @@ begin
       if IsFileMenuRegionHit(X, Y, FileMenuRegionQuitHit) then
       begin
         FileMenuForm.Hide;
-        TForm(MAP.EndFormPtr).Show;
+        MAP.EndFormPtr.Show;
       end;
     end
     else if MAP.FileMenuState.PressedRegion = FileMenuRegionLoadHit then
@@ -1176,7 +1176,7 @@ begin
       Ord('Q'):
         begin
           Hide;
-          TForm(MAP.EndFormPtr).Show;
+          MAP.EndFormPtr.Show;
         end;
 {$IFDEF EXPANDED}
       Ord('D'): DeleteSelectedMapFile;

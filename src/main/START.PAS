@@ -345,7 +345,7 @@ begin
 {$IFDEF PLUS}
   if DATEN.LanMatch then InitializeLanCompanies;
 {$ENDIF}
-  TForm(MAP.StartFormPtr).Hide;
+  MAP.StartFormPtr.Hide;
   BackgroundWindow.Timer1.Tag := DATEN.StartupStageFinishStartMenu;
   BackgroundWindow.LoadMapFlag := 0;
   BackgroundWindow.ScenarioModeFlag := MAP.StartScenarioModeActive = 1;
@@ -556,8 +556,8 @@ begin
     Exit;
   end;
 {$ENDIF}
-  TControl(MAP.StartFormPtr).Enabled := False;
-  MAP.LoadGameFormPtr := Pointer(TLadenForm.Create(Application));
+  MAP.StartFormPtr.Enabled := False;
+  MAP.LoadGameFormPtr := TLadenForm.Create(Application);
   TLadenForm(MAP.LoadGameFormPtr).InitializeMapLoader;
 end;
 
@@ -566,7 +566,7 @@ end;
 { ADDRESS: MAIN 0x000b0cbb }
 procedure TStartExitButton.Activate;
 begin
-  TForm(MAP.StartFormPtr).Hide;
+  MAP.StartFormPtr.Hide;
   ReleaseGameResources;
   Application.Terminate;
 end;
@@ -1117,7 +1117,7 @@ begin
   BlueToggle.Enable(Bild);
   GreenToggle.Enable(Bild);
   Bild.Refresh;
-  TForm(MAP.StartFormPtr).Show;
+  MAP.StartFormPtr.Show;
 end;
 
 { ADDRESS: ENGLISH 0x000b2c38 }

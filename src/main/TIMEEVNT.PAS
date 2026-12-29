@@ -88,8 +88,8 @@ begin
                     begin
                       TerrainEventFlags.EarthquakeActive := 1;
                       SOUND.BeginEarthquake;
-                      MAP.SavedMainWindowPosition.Left := TForm(MAP.MainScreenFormPtr).Left;
-                      MAP.SavedMainWindowPosition.Top := TForm(MAP.MainScreenFormPtr).Top;
+                      MAP.SavedMainWindowPosition.Left := MAP.MainScreenFormPtr.Left;
+                      MAP.SavedMainWindowPosition.Top := MAP.MainScreenFormPtr.Top;
                     end;
                   MAP.NewsOilSpill:
                     begin
@@ -160,10 +160,10 @@ begin
                   begin
                     TerrainEventFlags.EarthquakeActive := 0;
                     SOUND.CreditEarthquakeCompensation;
-                    TForm(MAP.MainScreenFormPtr).Left := MAP.SavedMainWindowPosition.Left;
-                    TForm(MAP.MainScreenFormPtr).Top := MAP.SavedMainWindowPosition.Top;
-                    TForm(MAP.MonitorFormPtr).Top := Integer(MAP.NewsWindowTop);
-                    TForm(MAP.MonitorFormPtr).Left := Integer(MAP.NewsWindowLeft);
+                    MAP.MainScreenFormPtr.Left := MAP.SavedMainWindowPosition.Left;
+                    MAP.MainScreenFormPtr.Top := MAP.SavedMainWindowPosition.Top;
+                    MAP.MonitorFormPtr.Top := Integer(MAP.NewsWindowTop);
+                    MAP.MonitorFormPtr.Left := Integer(MAP.NewsWindowLeft);
                   end;
                 MAP.NewsOilSpill:
                   begin

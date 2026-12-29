@@ -119,10 +119,10 @@ var
 {$ENDIF}
   Found: Boolean;
 begin
-  X := X - TControl(MAP.MainScreenFormPtr).Left - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Left;
+  X := X - MAP.MainScreenFormPtr.Left - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Left;
   X := GFX.MaxInt32(0, X);
   X := GFX.MinInt32(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Width{$IFDEF PLUS} - 1{$ENDIF}, X);
-  Y := Y - TControl(MAP.MainScreenFormPtr).Top - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Top;
+  Y := Y - MAP.MainScreenFormPtr.Top - SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Top;
   Y := GFX.MaxInt32(0, Y);
   Y := GFX.MinInt32(SCHIRM.THauptschirm(MAP.MainScreenFormPtr).Hauptbild.Height{$IFDEF PLUS} - 1{$ENDIF}, Y);
 {$IFDEF PLUS}

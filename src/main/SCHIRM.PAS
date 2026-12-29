@@ -166,7 +166,7 @@ end;
 procedure TMainCloseButton.Activate;
 begin
   if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
-    TForm(MAP.EndFormPtr).Show;
+    MAP.EndFormPtr.Show;
 end;
 
 { ADDRESS: ENGLISH 0x0004049e }
@@ -273,7 +273,7 @@ end;
 procedure THauptschirm.CloseButtonDblClick(Sender: TObject);
 begin
   if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
-    TForm(MAP.EndFormPtr).Show;
+    MAP.EndFormPtr.Show;
 end;
 
 { ADDRESS: ENGLISH 0x00040595 }
@@ -1293,7 +1293,7 @@ begin
   begin
     Found := False;
     with GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr) do
-      if (Focused or TWinControl(MAP.ContextHintFormPtr).Focused) and
+      if (Focused or MAP.ContextHintFormPtr.Focused) and
         Enabled and (GELDMENU.TGeldmenuform(MAP.FinanceMenuFormPtr).FinanceTitleDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
@@ -1313,7 +1313,7 @@ begin
           end;
       end;
     with OverviewMapForm do
-      if (Focused or TWinControl(MAP.ContextHintFormPtr).Focused) and
+      if (Focused or MAP.ContextHintFormPtr.Focused) and
         Enabled and (OverviewMapForm.HeadingDoubleClick = 0) then
       begin
         WinProcs.GetCursorPos(CursorPos);
@@ -1334,7 +1334,7 @@ begin
             Break;
           end;
       end;
-    if (Focused or TWinControl(MAP.ContextHintFormPtr).Focused) and Enabled and
+    if (Focused or MAP.ContextHintFormPtr.Focused) and Enabled and
       (TitleDoubleClick = 0) then
     begin
       WinProcs.GetCursorPos(CursorPos);
@@ -1370,7 +1370,7 @@ begin
   if not LanGuest and (LanMatch or (DATEN.NewsAudioAndPauseFlags.PausedForNews = 0)) then
 {$ELSE}
   if (DATEN.NewsAudioAndPauseFlags.PausedForNews = 0)
-    {$IFDEF ERWEITERT}or not TControl(MAP.MonitorFormPtr).Visible{$ENDIF} then
+    {$IFDEF ERWEITERT}or not MAP.MonitorFormPtr.Visible{$ENDIF} then
 {$ENDIF}
   begin
     Inc(AccountingTicks);
@@ -1420,7 +1420,7 @@ begin
     MainScreenForm.Top := LongInt(MainScreenForm.Top) + LongInt(Random(7)) - 3;
     if AccountingTicks = 1 then SOUND.ApplyEarthquakeDamageBatch;
   end;
-  if Byte(TControl(MAP.MonitorFormPtr).Visible) = 1 then UpdateNewsMonitorPlayback;
+  if Byte(MAP.MonitorFormPtr.Visible) = 1 then UpdateNewsMonitorPlayback;
   if DATEN.ActorProcessingOptions.ActorUpdatesEnabled <> 0 then
   begin
     {$IFDEF PLUS}if LanGuest then LANGAME.PlayGuestTick else {$ENDIF}EREIGN.AdvanceEventActors;
@@ -1572,12 +1572,12 @@ end;
 procedure THauptschirm.ActivateMainWindowAfterStartup;
 begin
 {$IFDEF PLUS}
-  TControl(MAP.BackgroundFormPtr).Hide;
+  MAP.BackgroundFormPtr.Hide;
   SetBounds(Left, Top, MainControlLayoutRows[WindowRow].Width, MainControlLayoutRows[WindowRow].Height);
-  TControl(MAP.CompassFormPtr).Left := Left + Width - TControl(MAP.CompassFormPtr).Width;
-  TControl(MAP.CompassFormPtr).Top := Top;
-  TControl(MAP.BuildMenuFormPtr).Left := Left + Width - TControl(MAP.BuildMenuFormPtr).Width - 1;
-  TControl(MAP.BuildMenuFormPtr).Top := Top + Hauptbild.Top;
+  MAP.CompassFormPtr.Left := Left + Width - MAP.CompassFormPtr.Width;
+  MAP.CompassFormPtr.Top := Top;
+  MAP.BuildMenuFormPtr.Left := Left + Width - MAP.BuildMenuFormPtr.Width - 1;
+  MAP.BuildMenuFormPtr.Top := Top + Hauptbild.Top;
 {$ENDIF}
   DATEN.RestoreGameWindowsOnActivate := 1;
 {$IFDEF WIN32}
@@ -1775,7 +1775,7 @@ begin
     case Key of
       VK_ESCAPE, Ord('Q'):
         if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
-          TForm(MAP.EndFormPtr).Show;
+          MAP.EndFormPtr.Show;
       Ord('1'), Ord('D'): ToggleModeButtonFromKeyboard(MAP.ModeButtonFileMenu);
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       Ord('2'), VK_PAUSE, Ord('P'): ToggleModeButtonFromKeyboard(MAP.ModeButtonPause);
@@ -1840,7 +1840,7 @@ begin
     begin
       Key := MAP.KeyConsumed;
       if ENDE.TEndeform(MAP.EndFormPtr).QuitInProgress = 0 then
-        TForm(MAP.EndFormPtr).Show;
+        MAP.EndFormPtr.Show;
     end;
   end
   else if Shift = [ssShift, ssAlt, ssCtrl] then

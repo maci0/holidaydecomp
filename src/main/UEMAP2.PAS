@@ -2145,7 +2145,7 @@ begin
   PlaySoundEffect(SoundWindowClose);
   Height := 0;
   DeactivateModeButton(ModeButtonOverviewMap);
-  TControl(MAP.MainScreenFormPtr).BringToFront;
+  MAP.MainScreenFormPtr.BringToFront;
 end;
 
 { ADDRESS: ENGLISH 0x00183fab }
@@ -2191,7 +2191,7 @@ begin
   DrawOverviewCloseCaption;
 {$IFDEF PLUS}
   Height := (LayoutControlBounds^[LayoutIndex, OverviewCtrlWindow].Bottom + 1) * UIScale;
-  RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
+  RaiseGamePanel(Self, MAP.MainScreenFormPtr);
 {$ELSE}
   Height := LayoutControlBounds^[LayoutIndex, OverviewCtrlWindow].Bottom + 1;
 {$ENDIF}
@@ -2406,7 +2406,7 @@ begin
 {$IFDEF PLUS}
       VK_SPACE: CloseOverviewWindow;
 {$ELSE}
-      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+      VK_SPACE: MAP.MainScreenFormPtr.BringToFront;
 {$ENDIF}
     else
       SCHIRM.THauptschirm(MAP.MainScreenFormPtr).FormKeyDown(Sender, Key, Shift);

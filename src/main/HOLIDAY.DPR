@@ -87,7 +87,7 @@ begin
     if LanGuest and (MAP.LocaleMode = MAP.LocaleGerman) then Application.Title := 'Holiday Island LAN - Gast';
     for FormIndex := 0 to Screen.FormCount - 1 do
       Screen.Forms[FormIndex].Caption := Application.Title;
-    PLUSVIEW.OwnPanels(TForm(MAP.MainScreenFormPtr), TForm(MAP.BackgroundFormPtr), [MAP.DummyFormPtr, MAP.EndingFormPtr]);
+    PLUSVIEW.OwnPanels(MAP.MainScreenFormPtr, MAP.BackgroundFormPtr, [MAP.DummyFormPtr, MAP.EndingFormPtr]);
     PLUSVIEW.ListOneWindow; ACHIEVE.InitAchievements;
 {$ENDIF}
     Application.Run;

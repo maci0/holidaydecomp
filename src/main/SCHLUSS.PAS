@@ -126,7 +126,7 @@ var
 procedure TEndingResumeButton.Activate;
 begin
   EndingWindow.CloseEndingWindow;
-  TControl(MAP.MainScreenFormPtr).BringToFront;
+  MAP.MainScreenFormPtr.BringToFront;
   SCHIRM.ResumeMainAnimationTimer;
   if EndingWindow.MusicWasEnabled <> 0 then
     StartMusicPlayback;
@@ -137,7 +137,7 @@ end;
 { ADDRESS: MAIN 0x000d01b3 }
 procedure TEndingScoresButton.Activate;
 begin
-  TControl(MAP.HighscoreFormPtr).Enabled := True;
+  MAP.HighscoreFormPtr.Enabled := True;
   EndingWindow.Enabled := False;
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;
 end;
@@ -601,8 +601,8 @@ begin
   FilmPlaying := 0;
   MovieExitMode := 1;
   Application.ProcessMessages;
-  TForm(MAP.DummyFormPtr).SetFocus;
-  TControl(MAP.DummyFormPtr).Enabled := True;
+  MAP.DummyFormPtr.SetFocus;
+  MAP.DummyFormPtr.Enabled := True;
   DeactivateWaveMixer;
   Filmplayer.FileName := MAP.MovieDirectory + 'ABEnde.avi';
 {$IFDEF WIN32}
@@ -669,8 +669,8 @@ begin
   InitializeEndingWindow;
   Show;
   Application.ProcessMessages;
-  TForm(MAP.DummyFormPtr).SetFocus;
-  TControl(MAP.DummyFormPtr).Enabled := True;
+  MAP.DummyFormPtr.SetFocus;
+  MAP.DummyFormPtr.Enabled := True;
   if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
     (DATEN.ScenarioStateFlags.CheatUsed = 0) then
   begin

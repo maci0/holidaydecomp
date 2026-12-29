@@ -337,7 +337,7 @@ begin
 {$ENDIF}
   DATEN.ActorUpdateFlags.ActorFrameEnabled := 0;
   SCHIRM.PauseMainAnimationTimer;
-  TForm(MAP.FileMenuState.FormPtr).Hide;
+  MAP.FileMenuState.FormPtr.Hide;
   SABOTAGE.FreeSabotageData;
   BAUMENU.TBaumenue(MAP.BuildMenuFormPtr).ReleaseBuildMenuTables;
   WORLDOBJ.ReleaseRegionAndActorState;

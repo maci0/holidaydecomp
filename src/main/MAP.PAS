@@ -6,7 +6,7 @@ unit MAP;
 {$F+}
 interface
 
-uses Classes, Graphics, UIBASE, {$IFDEF WIN32}Windows{$ELSE}WinTypes{$ENDIF};
+uses Classes, Graphics, Forms, UIBASE, {$IFDEF WIN32}Windows{$ELSE}WinTypes{$ENDIF};
 
 const
   { Map grids index tiles 0..LastMapTileIndex on both axes. }
@@ -519,7 +519,7 @@ type
   TWindowUiStateView = packed record
     EnabledStates: array[0..16] of Byte;
     UnusedAfterEnabledStates: Byte;
-    References: array[0..16] of Pointer;
+    References: array[0..16] of Forms.TForm;
     AdvertisingCaptionsPtr: PAdvertisingCaptions;
     RenovationCaptionsPtr: PRenovationCaptions;
     InfoBoxLatched, UnusedTail: Byte;
@@ -637,7 +637,7 @@ type
     Left, Top: SmallInt;
   end;
   TAuctionDecisionView = packed record
-    FormPtr: Pointer;
+    FormPtr: Forms.TForm;
     Bidder: SmallInt;
     case Byte of
       0: (InitialBidAmount: LongInt;
@@ -733,7 +733,7 @@ type
     GroundAnimationBitmap, GroundAnimation2Bitmap, AutoBitmap: Graphics.TBitmap;
   end;
   TFileMenuStorageView = packed record
-    FormPtr: Pointer;
+    FormPtr: Forms.TForm;
     BackgroundBitmapPtr: Graphics.TBitmap;
     NameEntryAction, PressedRegion: Byte;
     MapNameHead: PMapFileNameNode;
@@ -933,7 +933,7 @@ var
   DragPreviewEnd: TIsometricGridPoint;
   DragPreviewActiveFlag: Byte;
   PlayerSetupSnapshot: TPlayerSetupSnapshotView;
-  BackgroundFormPtr: Pointer;
+  BackgroundFormPtr: Forms.TForm;
   WindowUiState: TWindowUiStateView;
   BlockedTileX: Word;
   BlockedTileY: Word;
@@ -949,16 +949,16 @@ var
   ConstructionCosts: TConstructionCosts;
   PalmRemovalCost: LongInt;
   EconomyModelState: TEconomyModelStateView;
-  BuildMenuFormPtr: Pointer;
+  BuildMenuFormPtr: Forms.TForm;
   ModeButtonStates: array[0..23] of Byte;
-  MainScreenFormPtr: Pointer;
+  MainScreenFormPtr: Forms.TForm;
   TimedEventTablePtr: PTimedEventRows;
   EventClock: LongInt;
   SavedOnlyEventWord: Word;
   SavedMainWindowPosition: TSavedWindowPosition;
   AuctionDecisions: TAuctionDecisionView;
   SabotageActionsPtr: PSabotageActions;
-  SabotageFormPtr: Pointer;
+  SabotageFormPtr: Forms.TForm;
   SabotageBackgroundBitmap: Graphics.TBitmap;
   SabotagePreviewBitmap: Graphics.TBitmap;
   SabotagePressedButtonBitmap: Graphics.TBitmap;
@@ -970,13 +970,13 @@ var
   FontBitmap: Graphics.TBitmap;
   FontCanvasHandle: HDC;
   InfoBoxTables: TInfoBoxTableView;
-  InfoBoxFormPtr: Pointer;
+  InfoBoxFormPtr: Forms.TForm;
   FileMenuState: TFileMenuStorageView;
-  EndFormPtr: Pointer;
+  EndFormPtr: Forms.TForm;
   EndMenuResources: TEndMenuResourceState;
-  CompassFormPtr: Pointer;
-  DummyFormPtr: Pointer;
-  MonitorFormPtr: Pointer;
+  CompassFormPtr: Forms.TForm;
+  DummyFormPtr: Forms.TForm;
+  MonitorFormPtr: Forms.TForm;
   NewsVideoPlaying: Byte;
   NewsSpeechOpen: Byte;
   NewsCenterOnEvent: Byte;
@@ -1034,7 +1034,7 @@ var
   RenderTileVariant: Byte;
   RenderRatingMarkRectsPtr: PRatingMarkRectangleWords;
   RenderOwnerMarkRectsPtr: POwnerMarkRectangleWords;
-  StartFormPtr: Pointer;
+  StartFormPtr: Forms.TForm;
   StartNormalModeCaption: string;
   StartScenarioModeCaption: string;
 {$IFDEF EXPANDED}
@@ -1043,12 +1043,12 @@ var
   StartScenarioDescriptions: array[0..5] of string;
 {$ENDIF}
   StartScenarioModeActive: Byte;
-  LoadGameFormPtr: Pointer;
+  LoadGameFormPtr: Forms.TForm;
   MapFileCacheHead: PMapFileNameNode;
   MapFileCacheCount: SmallInt;
   MapFileCacheLoaded: Boolean;
-  OptionsFormPtr: Pointer;
-  HighscoreFormPtr: Pointer;
+  OptionsFormPtr: Forms.TForm;
+  HighscoreFormPtr: Forms.TForm;
   HighScoreTablePtr: PHighScoreTable;
 {$IFDEF EXPANDED}
   LegacyHighScoreTablePtr: PLegacyHighScoreTable;
@@ -1058,12 +1058,12 @@ var
 {$IFDEF EXPANDED}
   AdditionalHighScoreCaptionsPtr: PAdditionalHighScoreCaptions;
 {$ENDIF}
-  EndingFormPtr: Pointer;
+  EndingFormPtr: Forms.TForm;
   MusicTrackEnabledFlags: array[0..6] of Byte;
   SelectedMusicTrack: Integer;
   SavedMusicPosition: LongInt;
   ScaledMidiVolume: LongInt;
-  FinanceMenuFormPtr: Pointer;
+  FinanceMenuFormPtr: Forms.TForm;
   PlacementHeadOffset: PPlacementNode;
   RegionHeadOffset: PRegionState;
   LodgingHeadOffset: PLodgingNode;
@@ -1076,7 +1076,7 @@ var
   ActorStatusPtr: PActorStatusTable;
   ActorLoanRequestFlags: TLoanRequestFlags;
   ActorLedgerAndWave: TActorLedgerAndWaveView;
-  MenuFormPtr: Pointer;
+  MenuFormPtr: Forms.TForm;
   MenuMode: SmallInt;
   MenuTextTablePtr: PMenuTextLines;
   MenuSelectedIndex: SmallInt;
@@ -1128,13 +1128,13 @@ var
   AIBuildingRulesTablePtr: PBuildingChoiceRuleTable;
   AIBuildStateText: string[255];
   MapWorkspacePointers: array[0..17] of Pointer;
-  OverviewMapFormPtr: Pointer;
+  OverviewMapFormPtr: Forms.TForm;
   SoundReplayCountdowns: array[1..SoundEffectCount] of SmallInt;
   WaveEffectHandles: array[1..SoundEffectCount] of LongInt;
   WaveMixSession: Word;
   WaveMixerActive: Boolean;
   WaveStereoVolume: LongInt;
-  ContextHintFormPtr: Pointer;
+  ContextHintFormPtr: Forms.TForm;
   CurrencyFactor: LongInt;
   StatusMessagesPtr: PStatusMessageTable;
   SharedTextPointers: TSharedTextPointerView;

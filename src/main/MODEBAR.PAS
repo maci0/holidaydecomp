@@ -135,8 +135,8 @@ procedure DeactivateMappedModeButton(ModeIndex: Word);
 begin
   DeactivateModeButton(ModeDeactivationButtonIndices[ModeIndex]);
   if ModeDeactivationButtonIndices[ModeIndex] = MapToolSabotage then
-    TForm(MAP.SabotageFormPtr).Hide;
-  if TControl(MAP.BuildMenuFormPtr).Visible then
+    MAP.SabotageFormPtr.Hide;
+  if MAP.BuildMenuFormPtr.Visible then
     BuildMenuForm.CollapseBuildMenu;
 end;
 {$F+}
@@ -176,7 +176,7 @@ begin
     begin
       DeactivateModeButton(ShortInt(MAP.MainMenuItemIndex));
       case ShortInt(MAP.MainMenuItemIndex) of
-        ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Hide;
+        ModeButtonFileMenu: MAP.FileMenuState.FormPtr.Hide;
         ModeButtonPause: PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ClosePauseWindow;
         ModeButtonOptions: OPTIONEN.TOptionenform(MAP.OptionsFormPtr).CloseOptionsWindow;
         ModeButtonNewsMonitor: MONITOR.CloseNewsMonitor;
@@ -203,7 +203,7 @@ begin
         MapToolUtility: RestoreBuildOrDefaultMode;
         MapToolSabotage:
           begin
-            TForm(MAP.SabotageFormPtr).Hide;
+            MAP.SabotageFormPtr.Hide;
             RestoreBuildOrDefaultMode;
           end;
         MapToolPointer:
@@ -220,7 +220,7 @@ begin
         (ShortInt(MAP.MainMenuItemIndex) <= MapToolPointer) then
         DeactivateMappedModeButton(MAP.ActiveMapToolMode);
       case ShortInt(MAP.MainMenuItemIndex) of
-        ModeButtonFileMenu: TForm(MAP.FileMenuState.FormPtr).Show;
+        ModeButtonFileMenu: MAP.FileMenuState.FormPtr.Show;
         ModeButtonPause:
           begin
             MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
@@ -228,7 +228,7 @@ begin
           end;
         ModeButtonOptions:
           begin
-            MAP.OptionsFormPtr := Pointer(OPTIONEN.TOptionenform.Create(Application));
+            MAP.OptionsFormPtr := OPTIONEN.TOptionenform.Create(Application);
             OPTIONEN.TOptionenform(MAP.OptionsFormPtr).ShowOptionsWindow;
           end;
         ModeButtonNewsMonitor:
@@ -308,7 +308,7 @@ begin
         MapToolSabotage:
           begin
             MAP.ActiveMapToolMode := MapToolSabotage;
-            TForm(MAP.SabotageFormPtr).Show;
+            MAP.SabotageFormPtr.Show;
           end;
         MapToolPointer: MAP.ActiveMapToolMode := MapToolPointer;
       end;

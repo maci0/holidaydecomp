@@ -239,8 +239,8 @@ procedure TOptionsScoresButton.Activate;
 begin
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;
   HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;
-  TControl(MAP.HighscoreFormPtr).Enabled := True;
-  TControl(MAP.OptionsFormPtr).Enabled := False;
+  MAP.HighscoreFormPtr.Enabled := True;
+  MAP.OptionsFormPtr.Enabled := False;
 end;
 
 { ADDRESS: ENGLISH 0x000c01ab }
@@ -770,7 +770,7 @@ begin
   DeactivateModeButton(ModeButtonOptions);
   ReleaseOptionsBitmaps;
   SCHIRM.ResumeMainAnimationTimer;
-  TForm(MAP.MainScreenFormPtr).SetFocus;
+  MAP.MainScreenFormPtr.SetFocus;
   Close;
 end;
 

@@ -1107,7 +1107,7 @@ begin
     if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
       PStateWindows(@MAP.WindowUiState.References)^[WindowIndex].Hide;
   ReleaseGameSession;
-  TControl(MAP.BackgroundFormPtr).Refresh;
+  MAP.BackgroundFormPtr.Refresh;
 {$IFDEF EXPANDED}
   repeat
     RequiredMediaPresent := True;
@@ -1126,7 +1126,7 @@ begin
 {$ENDIF}
   MONITOR.InitializeSessionOptions;
 {$IFDEF PLUS}
-  TControl(MAP.BackgroundFormPtr).Show;
+  MAP.BackgroundFormPtr.Show;
 {$ENDIF}
   InitializeGameResources;
   BackgroundForm.MusikMediaPlayer.FileName := MAP.MusicDirectory + 'holiday.mid';
@@ -1137,15 +1137,15 @@ begin
   BackgroundForm.MusikMediaPlayer.Play;
 {$ENDIF}
 {$IFDEF EXPANDED}
-  TControl(MAP.BackgroundFormPtr).Enabled := False;
+  MAP.BackgroundFormPtr.Enabled := False;
   BackgroundForm.backgroundimage.Enabled := False;
 {$ELSE}
-  TControl(MAP.BackgroundFormPtr).Enabled := True;
+  MAP.BackgroundFormPtr.Enabled := True;
 {$ENDIF}
-  MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
+  MAP.StartFormPtr := START.TStartform.Create(Application);
   START.TStartform(MAP.StartFormPtr).InitializeStartWindow;
   START.TStartform(MAP.StartFormPtr).ShowStartWindow;
-  TControl(MAP.StartFormPtr).Enabled := True;
+  MAP.StartFormPtr.Enabled := True;
 end;
 
 { ADDRESS: ENGLISH 0x00023744 }
@@ -1173,7 +1173,7 @@ begin
   OverviewMapForm.ResetOverviewToLargeLayout;
   if BuildMenuForm.ActiveToolLayoutShown <> 0 then
     BuildMenuForm.RefreshBuildMenuForActiveTool;
-  if TControl(MAP.CompassFormPtr).Height > 0 then
+  if MAP.CompassFormPtr.Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if FinanceMenuForm.FinanceValueToggle.Selected <>
     OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag] then
@@ -1190,7 +1190,7 @@ begin
   MainScreenForm.Hauptbild.Refresh;
   MainScreenForm.MainCompassToggle.Draw(
     MainScreenForm.eckimage);
-  TControl(MAP.MainScreenFormPtr).BringToFront;
+  MAP.MainScreenFormPtr.BringToFront;
 end;
 
 { ADDRESS: ENGLISH 0x0002387a }
@@ -1215,7 +1215,7 @@ begin
   OverviewMapForm.ResetOverviewToLargeLayout;
   if BuildMenuForm.ActiveToolLayoutShown <> 0 then
     BuildMenuForm.RefreshBuildMenuForActiveTool;
-  if TControl(MAP.CompassFormPtr).Height > 0 then
+  if MAP.CompassFormPtr.Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if FinanceMenuForm.FinanceValueToggle.Selected <>
     OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag] then
@@ -1230,10 +1230,10 @@ begin
   DeactivateModeButton(ModeButtonNewsMonitor);
   RefreshModeButtonBar;
   MainScreenForm.Hauptbild.Refresh;
-  TControl(MAP.MainScreenFormPtr).Enabled := True;
+  MAP.MainScreenFormPtr.Enabled := True;
   MainScreenForm.MainCompassToggle.Draw(
     MainScreenForm.eckimage);
-  TControl(MAP.MainScreenFormPtr).BringToFront;
+  MAP.MainScreenFormPtr.BringToFront;
   RestoreWindowEnabledStates;
 end;
 
@@ -1285,7 +1285,7 @@ begin
 {$IFDEF PLUS}
   if LanDialogOpen then Exit;
 {$ENDIF}
-  if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
+  if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not MAP.EndingFormPtr.Visible then
   begin
     for WindowIndex := WindowIndexAuction to WindowIndexOverviewMap do
       if (WindowIndex <> WindowIndexPause) and (WindowIndex <> WindowIndexOptions) then
@@ -1303,7 +1303,7 @@ procedure RestoreAndFocusGameWindows;
 var
   WindowIndex: ShortInt;
 begin
-  if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not TControl(MAP.EndingFormPtr).Visible then
+  if (INFOBOXU.TInfobox2(MAP.InfoBoxFormPtr).InfoBoxActive = 0) and not MAP.EndingFormPtr.Visible then
   begin
     Application.Restore;
     Application.ProcessMessages;

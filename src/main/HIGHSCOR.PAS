@@ -162,13 +162,13 @@ end;
 { ADDRESS: MAIN 0x00081b5c }
 procedure Thighscoreform.HideHighScoreWindow;
 begin
-  TControl(MAP.EndingFormPtr).Enabled := True;
+  MAP.EndingFormPtr.Enabled := True;
   if ReturnToOptions <> 0 then
   begin
     ReturnToOptions := 0;
-    TControl(MAP.OptionsFormPtr).Enabled := True;
+    MAP.OptionsFormPtr.Enabled := True;
   end;
-  TControl(HighscoreFormPtr).Enabled := False;
+  HighscoreFormPtr.Enabled := False;
   Hide;
 end;
 
@@ -755,7 +755,7 @@ begin
     MAP.HighScoreCaptionsPtr^[15]);
   RedrawHighScoreRows;
   Bild.Refresh;
-  TForm(MAP.HighscoreFormPtr).Show;
+  MAP.HighscoreFormPtr.Show;
   Enabled := True;
   ReturnToOptions := 0;
 end;

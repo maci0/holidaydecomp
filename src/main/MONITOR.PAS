@@ -601,7 +601,7 @@ begin
     TV.Enabled := True;
     TV.Show;
 {$IFDEF PLUS}
-    RaiseGamePanel(TV, TControl(MAP.MainScreenFormPtr));
+    RaiseGamePanel(TV, MAP.MainScreenFormPtr);
 {$ENDIF}
     PlaySoundEffect(SoundWindowOpen);
     MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;

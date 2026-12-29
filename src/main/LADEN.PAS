@@ -129,7 +129,7 @@ end;
 { ADDRESS: MAIN 0x00073817 }
 procedure TLoaderCancelButton.Activate;
 begin
-  TControl(MAP.StartFormPtr).Enabled := True;
+  MAP.StartFormPtr.Enabled := True;
   LoadForm.CloseMapLoader;
 end;
 
@@ -248,7 +248,7 @@ procedure TLadenForm.QueueSelectedMapLoad;
 begin
   DATEN.SelectedMapFileName :=
     MapList.Items^[MapList.SelectedIndex] + '.map';
-  TForm(MAP.StartFormPtr).Hide;
+  MAP.StartFormPtr.Hide;
   BACKGROU.THintergrund(BackgroundFormPtr).Timer1.Tag := DATEN.StartupStageFinishStartMenu;
   BACKGROU.THintergrund(BackgroundFormPtr).LoadMapFlag := 1;
   BACKGROU.THintergrund(BackgroundFormPtr).ScenarioModeFlag := False;

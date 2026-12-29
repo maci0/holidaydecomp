@@ -496,9 +496,9 @@ begin
   begin
     FinancePressedButton := FinanceItemTitleDrag;
     WinProcs.GetCursorPos(FinanceDragOffset);
-    FinanceDragOffset.X := FinanceDragOffset.X - TControl(MAP.FinanceMenuFormPtr).Left;
-    FinanceDragOffset.Y := FinanceDragOffset.Y - TControl(MAP.FinanceMenuFormPtr).Top;
-    TControl(MAP.FinanceMenuFormPtr).Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
+    FinanceDragOffset.X := FinanceDragOffset.X - MAP.FinanceMenuFormPtr.Left;
+    FinanceDragOffset.Y := FinanceDragOffset.Y - MAP.FinanceMenuFormPtr.Top;
+    MAP.FinanceMenuFormPtr.Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     FinanceTitleDoubleClick := Ord(ssDouble in Shift);
   end;
 end;
@@ -531,9 +531,9 @@ begin
   end;
   if (FinancePressedButton = FinanceItemTitleDrag) and (FinanceTitleDoubleClick = 0) then
 {$IFDEF PLUS}
-    TControl(MAP.FinanceMenuFormPtr).Height := (FinanceItemBounds^[FinanceItemWindow].Bottom + 1) * UIScale;
+    MAP.FinanceMenuFormPtr.Height := (FinanceItemBounds^[FinanceItemWindow].Bottom + 1) * UIScale;
 {$ELSE}
-    TControl(MAP.FinanceMenuFormPtr).Height := FinanceItemBounds^[FinanceItemWindow].Bottom + 1;
+    MAP.FinanceMenuFormPtr.Height := FinanceItemBounds^[FinanceItemWindow].Bottom + 1;
 {$ENDIF}
   FinancePressedButton := 0;
 end;
@@ -1385,7 +1385,7 @@ begin
   BringToFront;
 {$IFDEF PLUS}
   Height := (FinanceItemBounds^[FinanceItemWindow].Bottom + 1) * UIScale;
-  RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
+  RaiseGamePanel(Self, MAP.MainScreenFormPtr);
 {$ELSE}
   Height := FinanceItemBounds^[FinanceItemWindow].Bottom - 1;
 {$ENDIF}
@@ -1404,7 +1404,7 @@ begin
   PlaySoundEffect(SoundWindowClose);
   DeactivateModeButton(ModeButtonFinances);
   Height := 0;
-  TControl(MAP.MainScreenFormPtr).BringToFront;
+  MAP.MainScreenFormPtr.BringToFront;
 end;
 
 { ADDRESS: ENGLISH 0x000f2bfa }
@@ -1615,7 +1615,7 @@ begin
 {$IFDEF PLUS}
       VK_SPACE: CloseFinanceWindow;
 {$ELSE}
-      VK_SPACE: TControl(MAP.MainScreenFormPtr).BringToFront;
+      VK_SPACE: MAP.MainScreenFormPtr.BringToFront;
 {$ENDIF}
       VK_LEFT: SetFinanceViewMode(FinanceModePrevious[ShortInt(FinanceViewMode)]);
       VK_RIGHT: SetFinanceViewMode(FinanceModeNext[ShortInt(FinanceViewMode)]);

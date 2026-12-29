@@ -166,11 +166,11 @@ procedure RaiseDialogsOverPicture;
 var
   Index: Integer;
 begin
-  if Screen.ActiveCustomForm <> TForm(MAP.BackgroundFormPtr) then Exit;
+  if Screen.ActiveCustomForm <> MAP.BackgroundFormPtr then Exit;
   for Index := Screen.FormCount - 1 downto 0 do
     if Screen.Forms[Index].Visible and (Screen.Forms[Index].Parent = nil) and
-      (Screen.Forms[Index] <> TForm(MAP.BackgroundFormPtr)) and
-      (Screen.Forms[Index] <> TForm(MAP.DummyFormPtr)) then Screen.Forms[Index].BringToFront;
+      (Screen.Forms[Index] <> MAP.BackgroundFormPtr) and
+      (Screen.Forms[Index] <> MAP.DummyFormPtr) then Screen.Forms[Index].BringToFront;
 end;
 {$ENDIF}
 
@@ -454,7 +454,7 @@ begin
           Exit;
         end;
 {$ENDIF}
-        MAP.StartFormPtr := Pointer(START.TStartform.Create(Application));
+        MAP.StartFormPtr := START.TStartform.Create(Application);
         START.TStartform(MAP.StartFormPtr).InitializeStartWindow;
         ActivateWaveMixer;
         START.TStartform(MAP.StartFormPtr).ShowStartWindow;
@@ -478,7 +478,7 @@ begin
           DATEN.StartMenuEconomyLevelSnapshot :=
             UIBASE.TOptionWords(START.TStartform(MAP.StartFormPtr).EconomyLevelSlider.Value);
         end;
-        TObject(MAP.StartFormPtr).Free;
+        MAP.StartFormPtr.Free;
         Timer1.Tag := DATEN.StartupStageStartTitleMovie;
 {$IFDEF PLUS}
         if SkipIntro then Timer1.Tag := DATEN.StartupStageShowProgress;
@@ -493,7 +493,7 @@ begin
         DeactivateWaveMixer;
         backgroundimage.Enabled := True;
         FilmPanel.Enabled := True;
-        TForm(MAP.DummyFormPtr).SetFocus;
+        MAP.DummyFormPtr.SetFocus;
         FilmMediaPlayer.FileName := MAP.MovieDirectory + 'titel.avi';
         FilmMediaPlayer.Open;
         if FilmMediaPlayer.Error = 0 then

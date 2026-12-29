@@ -916,17 +916,17 @@ begin
   else
   begin
     if AnchorX + InfoBoxCursorClearance + LayoutWidth <
-        TForm(MainScreenFormPtr).ClientWidth then
-      Left := AnchorX + InfoBoxCursorGap + TForm(MainScreenFormPtr).Left
+        MainScreenFormPtr.ClientWidth then
+      Left := AnchorX + InfoBoxCursorGap + MainScreenFormPtr.Left
     else
       Left := AnchorX - InfoBoxCursorGap - LayoutWidth +
-        TForm(MainScreenFormPtr).Left;
+        MainScreenFormPtr.Left;
     if AnchorY + InfoBoxCursorClearance + LayoutHeight <
-        TForm(MainScreenFormPtr).ClientHeight then
-      Top := AnchorY + InfoBoxCursorGap + TForm(MainScreenFormPtr).Top
+        MainScreenFormPtr.ClientHeight then
+      Top := AnchorY + InfoBoxCursorGap + MainScreenFormPtr.Top
     else
       Top := AnchorY - InfoBoxCursorGap - LayoutHeight +
-        TForm(MainScreenFormPtr).Top;
+        MainScreenFormPtr.Top;
   end;
   BringToFront;
   Height := LayoutHeight;
@@ -961,7 +961,7 @@ begin
   InfoBoxActive := 0;
   if MAP.WindowUiState.InfoBoxLatched <> 0 then
     RestoreWindowEnabledStates;
-  TForm(MainScreenFormPtr).BringToFront;
+  MainScreenFormPtr.BringToFront;
 end;
 
 { ADDRESS: ENGLISH 0x00071f69 }

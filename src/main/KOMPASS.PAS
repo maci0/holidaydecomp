@@ -240,7 +240,7 @@ begin
   ModeButtons[CompassWestButton].Draw(Bild);
   Height := Bild.Height;
 {$IFDEF PLUS}
-  RaiseGamePanel(Self, TControl(MAP.MainScreenFormPtr));
+  RaiseGamePanel(Self, MAP.MainScreenFormPtr);
 {$ENDIF}
 end;
 
