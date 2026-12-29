@@ -123,7 +123,7 @@ type
   published
     Bild: TImage;
   private
-    { Observed private fields; original field names are unresolved. }
+    { Private UI fields; original Delphi names are not in RTTI. }
     SliderDecreaseBitmap: TBitmap;
     SliderIncreaseBitmap: TBitmap;
     SliderDecreasePressedBitmap: TBitmap;

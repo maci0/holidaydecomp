@@ -64,7 +64,7 @@ type
   Thighscoreform = class(TForm)
     Bild: TImage;
   private
-    { Observed private fields; original field names are unresolved. }
+    { Private UI fields; original Delphi names are not in RTTI. }
     ActionButtonBitmap: Graphics.TBitmap;
     PressedActionButtonBitmap: Graphics.TBitmap;
     CategoryToggleBitmap: Graphics.TBitmap;
