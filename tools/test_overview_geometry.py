@@ -45,7 +45,7 @@ class OverviewGeometryTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses WinTypes,Forms,Graphics,ExtCtrls,Controls,Classes;\n"
             + overview_consts + "\ntype\n"
-            "POverviewLayerAtlasBounds=Pointer;\n" + grid
+            "POverviewLayerAtlasBounds=Pointer;PHeadingCaptionLines=Pointer;\n" + grid
             + "\n" + form
             + "\n".join(declarations) + "\n    " + helper + "\n    " + "\n    ".join(other_helpers)
             + "\n    " + method_decl + "\n  end;\n"

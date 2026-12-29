@@ -1092,6 +1092,14 @@ DATA_UNIT_ORDER = (
 )
 
 
+OWNER_COMPATIBILITY_RENAMES = {
+    'AccountingScoreBytes': 'AccountingScoreState',
+    'MusicOptionBytes': 'MusicOptionsView',
+    'EndingFinanceColorState': 'OwnerColorState',
+    'ActorCountBytes': 'ActorCountState',
+}
+
+
 def distributed_data(image):
     """Allocate each native data interval once, beside its control definitions."""
     flat, total, owners, declarations, aliases = _data_layout(image)
@@ -1134,7 +1142,8 @@ def distributed_data(image):
         mapping[name] = unit
         typename = ('packed record end' if address in COMPILER_CONTROL_TYPES
                     else f'array[0..{_data_last_index(name, size)}] of Byte')
-        compatibility_owners.append(f'  {name}: {typename} absolute {unit}.{name};')
+        owner_name = OWNER_COMPATIBILITY_RENAMES.get(name, name)
+        compatibility_owners.append(f'  {name}: {typename} absolute {unit}.{owner_name};')
     support = flat[flat.index('type\n'):flat.index('\nconst\n')]
     support_names = re.findall(r'^  (\w+)\s*=', support, re.M)
     assert support_names

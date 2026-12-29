@@ -43,7 +43,7 @@ class BaumenuPickerTest(unittest.TestCase):
         slope_map_types = "\n".join(line for line in uibase.splitlines()
                                     if line.strip().startswith(("TSlopeRotationRows =", "PSlopeRotationRows =")))
         ground_sprite_types = uibase[uibase.index("  TGroundSpritePosition = "):uibase.index("  TRoadSpritePositions = ")]
-        (work / "MAP.PAS").write_text("unit MAP;interface\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses Forms;\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n"
                                       + slope_map_types + "\n" + ground_sprite_types
                                       + "  TGroundPositionTable = TGroundSpritePositions;\n  PGroundPositionTable = PGroundSpritePositions;\n"
                                       + "  TGraphicPositionTable = TGraphicSpritePositions;\n  PGraphicPositionTable = PGraphicSpritePositions;\n"

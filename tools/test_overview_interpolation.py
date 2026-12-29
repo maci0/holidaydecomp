@@ -68,6 +68,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;\n{$F+}\ninterface\nuses WinTypes,Graphics,ExtCtrls,Controls,Forms,Classes;\n"
             + overview_consts + "\ntype\n"
+            "THeadingCaptionLines=array[1..1] of string[255];PHeadingCaptionLines=^THeadingCaptionLines;\n"
             + "\n".join(grid) + "\n" + form
             + "    " + declarations + "\n    " + "\n    ".join(helper_decls) + "\n  end;\n"
             + "procedure InspectOwners(var A,B,C,D,E,F,G);\nvar ProbeForm:TUebersichtsmap2;\nimplementation\nuses MAP,GFX,WinProcs,SCHIRM,DATEN,MODEBAR,WAVEFX;\n"
@@ -97,7 +98,7 @@ class OverviewInterpolationTest(unittest.TestCase):
         text_end = map_source.index("\n  end;", map_source.index("  TSharedTextPointerView = packed record")) + len("\n  end;")
         sound_consts = "\n".join(line for line in map_source.splitlines()
                                  if re.match(r"  (?:Sound\w+|ModeButton\w+|MapTool\w+|SharedBitmap(?:Close|Button|List|Scroll)\w*|Locale\w+|CommonMenuCaptionCount|CommonCaption\w+|KeyConsumed) = ", line))
-        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes,Graphics;\nconst\n" + sound_consts + "\ntype\n" + graphic_type + "\n" + map_source[start:end]
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes,Graphics,Forms;\nconst\n" + sound_consts + "\ntype\n" + graphic_type + "\n" + map_source[start:end]
                                       + "\n" + map_source[text_start:text_end]
                                       + "\nvar\n" + "\n".join(globals_)
                                       + "\nimplementation\nend.\n")
@@ -112,7 +113,7 @@ class OverviewInterpolationTest(unittest.TestCase):
             (work / (unit + ".PAS")).write_text("unit " + unit + ";interface\nuses Classes,Controls,Forms;\n"
                                                  + declaration + "\nimplementation\n" + declaration + "begin end;\nend.\n")
         daten_source = (ROOT / "src/main/DATEN.PAS").read_text()
-        captions = daten_source[daten_source.index("const\n{$IFDEF EXPANDED}"):daten_source.index("  TContextHintRows =")]
+        captions = daten_source[daten_source.index("const\n{$IFDEF EXPANDED}"):daten_source.index("  ContextHintCount =")]
         (work / "DATEN.PAS").write_text("unit DATEN;interface\nuses Classes,Controls,Forms;\n" + captions + "\nimplementation\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE; uses BMATCHU,Controls,MAP; var Key:Word; begin\nProbeForm.GetOverviewVerticalThumbY;\n"

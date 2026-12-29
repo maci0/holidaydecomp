@@ -93,7 +93,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         declarations = _class("THauptschirm")
         bodies = _method("THauptschirm", "FormClose")
         names = ("CompassBitmap", "PressedCompassBitmap", "MinimizeBitmap", "PressedMinimizeBitmap")
-        self.assertEqual(declarations.count(", ".join(names) + ": TObject;"), 1)
+        self.assertEqual(declarations.count(", ".join(names) + ": Graphics.TBitmap;"), 1)
         self.assertLess(declarations.index("AnimationsTimer: TTimer;"), declarations.index("CompassBitmap,"))
         self.assertLess(declarations.index("CompassBitmap,"), declarations.index("published"))
         positions = [bodies.index(f"  {name}.Free;") for name in names]
@@ -142,12 +142,12 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
                  "FreeMem(MAP.SharedTextPointers.CurrencyTextPtr, SizeOf(string));", "FreeMem(ContextHints, SizeOf(DATEN.TContextHintRows));"]
         self.assertEqual([line.strip() for line in body.splitlines() if "FreeMem(" in line], calls)
         self.assertIn("  TUnusedTextBuffer = array[0..1223] of Byte;", _unit("MAP"))
-        types = _unit("DATEN")
+        types = _unit("UIBASE")
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
         owners = "\n".join(_unit(path.stem) for path in sorted(SOURCE.glob("*.PAS")))
         self.assertEqual(owners.count("UnusedTextBuffer: Pointer;"), 1)
-        self.assertEqual(owners.count("ContextHints: Pointer;"), 1)
+        self.assertEqual(owners.count("ContextHints: PContextHintRows;"), 1)
 
     def test_buffer_initialization_selects_sixth_pascal_string(self) -> None:
         body = _free(4, "procedure InitializeCommonTextResources;")
@@ -162,7 +162,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         self.assertNotIn("Move(", body)
 
     def test_text_loader_preserves_blank_lines_capacities_and_stack_gap(self) -> None:
-        types = _unit("DATEN")
+        types = _unit("UIBASE")
         self.assertIn("PContextHintRows = ^TContextHintRows;", types)
         self.assertIn("ContextHintCount = 35;", types)
         self.assertIn("TContextHintRows = array[0..ContextHintCount - 1] of string[30];", types)
@@ -175,7 +175,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
             " + 'Sonstige.txt');\n  Reset(CaptionFile);",
             body,
         )
-        self.assertIn("ReadLn(CaptionFile, DATEN.PContextHintRows(ContextHints)^[HintIndex]);", body)
+        self.assertIn("ReadLn(CaptionFile, ContextHints^[HintIndex]);", body)
         self.assertIn("ReadLn(CaptionFile, MAP.CurrencyFactor);", body)
         self.assertIn("for CaptionIndex := 0 to DATEN.CommonMenuCaptionCount - 1 do", body)
         self.assertIn("for HintIndex := 0 to DATEN.ContextHintCount - 1 do", body)

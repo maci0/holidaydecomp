@@ -7734,7 +7734,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(record[4] - 1, 6)
         body = next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionsCreditsButton.Activate;'))
         # DS:74CA is Forms.Application, the library's own variable.
-        self.assertIn('MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := Pointer(TCreditform.Create(Application));', body)
+        self.assertIn('MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := TCreditform.Create(Application);', body)
         self.assertEqual(0x71f2 + 16 * 4, 0x7232)
         self.assertIn('CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;', body)
         rebuilt = decompile.Image(REBUILT)
@@ -7779,7 +7779,7 @@ class NativeRecoveryTest(unittest.TestCase):
         body = _german(next(b for d, b in _segment_routines(12) if d.startswith('procedure TOptionenform.CloseOptionsWindow;')))
         expected = ['Hide;', 'DATEN.RestoreWindowEnabledStates;', 'DeactivateModeButton(ModeButtonOptions);',
                     'ReleaseOptionsBitmaps;', 'SCHIRM.ResumeMainAnimationTimer;',
-                    'TForm(MAP.MainScreenFormPtr).SetFocus;', 'Close;']
+                    'MAP.MainScreenFormPtr.SetFocus;', 'Close;']
         self.assertEqual([line.strip() for line in body.splitlines()[2:-1]], expected)
         for offset in (0x151, 0x163):
             body = next(b for d, b in _segment_routines(12) if _native_symbols()[12, offset] in d)
@@ -8018,8 +8018,8 @@ class NativeRecoveryTest(unittest.TestCase):
                     if decl.startswith('procedure TOptionsScoresButton.Activate;'))
         self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ShowHighScoreWindow;', body)
         self.assertIn('HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).ReturnToOptions := 1;', body)
-        self.assertIn('TControl(MAP.HighscoreFormPtr).Enabled := True;', body)
-        self.assertIn('TControl(MAP.OptionsFormPtr).Enabled := False;', body)
+        self.assertIn('MAP.HighscoreFormPtr.Enabled := True;', body)
+        self.assertIn('MAP.OptionsFormPtr.Enabled := False;', body)
 
 
     def test_option_pointer_forwarder_keeps_native_stack_contract(self) -> None:

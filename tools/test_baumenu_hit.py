@@ -148,7 +148,7 @@ class BaumenuHitTest(unittest.TestCase):
         uibase_source = (ROOT / "src/main/UIBASE.PAS").read_text()
         rule_types = re.search(r"(?ms)^  TPlacementBaseScore = packed record\n.*?^  PByteIndexedPlacementRules = \^TByteIndexedPlacementRules;", uibase_source)
         self.assertIsNotNone(rule_types)
-        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes,Graphics;\nconst\n" + sound_consts
+        (work / "MAP.PAS").write_text("unit MAP;interface\nuses WinTypes,Graphics,Forms;\nconst\n" + sound_consts
                                       + "\ntype PByteValue=^Byte;PHighScoreTable=Pointer;PLegacyHighScoreTable=Pointer;\n"
                                       + "  PScoreCaptionRows=Pointer;PAdditionalHighScoreCaptions=Pointer;\n"
                                       + rule_types[0] + "\n"

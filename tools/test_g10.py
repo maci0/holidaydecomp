@@ -620,7 +620,7 @@ class LaneBodiesTest(unittest.TestCase):
                           '  public SelectedPoint:TInfoBoxMapPoint;InfoBoxActive:Byte;procedure HideInfoBox;end;\n'
                           'procedure CompleteTimedPlacement(P:Pointer);\nimplementation\n'
                           'var ModuleHandleWord:Word;AccountingTick:LongInt;AccountingDayMark:Word;\n'
-                          'Gap4A8A:array[0..$A67]of Byte;TileRenderDefinitionsPtr:Pointer;\n'
+                          'Gap4A8A:array[0..$A67]of Byte;TileRenderDefinitionsPtr:PFootprintViews;\n'
                           'Gap54F6:array[0..$10DF]of Byte;GameCalendar:Pointer;Gap65DA:array[0..$21]of Byte;InfoBoxFormPtr:Pointer;\n'
                           'Gap6600:array[0..$907]of Byte;PlacementHeadOffset:PPlacementNode;Anchor:Word;\n'
                           'Calendar:PCalendarState absolute GameCalendar;\n'+
@@ -1125,7 +1125,7 @@ Gap12CA:array[0..1983]of Byte;
 RenderTileHalfWidths:array[0..1]of SmallInt;
 Gap1A8E:array[0..14925]of Byte;
 GraphicResources:TGraphicResourceStateView;
-GroundNumberTablePtr:Pointer;
+GroundNumberTablePtr:PGroundFrameEntries;
 TerrainPositionTables:TTerrainPositionPointers;
 TileRenderDefinitionsPtr:PTileRenderDefinitions;
 BuildingPositionsPtr:PAllocatedBuildingSpritePositions;
@@ -1170,7 +1170,7 @@ function GetViewCornerHeight(A,B:Integer):Byte;begin Marker:=$75E;GetViewCornerH
 function GetMinCellHeight(A,B:Integer):Byte;begin Marker:=$208D;GetMinCellHeight:=0;end;
 function GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight:=0;end;
 function MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;
-function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;
+function RotateTileKindAndFrame(var P:Byte;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;
 {$F-}
 """+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN|SCHIRM)\.', '', body)+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
@@ -1246,7 +1246,29 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         native_records = read_segment_fixups(native.data,native.native.segment_records[16],native.segments[16].data)
         body = routine(16, 'TryPlaceOwnedTileLine')[1]
         source = ROOT/'.scratch/g10-owner-line-test.pas'
-        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\nconst SoundRoadBuild=17;ActiveCompany=1;\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ActorUpdateFlags:packed record ActorFrameEnabled:ShortInt;RivalTaskUpdatesEnabled:Byte;end;Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;PointerInput: packed record\n    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n    ShiftBits, UnusedAfterShiftBits: Byte;\n    DragStartTerrainKind, DragStartSlopeKind: Byte;\n  end;\n\n Anchor,Marker:Word;DragPreviewActiveFlag:Byte absolute Pair634C;\nfunction CanExtendConstructionDragLine(A,B:Word):Boolean;begin Marker:=$2831;CanExtendConstructionDragLine:=False;end;\nfunction CanPlaceConstructionCrossingTile(A,B:Word):Boolean;begin Marker:=$2A82;CanPlaceConstructionCrossingTile:=False;end;\nprocedure PlaceConstructionGroundTile(A,B:Word);begin Marker:=$2B0C;end;\nfunction ReadBoundedTerrainBaseKind(A,B:Integer):Integer;begin Marker:=$3E0D;ReadBoundedTerrainBaseKind:=0;end;\nfunction ReadBoundedTerrainSlopeKind(A,B:Integer):Integer;begin Marker:=$3E8D;ReadBoundedTerrainSlopeKind:=0;end;\nfunction ReadBoundedTileOwnerId(A,B:Integer):Integer;begin Marker:=$3F15;ReadBoundedTileOwnerId:=0;end;\nprocedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\nprocedure PlaceConstructionCrossingTile(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'+body.replace('DataVal.','').replace('SOUND.','')+
+        source.write_text('unit BMATCHU;\n{$F+}\ninterface\nprocedure Run;\nimplementation\nconst SoundRoadBuild=17;ActiveCompany=1;\n'
+                          ' SlopeRisingNegX=0;SlopeRisingPosY=1;SlopeRisingPosX=2;SlopeRisingNegY=3;\n'
+                          ' ShoreTerrainKind=3;LastRiverBridgeTerrainKind=58;\n'
+                          ' FirstBridgeableRiverTerrainKind=59;LastBridgeableRiverTerrainKind=62;\n'
+                          'type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n'
+                          'var ActorUpdateFlags:packed record ActorFrameEnabled:ShortInt;RivalTaskUpdatesEnabled:Byte;end;\n'
+                          ' Gap0058:array[0..$54BB]of Byte;TileOwnerIdMap:PTileByteGrid;\n'
+                          ' Gap5518:array[0..$E2B]of Byte;DragPreviewStartX,DragPreviewStartY:Word;Pad6348:array[0..3]of Byte;\n'
+                          ' Pair634C:array[0..1]of Byte;Gap634E:array[0..$CF5]of Byte;PointerInput: packed record\n'
+                          '    MouseX, MouseY, PreviousMouseX, PreviousMouseY: Integer;\n'
+                          '    ShiftBits, UnusedAfterShiftBits: Byte;\n'
+                          '    DragStartTerrainKind, DragStartSlopeKind: Byte;\n'
+                          '  end;\n\n'
+                          ' Anchor,Marker:Word;DragPreviewActiveFlag:Byte absolute Pair634C;\n'
+                          'function CanExtendConstructionDragLine(A,B:Word):Boolean;begin Marker:=$2831;CanExtendConstructionDragLine:=False;end;\n'
+                          'function CanPlaceConstructionCrossingTile(A,B:Word):Boolean;begin Marker:=$2A82;CanPlaceConstructionCrossingTile:=False;end;\n'
+                          'procedure PlaceConstructionGroundTile(A,B:Word);begin Marker:=$2B0C;end;\n'
+                          'function ReadBoundedTerrainBaseKind(A,B:Integer):Integer;begin Marker:=$3E0D;ReadBoundedTerrainBaseKind:=0;end;\n'
+                          'function ReadBoundedTerrainSlopeKind(A,B:Integer):Integer;begin Marker:=$3E8D;ReadBoundedTerrainSlopeKind:=0;end;\n'
+                          'function ReadBoundedTileOwnerId(A,B:Integer):Integer;begin Marker:=$3F15;ReadBoundedTileOwnerId:=0;end;\n'
+                          'procedure PlaySoundEffect(A:Word);begin Marker:=$30B6;end;\n{$F-}\n'
+                          'procedure PlaceConstructionCrossingTile(A,B:Word);begin Marker:=$2E6A;end;\n{$F+}\n'
+                          + body.replace('DataVal.', '').replace('SOUND.', '').replace('MAP.', '') +
                           '\nprocedure Run;var X,Y:Byte;N:LongInt;B:Boolean;begin B:=TryPlaceOwnedTileLine(1,2,3,4,5,X,Y,N);Anchor:=Ofs(TileOwnerIdMap);end;\nend.\n')
         probes = byte_match.compile_probe(source,'g10-owner-line-test','Run;','-$S-')
         self.assertTrue(probes)
@@ -1643,7 +1665,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
             self.assertEqual(native.segments[segment].data[callee+size-3:callee+size],b'\xca'+pop.to_bytes(2,'little'))
         body = routine(1, 'procedure RunAnnualAccountingRollover;')[1]
         source = ROOT/'.scratch/g10-accounting-expiry-test.pas'
-        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\ntype TGeldmenuform=class(TForm)\n public\n  procedure RollFinanceAccountValues;\n  procedure OpenFinanceView(A:Byte);\n  procedure AddFinanceAccountValue(I:ShortInt;N:LongInt);\n end;\nprocedure Run;\nimplementation\nconst FeatureAutoFinanceDisplay=4;EconomyDifficultyEasy=0;EconomyDifficultyNormal=1;EconomyDifficultyHard=2;\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n PCalendarState=^TCalendarState;\n TCalendarState=object B:Byte;function GetYear:Word;end;\nvar GameFeatureFlags:packed record ContextHints,SoundEffects,WaveAudioAvailable,AuctionStartPrompt,AutoFinanceDisplay,Disasters:Byte;end;\n Gap0066:array[0..$25]of Byte;EconomyDifficultyBytes:Word;\n EconomyDifficulty:Word absolute EconomyDifficultyBytes;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CAHead:array[0..105]of Byte;\n RenovationPeriods:array[0..3]of Byte;PadData1200_00CATail:array[0..17]of Byte;\n Gap134A:array[0..$393F]of Byte;LodgingAccountingCursor:Pointer;\n FacilityAccountingCursor:Pointer;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$FA9]of Byte;FinanceParametersStorage:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarState;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;LodgingHeadOffset,LodgingHeadSelector:Word;\n FacilityHeadOffset,FacilityHeadSelector,Anchor,Marker:Word;\n{$F+}\nprocedure TGeldmenuform.RollFinanceAccountValues;begin Marker:=9885;end;\nprocedure TGeldmenuform.OpenFinanceView(A:Byte);begin Marker:=11025;end;\nprocedure TGeldmenuform.AddFinanceAccountValue(I:ShortInt;N:LongInt);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction TCalendarState.GetYear:Word;begin Marker:=$3AC;GetYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('WORLDOBJ.','').replace('DATEN.','').replace('DataVal.','')+
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\ntype TGeldmenuform=class(TForm)\n public\n  procedure RollFinanceAccountValues;\n  procedure OpenFinanceView(A:Byte);\n  procedure AddFinanceAccountValue(I:ShortInt;N:LongInt);\n end;\nprocedure Run;\nimplementation\nconst FeatureAutoFinanceDisplay=4;EconomyDifficultyEasy=0;EconomyDifficultyNormal=1;EconomyDifficultyHard=2;\ntype TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\n PCalendarState=^TCalendarState;\n TCalendarState=object B:Byte;function GetYear:Word;end;\nvar GameFeatureFlags:packed record\n  ContextHints,SoundEffects,WaveAudioAvailable,AuctionStartPrompt,AutoFinanceDisplay,Disasters:Byte;\n end;\n Gap0066:array[0..$25]of Byte;EconomyDifficultyBytes:Word;\n EconomyDifficulty:Word absolute EconomyDifficultyBytes;\n Gap008E:array[0..$123B]of Byte;PadData1200_00CAHead:array[0..105]of Byte;\n RenovationPeriods:array[0..3]of Byte;PadData1200_00CATail:array[0..17]of Byte;\n Gap134A:array[0..$393F]of Byte;LodgingAccountingCursor:Pointer;\n FacilityAccountingCursor:Pointer;\n Gap4C92:array[0..$881]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$FA9]of Byte;FinanceParametersStorage:array[0..23]of Byte;\n Gap64DA:array[0..$FB]of Byte;GameCalendar:PCalendarState;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..7]of Byte;LodgingHeadOffset,LodgingHeadSelector:Word;\n FacilityHeadOffset,FacilityHeadSelector,Anchor,Marker:Word;\n{$F+}\nprocedure TGeldmenuform.RollFinanceAccountValues;begin Marker:=9885;end;\nprocedure TGeldmenuform.OpenFinanceView(A:Byte);begin Marker:=11025;end;\nprocedure TGeldmenuform.AddFinanceAccountValue(I:ShortInt;N:LongInt);begin Marker:=5145;end;\nprocedure AdjustActorBalance(A:LongInt;B:Byte);begin Marker:=487;end;\nfunction TCalendarState.GetYear:Word;begin Marker:=$3AC;GetYear:=0;end;\nfunction ComputeBuildingRepairCost(A,B:Byte):LongInt;begin Marker:=$660;ComputeBuildingRepairCost:=0;end;\n{$F-}\n'+body.replace('GELDMENU.','').replace('WORLDOBJ.','').replace('DATEN.','').replace('DataVal.','')+
                           '\n{$F+}\nprocedure Run;begin RunAnnualAccountingRollover;Anchor:=Ofs(GameFeatureFlags);end;\nend.\n')
         add_finance_constants(source)
         add_region_types(source)
@@ -2107,8 +2129,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-completion-test.pas'
         scenario_consts = '\n'.join(
             line for line in (ROOT / 'src/main/DATEN.PAS').read_text().splitlines()
-            if re.match(r'^  Scenario[A-Z]\w* = ', line))
-        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nconst ActiveScenarioIndexFlag=0;\n' + scenario_consts + '\nprocedure Run;\ntype PCalendarState=^TCalendarState;\n TCalendarState=object Pad:array[0..5]of Byte;W6:Word;function GetYear:Word;end;\n TGeldmenuform=class(TForm) public function SumRecentFinanceHistory(A0:Byte):LongInt;end;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:packed record ActiveScenarioIndex:ShortInt;CheatUsed:Byte;end;Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursor:Pointer;\n LodgingReferenceCursor:Pointer;\n FacilityReferenceCursor:Pointer;\n LodgingAccountingCursor:Pointer;\n FacilityAccountingCursor:Pointer;\n PlacementValueCursor:Pointer;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n LodgingHeadOffset,LodgingHeadSelector:Word;\n FacilityHeadOffset,FacilityHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction TCalendarState.GetYear:Word;begin GetYear:=W6;end;\nfunction TGeldmenuform.SumRecentFinanceHistory(A0:Byte):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
+            if re.match(r'^  Scenario[A-Z]\w* = \d+;', line))
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nconst ActiveScenarioIndexFlag=0;\n' + scenario_consts + '\nprocedure Run;\ntype PCalendarState=^TCalendarState;\n TCalendarState=object Pad:array[0..5]of Byte;W6:Word;function GetYear:Word;end;\n TGeldmenuform=class(TForm) public function SumRecentFinanceHistory(A0:Byte):LongInt;end;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nimplementation\n type TTileByteGrid=array[0..0,0..250]of Byte;PTileByteGrid=^TTileByteGrid;\nvar ScenarioStateFlags:packed record ActiveScenarioIndex:ShortInt;CheatUsed:Byte;end;\n Gap0070:array[0..$4C0D]of Byte;\n RegionAccountingCursor:Pointer;\n LodgingReferenceCursor:Pointer;\n FacilityReferenceCursor:Pointer;\n LodgingAccountingCursor:Pointer;\n FacilityAccountingCursor:Pointer;\n PlacementValueCursor:Pointer;AccountingTotal:LongInt;\n Gap4C9A:array[0..$879]of Byte;TileOwnerIdMap:PTileByteGrid;\n Gap5518:array[0..$10BD]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n PlacementHeadOffset,PlacementHeadSelector,RegionHeadOffset,RegionHeadSelector:Word;\n LodgingHeadOffset,LodgingHeadSelector:Word;\n FacilityHeadOffset,FacilityHeadSelector:Word;\n Gap6F18:array[0..11]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction TCalendarState.GetYear:Word;begin GetYear:=W6;end;\nfunction TGeldmenuform.SumRecentFinanceHistory(A0:Byte):LongInt;begin SumRecentFinanceHistory:=0;end;\n' + '{$F-}\n' + '\n'.join(helpers) + '\n' +
                           body.replace('GELDMENU.','').replace('DataVal.','').replace('DATEN.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerWonScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         actor_status = re.search(r'  TActorStatusTable = packed record\n.*?\n  end;',
@@ -2206,8 +2228,8 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-cancellation-test.pas'
         scenario_consts = '\n'.join(
             line for line in (ROOT / 'src/main/DATEN.PAS').read_text().splitlines()
-            if re.match(r'^  Scenario[A-Z]\w* = ', line))
-        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nconst ActiveScenarioIndexFlag=0;\n' + scenario_consts + '\nprocedure Run;\ntype\n TGeldmenuform=class(TForm)\n  private Prefix:array[0..20]of Byte;FinanceAccountValues:array[$52..$6E]of LongInt;\n  public function GetFinanceAccountValue(AccountIndex:ShortInt):LongInt;\n end;\n PCalendarState=^TCalendarState;\n TCalendarState=object Pad:array[0..5]of Byte;W6:Word;function GetYear:Word;end;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nimplementation\nvar ScenarioStateFlags:packed record ActiveScenarioIndex:ShortInt;CheatUsed:Byte;end;Gap0070:array[0..$6451]of Byte;\n FinanceParametersStorage:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..$1B]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction TCalendarState.GetYear:Word;begin GetYear:=W6;end;\n' + getter + '\n{$F-}\n' + helper.replace('GELDMENU.','') + '\n' +
+            if re.match(r'^  Scenario[A-Z]\w* = \d+;', line))
+        source.write_text('unit BMATCHU;\ninterface\nuses Forms;\nconst ActiveScenarioIndexFlag=0;\n' + scenario_consts + '\nprocedure Run;\ntype\n TGeldmenuform=class(TForm)\n  private Prefix:array[0..20]of Byte;FinanceAccountValues:array[$52..$6E]of LongInt;\n  public function GetFinanceAccountValue(AccountIndex:ShortInt):LongInt;\n end;\n PCalendarState=^TCalendarState;\n TCalendarState=object Pad:array[0..5]of Byte;W6:Word;function GetYear:Word;end;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;\nimplementation\nvar ScenarioStateFlags:packed record ActiveScenarioIndex:ShortInt;CheatUsed:Byte;end;\n Gap0070:array[0..$6451]of Byte;\n FinanceParametersStorage:array[0..23]of Byte;Gap64DA:array[0..$FB]of Byte;GameCalendar:Pointer;\n Gap65DA:array[0..$929]of Byte;FinanceMenuFormPtr:Pointer;\n Gap6F08:array[0..$1B]of Byte;ActorStatusPtr:Pointer;Anchor:Word;\nfunction ComputeActorNetWorth(A0:Byte):LongInt;begin ComputeActorNetWorth:=0;end;\nfunction TCalendarState.GetYear:Word;begin GetYear:=W6;end;\n' + getter + '\n{$F-}\n' + helper.replace('GELDMENU.','') + '\n' +
                           body.replace('DataVal.','').replace('DATEN.','') + '\n{$F+}\nprocedure Run;var B:Boolean;\n'
                           'begin B:=HasPlayerLostScenario;Anchor:=Ofs(ActorStatusPtr);end;\nend.\n')
         add_actor_finance_views(source)
@@ -3010,7 +3032,7 @@ function RotateTileKindAndFrame(var P:TTileKindView;X:Byte):Byte;begin Marker:=$
         source = ROOT / '.scratch/g10-gated-total-test.pas'
         owner_color_type = source_types('DATEN', 'TOwnerColorState')
         source.write_text('unit BMATCHU;\ninterface\nconst FinanceAutoCompensationFlag=2;\nprocedure Run;\n' + declaration +
-                          '\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nimplementation\n' + owner_color_type +
+                          '\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nimplementation\ntype\n' + owner_color_type +
                           '\nvar OwnerColorState: TOwnerColorState; Anchor: Word;\n'
                           'function ComputeActorPropertyValue(A0: Byte): LongInt; begin ComputeActorPropertyValue:=0; end;\n' +
                           body + '\nprocedure Run;\nvar N:LongInt;\n'

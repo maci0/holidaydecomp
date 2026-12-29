@@ -25,7 +25,7 @@ class OverviewStateTest(unittest.TestCase):
         work = ROOT / ".scratch/overview-state-test"
         work.mkdir(parents=True, exist_ok=True)
         unit = ("unit BMATCHU;{$F+}interface\nuses Forms,WinTypes,ExtCtrls,Graphics;\ntype\n"
-                "POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;\n" + form
+                "POverviewLayerAtlasBounds=Pointer;POverviewLayoutBounds=Pointer;PHeadingCaptionLines=Pointer;\n" + form
                 + "\nvar ProbeFile:file;ProbeObj:TUebersichtsmap2;\nimplementation\n" + body + "\nend.\n")
         (work / "BMATCHU.PAS").write_text(unit)
         program = work / "PROBE.DPR"
