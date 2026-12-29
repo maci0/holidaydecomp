@@ -10,13 +10,6 @@ uses SysUtils, MMSystem, UIBASE;
 const
   SabotageEventSlotCount = 5;
   BuildingEventSlotCount = 3;
-  LowWordMask = $FFFF;
-  DefaultMessageBeep = $FFFF;
-  WaveMixFile = 1;
-  WaveMixOpenAll = 1;
-  WaveMixAll = 1;
-  WaveMixConfigChannels = 1;
-  WaveMixUseLruChannel = 2;
 type
   TBuildingEventSlot = UIBASE.TBuildingEventSlot;
   TBuildingEventSlots = UIBASE.TBuildingEventSlots;
@@ -31,24 +24,6 @@ type
   TSoundReplayDelayTable = array[1..42] of Word;
   TSoundEffectLoadedTable = array[1..42] of Boolean;
   TOverviewOutlineGeometryTable = array[0..3, 0..9] of SmallInt;
-  TWaveMixInfoBuffer = packed record
-    Size: Word;
-    VersionMajor, VersionMinor: Byte;
-    Date: array[0..11] of Char;
-    Formats: LongInt;
-  end;
-  TWaveMixConfigBuffer = packed record
-    Size: Word;
-    Flags: LongInt;
-    Channels, SamplingRate: Word;
-  end;
-  TWaveMixPlayParams = packed record
-    Size, MixSession, Channel: Word;
-    Wave: LongInt;
-    NotifyWindow: Word;
-    Flags: LongInt;
-    Loops: Word;
-  end;
 procedure QueueBuildingSpecialEvent(Position: LongInt; BuildingKind: Byte);
 procedure ReplaceActorOwnershipGridValue(OldOwner, NewOwner: Byte);
 procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);

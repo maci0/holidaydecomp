@@ -23,6 +23,35 @@ uses SysUtils, MMSystem, WinProcs, BACKGROU, DUMMY, ABRECHNE, DATEN, BAUMENU, SC
   UEMAP2;
 {$ENDIF}
 
+const
+  LowWordMask = $FFFF;
+  DefaultMessageBeep = $FFFF;
+  WaveMixFile = 1;
+  WaveMixOpenAll = 1;
+  WaveMixAll = 1;
+  WaveMixConfigChannels = 1;
+  WaveMixUseLruChannel = 2;
+
+type
+  TWaveMixInfoBuffer = packed record
+    Size: Word;
+    VersionMajor, VersionMinor: Byte;
+    Date: array[0..11] of Char;
+    Formats: LongInt;
+  end;
+  TWaveMixConfigBuffer = packed record
+    Size: Word;
+    Flags: LongInt;
+    Channels, SamplingRate: Word;
+  end;
+  TWaveMixPlayParams = packed record
+    Size, MixSession, Channel: Word;
+    Wave: LongInt;
+    NotifyWindow: Word;
+    Flags: LongInt;
+    Loops: Word;
+  end;
+
 { Native WAVEMIX imports; function names are descriptive. }
 function WaveMixActivate(Session, Active: Word): Word; far; external 'WAVEMIX' index 4;
 function WaveMixPlay(var Params: TWaveMixPlayParams): Word; far; external 'WAVEMIX' index 7;
@@ -30,8 +59,8 @@ function WaveMixFreeWave(Session: Word; Wave: LongInt): Word; far; external 'WAV
 function WaveMixCloseSession(Session: Word): Word; far; external 'WAVEMIX' index 11;
 function WaveMixFlushChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 8;
 function WaveMixCloseChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 9;
-function WaveMixGetInfo(Info: Pointer): Word; far; external 'WAVEMIX' index 14;
-function WaveMixConfigureInit(Config: Pointer): Word; far; external 'WAVEMIX' index 15;
+function WaveMixGetInfo(var Info: TWaveMixInfoBuffer): Word; far; external 'WAVEMIX' index 14;
+function WaveMixConfigureInit(var Config: TWaveMixConfigBuffer): Word; far; external 'WAVEMIX' index 15;
 function WaveMixOpenWave(Session: Word; Name: PChar; Instance, FlagsHigh, FlagsLow: Word): LongInt; far;
   external 'WAVEMIX' index 5;
 function WaveMixOpenChannel(Session, Channel, FlagsHigh, FlagsLow: Word): Word; far; external 'WAVEMIX' index 6;
@@ -196,12 +225,12 @@ begin
     FillChar(MAP.WaveEffectHandles[1], MAP.SoundEffectCount * SizeOf(LongInt), 0);
     MAP.WaveMixSession := 0;
     Info.Size := SizeOf(TWaveMixInfoBuffer);
-    if WaveMixGetInfo(@Info) <> 0 then
+    if WaveMixGetInfo(Info) <> 0 then
       MessageBeep(DefaultMessageBeep);
     Config.Size := SizeOf(TWaveMixConfigBuffer);
     Config.Flags := WaveMixConfigChannels;
     Config.Channels := 1;
-    MAP.WaveMixSession := WaveMixConfigureInit(@Config);
+    MAP.WaveMixSession := WaveMixConfigureInit(Config);
     for WaveIndex := 1 to MAP.SoundEffectCount do
     begin
       StrPCopy(@FileName[0], GetSoundEffectFilePath(Byte(WaveIndex)));
