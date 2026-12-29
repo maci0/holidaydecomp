@@ -10,10 +10,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils, UIBASE;
 
 type
-  TTileKindView = packed record
-    Kind: Byte;
-  end;
-  PTileKindView = ^TTileKindView;
   TTileRenderDefinitionView = UIBASE.TMultiTileFootprintView;
   TTileRenderDefinitions = UIBASE.TByteIndexedFootprints;
   PTileRenderDefinitions = UIBASE.PByteIndexedFootprints;
@@ -80,7 +76,7 @@ procedure DrawActiveModeButton(ButtonIndex: ShortInt);
 procedure DrawInactiveModeButtons(ButtonIndex: ShortInt);
 procedure ScrollMapView(X, Y: Integer);
 function GetViewCornerHeight(X, Y: Integer): Byte;
-function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
+function RotateTileKindAndFrame(var TileKind: Byte; Frame: Byte): Byte;
 procedure RedrawMapRect(TileX, TileY, TileWidth, TileHeight: Integer);
 function IsMapTileVisible(TileX, TileY: Integer): Boolean;
 procedure RedrawMapBetweenPoints(FirstX, FirstY, LastX, LastY: Integer);
@@ -463,131 +459,131 @@ end;
 { ADDRESS: ENGLISH 0x000a0997 }
 { ADDRESS: ERWEITERT 0x000a0997 }
 { ADDRESS: MAIN 0x000a0997 }
-function RotateTileKindAndFrame(var Tile: TTileKindView; Frame: Byte): Byte;
+function RotateTileKindAndFrame(var TileKind: Byte; Frame: Byte): Byte;
 begin
-  case Tile.Kind of
+  case TileKind of
     MAP.RiverBridgeTileKind: RotateTileKindAndFrame := FourColumnFrameRotations[MapFacing, Frame];
     MAP.BridgeSpanTileKind: RotateTileKindAndFrame := SixColumnFrameRotations[MapFacing, Frame];
     MAP.CampingSiteTileKind, MAP.KioskTileKind, MAP.PalmTreeTileKind, MAP.ConstructionSiteTileKind,
       MAP.TouristTileKind: RotateTileKindAndFrame := Frame;
   else
     RotateTileKindAndFrame :=
-      RotateTileFrameIndex(TileRenderDefinitionsPtr^[Tile.Kind].FootprintWidth,
-        TileRenderDefinitionsPtr^[Tile.Kind].FootprintHeight,
-        Frame mod TileRenderDefinitionsPtr^[Tile.Kind].FramePeriod);
+      RotateTileFrameIndex(TileRenderDefinitionsPtr^[TileKind].FootprintWidth,
+        TileRenderDefinitionsPtr^[TileKind].FootprintHeight,
+        Frame mod TileRenderDefinitionsPtr^[TileKind].FramePeriod);
     case MapFacing of
-      1, 3: Tile.Kind := TileRenderDefinitionsPtr^[Tile.Kind].QuarterTurnKindByte;
+      1, 3: TileKind := TileRenderDefinitionsPtr^[TileKind].QuarterTurnKindByte;
     end;
     case MapFacing of
       { kept: this label order is the native compare order; sorting the labels changes the generated code. }
       2, 1:
-        case Tile.Kind of
-          40: Tile.Kind := 81;
-          44: Tile.Kind := 83;
-          48: Tile.Kind := 85;
+        case TileKind of
+          40: TileKind := 81;
+          44: TileKind := 83;
+          48: TileKind := 85;
         end;
     end;
     case MapFacing of
       2, 3:
-        case Tile.Kind of
-          41: Tile.Kind := 82;
-          45: Tile.Kind := 84;
-          49: Tile.Kind := 86;
+        case TileKind of
+          41: TileKind := 82;
+          45: TileKind := 84;
+          49: TileKind := 86;
         end;
     end;
     case MapFacing of
       2:
-        case Tile.Kind of
-          88: Tile.Kind := 90;
-          89: Tile.Kind := 91;
-          90: Tile.Kind := 88;
-          91: Tile.Kind := 89;
-          92: Tile.Kind := 94;
-          93: Tile.Kind := 95;
-          94: Tile.Kind := 92;
-          95: Tile.Kind := 93;
-          96: Tile.Kind := 98;
-          97: Tile.Kind := 99;
-          98: Tile.Kind := 96;
-          99: Tile.Kind := 97;
-          100: Tile.Kind := 102;
-          101: Tile.Kind := 103;
-          102: Tile.Kind := 100;
-          103: Tile.Kind := 101;
-          104: Tile.Kind := 106;
-          105: Tile.Kind := 107;
-          106: Tile.Kind := 104;
-          107: Tile.Kind := 105;
-          113: Tile.Kind := 115;
-          114: Tile.Kind := 116;
-          115: Tile.Kind := 113;
-          116: Tile.Kind := 114;
-          117: Tile.Kind := 119;
-          118: Tile.Kind := 120;
-          119: Tile.Kind := 117;
-          120: Tile.Kind := 118;
+        case TileKind of
+          88: TileKind := 90;
+          89: TileKind := 91;
+          90: TileKind := 88;
+          91: TileKind := 89;
+          92: TileKind := 94;
+          93: TileKind := 95;
+          94: TileKind := 92;
+          95: TileKind := 93;
+          96: TileKind := 98;
+          97: TileKind := 99;
+          98: TileKind := 96;
+          99: TileKind := 97;
+          100: TileKind := 102;
+          101: TileKind := 103;
+          102: TileKind := 100;
+          103: TileKind := 101;
+          104: TileKind := 106;
+          105: TileKind := 107;
+          106: TileKind := 104;
+          107: TileKind := 105;
+          113: TileKind := 115;
+          114: TileKind := 116;
+          115: TileKind := 113;
+          116: TileKind := 114;
+          117: TileKind := 119;
+          118: TileKind := 120;
+          119: TileKind := 117;
+          120: TileKind := 118;
         end;
       3:
-        case Tile.Kind of
-          88: Tile.Kind := 91;
-          89: Tile.Kind := 88;
-          90: Tile.Kind := 89;
-          91: Tile.Kind := 90;
-          92: Tile.Kind := 95;
-          93: Tile.Kind := 92;
-          94: Tile.Kind := 93;
-          95: Tile.Kind := 94;
-          96: Tile.Kind := 99;
-          97: Tile.Kind := 96;
-          98: Tile.Kind := 97;
-          99: Tile.Kind := 98;
-          100: Tile.Kind := 103;
-          101: Tile.Kind := 100;
-          102: Tile.Kind := 101;
-          103: Tile.Kind := 102;
-          104: Tile.Kind := 107;
-          105: Tile.Kind := 104;
-          106: Tile.Kind := 105;
-          107: Tile.Kind := 106;
-          113: Tile.Kind := 116;
-          114: Tile.Kind := 113;
-          115: Tile.Kind := 114;
-          116: Tile.Kind := 115;
-          117: Tile.Kind := 120;
-          118: Tile.Kind := 117;
-          119: Tile.Kind := 118;
-          120: Tile.Kind := 119;
+        case TileKind of
+          88: TileKind := 91;
+          89: TileKind := 88;
+          90: TileKind := 89;
+          91: TileKind := 90;
+          92: TileKind := 95;
+          93: TileKind := 92;
+          94: TileKind := 93;
+          95: TileKind := 94;
+          96: TileKind := 99;
+          97: TileKind := 96;
+          98: TileKind := 97;
+          99: TileKind := 98;
+          100: TileKind := 103;
+          101: TileKind := 100;
+          102: TileKind := 101;
+          103: TileKind := 102;
+          104: TileKind := 107;
+          105: TileKind := 104;
+          106: TileKind := 105;
+          107: TileKind := 106;
+          113: TileKind := 116;
+          114: TileKind := 113;
+          115: TileKind := 114;
+          116: TileKind := 115;
+          117: TileKind := 120;
+          118: TileKind := 117;
+          119: TileKind := 118;
+          120: TileKind := 119;
         end;
       1:
-        case Tile.Kind of
-          88: Tile.Kind := 89;
-          89: Tile.Kind := 90;
-          90: Tile.Kind := 91;
-          91: Tile.Kind := 88;
-          92: Tile.Kind := 93;
-          93: Tile.Kind := 94;
-          94: Tile.Kind := 95;
-          95: Tile.Kind := 92;
-          96: Tile.Kind := 97;
-          97: Tile.Kind := 98;
-          98: Tile.Kind := 99;
-          99: Tile.Kind := 96;
-          100: Tile.Kind := 101;
-          101: Tile.Kind := 102;
-          102: Tile.Kind := 103;
-          103: Tile.Kind := 100;
-          104: Tile.Kind := 105;
-          105: Tile.Kind := 106;
-          106: Tile.Kind := 107;
-          107: Tile.Kind := 104;
-          113: Tile.Kind := 114;
-          114: Tile.Kind := 115;
-          115: Tile.Kind := 116;
-          116: Tile.Kind := 113;
-          117: Tile.Kind := 118;
-          118: Tile.Kind := 119;
-          119: Tile.Kind := 120;
-          120: Tile.Kind := 117;
+        case TileKind of
+          88: TileKind := 89;
+          89: TileKind := 90;
+          90: TileKind := 91;
+          91: TileKind := 88;
+          92: TileKind := 93;
+          93: TileKind := 94;
+          94: TileKind := 95;
+          95: TileKind := 92;
+          96: TileKind := 97;
+          97: TileKind := 98;
+          98: TileKind := 99;
+          99: TileKind := 96;
+          100: TileKind := 101;
+          101: TileKind := 102;
+          102: TileKind := 103;
+          103: TileKind := 100;
+          104: TileKind := 105;
+          105: TileKind := 106;
+          106: TileKind := 107;
+          107: TileKind := 104;
+          113: TileKind := 114;
+          114: TileKind := 115;
+          115: TileKind := 116;
+          116: TileKind := 113;
+          117: TileKind := 118;
+          118: TileKind := 119;
+          119: TileKind := 120;
+          120: TileKind := 117;
         end;
     end;
   end;
@@ -797,7 +793,7 @@ begin
           HasObject := True;
           ObjectIndex :=
             TileRenderDefinitionsPtr^[R.StructureKind].FirstObjectIndex +
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.StructureKind)^, R.TileVariant)) mod
+            Integer(RotateTileKindAndFrame(R.StructureKind, R.TileVariant)) mod
             TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
           if BuildingPositionsPtr^[ObjectIndex].Ground = 1 then
             AllowGround := True
@@ -1045,7 +1041,7 @@ begin
           R.ObjectElevation := GetMaxCellHeight(R.WorldX, R.WorldY);
           SpriteDescriptorIndex :=
             TileRenderDefinitionsPtr^[R.StructureKind].FirstObjectIndex +
-            Integer(RotateTileKindAndFrame(PTileKindView(@R.StructureKind)^, R.TileVariant)) mod
+            Integer(RotateTileKindAndFrame(R.StructureKind, R.TileVariant)) mod
             TileRenderDefinitionsPtr^[R.StructureKind].FramePeriod;
           ElevationPixelOffset := R.ObjectElevation * 9 + BuildingPositionsPtr^[SpriteDescriptorIndex].Top;
           R.DestinationY := R.ScreenY - ElevationPixelOffset;
@@ -1225,7 +1221,7 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
   begin
     Result := MaxInt32(DATEN.ConstructionPreviewSprites.HeightBias, 32);
     if Kind = EmptyStructureTileKind then Exit;
-    Variant := RotateTileKindAndFrame(PTileKindView(@Kind)^, Variant);
+    Variant := RotateTileKindAndFrame(Kind, Variant);
     Picture := @BuildingPositionsPtr^[TileRenderDefinitionsPtr^[Kind].FirstObjectIndex +
       Variant mod TileRenderDefinitionsPtr^[Kind].FramePeriod];
     Result := MaxInt32(Result, Picture^.Top);

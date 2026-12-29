@@ -1756,7 +1756,7 @@ begin
             SpriteRenderState.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
             if SpriteRenderState.Kind < 254 then
             begin
-              Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@SpriteRenderState.Kind)^,
+              Frame := DARSTELL.RotateTileKindAndFrame(SpriteRenderState.Kind,
                 DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
               SpriteRenderState.Pattern := MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FirstObjectIndex +
                 Frame mod MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FramePeriod;
@@ -1873,7 +1873,7 @@ begin
           SpriteRenderState.Kind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
           if SpriteRenderState.Kind < 254 then
           begin
-            Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@SpriteRenderState.Kind)^,
+            Frame := DARSTELL.RotateTileKindAndFrame(SpriteRenderState.Kind,
               DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
             SpriteRenderState.Pattern := MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FirstObjectIndex +
               Frame mod MAP.TileRenderDefinitionsPtr^[SpriteRenderState.Kind].FramePeriod;

@@ -509,7 +509,7 @@ begin
         OccKind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
         if OccKind < FirstNonStructureTileKind then
         begin
-          Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@OccKind)^,
+          Frame := DARSTELL.RotateTileKindAndFrame(OccKind,
             DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
           Pattern := MAP.TileRenderDefinitionsPtr^[OccKind].FirstObjectIndex +
             Frame mod MAP.TileRenderDefinitionsPtr^[OccKind].FramePeriod;
@@ -541,7 +541,7 @@ begin
       OccKind := DUMMY.ReadBoundedStructureTileKind(SampleX, SampleY);
       if OccKind < FirstNonStructureTileKind then
       begin
-        Frame := DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@OccKind)^,
+        Frame := DARSTELL.RotateTileKindAndFrame(OccKind,
           DUMMY.ReadBoundedTileVisualVariant(SampleX, SampleY));
         Pattern := MAP.TileRenderDefinitionsPtr^[OccKind].FirstObjectIndex +
           Frame mod MAP.TileRenderDefinitionsPtr^[OccKind].FramePeriod;

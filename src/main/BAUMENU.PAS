@@ -527,7 +527,7 @@ begin
   DestinationDC := Baumenuebild.Canvas.Handle;
 {$ENDIF}
   Kind := MAP.SelectedConstructionKindByte;
-  DARSTELL.RotateTileKindAndFrame(DARSTELL.PTileKindView(@Kind)^, 0);
+  DARSTELL.RotateTileKindAndFrame(Kind, 0);
   FirstTile := Word(MAP.TileRenderDefinitionsPtr^[Kind].FirstObjectIndex);
   { kept: VariantSpan is not read; dropping the store changes the generated code. }
   VariantSpan := Word(MAP.TileRenderDefinitionsPtr^[Kind].VariantSpan);

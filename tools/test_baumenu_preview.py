@@ -53,11 +53,8 @@ class BaumenuPreviewTest(unittest.TestCase):
                                       "  PAllocatedBuildingSpritePositions = MAP.PAllocatedBuildingSpritePositions;\n" + clamp.splitlines()[0]
                                       + "\nprocedure CacheBitmapCanvasHandles;\nimplementation\nprocedure CacheBitmapCanvasHandles;begin end;\n" + clamp + "\nend.\n")
         draw = (ROOT / "src/main/DARSTELL.PAS").read_text()
-        record_start = draw.index("  TTileKindView = packed record")
-        record_end = draw.index("\n", draw.index("  PTileKindView =", record_start))
         normalize = next(line for line in draw.splitlines() if line.startswith("function RotateTileKindAndFrame("))
-        (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\ntype\n"
-                                          + draw[record_start:record_end] + "\n" + normalize
+        (work / "DARSTELL.PAS").write_text("unit DARSTELL;{$F+}interface\n" + normalize
                                           + "\nimplementation\n" + normalize + "begin RotateTileKindAndFrame:=0;end;\nend.\n")
         program = work / "PROBE.DPR"
         program.write_text("program PROBE;uses BMATCHU,MAP;begin\n"
