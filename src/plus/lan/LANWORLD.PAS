@@ -202,12 +202,6 @@ var
   CoveredCells: TLanCells;
   CoveredCount: Integer;
   ListedRegions: array[0..High(SmallInt)] of Boolean;
-  PlacementHead: PPlacementNode absolute MAP.PlacementHeadOffset;
-  LodgingHead: PLodgingNode absolute MAP.LodgingHeadOffset;
-  FacilityHead: PFacilityNode absolute MAP.FacilityHeadOffset;
-  RegionHead: PRegionState absolute MAP.RegionHeadOffset;
-  PlacementRules: GFX.PPlacementTileRuleTable absolute MAP.BuildingAttributesPtr;
-  Footprints: GFX.PFootprintViews absolute MAP.TileRenderDefinitionsPtr;
 
 { The visible figures as they stand on a map that faces north. Turning the map works out the place on the tile and the
   picture of some kinds, so those are left out. }
@@ -284,7 +278,7 @@ end;
 procedure CaptureRules(var Rules: TWorldRules);
 begin
   Rules.Prices := GFX.PBuildingPriceTable(BuildingPricesPtr)^;
-  Rules.Buildings := PlacementRules^;
+  Rules.Buildings := GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^;
   Rules.Finance := FinanceTerms;
   Rules.RaiseToOne := TerrainRaiseToOneCost;
   Rules.RaiseAboveOne := TerrainRaiseAboveOneCost;
@@ -362,7 +356,7 @@ begin
   Result := False;
   if (Rules.CurrencyFactor < 1) or (Rules.CurrencyFactor > LargestCurrencyFactor) or (Rules.StatisticsDivisor < 1) then Exit;
   for Kind := 0 to LastBuildingKind do
-    with PlacementRules^[Kind] do
+    with MAP.BuildingAttributesPtr^[Kind] do
       if (Rules.Buildings[Kind].ClassID <> ClassID) or
         (Rules.Buildings[Kind].BuildChoiceExclusionCode <> BuildChoiceExclusionCode) or
         (Rules.Buildings[Kind].TerrainPlacementRule <> TerrainPlacementRule) or
@@ -379,7 +373,7 @@ end;
 procedure ApplyRules(const Rules: TWorldRules);
 begin
   GFX.PBuildingPriceTable(BuildingPricesPtr)^ := Rules.Prices;
-  PlacementRules^ := Rules.Buildings;
+  GFX.PPlacementTileRuleTable(MAP.BuildingAttributesPtr)^ := Rules.Buildings;
   FinanceTerms := Rules.Finance;
   TerrainRaiseToOneCost := Rules.RaiseToOne;
   TerrainRaiseAboveOneCost := Rules.RaiseAboveOne;
@@ -501,7 +495,7 @@ begin
       SetLength(Lists[List], 1 + 2 * Counts[List] * LanRecordBytes[List]);
     World.Lists[List] := Pointer(Lists[List]);
   end;
-  Placement := PlacementHead;
+  Placement := MAP.PlacementHeadOffset;
   for I := 0 to Integer(Header.PlacementCount) - 1 do
     with TPlacements(Pointer(World.Lists[llPlacements])^)[I] do
     begin
@@ -512,7 +506,7 @@ begin
       Category := Placement^.CategoryIndex;
       Placement := Placement^.Next;
     end;
-  Lodging := LodgingHead;
+  Lodging := MAP.LodgingHeadOffset;
   for I := 0 to Integer(Header.LodgingCount) - 1 do
     with TBuildings(Pointer(World.Lists[llLodgings])^)[I] do
     begin
@@ -527,7 +521,7 @@ begin
       ValueScore := Lodging^.ValueRatioScore;
       Lodging := Lodging^.Next;
     end;
-  Facility := FacilityHead;
+  Facility := MAP.FacilityHeadOffset;
   for I := 0 to Integer(Header.FacilityCount) - 1 do
     with TBuildings(Pointer(World.Lists[llFacilities])^)[I] do
     begin
@@ -542,7 +536,7 @@ begin
       ValueScore := Facility^.ValueRatioScore;
       Facility := Facility^.Next;
     end;
-  Region := RegionHead;
+  Region := MAP.RegionHeadOffset;
   for I := 0 to Integer(Header.RegionCount) - 1 do
     with TRegions(Pointer(World.Lists[llRegions])^)[I] do
     begin
@@ -573,26 +567,26 @@ var
   procedure Check(Kind: Byte);
   begin
     if (Kind <= LastBuildingKind) and
-      (PlacementRules^[Kind].BuildChoiceExclusionCode = 1) then
+      (MAP.BuildingAttributesPtr^[Kind].BuildChoiceExclusionCode = 1) then
       Menu.RemoveBuildMenuChoice(Kind);
   end;
 
 begin
   Menu := BAUMENU.TBaumenue(BuildMenuFormPtr);
   Before := Choices;
-  Placement := PlacementHead;
+  Placement := MAP.PlacementHeadOffset;
   while Placement <> nil do
   begin
     Check(Placement^.Kind);
     Placement := Placement^.Next;
   end;
-  Lodging := LodgingHead;
+  Lodging := MAP.LodgingHeadOffset;
   while Lodging <> nil do
   begin
     Check(Lodging^.Kind);
     Lodging := Lodging^.Next;
   end;
-  Facility := FacilityHead;
+  Facility := MAP.FacilityHeadOffset;
   while Facility <> nil do
   begin
     Check(Facility^.Kind);
@@ -850,7 +844,8 @@ begin
         Exit;
       end;
       StructKind := StructureTileKindMap^[Parts[fpTileX], Parts[fpTileY]];
-      if (Footprints^[StructKind].VariantSpan = 0) or (Footprints^[StructKind].Width = 0) then
+      if (MAP.TileRenderDefinitionsPtr^[StructKind].VariantSpan = 0) or
+        (MAP.TileRenderDefinitionsPtr^[StructKind].Width = 0) then
       begin
         Result := False;
         Exit;
@@ -994,7 +989,7 @@ begin
       not (Ord(New[lgStructure][ChangedCells[I]]) in DATEN.TerrainDisplayStructureKinds) then Continue;
     { The dust of a building covers all of it. }
     if (Old = ConstructionSiteTileKind) or (TileVisualVariantMap^[X, Y] mod
-      Footprints^[Old].VariantSpan = 0) then
+      MAP.TileRenderDefinitionsPtr^[Old].VariantSpan = 0) then
     begin
       ANIM.ClearTileActorsAndSpawnDemolition(Y, X);
       Dust := True;
@@ -1064,7 +1059,7 @@ var
   begin
     Result := (Kind >= 0) and (Kind <= LastBuildingKind);
     if Result then
-      with Footprints^[Kind] do
+      with MAP.TileRenderDefinitionsPtr^[Kind] do
         Result := (Width > 0) and (Height > 0) and (FramePeriod > 0) and (VariantSpan > 0);
   end;
 
@@ -1084,7 +1079,7 @@ var
     if Kind <> MAP.EmptyStructureTileKind then
     begin
       if not ValidBuilding(Kind) then Exit;
-      Period := Footprints^[Kind].FramePeriod;
+      Period := MAP.TileRenderDefinitionsPtr^[Kind].FramePeriod;
     end;
     if (Ground < FirstRoadTerrainKind) or (Ground >= FirstBridgeSpanTerrainKind) then
     begin
@@ -1123,7 +1118,7 @@ var
     begin
       if (X > LastMapTileIndex) or (Y > LastMapTileIndex) or not ValidBuilding(Kind) then Exit;
       if (Grids^.Structure[X, Y] <> Kind) or (Coverage[X, Y] <> 0) then Exit;
-      ClassId := PlacementRules^[Kind].ClassID;
+      ClassId := MAP.BuildingAttributesPtr^[Kind].ClassID;
       if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
       ClassId := ClassCategories[ClassId];
       if IsFacility then Result := (ClassId in [1, 2]) and (Count >= 0) and (Count <= 255)
@@ -1228,8 +1223,8 @@ begin
     for I := 0 to Integer(IncomingHeader^.PlacementCount) - 1 do
     begin
       if not ValidBuilding(PlacementData^[I].Kind) then Exit;
-      Width := Footprints^[PlacementData^[I].Kind].Width;
-      Height := Footprints^[PlacementData^[I].Kind].Height;
+      Width := MAP.TileRenderDefinitionsPtr^[PlacementData^[I].Kind].Width;
+      Height := MAP.TileRenderDefinitionsPtr^[PlacementData^[I].Kind].Height;
       if (Integer(PlacementData^[I].X) + Width - 1 > LastMapTileIndex) or
         (Integer(PlacementData^[I].Y) + Height - 1 > LastMapTileIndex) then Exit;
       for X := PlacementData^[I].X to Integer(PlacementData^[I].X) + Width - 1 do
@@ -1263,10 +1258,10 @@ begin
         if Coverage[X, Y] <> 1 then Exit;
         Continue;
       end;
-      ClassId := PlacementRules^[Kind].ClassID;
+      ClassId := MAP.BuildingAttributesPtr^[Kind].ClassID;
       if (ClassId < Low(ClassCategories)) or (ClassId > High(ClassCategories)) then Exit;
       if not (ClassCategories[ClassId] in [0, 1, 2]) then Continue;
-      with Footprints^[Kind] do
+      with MAP.TileRenderDefinitionsPtr^[Kind] do
       begin
         CellOffset := Grids^.Variant[X, Y] mod VariantSpan;
         OriginX := X - (CellOffset mod Width);
@@ -1350,10 +1345,10 @@ begin
       FreeLodgingList;
       FreeFacilityList;
       FreePlacementList;
-      RegionHead := Regions;
-      LodgingHead := LodgingList;
-      FacilityHead := FacilityList;
-      PlacementHead := Placements;
+      MAP.RegionHeadOffset := Regions;
+      MAP.LodgingHeadOffset := LodgingList;
+      MAP.FacilityHeadOffset := FacilityList;
+      MAP.PlacementHeadOffset := Placements;
       Regions := nil;
       LodgingList := nil;
       FacilityList := nil;
@@ -1392,26 +1387,26 @@ begin
 
   if SameKeys then
   begin
-    Placement := PlacementHead;
+    Placement := MAP.PlacementHeadOffset;
     for I := 0 to Integer(IncomingHeader^.PlacementCount) - 1 do
     begin
       Placement^.TicksRemaining := PlacementData^[I].Ticks;
       Placement^.CategoryIndex := PlacementData^[I].Category;
       Placement := Placement^.Next;
     end;
-    Lodging := LodgingHead;
+    Lodging := MAP.LodgingHeadOffset;
     for I := 0 to Integer(IncomingHeader^.LodgingCount) - 1 do
     begin
       FillLodging(Lodging^, LodgingData^[I]);
       Lodging := Lodging^.Next;
     end;
-    Facility := FacilityHead;
+    Facility := MAP.FacilityHeadOffset;
     for I := 0 to Integer(IncomingHeader^.FacilityCount) - 1 do
     begin
       FillFacility(Facility^, FacilityData^[I]);
       Facility := Facility^.Next;
     end;
-    Region := RegionHead;
+    Region := MAP.RegionHeadOffset;
     for I := 0 to Integer(IncomingHeader^.RegionCount) - 1 do
     begin
       FillRegion(Region^, RegionData^[I]);
