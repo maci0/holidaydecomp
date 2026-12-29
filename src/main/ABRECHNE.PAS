@@ -327,10 +327,10 @@ begin
   if LanMatch then
   begin
     if LanCoop then
-      LanOutcome := DecideCoopOutcome(PCalendarState(GameCalendar)^.GetYear, ComputeActorNetWorth(1),
+      LanOutcome := DecideCoopOutcome(Calendar^.GetYear, ComputeActorNetWorth(1),
         RichestRivalWorth, MAP.FinanceTerms.LoanLimit, GELDMENU.LanPreviousFinanceTotal(1))
     else
-      LanOutcome := DecideLanOutcome(PCalendarState(GameCalendar)^.GetYear,
+      LanOutcome := DecideLanOutcome(Calendar^.GetYear,
         ComputeActorNetWorth(1), ComputeActorNetWorth(2), MAP.FinanceTerms.LoanLimit,
         GELDMENU.LanPreviousFinanceTotal(1), GELDMENU.LanPreviousFinanceTotal(2));
     if LanOutcome <> LanInProgress then LANGAME.ShowLanOutcome;
@@ -2087,20 +2087,20 @@ procedure DispatchAccountingTick;
 {$F+}
 
 begin
-  if PCalendarState(GameCalendar)^.GetDay <> AccountingDayMark then
+  if Calendar^.GetDay <> AccountingDayMark then
   begin
     AdvancePlacementCountdowns;
-    AccountingDayMark := PCalendarState(GameCalendar)^.GetDay;
+    AccountingDayMark := Calendar^.GetDay;
   end
   else
   begin
     Inc(AccountingTick);
-    if (AccountingTick > 12) and (PCalendarState(GameCalendar)^.GetDay = 1) then
+    if (AccountingTick > 12) and (Calendar^.GetDay = 1) then
     begin
       AccountingTick := 0;
-      if PCalendarState(GameCalendar)^.GetMonth = 1 then RunAnnualAccountingRollover;
+      if Calendar^.GetMonth = 1 then RunAnnualAccountingRollover;
     end;
-    if (PCalendarState(GameCalendar)^.GetMonth = 1) and (AccountingTick = 5) then CheckScenarioOutcome;
+    if (Calendar^.GetMonth = 1) and (AccountingTick = 5) then CheckScenarioOutcome;
     RunAccountingPhase(Word(AccountingTick));
   end;
 end;

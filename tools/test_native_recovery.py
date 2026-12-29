@@ -628,7 +628,7 @@ def _linked_symbols():
             assert declaration is not None
             prefix = '\nbegin\n  if (ActorIndex >=' if name == 'ComputeActorAuctionBidLimit' else f'\n{declaration[1]}begin\n'
             if name == 'DispatchAccountingTick':
-                prefix = '\nbegin\n  if PCalendarState(GameCalendar)^.GetDay'
+                prefix = '\nbegin\n  if Calendar^.GetDay'
             begin = source.index(prefix, implementation + declaration.start()) + 1
             line = source[:begin].count('\n') + 1
             if name == 'TCalendarState.Initialize':

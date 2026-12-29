@@ -85,7 +85,7 @@ begin
   GetMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   GetMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   GetMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
-  GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
+  GetMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundFrameEntries));
   GetMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   GetMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
   GetMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(MAP.TRiverPositionTable));
@@ -133,7 +133,7 @@ begin
   FreeMem(MAP.BuildingPositionsPtr, SizeOf(TAllocatedBuildingSpritePositions));
   FreeMem(MAP.TileRenderDefinitionsPtr, SizeOf(TAllocatedFootprintTable));
   FreeMem(MAP.GraphicResources.GroundPositionsPtr, SizeOf(MAP.TGroundPositionTable));
-  FreeMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundNumberWords));
+  FreeMem(MAP.GroundNumberTablePtr, SizeOf(MAP.TGroundFrameEntries));
   FreeMem(MAP.GraphicResources.GraphicPositionsPtr, SizeOf(MAP.TGraphicPositionTable));
   FreeMem(MAP.TerrainPositionTables.RoadPositionsPtr, SizeOf(MAP.TRoadPositionTable));
   FreeMem(MAP.TerrainPositionTables.RiverPositionsPtr, SizeOf(MAP.TRiverPositionTable));

@@ -145,7 +145,6 @@ var
 {$IFDEF PLUS}
   VideoDestination: TRect;
 {$ENDIF}
-  InfoBox: TForm absolute MAP.InfoBoxFormPtr;
 begin
   if TV.Visible then
   begin
@@ -160,7 +159,7 @@ begin
     MAP.NewsPlaybackPhase := NewsPlaybackVideoPlaying;
     TV.Panel1.Height := 0;
     TV.Panel1.Show;
-    InfoBox.SetFocus;
+    MAP.InfoBoxFormPtr.SetFocus;
 {$IFDEF PLUS}
     TV.Panel1.Left := 9 * UIScale;
     TV.Panel1.Top := 25 * UIScale;

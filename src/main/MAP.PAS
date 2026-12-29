@@ -498,8 +498,6 @@ type
   PRoadPositionTable = UIBASE.PRoadSpritePositions;
   TRiverPositionTable = UIBASE.TRiverSpritePositions;
   PRiverPositionTable = UIBASE.PRiverSpritePositions;
-  TGroundNumberWords = array[0..94, 0..1] of Word;
-  PGroundNumberWords = ^TGroundNumberWords;
   TGroundFrameEntries = array[0..94] of TGroundFrameEntry;
   PGroundFrameEntries = ^TGroundFrameEntries;
   TLocalWordGrid = array[-50..50, -50..50] of Word;
@@ -764,8 +762,7 @@ const
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
   RiverPositionTableSizeCheck = 1 div Ord(SizeOf(TRiverPositionTable) = 480);
   ActorSortEntriesSizeCheck = 1 div Ord(SizeOf(TActorSortEntries) = 9612);
-  GroundNumberWordsSizeCheck = 1 div Ord(SizeOf(TGroundNumberWords) = 380);
-  GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = SizeOf(TGroundNumberWords));
+  GroundFrameEntriesSizeCheck = 1 div Ord(SizeOf(TGroundFrameEntries) = 380);
   IsometricCoordinateGridSizeCheck = 1 div Ord(SizeOf(TIsometricCoordinateGrid) = 2684);
   FileMenuStorageSizeCheck = 1 div Ord(SizeOf(TFileMenuStorageView) = 18);
   SharedBitmapStorageSizeCheck = 1 div Ord(SizeOf(TSharedBitmapSlots) = 70 + (SizeOf(HDC) - SizeOf(Word)));

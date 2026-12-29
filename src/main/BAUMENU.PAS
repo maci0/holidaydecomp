@@ -244,9 +244,9 @@ begin
   begin
     PressedControl := BuildCtrlTitleBar;
     WinProcs.GetCursorPos(MAP.WindowDragOffset);
-    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - TBaumenue(MAP.BuildMenuFormPtr).Left;
-    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - TBaumenue(MAP.BuildMenuFormPtr).Top;
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
+    MAP.WindowDragOffset.X := MAP.WindowDragOffset.X - MAP.BuildMenuFormPtr.Left;
+    MAP.WindowDragOffset.Y := MAP.WindowDragOffset.Y - MAP.BuildMenuFormPtr.Top;
+    MAP.BuildMenuFormPtr.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     TitleDoubleClick := Byte(ssDouble in Shift);
   end;
 end;
@@ -342,7 +342,7 @@ begin
     end;
   end;
   if (PressedControl = BuildCtrlTitleBar) and (TitleDoubleClick = 0) then
-    TBaumenue(MAP.BuildMenuFormPtr).ClientHeight :=
+    MAP.BuildMenuFormPtr.ClientHeight :=
 {$IFDEF PLUS}
       Baumenuebild.Height;
 {$ELSE}

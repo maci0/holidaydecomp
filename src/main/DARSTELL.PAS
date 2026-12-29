@@ -25,10 +25,6 @@ type
   PSlopeRotationRows = UIBASE.PSlopeRotationRows;
   PRiverRotations = UIBASE.PRiverRotations;
   PRoadRotations = UIBASE.PRoadRotations;
-  TTerrainSprites = packed record
-    Road: PRoadSpritePositions;
-    River: PRiverSpritePositions;
-  end;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;

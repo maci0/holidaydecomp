@@ -1957,10 +1957,10 @@ begin
 {$IFDEF PLUS}
     PanOverviewMap(X - MapImageWidth div 2, Y - MapImageHeight div 2);
 {$ELSE}
-    PanAnchorX := TUebersichtsmap2(MAP.OverviewMapFormPtr).Left + MapBild.Left +
+    PanAnchorX := MAP.OverviewMapFormPtr.Left + MapBild.Left +
       (Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlMap].Right) -
         Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlMap].Left)) div 2;
-    PanAnchorY := TUebersichtsmap2(MAP.OverviewMapFormPtr).Top + MapBild.Top +
+    PanAnchorY := MAP.OverviewMapFormPtr.Top + MapBild.Top +
       (Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlMap].Bottom) -
         Integer(LayoutControlBounds^[LayoutIndex, OverviewCtrlMap].Top)) div 2;
     WinProcs.GetCursorPos(CursorPos);
@@ -2059,9 +2059,9 @@ begin
   begin
     PressedControl := OverviewCtrlHeading;
     WinProcs.GetCursorPos(HeadingDragOffset);
-    HeadingDragOffset.X := HeadingDragOffset.X - TUebersichtsmap2(MAP.OverviewMapFormPtr).Left;
-    HeadingDragOffset.Y := HeadingDragOffset.Y - TUebersichtsmap2(MAP.OverviewMapFormPtr).Top;
-    TUebersichtsmap2(MAP.OverviewMapFormPtr).ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
+    HeadingDragOffset.X := HeadingDragOffset.X - MAP.OverviewMapFormPtr.Left;
+    HeadingDragOffset.Y := HeadingDragOffset.Y - MAP.OverviewMapFormPtr.Top;
+    MAP.OverviewMapFormPtr.ClientHeight := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     HeadingDoubleClick := Byte(ssDouble in Shift);
   end;
 end;

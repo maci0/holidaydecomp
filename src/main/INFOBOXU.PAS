@@ -1196,7 +1196,7 @@ end;
 { ADDRESS: MAIN 0x0007284b }
 procedure TInfobox2.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if TFernseher(MAP.MonitorFormPtr).Visible then
+  if MAP.MonitorFormPtr.Visible then
     TFernseher(MAP.MonitorFormPtr).FormKeyDown(Sender, Key, Shift)
   else if (Byte(Shift) = 0) or (Byte(Shift) = 1) then
     case Key of

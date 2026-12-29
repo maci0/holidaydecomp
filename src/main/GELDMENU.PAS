@@ -11,8 +11,8 @@ uses WinTypes, ExtCtrls, Graphics, Controls, Forms, Classes, SysUtils, DATEN, UI
 const
   FinanceFirstLabelIndex = 28;
   FinanceLastLabelIndex = 52;
-  FinanceMode0Bitmap = 1;
-  FinanceMode1Bitmap = 2;
+  FinanceAccountsBitmap = 1;
+  FinanceBalanceBitmap = 2;
   FinanceOtherModeBitmap = 3;
   FinanceMenuBitmap = 4;
   FinanceHeadingBitmap = 5;
@@ -261,7 +261,7 @@ begin
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
   FinanceMenuForm.FinanceValueCaption.RestoreBackground(
     FinanceMenuForm.BildImage,
-    FinanceMenuForm.FinanceBitmaps[FinanceMode0Bitmap]);
+    FinanceMenuForm.FinanceBitmaps[FinanceAccountsBitmap]);
   FinanceMenuForm.FinanceValueCaption.Draw(
     FinanceMenuForm.BildImage);
 end;
@@ -619,8 +619,8 @@ begin
   if (ItemIndex >= FinanceItemBodyBackground) and (ItemIndex <= FinanceItemBoundsCount - 1) then
   begin
     case FinanceViewMode of
-      FinanceViewAccounts: SelectBitmap := FinanceBitmaps[FinanceMode0Bitmap];
-      FinanceViewBalance: SelectBitmap := FinanceBitmaps[FinanceMode1Bitmap];
+      FinanceViewAccounts: SelectBitmap := FinanceBitmaps[FinanceAccountsBitmap];
+      FinanceViewBalance: SelectBitmap := FinanceBitmaps[FinanceBalanceBitmap];
     else
       SelectBitmap := FinanceBitmaps[FinanceOtherModeBitmap];
     end;
@@ -988,13 +988,13 @@ begin
     FinanceViewBalance:
       begin
         if FinanceValueToggle.Enabled <> 0 then
-          FinanceValueToggle.Disable(BildImage, FinanceBitmaps[FinanceMode1Bitmap]);
+          FinanceValueToggle.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
         if FinancePrimaryCaption.Enabled <> 0 then
-          FinancePrimaryCaption.Disable(BildImage, FinanceBitmaps[FinanceMode1Bitmap]);
+          FinancePrimaryCaption.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
         if FinanceSecondaryCaption.Enabled <> 0 then
-          FinanceSecondaryCaption.Disable(BildImage, FinanceBitmaps[FinanceMode1Bitmap]);
+          FinanceSecondaryCaption.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
         if FinanceValueCaption.Enabled <> 0 then
-          FinanceValueCaption.Disable(BildImage, FinanceBitmaps[FinanceMode1Bitmap]);
+          FinanceValueCaption.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
       end;
   else
     if FinanceValueToggle.Enabled <> 0 then
@@ -1021,21 +1021,21 @@ begin
       begin
         if FinanceValueToggle.Enabled = 0 then
           FinanceValueToggle.Enable(BildImage);
-        FinanceValueToggle.RestoreBackground(BildImage, FinanceBitmaps[FinanceMode0Bitmap]);
+        FinanceValueToggle.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinanceValueToggle.Draw(BildImage);
         if FinancePrimaryCaption.Enabled = 0 then
           FinancePrimaryCaption.Enable(BildImage);
-        FinancePrimaryCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceMode0Bitmap]);
+        FinancePrimaryCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinancePrimaryCaption.Draw(BildImage);
         if FinanceSecondaryCaption.Enabled = 0 then
           FinanceSecondaryCaption.Enable(BildImage);
-        FinanceSecondaryCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceMode0Bitmap]);
+        FinanceSecondaryCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinanceSecondaryCaption.Draw(BildImage);
         FinanceValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
           MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
         if FinanceValueCaption.Enabled = 0 then
           FinanceValueCaption.Enable(BildImage);
-        FinanceValueCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceMode0Bitmap]);
+        FinanceValueCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinanceValueCaption.Draw(BildImage);
       end;
   end;
@@ -1506,8 +1506,8 @@ begin
   FinanceAccountValues[FinanceAccountNet] := WORLDOBJ.GetActorBalance(ActiveCompany) -
     WORLDOBJ.GetActorLoanBalance(ActiveCompany);
   FinanceBitmaps[FinanceGraphColorsBitmap] := Graphics.TBitmap.Create;
-  FinanceBitmaps[FinanceMode0Bitmap] := Graphics.TBitmap.Create;
-  FinanceBitmaps[FinanceMode1Bitmap] := Graphics.TBitmap.Create;
+  FinanceBitmaps[FinanceAccountsBitmap] := Graphics.TBitmap.Create;
+  FinanceBitmaps[FinanceBalanceBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceOtherModeBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceMenuBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceHeadingBitmap] := Graphics.TBitmap.Create;
@@ -1517,8 +1517,8 @@ begin
   FinanceBitmaps[FinancePressedRenovationBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinancePressedMenuBitmap] := Graphics.TBitmap.Create;
   FinanceBitmaps[FinanceGraphColorsBitmap].LoadFromFile(MAP.BitmapDirectory + 'spieler.bmp');
-  FinanceBitmaps[FinanceMode0Bitmap].LoadFromFile(MAP.BitmapDirectory + 'geldfin.bmp');
-  FinanceBitmaps[FinanceMode1Bitmap].LoadFromFile(MAP.BitmapDirectory + 'geldbil.bmp');
+  FinanceBitmaps[FinanceAccountsBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldfin.bmp');
+  FinanceBitmaps[FinanceBalanceBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldbil.bmp');
   FinanceBitmaps[FinanceOtherModeBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldstat.bmp');
   FinanceBitmaps[FinanceMenuBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldmenu.BMP');
   FinanceBitmaps[FinanceHeadingBitmap].LoadFromFile(MAP.BitmapDirectory + 'geldueb.BMP');
@@ -1595,8 +1595,8 @@ begin
   FreeMem(FinanceItemBounds, SizeOf(TFinanceAllocatedItemBounds));
   FreeMem(FinanceHistoryGraphs, SizeOf(TFinanceHistoryTable));
   FinanceBitmaps[FinanceGraphColorsBitmap].Free;
-  FinanceBitmaps[FinanceMode0Bitmap].Free;
-  FinanceBitmaps[FinanceMode1Bitmap].Free;
+  FinanceBitmaps[FinanceAccountsBitmap].Free;
+  FinanceBitmaps[FinanceBalanceBitmap].Free;
   FinanceBitmaps[FinanceOtherModeBitmap].Free;
   FinanceBitmaps[FinancePressedMenuBitmap].Free;
   FinanceBitmaps[FinancePressedLoanBitmap].Free;
