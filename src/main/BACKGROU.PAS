@@ -43,8 +43,6 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   end;
 
-const
-  SharedButtonBitmapCount = 9;
 { MAP.SharedButtonBitmaps holds the nine close and file-list button bitmaps loaded at startup
   (DS:0x54B8); the windows draw their buttons from it and FormClose frees it. }
 

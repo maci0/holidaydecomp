@@ -65,7 +65,6 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
         owner = _unit("MAP")
         self.assertNotIn("SharedButtonBitmaps: array", source)
         self.assertEqual(owner.count("SharedButtonBitmaps: array[0..8] of Graphics.TBitmap;"), 1)
-        self.assertIn("SharedButtonBitmapCount = 9;", source)
         body = _method("THintergrund", "FormClose")
         bitmap_names = (
             "SharedBitmapClose",

@@ -1745,7 +1745,8 @@ begin
                       (DUMMY.ReadBoundedTileVisualVariant(MAP.Slots^[ActorIndex].PositionPoint.X,
                           MAP.Slots^[ActorIndex].PositionPoint.Y) = Integer(ANIM.EventSites[
                             DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
-                              MAP.Slots^[ActorIndex].PositionPoint.Y) - MAP.FirstAirportTileKind].AlternateAscentVariant)) then
+                              MAP.Slots^[ActorIndex].PositionPoint.Y) -
+                              MAP.FirstAirportTileKind].AlternateAscentVariant)) then
                     begin
                       MAP.PrimaryActorTileStateMap^[MAP.Slots^[ActorIndex].PositionPoint.X,
                         MAP.Slots^[ActorIndex].PositionPoint.Y] := MAP.EmptyActorTileState;

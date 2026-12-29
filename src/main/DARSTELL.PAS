@@ -598,10 +598,6 @@ end;
 { ADDRESS: MAIN 0x000a0e68 }
 procedure RenderMapColumns(First, Last, Shift: Integer);
 type
-  TRenderOwnerRects = array[1..3, 1..8] of GFX.TBuildingSpritePosition;
-  PRenderOwnerRects = ^TRenderOwnerRects;
-  TRenderRatingRects = array[1..3, 0..10] of GFX.TBuildingSpritePosition;
-  PRenderRatingRects = ^TRenderRatingRects;
   TMapColumnRenderState = packed record
     SlopeRotations: PSlopeRotationRows;
     RiverRotations: PRiverRotations;
@@ -619,8 +615,8 @@ type
     ScreenY, DestinationY, LimitY, WorldX, WorldY: Integer;
     GroundMaskPending: Boolean;
     TerrainElevation, SlopeKind, GroundKind, StructureKind, TileVariant: Byte;
-    RatingMarks: PRenderRatingRects;
-    OwnerMarks: PRenderOwnerRects;
+    RatingMarks: UIBASE.PRatingMarkRectangleWords;
+    OwnerMarks: UIBASE.POwnerMarkRectangleWords;
   end;
 const
   GroundSpriteSizeCheck = 1 div Ord(SizeOf(TGroundSpritePositions) = SizeOf(MAP.TGroundPositionTable));
@@ -649,8 +645,8 @@ begin
   R.RowOffsetX := RowTileXOffsetsPtr;
   R.ColumnOffsetY := ColumnTileYOffsetsPtr;
   R.RowOffsetY := RowTileYOffsetsPtr;
-  R.RatingMarks := PRenderRatingRects(RenderRatingMarkRectsPtr);
-  R.OwnerMarks := PRenderOwnerRects(RenderOwnerMarkRectsPtr);
+  R.RatingMarks := RenderRatingMarkRectsPtr;
+  R.OwnerMarks := RenderOwnerMarkRectsPtr;
 {$ENDIF}
   DATEN.ActorUpdateFlags.ActorFrameEnabled := 0;
 {$IFDEF PLUS}
@@ -1224,16 +1220,14 @@ procedure RedrawMapTile(TileX, TileY: Integer; OldKind, OldVariant: Byte);
     if (Picture^.Overlay < 1) or
       (DATEN.MapOverlayFlags.OwnershipOverlay or DATEN.MapOverlayFlags.RatingOverlay = 0) then Exit;
     { The marks of a building's size, of which it may lose one and get another. }
-    Mark := Pointer(RenderRatingMarkRectsPtr);
-    Inc(Mark, (Picture^.Overlay - 1) * RatingMarkCount);
+    Mark := @RenderRatingMarkRectsPtr^[Picture^.Overlay, 0];
     for I := 1 to RatingMarkCount do
     begin
       Result := MaxInt32(Result, Mark^.Top);
       Inc(Mark);
     end;
     if DATEN.MapOverlayFlags.OwnershipOverlay = 0 then Exit;
-    Mark := Pointer(RenderOwnerMarkRectsPtr);
-    Inc(Mark, (Picture^.Overlay - 1) * OwnerMarkCount);
+    Mark := @RenderOwnerMarkRectsPtr^[Picture^.Overlay, 1];
     for I := 1 to OwnerMarkCount do
     begin
       Result := MaxInt32(Result, Mark^.Top);
@@ -1546,7 +1540,7 @@ begin
       for RectangleWordIndex := 0 to 11 do
       begin
         Read(RenderDataFile, IntegerValue);
-        RenderRatingMarkRectsPtr^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+        RenderRatingMarkRectsPtr^[TableRow, EntryIndex].Words[RectangleWordIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;
@@ -1560,7 +1554,7 @@ begin
       for RectangleWordIndex := 0 to 11 do
       begin
         Read(RenderDataFile, IntegerValue);
-        RenderOwnerMarkRectsPtr^[TableRow, EntryIndex, RectangleWordIndex] := IntegerValue;
+        RenderOwnerMarkRectsPtr^[TableRow, EntryIndex].Words[RectangleWordIndex] := IntegerValue;
       end;
       ReadLn(RenderDataFile);
     end;

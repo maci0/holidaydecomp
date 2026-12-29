@@ -193,7 +193,7 @@ def add_types(source, declarations):
     add_accounting_aliases(source)
 
 
-RENDER_TABLE_TYPES = 'type\n' + source_types('UIBASE', 'TSlopeRotationRows', 'TRiverRotations',
+RENDER_TABLE_TYPES = 'type\n' + source_types('UIBASE', 'TBuildingSpritePosition', 'TSlopeRotationRows', 'TRiverRotations',
                                               'TRoadRotations', 'TRatingMarkRectangleTableWords',
                                               'TOwnerMarkRectangleTableWords', 'PSlopeRotationRows',
                                               'PRiverRotations', 'PRoadRotations',
@@ -1176,7 +1176,7 @@ function RotateTileKindAndFrame(var P:Byte;X:Byte):Byte;begin Marker:=$997;Rotat
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         add_types(source, (RENDER_TABLE_TYPES + 'type\n' +
                   '  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\n' +
-                  source_types('UIBASE', 'TBuildingSpritePosition', 'TAllocatedBuildingSpritePositions',
+                  source_types('UIBASE', 'TAllocatedBuildingSpritePositions',
                                'PAllocatedBuildingSpritePositions',
                                'TGroundSpritePosition', 'TGroundSpritePositions', 'PGroundSpritePositions',
                                'TGraphicSpritePositions', 'PGraphicSpritePositions',

@@ -414,8 +414,8 @@ type
   TSlopeRotationRows = array[0..3, 0..18] of Byte;
   TRiverRotations = array[0..3, 0..39] of Byte;
   TRoadRotations = array[0..3, 0..44] of Byte;
-  TRatingMarkRectangleTableWords = array[1..3, 0..10, 0..11] of SmallInt;
-  TOwnerMarkRectangleTableWords = array[1..3, 1..8, 0..11] of SmallInt;
+  TRatingMarkRectangleTableWords = array[1..3, 0..10] of TBuildingSpritePosition;
+  TOwnerMarkRectangleTableWords = array[1..3, 1..8] of TBuildingSpritePosition;
   PSlopeRotationRows = ^TSlopeRotationRows;
   PRiverRotations = ^TRiverRotations;
   PRoadRotations = ^TRoadRotations;
