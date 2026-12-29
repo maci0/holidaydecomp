@@ -302,7 +302,7 @@
     {
       "to": "lan-outcome",
       "doc": "Evaluate match outcome from calendar and company finances.",
-      "src": "ABRECHNE.PAS:331",
+      "src": "ABRECHNE.PAS:333",
       "from": "lan",
       "event": "lan-outcome",
       "calls": [
@@ -312,7 +312,7 @@
     {
       "to": "lan-save-check",
       "doc": "Check the LAN save envelope before loading the world.",
-      "src": "MONITOR.PAS:1383",
+      "src": "MONITOR.PAS:1392",
       "from": "lan",
       "event": "lan-save-check",
       "calls": [

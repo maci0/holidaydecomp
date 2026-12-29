@@ -104,14 +104,14 @@
       "to": "accounting-tick",
       "event": "to-accounting-tick",
       "doc": "The main screen animation timer has counted GameSpeedPeriod ticks and calls DispatchAccountingTick.",
-      "src": "SCHIRM.PAS:1395"
+      "src": "SCHIRM.PAS:1397"
     },
     {
       "from": "accounting-tick",
       "to": "idle",
       "event": "done",
       "doc": "Accounting tick has finished its step and control returns to the caller.",
-      "src": "ABRECHNE.PAS:2092"
+      "src": "ABRECHNE.PAS:2106"
     },
     {
       "from": "idle",
@@ -139,21 +139,21 @@
       "to": "idle",
       "event": "done",
       "doc": "Finance window has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1406"
+      "src": "GELDMENU.PAS:1410"
     },
     {
       "from": "idle",
       "to": "finance-ledger",
       "event": "to-finance-ledger",
       "doc": "Accounting or an auction books an amount, the year rolls over, or the month ends at tick 139.",
-      "src": "ABRECHNE.PAS:1961"
+      "src": "ABRECHNE.PAS:1975"
     },
     {
       "from": "finance-ledger",
       "to": "idle",
       "event": "done",
       "doc": "Finance ledger and history has finished its step and control returns to the caller.",
-      "src": "GELDMENU.PAS:1248"
+      "src": "GELDMENU.PAS:1252"
     }
   ],
   "notes": [

@@ -52,17 +52,17 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Roll finance rows | automatic | `showFinance != 0` | Open finance tab 1 | The finance window is shown on tab 1 at the new year. |  | `GELDMENU.RollFinanceAccountValues` `GELDMENU.OpenFinanceView` | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
-| 1 | Roll finance rows | automatic | `showFinance == 0` | Walk buildings | The option is off; no window opens. |  | `GELDMENU.RollFinanceAccountValues` | [`ABRECHNE.PAS:1982`](../../../../src/main/ABRECHNE.PAS#L1982) |
-| 2 | Open finance tab 1 | automatic |  | Walk buildings | Start at the first building list. |  |  | [`ABRECHNE.PAS:1984`](../../../../src/main/ABRECHNE.PAS#L1984) |
-| 3 | Walk buildings | next-building | `renovationDue != 0` | Renovate | Renovation is due for this building. |  |  | [`ABRECHNE.PAS:1988`](../../../../src/main/ABRECHNE.PAS#L1988) |
-| 4 | Walk buildings | next-building | `renovationDue == 0` | Walk buildings | Not due; skip the building. |  |  | [`ABRECHNE.PAS:1988`](../../../../src/main/ABRECHNE.PAS#L1988) |
-| 5 | Renovate | automatic | `ownedByPlayer != 0` | Walk buildings | Player-owned: balance and finance PeriodLast row are charged; condition resets. | `condition = 127` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` | [`ABRECHNE.PAS:1995`](../../../../src/main/ABRECHNE.PAS#L1995) |
-| 6 | Renovate | automatic | `ownedByPlayer == 0` | Walk buildings | Rival-owned: renovated for free, condition resets. | `condition = 127` |  | [`ABRECHNE.PAS:2001`](../../../../src/main/ABRECHNE.PAS#L2001) |
-| 7 | Walk buildings | automatic |  | Raise loan limit | Both lists done. |  |  | [`ABRECHNE.PAS:2026`](../../../../src/main/ABRECHNE.PAS#L2026) |
-| 8 | Raise loan limit | automatic | `difficulty == 0` | Year closed | Easy adds 100000. | `loanLimit += 100000` |  | [`ABRECHNE.PAS:2027`](../../../../src/main/ABRECHNE.PAS#L2027) |
-| 9 | Raise loan limit | automatic | `difficulty == 1` | Year closed | Normal adds 50000. | `loanLimit += 50000` |  | [`ABRECHNE.PAS:2028`](../../../../src/main/ABRECHNE.PAS#L2028) |
-| 10 | Raise loan limit | automatic | `difficulty == 2` | Year closed | Hard adds 10000. | `loanLimit += 10000` |  | [`ABRECHNE.PAS:2029`](../../../../src/main/ABRECHNE.PAS#L2029) |
+| 0 | Roll finance rows | automatic | `showFinance != 0` | Open finance tab 1 | The finance window is shown on tab 1 at the new year. |  | `GELDMENU.RollFinanceAccountValues` `GELDMENU.OpenFinanceView` | [`ABRECHNE.PAS:1996`](../../../../src/main/ABRECHNE.PAS#L1996) |
+| 1 | Roll finance rows | automatic | `showFinance == 0` | Walk buildings | The option is off; no window opens. |  | `GELDMENU.RollFinanceAccountValues` | [`ABRECHNE.PAS:1996`](../../../../src/main/ABRECHNE.PAS#L1996) |
+| 2 | Open finance tab 1 | automatic |  | Walk buildings | Start at the first building list. |  |  | [`ABRECHNE.PAS:1998`](../../../../src/main/ABRECHNE.PAS#L1998) |
+| 3 | Walk buildings | next-building | `renovationDue != 0` | Renovate | Renovation is due for this building. |  |  | [`ABRECHNE.PAS:2002`](../../../../src/main/ABRECHNE.PAS#L2002) |
+| 4 | Walk buildings | next-building | `renovationDue == 0` | Walk buildings | Not due; skip the building. |  |  | [`ABRECHNE.PAS:2002`](../../../../src/main/ABRECHNE.PAS#L2002) |
+| 5 | Renovate | automatic | `ownedByPlayer != 0` | Walk buildings | Player-owned: balance and finance PeriodLast row are charged; condition resets. | `condition = 127` | `WORLDOBJ.AdjustActorBalance` `GELDMENU.AddFinanceAccountValue` | [`ABRECHNE.PAS:2009`](../../../../src/main/ABRECHNE.PAS#L2009) |
+| 6 | Renovate | automatic | `ownedByPlayer == 0` | Walk buildings | Rival-owned: renovated for free, condition resets. | `condition = 127` |  | [`ABRECHNE.PAS:2015`](../../../../src/main/ABRECHNE.PAS#L2015) |
+| 7 | Walk buildings | automatic |  | Raise loan limit | Both lists done. |  |  | [`ABRECHNE.PAS:2040`](../../../../src/main/ABRECHNE.PAS#L2040) |
+| 8 | Raise loan limit | automatic | `difficulty == 0` | Year closed | Easy adds 100000. | `loanLimit += 100000` |  | [`ABRECHNE.PAS:2041`](../../../../src/main/ABRECHNE.PAS#L2041) |
+| 9 | Raise loan limit | automatic | `difficulty == 1` | Year closed | Normal adds 50000. | `loanLimit += 50000` |  | [`ABRECHNE.PAS:2042`](../../../../src/main/ABRECHNE.PAS#L2042) |
+| 10 | Raise loan limit | automatic | `difficulty == 2` | Year closed | Hard adds 10000. | `loanLimit += 10000` |  | [`ABRECHNE.PAS:2043`](../../../../src/main/ABRECHNE.PAS#L2043) |
 
 ## Events
 
@@ -93,7 +93,7 @@ stateDiagram-v2
 
 Differences between the shipped program and the recovered Pascal source.
 
-- Rival resorts renovate for free at the new year (ABRECHNE.PAS:1992 charges only the player).
+- Rival resorts renovate for free at the new year (ABRECHNE.PAS:2006 charges only the player).
 
 ## Notes
 

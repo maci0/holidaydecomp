@@ -130,7 +130,7 @@
         "MAP.RaiseTerrainVertexWithCost"
       ],
       "doc": "The raise tool lifts the vertex under the cursor.",
-      "src": "MAPTOOLS.PAS:218"
+      "src": "MAPTOOLS.PAS:219"
     },
     {
       "from": "idle",
@@ -142,7 +142,7 @@
         "MAP.LowerTerrainVertexWithCost"
       ],
       "doc": "The lower tool sinks the vertex under the cursor.",
-      "src": "MAPTOOLS.PAS:219"
+      "src": "MAPTOOLS.PAS:220"
     },
     {
       "from": "idle",
@@ -154,7 +154,7 @@
         "WORLDOBJ.DemolishTileOrBuilding"
       ],
       "doc": "Demolish whatever is at the cursor cell for company 1.",
-      "src": "MAPTOOLS.PAS:220"
+      "src": "MAPTOOLS.PAS:221"
     },
     {
       "from": "idle",
@@ -166,7 +166,7 @@
         "GFX.ValidateTilePlacement"
       ],
       "doc": "Any build tool; all of them call TryConstructionAtCursor(1) with the selected kind.",
-      "src": "MAPTOOLS.PAS:221"
+      "src": "MAPTOOLS.PAS:222"
     },
     {
       "from": "idle",
@@ -178,14 +178,14 @@
         "SOUND.RequestSabotageAtTile"
       ],
       "doc": "Sabotage tool: ask the sabotage logic to act on the hovered tile.",
-      "src": "MAPTOOLS.PAS:233"
+      "src": "MAPTOOLS.PAS:234"
     },
     {
       "from": "idle",
       "to": "idle",
       "event": "click",
       "doc": "Mode 16 has an empty case arm; other modes have none.",
-      "src": "MAPTOOLS.PAS:228"
+      "src": "MAPTOOLS.PAS:229"
     },
     {
       "from": "terrain",
@@ -201,7 +201,7 @@
         "WORLDOBJ.PlaceConstruction"
       ],
       "doc": "Placement accepted: sound 31 and the construction is placed in category 11.",
-      "src": "MAPTOOLS.PAS:99"
+      "src": "MAPTOOLS.PAS:100"
     },
     {
       "from": "build",
@@ -211,7 +211,7 @@
         "GFX.ShowTileStatusMessage"
       ],
       "doc": "A building is in the way: its tile is reported.",
-      "src": "MAPTOOLS.PAS:105"
+      "src": "MAPTOOLS.PAS:106"
     },
     {
       "from": "build",
@@ -220,7 +220,7 @@
         "GFX.ShowStatusMessage"
       ],
       "doc": "Other rejection: a status text is shown.",
-      "src": "MAPTOOLS.PAS:107"
+      "src": "MAPTOOLS.PAS:108"
     },
     {
       "from": "outcome",

@@ -55,18 +55,18 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GAMELOAD.PAS:309`](../../../../src/main/GAMELOAD.PAS#L309) |
+| 0 | Entry points | initialize-terrain |  | Terrain generation | Terrain setup runs during map initialization. |  | `InitializeMapTerrain` | [`GAMELOAD.PAS:310`](../../../../src/main/GAMELOAD.PAS#L310) |
 | 1 | Entry points | apply-map-tool |  | Map tool dispatch en | World tools are applied from the main map interaction. |  | `ApplySelectedMapTool` | [`SCHIRM.PAS:968`](../../../../src/main/SCHIRM.PAS#L968) |
-| 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1966`](../../../../src/main/ABRECHNE.PAS#L1966) |
+| 2 | Entry points | run-ai-task |  | AI planning | The accounting phase can advance one computer opponent. |  | `StepNextActorTask` | [`ABRECHNE.PAS:1980`](../../../../src/main/ABRECHNE.PAS#L1980) |
 | 3 | Entry points | open-overview |  | Overview window | Main mode button five opens the overview window. |  | `ActivateOverviewWindow` | [`MODEBAR.PAS:240`](../../../../src/main/MODEBAR.PAS#L240) |
-| 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GAMELOAD.PAS:309`](../../../../src/main/GAMELOAD.PAS#L309) |
+| 4 | Terrain generation | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`GAMELOAD.PAS:310`](../../../../src/main/GAMELOAD.PAS#L310) |
 | 5 | Map tool dispatch en | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`SCHIRM.PAS:968`](../../../../src/main/SCHIRM.PAS#L968) |
-| 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1966`](../../../../src/main/ABRECHNE.PAS#L1966) |
+| 6 | AI planning | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`ABRECHNE.PAS:1980`](../../../../src/main/ABRECHNE.PAS#L1980) |
 | 7 | Overview window | return |  | Entry points | Return to the atlas entry points after inspecting this world operation. |  |  | [`MODEBAR.PAS:240`](../../../../src/main/MODEBAR.PAS#L240) |
 | 8 | Entry points | begin-oil-spill |  | Oil spill picking | A terrain event triggers coastal oil placement and later cleanup. |  | `BeginOilSpill` | [`TIMEEVNT.PAS:97`](../../../../src/main/TIMEEVNT.PAS#L97) |
 | 9 | Oil spill picking | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`TIMEEVNT.PAS:97`](../../../../src/main/TIMEEVNT.PAS#L97) |
-| 10 | Entry points | request-sabotage |  | Sabotage target selection | A sabotage tool request submits the selection and hovered tile. |  | `RequestSabotageAtTile` | [`MAPTOOLS.PAS:205`](../../../../src/main/MAPTOOLS.PAS#L205) |
-| 11 | Sabotage target selection | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`MAPTOOLS.PAS:205`](../../../../src/main/MAPTOOLS.PAS#L205) |
+| 10 | Entry points | request-sabotage |  | Sabotage target selection | A sabotage tool request submits the selection and hovered tile. |  | `RequestSabotageAtTile` | [`MAPTOOLS.PAS:206`](../../../../src/main/MAPTOOLS.PAS#L206) |
+| 11 | Sabotage target selection | return |  | Entry points | Return to the atlas operation selection after inspecting the operation. |  |  | [`MAPTOOLS.PAS:206`](../../../../src/main/MAPTOOLS.PAS#L206) |
 
 ## Events
 

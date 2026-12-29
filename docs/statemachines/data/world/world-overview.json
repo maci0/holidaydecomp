@@ -82,7 +82,7 @@
     {
       "from": "entry-points",
       "to": "terrain-generation",
-      "src": "GAMELOAD.PAS:309",
+      "src": "GAMELOAD.PAS:310",
       "doc": "Terrain setup runs during map initialization.",
       "event": "initialize-terrain",
       "calls": [
@@ -102,7 +102,7 @@
     {
       "from": "entry-points",
       "to": "ai-planning",
-      "src": "ABRECHNE.PAS:1966",
+      "src": "ABRECHNE.PAS:1980",
       "doc": "The accounting phase can advance one computer opponent.",
       "event": "run-ai-task",
       "calls": [
@@ -122,7 +122,7 @@
     {
       "from": "terrain-generation",
       "to": "entry-points",
-      "src": "GAMELOAD.PAS:309",
+      "src": "GAMELOAD.PAS:310",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -136,7 +136,7 @@
     {
       "from": "ai-planning",
       "to": "entry-points",
-      "src": "ABRECHNE.PAS:1966",
+      "src": "ABRECHNE.PAS:1980",
       "doc": "Return to the atlas entry points after inspecting this world operation.",
       "event": "return"
     },
@@ -167,7 +167,7 @@
     {
       "from": "entry-points",
       "to": "sabotage-target-selection",
-      "src": "MAPTOOLS.PAS:205",
+      "src": "MAPTOOLS.PAS:206",
       "doc": "A sabotage tool request submits the selection and hovered tile.",
       "event": "request-sabotage",
       "calls": [
@@ -177,7 +177,7 @@
     {
       "from": "sabotage-target-selection",
       "to": "entry-points",
-      "src": "MAPTOOLS.PAS:205",
+      "src": "MAPTOOLS.PAS:206",
       "doc": "Return to the atlas operation selection after inspecting the operation.",
       "event": "return"
     }

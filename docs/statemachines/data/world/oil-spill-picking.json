@@ -141,7 +141,7 @@
     {
       "from": "spilling",
       "to": "cleaned",
-      "src": "SOUND.PAS:371",
+      "src": "SOUND.PAS:372",
       "doc": "Restore the coarse-map effect and remove the oil actors without a compensation transfer.",
       "event": "finish",
       "guard": "!compensationEnabled",

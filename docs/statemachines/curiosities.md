@@ -10,7 +10,7 @@ Bugs, unused content and unusual behavior, with evidence for each entry.
 
 Target a rival building outside the piranha sabotage allowlist and the action does nothing without showing the intended rejection message. The scan leaves its index at six whether it finds a match or runs out of entries, but the message tests for five.
 
-[Sabotage target selection](machines/world/sabotage-target-selection.md) · `src/main/SOUND.PAS:878-908` · recovered Object Pascal source
+[Sabotage target selection](machines/world/sabotage-target-selection.md) · `src/main/SOUND.PAS:888-918` · recovered Object Pascal source
 
 ## Dead code and content (1)
 
@@ -18,7 +18,7 @@ Target a rival building outside the piranha sabotage allowlist and the action do
 
 After spawning a shark, the ambient spawner looks for sand two tiles away and may subtract three from the X coordinate. The next instruction that touches X replaces it with a fresh random draw for the whale spawn.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:947-978` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/EREIGN.PAS:951-982` · recovered Object Pascal source
 
 ## Oddities (8)
 
@@ -26,7 +26,7 @@ After spawning a shark, the ambient spawner looks for sand two tiles away and ma
 
 Ctrl+Alt+Shift+G requests a billion-unit credit for company 1 outside LAN matches. The credit is subject to the usual balance cap and finance lock. It also sets a flag that survives saving and loading. A later scenario victory can still show the ending movie, but it earns no high-score entry.
 
-[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1843-1852`, `src/main/WORLDOBJ.PAS:119-142`, `src/main/STATEIO.PAS:169`, `src/main/STATEIO.PAS:294`, `src/main/ABRECHNE.PAS:338-356` · recovered Object Pascal source
+[Main window keyboard shortcuts](machines/ui/ui-main-shortcuts.md), [Scenario outcome check](machines/economy/scenario-outcome-check.md), [Core game records](machines/storage/core-state-stream.md) · `src/main/SCHIRM.PAS:1849-1858`, `src/main/WORLDOBJ.PAS:120-143`, `src/main/STATEIO.PAS:169`, `src/main/STATEIO.PAS:294`, `src/main/ABRECHNE.PAS:340-358` · recovered Object Pascal source
 
 ### Win the auction and get Stonehenge on the build menu
 
@@ -44,19 +44,19 @@ For company 1, net worth below the negative loan limit only counts as a new bank
 
 When a node has exactly its target number of tourist tiles, the next adjustment can still add one, remove one, or change an existing tile's appearance. At a target of zero, the add roll can even put a tourist tile back.
 
-[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/ABRECHNE.PAS:909-961` · recovered Object Pascal source
+[Main animation timer tick](machines/ui/ui-main-animation-timer.md) · `src/main/ABRECHNE.PAS:911-963` · recovered Object Pascal source
 
 ### The saboteur can leave because the queue is full
 
 The sabotage charge is taken before the outcome roll and before reserving an event slot. If the roll succeeds but every slot is occupied, the game still keeps the charge and reports that the saboteur left the island.
 
-[Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/SOUND.PAS:826-863` · recovered Object Pascal source
+[Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/SOUND.PAS:836-873` · recovered Object Pascal source
 
 ### A landing plane can hurry its own crash bulletin
 
 A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.
 
-[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1640-1688`, `src/main/EREIGN.PAS:1851-1872`, `src/main/SOUND.PAS:494-518`, `src/main/SOUND.PAS:660-664` · recovered Object Pascal source
+[Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md), [Paid sabotage attempt](machines/world/sabotage-attempt.md) · `src/main/EREIGN.PAS:1647-1696`, `src/main/EREIGN.PAS:1860-1881`, `src/main/SOUND.PAS:496-521`, `src/main/SOUND.PAS:663-667` · recovered Object Pascal source
 
 ### A whale follows the camera facing
 

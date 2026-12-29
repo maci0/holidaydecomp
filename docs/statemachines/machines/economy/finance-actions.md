@@ -54,10 +54,10 @@ stateDiagram-v2
 | 5 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 23` | Action applied | Take loan: WORLDOBJ.TryTakeActorLoan(AILoanStep). | `pressed = 0` | `WORLDOBJ.TryTakeActorLoan` `RefreshFinanceAccountSummary` `DrawFinanceAccountValues` | [`GELDMENU.PAS:396`](../../../../src/main/GELDMENU.PAS#L396) |
 | 6 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 24` | Action applied | Repay loan: WORLDOBJ.TryRepayActorLoan(AILoanStep). | `pressed = 0` | `WORLDOBJ.TryRepayActorLoan` `RefreshFinanceAccountSummary` `DrawFinanceAccountValues` | [`GELDMENU.PAS:408`](../../../../src/main/GELDMENU.PAS#L408) |
 | 7 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 18` | Action applied | Renovation period steps to RenovationCycles.Next: 1 to 2 to 3 to 4 to 5 to 0 (never), and 0 stays 0. | `renovation = renovation == 0 \|\| renovation == 5 ? 0 : renovation + 1`<br>`pressed = 0` | `DrawFinanceText` | [`GELDMENU.PAS:420`](../../../../src/main/GELDMENU.PAS#L420) |
-| 8 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 19` | Action applied | Renovation period steps to RenovationCycles.Previous: 0 (never) to 5 to 4 to 3 to 2 to 1, and 1 stays 1. | `renovation = renovation == 0 ? 5 : max(1, renovation - 1)`<br>`pressed = 0` | `DrawFinanceText` | [`GELDMENU.PAS:433`](../../../../src/main/GELDMENU.PAS#L433) |
-| 9 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 20` | Action applied | Advertising down, not below 0; the charge caption is redrawn. | `advertising = max(0, advertising - 1)`<br>`pressed = 0` | `ComputeActorCompanyCharge` `DrawFinanceText` | [`GELDMENU.PAS:446`](../../../../src/main/GELDMENU.PAS#L446) |
-| 10 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 21` | Action applied | Advertising up, not above 7. | `advertising = min(7, advertising + 1)`<br>`pressed = 0` | `ComputeActorCompanyCharge` `DrawFinanceText` | [`GELDMENU.PAS:462`](../../../../src/main/GELDMENU.PAS#L462) |
-| 11 | Action applied | automatic |  | No button pressed | Ready for the next click. |  |  | [`GELDMENU.PAS:474`](../../../../src/main/GELDMENU.PAS#L474) |
+| 8 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 19` | Action applied | Renovation period steps to RenovationCycles.Previous: 0 (never) to 5 to 4 to 3 to 2 to 1, and 1 stays 1. | `renovation = renovation == 0 ? 5 : max(1, renovation - 1)`<br>`pressed = 0` | `DrawFinanceText` | [`GELDMENU.PAS:434`](../../../../src/main/GELDMENU.PAS#L434) |
+| 9 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 20` | Action applied | Advertising down, not below 0; the charge caption is redrawn. | `advertising = max(0, advertising - 1)`<br>`pressed = 0` | `ComputeActorCompanyCharge` `DrawFinanceText` | [`GELDMENU.PAS:447`](../../../../src/main/GELDMENU.PAS#L447) |
+| 10 | Button pressed | mouse-up | `stillOver != 0 && lanMatch == 0 && pressed == 21` | Action applied | Advertising up, not above 7. | `advertising = min(7, advertising + 1)`<br>`pressed = 0` | `ComputeActorCompanyCharge` `DrawFinanceText` | [`GELDMENU.PAS:463`](../../../../src/main/GELDMENU.PAS#L463) |
+| 11 | Action applied | automatic |  | No button pressed | Ready for the next click. |  |  | [`GELDMENU.PAS:475`](../../../../src/main/GELDMENU.PAS#L475) |
 
 ## Events
 
@@ -90,7 +90,7 @@ stateDiagram-v2
 ## Notes
 
 - RenovationCycles is a typed constant in GELDMENU.INC (DS 0x3294 and 0x329A): Previous = 5, 1, 1, 2, 3, 4 and Next = 0, 2, 3, 4, 5, 0, indexed by the current period. The modelled actions reproduce both tables exactly for periods 0..5.
-- The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:1988.
+- The captions for each period come from MAP.WindowUiState.RenovationCaptionsPtr and are not read here; the period meaning (years between renovations, 0 never) follows from the rollover test in ABRECHNE.PAS:2002.
 - The LAN host path (ApplyLanFinanceAction, PLUS only) reads the same tables through its own Cycles view (GELDMENU.PAS:337).
 - The loan step size is MAP.FinanceTerms.AILoanStep; the limits applied by TryTakeActorLoan and TryRepayActorLoan live in WORLDOBJ and are not modelled.
 - The advertising level feeds ComputeActorCompanyCharge, charged at accounting tick 4.
