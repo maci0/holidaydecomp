@@ -512,7 +512,7 @@ begin
                 if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
                   PlaySoundEffect(SoundLion);
               end;
-            30:
+            MAP.ZooAnimal3ActorKind:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 Slots^[ActorIndex].Kind := Byte(Kind);
@@ -527,7 +527,7 @@ begin
                 Slots^[ActorIndex].KindSpecificValue := 8;
                 Slots^[ActorIndex].SpriteIndex := 275;
               end;
-            31:
+            MAP.ZooAnimal4ActorKind:
               begin
                 GFX.NormalizeMapPoint(Position, Origin);
                 Slots^[ActorIndex].Kind := Byte(Kind);
@@ -692,39 +692,39 @@ begin
                   FacingSpawnOffsets[DATEN.MapFacing, 1].Y + Integer(Origin.Y), -29, -34, 0, 461, 1, 0, 1,
                   Byte(Kind), 0, 17, 0, 0, 0, 0, 0);
               end;
-            53:
+            MAP.LargeAirportRunwayNegYActorKind:
               begin
                 AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, -1, 12, 0,
                   FacingSpriteBases[DATEN.MapFacing, Kind], 1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount,
                   4, 0, 0, 0);
                 OBJEKT.UpdateActorNegativeYOffsets(ActorIndex);
               end;
-            54:
+            MAP.LargeAirportRunwayNegXActorKind:
               begin
                 AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 27, 12, 0,
                   FacingSpriteBases[DATEN.MapFacing, Kind],
                   1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 4, 0, 0, 0);
                 OBJEKT.UpdateActorNegativeXOffsets(ActorIndex);
               end;
-            55:
+            MAP.MediumAirportRunwayNegYActorKind:
               begin
                 AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 7, 11, 0,
                   FacingSpriteBases[DATEN.MapFacing, Kind],
                   1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 2, 0, 0, 0);
                 OBJEKT.UpdateActorTwoStepNegativeYOffsets(ActorIndex);
               end;
-            56:
+            MAP.MediumAirportRunwayNegXActorKind:
               begin
                 AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 25, 11, 0,
                   FacingSpriteBases[DATEN.MapFacing, Kind],
                   1, 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 2, 0, 0, 0);
                 OBJEKT.UpdateActorTwoStepNegativeXOffsets(ActorIndex);
               end;
-            57:
+            MAP.SmallAirportRunwayNegYActorKind:
               AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 16, 7, 0,
                 FacingSpriteBases[DATEN.MapFacing, Kind], 1,
                 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 0, 0, 0, 0);
-            58:
+            MAP.SmallAirportRunwayNegXActorKind:
               AssignActorSlotFields(ActorIndex, GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y, 16, 7, 0,
                 FacingSpriteBases[DATEN.MapFacing, Kind], 1,
                 0, 1, Byte(Kind), 0, 4, MAP.InitialEffectTileTravelCount, 0, 0, 0, 0);
@@ -1385,7 +1385,8 @@ begin
   SpriteRenderState.BackgroundSourceY :=
     MAP.ActorSpriteMetricsTablePtr^[MAP.Slots^[ActorIndex].SpriteIndex].UnsignedSourceY;
   case MAP.Slots^[ActorIndex].Kind of
-    MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
+    MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind,
+    MAP.ZooAnimal3ActorKind, MAP.ZooAnimal4ActorKind,
       MAP.ConstructionSiteActorKind, 39, 40, 41, MAP.HelicopterActorKind, MAP.HelicopterShadowActorKind, 48, 49, 50,
       51, 52, MAP.DiscoActorKind, 60, 61, 62, 63, 64, MAP.MissHolidayActorKind, 66, 67, 68, 69,
       MAP.FirstGolfActorKind, MAP.FirstGolfActorKind + 1, MAP.FirstGolfActorKind + 2, MAP.FirstGolfActorKind + 3,
@@ -1606,7 +1607,8 @@ begin
   Inc(MAP.ProjectedTileRow, HDRowInset);
 {$ENDIF}
   case Slots^[SpriteOrActorIndex].Kind of
-    MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind, 30, 31,
+    MAP.PowerPlantActorKind, MAP.SewagePlantActorKind, MAP.ElephantActorKind, MAP.LionActorKind,
+    MAP.ZooAnimal3ActorKind, MAP.ZooAnimal4ActorKind,
       MAP.ConstructionSiteActorKind, 39, 40, 41, MAP.HelicopterActorKind, MAP.HelicopterShadowActorKind, 48, 49, 50, 51, 52,
       MAP.DiscoActorKind, 60, 61, 62, 63, 64, MAP.MissHolidayActorKind, 66, 67, 68, 69,
       MAP.FirstGolfActorKind, MAP.FirstGolfActorKind + 1, MAP.FirstGolfActorKind + 2, MAP.FirstGolfActorKind + 3,
@@ -2801,7 +2803,7 @@ begin
           Slots^[ActorIndex].SignedTileX := FacingSpawnOffsets[DATEN.MapFacing, 0].X + Integer(Origin.X);
           Slots^[ActorIndex].SignedTileY := FacingSpawnOffsets[DATEN.MapFacing, 0].Y + Integer(Origin.Y);
         end;
-      MAP.ElephantActorKind, MAP.LionActorKind, 30, 31, 50, 52, 60, 61, 64,
+      MAP.ElephantActorKind, MAP.LionActorKind, MAP.ZooAnimal3ActorKind, MAP.ZooAnimal4ActorKind, 50, 52, 60, 61, 64,
         MAP.FirstTennisEventActorKind, MAP.FirstTennisEventActorKind + 1, MAP.FirstTennisEventActorKind + 2,
         MAP.LastTennisEventActorKind:
         begin
@@ -2826,39 +2828,39 @@ begin
         UpdateHarborActorSpriteOffsets(ActorIndex);
       MAP.Airplane1ActorKind, MAP.Airplane2ActorKind, MAP.Airplane3ActorKind: UpdatePlaneAndShadowSprites(ActorIndex);
       MAP.HelicopterActorKind: UpdateHelicopterSpritesAndOffsets(ActorIndex);
-      53:
+      MAP.LargeAirportRunwayNegYActorKind:
         begin
           OBJEKT.UpdateActorNegativeYOffsets(ActorIndex);
           Slots^[ActorIndex].SpriteIndex :=
             FacingSpriteBases[DATEN.MapFacing, Slots^[ActorIndex].Kind] +
             Integer(Slots^[ActorIndex].KindSpecificState);
         end;
-      54:
+      MAP.LargeAirportRunwayNegXActorKind:
         begin
           OBJEKT.UpdateActorNegativeXOffsets(ActorIndex);
           Slots^[ActorIndex].SpriteIndex :=
             FacingSpriteBases[DATEN.MapFacing, Slots^[ActorIndex].Kind] +
             Integer(Slots^[ActorIndex].KindSpecificState);
         end;
-      55:
+      MAP.MediumAirportRunwayNegYActorKind:
         begin
           OBJEKT.UpdateActorTwoStepNegativeYOffsets(ActorIndex);
           Slots^[ActorIndex].SpriteIndex :=
             FacingSpriteBases[DATEN.MapFacing, Slots^[ActorIndex].Kind] +
             Integer(Slots^[ActorIndex].KindSpecificState);
         end;
-      56:
+      MAP.MediumAirportRunwayNegXActorKind:
         begin
           OBJEKT.UpdateActorTwoStepNegativeXOffsets(ActorIndex);
           Slots^[ActorIndex].SpriteIndex :=
             FacingSpriteBases[DATEN.MapFacing, Slots^[ActorIndex].Kind] +
             Integer(Slots^[ActorIndex].KindSpecificState);
         end;
-      57:
+      MAP.SmallAirportRunwayNegYActorKind:
         Slots^[ActorIndex].SpriteIndex :=
           FacingSpriteBases[DATEN.MapFacing, Slots^[ActorIndex].Kind] +
           Integer(Slots^[ActorIndex].KindSpecificState);
-      58:
+      MAP.SmallAirportRunwayNegXActorKind:
         Slots^[ActorIndex].SpriteIndex :=
           FacingSpriteBases[DATEN.MapFacing, Slots^[ActorIndex].Kind] +
           Integer(Slots^[ActorIndex].KindSpecificState);

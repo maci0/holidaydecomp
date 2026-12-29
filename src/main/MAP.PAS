@@ -231,10 +231,12 @@ type
 const
   { Structure tile kinds: rows of DATA/HAUSDATA.DAT, named as in TEXTE/HAUSNAME.TXT. }
   CampingSiteTileKind = 0;
+  TennisCourtTileKind = 7;
   BicycleRentalTileKind = 10;
   RiverBridgeTileKind = 11;
   PalmTreeTileKind = 12;
   KioskTileKind = 21;
+  HelipadTileKind = 23;
   EasterStatuesTileKind = 29;
   StonehengeTileKind = 30;
   ConstructionSiteTileKind = 31;
@@ -248,6 +250,7 @@ const
   BridgeSpanTileKind = 52;
   EiffelTowerTileKind = 60;
   GolfCourseTileKind = 65;
+  ZooTileKind = 69;
   DiscoTileKind = 74;
   FirstHarborTileKind = 88;
   LastHarborTileKind = 107;
@@ -296,6 +299,8 @@ const
   SewagePlantActorKind = 27;
   ElephantActorKind = 28;
   LionActorKind = 29;
+  ZooAnimal3ActorKind = 30;
+  ZooAnimal4ActorKind = 31;
   Surfer1ActorKind = 32;
   Surfer2ActorKind = 33;
   HarborShip1ActorKind = 34;
@@ -309,6 +314,12 @@ const
   OilSpill3ActorKind = 45;
   HelicopterActorKind = 46;
   HelicopterShadowActorKind = 47;
+  LargeAirportRunwayNegYActorKind = 53;
+  LargeAirportRunwayNegXActorKind = 54;
+  MediumAirportRunwayNegYActorKind = 55;
+  MediumAirportRunwayNegXActorKind = 56;
+  SmallAirportRunwayNegYActorKind = 57;
+  SmallAirportRunwayNegXActorKind = 58;
   DiscoActorKind = 59;
   MissHolidayActorKind = 65;
   LongTileHighlightActorKind = 70;

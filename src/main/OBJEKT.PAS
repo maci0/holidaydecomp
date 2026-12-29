@@ -805,7 +805,7 @@ begin
             Slots^[ActorIndex].SignedSpriteIndex :=
               Slots^[ActorIndex].SignedState + 267;
         end;
-      30:
+      MAP.ZooAnimal3ActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -815,7 +815,7 @@ begin
             Slots^[ActorIndex].SignedSpriteIndex :=
               Slots^[ActorIndex].SignedState + 275;
         end;
-      31:
+      MAP.ZooAnimal4ActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1186,7 +1186,7 @@ begin
             end;
           end;
         end;
-      53:
+      MAP.LargeAirportRunwayNegYActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1203,10 +1203,11 @@ begin
             if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
             Slots^[ActorIndex].SignedState := 1;
           end;
-          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 53] +
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            ANIM.FacingSpriteBases[DATEN.MapFacing, MAP.LargeAirportRunwayNegYActorKind] +
             Slots^[ActorIndex].SignedState;
         end;
-      54:
+      MAP.LargeAirportRunwayNegXActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1223,10 +1224,11 @@ begin
             if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
             Slots^[ActorIndex].SignedState := 1;
           end;
-          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 54] +
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            ANIM.FacingSpriteBases[DATEN.MapFacing, MAP.LargeAirportRunwayNegXActorKind] +
             Slots^[ActorIndex].SignedState;
         end;
-      55:
+      MAP.MediumAirportRunwayNegYActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1243,10 +1245,11 @@ begin
             if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
             Slots^[ActorIndex].SignedState := 1;
           end;
-          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 55] +
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            ANIM.FacingSpriteBases[DATEN.MapFacing, MAP.MediumAirportRunwayNegYActorKind] +
             Slots^[ActorIndex].SignedState;
         end;
-      56:
+      MAP.MediumAirportRunwayNegXActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1263,10 +1266,11 @@ begin
             if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
             Slots^[ActorIndex].SignedState := 1;
           end;
-          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 56] +
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            ANIM.FacingSpriteBases[DATEN.MapFacing, MAP.MediumAirportRunwayNegXActorKind] +
             Slots^[ActorIndex].SignedState;
         end;
-      57:
+      MAP.SmallAirportRunwayNegYActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1277,10 +1281,11 @@ begin
             if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
             Slots^[ActorIndex].SignedState := 1;
           end;
-          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 57] +
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            ANIM.FacingSpriteBases[DATEN.MapFacing, MAP.SmallAirportRunwayNegYActorKind] +
             Slots^[ActorIndex].SignedState;
         end;
-      58:
+      MAP.SmallAirportRunwayNegXActorKind:
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState >=
@@ -1291,7 +1296,8 @@ begin
             if Slots^[ActorIndex].TargetPoint.X = 0 then RemoveActorSlot(ActorIndex);
             Slots^[ActorIndex].SignedState := 1;
           end;
-          Slots^[ActorIndex].SignedSpriteIndex := ANIM.FacingSpriteBases[DATEN.MapFacing, 58] +
+          Slots^[ActorIndex].SignedSpriteIndex :=
+            ANIM.FacingSpriteBases[DATEN.MapFacing, MAP.SmallAirportRunwayNegXActorKind] +
             Slots^[ActorIndex].SignedState;
         end;
       MAP.DiscoActorKind:

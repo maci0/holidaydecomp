@@ -723,7 +723,7 @@ var
 begin
   SpawnCoord.Value := Coord;
   case DUMMY.ReadBoundedStructureTileKind(TEventCoordPair(Coord).X, TEventCoordPair(Coord).Y) of
-    7:
+    MAP.TennisCourtTileKind:
       if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X,
         MAP.TennisActorKind, 0) then
         ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.TennisActorKind);
@@ -866,7 +866,7 @@ begin
     20:
       if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, 39, 0) then
         ANIM.SpawnActorAtPosition(SpawnCoord.Value, 39);
-    23:
+    MAP.HelipadTileKind:
       if DUMMY.ReadBoundedActorTileState(0, SpawnCoord.Y,
           SpawnCoord.X) = EmptyActorTileState then
         ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.HelicopterActorKind);
@@ -881,7 +881,7 @@ begin
     57:
       if not ANIM.HasActorSpawnConflict(SpawnCoord.Y, SpawnCoord.X, 41, 0) then
         ANIM.SpawnActorAtPosition(SpawnCoord.Value, 41);
-    69:
+    MAP.ZooTileKind:
       if DUMMY.ReadBoundedTileVisualVariant(SpawnCoord.X, SpawnCoord.Y) = 0 then
       begin
         OffsetCoord.X := ANIM.FacingSpawnOffsets[DATEN.MapFacing, 1].X + SpawnCoord.X;
@@ -894,11 +894,11 @@ begin
             if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.LionActorKind, 0) then
               ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.LionActorKind);
           2:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 30, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 30);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.ZooAnimal3ActorKind, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.ZooAnimal3ActorKind);
           3:
-            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, 31, 0) then
-              ANIM.SpawnActorAtPosition(SpawnCoord.Value, 31);
+            if not ANIM.HasActorSpawnConflict(OffsetCoord.Y, OffsetCoord.X, MAP.ZooAnimal4ActorKind, 0) then
+              ANIM.SpawnActorAtPosition(SpawnCoord.Value, MAP.ZooAnimal4ActorKind);
         end;
       end;
     MAP.FirstAirportTileKind..MAP.LastAirportTileKind:
@@ -1028,15 +1028,15 @@ begin
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 58);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.SmallAirportRunwayNegXActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.SmallAirportRunwayNegXActorKind);
                     end;
                   41:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 5 then
                     begin
                       MAP.InitialEffectTileTravelCount := 3;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 57);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.SmallAirportRunwayNegYActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.SmallAirportRunwayNegYActorKind);
                     end;
                   42:
                     if Random(2) = 1 then
@@ -1044,15 +1044,15 @@ begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 3 then
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
-                        if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                          ANIM.SpawnActorAtPosition(PackedTile, 58);
+                        if not ANIM.HasActorSpawnConflict(Y, X, MAP.SmallAirportRunwayNegXActorKind, 0) then
+                          ANIM.SpawnActorAtPosition(PackedTile, MAP.SmallAirportRunwayNegXActorKind);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 11 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 58, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 58);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.SmallAirportRunwayNegXActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.SmallAirportRunwayNegXActorKind);
                     end;
                   43:
                     if Random(2) = 1 then
@@ -1060,29 +1060,29 @@ begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 9 then
                       begin
                         MAP.InitialEffectTileTravelCount := 4;
-                        if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                          ANIM.SpawnActorAtPosition(PackedTile, 57);
+                        if not ANIM.HasActorSpawnConflict(Y, X, MAP.SmallAirportRunwayNegYActorKind, 0) then
+                          ANIM.SpawnActorAtPosition(PackedTile, MAP.SmallAirportRunwayNegYActorKind);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 11 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 57, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 57);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.SmallAirportRunwayNegYActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.SmallAirportRunwayNegYActorKind);
                     end;
                   44:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 56);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.MediumAirportRunwayNegXActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.MediumAirportRunwayNegXActorKind);
                     end;
                   45:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 7 then
                     begin
                       MAP.InitialEffectTileTravelCount := 4;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 55);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.MediumAirportRunwayNegYActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.MediumAirportRunwayNegYActorKind);
                     end;
                   46:
                     if Random(2) = 1 then
@@ -1090,15 +1090,15 @@ begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 5 then
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
-                        if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                          ANIM.SpawnActorAtPosition(PackedTile, 56);
+                        if not ANIM.HasActorSpawnConflict(Y, X, MAP.MediumAirportRunwayNegXActorKind, 0) then
+                          ANIM.SpawnActorAtPosition(PackedTile, MAP.MediumAirportRunwayNegXActorKind);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 17 then
                     begin
                       MAP.InitialEffectTileTravelCount := 6;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 56, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 56);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.MediumAirportRunwayNegXActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.MediumAirportRunwayNegXActorKind);
                     end;
                   47:
                     if Random(2) = 1 then
@@ -1106,29 +1106,29 @@ begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 15 then
                       begin
                         MAP.InitialEffectTileTravelCount := 6;
-                        if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                          ANIM.SpawnActorAtPosition(PackedTile, 55);
+                        if not ANIM.HasActorSpawnConflict(Y, X, MAP.MediumAirportRunwayNegYActorKind, 0) then
+                          ANIM.SpawnActorAtPosition(PackedTile, MAP.MediumAirportRunwayNegYActorKind);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 17 then
                     begin
                       MAP.InitialEffectTileTravelCount := 6;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 55, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 55);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.MediumAirportRunwayNegYActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.MediumAirportRunwayNegYActorKind);
                     end;
                   48:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 54);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.LargeAirportRunwayNegXActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.LargeAirportRunwayNegXActorKind);
                     end;
                   49:
                     if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 14 then
                     begin
                       MAP.InitialEffectTileTravelCount := 5;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 53);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.LargeAirportRunwayNegYActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.LargeAirportRunwayNegYActorKind);
                     end;
                   50:
                     if Random(2) = 1 then
@@ -1136,15 +1136,15 @@ begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 6 then
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
-                        if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                          ANIM.SpawnActorAtPosition(PackedTile, 54);
+                        if not ANIM.HasActorSpawnConflict(Y, X, MAP.LargeAirportRunwayNegXActorKind, 0) then
+                          ANIM.SpawnActorAtPosition(PackedTile, MAP.LargeAirportRunwayNegXActorKind);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 34 then
                     begin
                       MAP.InitialEffectTileTravelCount := 7;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 54, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 54);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.LargeAirportRunwayNegXActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.LargeAirportRunwayNegXActorKind);
                     end;
                   51:
                     if Random(2) = 1 then
@@ -1152,15 +1152,15 @@ begin
                       if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 30 then
                       begin
                         MAP.InitialEffectTileTravelCount := 7;
-                        if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                          ANIM.SpawnActorAtPosition(PackedTile, 53);
+                        if not ANIM.HasActorSpawnConflict(Y, X, MAP.LargeAirportRunwayNegYActorKind, 0) then
+                          ANIM.SpawnActorAtPosition(PackedTile, MAP.LargeAirportRunwayNegYActorKind);
                       end;
                     end
                     else if DUMMY.ReadBoundedTileVisualVariant(X, Y) = 34 then
                     begin
                       MAP.InitialEffectTileTravelCount := 7;
-                      if not ANIM.HasActorSpawnConflict(Y, X, 53, 0) then
-                        ANIM.SpawnActorAtPosition(PackedTile, 53);
+                      if not ANIM.HasActorSpawnConflict(Y, X, MAP.LargeAirportRunwayNegYActorKind, 0) then
+                        ANIM.SpawnActorAtPosition(PackedTile, MAP.LargeAirportRunwayNegYActorKind);
                     end;
                 end;
             MAP.FirstHarborTileKind..MAP.LastHarborTileKind:
