@@ -255,7 +255,7 @@ procedure TFinanceValueToggle.Activate;
 const
   FinanceValueCaptionSizeCheck = 1 div Ord(SizeOf(DATEN.TLabelCallbacks) = 271 + ControlExtraBytes);
 begin
-  DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] := Selected;
+  DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag] := Selected;
   FinanceMenuForm.FinanceValueCaption.Text :=
     GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
     MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];

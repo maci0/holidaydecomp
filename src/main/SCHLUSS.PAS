@@ -206,7 +206,7 @@ begin
   SummaryLabels[1].Text := TextLine;
   ReadLn(CaptionFile, TextLine);
   SummaryLabels[2].Text := TextLine;
-  if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
+  if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
     (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
   begin
     ReadLn(CaptionFile, TextLine);
@@ -233,7 +233,7 @@ begin
   else
   begin
     ReadLn(CaptionFile);
-    if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] = 0 then
+    if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] = 0 then
       {$IFDEF PLUS}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
@@ -461,7 +461,7 @@ begin
         end;
     end;
 {$ENDIF}
-    if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0 then
+    if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0 then
       {$IFDEF PLUS}
     if MAP.GermanRetailMedia then SkipEndingTextLines(@CaptionFile, 8)
     else SkipEndingTextLines(@CaptionFile, 14);
@@ -671,7 +671,7 @@ begin
   Application.ProcessMessages;
   TForm(MAP.DummyFormPtr).SetFocus;
   TControl(MAP.DummyFormPtr).Enabled := True;
-  if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
+  if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
     (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
   begin
     MusikPlayer.FileName := MAP.MusicDirectory + 'gewonn.mid';
@@ -746,7 +746,7 @@ begin
 {$ELSE}
   Bild.Canvas.Draw(0, 0, Bitmaps[SummaryBitmapSlot]);
 {$ENDIF}
-  if (DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] <> 0) and
+  if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] <> 0) and
     (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) then
     SummaryButtons[1].Enable(Bild);
   SummaryButtons[2].Enable(Bild);
@@ -1012,7 +1012,7 @@ begin
   begin
     CellX := TileX;
     CellY := TileY;
-    if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] <> 0 then
+    if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] <> 0 then
       TicksRemaining := 1
     else
       TicksRemaining := Word(MAP.BuildingAttributesPtr^[StructureKind].InitialCountdown);

@@ -807,7 +807,7 @@ _LINKED_DATA = {
     0x5FCE: ('GroundAtlasDC', 0), 0x667E: ('SlopeRotationTablePtr', 0), 0x668A: ('RowStepXTablePtr', 0),
     0x668E: ('RowStepYTablePtr', 0), 0x6692: ('ColumnTileXOffsetsPtr', 0), 0x6696: ('RowTileXOffsetsPtr', 0),
     0x669A: ('ColumnTileYOffsetsPtr', 0), 0x669E: ('RowTileYOffsetsPtr', 0),
-    0x0072: ('EndingFinanceColorState', 2),
+    0x0072: ('OwnerColorState', 2),
     0x5514: ('TileOwnerIdMap', 0), 0x723A: ('OverviewMapFormPtr', 0),
     0x6F04: ('FinanceMenuFormPtr', 0),
     0x7050: ('EventCompensationAmount', 0), 0x7052: ('EventCompensationAmount', 2), 0x7054: ('EventCompensationEnabled', 0),

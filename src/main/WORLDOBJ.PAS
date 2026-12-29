@@ -102,7 +102,7 @@ end;
 { ADDRESS: MAIN 0x000f0191 }
 function GetActorBalance(Actor: Byte): LongInt;
 begin
-  if DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0 then
+  if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0 then
   begin
     if (Actor >= 1) and (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
       GetActorBalance := MAP.ActorLedgerAndWave.Balances[Actor]
@@ -121,7 +121,7 @@ const
   MaxBalance = MaxLongInt;
   MinBalance = -2147483647 - 1;
 begin
-  if (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) and (Actor >= 1) and
+  if (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0) and (Actor >= 1) and
     (Actor <= DATEN.ActorCountBytes[DATEN.LastConfiguredActorIndex]) then
   begin
     if (Amount > 0) and (MAP.ActorLedgerAndWave.Balances[Actor] > 0) then

@@ -162,8 +162,8 @@ begin
   BlockWrite(StateFile, SavedOnlyWord7, 2);
   BlockWrite(StateFile, ScenarioIndex, 1);
   BlockWrite(StateFile, ScenarioStateFlags[ScenarioCheatUsedFlag], 1);
-  BlockWrite(StateFile, EndingFinanceColorState[ScenarioWonFlag], 1);
-  BlockWrite(StateFile, EndingFinanceColorState[FinanceAutoCompensationFlag], 1);
+  BlockWrite(StateFile, OwnerColorState.EndingAndFinanceFlags[ScenarioWonFlag], 1);
+  BlockWrite(StateFile, OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag], 1);
   {$I+}
 end;
 
@@ -287,8 +287,8 @@ begin
   BlockRead(StateFile, MAP.SavedOnlyWord7, 2);
   BlockRead(StateFile, DATEN.ScenarioIndex, 1);
   BlockRead(StateFile, DATEN.ScenarioStateFlags[ScenarioCheatUsedFlag], 1);
-  BlockRead(StateFile, DATEN.EndingFinanceColorState[ScenarioWonFlag], 1);
-  BlockRead(StateFile, DATEN.EndingFinanceColorState[FinanceAutoCompensationFlag], 1);
+  BlockRead(StateFile, DATEN.OwnerColorState.EndingAndFinanceFlags[ScenarioWonFlag], 1);
+  BlockRead(StateFile, DATEN.OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag], 1);
   {$I+}
 end;
 
@@ -523,9 +523,9 @@ begin
   DATEN.EndingScoreState.HasRecordedHighScore := 0;
   ScenarioIndex := ScenarioRetirement;
   ScenarioStateFlags[ScenarioCheatUsedFlag] := 0;
-  EndingFinanceColorState[FreeBuildModeFlag] := 0;
-  EndingFinanceColorState[ScenarioWonFlag] := 0;
-  EndingFinanceColorState[FinanceAutoCompensationFlag] := 0;
+  OwnerColorState.EndingAndFinanceFlags[FreeBuildModeFlag] := 0;
+  OwnerColorState.EndingAndFinanceFlags[ScenarioWonFlag] := 0;
+  OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag] := 0;
   DATEN.OwnerColorState.PlayerColorOrder[0] := 1;
   DATEN.OwnerColorState.PlayerColorOrder[1] := 2;
   DATEN.OwnerColorState.PlayerColorOrder[2] := 3;

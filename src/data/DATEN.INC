@@ -7,14 +7,16 @@ const
   ActorProcessingOptions: TActorProcessingOptions = (ActorUpdatesEnabled: 1; AnimationsEnabled: 1);
   ActorUpdateFlags: array[0..1] of Byte = (1, 1);
   MapOverlayFlags: array[0..1] of Byte = (0, 1);
-  MusicOptionBytes: array[0..1] of Byte = (0, 1);
+  MusicOptionsView: TMusicOptionsState = (SavedOnlyByte: 0; Enabled: 1);
   NewsCategoryFlags01: array[0..1] of Byte = (1, 1);
   NewsCategoryFlags23: array[0..1] of Byte = (1, 1);
   GameFeatureFlags: array[0..5] of Byte = (1, 1, 1, 1, 1, 1);
   NewsAudioAndPauseFlags: array[0..1] of Byte = (1, 0);
   EndingScoreState: TEndingScoreStateView = (RatingScore: 0; HasRecordedHighScore: 0; UnusedTailByte: 0);
   ScenarioStateFlags: array[0..1] of Byte = (0, 0);
-  EndingFinanceColorState: array[0..11] of Byte = (0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8);
+  OwnerColorState: TOwnerColorState = (
+    EndingAndFinanceFlags: (0, 0, 0, 0);
+    PlayerColorOrder: (1, 2, 3, 4, 5, 6, 7, 8));
   MapFacing: ShortInt = 0;
   FacingRotationTables: TFacingRotationTables = (
     NextFacing: (1, 2, 3, 0);
@@ -128,11 +130,9 @@ var
   PackedMapImageDimensions: LongInt absolute MapImageWidthWord;
 {$ENDIF}
   ScenarioIndex: ShortInt absolute ScenarioStateFlags;
-  OwnerColorState: TOwnerColorState absolute EndingFinanceColorState;
   StormSurgeActive: ShortInt absolute TerrainEventFlags;
   LabelVMT2: UIBASE.TControlVMT5 absolute LabelVMT2Anchor;
   StartTextInputVMT: UIBASE.TControlVMT5 absolute StartTextInputVMTAnchor;
   MapImageHeightWord: SmallInt absolute ModeBarGeometry;
-  MusicOptionsView: TMusicOptionsState absolute MusicOptionBytes;
   ConstructionPreviewSprites: UIBASE.TConstructionPreviewSprites absolute TerrainSlopeTableOffsets;
   StockInitializedBuildingKinds: UIBASE.TByteSet absolute RevenueRateCappedBuildingKinds;

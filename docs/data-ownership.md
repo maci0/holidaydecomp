@@ -102,7 +102,7 @@ Build-menu handlers share `TBuildMenuState` (127 B packed private backing). Main
 - `MapImageWidthWord` (2 B) + `MapImageHeightWord` (in 12 B height/menu backing) aliased by 4 B `PackedMapImageDimensions` (624×405; state IO uses separate 2 B transfers).
 - Shared unsigned Word views (reused by state IO/options, duplicate aliases retired): economy difficulty, kind-12 chance, status ticks (timer keeps signed view), event phase, terrain mode, river count, `UnusedHelpSetting`, leveling seed (`LevelingMinHeightSeedSaveWord`), terrain presets.
 - `FacingRotationTables` (8 B over `FacingRotationKeyBytes`: `NextFacing`/`PreviousFacing`).
-- `MusicOptionsView` (2 B `TMusicOptionsState` over `MusicOptionBytes`: `SavedOnlyByte` + `Enabled`, transferred separately).
+- `MusicOptionsView` (2 B `TMusicOptionsState`: `SavedOnlyByte` + `Enabled`, transferred separately).
 - `TerrainEventFlags` (3 B: `StormSurgeActive`, `EarthquakeActive`, `OilSpillActive` for kind 43–45; state IO saves first 2 B; renderer keeps signed `StormSurgeActive`).
 - `MAP.TMapDataGrid` (5×5 Word = 50 B): `InitializeMapDataGrids`/`LoadMapDataGrids` (`Maperste.dat`)/`ReleaseMapDataGrids` manage 11 grids in `MapWorkspacePointers[ScatterOddsSlot..SecondaryPolygonJitterSlot]` (later slots hold temp workspaces; nested reader captures parent `Text`).
 - Construction classifier/queue read DS:13D8 and DS:13F8 via `DATEN.BuildRouteSlopeKinds` (`BuildRouteSlopeKindBytes`) and `DATEN.RestrictedLineTerrainKinds`.

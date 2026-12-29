@@ -697,7 +697,7 @@ begin
                 TIMEEVNT.LoadTimedEventsFromFile(MAP.GameDataDirectory + 'ereign6.dat');
                 RemoveScenarioBuildingChoices;
 {$IFDEF ERWEITERT}
-                DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] := 0;
+                DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag] := 0;
                 MAP.ActorStatusPtr^.AdvertisingLevels[1] := 0;
                 DATEN.RenovationPeriods[0] := 0;
 {$ENDIF}

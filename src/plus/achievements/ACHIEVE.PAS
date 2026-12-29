@@ -228,7 +228,7 @@ function CanEarnBase: Boolean;
 begin
   Result := Initialized and PLUSVIEW.AchievementsEnabled and
     (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
-    (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0);
+    (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0);
 end;
 
 function CanEarnFor(Actor: Byte): Boolean;
@@ -535,7 +535,7 @@ begin
 
   Calendar := GFX.PCalendarState(MAP.GameCalendar);
   Year := Calendar^.GetYear;
-  ScenarioWon := DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag];
+  ScenarioWon := DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag];
   Disaster := DATEN.TerrainEventFlags.StormSurgeActive or
     DATEN.TerrainEventFlags.EarthquakeActive or DATEN.TerrainEventFlags.OilSpillActive;
   Loan := WORLDOBJ.GetActorLoanBalance(Company);

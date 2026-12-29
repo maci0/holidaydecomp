@@ -1145,7 +1145,7 @@ begin
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if FinanceMenuForm.FinanceValueToggle.Selected <>
-    EndingFinanceColorState[FinanceAutoCompensationFlag] then
+    OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag] then
     FinanceMenuForm.FinanceValueToggle.Toggle(
       FinanceMenuForm.BildImage);
   FinanceMenuForm.RefreshFinanceSelection;
@@ -1187,7 +1187,7 @@ begin
   if TControl(MAP.CompassFormPtr).Height > 0 then
     KOMPASS.TKompassform(MAP.CompassFormPtr).RefreshCompassModeSelection;
   if FinanceMenuForm.FinanceValueToggle.Selected <>
-    EndingFinanceColorState[FinanceAutoCompensationFlag] then
+    OwnerColorState.EndingAndFinanceFlags[FinanceAutoCompensationFlag] then
     FinanceMenuForm.FinanceValueToggle.Toggle(
       FinanceMenuForm.BildImage);
   FinanceMenuForm.RefreshFinanceSelection;

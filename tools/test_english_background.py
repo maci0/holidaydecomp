@@ -12,11 +12,11 @@ ROOT = next(path for path in Path(__file__).resolve().parents
             if (path / "rebrew-project.toml").is_file())
 REFERENCE = ROOT / "original/holiday_en.exe"
 # Constants below are bounded reference expectations, not a second inventory.
-DATA_BINDINGS = {91: ('DATEN.MusicOptionBytes', 1),
+DATA_BINDINGS = {91: ('DATEN.MusicOptionsView', 1),
  101: ('DATEN.GameOptionSaveBytes', 17),
  102: ('DATEN.GameOptionSaveBytes', 18),
  110: ('DATEN.ScenarioIndex', 0),
- 116: ('DATEN.EndingFinanceColorState', 4),
+ 116: ('DATEN.OwnerColorState', 4),
  140: ('DATEN.EconomyDifficulty', 0),
  2562: ('DATEN.TileOwnerDisplayNames', 256),
  4898: ('DATEN.SelectedMapFileName', 0),

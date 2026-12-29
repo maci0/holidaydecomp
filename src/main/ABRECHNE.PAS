@@ -340,12 +340,12 @@ begin
     Exit;
   end;
 {$ENDIF}
-  if DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] = 0 then
+  if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] = 0 then
     if HasPlayerWonScenario then
     begin
-      DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] := 1;
+      DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] := 1;
       if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
-          (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) then
+          (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0) then
       begin
         DATEN.EndingScoreState.RatingScore := DATEN.ComputePlayerRatingScore(1);
         HIGHSCOR.Thighscoreform(MAP.HighscoreFormPtr).RecordCurrentHighScore(
@@ -362,7 +362,7 @@ begin
     end
     else if HasPlayerLostScenario then
     begin
-      DATEN.EndingFinanceColorState[DATEN.ScenarioWonFlag] := 0;
+      DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.ScenarioWonFlag] := 0;
       DATEN.EndingScoreState.RatingScore := 0;
       DATEN.EndingScoreState.HasRecordedHighScore := 0;
       SCHLUSS.TSchlussform(MAP.EndingFormPtr).ShowGameOutcomeMovie;
@@ -385,7 +385,7 @@ end;
 { ADDRESS: MAIN 0x0001062c }
 function ComputeSelectedPropertyValueCharge: LongInt;
 begin
-  if DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag] <> 0 then
+  if DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag] <> 0 then
     ComputeSelectedPropertyValueCharge := ComputeActorPropertyValue(1) div 120
   else
     ComputeSelectedPropertyValueCharge := 0;
@@ -1890,7 +1890,7 @@ begin
 {$ENDIF}
           end;
         if (DATEN.ScenarioStateFlags[DATEN.ScenarioCheatUsedFlag] = 0) and
-          (DATEN.EndingFinanceColorState[DATEN.FreeBuildModeFlag] = 0) then
+          (DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FreeBuildModeFlag] = 0) then
         begin
           MAP.AccountingTotal := ComputeActorNetWorth(1);
           if MAP.AccountingTotal > 100000 then

@@ -348,7 +348,7 @@ begin
   end;
   GFX.TSignedMapPoint(OutputPosition) := Coord;
   MAP.OilSpillCenter := GFX.TSignedMapPoint(OutputPosition);
-  EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
+  EventCompensationEnabled := DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag];
   EventCompensationAmount := ABRECHNE.ComputeActorPropertyValue(DATEN.ActiveCompany) div 100;
   GFX.ScaleCoarseMapDiamondAndRedraw(GFX.TSignedMapPoint(OutputPosition).X,
     GFX.TSignedMapPoint(OutputPosition).Y, 50, 30, 0);
@@ -421,7 +421,7 @@ var
   PackedTile: Pointer absolute TileX;
 {$ENDIF}
 begin
-  EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
+  EventCompensationEnabled := DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag];
   EventCompensationAmount := 0;
   for TileX := 0 to MAP.LastMapTileIndex do
     for TileY := 0 to MAP.LastMapTileIndex do
@@ -466,7 +466,7 @@ end;
 procedure BeginEarthquake;
 begin
   EventCompensationAmount := 0;
-  EventCompensationEnabled := DATEN.EndingFinanceColorState[DATEN.FinanceAutoCompensationFlag];
+  EventCompensationEnabled := DATEN.OwnerColorState.EndingAndFinanceFlags[DATEN.FinanceAutoCompensationFlag];
 end;
 
 { ADDRESS: ENGLISH 0x00150d1c }

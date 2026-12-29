@@ -16,8 +16,8 @@ from rebrew.formats.ne_analysis import NeImage, internal_far_calls
 ROOT = Path(__file__).resolve().parent.parent
 REFERENCE = ROOT / "original/holiday_en.exe"
 CAPTURES = (
-    "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.EndingFinanceColorState", "DATEN.EndingScoreState",
-    "MAP.FinanceMenuFormPtr", "DATEN.MusicOptionBytes", "MAP.ContextHintFormPtr",
+    "MAP.UpgradeDirectoryPath", "DATEN.ScenarioStateFlags", "DATEN.OwnerColorState", "DATEN.EndingScoreState",
+    "MAP.FinanceMenuFormPtr", "DATEN.MusicOptionsView", "MAP.ContextHintFormPtr",
     "Forms.Application", "MAP.DummyFormPtr", "MAP.MusicDirectory", "MAP.MovieDirectory",
 )
 
@@ -214,7 +214,7 @@ class EnglishEndingsTest(unittest.TestCase):
         word(1679, 2, 0x7730, capture["MAP.FinanceMenuFormPtr"])
         for ins in ni:
             if ins.mnemonic == "cmp" and ins.op_str.startswith("byte ptr [0x71]"):
-                word(ins.address, 2, 0x71, capture["DATEN.EndingFinanceColorState"] + 1)
+                word(ins.address, 2, 0x71, capture["DATEN.OwnerColorState"] + 1)
             if ins.mnemonic == "cmp" and ins.op_str.startswith("byte ptr [0x6f]"):
                 word(ins.address, 2, 0x6F, capture["DATEN.ScenarioStateFlags"] + 1)
             if ins.mnemonic == "mov" and ins.op_str == "al, byte ptr [0x6e]":
@@ -264,9 +264,9 @@ class EnglishEndingsTest(unittest.TestCase):
             "TSchlussform.ShowGameOutcomeMovie", 0x128D, 1121, 406, "\nbegin\n  Image1.Show;")
         self.assertEqual(ai[0].op_str, "0x100, 0")
         c, sdk, excluded = self.bindings(), self.sdk(), set()
-        bindings = {0x5B: c["DATEN.MusicOptionBytes"] + 1, 0x7B6E: c["MAP.ContextHintFormPtr"],
+        bindings = {0x5B: c["DATEN.MusicOptionsView"] + 1, 0x7B6E: c["MAP.ContextHintFormPtr"],
                     0x7CF6: c["Forms.Application"], 0x6848: c["MAP.DummyFormPtr"],
-                    0x71: c["DATEN.EndingFinanceColorState"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
+                    0x71: c["DATEN.OwnerColorState"] + 1, 0x6F: c["DATEN.ScenarioStateFlags"] + 1,
                     0x6E: c["DATEN.ScenarioStateFlags"], 0x5098: c["MAP.MusicDirectory"],
                     0x51BC: c["MAP.MovieDirectory"]}
         named = {(5, 0x24A0): "PauseMainAnimationTimer", (3, 0x3DF6): "StopMusicPlayback",
