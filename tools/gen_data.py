@@ -53,9 +53,9 @@ COMPILER_CONTROL_TYPES = {
     0x1BC2: ('START.TStartLoadButton', 'TNativeStartLoadButton'),
     0x1BE6: ('START.TStartExitButton', 'TNativeStartExitButton'),
     0x14AE: ('DATEN.TTextInputCallbacks', 'TNativeStartTextInput'),
-    0x1C0A: ('START.TStartMode0Toggle', 'TNativeStartMode0Toggle'),
-    0x1C2A: ('START.TStartMode1Toggle', 'TNativeStartMode1Toggle'),
-    0x1C4A: ('START.TStartMode2Toggle', 'TNativeStartMode2Toggle'),
+    0x1C0A: ('START.TStartClosedPathModeToggle', 'TNativeStartClosedPathModeToggle'),
+    0x1C2A: ('START.TStartScatteredModeToggle', 'TNativeStartScatteredModeToggle'),
+    0x1C4A: ('START.TStartCentralModeToggle', 'TNativeStartCentralModeToggle'),
     0x1D92: ('START.TStartScenario1Toggle', 'TNativeStartScenario1Toggle'),
     0x1DB2: ('START.TStartScenario2Toggle', 'TNativeStartScenario2Toggle'),
     0x1DD2: ('START.TStartScenario3Toggle', 'TNativeStartScenario3Toggle'),
@@ -273,18 +273,18 @@ CONTROL_VMTS = {
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TButtonCallbacks.HandleMouseDown',
         'DATEN.TButtonCallbacks.HandleMouseUp',
     )),
-    0x1C0A: ('StartMode0ToggleVMT', 282, (
-        'START.TStartMode0Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x1C0A: ('StartClosedPathModeToggleVMT', 282, (
+        'START.TStartClosedPathModeToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1C2A: ('StartMode1ToggleVMT', 282, (
-        'START.TStartMode1Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x1C2A: ('StartScatteredModeToggleVMT', 282, (
+        'START.TStartScatteredModeToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),
-    0x1C4A: ('StartMode2ToggleVMT', 282, (
-        'START.TStartMode2Toggle.Activate', 'UIBASE.TBitmapControl.Enable',
+    0x1C4A: ('StartCentralModeToggleVMT', 282, (
+        'START.TStartCentralModeToggle.Activate', 'UIBASE.TBitmapControl.Enable',
         'UIBASE.TBitmapControl.Disable', 'DATEN.TExtendedToggleCallbacks.Draw',
         'UIBASE.TBitmapControl.RestoreBackground', 'DATEN.TExtendedToggleCallbacks.OnStateChange',
     )),

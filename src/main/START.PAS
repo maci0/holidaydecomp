@@ -39,13 +39,13 @@ type
   TStartExitButton = object(DATEN.TButtonCallbacks)
     procedure Activate; virtual;
   end;
-  TStartMode0Toggle = object(DATEN.TExtendedToggleCallbacks)
+  TStartClosedPathModeToggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
-  TStartMode1Toggle = object(DATEN.TExtendedToggleCallbacks)
+  TStartScatteredModeToggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
-  TStartMode2Toggle = object(DATEN.TExtendedToggleCallbacks)
+  TStartCentralModeToggle = object(DATEN.TExtendedToggleCallbacks)
     procedure Activate; virtual;
   end;
   TStartScenarioToggleBase =
@@ -186,9 +186,9 @@ type
     EconomyLevelCaptionLabel: DATEN.TLabelCallbacks;
     EconomyLevelCenterLabel: DATEN.TLabelCallbacks;
     EconomyLevelRightLabel: DATEN.TLabelCallbacks;
-    Mode0Toggle: TStartMode0Toggle;
-    Mode2Toggle: TStartMode2Toggle;
-    Mode1Toggle: TStartMode1Toggle;
+    ClosedPathModeToggle: TStartClosedPathModeToggle;
+    CentralModeToggle: TStartCentralModeToggle;
+    ScatteredModeToggle: TStartScatteredModeToggle;
     YellowToggle: TStartYellowToggle;
     OrangeToggle: TStartOrangeToggle;
     RedToggle: TStartRedToggle;
@@ -401,9 +401,9 @@ begin
       RiverCountCenterLabel.Disable(Bild, BackgroundBitmap);
       RiverCountRightLabel.Disable(Bild, BackgroundBitmap);
       TerrainGeneratorModeLabel.Disable(Bild, BackgroundBitmap);
-      Mode0Toggle.Disable(Bild, BackgroundBitmap);
-      Mode2Toggle.Disable(Bild, BackgroundBitmap);
-      Mode1Toggle.Disable(Bild, BackgroundBitmap);
+      ClosedPathModeToggle.Disable(Bild, BackgroundBitmap);
+      CentralModeToggle.Disable(Bild, BackgroundBitmap);
+      ScatteredModeToggle.Disable(Bild, BackgroundBitmap);
       TerrainPresetRowSlider.Disable(Bild, BackgroundBitmap);
       TerrainPresetColumnSlider.Disable(Bild, BackgroundBitmap);
       OpponentCountSlider.Disable(Bild, BackgroundBitmap);
@@ -487,9 +487,9 @@ begin
       RiverCountCenterLabel.Enable(Bild);
       RiverCountRightLabel.Enable(Bild);
       TerrainGeneratorModeLabel.Enable(Bild);
-      Mode0Toggle.Enable(Bild);
-      Mode2Toggle.Enable(Bild);
-      Mode1Toggle.Enable(Bild);
+      ClosedPathModeToggle.Enable(Bild);
+      CentralModeToggle.Enable(Bild);
+      ScatteredModeToggle.Enable(Bild);
       TerrainPresetRowSlider.Enable(Bild);
       TerrainPresetColumnSlider.Enable(Bild);
       OpponentCountSlider.Enable(Bild);
@@ -576,31 +576,31 @@ end;
 { ADDRESS: ENGLISH 0x000b0e4b }
 { ADDRESS: ERWEITERT 0x000b0e4b }
 { ADDRESS: MAIN 0x000b0cdd }
-procedure TStartMode0Toggle.Activate;
+procedure TStartClosedPathModeToggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := MAP.TerrainGeneratorClosedPath;
-  StartForm.Mode1Toggle.ClearSelection(StartForm.Bild);
-  StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
+  StartForm.ScatteredModeToggle.ClearSelection(StartForm.Bild);
+  StartForm.CentralModeToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: ENGLISH 0x000b0e91 }
 { ADDRESS: ERWEITERT 0x000b0e91 }
 { ADDRESS: MAIN 0x000b0d23 }
-procedure TStartMode1Toggle.Activate;
+procedure TStartScatteredModeToggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := MAP.TerrainGeneratorScattered;
-  StartForm.Mode0Toggle.ClearSelection(StartForm.Bild);
-  StartForm.Mode2Toggle.ClearSelection(StartForm.Bild);
+  StartForm.ClosedPathModeToggle.ClearSelection(StartForm.Bild);
+  StartForm.CentralModeToggle.ClearSelection(StartForm.Bild);
 end;
 
 { ADDRESS: ENGLISH 0x000b0ed8 }
 { ADDRESS: ERWEITERT 0x000b0ed8 }
 { ADDRESS: MAIN 0x000b0d6a }
-procedure TStartMode2Toggle.Activate;
+procedure TStartCentralModeToggle.Activate;
 begin
   DATEN.TerrainGeneratorMode := MAP.TerrainGeneratorCentral;
-  StartForm.Mode1Toggle.ClearSelection(StartForm.Bild);
-  StartForm.Mode0Toggle.ClearSelection(StartForm.Bild);
+  StartForm.ScatteredModeToggle.ClearSelection(StartForm.Bild);
+  StartForm.ClosedPathModeToggle.ClearSelection(StartForm.Bild);
 end;
 
 {$F-}
@@ -1106,9 +1106,9 @@ begin
   RiverCountCenterLabel.Enable(Bild);
   RiverCountRightLabel.Enable(Bild);
   TerrainGeneratorModeLabel.Enable(Bild);
-  Mode0Toggle.Enable(Bild);
-  Mode2Toggle.Enable(Bild);
-  Mode1Toggle.Enable(Bild);
+  ClosedPathModeToggle.Enable(Bild);
+  CentralModeToggle.Enable(Bild);
+  ScatteredModeToggle.Enable(Bild);
   PlayerNameInput.Enable(Bild);
   YellowToggle.Enable(Bild);
   OrangeToggle.Enable(Bild);
@@ -1146,11 +1146,11 @@ begin
   ReadLn(CaptionFile, Line);
   TerrainGeneratorModeLabel.Text := Line;
   ReadLn(CaptionFile, Line);
-  Mode0Toggle.Text := Line;
+  ClosedPathModeToggle.Text := Line;
   ReadLn(CaptionFile, Line);
-  Mode1Toggle.Text := Line;
+  ScatteredModeToggle.Text := Line;
   ReadLn(CaptionFile, Line);
-  Mode2Toggle.Text := Line;
+  CentralModeToggle.Text := Line;
   ReadLn(CaptionFile, Line);
   TerrainPresetRowLeftLabel.Text := Line;
   ReadLn(CaptionFile, Line);
@@ -1395,13 +1395,13 @@ begin
     '', GFX.TextAlignLeft, GFX.FontBody, 18, 220, 118, 16);
   DATEN.PNativeTextLabel(@ColorRowLeftLabel)^.Initialize('', GFX.TextAlignRight, GFX.FontBody, 4, 194, 65, 16);
   DATEN.PNativeTextLabel(@PlayerNameLabel)^.Initialize('', GFX.TextAlignRight, GFX.FontBody, 4, 174, 65, 16);
-  PNativeStartMode0Toggle(@Mode0Toggle)^.Initialize(
+  PNativeStartClosedPathModeToggle(@ClosedPathModeToggle)^.Initialize(
     @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight,
     18, 240, 118, 16);
-  PNativeStartMode2Toggle(@Mode2Toggle)^.Initialize(
+  PNativeStartCentralModeToggle(@CentralModeToggle)^.Initialize(
     @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight,
     18, 280, 118, 16);
-  PNativeStartMode1Toggle(@Mode1Toggle)^.Initialize(
+  PNativeStartScatteredModeToggle(@ScatteredModeToggle)^.Initialize(
     @ModeToggleBitmap, @ModeToggleSelectedBitmap, '', GFX.TextAlignLeft, GFX.FontBody, GFX.FontHighlight,
     18, 260, 118, 16);
 {$IFDEF PLUS}
@@ -1575,9 +1575,9 @@ begin
     Value := DATEN.ActorCountState.ComputerOpponentCount;
   end;
   case DATEN.TerrainGeneratorMode of
-    MAP.TerrainGeneratorClosedPath: Mode0Toggle.Selected := 1;
-    MAP.TerrainGeneratorScattered: Mode1Toggle.Selected := 1;
-    MAP.TerrainGeneratorCentral: Mode2Toggle.Selected := 1;
+    MAP.TerrainGeneratorClosedPath: ClosedPathModeToggle.Selected := 1;
+    MAP.TerrainGeneratorScattered: ScatteredModeToggle.Selected := 1;
+    MAP.TerrainGeneratorCentral: CentralModeToggle.Selected := 1;
   end;
 {$IFDEF PLUS}
   if DATEN.LanMatch then ShowLanMode;
@@ -1641,9 +1641,9 @@ begin
       ScenarioModeButton.HandleMouseDown(X, Y, Bild) or
       LoadGameButton.HandleMouseDown(X, Y, Bild) or
       ExitButton.HandleMouseDown(X, Y, Bild) or
-      Mode2Toggle.SelectAtPoint(X, Y, Bild) or
-      Mode0Toggle.SelectAtPoint(X, Y, Bild) or
-      Mode1Toggle.SelectAtPoint(X, Y, Bild) or
+      CentralModeToggle.SelectAtPoint(X, Y, Bild) or
+      ClosedPathModeToggle.SelectAtPoint(X, Y, Bild) or
+      ScatteredModeToggle.SelectAtPoint(X, Y, Bild) or
       YellowToggle.SelectAtPoint(X, Y, Bild) or
       OrangeToggle.SelectAtPoint(X, Y, Bild) or
       RedToggle.SelectAtPoint(X, Y, Bild) or

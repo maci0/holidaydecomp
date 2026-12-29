@@ -46,20 +46,20 @@ type
   PNativeStartExitButton = ^TNativeStartExitButton;
   TNativeStartExitButton = object(TStartExitButton) end;
 const
-  StartMode0ToggleVMTAnchor: packed record end = ();
+  StartClosedPathModeToggleVMTAnchor: packed record end = ();
 type
-  PNativeStartMode0Toggle = ^TNativeStartMode0Toggle;
-  TNativeStartMode0Toggle = object(TStartMode0Toggle) end;
+  PNativeStartClosedPathModeToggle = ^TNativeStartClosedPathModeToggle;
+  TNativeStartClosedPathModeToggle = object(TStartClosedPathModeToggle) end;
 const
-  StartMode1ToggleVMTAnchor: packed record end = ();
+  StartScatteredModeToggleVMTAnchor: packed record end = ();
 type
-  PNativeStartMode1Toggle = ^TNativeStartMode1Toggle;
-  TNativeStartMode1Toggle = object(TStartMode1Toggle) end;
+  PNativeStartScatteredModeToggle = ^TNativeStartScatteredModeToggle;
+  TNativeStartScatteredModeToggle = object(TStartScatteredModeToggle) end;
 const
-  StartMode2ToggleVMTAnchor: packed record end = ();
+  StartCentralModeToggleVMTAnchor: packed record end = ();
 type
-  PNativeStartMode2Toggle = ^TNativeStartMode2Toggle;
-  TNativeStartMode2Toggle = object(TStartMode2Toggle) end;
+  PNativeStartCentralModeToggle = ^TNativeStartCentralModeToggle;
+  TNativeStartCentralModeToggle = object(TStartCentralModeToggle) end;
 const
   StartEconomyLevelSliderVMTAnchor: packed record end = ();
 type
@@ -179,9 +179,9 @@ var
   StartScenarioModeButtonVMT: UIBASE.TControlVMT7 absolute StartScenarioModeButtonVMTAnchor;
   StartLoadButtonVMT: UIBASE.TControlVMT7 absolute StartLoadButtonVMTAnchor;
   StartExitButtonVMT: UIBASE.TControlVMT7 absolute StartExitButtonVMTAnchor;
-  StartMode0ToggleVMT: UIBASE.TControlVMT6 absolute StartMode0ToggleVMTAnchor;
-  StartMode1ToggleVMT: UIBASE.TControlVMT6 absolute StartMode1ToggleVMTAnchor;
-  StartMode2ToggleVMT: UIBASE.TControlVMT6 absolute StartMode2ToggleVMTAnchor;
+  StartClosedPathModeToggleVMT: UIBASE.TControlVMT6 absolute StartClosedPathModeToggleVMTAnchor;
+  StartScatteredModeToggleVMT: UIBASE.TControlVMT6 absolute StartScatteredModeToggleVMTAnchor;
+  StartCentralModeToggleVMT: UIBASE.TControlVMT6 absolute StartCentralModeToggleVMTAnchor;
   StartEconomyLevelSliderVMT: UIBASE.TControlVMT8 absolute StartEconomyLevelSliderVMTAnchor;
   StartYellowToggleVMT: UIBASE.TControlVMT6 absolute StartYellowToggleVMTAnchor;
   StartOrangeToggleVMT: UIBASE.TControlVMT6 absolute StartOrangeToggleVMTAnchor;

@@ -211,9 +211,9 @@ def _linked_symbols():
                                ' StartCyan:TNativeStartCyanToggle;\n'
                                ' StartBlue:TNativeStartBlueToggle;\n'
                                ' StartGreen:TNativeStartGreenToggle;\n'
-                               ' StartMode0:TNativeStartMode0Toggle;\n'
-                               ' StartMode1:TNativeStartMode1Toggle;\n'
-                               ' StartMode2:TNativeStartMode2Toggle;\n'
+                               ' StartClosedPathMode:TNativeStartClosedPathModeToggle;\n'
+                               ' StartScatteredMode:TNativeStartScatteredModeToggle;\n'
+                               ' StartCentralMode:TNativeStartCentralModeToggle;\n'
                                ' StartScenario1:TNativeStartScenario1Toggle;\n'
                                ' StartScenario2:TNativeStartScenario2Toggle;\n'
                                ' StartScenario3:TNativeStartScenario3Toggle;\n'
@@ -316,9 +316,9 @@ def _linked_symbols():
                                " StartCyan.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " StartBlue.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
                                " StartGreen.Initialize(nil,nil,'',0,0,0,0,0,0);\n"
-                               " StartMode0.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
-                               " StartMode1.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
-                               " StartMode2.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartClosedPathMode.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartScatteredMode.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
+                               " StartCentralMode.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " StartScenario1.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " StartScenario2.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
                                " StartScenario3.Initialize(nil,nil,'',0,0,0,0,0,0,0);\n"
@@ -480,7 +480,7 @@ def _linked_symbols():
             ('MAPTOOLS', ('TryConstructionAtCursor',)),
             ('OPTIONEN', ('TOptionenform.ShowOptionsWindow', 'TOptionenform.CloseOptionsWindow', 'TOptionenform.LoadOptionsText', 'TOptionenform.InitializeOptionsWindow', 'TOptionenform.ReleaseOptionsBitmaps', 'UpdateMusicTrackEnabled', 'SelectMusicTrack', 'TOptionsSoundEffectsEnabledToggle.Activate', 'TOptionsNewsAudioEnabledToggle.Activate', 'TOptionsNewsCategory0EnabledToggle.Activate', 'TOptionsNewsCategory1EnabledToggle.Activate', 'TOptionsNewsCategory2EnabledToggle.Activate', 'TOptionsNewsCategory3EnabledToggle.Activate', 'TOptionsAutoFinanceDisplayToggle.Activate', 'TOptionsAuctionStartPromptToggle.Activate', 'TOptionsContextHintsEnabledToggle.Activate', 'TOptionsAnimationsEnabledToggle.Activate', 'TOptionsDisastersEnabledToggle.Activate', 'TOptionsOwnershipOverlayToggle.Activate', 'TOptionsRatingOverlayToggle.Activate', 'TOptionsNoOverlayToggle.Activate', 'TOptionsMusicEnabledToggle.Activate', 'TOptionsTrack1EnabledToggle.Activate', 'TOptionsTrack2EnabledToggle.Activate', 'TOptionsTrack3EnabledToggle.Activate', 'TOptionsTrack4EnabledToggle.Activate', 'TOptionsTrack5EnabledToggle.Activate', 'TOptionsTrack6EnabledToggle.Activate', 'TOptionsTrack7EnabledToggle.Activate', 'TOptionsTrack1SelectionToggle.Activate', 'TOptionsTrack2SelectionToggle.Activate', 'TOptionsTrack3SelectionToggle.Activate', 'TOptionsTrack4SelectionToggle.Activate', 'TOptionsTrack5SelectionToggle.Activate', 'TOptionsTrack6SelectionToggle.Activate', 'TOptionsTrack7SelectionToggle.Activate', 'TOptionsMidiVolumeSlider.Activate', 'TOptionsWaveVolumeSlider.Activate', 'TOptionsNewsVolumeSlider.Activate', 'TOptionsGameSpeedSlider.Activate', 'TOptionsCloseButton.Activate', 'TOptionsDoneButton.Activate', 'TOptionsScoresButton.Activate', 'TOptionsCreditsButton.Activate')),
             ('BACKGROU', ('RemoveScenarioBuildingChoices',)),
-            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartMode0Toggle.Activate', 'TStartMode1Toggle.Activate', 'TStartMode2Toggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate', 'TStartform.ShowStartWindow', 'TStartform.LoadStartWindowText', 'TStartform.InitializeStartWindow', 'TStartform.ReleaseStartWindowBitmaps')),
+            ('START', ('TStartYellowToggle.Activate', 'TStartOrangeToggle.Activate', 'TStartRedToggle.Activate', 'TStartPurpleToggle.Activate', 'TStartPinkToggle.Activate', 'TStartCyanToggle.Activate', 'TStartBlueToggle.Activate', 'TStartGreenToggle.Activate', 'SelectStartColor', 'TStartTerrainPresetRowSlider.Activate', 'TStartTerrainPresetColumnSlider.Activate', 'TStartOpponentCountSlider.Activate', 'TStartRiverCountSlider.Activate', 'TStartEconomyLevelSlider.Activate', 'TStartGameButton.Activate', 'TStartAuxiliaryButton.Activate', 'TStartScenarioModeButton.Activate', 'TStartLoadButton.Activate', 'TStartExitButton.Activate', 'TStartClosedPathModeToggle.Activate', 'TStartScatteredModeToggle.Activate', 'TStartCentralModeToggle.Activate', 'TStartScenario1Toggle.Activate', 'TStartScenario2Toggle.Activate', 'TStartScenario3Toggle.Activate', 'TStartScenario4Toggle.Activate', 'TStartScenario5Toggle.Activate', 'TStartScenario6Toggle.Activate', 'TStartform.ShowStartWindow', 'TStartform.LoadStartWindowText', 'TStartform.InitializeStartWindow', 'TStartform.ReleaseStartWindowBitmaps')),
             ('ENDE', ('PointInEndMenuRegion', 'TEndeform.RestoreEndMenuButtonBackground',
                       'TEndeform.DrawPressedEndMenuButtonCaption', 'TEndeform.DrawReleasedEndMenuButtonCaption',
                       'TEndeform.RestoreReleasedEndMenuButton', 'TEndeform.DrawPressedEndMenuButton',
@@ -2346,7 +2346,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertEqual(symbols['FinanceValueToggleVMTAnchor'], (data_segment, 0x326E))
         for address, name in ((0x1C92, 'StartYellowToggleVMT'), (0x1CB2, 'StartOrangeToggleVMT'), (0x1CD2, 'StartRedToggleVMT'), (0x1CF2, 'StartPurpleToggleVMT'), (0x1D12, 'StartPinkToggleVMT'), (0x1D32, 'StartCyanToggleVMT'), (0x1D52, 'StartBlueToggleVMT'), (0x1D72, 'StartGreenToggleVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
-        for address, name in ((0x1C0A, 'StartMode0ToggleVMT'), (0x1C2A, 'StartMode1ToggleVMT'), (0x1C4A, 'StartMode2ToggleVMT'), (0x1D92, 'StartScenario1ToggleVMT'), (0x1DB2, 'StartScenario2ToggleVMT'), (0x1DD2, 'StartScenario3ToggleVMT'), (0x1DF2, 'StartScenario4ToggleVMT'), (0x1E12, 'StartScenario5ToggleVMT'), (0x1E32, 'StartScenario6ToggleVMT')):
+        for address, name in ((0x1C0A, 'StartClosedPathModeToggleVMT'), (0x1C2A, 'StartScatteredModeToggleVMT'), (0x1C4A, 'StartCentralModeToggleVMT'), (0x1D92, 'StartScenario1ToggleVMT'), (0x1DB2, 'StartScenario2ToggleVMT'), (0x1DD2, 'StartScenario3ToggleVMT'), (0x1DF2, 'StartScenario4ToggleVMT'), (0x1E12, 'StartScenario5ToggleVMT'), (0x1E32, 'StartScenario6ToggleVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
         for address, name in ((0x1ADA, 'StartTerrainPresetRowSliderVMT'), (0x1B02, 'StartTerrainPresetColumnSliderVMT'), (0x1B2A, 'StartOpponentCountSliderVMT'), (0x1B52, 'StartRiverCountSliderVMT'), (0x1C6A, 'StartEconomyLevelSliderVMT'), (0x1B7A, 'StartGameButtonVMT'), (0x1AB6, 'StartAuxiliaryButtonVMT'), (0x1B9E, 'StartScenarioModeButtonVMT'), (0x1BC2, 'StartLoadButtonVMT'), (0x1BE6, 'StartExitButtonVMT'), (0x14AE, 'StartTextInputVMT')):
             self.assertEqual(symbols[name + 'Anchor'], (data_segment, address))
@@ -7079,9 +7079,9 @@ class NativeRecoveryTest(unittest.TestCase):
                  (11, 0x02B0, 7, 4, 'START.TStartAuxiliaryButton.Activate', []),
                  (11, 0x0C7D, 62, 24, 'START.TStartLoadButton.Activate', []),
                  (11, 0x0CBB, 34, 13, 'START.TStartExitButton.Activate', []),
-                 (11, 0x0CDD, 70, 22, 'START.TStartMode0Toggle.Activate', []),
-                 (11, 0x0D23, 71, 21, 'START.TStartMode1Toggle.Activate', []),
-                 (11, 0x0D6A, 71, 21, 'START.TStartMode2Toggle.Activate', []),
+                 (11, 0x0CDD, 70, 22, 'START.TStartClosedPathModeToggle.Activate', []),
+                 (11, 0x0D23, 71, 21, 'START.TStartScatteredModeToggle.Activate', []),
+                 (11, 0x0D6A, 71, 21, 'START.TStartCentralModeToggle.Activate', []),
                  (11, 0x14A5, 223, 70, 'START.TStartScenario1Toggle.Activate', []),
                  (11, 0x1584, 223, 70, 'START.TStartScenario2Toggle.Activate', []),
                  (11, 0x1663, 223, 70, 'START.TStartScenario3Toggle.Activate', []),

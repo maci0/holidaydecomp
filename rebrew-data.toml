@@ -884,40 +884,40 @@ updated_by = "data"
 updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x00221c0a"]
-name = "StartMode0ToggleVMT"
+name = "StartClosedPathModeToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeStartMode0Toggle VMT. StartMode0ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeStartClosedPathModeToggle VMT. StartClosedPathModeToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-29T18:40:32+00:00"
 
 ["MAIN.0x00221c2a"]
-name = "StartMode1ToggleVMT"
+name = "StartScatteredModeToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeStartMode1Toggle VMT. StartMode1ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeStartScatteredModeToggle VMT. StartScatteredModeToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-29T18:40:32+00:00"
 
 ["MAIN.0x00221c4a"]
-name = "StartMode2ToggleVMT"
+name = "StartCentralModeToggleVMT"
 kind = "VTABLE"
 type = "TControlVMT6"
 file = "src/main/START.PAS"
 section = ".data"
 size = 32
 storage_kind = "literal"
-note = "Compiler-owned TNativeStartMode2Toggle VMT. StartMode2ToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
+note = "Compiler-owned TNativeStartCentralModeToggle VMT. StartCentralModeToggleVMTAnchor has zero size; its aliases view the following 32-byte table. Native header and all six providers checked independently. No byte verdict or original source-unit ownership claim."
 updated_by = "data"
-updated_at = "2026-12-02T17:07:25+00:00"
+updated_at = "2026-12-29T18:40:32+00:00"
 
 ["MAIN.0x00221c6a"]
 name = "StartEconomyLevelSliderVMT"

@@ -40,7 +40,7 @@
     },
     {
       "file": "src/main/START.PAS",
-      "function": "TStartMode0Toggle.Activate",
+      "function": "TStartClosedPathModeToggle.Activate",
       "basis": "source"
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "file": "src/main/START.PAS",
-      "function": "TStartMode1Toggle.Activate",
+      "function": "TStartScatteredModeToggle.Activate",
       "basis": "source"
     },
     {
