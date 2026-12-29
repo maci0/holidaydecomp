@@ -1050,14 +1050,14 @@ begin
   Drag.Active := 0;
   if CloseButton.HandleMouseDown(X, Y, bild) or DoneButton.HandleMouseDown(X, Y, bild) or
     ScoresButton.HandleMouseDown(X, Y, bild) or CreditsButton.HandleMouseDown(X, Y, bild) or
-    Boolean(MusicEnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track1EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track2EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track3EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track4EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track5EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track6EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(Track7EnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    MusicEnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track1EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track2EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track3EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track4EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track5EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track6EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    Track7EnabledToggle.ToggleAtPoint(X, Y, bild) or
     Track1SelectionToggle.SelectAtPoint(X, Y, bild) or
     Track2SelectionToggle.SelectAtPoint(X, Y, bild) or
     Track3SelectionToggle.SelectAtPoint(X, Y, bild) or
@@ -1066,20 +1066,20 @@ begin
     Track6SelectionToggle.SelectAtPoint(X, Y, bild) or
     Track7SelectionToggle.SelectAtPoint(X, Y, bild) or
     MidiVolumeSlider.HandleMouseDown(X, Y, bild) or
-    Boolean(SoundEffectsEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    SoundEffectsEnabledToggle.ToggleAtPoint(X, Y, bild) or
     WaveVolumeSlider.HandleMouseDown(X, Y, bild) or
-    Boolean(NewsAudioEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    NewsAudioEnabledToggle.ToggleAtPoint(X, Y, bild) or
     NewsVolumeSlider.HandleMouseDown(X, Y, bild) or
-    Boolean(NewsCategory0EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(NewsCategory1EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(NewsCategory2EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(NewsCategory3EnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(AutoFinanceDisplayToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(AuctionStartPromptToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(ContextHintsEnabledToggle.ToggleAtPoint(X, Y, bild)) or
-    Boolean(AnimationsEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    NewsCategory0EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    NewsCategory1EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    NewsCategory2EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    NewsCategory3EnabledToggle.ToggleAtPoint(X, Y, bild) or
+    AutoFinanceDisplayToggle.ToggleAtPoint(X, Y, bild) or
+    AuctionStartPromptToggle.ToggleAtPoint(X, Y, bild) or
+    ContextHintsEnabledToggle.ToggleAtPoint(X, Y, bild) or
+    AnimationsEnabledToggle.ToggleAtPoint(X, Y, bild) or
     GameSpeedSlider.HandleMouseDown(X, Y, bild) or
-    Boolean(DisastersEnabledToggle.ToggleAtPoint(X, Y, bild)) or
+    DisastersEnabledToggle.ToggleAtPoint(X, Y, bild) or
     OwnershipOverlayToggle.SelectAtPoint(X, Y, bild) or
     RatingOverlayToggle.SelectAtPoint(X, Y, bild) or
     NoOverlayToggle.SelectAtPoint(X, Y, bild) then

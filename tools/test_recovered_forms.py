@@ -396,7 +396,7 @@ class RecoveredBackgroundMethodsTest(unittest.TestCase):
 
     def test_corner_press_uses_compass_toggle_and_image(self) -> None:
         body = _method("THauptschirm", "eckimageMouseDown")
-        expression = "MainCompassToggle.ToggleAtPoint(X, Y, eckimage) <> 0"
+        expression = "MainCompassToggle.ToggleAtPoint(X, Y, eckimage)"
         self.assertIn("".join(expression.split()), "".join(body.split()))
         self.assertIn("eckimage.Refresh;", body)
 

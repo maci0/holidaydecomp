@@ -465,7 +465,7 @@ type
     function SelectAtPoint(PointerX, PointerY: Word; Image: TImage): Boolean;
     procedure Select(Image: TImage);
     procedure ClearSelection(Image: TImage);
-    function ToggleAtPoint(PointerX, PointerY: Word; Image: TImage): Byte;
+    function ToggleAtPoint(PointerX, PointerY: Word; Image: TImage): Boolean;
     procedure Toggle(Image: TImage);
   end;
   TExtendedBitmapToggle = object(TBitmapToggle)
@@ -504,7 +504,7 @@ type
     Minimum, Maximum, Value, Step, Page: LongInt;
     InteractionState: Byte;
     PointerX, PointerY: Integer;
-    Changed: Byte;
+    Changed: Boolean;
     procedure Draw(Image: TImage); virtual;
     procedure OnArrowPress; virtual;
     procedure OnRelease; virtual;
@@ -930,7 +930,7 @@ end;
 { ADDRESS: ENGLISH 0x00190797 }
 { ADDRESS: ERWEITERT 0x00190797 }
 { ADDRESS: MAIN 0x00180797 }
-function TBitmapToggle.ToggleAtPoint(PointerX, PointerY: Word; Image: TImage): Byte;
+function TBitmapToggle.ToggleAtPoint(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
   if ContainsPoint(PointerX, PointerY) then
   begin
@@ -938,10 +938,10 @@ begin
     OnStateChange;
     Activate;
     Draw(Image);
-    ToggleAtPoint := 1;
+    ToggleAtPoint := True;
   end
   else
-    ToggleAtPoint := 0;
+    ToggleAtPoint := False;
 end;
 
 { ADDRESS: ENGLISH 0x001907fa }
@@ -1105,7 +1105,7 @@ begin
   case InteractionState of
     SliderDecreaseArrow, SliderIncreaseArrow:
       begin
-        Changed := 1;
+        Changed := True;
         OnArrowPress;
       end;
     SliderPageDecrease:
@@ -1113,7 +1113,7 @@ begin
         Value := Value - Page;
         if Value < Minimum then Value := Minimum;
         InteractionState := SliderIdle;
-        Changed := 1;
+        Changed := True;
         OnPageStep;
       end;
     SliderPageIncrease:
@@ -1121,7 +1121,7 @@ begin
         Value := Value + Page;
         if Value > Maximum then Value := Maximum;
         InteractionState := SliderIdle;
-        Changed := 1;
+        Changed := True;
         OnPageStep;
       end;
   end;
@@ -1138,14 +1138,14 @@ begin
         begin
           Value := Value - Step;
           if Value < Minimum then Value := Minimum;
-          Changed := 1;
+          Changed := True;
           OnRelease;
         end;
       SliderIncreaseArrow:
         begin
           Value := Value + Step;
           if Value > Maximum then Value := Maximum;
-          Changed := 1;
+          Changed := True;
           OnRelease;
         end;
     end;
@@ -1157,7 +1157,7 @@ end;
 { ADDRESS: MAIN 0x00180fe3 }
 function TBitmapSlider.HandleMouseDown(MouseX, MouseY: Integer; Image: TImage): Boolean;
 begin
-  Changed := 0;
+  Changed := False;
   if ContainsPoint(MouseX, MouseY) and (Maximum - Minimum <> 0) then
   begin
     PointerX := MouseX - Left;
@@ -1191,12 +1191,12 @@ begin
       PointerY := PointerY - (Width + LongInt(Height - 3 * Width) * (Value - Minimum) div (Maximum - Minimum));
     end;
   end;
-  if Changed <> 0 then
+  if Changed then
   begin
     Draw(Image);
     Activate;
   end;
-  HandleMouseDown := Boolean(Changed);
+  HandleMouseDown := Changed;
 end;
 
 { ADDRESS: ENGLISH 0x001913b0 }
@@ -1207,7 +1207,7 @@ var
   HorizontalTravel, VerticalTravel: Integer;
   PreviousValue: LongInt;
 begin
-  Changed := 0;
+  Changed := False;
   if (InteractionState = SliderThumb) and ContainsPoint(MouseX, MouseY) and (Maximum - Minimum <> 0) then
   begin
     PreviousValue := Value;
@@ -1233,14 +1233,14 @@ begin
       Value := (LongInt(VerticalTravel) * (Maximum - Minimum) + (Height - 3 * Width) div 2) div
         (Height - 3 * Width) + Minimum;
     end;
-    Changed := Byte(PreviousValue <> Value);
+    Changed := PreviousValue <> Value;
   end;
-  if Changed <> 0 then
+  if Changed then
   begin
     Draw(Image);
     Activate;
   end;
-  HandleMouseMove := Boolean(Changed);
+  HandleMouseMove := Changed;
 end;
 
 { ADDRESS: ENGLISH 0x001915f7 }
@@ -1248,7 +1248,7 @@ end;
 { ADDRESS: MAIN 0x001815f7 }
 function TBitmapSlider.HandleMouseUp(MouseX, MouseY: Integer; Image: TImage): Boolean;
 begin
-  Changed := 0;
+  Changed := False;
   if ContainsPoint(MouseX, MouseY) and (Maximum - Minimum <> 0) then
   begin
     PointerX := MouseX - Left;
@@ -1281,14 +1281,14 @@ begin
   begin
     InteractionState := SliderIdle;
     OnRelease;
-    Changed := 1;
+    Changed := True;
   end;
-  if Changed <> 0 then
+  if Changed then
   begin
     Draw(Image);
     Activate;
   end;
-  HandleMouseUp := Boolean(Changed);
+  HandleMouseUp := Changed;
 end;
 
 { ADDRESS: ENGLISH 0x0019191b }
