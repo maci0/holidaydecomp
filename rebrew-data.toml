@@ -33,8 +33,8 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte FinanceModeByItem typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
-backing = "FinanceModeTables"
+updated_at = "2026-12-29T04:20:45+00:00"
+backing = ""
 
 ["MAIN.0x00223232"]
 storage_kind = "literal"
@@ -46,8 +46,8 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte FinanceModePrevious typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
-backing = "FinanceModeTables"
+updated_at = "2026-12-29T04:20:45+00:00"
+backing = ""
 
 ["MAIN.0x00223238"]
 storage_kind = "literal"
@@ -59,8 +59,8 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte FinanceModeNext typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
-backing = "FinanceModeTables"
+updated_at = "2026-12-29T04:20:45+00:00"
+backing = ""
 
 ["MAIN.0x00223244"]
 storage_kind = "literal"
@@ -72,8 +72,8 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte FinanceModeSelectedItem typed constant emitted in GELDMENU.INC before FinanceMenuButtonVMT."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
-backing = "FinanceModeTables"
+updated_at = "2026-12-29T04:20:45+00:00"
+backing = ""
 
 ["MAIN.0x00223d5c"]
 storage_kind = "literal"
@@ -100,7 +100,7 @@ updated_by = "data"
 updated_at = "2026-12-01T08:28:58+00:00"
 
 ["MAIN.0x0022134c"]
-storage_kind = "alias"
+storage_kind = "literal"
 type = "array[0..11] of ShortInt"
 name = "ClassSlotIndices"
 size = 12
@@ -109,8 +109,8 @@ file = "src/main/DATEN.PAS"
 kind = "DATA"
 note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by DATEN.ClassSlotIndexBytes. The canonical typed alias lives in GFX; DATEN and other callers reference that declaration. Generated data includes own storage once, and DATAVAL provides zero-storage compatibility views. No stored byte verdict."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
-backing = "ClassSlotIndexBytes"
+updated_at = "2026-12-29T04:20:45+00:00"
+backing = ""
 
 ["MAIN.0x002236a0"]
 storage_kind = "literal"
@@ -187,8 +187,8 @@ updated_by = "data"
 updated_at = "2026-12-02T17:18:09+00:00"
 
 ["MAIN.0x00221334"]
-storage_kind = "alias"
-backing = "RenovationPeriodBytes"
+storage_kind = "object"
+backing = ""
 type = "array[0..7] of Byte"
 name = "RenovationPeriods"
 size = 8
@@ -197,7 +197,7 @@ file = "src/main/DATEN.PAS"
 kind = "GLOBAL"
 note = "Zero-storage DATEN.RenovationPeriods view over RenovationPeriodBytes (DS:1334); GELDMENU 14:04D3 mutates this byte and 14:270F reads it. Adds no allocation or placement verdict."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
@@ -213,7 +213,7 @@ updated_at = "2026-12-02T17:07:25+00:00"
 
 ["MAIN.0x0022328e"]
 storage_kind = "literal"
-backing = "FinanceModeAndTaxCycleBytes"
+backing = ""
 type = "array[0..5] of ShortInt"
 name = "FinanceModeNameIndices"
 size = 6
@@ -222,11 +222,11 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte FinanceModeNameIndices typed constant emitted in GELDMENU.INC after FinanceValueToggleVMT."
 updated_by = "data"
-updated_at = "2026-12-28T12:42:30+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223294"]
-storage_kind = "object"
-backing = "Data3200"
+storage_kind = "literal"
+backing = ""
 type = "array[0..5] of Byte"
 name = "RenovationCyclePrevious"
 size = 6
@@ -235,11 +235,11 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte RenovationCyclePrevious typed constant emitted in GELDMENU.INC after FinanceModeNameIndices."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x0022329a"]
-storage_kind = "object"
-backing = "Data3200"
+storage_kind = "literal"
+backing = ""
 type = "array[0..5] of Byte"
 name = "RenovationCycleNext"
 size = 6
@@ -248,7 +248,7 @@ file = "src/main/GELDMENU.PAS"
 kind = "DATA"
 note = "Six-byte RenovationCycleNext typed constant emitted in GELDMENU.INC after RenovationCyclePrevious."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223c00"]
 storage_kind = "span"
@@ -263,8 +263,8 @@ updated_by = "data"
 updated_at = "2026-12-26T18:15:33+00:00"
 
 ["MAIN.0x00223c44"]
-storage_kind = "object"
-backing = "Data3C00"
+storage_kind = "literal"
+backing = ""
 type = "array[0..3, 123..124] of TAnimationDirectionDelta"
 name = "PairSpawnOffsets"
 size = 32
@@ -273,11 +273,11 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Owned typed constant PairSpawnOffsets in ANIM.PAS (DS 3C44..3C63)."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223380"]
-storage_kind = "object"
-backing = "Data3200"
+storage_kind = "literal"
+backing = ""
 type = "array[0..3, 104..107] of TAnimationDirectionDelta"
 name = "QuadSpawnOffsets"
 size = 64
@@ -286,7 +286,7 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Owned typed constant QuadSpawnOffsets in ANIM.PAS (DS 3380..33BF)."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00221358"]
 storage_kind = "span"
@@ -325,8 +325,8 @@ updated_by = "data"
 updated_at = "2026-12-26T18:15:33+00:00"
 
 ["MAIN.0x00223620"]
-storage_kind = "object"
-backing = "Data3600"
+storage_kind = "literal"
+backing = ""
 type = "array[0..15] of TAnimationFrameRange"
 name = "CoordinateFrameRanges"
 size = 64
@@ -335,11 +335,11 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Sixteen four-byte timing records indexed by actor Motion. Signed comparison limit at+0 and signed initial age at+2; explicit native rows9 and12 occur in2CE5. Backing is Data3600; absolute view adds no storage or verdict."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223660"]
-storage_kind = "object"
-backing = "Data3600"
+storage_kind = "literal"
+backing = ""
 type = "array[0..15] of TAnimationDirectionDelta"
 name = "MotionDeltas"
 size = 64
@@ -348,11 +348,11 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Sixteen signed four-byte XY displacements used after the age limit. Native MUL4 indexing and both words agree. Backing is Data3600; absolute view adds no storage or verdict."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223778"]
-storage_kind = "object"
-backing = "Data3600"
+storage_kind = "literal"
+backing = ""
 type = "array[0..24] of Byte"
 name = "StateToMotion"
 size = 25
@@ -361,11 +361,11 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Twenty-five Byte mappings for states0..24 and36..60; latter subtract36. Exact complete logical bytes checked. Backing is Data3600; absolute view adds no storage or verdict."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223792"]
-storage_kind = "object"
-backing = "Data3600"
+storage_kind = "literal"
+backing = ""
 type = "array[0..15] of Byte"
 name = "DirectionToMotion"
 size = 16
@@ -374,7 +374,7 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Sixteen direction-mask bytes for signed target comparisons, FF sentinel and motion values0..7; exact contents checked. Backing is Data3600; absolute view adds no storage or verdict."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00223400"]
 storage_kind = "span"
@@ -389,7 +389,7 @@ updated_by = "data"
 updated_at = "2026-12-27T10:02:56+00:00"
 
 ["MAIN.0x002233f0"]
-storage_kind = "object"
+storage_kind = "literal"
 type = "array[0..3, 0..7] of SmallInt"
 name = "SpriteOffsets"
 size = 64
@@ -398,12 +398,12 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Zero-storage Frames.Sprite view at Data3200+496 crossing into Data3400. Native orientation stride16 and selector stride2 prove four rows of8; all64 logical bytes checked. Composite layout span, not another owner."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
-backing = "Data3200"
+updated_at = "2026-12-29T04:20:45+00:00"
+backing = ""
 
 ["MAIN.0x00223430"]
-storage_kind = "object"
-backing = "Data3400_L0000"
+storage_kind = "literal"
+backing = ""
 type = "array[0..3, 0..15] of SmallInt"
 name = "MotionRows"
 size = 128
@@ -412,7 +412,7 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Zero-storage Frames.Motion view at Data3400_L0000+48; native orientation stride 32 and motion stride 2 prove 4x16 Words. All 128 bytes checked."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x002200a4"]
 storage_kind = "span"
@@ -1796,15 +1796,15 @@ updated_by = "rename"
 updated_at = "2026-12-01T05:00:14+00:00"
 
 ["MAIN.0x00221322"]
-storage_kind = "alias"
-backing = "SelectedMapFileNameBytes"
+storage_kind = "object"
+backing = ""
 type = "string[12]"
 name = "SelectedMapFileName"
 size = 13
 file = "src/main/DATEN.PAS"
 note = "Zero-storage filename view over the generated pool. Native 7:3A95 passes maximum length 12 to the string assignment helper at DS 1322; complete 13-byte extent fits before the next scalar at 1330. Native and compiled addresses are separate; no byte verdict."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 section = ".data"
 kind = "DATA"
 
@@ -1864,11 +1864,11 @@ name = "CalendarMonthLengths"
 type = "array[0..3, 1..12] of Byte"
 size = 48
 section = ".data"
-storage_kind = "object"
-backing = "PadData1600_0000_L014C"
+storage_kind = "literal"
+backing = ""
 note = "Four consecutive 12-month length rows at native DS:174C. One-based month indexing makes the native operand base DS:174B. The alias views the first 48 bytes of the existing 62-byte shared typed constant through DS:1789; it allocates no additional storage. Native AdvanceCalendarDay reads this view."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00226338"]
 kind = "GLOBAL"
@@ -1896,8 +1896,8 @@ updated_by = "data"
 updated_at = "2026-12-28T15:51:08+00:00"
 
 ["MAIN.0x00221600"]
-storage_kind = "alias"
-backing = "Data1600"
+storage_kind = "literal"
+backing = ""
 type = "TInfoBoxModeLookup"
 name = "InfoBoxModeLookup"
 size = 382
@@ -1906,11 +1906,11 @@ file = "src/main/SCHIRM.PAS"
 kind = "DATA"
 note = "Packed view rooted at Data1600. Its prefix overlays existing pool pieces, and its signed unchecked class lookup starts at native DS:177D. The one-element declaration preserves the observed access representation without inferring a table extent."
 updated_by = "data"
-updated_at = "2026-12-04T03:23:15+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00226058"]
-storage_kind = "alias"
-backing = "SelectedConstructionKindStorage"
+storage_kind = "object"
+backing = ""
 type = "SmallInt"
 name = "SelectedConstructionKindWord"
 size = 2
@@ -1919,7 +1919,7 @@ file = "src/main/MAP.PAS"
 kind = "GLOBAL"
 note = "Unsigned Word initialization view over the existing two-byte serialized selection. Existing Byte and Integer consumers retain their declared widths and signedness."
 updated_by = "data"
-updated_at = "2026-12-29T03:25:10+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00227080"]
 storage_kind = "object"
@@ -1961,17 +1961,17 @@ updated_by = "data"
 updated_at = "2026-12-28T15:51:08+00:00"
 
 ["MAIN.0x00221478"]
-storage_kind = "alias"
-backing = "ActorCountStorage"
-type = "array[0..1] of Byte"
-name = "ActorCountBytes"
+storage_kind = "object"
+backing = ""
+type = "TActorCountState"
+name = "ActorCountState"
 size = 2
 section = ".data"
 file = "src/main/DATEN.PAS"
 kind = "DATA"
 note = "Two-byte view of configured computer opponent count and the inclusive last configured actor index. Scenario startup sets the latter to one plus the opponent count, and the save stream retains the two bytes in order."
 updated_by = "data"
-updated_at = "2026-12-27T10:02:56+00:00"
+updated_at = "2026-12-29T04:20:45+00:00"
 
 ["MAIN.0x00227044"]
 storage_kind = "object"
