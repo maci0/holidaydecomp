@@ -417,7 +417,6 @@ type
   PRoadRotations = ^TRoadRotations;
   PRatingMarkRectangleWords = ^TRatingMarkRectangleTableWords;
   POwnerMarkRectangleWords = ^TOwnerMarkRectangleTableWords;
-  PBitmapReference = ^TBitmap;
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object
     Top, Left, Width, Height: Integer;

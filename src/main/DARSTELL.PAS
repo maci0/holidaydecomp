@@ -10,9 +10,6 @@ interface
 uses WinTypes, ExtCtrls, Graphics, Classes, SysUtils, UIBASE;
 
 type
-  TTileRenderDefinitionView = UIBASE.TMultiTileFootprintView;
-  TTileRenderDefinitions = UIBASE.TByteIndexedFootprints;
-  PTileRenderDefinitions = UIBASE.PByteIndexedFootprints;
   TSlopeRotationRows = UIBASE.TSlopeRotationRows;
   TRiverRotations = UIBASE.TRiverRotations;
   TRoadRotations = UIBASE.TRoadRotations;
@@ -32,7 +29,6 @@ type
     Road: PRoadSpritePositions;
     River: PRiverSpritePositions;
   end;
-  TTileDrawParametersView = UIBASE.TConstructionPreviewSprites;
 const
   { DrawInactiveModeButtons index that draws the whole mode bar inactive. }
   AllModeButtons = 23;

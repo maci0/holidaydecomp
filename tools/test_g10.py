@@ -54,7 +54,7 @@ function TMenuButtonStub.MouseUp(X, Y: Integer; Control: Pointer): Boolean; begi
 # Unit-level constants and types that probes of a segment's routines declare locally.
 PROBE_UNIT_DECLARATIONS = {
     1: ('ABRECHNE', ('MaximumPercent', 'PercentDivisor')),
-    10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex', 'PBitmapReference',
+    10: ('DARSTELL', ('LastViewportColumn', 'LastRotationIndex',
                       'TRiverRotationRows', 'TRoadRotationRows',
                       'TRatingMarkRectangleWords', 'TOwnerMarkRectangleWords')),
 }

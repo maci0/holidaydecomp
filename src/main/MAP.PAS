@@ -480,8 +480,6 @@ type
   PBuildingNameRows = ^TBuildingNameRows;
   TBuildingCategoryNameRows = array[0..7] of string[255];
   PBuildingCategoryNameRows = ^TBuildingCategoryNameRows;
-  TBuildingPositionWords = UIBASE.TAllocatedBuildingSpritePositions;
-  PBuildingPositionWords = UIBASE.PAllocatedBuildingSpritePositions;
   TGroundPositionTable = UIBASE.TGroundSpritePositions;
   PGroundPositionTable = UIBASE.PGroundSpritePositions;
   TGraphicPositionTable = UIBASE.TGraphicSpritePositions;
@@ -551,7 +549,6 @@ type
     ShiftBits, UnusedAfterShiftBits: Byte;
     DragStartTerrainKind, DragStartSlopeKind: Byte;
   end;
-  TAIConstructionView = UIBASE.TAIConstructionPointers;
   TConstructionCosts = packed record
     DemolitionPerTile, LinePlacementPerTile: LongInt;
   end;
@@ -576,13 +573,11 @@ type
     UnusedBeforeCategoryCosts: Byte;
     CategoryCapacities: PAICategoryCapacityTable;
   end;
-  TAIQueueView = UIBASE.TAIQueuePointers;
-  TInfoBoxTablePointers = UIBASE.TInfoBoxTableView;
 const
   PointerInputStateSizeCheck = 1 div Ord(SizeOf(TPointerInputState) = 12);
-  AIConstructionViewSizeCheck = 1 div Ord(SizeOf(TAIConstructionView) = 36);
-  AIQueueViewSizeCheck = 1 div Ord(SizeOf(TAIQueueView) = 12);
-  InfoBoxTablePointersSizeCheck = 1 div Ord(SizeOf(TInfoBoxTablePointers) = 20);
+  AIConstructionViewSizeCheck = 1 div Ord(SizeOf(TAIConstructionPointers) = 36);
+  AIQueueViewSizeCheck = 1 div Ord(SizeOf(TAIQueuePointers) = 12);
+  InfoBoxTablePointersSizeCheck = 1 div Ord(SizeOf(TInfoBoxTableView) = 20);
   ScatterOddsSlot = 0;
   ScatterRadiusSlot = 1;
   CentralRadiusSlot = 2;
@@ -756,7 +751,7 @@ const
   ViewportStepsSizeCheck = 1 div Ord(SizeOf(TViewportSteps) = 16);
   BuildingNameRowsSizeCheck = 1 div Ord(SizeOf(TBuildingNameRows) = 32512);
   BuildingCategoryNameRowsSizeCheck = 1 div Ord(SizeOf(TBuildingCategoryNameRows) = 2048);
-  BuildingPositionWordsSizeCheck = 1 div Ord(SizeOf(TBuildingPositionWords) = 16152);
+  BuildingPositionWordsSizeCheck = 1 div Ord(SizeOf(TAllocatedBuildingSpritePositions) = 16152);
   GroundPositionTableSizeCheck = 1 div Ord(SizeOf(TGroundPositionTable) = 1692);
   GraphicPositionTableSizeCheck = 1 div Ord(SizeOf(TGraphicPositionTable) = 1596);
   RoadPositionTableSizeCheck = 1 div Ord(SizeOf(TRoadPositionTable) = 540);
