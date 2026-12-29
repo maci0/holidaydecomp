@@ -425,7 +425,7 @@ type
   POwnedBitmapReference = ^TBitmap;
   TBitmapControlBase = object
     Top, Left, Width, Height: Integer;
-    Enabled: Byte;
+    Enabled: Boolean;
     procedure Activate; virtual;
   end;
   TBitmapControl = object(TBitmapControlBase)
@@ -434,7 +434,7 @@ type
     procedure Draw(Image: TImage); virtual;
     procedure RestoreBackground(Image: TImage; var Back: TBitmap); virtual;
     destructor Destroy;
-    constructor Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer; InitiallyEnabled: Byte);
+    constructor Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer; InitiallyEnabled: Boolean);
     procedure MarkEnabled;
     procedure MarkDisabled;
     function ContainsPoint(PointerX, PointerY: SmallInt): Boolean;
@@ -473,7 +473,8 @@ type
   end;
   TTextInput = object(TBitmapControl)
     InactiveFontIndex, ActiveFontIndex: Word;
-    Focused, UnusedTextInputByte: Byte;
+    Focused: Boolean;
+    UnusedTextInputByte: Byte;
     Text: string;
     Cursor, MaxLength: Byte;
     procedure Draw(Image: TImage); virtual;
@@ -485,7 +486,7 @@ type
     procedure InsertCharacter(CharacterCode: ShortInt);
   end;
   TBitmapButton = object(TBitmapControl)
-    Pressed: Byte;
+    Pressed: Boolean;
     NormalBitmap, PressedBitmap: POwnedBitmapReference;
     Text: string;
     FontIndex: Word;
@@ -496,7 +497,7 @@ type
       InitialFontIndex: Word; InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
   end;
   TBitmapSlider = object(TBitmapControl)
-    Horizontal: Byte;
+    Horizontal: Boolean;
     Images: array[0..5] of POwnedBitmapReference;
     Minimum, Maximum, Value, Step, Page: LongInt;
     InteractionState: Byte;
@@ -592,7 +593,7 @@ const
 { ADDRESS: ERWEITERT 0x00190002 }
 { ADDRESS: MAIN 0x00180002 }
 constructor TBitmapControl.Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer;
-  InitiallyEnabled: Byte);
+  InitiallyEnabled: Boolean);
 begin
   Top := InitialTop;
   Left := InitialLeft;
@@ -613,7 +614,7 @@ end;
 { ADDRESS: MAIN 0x0018004d }
 procedure TBitmapControl.MarkEnabled;
 begin
-  Enabled := 1;
+  Enabled := True;
 end;
 
 { ADDRESS: ENGLISH 0x0019005c }
@@ -621,7 +622,7 @@ end;
 { ADDRESS: MAIN 0x0018005c }
 procedure TBitmapControl.MarkDisabled;
 begin
-  Enabled := 0;
+  Enabled := False;
 end;
 
 { ADDRESS: ENGLISH 0x0019006b }
@@ -629,7 +630,7 @@ end;
 { ADDRESS: MAIN 0x0018006b }
 function TBitmapControl.ContainsPoint(PointerX, PointerY: SmallInt): Boolean;
 begin
-  ContainsPoint := (Enabled <> 0) and (PointerX >= Left) and (PointerY >= Top) and
+  ContainsPoint := Enabled and (PointerX >= Left) and (PointerY >= Top) and
     (Left + Width >= PointerX) and (Top + Height >= PointerY);
 end;
 
@@ -645,7 +646,7 @@ end;
 { ADDRESS: MAIN 0x001800ba }
 procedure TBitmapControl.Enable(Image: TImage);
 begin
-  if Enabled = 0 then
+  if not Enabled then
     Draw(Image);
   MarkEnabled;
 end;
@@ -655,7 +656,7 @@ end;
 { ADDRESS: MAIN 0x001800e4 }
 procedure TBitmapControl.Disable(Image: TImage; var Back: TBitmap);
 begin
-  if Enabled <> 0 then
+  if Enabled then
     RestoreBackground(Image, Back);
   MarkDisabled;
 end;
@@ -689,7 +690,7 @@ end;
 constructor TBitmapPercentIndicator.Initialize(BaseBitmapRef, OverlayBitmapRef: POwnedBitmapReference;
   InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, False);
   BaseBitmap := BaseBitmapRef;
   OverlayBitmap := OverlayBitmapRef;
   Percent := 0;
@@ -719,7 +720,7 @@ end;
 constructor TTextLabel.Initialize(Caption: string; InitialTextAlignment, InitialFontIndex: Word;
   InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, False);
   Text := Caption;
   TextAlignment := InitialTextAlignment;
   FontIndex := InitialFontIndex;
@@ -732,7 +733,7 @@ constructor TBitmapList.Initialize(BackgroundBitmapRef: POwnedBitmapReference;
   InitialNormalFontIndex, InitialSelectedFontIndex, InitialRowHeight,
   InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, False);
   GetMem(Items, SizeOf(TBitmapListItems));
   NormalFontIndex := InitialNormalFontIndex;
   SelectedFontIndex := InitialSelectedFontIndex;
@@ -958,10 +959,10 @@ end;
 constructor TBitmapButton.Initialize(NormalBitmapRef, PressedBitmapRef: POwnedBitmapReference; Caption: string;
   InitialFontIndex: Word; InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, False);
   NormalBitmap := NormalBitmapRef;
   PressedBitmap := PressedBitmapRef;
-  Pressed := 0;
+  Pressed := False;
   Text := Caption;
   FontIndex := InitialFontIndex;
 end;
@@ -978,7 +979,7 @@ begin
 {$ELSE}
   DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
-  if Pressed <> 0 then
+  if Pressed then
     SourceDC := PressedBitmap^.Canvas.Handle
   else
     SourceDC := NormalBitmap^.Canvas.Handle;
@@ -992,7 +993,7 @@ function TBitmapButton.HandleMouseDown(PointerX, PointerY: Word; Image: TImage):
 begin
   if ContainsPoint(PointerX, PointerY) then
   begin
-    Pressed := 1;
+    Pressed := True;
     Draw(Image);
     HandleMouseDown := True;
   end
@@ -1005,9 +1006,9 @@ end;
 { ADDRESS: MAIN 0x00180998 }
 function TBitmapButton.HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
-  if Pressed <> 0 then
+  if Pressed then
   begin
-    Pressed := 0;
+    Pressed := False;
     Draw(Image);
     if ContainsPoint(PointerX, PointerY) then Activate;
     HandleMouseUp := True;
@@ -1023,8 +1024,8 @@ constructor TBitmapSlider.Initialize(DecreaseBitmapRef, IncreaseBitmapRef,
   DecreasePressedBitmapRef, IncreasePressedBitmapRef, ThumbBitmapRef, TrackBitmapRef: POwnedBitmapReference;
   InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
-  Horizontal := Byte(InitialWidth >= InitialHeight);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, False);
+  Horizontal := InitialWidth >= InitialHeight;
   Images[DecreaseImageSlot] := DecreaseBitmapRef;
   Images[IncreaseImageSlot] := IncreaseBitmapRef;
   Images[DecreasePressedImageSlot] := DecreasePressedBitmapRef;
@@ -1059,7 +1060,7 @@ begin
   DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   SourceDC := Images[TrackImageSlot]^.Canvas.Handle;
-  if Horizontal <> 0 then
+  if Horizontal then
     WinProcs.BitBlt(DestinationDC, Left + Height, Top, Width - 2 * Height, Height, SourceDC, 0, 0, SRCCOPY)
   else
     WinProcs.BitBlt(DestinationDC, Left, Top + Width, Width, Height - 2 * Width, SourceDC, 0, 0, SRCCOPY);
@@ -1067,7 +1068,7 @@ begin
     SourceDC := Images[DecreasePressedImageSlot]^.Canvas.Handle
   else
     SourceDC := Images[DecreaseImageSlot]^.Canvas.Handle;
-  if Horizontal <> 0 then
+  if Horizontal then
     WinProcs.BitBlt(DestinationDC, Left, Top, Height, Height, SourceDC, 0, 0, SRCCOPY)
   else
     WinProcs.BitBlt(DestinationDC, Left, Top, Width, Width, SourceDC, 0, 0, SRCCOPY);
@@ -1075,14 +1076,14 @@ begin
     SourceDC := Images[IncreasePressedImageSlot]^.Canvas.Handle
   else
     SourceDC := Images[IncreaseImageSlot]^.Canvas.Handle;
-  if Horizontal <> 0 then
+  if Horizontal then
     WinProcs.BitBlt(DestinationDC, Left + Width - Height, Top, Height, Height, SourceDC, 0, 0, SRCCOPY)
   else
     WinProcs.BitBlt(DestinationDC, Left, Top + Height - Width, Width, Width, SourceDC, 0, 0, SRCCOPY);
   if Maximum - Minimum <> 0 then
   begin
     SourceDC := Images[ThumbImageSlot]^.Canvas.Handle;
-    if Horizontal <> 0 then
+    if Horizontal then
       WinProcs.BitBlt(DestinationDC,
         LongInt(Left + Height) + LongInt(Width - 3 * Height) * (Value - Minimum) div (Maximum - Minimum),
         Top, Height, Height, SourceDC, 0, 0, SRCCOPY)
@@ -1159,7 +1160,7 @@ begin
   begin
     PointerX := MouseX - Left;
     PointerY := MouseY - Top;
-    if Horizontal <> 0 then
+    if Horizontal then
     begin
       if PointerX <= Height then
         BeginInteraction(SliderDecreaseArrow)
@@ -1208,7 +1209,7 @@ begin
   if (InteractionState = SliderThumb) and ContainsPoint(MouseX, MouseY) and (Maximum - Minimum <> 0) then
   begin
     PreviousValue := Value;
-    if Horizontal <> 0 then
+    if Horizontal then
     begin
       MouseX := MouseX - Left;
       HorizontalTravel := MouseX - PointerX - Height;
@@ -1250,7 +1251,7 @@ begin
   begin
     PointerX := MouseX - Left;
     PointerY := MouseY - Top;
-    if Horizontal <> 0 then
+    if Horizontal then
     begin
       if PointerX <= Height then
         FinishInteraction(SliderDecreaseArrow)
@@ -1274,7 +1275,7 @@ begin
     else
       FinishInteraction(SliderIncreaseArrow);
   end
-  else if (Enabled <> 0) and (InteractionState <> SliderIdle) then
+  else if Enabled and (InteractionState <> SliderIdle) then
   begin
     InteractionState := SliderIdle;
     OnRelease;
@@ -1316,9 +1317,9 @@ constructor TTextInput.Initialize(MaximumLength: Byte; InitialText: string;
   InitialInactiveFontIndex, InitialActiveFontIndex: Word;
   InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
 begin
-  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, 0);
+  inherited Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight, False);
   ActiveFontIndex := InitialActiveFontIndex;
-  Focused := 0;
+  Focused := False;
   InactiveFontIndex := InitialInactiveFontIndex;
   UnusedTextInputByte := 0;
   Text := InitialText;
@@ -1343,7 +1344,7 @@ type
 var
   Handled: Boolean;
 begin
-  if Focused <> 0 then
+  if Focused then
   begin
     Handled := True;
     case Key of
@@ -1388,7 +1389,7 @@ begin
       VK_RETURN:
         begin
           Activate;
-          Focused := 0;
+          Focused := False;
         end;
     else
       Handled := False;
@@ -1409,16 +1410,16 @@ end;
 { ADDRESS: MAIN 0x00181c1b }
 function TTextInput.HandlePointer(PointerX, PointerY: Word; Image: TImage; var Background: TBitmap): Boolean;
 begin
-  if ContainsPoint(PointerX, PointerY) and (Focused = 0) then
+  if ContainsPoint(PointerX, PointerY) and (not Focused) then
   begin
-    Focused := 1;
+    Focused := True;
     RestoreBackground(Image, Background);
     Draw(Image);
     HandlePointer := True;
   end
-  else if (Focused <> 0) and (Enabled <> 0) then
+  else if Focused and Enabled then
   begin
-    Focused := 0;
+    Focused := False;
     RestoreBackground(Image, Background);
     Draw(Image);
     HandlePointer := True;

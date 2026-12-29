@@ -440,7 +440,7 @@ end;
 procedure TButtonCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
-  if Pressed <> 0 then
+  if Pressed then
     GFX.DrawBitmapText(Image, FontIndex, Left + 1, (Height - 14) div 2 + Top + 1, Width, 0, TextAlignCenter, Text)
   else
     GFX.DrawBitmapText(Image, FontIndex, Left, (Height - 14) div 2 + Top, Width, 0, TextAlignCenter, Text);
@@ -575,7 +575,7 @@ var
   DisplayText: string;
 begin
   inherited Draw(Image);
-  if Focused <> 0 then
+  if Focused then
   begin
     DisplayText := Text;
     Insert('|', DisplayText, Cursor + 1);

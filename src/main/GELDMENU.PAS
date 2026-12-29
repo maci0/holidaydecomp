@@ -987,23 +987,23 @@ begin
     FinanceViewAccounts: ;
     FinanceViewBalance:
       begin
-        if FinanceValueToggle.Enabled <> 0 then
+        if FinanceValueToggle.Enabled then
           FinanceValueToggle.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
-        if FinancePrimaryCaption.Enabled <> 0 then
+        if FinancePrimaryCaption.Enabled then
           FinancePrimaryCaption.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
-        if FinanceSecondaryCaption.Enabled <> 0 then
+        if FinanceSecondaryCaption.Enabled then
           FinanceSecondaryCaption.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
-        if FinanceValueCaption.Enabled <> 0 then
+        if FinanceValueCaption.Enabled then
           FinanceValueCaption.Disable(BildImage, FinanceBitmaps[FinanceBalanceBitmap]);
       end;
   else
-    if FinanceValueToggle.Enabled <> 0 then
+    if FinanceValueToggle.Enabled then
       FinanceValueToggle.Disable(BildImage, FinanceBitmaps[FinanceOtherModeBitmap]);
-    if FinancePrimaryCaption.Enabled <> 0 then
+    if FinancePrimaryCaption.Enabled then
       FinancePrimaryCaption.Disable(BildImage, FinanceBitmaps[FinanceOtherModeBitmap]);
-    if FinanceSecondaryCaption.Enabled <> 0 then
+    if FinanceSecondaryCaption.Enabled then
       FinanceSecondaryCaption.Disable(BildImage, FinanceBitmaps[FinanceOtherModeBitmap]);
-    if FinanceValueCaption.Enabled <> 0 then
+    if FinanceValueCaption.Enabled then
       FinanceValueCaption.Disable(BildImage, FinanceBitmaps[FinanceOtherModeBitmap]);
   end;
 end;
@@ -1019,21 +1019,21 @@ begin
   case FinanceViewMode of
     FinanceViewAccounts:
       begin
-        if FinanceValueToggle.Enabled = 0 then
+        if not FinanceValueToggle.Enabled then
           FinanceValueToggle.Enable(BildImage);
         FinanceValueToggle.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinanceValueToggle.Draw(BildImage);
-        if FinancePrimaryCaption.Enabled = 0 then
+        if not FinancePrimaryCaption.Enabled then
           FinancePrimaryCaption.Enable(BildImage);
         FinancePrimaryCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinancePrimaryCaption.Draw(BildImage);
-        if FinanceSecondaryCaption.Enabled = 0 then
+        if not FinanceSecondaryCaption.Enabled then
           FinanceSecondaryCaption.Enable(BildImage);
         FinanceSecondaryCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinanceSecondaryCaption.Draw(BildImage);
         FinanceValueCaption.Text := GFX.FormatScaledInteger(ABRECHNE.ComputeSelectedPropertyValueCharge) + '_' +
           MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionCurrency];
-        if FinanceValueCaption.Enabled = 0 then
+        if not FinanceValueCaption.Enabled then
           FinanceValueCaption.Enable(BildImage);
         FinanceValueCaption.RestoreBackground(BildImage, FinanceBitmaps[FinanceAccountsBitmap]);
         FinanceValueCaption.Draw(BildImage);

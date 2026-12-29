@@ -821,7 +821,7 @@ end;
 { ADDRESS: MAIN 0x00080e03 }
 procedure TDateimenue.ActivateFileMenuSave;
 begin
-  if FileNameInput.Focused <> 0 then
+  if FileNameInput.Focused then
   begin
     if IsValidSaveFileBaseName(FileNameInput.Text) then
     begin
@@ -846,7 +846,7 @@ begin
   end
   else
   begin
-    FileNameInput.Focused := 1;
+    FileNameInput.Focused := True;
     FileNameInput.RestoreBackground(Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr);
     FileNameInput.Draw(Dateimenuebild);
   end;
@@ -1157,7 +1157,7 @@ begin
         end;
       VK_RETURN:
         begin
-          FileNameInput.Focused := 1;
+          FileNameInput.Focused := True;
           FileNameInput.RestoreBackground(Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr);
           FileNameInput.Draw(Dateimenuebild);
         end;
