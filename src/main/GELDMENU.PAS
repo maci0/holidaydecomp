@@ -132,7 +132,7 @@ type
     FinanceTitleDoubleClick: Byte;
     FinanceValueToggle: TFinanceValueToggle;
     function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt): Byte;
-    function SelectFinanceItemImage(ItemIndex: ShortInt): Pointer;
+    function SelectFinanceItemImage(ItemIndex: ShortInt): TImage;
     function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
     function GetFinanceItemImageDC(ItemIndex: Byte): HDC;
     function GetFinanceItemBackgroundDC(ItemIndex: Byte): HDC;
@@ -598,14 +598,14 @@ end;
 { ADDRESS: ENGLISH 0x000f0b76 }
 { ADDRESS: ERWEITERT 0x000f0b76 }
 { ADDRESS: MAIN 0x000e0b76 }
-function TGeldmenuform.SelectFinanceItemImage(ItemIndex: ShortInt): Pointer;
+function TGeldmenuform.SelectFinanceItemImage(ItemIndex: ShortInt): TImage;
 begin
   if (ItemIndex >= 17) and (ItemIndex <= FinanceItemBoundsCount - 1) then
-    SelectFinanceItemImage := Pointer(BildImage)
+    SelectFinanceItemImage := BildImage
   else if (ItemIndex >= 8) and (ItemIndex <= 16) then
-    SelectFinanceItemImage := Pointer(MenuImage)
+    SelectFinanceItemImage := MenuImage
   else if (ItemIndex >= 4) and (ItemIndex <= 7) then
-    SelectFinanceItemImage := Pointer(UeberschriftImage);
+    SelectFinanceItemImage := UeberschriftImage;
 end;
 
 { ADDRESS: ENGLISH 0x000f0be5 }
@@ -635,9 +635,9 @@ end;
 function TGeldmenuform.GetFinanceItemImageDC(ItemIndex: Byte): HDC;
 begin
 {$IFDEF PLUS}
-  GetFinanceItemImageDC := LogicalCanvas(TImage(SelectFinanceItemImage(ItemIndex))).Handle;
+  GetFinanceItemImageDC := LogicalCanvas(SelectFinanceItemImage(ItemIndex)).Handle;
 {$ELSE}
-  GetFinanceItemImageDC := TImage(SelectFinanceItemImage(ItemIndex)).Canvas.Handle;
+  GetFinanceItemImageDC := SelectFinanceItemImage(ItemIndex).Canvas.Handle;
 {$ENDIF}
 end;
 
@@ -669,7 +669,7 @@ end;
 { ADDRESS: MAIN 0x000e0dea }
 procedure TGeldmenuform.DrawFinanceText(ItemIndex, Style: ShortInt; Text: string);
 var
-  Image: Pointer;
+  Image: TImage;
 begin
   case Style of
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
