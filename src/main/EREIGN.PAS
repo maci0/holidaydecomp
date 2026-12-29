@@ -1533,7 +1533,7 @@ begin
                       MAP.Slots^[ActorIndex].ElevationPixels - 3
                   else
                   begin
-                    if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) <> 0 then
+                    if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) then
                       PlaySoundEffect(SoundBrakes);
                     MAP.Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     MAP.Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 0;
@@ -1576,7 +1576,7 @@ begin
                         MAP.Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 1;
                         MAP.Slots^[ActorIndex].ElevationPixels :=
                           MAP.Slots^[ActorIndex].ElevationPixels + 3;
-                        if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) <> 0 then
+                        if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) then
                           PlaySoundEffect(SoundPlaneTakeoff);
                       end;
                     end
@@ -1635,7 +1635,7 @@ begin
                     (DUMMY.ReadBoundedStructureTileKind(MAP.Slots^[ActorIndex].PositionPoint.X,
                         MAP.Slots^[ActorIndex].PositionPoint.Y) <= MAP.LastAirportTileKind) then
                   begin
-                    if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) <> 0 then
+                    if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) then
                       PlaySoundEffect(SoundBrakes);
                     MAP.Slots^[ActorIndex].SkipOcclusionAndTileCleanup := 0;
                     MAP.Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 0;
@@ -1765,7 +1765,7 @@ begin
                       MAP.Slots^[ActorIndex + MAP.AirShadowActorSlotOffset].SkipOcclusionAndTileCleanup := 1;
                       MAP.Slots^[ActorIndex].ElevationPixels :=
                         MAP.Slots^[ActorIndex].ElevationPixels + 3;
-                      if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) <> 0 then
+                      if ANIM.IsPackedPositionVisible(MAP.Slots^[ActorIndex].PositionPoint.Value) then
                         PlaySoundEffect(SoundPlaneTakeoff);
                     end;
                   end
@@ -2039,7 +2039,7 @@ begin
                       else if MAP.Slots^[Index].KindSpecificValue <> 0 then
                       begin
                         Dec(MAP.Slots^[Index].KindSpecificValue);
-                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) <> 0 then
+                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) then
                           ANIM.PlayActorSoundWithRemovalChance(Index);
                       end;
                     1, 5, 6, 13, 17, 23:
@@ -2048,7 +2048,7 @@ begin
                       else if MAP.Slots^[Index].KindSpecificValue <> 0 then
                       begin
                         Dec(MAP.Slots^[Index].KindSpecificValue);
-                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) <> 0 then
+                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) then
                           ANIM.PlayActorSoundWithRemovalChance(Index);
                       end;
                     2, 4, 11, 14, 19, 21:
@@ -2057,7 +2057,7 @@ begin
                       else if MAP.Slots^[Index].KindSpecificValue <> 0 then
                       begin
                         Dec(MAP.Slots^[Index].KindSpecificValue);
-                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) <> 0 then
+                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) then
                           ANIM.PlayActorSoundWithRemovalChance(Index);
                       end;
                     3, 7, 8, 15, 18, 20:
@@ -2066,7 +2066,7 @@ begin
                       else if MAP.Slots^[Index].KindSpecificValue <> 0 then
                       begin
                         Dec(MAP.Slots^[Index].KindSpecificValue);
-                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) <> 0 then
+                        if ANIM.IsPackedPositionVisible(MAP.Slots^[Index].Position) then
                           ANIM.PlayActorSoundWithRemovalChance(Index);
                       end;
                   end;

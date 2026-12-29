@@ -131,7 +131,7 @@ type
     FinanceItemBounds: PFinanceByteIndexedItemBounds;
     FinanceTitleDoubleClick: Byte;
     FinanceValueToggle: TFinanceValueToggle;
-    function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt): Byte;
+    function HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt): Boolean;
     function SelectFinanceItemImage(ItemIndex: ShortInt): TImage;
     function SelectBitmap(ItemIndex: ShortInt): Graphics.TBitmap;
     function GetFinanceItemImageDC(ItemIndex: Byte): HDC;
@@ -269,10 +269,10 @@ end;
 { ADDRESS: ENGLISH 0x000f0294 }
 { ADDRESS: ERWEITERT 0x000f0294 }
 { ADDRESS: MAIN 0x000e0294 }
-function TGeldmenuform.HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt): Byte;
+function TGeldmenuform.HitTestFinanceItem(X, Y: Word; ItemIndex: ShortInt): Boolean;
 begin
-  HitTestFinanceItem := Byte(GFX.PointWithinBounds(X, Y, FinanceItemBounds^[ItemIndex].Left,
-      FinanceItemBounds^[ItemIndex].Top, FinanceItemBounds^[ItemIndex].Right, FinanceItemBounds^[ItemIndex].Bottom));
+  HitTestFinanceItem := GFX.PointWithinBounds(X, Y, FinanceItemBounds^[ItemIndex].Left,
+      FinanceItemBounds^[ItemIndex].Top, FinanceItemBounds^[ItemIndex].Right, FinanceItemBounds^[ItemIndex].Bottom);
 end;
 
 { ADDRESS: ENGLISH 0x000f0300 }
@@ -288,42 +288,42 @@ begin
       { kept: a one-label case; an if test changes the generated code. }
       case FinanceViewMode of
         FinanceViewAccounts:
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTakeLoan) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTakeLoan) then
           begin
             FinancePressedButton := FinanceItemTakeLoan;
             DrawFinancePressedItem(FinanceItemTakeLoan);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemRepayLoan) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemRepayLoan) then
           begin
             FinancePressedButton := FinanceItemRepayLoan;
             DrawFinancePressedItem(FinanceItemRepayLoan);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) then
           begin
             FinancePressedButton := FinanceItemNextRenovation;
             DrawFinancePressedItem(FinanceItemNextRenovation);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) then
           begin
             FinancePressedButton := FinanceItemPrevRenovation;
             DrawFinancePressedItem(FinanceItemPrevRenovation);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemLessAdvertising) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemLessAdvertising) then
           begin
             FinancePressedButton := FinanceItemLessAdvertising;
             DrawFinancePressedItem(FinanceItemLessAdvertising);
             BildImage.Refresh;
             PlaySoundEffect(SoundButtonHigh);
           end
-          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMoreAdvertising) <> 0 then
+          else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMoreAdvertising) then
           begin
             FinancePressedButton := FinanceItemMoreAdvertising;
             DrawFinancePressedItem(FinanceItemMoreAdvertising);
@@ -373,7 +373,7 @@ begin
     ReleasedButton := FinancePressedButton;
     RestoreFinanceReleasedItem(ReleasedButton);
     FinancePressedButton := 0;
-    if HitTestFinanceItem(Word(X), Word(Y), ReleasedButton) <> 0 then
+    if HitTestFinanceItem(Word(X), Word(Y), ReleasedButton) then
     begin
       if LANPLAY.IsGuest then LANCMD.QueueFinanceAction(ReleasedButton)
       else ApplyLanFinanceAction(ReleasedButton);
@@ -391,7 +391,7 @@ begin
         if FinancePressedButton = FinanceItemTakeLoan then
         begin
           RestoreFinanceReleasedItem(FinanceItemTakeLoan);
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTakeLoan) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTakeLoan) then
           begin
             WORLDOBJ.TryTakeActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
             RefreshFinanceAccountSummary;
@@ -403,7 +403,7 @@ begin
         else if FinancePressedButton = FinanceItemRepayLoan then
         begin
           RestoreFinanceReleasedItem(FinanceItemRepayLoan);
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemRepayLoan) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemRepayLoan) then
           begin
             WORLDOBJ.TryRepayActorLoan(MAP.FinanceTerms.AILoanStep, ActiveCompany);
             RefreshFinanceAccountSummary;
@@ -415,7 +415,7 @@ begin
         else if FinancePressedButton = FinanceItemNextRenovation then
         begin
           RestoreFinanceReleasedItem(FinanceItemNextRenovation);
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemNextRenovation) then
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] :=
               RenovationCycleNext[DATEN.RenovationPeriods[ActiveCompany - 1]];
@@ -428,7 +428,7 @@ begin
         else if FinancePressedButton = FinanceItemPrevRenovation then
         begin
           RestoreFinanceReleasedItem(FinanceItemPrevRenovation);
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemPrevRenovation) then
           begin
             DATEN.RenovationPeriods[ActiveCompany - 1] :=
               RenovationCyclePrevious[DATEN.RenovationPeriods[ActiveCompany - 1]];
@@ -441,7 +441,7 @@ begin
         else if FinancePressedButton = FinanceItemLessAdvertising then
         begin
           RestoreFinanceReleasedItem(FinanceItemLessAdvertising);
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemLessAdvertising) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemLessAdvertising) then
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
               Byte(GFX.MaxInt32(0, Integer(MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany]) - 1));
@@ -457,7 +457,7 @@ begin
         else if FinancePressedButton = FinanceItemMoreAdvertising then
         begin
           RestoreFinanceReleasedItem(FinanceItemMoreAdvertising);
-          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMoreAdvertising) <> 0 then
+          if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMoreAdvertising) then
           begin
             MAP.ActorStatusPtr^.AdvertisingLevels[ActiveCompany] :=
               Byte(GFX.MinInt32(FinanceMaxAdvertisingLevel,
@@ -487,14 +487,14 @@ const
 procedure TGeldmenuform.UeberschriftImageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState;
   X, Y: Integer);
 begin
-  if (Button = mbLeft) and (HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) <> 0) then
+  if (Button = mbLeft) and HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) then
   begin
     FinancePressedButton := FinanceItemTitleClose;
     DrawFinancePressedItem(FinanceItemTitleClose);
     UeberschriftImage.Refresh;
     PlaySoundEffect(SoundButtonHigh);
   end;
-  if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleDrag) <> 0 then
+  if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleDrag) then
   begin
     FinancePressedButton := FinanceItemTitleDrag;
     WinProcs.GetCursorPos(FinanceDragOffset);
@@ -529,7 +529,7 @@ begin
     RestoreFinanceReleasedItem(FinanceItemTitleClose);
     UeberschriftImage.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) <> 0 then
+    if HitTestFinanceItem(Word(X), Word(Y), FinanceItemTitleClose) then
       FinanceMenuForm.CloseFinanceWindow;
   end;
   if (FinancePressedButton = FinanceItemTitleDrag) and (FinanceTitleDoubleClick = 0) then
@@ -551,7 +551,7 @@ begin
   if Button = mbLeft then
     if FinanceMenuButton.HandleMouseDown(X, Y, MenuImage) then
       MenuImage.Refresh
-    else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMenuClose) <> 0 then
+    else if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMenuClose) then
     begin
       FinancePressedButton := FinanceItemMenuClose;
       DrawFinancePressedItem(FinanceItemMenuClose);
@@ -560,7 +560,7 @@ begin
     end
     else
       for ItemIndex := FinanceItemFirstModeButton to FinanceItemLastModeButton do
-        if HitTestFinanceItem(Word(X), Word(Y), ItemIndex) <> 0 then
+        if HitTestFinanceItem(Word(X), Word(Y), ItemIndex) then
           if FinanceModeByItem[ItemIndex] <> FinanceViewMode then
           begin
             SetFinanceViewMode(FinanceModeByItem[ItemIndex]);
@@ -591,7 +591,7 @@ begin
       RestoreFinanceReleasedItem(FinanceItemMenuClose);
       MenuImage.Refresh;
       PlaySoundEffect(SoundButtonLow);
-      if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMenuClose) <> 0 then
+      if HitTestFinanceItem(Word(X), Word(Y), FinanceItemMenuClose) then
         FinanceMenuForm.CloseFinanceWindow;
     end;
     FinancePressedButton := 0;

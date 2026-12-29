@@ -1303,7 +1303,7 @@ begin
           if HitTestFinanceItem(
             {$IFDEF PLUS}({$ENDIF}CursorPos.X - (MenuImage.Left + Left){$IFDEF PLUS}) div UIScale{$ENDIF},
             {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + MenuImage.Top){$IFDEF PLUS}) div UIScale{$ENDIF},
-            FinanceItem) <> 0 then
+            FinanceItem) then
           begin
             HELP.THelpform(MAP.ContextHintFormPtr).ShowContextHint(
               Integer(FinanceItemBounds^[FinanceItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} + MenuImage.Left + Left,
@@ -1323,7 +1323,7 @@ begin
           if HitTestOverviewControl(
             {$IFDEF PLUS}({$ENDIF}CursorPos.X - (Menubild.Left + Left){$IFDEF PLUS}) div UIScale{$ENDIF},
             {$IFDEF PLUS}({$ENDIF}CursorPos.Y - (Top + Menubild.Top){$IFDEF PLUS}) div UIScale{$ENDIF},
-            OverviewItem) <> 0 then
+            OverviewItem) then
           begin
             HELP.THelpform(MAP.ContextHintFormPtr).ShowContextHint(
               Integer(LayoutControlBounds^[LayoutIndex, OverviewItem].Left){$IFDEF PLUS} * UIScale{$ENDIF} +

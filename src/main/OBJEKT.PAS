@@ -129,7 +129,7 @@ end;
 { ADDRESS: ENGLISH 0x00140217 }
 { ADDRESS: ERWEITERT 0x00140217 }
 { ADDRESS: MAIN 0x00130217 }
-function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Byte;
+function IsActorDirectionBlocked(Direction: Integer; ActorIndex: Word): Boolean;
 var
   NextTileY, NextTileX: Integer;
 begin
@@ -141,21 +141,21 @@ begin
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) and
       (ReadBoundedActorTileState(0, NextTileY, NextTileX) = EmptyActorTileState) then
-      IsActorDirectionBlocked := 0
+      IsActorDirectionBlocked := False
     else
-      IsActorDirectionBlocked := 1;
+      IsActorDirectionBlocked := True;
   end
   else
   begin
     RemoveActorSlot(ActorIndex);
-    IsActorDirectionBlocked := 0;
+    IsActorDirectionBlocked := False;
   end;
 end;
 
 { ADDRESS: ENGLISH 0x001402c3 }
 { ADDRESS: ERWEITERT 0x001402c3 }
 { ADDRESS: MAIN 0x001302c3 }
-function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Byte;
+function IsActorDirectionTerrainBlocked(Direction: Integer; ActorIndex: Word): Boolean;
 var
   NextTileY, NextTileX: Integer;
 begin
@@ -166,30 +166,30 @@ begin
     if (ReadBoundedTerrainBaseKind(NextTileX, NextTileY) = WaterTerrainKind) and
       (ReadBoundedTerrainSlopeKind(NextTileX, NextTileY) = FlatTerrainSlopeKind) and
       (ReadBoundedStructureTileKind(NextTileX, NextTileY) = EmptyStructureTileKind) then
-      IsActorDirectionTerrainBlocked := 0
+      IsActorDirectionTerrainBlocked := False
     else
-      IsActorDirectionTerrainBlocked := 1;
+      IsActorDirectionTerrainBlocked := True;
   end
   else
   begin
     RemoveActorSlot(ActorIndex);
-    IsActorDirectionTerrainBlocked := 0;
+    IsActorDirectionTerrainBlocked := False;
   end;
 end;
 
 { ADDRESS: ENGLISH 0x00140357 }
 { ADDRESS: ERWEITERT 0x00140357 }
 { ADDRESS: MAIN 0x00130357 }
-function CanActorStepToClearTile(Direction, ActorIndex: Word): Byte;
+function CanActorStepToClearTile(Direction, ActorIndex: Word): Boolean;
 var
   NextTileY, NextTileX: Integer;
 begin
   NextTileX := Integer(Slots^[ActorIndex].TileX) + ANIM.MotionDeltas[Direction].X;
   NextTileY := Integer(Slots^[ActorIndex].TileY) + ANIM.MotionDeltas[Direction].Y;
   if IsActorNavigationTileClear(NextTileY, NextTileX, ActorIndex) then
-    CanActorStepToClearTile := 1
+    CanActorStepToClearTile := True
   else
-    CanActorStepToClearTile := 0;
+    CanActorStepToClearTile := False;
 end;
 {$F+}
 
@@ -711,7 +711,7 @@ begin
                   (ReadBoundedTerrainSlopeKind(Frame.ProbeTileX, Frame.ProbeTileY) = FlatTerrainSlopeKind) and
                   (ReadBoundedActorTileState(0, Frame.ProbeTileY, Frame.ProbeTileX) = EmptyActorTileState) then
                 begin
-                  if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+                  if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
                     PlaySoundEffect(SoundWhale);
                   PrimaryActorTileStateMap^[Slots^[ActorIndex].SignedTileX,
                     Slots^[ActorIndex].SignedTileY] := MAP.EmptyActorTileState;
@@ -794,7 +794,7 @@ begin
         end;
       MAP.LionActorKind:
         begin
-          if (IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0) and
+          if IsPackedPositionVisible(Slots^[ActorIndex].Position) and
             (Slots^[ActorIndex].SignedState = 0) then
             PlaySoundEffect(SoundLion);
           Inc(Slots^[ActorIndex].SignedState);
@@ -907,7 +907,7 @@ begin
               Slots^[ActorIndex].KindSpecificValue :=
                 ActorDirectionStepLimits[Slots^[ActorIndex].SignedSelector];
             end;
-            if CanActorStepToClearTile(Slots^[ActorIndex].SignedSelector, ActorIndex) = 0 then
+            if not CanActorStepToClearTile(Slots^[ActorIndex].SignedSelector, ActorIndex) then
             begin
               ChooseRandomActorTargetOrRemove(5, ActorIndex, 20);
               MAP.ActorRouteMask := 0;
@@ -931,7 +931,7 @@ begin
                 Slots^[ActorIndex].KindSpecificValue :=
                   ActorDirectionStepLimits[Slots^[ActorIndex].SignedSelector];
               end;
-              if CanActorStepToClearTile(Slots^[ActorIndex].SignedSelector, ActorIndex) = 0 then
+              if not CanActorStepToClearTile(Slots^[ActorIndex].SignedSelector, ActorIndex) then
                 RemoveActorSlot(ActorIndex);
             end;
           end;
@@ -985,7 +985,7 @@ begin
                     Slots^[ActorIndex].TargetPoint := Slots^[ActorIndex].OriginPoint;
                     Slots^[ActorIndex].SignedState := MAP.HarborShipDockWaitTicks;
                     Slots^[ActorIndex].SignedSelector := ResolveAdjacentHarborHeading(ActorIndex);
-                    if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+                    if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
                       PlaySoundEffect(SoundFoghorn);
                   end;
                   if (Slots^[ActorIndex].SignedTileX =
@@ -1000,11 +1000,11 @@ begin
                   Slots^[ActorIndex].KindSpecificValue :=
                     ActorDirectionStepLimits[Slots^[ActorIndex].SignedSelector];
                 end;
-                if IsActorDirectionBlocked(Slots^[ActorIndex].SignedSelector, ActorIndex) = 1 then
+                if IsActorDirectionBlocked(Slots^[ActorIndex].SignedSelector, ActorIndex) = True then
                   ChooseActorDetourOrRemove(ActorIndex);
               end
               else if IsActorDirectionTerrainBlocked(Slots^[ActorIndex].SignedSelector,
-                ActorIndex) = 1 then
+                ActorIndex) = True then
                 RemoveActorSlot(ActorIndex)
               else if (Slots^[ActorIndex].SignedTileX +
                   ANIM.MotionDeltas[Slots^[ActorIndex].SignedSelector].X > 0) and
@@ -1061,7 +1061,7 @@ begin
               end;
             MAP.HelicopterStateAscend:
               begin
-                if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+                if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
                   PlaySoundEffect(SoundHelicopter);
                 if Slots^[ActorIndex].ElevationPixels < MAP.AirActorCruiseElevation then
                   Slots^[ActorIndex].ElevationPixels :=
@@ -1414,7 +1414,7 @@ begin
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState = 9 then
-            if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+            if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
               PlaySoundEffect(SoundGolfHoleInOne);
           if Slots^[ActorIndex].SignedState >=
             Slots^[ActorIndex].KindSpecificValue then
@@ -1427,7 +1427,7 @@ begin
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState = 9 then
-            if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+            if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
               PlaySoundEffect(SoundGolfHoleInOne);
           if Slots^[ActorIndex].SignedState >=
             Slots^[ActorIndex].KindSpecificValue then
@@ -1440,7 +1440,7 @@ begin
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState = 9 then
-            if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+            if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
               PlaySoundEffect(SoundGolfHoleInOne);
           if Slots^[ActorIndex].SignedState >=
             Slots^[ActorIndex].KindSpecificValue then
@@ -1453,7 +1453,7 @@ begin
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState = 9 then
-            if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+            if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
               PlaySoundEffect(SoundGolfHoleInOne);
           if Slots^[ActorIndex].SignedState >=
             Slots^[ActorIndex].KindSpecificValue then
@@ -1466,7 +1466,7 @@ begin
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState = 9 then
-            if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+            if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
               PlaySoundEffect(SoundGolfHoleInOne);
           if Slots^[ActorIndex].SignedState >=
             Slots^[ActorIndex].KindSpecificValue then
@@ -1479,7 +1479,7 @@ begin
         begin
           Inc(Slots^[ActorIndex].SignedState);
           if Slots^[ActorIndex].SignedState = 9 then
-            if IsPackedPositionVisible(Slots^[ActorIndex].Position) <> 0 then
+            if IsPackedPositionVisible(Slots^[ActorIndex].Position) then
               PlaySoundEffect(SoundGolfHoleInOne);
           if Slots^[ActorIndex].SignedState >=
             Slots^[ActorIndex].KindSpecificValue then

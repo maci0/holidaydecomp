@@ -124,7 +124,7 @@ type
     LayoutControlBounds: POverviewLayoutBounds;
     HeadingDoubleClick: Byte;
     LayoutIndex: ShortInt;
-    function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt): Byte;
+    function HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt): Boolean;
     procedure OverviewPixelsToMapCell(PixelX, PixelY: Integer;
       var CellX, CellY, PixelRemainderX, PixelRemainderY: Integer);
     function ProjectOverviewPixelX(CellX, CellY: Word): Word;
@@ -254,13 +254,13 @@ type
 { ADDRESS: ENGLISH 0x001802e9 }
 { ADDRESS: ERWEITERT 0x001802e9 }
 { ADDRESS: MAIN 0x001702e9 }
-function TUebersichtsmap2.HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt): Byte;
+function TUebersichtsmap2.HitTestOverviewControl(PixelX, PixelY: Word; ControlIndex: ShortInt): Boolean;
 begin
-  HitTestOverviewControl := Byte(GFX.PointWithinBounds(PixelX, PixelY,
+  HitTestOverviewControl := GFX.PointWithinBounds(PixelX, PixelY,
     LayoutControlBounds^[LayoutIndex, ControlIndex].Left,
     LayoutControlBounds^[LayoutIndex, ControlIndex].Top,
     LayoutControlBounds^[LayoutIndex, ControlIndex].Right,
-    LayoutControlBounds^[LayoutIndex, ControlIndex].Bottom));
+    LayoutControlBounds^[LayoutIndex, ControlIndex].Bottom);
 end;
 
 { ADDRESS: ENGLISH 0x0018038d }
@@ -1608,7 +1608,7 @@ var
   SourceDC, DestinationDC: HDC;
 begin
   if Button <> mbLeft then Exit;
-  if HitTestOverviewControl(X, Y, OverviewCtrlScrollLeft) <> 0 then
+  if HitTestOverviewControl(X, Y, OverviewCtrlScrollLeft) then
   begin
     SourceDC := LeftScrollPressedBitmap.Canvas.Handle;
 {$IFDEF PLUS}
@@ -1623,7 +1623,7 @@ begin
     StepOverviewHorizontalScroll(-5);
     StartOverviewHorizontalScroll(OverviewScrollLineBack);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlScrollRight) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlScrollRight) then
   begin
     SourceDC := RightScrollPressedBitmap.Canvas.Handle;
 {$IFDEF PLUS}
@@ -1639,7 +1639,7 @@ begin
     StepOverviewHorizontalScroll(5);
     StartOverviewHorizontalScroll(OverviewScrollLineForward);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlHorizontalTrack) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlHorizontalTrack) then
   begin
     if X < GetOverviewHorizontalThumbX then
     begin
@@ -1660,32 +1660,32 @@ begin
       PressedControl := OverviewCtrlHorizontalTrack;
     end;
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerOwnership) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerOwnership) then
   begin
     PressedControl := OverviewCtrlLayerOwnership;
     PlaySoundEffect(SoundButtonMid);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerStructure) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerStructure) then
   begin
     PressedControl := OverviewCtrlLayerStructure;
     PlaySoundEffect(SoundButtonMid);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerCoarseValues) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerCoarseValues) then
   begin
     PressedControl := OverviewCtrlLayerCoarseValues;
     PlaySoundEffect(SoundButtonMid);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerStructureClasses) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerStructureClasses) then
   begin
     PressedControl := OverviewCtrlLayerStructureClasses;
     PlaySoundEffect(SoundButtonMid);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerTileRatings) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlLayerTileRatings) then
   begin
     PressedControl := OverviewCtrlLayerTileRatings;
     PlaySoundEffect(SoundButtonMid);
   end
-  else if HitTestOverviewControl(X, Y, OverviewCtrlCloseButton) <> 0 then
+  else if HitTestOverviewControl(X, Y, OverviewCtrlCloseButton) then
   begin
     SourceDC := PressedMenuAtlas.Canvas.Handle;
 {$IFDEF PLUS}
@@ -1756,7 +1756,7 @@ begin
         Menubild.Refresh;
       end;
     OverviewCtrlLayerOwnership..OverviewCtrlLayerTileRatings:
-      if HitTestOverviewControl(X, Y, PressedControl) <> 0 then
+      if HitTestOverviewControl(X, Y, PressedControl) then
         SelectOverviewLayer(PressedControl);
     OverviewCtrlCloseButton:
       begin
@@ -1767,7 +1767,7 @@ begin
         DrawOverviewCloseCaption;
         Menubild.Refresh;
         PlaySoundEffect(SoundButtonLow);
-        if HitTestOverviewControl(X, Y, PressedControl) <> 0 then
+        if HitTestOverviewControl(X, Y, PressedControl) then
           CloseOverviewWindow;
       end;
   end;
@@ -2093,7 +2093,7 @@ begin
     RestoreOverviewControlBitmap(Ueberschriftbild, OverviewCtrlHeadingClose, SmallHeadingBitmap);
     Ueberschriftbild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if HitTestOverviewControl(X, Y, OverviewCtrlHeadingClose) <> 0 then
+    if HitTestOverviewControl(X, Y, OverviewCtrlHeadingClose) then
       CloseOverviewWindow;
   end
   else if PressedControl = OverviewCtrlHeadingResize then
@@ -2104,7 +2104,7 @@ begin
       RestoreOverviewControlBitmap(Ueberschriftbild, OverviewCtrlHeadingResize, SmallHeadingBitmap);
     Ueberschriftbild.Refresh;
     PlaySoundEffect(SoundButtonLow);
-    if HitTestOverviewControl(X, Y, OverviewCtrlHeadingResize) <> 0 then
+    if HitTestOverviewControl(X, Y, OverviewCtrlHeadingResize) then
     begin
       if LayoutIndex = OverviewLayoutLarge then
         LayoutIndex := OverviewLayoutSmall

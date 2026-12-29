@@ -27,7 +27,8 @@ class ObjektDispatchTest(unittest.TestCase):
         near_headers = [next(line for line in source.splitlines() if line.startswith(prefix))
                         for prefix in ("function ResolveAdjacentHarborHeading(", "function IsActorDirectionBlocked(", "function IsActorDirectionTerrainBlocked(",
                                        "function CanActorStepToClearTile(", "procedure ChooseActorDetourOrRemove(", "function AdjustOctantDirectionOnce(")]
-        near_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
+        near_bodies = [header + ("begin Result:=False;end;" if header.endswith(": Boolean;")
+                                 else "begin Result:=0;end;" if header.startswith("function") else "begin end;")
                        for header in near_headers]
         far_headers = [next(line for line in source.splitlines() if line.startswith("procedure " + name + "("))
                        for name in ("ChooseRandomActorTargetOrRemove", "UpdateActorNegativeYOffsets", "UpdateActorNegativeXOffsets", "UpdateActorTwoStepNegativeYOffsets", "UpdateActorTwoStepNegativeXOffsets")]
@@ -39,7 +40,8 @@ class ObjektDispatchTest(unittest.TestCase):
                                                ("procedure", 0x6CBA), ("procedure", 0x6EE7), ("procedure", 0x75DE))]
         far_headers += ["function ReadBoundedTerrainBaseKind(TileX,TileY:Integer):Integer;", "function ReadBoundedTerrainSlopeKind(TileX,TileY:Integer):Integer;",
                         "function ReadBoundedActorTileState(LayerIndex,TileY,TileX:Word):Word;"]
-        far_bodies = [header + ("begin Result:=0;end;" if header.startswith("function") else "begin end;")
+        far_bodies = [header + ("begin Result:=False;end;" if header.endswith(": Boolean;")
+                                else "begin Result:=0;end;" if header.startswith("function") else "begin end;")
                       for header in far_headers]
         objekt_src = (ROOT / "src/main/OBJEKT.PAS").read_text()
         limits_decl = next(line for line in objekt_src.splitlines() if "ActorDirectionStepLimits:" in line)

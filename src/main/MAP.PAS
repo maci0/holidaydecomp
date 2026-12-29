@@ -1269,20 +1269,20 @@ var
   { ADDRESS: ENGLISH 0x001701f0 }
   { ADDRESS: ERWEITERT 0x001701f0 }
   { ADDRESS: MAIN 0x001601f0 }
-  function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Byte;
+  function IsRaisedTerrainCellQueued(CellX, CellY: Byte): Boolean;
   var
     QueueIndex: Word;
-    Found: Byte;
+    Found: Boolean;
   begin
     QueueIndex := 1;
-    Found := 0;
-    while (QueueIndex <= RaisedCells^.Count) and (Found = 0) do
+    Found := False;
+    while (QueueIndex <= RaisedCells^.Count) and (not Found) do
       if (RaisedCells^.Entries[QueueIndex].CellX = CellX) and
         (RaisedCells^.Entries[QueueIndex].CellY = CellY) then
       begin
         { The repeated store is kept: dropping it changes the generated code. }
-        IsRaisedTerrainCellQueued := 1;
-        Found := 1;
+        IsRaisedTerrainCellQueued := True;
+        Found := True;
       end
       else
         Inc(QueueIndex);
@@ -1442,7 +1442,7 @@ begin
             StructureTileKindMap^[ScanX, ScanY] :=
               Workspace.TerrainEditStructure^.Cells[ScanX - X, ScanY - Y];
             if TerrainHeightMap^[ScanX, ScanY] = 1 then
-              if IsRaisedTerrainCellQueued(Byte(ScanX), Byte(ScanY)) <> 0 then
+              if IsRaisedTerrainCellQueued(Byte(ScanX), Byte(ScanY)) then
                 WORLDOBJ.UpdateCellRegionMembership(Byte(ScanX), Byte(ScanY));
           end;
         UpdateTerrainSlopesInRect(DirtyMinX, DirtyMinY, DirtyMaxX, DirtyMaxY);
