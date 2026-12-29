@@ -203,10 +203,7 @@ ACCOUNTING_TYPES = 'type\n' + (source_types('UIBASE', 'TPlacementBaseScore', 'TP
                                             'TPlacementTileRuleTable', 'PPlacementTileRuleTable',
                                             'TByteIndexedPlacementRules', 'PByteIndexedPlacementRules',
                                             'TBuildingPriceView', 'TBuildingPriceTable', 'PBuildingPriceTable',
-                                            'TByteIndexedBuildingPrices', 'PByteIndexedBuildingPrices') +
-                               '  TAllocatedPlacementRuleTable = TPlacementTileRuleTable;\n' +
-                               source_types('ABRECHNE', 'TAccountingKind', 'TAccountingKinds', 'PAccountingKinds',
-                                            'TBuildingBasePrices', 'PBuildingBasePrices')
+                                            'TByteIndexedBuildingPrices', 'PByteIndexedBuildingPrices')
                                ).replace('GFX.', '')
 REGION_TYPES = 'type\n' + source_types('UIBASE', 'TRegionStatisticsRow', 'TRegionStatistics',
                                        'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
@@ -705,8 +702,9 @@ class LaneBodiesTest(unittest.TestCase):
         owner_names = re.findall(r"'([^']*)'", re.search(
             r'TileOwnerDisplayNames:\s*array\[0\.\.8\] of string\[255\] = \((.*?)\);', daten_inc, re.S).group(1))
         self.assertEqual(owner_names[1], 'Holiday')
-        owner_color_type = re.search(r'TOwnerColorState = packed record.*?end;',
-                                     (ROOT/'src/main/DATEN.PAS').read_text(), re.S).group(0)
+        owner_color_type = ('TPlayerColorOrder = array[0..7] of Byte;\n'
+                            + re.search(r'TOwnerColorState = packed record.*?end;',
+                                        (ROOT/'src/main/DATEN.PAS').read_text(), re.S).group(0).replace('UIBASE.', ''))
         ending_flags = [int(v) for v in re.findall(r'\d+', re.search(
             r'EndingAndFinanceFlags:\s*\((.*?)\);', daten_inc, re.S).group(1))]
         self.assertEqual(ending_flags[1], 0)
@@ -926,11 +924,14 @@ class LaneBodiesTest(unittest.TestCase):
         event_types += '\n  TTimedEventRows = array[0..40] of TTimedEventRow;\n  PTimedEventRows = ^TTimedEventRows;\n'
         footprint_type = re.search(r'  TMultiTileFootprintView = packed record\n.*?\n  end;', uibase_source, re.S).group()
         rule_types = re.search(r'  TPlacementBaseScore = packed record\n.*?  PByteIndexedBuildingPrices = \^TByteIndexedBuildingPrices;', uibase_source, re.S).group()
-        accounting_types = source_types('DATEN', 'TAccountingScoreState', 'TActorUpdateFlags', 'TMapOverlayFlags', 'TScenarioStateFlags', 'TOwnerColorState') + source_types('UIBASE', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
+        accounting_types = (
+            '  TPlayerColorOrder = array[0..7] of Byte;\n'
+            + source_types('DATEN', 'TAccountingScoreState', 'TActorUpdateFlags', 'TMapOverlayFlags', 'TScenarioStateFlags', 'TOwnerColorState').replace('UIBASE.', '')
+            + source_types('UIBASE', 'PRegionChildCoordinatesView', 'TRegionChildCoordinatesView',
                                         'TRegionTilePoint', 'PLodgingNode', 'TLodgingNode',
                                         'PFacilityNode', 'TFacilityNode', 'PPlacementNode',
                                         'TPlacementNode', 'PRegionChildReference', 'TRegionChildReference',
-                                        'PRegionState', 'TRegionState')
+                                        'PRegionState', 'TRegionState'))
         probe_types = (actor_types + '\n' + event_types + footprint_type + '\n' + rule_types + '\n' + accounting_types +
             '  PAccountingKinds = ^TPlacementTileRuleTable;\n'
             '  TFootprintViews = array[0..126] of TMultiTileFootprintView;\n'
@@ -1183,6 +1184,7 @@ function RotateTileKindAndFrame(var P:Byte;X:Byte):Byte;begin Marker:=$997;Rotat
                                'TRoadSpritePositions', 'PRoadSpritePositions',
                                'TRiverSpritePositions', 'PRiverSpritePositions') +
                   source_types('UIBASE.INC', 'TConstructionPreviewSprites') +
+                  source_types('UIBASE', 'TPlayerColorOrder') +
                   source_types('DATEN', 'TActorUpdateFlags', 'TMapOverlayFlags', 'TOwnerColorState') +
                   source_types('MAP', 'TGroundFrameEntry', 'TGroundFrameEntries', 'PGroundFrameEntries',
                                'TGroundPositionTable', 'PGroundPositionTable',
@@ -3030,7 +3032,8 @@ function RotateTileKindAndFrame(var P:Byte;X:Byte):Byte;begin Marker:=$997;Rotat
         declaration = 'function ComputeSelectedPropertyValueCharge: LongInt;'
         body = routine(1, declaration)[1].replace('DataVal.', '').replace('DATEN.', '')
         source = ROOT / '.scratch/g10-gated-total-test.pas'
-        owner_color_type = source_types('DATEN', 'TOwnerColorState')
+        owner_color_type = (source_types('UIBASE', 'TPlayerColorOrder')
+                            + source_types('DATEN', 'TOwnerColorState').replace('UIBASE.', ''))
         source.write_text('unit BMATCHU;\ninterface\nconst FinanceAutoCompensationFlag=2;\nprocedure Run;\n' + declaration +
                           '\nfunction ComputeActorPropertyValue(A0: Byte): LongInt;\nimplementation\ntype\n' + owner_color_type +
                           '\nvar OwnerColorState: TOwnerColorState; Anchor: Word;\n'

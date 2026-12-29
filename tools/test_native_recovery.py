@@ -6817,7 +6817,7 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertIn('MAP.TileRenderDefinitionsPtr^[StructureKind].Width - 1', body)
         self.assertIn('MAP.TileRenderDefinitionsPtr^[StructureKind].Height - 1',
                       ' '.join(body.split()).replace('^[ ', '^['))
-        self.assertIn('ANIM.SpawnActorAtPosition(MAP.PLongIntValue(@FootprintTile)^, MAP.LongTileHighlightActorKind);', body)
+        self.assertIn('ANIM.SpawnActorAtPosition(LongInt(FootprintTile), MAP.LongTileHighlightActorKind);', body)
         self.assertLess(body.index('TV.Show;'), body.index('MAP.NewsPlaybackStartTick := WinProcs.GetTickCount;'))
         self.assertTrue(' '.join(body.split()).endswith('else DeactivateModeButton(ModeButtonNewsMonitor); end;'))
 
