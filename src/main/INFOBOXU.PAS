@@ -66,9 +66,9 @@ type
     Money, UnitValue: LongInt;
     CountOrPercent: SmallInt;
     ValueRatioScore: Byte;
-    Placement: Pointer;
-    Building: Pointer;
-    Region: Pointer;
+    Placement: UIBASE.PPlacementNode;
+    Building: UIBASE.PRegionChildCoordinatesView;
+    Region: UIBASE.PRegionState;
     Bitmaps: array[0..8] of Graphics.TBitmap;
   public
     SelectedPoint: TInfoBoxMapPoint;
@@ -210,7 +210,7 @@ begin
       end;
     InfoBoxRowTerrainOrSite:
       if Kind = ConstructionSiteTileKind then
-        ValueText := BuildingLongNamesPtr^[SCHLUSS.PPlacementNode(Placement)^.Kind]
+        ValueText := BuildingLongNamesPtr^[Placement^.Kind]
       else
         case BaseTerrainKind of
           WaterTerrainKind:
@@ -253,12 +253,12 @@ begin
     InfoBoxRowCondition: ValueText := IntToStr(Condition * 100 div MAP.FullBuildingCondition);
     InfoBoxRowConstructionTime:
       ValueText := MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingPrefix] + ' ' +
-        IntToStr(SCHLUSS.PPlacementNode(Placement)^.SignedTicksRemaining) + ' ' +
+        IntToStr(Placement^.SignedTicksRemaining) + ' ' +
         MAP.SharedTextPointers.CommonCaptionsPtr^[MAP.CommonCaptionRemainingSuffix];
     InfoBoxRowElevation: ValueText := IntToStr(MaxTerrainCornerHeight * 3);
-    InfoBoxRowRegionScore: ValueText := IntToStr(SCHLUSS.PRegionState(Region)^.CompositePercent);
-    InfoBoxRowRegionGuests: ValueText := IntToStr(SCHLUSS.PRegionState(Region)^.GuestBoard.Total);
-    InfoBoxRowRegionLandTiles: ValueText := IntToStr(SCHLUSS.PRegionState(Region)^.LandTileCount);
+    InfoBoxRowRegionScore: ValueText := IntToStr(Region^.CompositePercent);
+    InfoBoxRowRegionGuests: ValueText := IntToStr(Region^.GuestBoard.Total);
+    InfoBoxRowRegionLandTiles: ValueText := IntToStr(Region^.LandTileCount);
   end;
   if TextRows^[RowIndex].LeadingTextRight <> 0 then
     DrawBitmapText(Infoimage, GFX.FontBody,
@@ -1052,8 +1052,8 @@ end;
 {$IFDEF PLUS}
 procedure ApplyLanBuildingAction(Action: Byte; Position: LongInt);
 var
-  Building: Pointer;
-  Placement: Pointer;
+  Building: UIBASE.PRegionChildCoordinatesView;
+  Placement: UIBASE.PPlacementNode;
 begin
   if not IsValidPackedMapPoint(Position) then Exit;
   if MAP.TileOwnerIdMap^[GFX.TMapPoint(Position).X, GFX.TMapPoint(Position).Y] <> ActiveCompany then Exit;

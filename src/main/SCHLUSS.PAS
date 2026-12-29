@@ -56,7 +56,7 @@ procedure AppendLodgingReferences(var Head: PRegionChildReference; SourceHead: P
 procedure AppendFacilityReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure RemoveLodgingNodeAtTile(TileX, TileY: Byte);
 procedure RemoveFacilityNodeAtTile(TileX, TileY: Byte);
-procedure RemovePlacementNode(Placement: Pointer);
+procedure RemovePlacementNode(Placement: PPlacementNode);
 procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
 procedure FreeLodgingList;
@@ -1183,7 +1183,7 @@ end;
 { ADDRESS: ENGLISH 0x000e250d }
 { ADDRESS: ERWEITERT 0x000e250d }
 { ADDRESS: MAIN 0x000d2153 }
-procedure RemovePlacementNode(Placement: Pointer);
+procedure RemovePlacementNode(Placement: PPlacementNode);
 var
   Current, Prev: PPlacementNode;
   Found: Boolean;
@@ -1193,7 +1193,7 @@ begin
     Current := MAP.PlacementHeadOffset;
     Prev := MAP.PlacementHeadOffset;
     Found := False;
-    if MAP.PlacementHeadOffset = PPlacementNode(Placement) then
+    if MAP.PlacementHeadOffset = Placement then
     begin
       MAP.PlacementHeadOffset := MAP.PlacementHeadOffset^.Next;
       FreeMem(Current, PlacementNodeBytes);
@@ -1204,7 +1204,7 @@ begin
     begin
       Current := MAP.PlacementHeadOffset^.Next;
       while (Current <> nil) and not Found do
-        if Current = PPlacementNode(Placement) then
+        if Current = Placement then
           Found := True
         else
         begin

@@ -142,7 +142,7 @@ begin
   if Kind in DATEN.StockInitializedBuildingKinds then
     with Node^ do
     begin
-      Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(UnsignedX, UnsignedY)));
+      Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(UnsignedX, UnsignedY));
       AllocatedQuantity := GFX.MinInt32(BuildingAttributesPtr^[Kind].Capacity,
         Region^.GuestBoard.Total);
       AllocatedPercent := AllocatedQuantity * 100 div BuildingAttributesPtr^[Kind].Capacity;
@@ -228,8 +228,8 @@ var
 begin
   if StructureTileKindMap^[TPackedMapPointWords(Position).X,
     TPackedMapPointWords(Position).Y] = ConstructionSiteTileKind then
-    with SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(TPackedMapPointWords(Position).Y,
-      TPackedMapPointWords(Position).X))^ do
+    with WORLDOBJ.FindPlacementContainingPoint(TPackedMapPointWords(Position).Y,
+      TPackedMapPointWords(Position).X)^ do
     begin
       for TileX := Byte(TPackedMapPointWords(Position).X) to
         Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1) do
@@ -683,7 +683,7 @@ begin
               10:
                 if StructureTileKindMap^[X, Y] = ConstructionSiteTileKind then
                 begin
-                  Node := SCHLUSS.PPlacementNode(WORLDOBJ.FindPlacementContainingPoint(Y, X));
+                  Node := WORLDOBJ.FindPlacementContainingPoint(Y, X);
                   with Node^ do
                     TicksRemaining := TicksRemaining +
                       Word(BuildingAttributesPtr^[Kind].InitialCountdown);

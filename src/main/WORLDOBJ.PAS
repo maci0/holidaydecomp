@@ -5,7 +5,7 @@ unit WORLDOBJ;
 {$F+}
 interface
 
-uses Classes;
+uses Classes, UIBASE;
 
 const
   { Direct player-cursor construction category, outside AI build categories 0..10. }
@@ -25,15 +25,15 @@ function GetActorLoanInterestCharge(Actor: Byte): LongInt;
 procedure TryTakeActorLoan(Amount: LongInt; Actor: Byte);
 procedure TryRepayActorLoan(Amount: LongInt; Actor: Byte);
 function ComputeCompositeSineWave(WaveInput: LongInt): Byte;
-procedure TransformStatisticsVector(Vector: Pointer);
+procedure TransformStatisticsVector(Vector: UIBASE.PRegionStatisticsRow);
 procedure UpdateCellRegionMembership(TileX, TileY: Byte);
 procedure RemoveCellFromRegion(TileX, TileY: Byte);
-function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
+function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): UIBASE.PRegionChildCoordinatesView;
 procedure QueryClassifiedNodeValues(TileY, TileX: SmallInt; var ConditionValue: Byte; var TotalValue, UnitValue: LongInt;
   var CountOrPercent: SmallInt; var DistanceValue, ValueScore: Byte);
-function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
+function FindPlacementContainingPoint(TileY, TileX: SmallInt): UIBASE.PPlacementNode;
 procedure PlaceConstruction(Position: LongInt; Kind, Actor, CategoryIndex: Byte; Amount: LongInt);
-procedure CompleteTimedPlacement(PlacementPtr: Pointer);
+procedure CompleteTimedPlacement(PlacementPtr: UIBASE.PPlacementNode);
 function TryPlaceConstructionLine(StartY, StartX, EndY, EndX: SmallInt; var LastPoint: TConstructionPoint;
   Actor: Byte): Boolean;
 procedure DemolishTileOrBuilding(PackedPoint: Pointer; Actor: Byte);
@@ -45,7 +45,7 @@ procedure ReadFinanceAndStatisticsState(var StateFile: file);
 implementation
 
 uses {$IFDEF PLUS}ACHIEVE, {$ENDIF}{$IFDEF EXPANDED}SESSION, {$ENDIF}
-  DATEN, MODEBAR, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2, UIBASE;
+  DATEN, MODEBAR, BAUMENU, GFX, DARSTELL, SCHLUSS, GELDMENU, UBERMENU, ANIM, EREIGN, SOUND, MAP, UEMAP2;
 
 var
   FinanceMenuForm: GELDMENU.TGeldmenuform absolute MAP.FinanceMenuFormPtr;
@@ -249,7 +249,7 @@ end;
 { ADDRESS: ENGLISH 0x00100780 }
 { ADDRESS: ERWEITERT 0x00100780 }
 { ADDRESS: MAIN 0x000f0780 }
-procedure TransformStatisticsVector(Vector: Pointer);
+procedure TransformStatisticsVector(Vector: UIBASE.PRegionStatisticsRow);
 var
   TransformedVector: DATEN.TRegionStatisticsRow;
   OutputIndex, InputIndex: Word;
@@ -262,7 +262,7 @@ begin
     TransformedVector.Bands[OutputIndex] := 0;
     for InputIndex := 0 to 9 do
     begin
-      Product := DATEN.PRegionStatisticsRow(Vector)^.Bands[InputIndex] *
+      Product := Vector^.Bands[InputIndex] *
         LongInt(MAP.EconomyModelState.Statistics.StatisticsMatrix^[OutputIndex, InputIndex]);
       TransformedVector.Bands[OutputIndex] := TransformedVector.Bands[OutputIndex] +
         Product div MAP.EconomyModelState.Statistics.StatisticsDivisor;
@@ -275,7 +275,7 @@ begin
     end;
     TransformedVector.Total := TransformedVector.Total + TransformedVector.Bands[OutputIndex];
   end;
-  DATEN.PRegionStatisticsRow(Vector)^ := TransformedVector;
+  Vector^ := TransformedVector;
 end;
 
 {$F-}
@@ -628,7 +628,7 @@ end;
 { ADDRESS: ENGLISH 0x0010169a }
 { ADDRESS: ERWEITERT 0x0010169a }
 { ADDRESS: MAIN 0x000f169a }
-function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): Pointer;
+function FindClassifiedNodeAtPoint(TileY, TileX: SmallInt): UIBASE.PRegionChildCoordinatesView;
 var
   Current: SCHLUSS.PRegionChildCoordinatesView;
   Found: Boolean;
@@ -737,7 +737,7 @@ end;
 { ADDRESS: ENGLISH 0x00101995 }
 { ADDRESS: ERWEITERT 0x00101995 }
 { ADDRESS: MAIN 0x000f1995 }
-function FindPlacementContainingPoint(TileY, TileX: SmallInt): Pointer;
+function FindPlacementContainingPoint(TileY, TileX: SmallInt): UIBASE.PPlacementNode;
 var
   Current: SCHLUSS.PPlacementNode;
   UnusedFrameWordA, UnusedFrameWordB: Word;
@@ -876,12 +876,12 @@ end;
 { ADDRESS: ENGLISH 0x00101de9 }
 { ADDRESS: ERWEITERT 0x00101de9 }
 { ADDRESS: MAIN 0x000f1de9 }
-procedure ApplyCompletedPlacementTiles(PlacementPtr: Pointer);
+procedure ApplyCompletedPlacementTiles(PlacementPtr: UIBASE.PPlacementNode);
 var
   TileX, TileY, Variant: Byte;
   UnusedFrameBytes: array[0..4] of Byte;
 begin
-  with SCHLUSS.PPlacementNode(PlacementPtr)^ do
+  with PlacementPtr^ do
   begin
     if SmallInt(MAP.TileRenderDefinitionsPtr^[Kind].VariantCount) > 1 then
       case Kind of
@@ -921,12 +921,12 @@ end;
 { ADDRESS: ENGLISH 0x0010203d }
 { ADDRESS: ERWEITERT 0x0010203d }
 { ADDRESS: MAIN 0x000f203d }
-procedure CompleteTimedPlacement(PlacementPtr: Pointer);
+procedure CompleteTimedPlacement(PlacementPtr: UIBASE.PPlacementNode);
 var
   Owner: Byte;
 begin
   ApplyCompletedPlacementTiles(PlacementPtr);
-  with SCHLUSS.PPlacementNode(PlacementPtr)^ do
+  with PlacementPtr^ do
   begin
     Owner := MAP.TileOwnerIdMap^[CellX, CellY];
     if (Owner >= 2) {$IFDEF PLUS}and not IsHumanCompany(Owner){$ENDIF} and
@@ -1170,7 +1170,7 @@ begin
       end
       else
       begin
-        Node := SCHLUSS.PPlacementNode(FindPlacementContainingPoint(TPoint(PackedPoint).Y, TPoint(PackedPoint).X));
+        Node := FindPlacementContainingPoint(TPoint(PackedPoint).Y, TPoint(PackedPoint).X);
         with Node^ do
         begin
           for ScanX := CellX to MAP.TileRenderDefinitionsPtr^[Kind].Width + CellX - 1 do

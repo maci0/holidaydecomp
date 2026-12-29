@@ -263,7 +263,7 @@ procedure PlaceTouristTile(TileY, TileX: Word; OwnerIndex: Byte);
 procedure ClearTouristTileAtPosition(Position: LongInt);
 procedure UpdatePalmTreeGrowth;
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
-procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
+procedure PayForConstructionSpeedup(ConstructionItem: UIBASE.PPlacementNode; Actor: Byte);
 function StepPriceUp(Price: LongInt; Kind: Byte): LongInt;
 function StepPriceDown(Price: LongInt): LongInt;
 function StepFeeUp(Fee: LongInt): LongInt;
@@ -365,10 +365,10 @@ end;
 { ADDRESS: MAIN 0x00021129 }
 procedure PlacePalmTree(TileY, TileX: Word);
 var
-  Region: Pointer;
+  Region: UIBASE.PRegionState;
 begin
   Region := SCHLUSS.FindRegionById(GFX.GetRegionIdAtCell(TileX, TileY));
-  Inc(SCHLUSS.PRegionState(Region)^.PalmAndFootprintCount);
+  Inc(Region^.PalmAndFootprintCount);
   MAP.StructureTileKindMap^[TileX, TileY] := MAP.PalmTreeTileKind;
   GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 0);
   MAP.TileVisualVariantMap^[TileX, TileY] :=
@@ -697,12 +697,12 @@ end;
 { ADDRESS: ENGLISH 0x00022918 }
 { ADDRESS: ERWEITERT 0x0002292a }
 { ADDRESS: MAIN 0x000219f1 }
-procedure PayForConstructionSpeedup(ConstructionItem: Pointer; Actor: Byte);
+procedure PayForConstructionSpeedup(ConstructionItem: UIBASE.PPlacementNode; Actor: Byte);
 const
   SpeedupPrice = 5000;
 begin
   if WORLDOBJ.GetActorBalance(Actor) >= SpeedupPrice then
-    with SCHLUSS.PPlacementNode(ConstructionItem)^ do
+    with ConstructionItem^ do
     begin
       SignedTicksRemaining :=
         GFX.MinInt32(LongInt(SignedTicksRemaining),

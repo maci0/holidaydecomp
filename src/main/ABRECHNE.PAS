@@ -635,7 +635,7 @@ end;
 { ADDRESS: ENGLISH 0x00011305 }
 { ADDRESS: ERWEITERT 0x00011305 }
 { ADDRESS: MAIN 0x00010f37 }
-procedure UpdateRegionCompositeScores(RegionState: Pointer);
+procedure UpdateRegionCompositeScores(RegionState: SCHLUSS.PRegionState);
 var
   TileBalance: LongInt;
   TransformedCategoryRows: array[0..2] of TAccountingBandRow;
@@ -644,7 +644,7 @@ var
   BandIndex: Integer;
 begin
   if RegionState <> nil then
-    with SCHLUSS.PRegionState(RegionState)^ do
+    with RegionState^ do
     begin
       if LandTileCount > 0 then
       begin
@@ -664,7 +664,7 @@ begin
       FacilityReferenceCursor := FacilityReferences;
       while FacilityReferenceCursor <> nil do
       begin
-        with SCHLUSS.PFacilityNode(FacilityReferenceCursor^.Child)^ do
+        with FacilityReferenceCursor^.FacilityNode^ do
           case DATEN.ClassCategories[PAccountingKinds(BuildingAttributesPtr)^[Kind].ClassID] of
             1:
               begin

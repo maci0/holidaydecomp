@@ -426,7 +426,7 @@ begin
   else
   begin
     ChooseActorBuildCategory := True;
-    Region := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
+    Region := SCHLUSS.FindRegionById(RegionId);
     with Region^ do
     begin
       if TrySelectActorBuildCategory(CapacityBoard.CategoryValues[6], CapacityBoard.Total, 0) then Exit;
@@ -1022,7 +1022,7 @@ begin
   CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
   Attempts := 0;
   RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
-  CandidateRegion := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
+  CandidateRegion := SCHLUSS.FindRegionById(RegionId);
   while ((RegionId = 0) or (CandidateRegion^.LandTileCount < MinimumIslandTiles)) and (Attempts < IslandSearchLimit) do
   begin
     Inc(Attempts);
@@ -1033,7 +1033,7 @@ begin
       3: CandidateCoord.Y := GFX.MaxInt32(0, CandidateCoord.Y - Random(20));
     end;
     RegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
-    CandidateRegion := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(RegionId));
+    CandidateRegion := SCHLUSS.FindRegionById(RegionId);
   end;
   if Attempts >= IslandSearchLimit then
     FindActorStartingIsland := False
@@ -1058,7 +1058,7 @@ var
 begin
   CandidateCoord := MAP.AIConstruction.CandidatePoints^[Actor];
   InitialRegionId := GFX.GetRegionIdAtCell(CandidateCoord.X, CandidateCoord.Y);
-  InitialRegion := SCHLUSS.PRegionState(SCHLUSS.FindRegionById(InitialRegionId));
+  InitialRegion := SCHLUSS.FindRegionById(InitialRegionId);
 {$IFDEF PLUS}
   if InitialRegion = nil then
   begin
