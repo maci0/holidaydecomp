@@ -43,8 +43,8 @@ stateDiagram-v2
 | 0 | Focus on dummy form | key |  | Route key | A key reaches the dummy form. | `skipped = 0` |  | [`DUMMY.PAS:79`](../../../../src/main/DUMMY.PAS#L79) |
 | 1 | Route key | automatic | `ending_visible` | Focus on dummy form | The ending window is up, so the key ends the outcome or farewell movie. | `skipped = 2` | `TSchlussform.FormKeyDown` `FinishEndingMovie` | [`DUMMY.PAS:80`](../../../../src/main/DUMMY.PAS#L80) |
 | 2 | Route key | automatic | `!ending_visible` | Background handler | Otherwise the key goes to the background form. |  | `THintergrund.FormKeyDown` | [`DUMMY.PAS:82`](../../../../src/main/DUMMY.PAS#L82) |
-| 3 | Background handler | automatic | `tag == 1113 \|\| tag == 410` | Focus on dummy form | The title movie (1113 -> 1120) or logo movie (410 -> 420) is cut short. | `skipped = 1` |  | [`BACKGROU.PAS:775`](../../../../src/main/BACKGROU.PAS#L775) |
-| 4 | Background handler | automatic | `tag != 1113 && tag != 410` | Focus on dummy form | No movie is playing; only the timer interval is shortened to 1 ms. |  |  | [`BACKGROU.PAS:774`](../../../../src/main/BACKGROU.PAS#L774) |
+| 3 | Background handler | automatic | `tag == 1113 \|\| tag == 410` | Focus on dummy form | The title movie (1113 -> 1120) or logo movie (410 -> 420) is cut short. | `skipped = 1` |  | [`BACKGROU.PAS:773`](../../../../src/main/BACKGROU.PAS#L773) |
+| 4 | Background handler | automatic | `tag != 1113 && tag != 410` | Focus on dummy form | No movie is playing; only the timer interval is shortened to 1 ms. |  |  | [`BACKGROU.PAS:772`](../../../../src/main/BACKGROU.PAS#L772) |
 
 ## Events
 
@@ -72,5 +72,5 @@ stateDiagram-v2
 ## Notes
 
 - TDummyForm is created hidden at HOLIDAY.DPR:72. InitializeDummyCloseImage (DUMMY.PAS:46) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
-- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:492) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
+- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:490) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.

@@ -76,14 +76,14 @@ stateDiagram-v2
 | 8 | Descending (26 or 32) | frame |  | Descending (26 or 32) | Touched down on airport ground but not on the runway end variant: elevation is snapped to ground and the plane keeps its selector. | `elevation = 0` |  | [`EREIGN.PAS:1634`](../../../../src/main/EREIGN.PAS#L1634) |
 | 9 | Rolling out (28 or 33) | frame | `anim_done` | Parked (27 or 35) | Roll-out animation finished. | `wait = 0` |  | [`EREIGN.PAS:1266`](../../../../src/main/EREIGN.PAS#L1266) |
 | 10 | Rolling out (28 or 33) | frame |  | Rolling out (28 or 33) | The plane taxis towards its stand. |  |  | [`EREIGN.PAS:1714`](../../../../src/main/EREIGN.PAS#L1714) |
-| 11 | Parked (27 or 35) | frame | `wait + 1 > 100` | Climbing (29 or 34) | After more than 100 frames the plane heads for the nearest map corner. |  | `OBJEKT.GetNearestMapCorner` | [`EREIGN.PAS:1785`](../../../../src/main/EREIGN.PAS#L1785) |
+| 11 | Parked (27 or 35) | frame | `wait + 1 > 100` | Climbing (29 or 34) | After more than 100 frames the plane heads for the nearest map corner. |  | `OBJEKT.GetNearestMapCorner` | [`EREIGN.PAS:1786`](../../../../src/main/EREIGN.PAS#L1786) |
 | 12 | Parked (27 or 35) | frame |  | Parked (27 or 35) | Waiting on the stand. | `wait = wait + 1` |  | [`EREIGN.PAS:1237`](../../../../src/main/EREIGN.PAS#L1237) |
-| 13 | Climbing (29 or 34) | frame | `!above_ground && ascent_tile` | Climbing (29 or 34) | Lift-off on the ascent tile: the gate and tile are released, sound 24. | `elevation = elevation + 3` |  | [`EREIGN.PAS:1749`](../../../../src/main/EREIGN.PAS#L1749) |
+| 13 | Climbing (29 or 34) | frame | `!above_ground && ascent_tile` | Climbing (29 or 34) | Lift-off on the ascent tile: the gate and tile are released, sound 24. | `elevation = elevation + 3` |  | [`EREIGN.PAS:1750`](../../../../src/main/EREIGN.PAS#L1750) |
 | 14 | Climbing (29 or 34) | frame | `!above_ground` | Climbing (29 or 34) | On the ground but not yet at the ascent tile: the plane keeps rolling. |  |  | [`EREIGN.PAS:1733`](../../../../src/main/EREIGN.PAS#L1733) |
-| 15 | Climbing (29 or 34) | frame | `elevation + 3 >= 220` | Departing (30) | Cruise height reached. | `elevation = 220` |  | [`EREIGN.PAS:1768`](../../../../src/main/EREIGN.PAS#L1768) |
-| 16 | Climbing (29 or 34) | frame |  | Climbing (29 or 34) | Climbing 3 pixels per frame. | `elevation = elevation + 3` |  | [`EREIGN.PAS:1763`](../../../../src/main/EREIGN.PAS#L1763) |
+| 15 | Climbing (29 or 34) | frame | `elevation + 3 >= 220` | Departing (30) | Cruise height reached. | `elevation = 220` |  | [`EREIGN.PAS:1769`](../../../../src/main/EREIGN.PAS#L1769) |
+| 16 | Climbing (29 or 34) | frame |  | Climbing (29 or 34) | Climbing 3 pixels per frame. | `elevation = elevation + 3` |  | [`EREIGN.PAS:1764`](../../../../src/main/EREIGN.PAS#L1764) |
 | 17 | Departing (30) | frame |  | Departing (30) | Flying towards the corner; the exit is handled by code not traced here. |  |  | [`EREIGN.PAS:1237`](../../../../src/main/EREIGN.PAS#L1237) |
-| 18 | Skidding on soap (61 or 62) | frame | `anim_done` | Crashed | The skid ends: the soap countdown is shortened, the plane explodes one tile further on and that tile or building is demolished. |  | `SOUND.ShortenRunwaySoapCountdown` `ANIM.SpawnActorAtPosition` `WORLDOBJ.DemolishTileOrBuilding` `ANIM.RemoveActorSlot` | [`EREIGN.PAS:1859`](../../../../src/main/EREIGN.PAS#L1859) |
+| 18 | Skidding on soap (61 or 62) | frame | `anim_done` | Crashed | The skid ends: the soap countdown is shortened, the plane explodes one tile further on and that tile or building is demolished. |  | `SOUND.ShortenRunwaySoapCountdown` `ANIM.SpawnActorAtPosition` `WORLDOBJ.DemolishTileOrBuilding` `ANIM.RemoveActorSlot` | [`EREIGN.PAS:1860`](../../../../src/main/EREIGN.PAS#L1860) |
 | 19 | Skidding on soap (61 or 62) | frame |  | Skidding on soap (61 or 62) | Sliding; selectors 61 and 62 have empty arms and wait for the motion range to end. |  |  | [`EREIGN.PAS:1710`](../../../../src/main/EREIGN.PAS#L1710) |
 
 ## Events
@@ -119,7 +119,7 @@ stateDiagram-v2
 ## Notes
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1859).
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1860).
 - EREIGN.PAS:1518 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1282); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1613 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:977); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:971).

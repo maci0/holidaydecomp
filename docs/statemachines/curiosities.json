@@ -55,7 +55,7 @@
     "machine": "plane-landing",
     "machines": ["sabotage-attempt"],
     "text": "A plane encountering runway soap during descent can enter a crash animation. When the crash is processed, it cuts the sabotage countdown to one so the next countdown tick can publish the crash bulletin.",
-    "evidence": ["src/main/EREIGN.PAS:1640-1688", "src/main/EREIGN.PAS:1850-1871", "src/main/SOUND.PAS:494-518", "src/main/SOUND.PAS:660-664"],
+    "evidence": ["src/main/EREIGN.PAS:1640-1688", "src/main/EREIGN.PAS:1851-1872", "src/main/SOUND.PAS:494-518", "src/main/SOUND.PAS:660-664"],
     "basis": "source"
   },
   {

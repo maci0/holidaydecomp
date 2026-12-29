@@ -13,7 +13,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Background form startup timer (intro, start window, island build)](machines/app/app-startup-sequencer.md)
 
-- Retail: line numbers cite the {$IFDEF EXPANDED} case of 1997 (BACKGROU.PAS:210-755). The case of the German game of 1996 (BACKGROU.PAS:756-766) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:756) and goes 420 -> 422 (BACKGROU.PAS:756) instead of 420 -> 100.
+- Retail: line numbers cite the {$IFDEF EXPANDED} case of 1997 (BACKGROU.PAS:208-753). The case of the German game of 1996 (BACKGROU.PAS:754-764) starts at tag 100 (FormShow), loads resources before the logo movie (100 -> 110 at BACKGROU.PAS:754) and goes 420 -> 422 (BACKGROU.PAS:754) instead of 420 -> 100.
 - Experimental: under PLUS the /SKIPINTRO switch (PLUSVIEW.PAS:143) jumps 110 -> 100, 424 -> 450 and 1000 -> 1200, skipping both movies, and a LAN guest goes 500 -> 1200 without a start window, and tag 1500 first tries LanResumeFile, terminating on a load exception. WIN32 builds use AVIPlaybackFinished, which also accepts a stop at Length - 1.
 - Case 1130/1140 (backdrop reload) has no writer of tag 1130 anywhere in src/main and is unreachable; it is omitted. Case 1225 is empty and is never stored because 1220 overwrites it before returning.
 - The start window sets tag 1000 directly; the load dialog in LADEN.PAS sets LoadMapFlag := 1 (LADEN.PAS:253) on the same path. Load dialog internals are out of this slice.
@@ -65,7 +65,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Movie skip key routing through the dummy form](machines/app/app-movie-key-routing.md)
 
 - TDummyForm is created hidden at HOLIDAY.DPR:72. InitializeDummyCloseImage (DUMMY.PAS:46) shows it as a 16-pixel close image at the top-left corner with height 0; its caller is outside this slice.
-- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:492) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
+- Focus moves to the dummy form at tag 1111 (BACKGROU.PAS:490) and in PlayQuitMovie and ShowGameOutcomeMovie; the English logo movie at tag 400 does not set it, so a key there reaches the background form directly.
 - The remaining DUMMY.PAS functions (ReadBoundedActorTileState, ReadBoundedStructureTileKind and the other bounded map readers, RandomRollBelowThreshold) are stateless helpers that clamp tile coordinates and read map tables.
 
 ### [Pause window](machines/app/app-pause-window.md)
@@ -178,7 +178,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Projected map rectangle redraw](machines/media/map-rect-redraw.md)
 
-- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1098.
+- Projection coordinates, viewport geometry and terrain heights are abstracted into the visibility query. HD uses a separate inset and bounds test at DARSTELL.PAS:1094.
 
 ### [Shared MIDI playlist](machines/media/english-midi-playlist.md)
 
@@ -272,7 +272,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 - kind values 2 and 3 in the simulator are placeholders for 'some timed effect kind' and 'MAP.WhaleActorKind', and 4 and 5 for kinds 7..9 and 17..22; the real kind numbers are table constants.
 - Explosion, demolition and kinds 42, 70 advance in the second switch of AdvanceActorSlotState (OBJEKT.PAS:1532), outside the AnimationsEnabled test; tennis (OBJEKT.PAS:668) and the whale are inside it and freeze when animations are off.
 - Kinds 43..45 loop their counter instead of being removed (OBJEKT.PAS:1577).
-- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1223). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1898); see plane-landing and road-traffic-step.
+- Vehicles of kinds 7, 8, 9 and the helicopter use a paired slot at index + 100, freed together (ANIM.PAS:1223). Road traffic kinds 17..22 run their own frame table in AdvanceEventActors (EREIGN.PAS:1899); see plane-landing and road-traffic-step.
 - The experimental WIN32 build exits the slot search with Break where retail sets the loop variable to the end (ANIM.PAS:329). The experimental PLUS build skips AdvanceEventActors on LAN guests (SCHIRM.PAS:1426).
 
 ### [Company bank loan](machines/objects/company-loan.md)
@@ -309,7 +309,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 ### [Plane landing, parking and take-off (runway soap)](machines/objects/plane-landing.md)
 
 - Selector pairs follow the two runway orientations: 26/28/27/29 and 32/33/35/34; skids are 61 (Motion 0, moves -X) and 62 (Motion 2, moves -Y).
-- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1859).
+- The soap crash calls DemolishTileOrBuilding with actor 0, so the building one tile past the runway end is destroyed without a company paying (EREIGN.PAS:1860).
 - EREIGN.PAS:1518 holds the tile-center branch of the descent and climb handling, reached only on frames where CoordinateFrameBanks^[Motion, KindSpecificValue] equals (UnsignedX = 31, UnsignedY = 15) (EREIGN.PAS:1282); it steps elevation by 3 px and transitions 28 -> 27 / 33 -> 35 without a soap check, while all non-center frames take the else branch at EREIGN.PAS:1613 that checks runway variants and SabotageRunwaySoap.
 - Removal after departing (selector 30) is not traced in this slice.
 - The spawn sets the first selector from the airport's vehicle row, for example 25 with a random choice of two approach offsets (ANIM.PAS:977); planes spawn only in slots 1400..1500 and only with animations on (ANIM.PAS:971).
@@ -317,7 +317,7 @@ Findings record differences between the shipped program and recovered Pascal. No
 
 ### [Road vehicle step (kinds 17..22)](machines/objects/road-traffic-step.md)
 
-- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2203); the simulator folds them into the segment-end transition.
+- Frame table directions 4..7 at a segment end restart a lane state with KindSpecificValue 15 or 14 (EREIGN.PAS:2204); the simulator folds them into the segment-end transition.
 - In the waiting state the removal roll in PlayActorSoundWithRemovalChance runs before the sound (ANIM.PAS:2473), and only for vehicles on screen, so off-screen jams never clear this way.
 - Origin-linked vehicles release their origin counter on removal (ANIM.PAS:1226).
 - The experimental PLUS build skips the whole step on LAN guests (SCHIRM.PAS:1426).
