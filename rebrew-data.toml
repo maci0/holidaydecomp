@@ -14,15 +14,15 @@ updated_at = "2026-12-27T10:02:56+00:00"
 
 ["MAIN.0x0022737a"]
 storage_kind = "object"
-type = "Pointer"
+type = "PContextHintRows"
 name = "ContextHints"
 size = 4
 section = ".bss"
 file = "src/main/MAP.PAS"
 kind = "GLOBAL"
-note = "Single MAP storage owner at native DS:737A; COMMONTX allocates 1085 heap bytes for 35 String[30] rows read from Sonstige.txt and used by context tips and finance captions. No data verdict or live validation."
+note = "Single MAP storage owner at native DS:737A (PContextHintRows); COMMONTX allocates 1085 B for 35 string[30] rows read from Sonstige.txt."
 updated_by = "data"
-updated_at = "2026-12-27T05:39:15+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 ["MAIN.0x0022323e"]
 storage_kind = "literal"
 type = "TFinanceModeByItem"
@@ -101,15 +101,15 @@ updated_at = "2026-12-01T08:28:58+00:00"
 
 ["MAIN.0x0022134c"]
 storage_kind = "alias"
-type = "GFX.TClassSlotIndices"
+type = "array[0..11] of ShortInt"
 name = "ClassSlotIndices"
 size = 12
 section = ".data"
-file = "src/main/GFX.PAS"
+file = "src/main/DATEN.PAS"
 kind = "DATA"
 note = "Twelve-byte signed class-to-slot index view at native DS:134C, backed by DATEN.ClassSlotIndexBytes. The canonical typed alias lives in GFX; DATEN and other callers reference that declaration. Generated data includes own storage once, and DATAVAL provides zero-storage compatibility views. No stored byte verdict."
 updated_by = "data"
-updated_at = "2026-12-04T07:06:49+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 backing = "ClassSlotIndexBytes"
 
 ["MAIN.0x002236a0"]
@@ -118,23 +118,23 @@ type = "TEventSiteTable"
 name = "EventSites"
 size = 216
 section = ".data"
-file = "src/main/EREIGN.PAS"
+file = "src/main/ANIM.PAS"
 kind = "DATA"
-note = "Public canonical initialized event-site table: twelve packed eighteen-byte rows. Complete logical iterated DGROUP contents, ANIM17:0324 and EREIGN18:2C1F/2CE5 reads establish row/field extents; scan finds no stores or escaped data pointer. This owner is shared with future EREIGN/ANIM recovery; do not duplicate during logical data generation. No placement or byte verdict."
+note = "Owned typed constant EventSites in ANIM.PAS (moved from EREIGN.PAS)."
 updated_by = "data"
-updated_at = "2026-12-04T08:09:04+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x002234b0"]
 storage_kind = "literal"
-type = "TSpawnOffsetTable"
-name = "SpawnOffsets"
+type = "array[0..3, 0..2] of TAnimationDirectionDelta"
+name = "FacingSpawnOffsets"
 size = 48
 section = ".data"
-file = "src/main/EREIGN.PAS"
+file = "src/main/ANIM.PAS"
 kind = "DATA"
-note = "Public canonical four-row twelve-byte orientation-offset table for EREIGN18:1A25 and ANIM17:0324. All six fields per row and signed orientation index are proven by native loads; complete logical iterated contents checked against probe. Read-only cell, no duplicate owner during data generation. ANIM should bind this owner at integration; no placement or byte verdict."
+note = "Owned typed constant FacingSpawnOffsets in ANIM.PAS (moved from EREIGN.PAS)."
 updated_by = "data"
-updated_at = "2026-12-04T08:09:04+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x0022645a"]
 storage_kind = "span"
@@ -189,15 +189,15 @@ updated_at = "2026-12-02T17:18:09+00:00"
 ["MAIN.0x00221334"]
 storage_kind = "alias"
 backing = "RenovationPeriodBytes"
-type = "Byte"
+type = "array[0..7] of Byte"
 name = "RenovationPeriods"
-size = 1
+size = 8
 section = ".data"
-file = "src/main/GELDMENU.PAS"
+file = "src/main/DATEN.PAS"
 kind = "GLOBAL"
 note = "Zero-storage DATEN.RenovationPeriods view over RenovationPeriodBytes (DS:1334); GELDMENU 14:04D3 mutates this byte and 14:270F reads it. Adds no allocation or placement verdict."
 updated_by = "data"
-updated_at = "2026-12-27T10:14:53+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00223200"]
 storage_kind = "literal"
@@ -265,7 +265,7 @@ updated_at = "2026-12-26T18:15:33+00:00"
 ["MAIN.0x00223c44"]
 storage_kind = "object"
 backing = "Data3C00"
-type = "array[0..3,123..124] of packed record X,Y:Integer end"
+type = "array[0..3, 123..124] of TAnimationDirectionDelta"
 name = "PairSpawnOffsets"
 size = 32
 section = ".data"
@@ -273,12 +273,12 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Owned typed constant PairSpawnOffsets in ANIM.PAS (DS 3C44..3C63)."
 updated_by = "data"
-updated_at = "2026-12-28T13:07:46+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00223380"]
 storage_kind = "object"
 backing = "Data3200"
-type = "array[0..3,104..107] of packed record X,Y:Integer end"
+type = "array[0..3, 104..107] of TAnimationDirectionDelta"
 name = "QuadSpawnOffsets"
 size = 64
 section = ".data"
@@ -286,7 +286,7 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Owned typed constant QuadSpawnOffsets in ANIM.PAS (DS 3380..33BF)."
 updated_by = "data"
-updated_at = "2026-12-28T13:07:46+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00221358"]
 storage_kind = "span"
@@ -327,7 +327,7 @@ updated_at = "2026-12-26T18:15:33+00:00"
 ["MAIN.0x00223620"]
 storage_kind = "object"
 backing = "Data3600"
-type = "array[0..15] of packed record Limit,Initial:Integer end"
+type = "array[0..15] of TAnimationFrameRange"
 name = "CoordinateFrameRanges"
 size = 64
 section = ".data"
@@ -335,12 +335,12 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Sixteen four-byte timing records indexed by actor Motion. Signed comparison limit at+0 and signed initial age at+2; explicit native rows9 and12 occur in2CE5. Backing is Data3600; absolute view adds no storage or verdict."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00223660"]
 storage_kind = "object"
 backing = "Data3600"
-type = "array[0..15] of packed record X,Y:Integer end"
+type = "array[0..15] of TAnimationDirectionDelta"
 name = "MotionDeltas"
 size = 64
 section = ".data"
@@ -348,7 +348,7 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Sixteen signed four-byte XY displacements used after the age limit. Native MUL4 indexing and both words agree. Backing is Data3600; absolute view adds no storage or verdict."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00223778"]
 storage_kind = "object"
@@ -390,7 +390,7 @@ updated_at = "2026-12-27T10:02:56+00:00"
 
 ["MAIN.0x002233f0"]
 storage_kind = "object"
-type = "array[0..3,0..7] of Integer"
+type = "array[0..3, 0..7] of SmallInt"
 name = "SpriteOffsets"
 size = 64
 section = ".data"
@@ -398,13 +398,13 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Zero-storage Frames.Sprite view at Data3200+496 crossing into Data3400. Native orientation stride16 and selector stride2 prove four rows of8; all64 logical bytes checked. Composite layout span, not another owner."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 backing = "Data3200"
 
 ["MAIN.0x00223430"]
 storage_kind = "object"
 backing = "Data3400_L0000"
-type = "array[0..3,0..15] of Word"
+type = "array[0..3, 0..15] of SmallInt"
 name = "MotionRows"
 size = 128
 section = ".data"
@@ -412,7 +412,7 @@ file = "src/main/ANIM.PAS"
 kind = "DATA"
 note = "Zero-storage Frames.Motion view at Data3400_L0000+48; native orientation stride 32 and motion stride 2 prove 4x16 Words. All 128 bytes checked."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x002200a4"]
 storage_kind = "span"
@@ -429,7 +429,7 @@ updated_at = "2026-12-27T10:02:56+00:00"
 ["MAIN.0x002200ac"]
 storage_kind = "object"
 backing = ""
-type = "array[0..18] of Integer"
+type = "array[0..18] of SmallInt"
 name = "TerrainSlopeHeights"
 size = 38
 section = ".data"
@@ -437,7 +437,7 @@ file = "src/main/DATEN.PAS"
 kind = "DATA"
 note = "Signed height adjustments at RenderOptionStorage+8; the bounded view retains the 19-Word logical sequence read by 2CE5. All 38 bytes checked, with no storage or verdict added."
 updated_by = "data"
-updated_at = "2026-12-28T15:51:08+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x0022150a"]
 storage_kind = "literal"
@@ -1702,50 +1702,50 @@ updated_at = "2026-12-02T17:18:09+00:00"
 ["MAIN.0x00226fb8"]
 name = "MenuMode"
 kind = "GLOBAL"
-type = "Word"
+type = "SmallInt"
 size = 2
 section = ".bss"
 file = "src/main/MAP.PAS"
 storage_kind = "object"
 note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+updated_by = "data"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00226fba"]
-name = "MenuTextTablePointer"
+name = "MenuTextTablePtr"
 kind = "GLOBAL"
-type = "array[0..3] of Byte"
+type = "PMenuTextLines"
 size = 4
 section = ".bss"
 file = "src/main/MAP.PAS"
 storage_kind = "object"
 note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+updated_by = "data"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00226fbe"]
 name = "MenuSelectedIndex"
 kind = "GLOBAL"
-type = "Word"
+type = "SmallInt"
 size = 2
 section = ".bss"
 file = "src/main/MAP.PAS"
 storage_kind = "object"
 note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+updated_by = "data"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00226fc4"]
 name = "MenuLastEntryIndex"
 kind = "GLOBAL"
-type = "Word"
+type = "SmallInt"
 size = 2
 section = ".bss"
 file = "src/main/MAP.PAS"
 storage_kind = "object"
 note = "Named from menu initialization, selection bounds and row rendering. Existing MAP storage retained without a layout change. Native and linked placement remain separate; no byte verdict."
-updated_by = "rename"
-updated_at = "2026-12-01T05:00:14+00:00"
+updated_by = "data"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00226fb4"]
 name = "MenuWindowOffset"
@@ -1804,8 +1804,9 @@ size = 13
 file = "src/main/DATEN.PAS"
 note = "Zero-storage filename view over the generated pool. Native 7:3A95 passes maximum length 12 to the string assignment helper at DS 1322; complete 13-byte extent fits before the next scalar at 1330. Native and compiled addresses are separate; no byte verdict."
 updated_by = "data"
-updated_at = "2026-12-27T10:02:56+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 section = ".data"
+kind = "DATA"
 
 ["MAIN.0x00221340"]
 storage_kind = "alias"
@@ -1815,9 +1816,10 @@ size = 13
 file = "src/main/DATEN.PAS"
 note = "Existing nonallocating biased category view. Index zero is logical DS 1341. The declared thirteen-byte view crosses generated pool pieces; it is not a standalone allocation or an original allocation-extent claim. No byte verdict."
 updated_by = "data"
-updated_at = "2026-12-28T14:06:49+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 backing = "ClassCategoriesStorage"
 section = ".data"
+kind = "DATA"
 
 ["MAIN.0x0022324a"]
 name = "FinanceMenuButtonVMT"
@@ -1909,7 +1911,7 @@ updated_at = "2026-12-04T03:23:15+00:00"
 ["MAIN.0x00226058"]
 storage_kind = "alias"
 backing = "SelectedConstructionKindStorage"
-type = "Word"
+type = "SmallInt"
 name = "SelectedConstructionKindWord"
 size = 2
 section = ".bss"
@@ -1917,7 +1919,7 @@ file = "src/main/MAP.PAS"
 kind = "GLOBAL"
 note = "Unsigned Word initialization view over the existing two-byte serialized selection. Existing Byte and Integer consumers retain their declared widths and signedness."
 updated_by = "data"
-updated_at = "2026-12-04T03:23:15+00:00"
+updated_at = "2026-12-29T03:25:10+00:00"
 
 ["MAIN.0x00227080"]
 storage_kind = "object"
