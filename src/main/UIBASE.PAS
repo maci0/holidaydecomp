@@ -420,10 +420,10 @@ type
     procedure Activate; virtual;
   end;
   TBitmapControl = object(TBitmapControlBase)
-    procedure Enable(Image: Pointer); virtual;
-    procedure Disable(Image: Pointer; var Back: TBitmap); virtual;
-    procedure Draw(Image: Pointer); virtual;
-    procedure RestoreBackground(Image: Pointer; var Back: TBitmap); virtual;
+    procedure Enable(Image: TImage); virtual;
+    procedure Disable(Image: TImage; var Back: TBitmap); virtual;
+    procedure Draw(Image: TImage); virtual;
+    procedure RestoreBackground(Image: TImage; var Back: TBitmap); virtual;
     destructor Destroy;
     constructor Initialize(InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer; InitiallyEnabled: Byte);
     procedure MarkEnabled;
@@ -440,22 +440,22 @@ type
   TBitmapPercentIndicator = object(TBitmapControl)
     BaseBitmap, OverlayBitmap: POwnedBitmapReference;
     Percent: LongInt;
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     constructor Initialize(BaseBitmapRef, OverlayBitmapRef: POwnedBitmapReference;
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
   end;
   TBitmapToggle = object(TTextLabel)
     Selected: Byte;
     NormalBitmap, SelectedBitmap: POwnedBitmapReference;
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnStateChange; virtual;
     constructor Initialize(NormalBitmapRef, SelectedBitmapRef: POwnedBitmapReference; Caption: string;
       InitialTextAlignment, InitialFontIndex: Word; InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
-    function SelectAtPoint(PointerX, PointerY: Word; Image: Pointer): Boolean;
-    procedure Select(Image: Pointer);
-    procedure ClearSelection(Image: Pointer);
-    function ToggleAtPoint(PointerX, PointerY: Word; Image: Pointer): Byte;
-    procedure Toggle(Image: Pointer);
+    function SelectAtPoint(PointerX, PointerY: Word; Image: TImage): Boolean;
+    procedure Select(Image: TImage);
+    procedure ClearSelection(Image: TImage);
+    function ToggleAtPoint(PointerX, PointerY: Word; Image: TImage): Byte;
+    procedure Toggle(Image: TImage);
   end;
   TExtendedBitmapToggle = object(TBitmapToggle)
     SelectedFontIndex: Word;
@@ -468,12 +468,12 @@ type
     Focused, UnusedTextInputByte: Byte;
     Text: string;
     Cursor, MaxLength: Byte;
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     constructor Initialize(MaximumLength: Byte; InitialText: string;
       InitialInactiveFontIndex, InitialActiveFontIndex: Word;
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
-    function HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var Background: TBitmap): Boolean;
-    function HandlePointer(PointerX, PointerY: Word; Image: Pointer; var Background: TBitmap): Boolean;
+    function HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: TImage; var Background: TBitmap): Boolean;
+    function HandlePointer(PointerX, PointerY: Word; Image: TImage; var Background: TBitmap): Boolean;
     procedure InsertCharacter(CharacterCode: ShortInt);
   end;
   TBitmapButton = object(TBitmapControl)
@@ -481,9 +481,9 @@ type
     NormalBitmap, PressedBitmap: POwnedBitmapReference;
     Text: string;
     FontIndex: Word;
-    procedure Draw(Image: Pointer); virtual;
-    function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
-    function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
+    procedure Draw(Image: TImage); virtual;
+    function HandleMouseDown(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
     constructor Initialize(NormalBitmapRef, PressedBitmapRef: POwnedBitmapReference; Caption: string;
       InitialFontIndex: Word; InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
   end;
@@ -494,7 +494,7 @@ type
     InteractionState: Byte;
     PointerX, PointerY: Integer;
     Changed: Byte;
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnArrowPress; virtual;
     procedure OnRelease; virtual;
     procedure OnPageStep; virtual;
@@ -503,9 +503,9 @@ type
       InitialLeft, InitialTop, InitialWidth, InitialHeight: Integer);
     procedure BeginInteraction(HitPart: Byte);
     procedure FinishInteraction(HitPart: Byte);
-    function HandleMouseDown(MouseX, MouseY: Integer; Image: Pointer): Boolean;
-    function HandleMouseMove(MouseX, MouseY: Integer; Image: Pointer): Boolean;
-    function HandleMouseUp(MouseX, MouseY: Integer; Image: Pointer): Boolean;
+    function HandleMouseDown(MouseX, MouseY: Integer; Image: TImage): Boolean;
+    function HandleMouseMove(MouseX, MouseY: Integer; Image: TImage): Boolean;
+    function HandleMouseUp(MouseX, MouseY: Integer; Image: TImage): Boolean;
   end;
   TContextHintRows = array[0..ContextHintCount - 1] of string[30];
   PContextHintRows = ^TContextHintRows;
@@ -519,9 +519,9 @@ type
     NormalFontIndex, SelectedFontIndex, RowHeight, VisibleCapacity: Integer;
     Items: PBitmapListItems;
     SelectedIndex, ItemCount, FirstVisibleIndex: Integer;
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnSelectionChange; virtual;
-    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: TImage): Boolean; virtual;
     destructor Destroy;
     constructor Initialize(BackgroundBitmapRef: POwnedBitmapReference;
       InitialNormalFontIndex, InitialSelectedFontIndex, InitialRowHeight,
@@ -634,7 +634,7 @@ end;
 { ADDRESS: ENGLISH 0x001900ba }
 { ADDRESS: ERWEITERT 0x001900ba }
 { ADDRESS: MAIN 0x001800ba }
-procedure TBitmapControl.Enable(Image: Pointer);
+procedure TBitmapControl.Enable(Image: TImage);
 begin
   if Enabled = 0 then
     Draw(Image);
@@ -644,7 +644,7 @@ end;
 { ADDRESS: ENGLISH 0x001900e4 }
 { ADDRESS: ERWEITERT 0x001900e4 }
 { ADDRESS: MAIN 0x001800e4 }
-procedure TBitmapControl.Disable(Image: Pointer; var Back: TBitmap);
+procedure TBitmapControl.Disable(Image: TImage; var Back: TBitmap);
 begin
   if Enabled <> 0 then
     RestoreBackground(Image, Back);
@@ -654,21 +654,21 @@ end;
 { ADDRESS: ENGLISH 0x00190116 }
 { ADDRESS: ERWEITERT 0x00190116 }
 { ADDRESS: MAIN 0x00180116 }
-procedure TBitmapControl.Draw(Image: Pointer);
+procedure TBitmapControl.Draw(Image: TImage);
 begin
 end;
 
 { ADDRESS: ENGLISH 0x0019011d }
 { ADDRESS: ERWEITERT 0x0019011d }
 { ADDRESS: MAIN 0x0018011d }
-procedure TBitmapControl.RestoreBackground(Image: Pointer; var Back: TBitmap);
+procedure TBitmapControl.RestoreBackground(Image: TImage; var Back: TBitmap);
 var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(TImage(Image)).Handle;
+  DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
-  DestinationDC := TImage(Image).Canvas.Handle;
+  DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   SourceDC := Back.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, Left, Top, SRCCOPY);
@@ -689,14 +689,14 @@ end;
 { ADDRESS: ENGLISH 0x001901dc }
 { ADDRESS: ERWEITERT 0x001901dc }
 { ADDRESS: MAIN 0x001801dc }
-procedure TBitmapPercentIndicator.Draw(Image: Pointer);
+procedure TBitmapPercentIndicator.Draw(Image: TImage);
 var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(TImage(Image)).Handle;
+  DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
-  DestinationDC := TImage(Image).Canvas.Handle;
+  DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   SourceDC := BaseBitmap^.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
@@ -771,7 +771,7 @@ end;
 { ADDRESS: ENGLISH 0x00190431 }
 { ADDRESS: ERWEITERT 0x00190431 }
 { ADDRESS: MAIN 0x00180431 }
-function TBitmapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
+function TBitmapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: TImage): Boolean;
 var
   ClickedIndex: Integer;
 begin
@@ -803,14 +803,14 @@ end;
 { ADDRESS: ENGLISH 0x001904ed }
 { ADDRESS: ERWEITERT 0x001904ed }
 { ADDRESS: MAIN 0x001804ed }
-procedure TBitmapList.Draw(Image: Pointer);
+procedure TBitmapList.Draw(Image: TImage);
 var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(TImage(Image)).Handle;
+  DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
-  DestinationDC := TImage(Image).Canvas.Handle;
+  DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   SourceDC := BackgroundBitmap^.Canvas.Handle;
   WinProcs.BitBlt(DestinationDC, Left, Top, Width, Height, SourceDC, 0, 0, SRCCOPY);
@@ -839,14 +839,14 @@ end;
 { ADDRESS: ENGLISH 0x001905d6 }
 { ADDRESS: ERWEITERT 0x001905d6 }
 { ADDRESS: MAIN 0x001805d6 }
-procedure TBitmapToggle.Draw(Image: Pointer);
+procedure TBitmapToggle.Draw(Image: TImage);
 var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(TImage(Image)).Handle;
+  DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
-  DestinationDC := TImage(Image).Canvas.Handle;
+  DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   if Selected <> 0 then
     SourceDC := SelectedBitmap^.Canvas.Handle
@@ -859,7 +859,7 @@ end;
 { ADDRESS: ENGLISH 0x00190666 }
 { ADDRESS: ERWEITERT 0x00190666 }
 { ADDRESS: MAIN 0x00180666 }
-function TBitmapToggle.SelectAtPoint(PointerX, PointerY: Word; Image: Pointer): Boolean;
+function TBitmapToggle.SelectAtPoint(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
   if ContainsPoint(PointerX, PointerY) and (Selected = 0) then
   begin
@@ -876,7 +876,7 @@ end;
 { ADDRESS: ENGLISH 0x001906c7 }
 { ADDRESS: ERWEITERT 0x001906c7 }
 { ADDRESS: MAIN 0x001806c7 }
-procedure TBitmapToggle.Select(Image: Pointer);
+procedure TBitmapToggle.Select(Image: TImage);
 begin
   Selected := 1;
   OnStateChange;
@@ -887,7 +887,7 @@ end;
 { ADDRESS: ENGLISH 0x001906fe }
 { ADDRESS: ERWEITERT 0x001906fe }
 { ADDRESS: MAIN 0x001806fe }
-procedure TBitmapToggle.ClearSelection(Image: Pointer);
+procedure TBitmapToggle.ClearSelection(Image: TImage);
 begin
   if Selected <> 0 then
   begin
@@ -918,7 +918,7 @@ end;
 { ADDRESS: ENGLISH 0x00190797 }
 { ADDRESS: ERWEITERT 0x00190797 }
 { ADDRESS: MAIN 0x00180797 }
-function TBitmapToggle.ToggleAtPoint(PointerX, PointerY: Word; Image: Pointer): Byte;
+function TBitmapToggle.ToggleAtPoint(PointerX, PointerY: Word; Image: TImage): Byte;
 begin
   if ContainsPoint(PointerX, PointerY) then
   begin
@@ -935,7 +935,7 @@ end;
 { ADDRESS: ENGLISH 0x001907fa }
 { ADDRESS: ERWEITERT 0x001907fa }
 { ADDRESS: MAIN 0x001807fa }
-procedure TBitmapToggle.Toggle(Image: Pointer);
+procedure TBitmapToggle.Toggle(Image: TImage);
 begin
   Selected := Byte(Selected = 0);
   OnStateChange;
@@ -960,14 +960,14 @@ end;
 { ADDRESS: ENGLISH 0x001908cb }
 { ADDRESS: ERWEITERT 0x001908cb }
 { ADDRESS: MAIN 0x001808cb }
-procedure TBitmapButton.Draw(Image: Pointer);
+procedure TBitmapButton.Draw(Image: TImage);
 var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(TImage(Image)).Handle;
+  DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
-  DestinationDC := TImage(Image).Canvas.Handle;
+  DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   if Pressed <> 0 then
     SourceDC := PressedBitmap^.Canvas.Handle
@@ -979,7 +979,7 @@ end;
 { ADDRESS: ENGLISH 0x00190958 }
 { ADDRESS: ERWEITERT 0x00190958 }
 { ADDRESS: MAIN 0x00180958 }
-function TBitmapButton.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
+function TBitmapButton.HandleMouseDown(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
   if ContainsPoint(PointerX, PointerY) then
   begin
@@ -994,7 +994,7 @@ end;
 { ADDRESS: ENGLISH 0x00190998 }
 { ADDRESS: ERWEITERT 0x00190998 }
 { ADDRESS: MAIN 0x00180998 }
-function TBitmapButton.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
+function TBitmapButton.HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
   if Pressed <> 0 then
   begin
@@ -1040,14 +1040,14 @@ end;
 { ADDRESS: ENGLISH 0x00190aec }
 { ADDRESS: ERWEITERT 0x00190aec }
 { ADDRESS: MAIN 0x00180aec }
-procedure TBitmapSlider.Draw(Image: Pointer);
+procedure TBitmapSlider.Draw(Image: TImage);
 var
   DestinationDC, SourceDC: HDC;
 begin
 {$IFDEF PLUS}
-  DestinationDC := LogicalCanvas(TImage(Image)).Handle;
+  DestinationDC := LogicalCanvas(Image).Handle;
 {$ELSE}
-  DestinationDC := TImage(Image).Canvas.Handle;
+  DestinationDC := Image.Canvas.Handle;
 {$ENDIF}
   SourceDC := Images[TrackImageSlot]^.Canvas.Handle;
   if Horizontal <> 0 then
@@ -1143,7 +1143,7 @@ end;
 { ADDRESS: ENGLISH 0x00190fe3 }
 { ADDRESS: ERWEITERT 0x00190fe3 }
 { ADDRESS: MAIN 0x00180fe3 }
-function TBitmapSlider.HandleMouseDown(MouseX, MouseY: Integer; Image: Pointer): Boolean;
+function TBitmapSlider.HandleMouseDown(MouseX, MouseY: Integer; Image: TImage): Boolean;
 begin
   Changed := 0;
   if ContainsPoint(MouseX, MouseY) and (Maximum - Minimum <> 0) then
@@ -1190,7 +1190,7 @@ end;
 { ADDRESS: ENGLISH 0x001913b0 }
 { ADDRESS: ERWEITERT 0x001913b0 }
 { ADDRESS: MAIN 0x001813b0 }
-function TBitmapSlider.HandleMouseMove(MouseX, MouseY: Integer; Image: Pointer): Boolean;
+function TBitmapSlider.HandleMouseMove(MouseX, MouseY: Integer; Image: TImage): Boolean;
 var
   HorizontalTravel, VerticalTravel: Integer;
   PreviousValue: LongInt;
@@ -1234,7 +1234,7 @@ end;
 { ADDRESS: ENGLISH 0x001915f7 }
 { ADDRESS: ERWEITERT 0x001915f7 }
 { ADDRESS: MAIN 0x001815f7 }
-function TBitmapSlider.HandleMouseUp(MouseX, MouseY: Integer; Image: Pointer): Boolean;
+function TBitmapSlider.HandleMouseUp(MouseX, MouseY: Integer; Image: TImage): Boolean;
 begin
   Changed := 0;
   if ContainsPoint(MouseX, MouseY) and (Maximum - Minimum <> 0) then
@@ -1320,7 +1320,7 @@ end;
 { ADDRESS: ENGLISH 0x001919c0 }
 { ADDRESS: ERWEITERT 0x001919c0 }
 { ADDRESS: MAIN 0x001819c0 }
-procedure TTextInput.Draw(Image: Pointer);
+procedure TTextInput.Draw(Image: TImage);
 begin
   inherited Draw(Image);
 end;
@@ -1328,7 +1328,7 @@ end;
 { ADDRESS: ENGLISH 0x001919d7 }
 { ADDRESS: ERWEITERT 0x001919d7 }
 { ADDRESS: MAIN 0x001819d7 }
-function TTextInput.HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: Pointer; var Background: TBitmap): Boolean;
+function TTextInput.HandleKeyDown(Key: Word; ShiftFlags: Byte; Image: TImage; var Background: TBitmap): Boolean;
 type
   TUiShift = set of 0..7;
 var
@@ -1398,7 +1398,7 @@ end;
 { ADDRESS: ENGLISH 0x00191c1b }
 { ADDRESS: ERWEITERT 0x00191c1b }
 { ADDRESS: MAIN 0x00181c1b }
-function TTextInput.HandlePointer(PointerX, PointerY: Word; Image: Pointer; var Background: TBitmap): Boolean;
+function TTextInput.HandlePointer(PointerX, PointerY: Word; Image: TImage; var Background: TBitmap): Boolean;
 begin
   if ContainsPoint(PointerX, PointerY) and (Focused = 0) then
   begin

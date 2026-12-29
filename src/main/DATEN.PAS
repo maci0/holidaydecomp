@@ -5,7 +5,7 @@ unit DATEN;
 {$F+}
 interface
 
-uses MPlayer, Controls, Forms, SysUtils, UIBASE;
+uses MPlayer, Controls, Forms, SysUtils, UIBASE, ExtCtrls;
 
 {$IFDEF PLUS}
 const
@@ -212,31 +212,31 @@ const
 type
   { Callback providers for shared native control tables. }
   TLabelCallbacks = object(UIBASE.TTextLabel)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
   end;
   TToggleCallbacks = object(UIBASE.TBitmapToggle)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnStateChange; virtual;
   end;
   TAlternateToggleCallbacks = object(UIBASE.TBitmapToggle)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnStateChange; virtual;
   end;
   TTextInputCallbacks = object(UIBASE.TTextInput)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
   end;
   TListCallbacks = object(UIBASE.TBitmapList)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnSelectionChange; virtual;
   end;
   TExtendedToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnStateChange; virtual;
   end;
 {$IFDEF EXPANDED}
   { Scenario selectors use the native narrow caption inset; no fields added. }
   TScenarioToggleCallbacks = object(UIBASE.TExtendedBitmapToggle)
-    procedure Draw(Image: Pointer); virtual;
+    procedure Draw(Image: TImage); virtual;
     procedure OnStateChange; virtual;
   end;
 {$ENDIF}
@@ -246,9 +246,9 @@ type
     procedure OnPageStep; virtual;
   end;
   TButtonCallbacks = object(UIBASE.TBitmapButton)
-    procedure Draw(Image: Pointer); virtual;
-    function HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
-    function HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean; virtual;
+    procedure Draw(Image: TImage); virtual;
+    function HandleMouseDown(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
+    function HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean; virtual;
   end;
   TRegionStatisticsRow = UIBASE.TRegionStatisticsRow;
   PRegionStatisticsRow = UIBASE.PRegionStatisticsRow;
@@ -450,7 +450,7 @@ end;
 { ADDRESS: ENGLISH 0x0002228e }
 { ADDRESS: ERWEITERT 0x000222a0 }
 { ADDRESS: MAIN 0x00021432 }
-procedure TButtonCallbacks.Draw(Image: Pointer);
+procedure TButtonCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
   if Pressed <> 0 then
@@ -462,7 +462,7 @@ end;
 { ADDRESS: ENGLISH 0x0002231d }
 { ADDRESS: ERWEITERT 0x0002232f }
 { ADDRESS: MAIN 0x000214c1 }
-function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; Image: Pointer): Boolean;
+function TButtonCallbacks.HandleMouseDown(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
   if inherited HandleMouseDown(PointerX, PointerY, Image) then
   begin
@@ -476,7 +476,7 @@ end;
 { ADDRESS: ENGLISH 0x00022353 }
 { ADDRESS: ERWEITERT 0x00022365 }
 { ADDRESS: MAIN 0x000214f7 }
-function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; Image: Pointer): Boolean;
+function TButtonCallbacks.HandleMouseUp(PointerX, PointerY: Word; Image: TImage): Boolean;
 begin
   if inherited HandleMouseUp(PointerX, PointerY, Image) then
   begin
@@ -490,7 +490,7 @@ end;
 { ADDRESS: ENGLISH 0x00022389 }
 { ADDRESS: ERWEITERT 0x0002239b }
 { ADDRESS: MAIN 0x0002152d }
-procedure TLabelCallbacks.Draw(Image: Pointer);
+procedure TLabelCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
   GFX.DrawBitmapText(Image, FontIndex, Left, Top + 2, Width, 0, TextAlignment, Text);
@@ -499,7 +499,7 @@ end;
 { ADDRESS: ENGLISH 0x000223ce }
 { ADDRESS: ERWEITERT 0x000223e0 }
 { ADDRESS: MAIN 0x00021572 }
-procedure TToggleCallbacks.Draw(Image: Pointer);
+procedure TToggleCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
   GFX.DrawBitmapText(Image, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
@@ -518,7 +518,7 @@ end;
 { ADDRESS: ENGLISH 0x00022446 }
 { ADDRESS: ERWEITERT 0x00022458 }
 { ADDRESS: MAIN 0x000215ea }
-procedure TExtendedToggleCallbacks.Draw(Image: Pointer);
+procedure TExtendedToggleCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
   if Selected <> 0 then
@@ -541,7 +541,7 @@ end;
 {$IFDEF EXPANDED}
 { ADDRESS: ENGLISH 0x00022511 }
 { ADDRESS: ERWEITERT 0x00022523 }
-procedure TScenarioToggleCallbacks.Draw(Image: Pointer);
+procedure TScenarioToggleCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
   if Selected <> 0 then
@@ -564,7 +564,7 @@ end;
 { ADDRESS: ENGLISH 0x000225dc }
 { ADDRESS: ERWEITERT 0x000225ee }
 { ADDRESS: MAIN 0x000216b5 }
-procedure TAlternateToggleCallbacks.Draw(Image: Pointer);
+procedure TAlternateToggleCallbacks.Draw(Image: TImage);
 begin
   inherited Draw(Image);
   GFX.DrawBitmapText(Image, FontIndex, Left + Height + 16, (Height - 12) div 2 + Top,
@@ -583,7 +583,7 @@ end;
 { ADDRESS: ENGLISH 0x00022656 }
 { ADDRESS: ERWEITERT 0x00022668 }
 { ADDRESS: MAIN 0x0002172f }
-procedure TTextInputCallbacks.Draw(Image: Pointer);
+procedure TTextInputCallbacks.Draw(Image: TImage);
 var
   DisplayText: string;
 begin
@@ -628,7 +628,7 @@ end;
 { ADDRESS: ENGLISH 0x0002275f }
 { ADDRESS: ERWEITERT 0x00022771 }
 { ADDRESS: MAIN 0x00021838 }
-procedure TListCallbacks.Draw(Image: Pointer);
+procedure TListCallbacks.Draw(Image: TImage);
 type
   { One element suffices to scale by the 256-byte record-string size.
     A lower bound of 1 gives base + (ItemIndex-1)*256 via native shl 8 then

@@ -18,7 +18,7 @@ type
   TFileMenuBoundsRows = array[0..DATEN.FileMenuBoundsCount - 1] of TFileMenuBounds;
   TFileList = object(DATEN.TListCallbacks)
     procedure Activate; virtual;
-    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: TImage): Boolean; virtual;
   end;
   THighScoreEntry = UIBASE.THighScoreEntry;
 {$IFDEF EXPANDED}
@@ -146,7 +146,7 @@ end;
 { ADDRESS: ENGLISH 0x00080192 }
 { ADDRESS: ERWEITERT 0x00080192 }
 { ADDRESS: MAIN 0x00080192 }
-function TFileList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
+function TFileList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: TImage): Boolean;
 begin
   if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, Image) then
   begin

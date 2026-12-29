@@ -155,10 +155,10 @@ procedure DrawRightInfoText(Text: string);
 procedure DrawStatusText(Text: string);
 procedure ShowStatusMessage(MessageIndex: Word);
 procedure ShowTileStatusMessage(TileY, TileX: Word);
-procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
+procedure DrawBitmapText(Image: TImage; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
   TextAlignment: Word; Text: string);
 {$IFDEF PLUS}
-procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
+procedure DrawSingleLineBitmapText(Image: TImage; FontIndex: Word; Left, Top, Width: Integer; RefreshAfterDraw: Byte;
   TextAlignment: Word; Text: string);
 {$ENDIF}
 procedure InitializeFontResources;
@@ -1410,13 +1410,13 @@ end;
 { ADDRESS: ENGLISH 0x0006353b }
 { ADDRESS: ERWEITERT 0x0006353b }
 { ADDRESS: MAIN 0x000623d3 }
-procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
+procedure DrawBitmapText(Image: TImage; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
 {$IFDEF PLUS}
 begin
   if Length(Text) <= 0 then Exit;
   MAP.FontCanvasHandle := MAP.FontBitmap.Canvas.Handle;
-  if MAPRENDER.MapReady and MAPRENDER.IsMainMapImage(TImage(Image)) then
+  if MAPRENDER.MapReady and MAPRENDER.IsMainMapImage(Image) then
   begin
     MAPRENDER.EnsureFrameSynced;
     DrawScaledText(MAPRENDER.FrameDC, MAP.FontCanvasHandle, MapScale, FontIndex, Left, Top, Width,
@@ -1424,23 +1424,23 @@ begin
     GdiFlush;
   end
   else
-    DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
-      BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, False, Text,
+    DrawScaledText(LogicalCanvas(Image).Handle, MAP.FontCanvasHandle,
+      BitmapScale(Image), FontIndex, Left, Top, Width, TextAlignment, False, Text,
       TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
   if RefreshAfterDraw <> 0 then
-    TImage(Image).Refresh;
+    Image.Refresh;
 end;
 
-procedure DrawSingleLineBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
+procedure DrawSingleLineBitmapText(Image: TImage; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
 begin
   if Length(Text) <= 0 then Exit;
   MAP.FontCanvasHandle := KeptDC(MAP.FontBitmap.Canvas);
-  DrawScaledText(LogicalCanvas(TImage(Image)).Handle, MAP.FontCanvasHandle,
-    BitmapScale(TImage(Image)), FontIndex, Left, Top, Width, TextAlignment, True, Text,
+  DrawScaledText(LogicalCanvas(Image).Handle, MAP.FontCanvasHandle,
+    BitmapScale(Image), FontIndex, Left, Top, Width, TextAlignment, True, Text,
     TFontByteTable(MAP.FontGlyphColumns^), TFontByteTable(MAP.FontGlyphAdvances^));
   if RefreshAfterDraw <> 0 then
-    TImage(Image).Refresh;
+    Image.Refresh;
 end;
 {$ELSE}
 type
@@ -1452,7 +1452,7 @@ var
 begin
   if Length(Text) > 0 then
   begin
-    TargetCanvasHandle := TImage(Image).Canvas.Handle;
+    TargetCanvasHandle := Image.Canvas.Handle;
     MAP.FontCanvasHandle := MAP.FontBitmap.Canvas.Handle;
     for CharacterIndex := 0 to 9 do
     begin
@@ -1578,7 +1578,7 @@ begin
       WidthOrCursorX := Left + Lines[LineIndex].OffsetX;
     end;
     if RefreshAfterDraw <> 0 then
-      TImage(Image).Refresh;
+      Image.Refresh;
   end;
 end;
 {$ENDIF}

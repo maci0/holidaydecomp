@@ -174,7 +174,7 @@ const
 {$IFDEF PLUS}
   UntrackedBuildingInfoMode = -1;
 
-procedure DrawBitmapText(Image: Pointer; FontIndex: Word; Left, Top, Width: Integer;
+procedure DrawBitmapText(Image: TImage; FontIndex: Word; Left, Top, Width: Integer;
   RefreshAfterDraw: Byte; TextAlignment: Word; Text: string);
 begin
   GFX.DrawSingleLineBitmapText(Image, FontIndex, Left, Top, Width, RefreshAfterDraw, TextAlignment, Text);

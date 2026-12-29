@@ -183,7 +183,7 @@ class BaumenuHitTest(unittest.TestCase):
         (work / "BACKGROU.PAS").write_text("unit BACKGROU;interface\nuses Forms,ExtCtrls,MPlayer;\ntype\n"
                                           + form + "implementation\nend.\n")
         (work / "GFX.PAS").write_text(
-            "unit GFX;\n{$F+}\ninterface\nuses MAP;\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n  PPlacementTileRuleTable=MAP.PPlacementTileRuleTable;\n" + predicate.splitlines()[0] + "\n" + draw_decl
+            "unit GFX;\n{$F+}\ninterface\nuses ExtCtrls,MAP;\nconst TextAlignLeft=0;TextAlignCenter=1;TextAlignRight=2;FontTitle=1;FontPrompt=7;FontBody=9;FontHighlight=10;FontAlert=11;\ntype\n  PPlacementTileRuleTable=MAP.PPlacementTileRuleTable;\n" + predicate.splitlines()[0] + "\n" + draw_decl
             + "\n" + "\n".join(body.splitlines()[0] for body in math)
             + "\nimplementation\n" + predicate + "\n" + draw_decl + "begin end;\n"
             + "\n".join(math) + "\nend.\n")

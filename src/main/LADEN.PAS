@@ -25,7 +25,7 @@ type
   end;
   TLoaderMapList = object(DATEN.TListCallbacks)
     procedure Activate; virtual;
-    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean; virtual;
+    function HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: TImage): Boolean; virtual;
   end;
 
 type
@@ -78,7 +78,7 @@ end;
 { ADDRESS: ENGLISH 0x00082821 }
 { ADDRESS: ERWEITERT 0x00082821 }
 { ADDRESS: MAIN 0x000736a2 }
-function TLoaderMapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: Pointer): Boolean;
+function TLoaderMapList.HandlePointerEvent(PointerX, PointerY: Word; ShiftState: Byte; Image: TImage): Boolean;
 begin
   if inherited HandlePointerEvent(PointerX, PointerY, ShiftState, Image) then
     HandlePointerEvent := True
