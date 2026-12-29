@@ -868,7 +868,7 @@ begin
   else
   begin
     RouteExtended := WORLDOBJ.TryPlaceConstructionLine(StartCoord.Y, StartCoord.X, EndCoord.Y, EndCoord.X,
-      WORLDOBJ.TConstructionPoint(PlacedEndCoord), Actor);
+      PlacedEndCoord, Actor);
     if RouteExtended then
     begin
       EndCoord.X := PlacedEndCoord.X;

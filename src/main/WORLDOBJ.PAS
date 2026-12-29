@@ -12,7 +12,7 @@ const
   DirectConstructionCategory = 11;
 
 type
-  TConstructionPoint = packed record X, Y: SmallInt; end;
+  TConstructionPoint = UIBASE.TBuildCoordinate;
 
 procedure TriggerPhaseScheduledNodeEvents(FramePhase: SmallInt);
 function GetActorGuestCount(Actor: Byte): LongInt;

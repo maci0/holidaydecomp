@@ -26,7 +26,8 @@ const
 type
   TWindowDragState = packed record
     Active: Byte;
-    OriginX, OriginY, CurrentX, CurrentY, SavedHeight: Integer;
+    Origin, Current: TPoint;
+    SavedHeight: Integer;
     Latched: Byte;
   end;
   TRegionStatisticsRow = packed record

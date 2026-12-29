@@ -1087,9 +1087,9 @@ begin
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
     Drag.Active := 1;
-    GetCursorPos(PPoint(@Drag.OriginX)^);
-    Drag.OriginX := Drag.OriginX - Left;
-    Drag.OriginY := Drag.OriginY - Top;
+    GetCursorPos(Drag.Origin);
+    Drag.Origin.X := Drag.Origin.X - Left;
+    Drag.Origin.Y := Drag.Origin.Y - Top;
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
@@ -1112,9 +1112,9 @@ begin
   else if Drag.Active <> 0 then
     if ssLeft in Shift then
     begin
-      GetCursorPos(PPoint(@Drag.CurrentX)^);
-      Left := GFX.MinInt32(MAP.DisplayWidth - Width, GFX.MaxInt32(0, Drag.CurrentX - Drag.OriginX));
-      Top := GFX.MinInt32(MAP.DisplayHeight - Height, GFX.MaxInt32(0, Drag.CurrentY - Drag.OriginY));
+      GetCursorPos(Drag.Current);
+      Left := GFX.MinInt32(MAP.DisplayWidth - Width, GFX.MaxInt32(0, Drag.Current.X - Drag.Origin.X));
+      Top := GFX.MinInt32(MAP.DisplayHeight - Height, GFX.MaxInt32(0, Drag.Current.Y - Drag.Origin.Y));
     end;
 end;
 

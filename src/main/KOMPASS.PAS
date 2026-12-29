@@ -290,9 +290,9 @@ begin
   else if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
     Drag.Active := 1;
-    GetCursorPos(PPoint(@Drag.OriginX)^);
-    Drag.OriginX := Drag.OriginX - Left;
-    Drag.OriginY := Drag.OriginY - Top;
+    GetCursorPos(Drag.Origin);
+    Drag.Origin.X := Drag.Origin.X - Left;
+    Drag.Origin.Y := Drag.Origin.Y - Top;
     if Drag.Latched = 0 then
     begin
       Drag.SavedHeight := Height;
@@ -309,9 +309,9 @@ procedure TKompassform.BildMouseMove(Sender: TObject; Shift: TShiftState; X, Y: 
 begin
   if (Drag.Active <> 0) and (ssLeft in Shift) then
   begin
-    GetCursorPos(PPoint(@Drag.CurrentX)^);
-    Left := MinInt32(MAP.DisplayWidth - Width, MaxInt32(0, Drag.CurrentX - Drag.OriginX));
-    Top := MinInt32(MAP.DisplayHeight - Height, MaxInt32(0, Drag.CurrentY - Drag.OriginY));
+    GetCursorPos(Drag.Current);
+    Left := MinInt32(MAP.DisplayWidth - Width, MaxInt32(0, Drag.Current.X - Drag.Origin.X));
+    Top := MinInt32(MAP.DisplayHeight - Height, MaxInt32(0, Drag.Current.Y - Drag.Origin.Y));
   end;
 end;
 

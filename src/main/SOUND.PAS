@@ -11,10 +11,6 @@ const
   SabotageEventSlotCount = 5;
   BuildingEventSlotCount = 3;
 type
-  TPackedMapPointWords = packed record
-    X: Word;
-    Y: Word;
-  end;
   TSoundReplayDelayTable = array[1..42] of Word;
   TSoundEffectLoadedTable = array[1..42] of Boolean;
   TOverviewOutlineGeometryTable = array[0..3, 0..9] of SmallInt;
@@ -78,8 +74,8 @@ const
 function PackedMapPositionsEqual(FirstPosition, SecondPosition: LongInt): Boolean;
 begin
   PackedMapPositionsEqual :=
-    (TPackedMapPointWords(FirstPosition).X = TPackedMapPointWords(SecondPosition).X) and
-    (TPackedMapPointWords(FirstPosition).Y = TPackedMapPointWords(SecondPosition).Y);
+    (TMapTilePoint(FirstPosition).X = TMapTilePoint(SecondPosition).X) and
+    (TMapTilePoint(FirstPosition).Y = TMapTilePoint(SecondPosition).Y);
 end;
 
 { ADDRESS: ENGLISH 0x00150026 }
@@ -195,49 +191,49 @@ procedure SetBuildingFootprintOwner(Position: LongInt; Actor: Byte);
 var
   TileX, TileY: Byte;
 begin
-  if StructureTileKindMap^[TPackedMapPointWords(Position).X,
-    TPackedMapPointWords(Position).Y] = ConstructionSiteTileKind then
-    with WORLDOBJ.FindPlacementContainingPoint(TPackedMapPointWords(Position).Y,
-      TPackedMapPointWords(Position).X)^ do
+  if StructureTileKindMap^[TMapTilePoint(Position).X,
+    TMapTilePoint(Position).Y] = ConstructionSiteTileKind then
+    with WORLDOBJ.FindPlacementContainingPoint(TMapTilePoint(Position).Y,
+      TMapTilePoint(Position).X)^ do
     begin
-      for TileX := Byte(TPackedMapPointWords(Position).X) to
-        Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1) do
-        for TileY := Byte(TPackedMapPointWords(Position).Y) to
-          Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TPackedMapPointWords(Position).Y - 1) do
+      for TileX := Byte(TMapTilePoint(Position).X) to
+        Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TMapTilePoint(Position).X - 1) do
+        for TileY := Byte(TMapTilePoint(Position).Y) to
+          Byte(Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TMapTilePoint(Position).Y - 1) do
           TileOwnerIdMap^[TileX, TileY] := Actor;
-      DARSTELL.RedrawMapRect(TPackedMapPointWords(Position).X, TPackedMapPointWords(Position).Y,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TPackedMapPointWords(Position).Y - 1);
-      UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(TPackedMapPointWords(Position).X,
-        TPackedMapPointWords(Position).Y,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TPackedMapPointWords(Position).X - 1,
-        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TPackedMapPointWords(Position).Y - 1);
+      DARSTELL.RedrawMapRect(TMapTilePoint(Position).X, TMapTilePoint(Position).Y,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TMapTilePoint(Position).X - 1,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TMapTilePoint(Position).Y - 1);
+      UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(TMapTilePoint(Position).X,
+        TMapTilePoint(Position).Y,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Width) + TMapTilePoint(Position).X - 1,
+        Word(MAP.TileRenderDefinitionsPtr^[Kind].Height) + TMapTilePoint(Position).Y - 1);
     end
-  else if StructureTileKindMap^[TPackedMapPointWords(Position).X, TPackedMapPointWords(Position).Y] <>
+  else if StructureTileKindMap^[TMapTilePoint(Position).X, TMapTilePoint(Position).Y] <>
     EmptyStructureTileKind then
   begin
-    for TileX := Byte(TPackedMapPointWords(Position).X) to
-      Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
-        TPackedMapPointWords(Position).Y]].Width) +
-        TPackedMapPointWords(Position).X - 1) do
-      for TileY := Byte(TPackedMapPointWords(Position).Y) to
-        Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
-          TPackedMapPointWords(Position).Y]].Height) +
-          TPackedMapPointWords(Position).Y - 1) do
+    for TileX := Byte(TMapTilePoint(Position).X) to
+      Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TMapTilePoint(Position).X,
+        TMapTilePoint(Position).Y]].Width) +
+        TMapTilePoint(Position).X - 1) do
+      for TileY := Byte(TMapTilePoint(Position).Y) to
+        Byte(Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TMapTilePoint(Position).X,
+          TMapTilePoint(Position).Y]].Height) +
+          TMapTilePoint(Position).Y - 1) do
         TileOwnerIdMap^[TileX, TileY] := Actor;
-    DARSTELL.RedrawMapRect(TPackedMapPointWords(Position).X, TPackedMapPointWords(Position).Y,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
-        TPackedMapPointWords(Position).Y]].Width) + TPackedMapPointWords(Position).X - 1,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
-        TPackedMapPointWords(Position).Y]].Height) +
-        TPackedMapPointWords(Position).Y - 1);
-    UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(TPackedMapPointWords(Position).X,
-      TPackedMapPointWords(Position).Y,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
-        TPackedMapPointWords(Position).Y]].Width) + TPackedMapPointWords(Position).X - 1,
-      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TPackedMapPointWords(Position).X,
-        TPackedMapPointWords(Position).Y]].Height) +
-        TPackedMapPointWords(Position).Y - 1);
+    DARSTELL.RedrawMapRect(TMapTilePoint(Position).X, TMapTilePoint(Position).Y,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TMapTilePoint(Position).X,
+        TMapTilePoint(Position).Y]].Width) + TMapTilePoint(Position).X - 1,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TMapTilePoint(Position).X,
+        TMapTilePoint(Position).Y]].Height) +
+        TMapTilePoint(Position).Y - 1);
+    UEMAP2.TUebersichtsmap2(OverviewMapFormPtr).RefreshOverviewChangedArea(TMapTilePoint(Position).X,
+      TMapTilePoint(Position).Y,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TMapTilePoint(Position).X,
+        TMapTilePoint(Position).Y]].Width) + TMapTilePoint(Position).X - 1,
+      Word(MAP.TileRenderDefinitionsPtr^[StructureTileKindMap^[TMapTilePoint(Position).X,
+        TMapTilePoint(Position).Y]].Height) +
+        TMapTilePoint(Position).Y - 1);
   end;
 end;
 
@@ -488,7 +484,7 @@ var
   Found: Boolean;
   Origin: TMapPoint;
 begin
-  if not (StructureTileKindMap^[TPackedMapPointWords(Location).X, TPackedMapPointWords(Location).Y] in
+  if not (StructureTileKindMap^[TMapTilePoint(Location).X, TMapTilePoint(Location).Y] in
     TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Origin)
   else
@@ -514,7 +510,7 @@ var
   Found: Boolean;
   Origin: TMapPoint;
 begin
-  if not (StructureTileKindMap^[TPackedMapPointWords(Location).X, TPackedMapPointWords(Location).Y] in
+  if not (StructureTileKindMap^[TMapTilePoint(Location).X, TMapTilePoint(Location).Y] in
     TerrainLikeStructureKinds) then
     NormalizeMapPoint(Location, Origin)
   else
