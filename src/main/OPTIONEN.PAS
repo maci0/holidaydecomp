@@ -248,7 +248,7 @@ end;
 { ADDRESS: MAIN 0x000c01ab }
 procedure TOptionsCreditsButton.Activate;
 begin
-  MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := Pointer(TCreditform.Create(Application));
+  MAP.MapWorkspacePointers[MAP.CreditWindowSlot] := TCreditform.Create(Application);
   CREDIT.TCreditform(MAP.MapWorkspacePointers[MAP.CreditWindowSlot]).ShowCredits;
 end;
 

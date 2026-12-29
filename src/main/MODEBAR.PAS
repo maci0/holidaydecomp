@@ -223,7 +223,7 @@ begin
         ModeButtonFileMenu: MAP.FileMenuState.FormPtr.Show;
         ModeButtonPause:
           begin
-            MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := Pointer(PAUSE.TPauseform.Create(Application));
+            MAP.MapWorkspacePointers[MAP.PauseWindowSlot] := PAUSE.TPauseform.Create(Application);
             PAUSE.TPauseform(MAP.MapWorkspacePointers[MAP.PauseWindowSlot]).ShowPauseWindow;
           end;
         ModeButtonOptions:

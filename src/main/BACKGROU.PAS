@@ -554,7 +554,7 @@ begin
       end;
     DATEN.StartupStageShowProgress:
       begin
-        MAP.MapWorkspacePointers[MAP.TerrainProgressSlot] := Pointer(WASNUN.TWasNunForm.Create(Self));
+        MAP.MapWorkspacePointers[MAP.TerrainProgressSlot] := WASNUN.TWasNunForm.Create(Self);
         WASNUN.TWasNunForm(MAP.MapWorkspacePointers[MAP.TerrainProgressSlot]).ShowProgressWindow;
         Enabled := False;
         Timer1.Tag := DATEN.StartupStageGenerateTerrain;
