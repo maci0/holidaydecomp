@@ -50,15 +50,15 @@ procedure ResetFacilityReferences(var Head: PRegionChildReference);
 procedure AddLodgingNode(CellX, CellY, StructureKind: Byte);
 procedure AddFacilityNode(CellX, CellY, StructureKind: Byte);
 procedure AddPlacementNode(TileX, TileY, StructureKind, PlacementCategoryIndex: Byte);
-procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
-procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PLodgingNode);
+procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PFacilityNode);
 procedure AppendLodgingReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure AppendFacilityReferences(var Head: PRegionChildReference; SourceHead: PRegionChildReference);
 procedure RemoveLodgingNodeAtTile(TileX, TileY: Byte);
 procedure RemoveFacilityNodeAtTile(TileX, TileY: Byte);
 procedure RemovePlacementNode(Placement: PPlacementNode);
-procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
-procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PLodgingNode);
+procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PFacilityNode);
 procedure FreeLodgingList;
 procedure FreeFacilityList;
 procedure FreePlacementList;
@@ -961,7 +961,7 @@ begin
   MAP.LodgingHeadOffset := Node;
   Inc(MAP.LodgingCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.LodgingHeadOffset^.TileX, MAP.LodgingHeadOffset^.TileY));
-  PrependLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(MAP.LodgingHeadOffset));
+  PrependLodgingReference(Parent^.LodgingReferences, MAP.LodgingHeadOffset);
 end;
 
 { ADDRESS: ENGLISH 0x000e1ef8 }
@@ -995,7 +995,7 @@ begin
   MAP.FacilityHeadOffset := Node;
   Inc(MAP.FacilityCount);
   Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.FacilityHeadOffset^.TileX, MAP.FacilityHeadOffset^.TileY));
-  PrependFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(MAP.FacilityHeadOffset));
+  PrependFacilityReference(Parent^.FacilityReferences, MAP.FacilityHeadOffset);
 end;
 
 { ADDRESS: ENGLISH 0x000e2037 }
@@ -1025,14 +1025,14 @@ end;
 { ADDRESS: ENGLISH 0x000e20bf }
 { ADDRESS: ERWEITERT 0x000e20bf }
 { ADDRESS: MAIN 0x000d1d05 }
-procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependLodgingReference(var Head: PRegionChildReference; ChildNode: PLodgingNode);
 var
   Node: PRegionChildReference;
 begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Child := ChildNode;
+    LodgingNode := ChildNode;
     Next := Head;
   end;
   Head := Node;
@@ -1041,14 +1041,14 @@ end;
 { ADDRESS: ENGLISH 0x000e210f }
 { ADDRESS: ERWEITERT 0x000e210f }
 { ADDRESS: MAIN 0x000d1d55 }
-procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure PrependFacilityReference(var Head: PRegionChildReference; ChildNode: PFacilityNode);
 var
   Node: PRegionChildReference;
 begin
   GetMem(Node, SizeOf(TRegionChildReference));
   with Node^ do
   begin
-    Child := ChildNode;
+    FacilityNode := ChildNode;
     Next := Head;
   end;
   Head := Node;
@@ -1106,7 +1106,7 @@ begin
   if (TileX = MAP.LodgingHeadOffset^.UnsignedX) and (TileY = MAP.LodgingHeadOffset^.UnsignedY) then
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(MAP.LodgingHeadOffset^.UnsignedX, MAP.LodgingHeadOffset^.UnsignedY));
-    RemoveLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(MAP.LodgingHeadOffset));
+    RemoveLodgingReference(Parent^.LodgingReferences, MAP.LodgingHeadOffset);
     MAP.LodgingHeadOffset := MAP.LodgingHeadOffset^.Next;
     FreeMem(Current, LodgingNodeBytes);
     Found := True;
@@ -1126,7 +1126,7 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.UnsignedX, Current^.UnsignedY));
-      RemoveLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(Current));
+      RemoveLodgingReference(Parent^.LodgingReferences, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, LodgingNodeBytes);
       Dec(MAP.LodgingCount);
@@ -1151,7 +1151,7 @@ begin
   begin
     Parent :=
       FindRegionById(GFX.GetRegionIdAtCell(MAP.FacilityHeadOffset^.UnsignedX, MAP.FacilityHeadOffset^.UnsignedY));
-    RemoveFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(MAP.FacilityHeadOffset));
+    RemoveFacilityReference(Parent^.FacilityReferences, MAP.FacilityHeadOffset);
     MAP.FacilityHeadOffset := MAP.FacilityHeadOffset^.Next;
     FreeMem(Current, FacilityNodeBytes);
     Found := True;
@@ -1171,7 +1171,7 @@ begin
     if Found then
     begin
       Parent := FindRegionById(GFX.GetRegionIdAtCell(Current^.UnsignedX, Current^.UnsignedY));
-      RemoveFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(Current));
+      RemoveFacilityReference(Parent^.FacilityReferences, Current);
       Prev^.Next := Current^.Next;
       FreeMem(Current, FacilityNodeBytes);
       Dec(MAP.FacilityCount);
@@ -1223,7 +1223,7 @@ end;
 { ADDRESS: ENGLISH 0x000e25fd }
 { ADDRESS: ERWEITERT 0x000e25fd }
 { ADDRESS: MAIN 0x000d2243 }
-procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveLodgingReference(var Head: PRegionChildReference; ChildNode: PLodgingNode);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1234,7 +1234,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Child = ChildNode then
+    if Head^.LodgingNode = ChildNode then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -1244,7 +1244,7 @@ begin
     begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
-        if Node^.Child = ChildNode then
+        if Node^.LodgingNode = ChildNode then
           Found := True
         else
         begin
@@ -1263,7 +1263,7 @@ end;
 { ADDRESS: ENGLISH 0x000e26f6 }
 { ADDRESS: ERWEITERT 0x000e26f6 }
 { ADDRESS: MAIN 0x000d233c }
-procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PRegionChildCoordinatesView);
+procedure RemoveFacilityReference(var Head: PRegionChildReference; ChildNode: PFacilityNode);
 var
   Node: PRegionChildReference;
   Prev: PRegionChildReference;
@@ -1274,7 +1274,7 @@ begin
     Node := Head;
     Prev := Head;
     Found := False;
-    if Head^.Child = ChildNode then
+    if Head^.FacilityNode = ChildNode then
     begin
       Head := Head^.Next;
       FreeMem(Node, SizeOf(TRegionChildReference));
@@ -1284,7 +1284,7 @@ begin
     begin
       Node := Head^.Next;
       while (Node <> nil) and not Found do
-        if Node^.Child = ChildNode then
+        if Node^.FacilityNode = ChildNode then
           Found := True
         else
         begin
@@ -1625,14 +1625,14 @@ begin
   while LodgingNode <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(LodgingNode^.TileX, LodgingNode^.TileY));
-    PrependLodgingReference(Parent^.LodgingReferences, PRegionChildCoordinatesView(LodgingNode));
+    PrependLodgingReference(Parent^.LodgingReferences, LodgingNode);
     LodgingNode := LodgingNode^.Next;
   end;
   FacilityNode := MAP.FacilityHeadOffset;
   while FacilityNode <> nil do
   begin
     Parent := FindRegionById(GFX.GetRegionIdAtCell(FacilityNode^.TileX, FacilityNode^.TileY));
-    PrependFacilityReference(Parent^.FacilityReferences, PRegionChildCoordinatesView(FacilityNode));
+    PrependFacilityReference(Parent^.FacilityReferences, FacilityNode);
     FacilityNode := FacilityNode^.Next;
   end;
 end;

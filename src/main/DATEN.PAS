@@ -657,24 +657,16 @@ end;
 { ADDRESS: ERWEITERT 0x0002286a }
 { ADDRESS: MAIN 0x00021931 }
 procedure RepairBuilding(Item: Pointer; Actor: Byte);
-type
-  TRepairItemView = packed record
-    Kind: Byte;
-    Reserved: array[0..1] of Byte;
-    Position: LongInt;
-    Condition: Byte;
-  end;
-  PRepairItemView = ^TRepairItemView;
 begin
-  with PRepairItemView(Item)^ do
-    if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(Kind, Condition) then
+  with UIBASE.PRegionChildCoordinatesView(Item)^ do
+    if WORLDOBJ.GetActorBalance(Actor) >= ABRECHNE.ComputeBuildingRepairCost(StructureKind, Condition) then
     begin
-      WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(Kind, Condition), Actor);
+      WORLDOBJ.AdjustActorBalance(-ABRECHNE.ComputeBuildingRepairCost(StructureKind, Condition), Actor);
       if Actor = ActiveCompany then
       begin
         FinanceMenuForm.AddFinanceAccountValue(
-          FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
-        ANIM.SpawnFloatingValueIndicator(Position, ABRECHNE.ComputeBuildingRepairCost(Kind, Condition));
+          FinanceAccountPeriodLast, -ABRECHNE.ComputeBuildingRepairCost(StructureKind, Condition));
+        ANIM.SpawnFloatingValueIndicator(PackedPosition, ABRECHNE.ComputeBuildingRepairCost(StructureKind, Condition));
       end;
       Condition := MAP.FullBuildingCondition;
     end

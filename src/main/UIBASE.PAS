@@ -50,9 +50,10 @@ type
   PRegionChildCoordinatesView = ^TRegionChildCoordinatesView;
   TRegionChildCoordinatesView = packed record
     StructureKind, WeightedTargetPercent, DistanceLookupValue: Byte;
-    case Boolean of
-      False: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
-      True: (SignedX, SignedY: SmallInt);
+    case Byte of
+      0: (X, Y: Word; Condition: Byte; Next: PRegionChildCoordinatesView);
+      1: (SignedX, SignedY: SmallInt);
+      2: (PackedPosition: LongInt);
   end;
   TRegionTilePoint = packed record
     TileX, TileY: SmallInt;
