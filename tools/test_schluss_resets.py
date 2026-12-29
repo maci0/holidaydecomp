@@ -72,7 +72,7 @@ class SchlussResetTest(unittest.TestCase):
         source = (ROOT / "src/main/SCHLUSS.PAS").read_text()
         interface, implementation = source.split("\nimplementation\n", 1)
         self.assertNotIn("procedure SkipEndingTextLines(", interface)
-        declaration = "procedure SkipEndingTextLines(Stream: Pointer; LineCount: Word);"
+        declaration = "procedure SkipEndingTextLines(var Stream: System.Text; LineCount: Word);"
         self.assertIn(declaration, implementation)
         self.assertGreater(implementation.index(declaration),
                            implementation.index("procedure TSchlussform.LoadEndingText;"))
