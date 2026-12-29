@@ -982,7 +982,7 @@ begin
   if ExpandLayerBounds <> 0 then
     case LayerIndex of
       OverviewLayerCoarseValues: Expansion := CoarseMapEffectExtent;
-      OverviewLayerStructureClasses: Expansion := Byte(StructureClassEffectExtent);
+      OverviewLayerStructureClasses: Expansion := StructureClassEffectExtent;
     end;
 {$IFDEF PLUS}
   Inc(Expansion, 2); { a cell's size }
@@ -1088,9 +1088,9 @@ begin
             DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel);
         OverviewLayerStructureClasses:
           if ExpandLayerBounds <> 0 then
-            DrawOverviewStructureClasses(LeftPixel - Byte(StructureClassEffectExtent),
-              TopPixel - Byte(StructureClassEffectExtent), Byte(StructureClassEffectExtent) + RightPixel,
-              Byte(StructureClassEffectExtent) + BottomPixel)
+            DrawOverviewStructureClasses(LeftPixel - StructureClassEffectExtent,
+              TopPixel - StructureClassEffectExtent, StructureClassEffectExtent + RightPixel,
+              StructureClassEffectExtent + BottomPixel)
           else
             DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel);
         OverviewLayerTileRatings: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel);
@@ -1108,9 +1108,9 @@ begin
             DrawOverviewCoarseValues(LeftPixel, TopPixel, RightPixel, BottomPixel);
         OverviewLayerStructureClasses:
           if ExpandLayerBounds <> 0 then
-            DrawOverviewStructureClasses(LeftPixel - Byte(StructureClassEffectExtent),
-              TopPixel - Byte(StructureClassEffectExtent), Byte(StructureClassEffectExtent) + RightPixel,
-              Byte(StructureClassEffectExtent) + BottomPixel)
+            DrawOverviewStructureClasses(LeftPixel - StructureClassEffectExtent,
+              TopPixel - StructureClassEffectExtent, StructureClassEffectExtent + RightPixel,
+              StructureClassEffectExtent + BottomPixel)
           else
             DrawOverviewStructureClasses(LeftPixel, TopPixel, RightPixel, BottomPixel);
         OverviewLayerTileRatings: DrawOverviewTileRatings(LeftPixel, TopPixel, RightPixel, BottomPixel);

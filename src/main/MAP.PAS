@@ -479,7 +479,6 @@ type
   PLongIntValue = ^LongInt;
   TMapDataGrid = array[0..4, 0..4] of Word;
   PMapDataGrid = ^TMapDataGrid;
-  PByteValue = ^Byte;
   TViewportColumnOffsets = array[0..3, 0..1, 0..19] of SmallInt;
   PViewportColumnOffsets = ^TViewportColumnOffsets;
   TViewportRowOffsets = array[0..3, 0..1, 0..26] of SmallInt;
@@ -506,7 +505,6 @@ type
     Cells: array[-EditRadius..EditRadius, -EditRadius..EditRadius] of Byte;
   end;
   PLocalByteGrid = ^TLocalByteGrid;
-  PWordValue = ^Word;
   TByteTilePoint = packed record
     CellX: Byte;
     CellY: Byte;
@@ -939,7 +937,7 @@ var
   PackedBlockedTile: LongInt absolute BlockedTileX;
   LocaleMode: Byte;
   CoarseMapEffectExtent: Byte;
-  StructureClassEffectExtent: Word;
+  StructureClassEffectExtent: Byte;
   FinanceTerms: TFinanceTerms;
   TerrainRaiseToOneCost: LongInt;
   TerrainRaiseAboveOneCost: LongInt;

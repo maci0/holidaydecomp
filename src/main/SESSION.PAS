@@ -51,7 +51,7 @@ begin
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.CoarseMapEffectExtent);
   ReadLn(DataFile);
-  ReadLn(DataFile, MAP.PByteValue(@MAP.StructureClassEffectExtent)^);
+  ReadLn(DataFile, MAP.StructureClassEffectExtent);
   ReadLn(DataFile);
   ReadLn(DataFile, MAP.FinanceTerms.RepairCostFactor);
   ReadLn(DataFile);

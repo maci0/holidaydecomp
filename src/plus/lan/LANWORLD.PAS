@@ -293,7 +293,7 @@ begin
   Rules.StatisticsMatrix := EconomyModelState.Statistics.StatisticsMatrix^;
   Rules.CurrencyFactor := CurrencyFactor;
   Rules.CoarseExtent := CoarseMapEffectExtent;
-  Rules.StructureExtent := Byte(StructureClassEffectExtent);
+  Rules.StructureExtent := StructureClassEffectExtent;
 end;
 
 procedure CopyStart(Start: PChar);
