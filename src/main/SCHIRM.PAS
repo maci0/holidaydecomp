@@ -37,7 +37,7 @@ type
     CloseBild: TImage;
     Kleinbild: TImage;
   private
-    CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: TObject;
+    CompassBitmap, PressedCompassBitmap, MinimizeBitmap, PressedMinimizeBitmap: Graphics.TBitmap;
     HorizontalThumbGrabOffset, VerticalThumbGrabOffset: SmallInt;
     VerticalMaximum, VerticalMinimum, VerticalPosition: SmallInt;
     HorizontalMaximum, HorizontalMinimum, HorizontalPosition: SmallInt;
@@ -1118,16 +1118,16 @@ end;
 { ADDRESS: ENGLISH 0x00041c79 }
 { ADDRESS: ERWEITERT 0x00041c79 }
 { ADDRESS: MAIN 0x00041c79 }
-procedure ApplyMainControlLayoutRow(Control: Pointer; RowIndex: Integer);
+procedure ApplyMainControlLayoutRow(Control: TControl; RowIndex: Integer);
 begin
-  TControl(Control).Left := MainControlLayoutRows[RowIndex].Left;
-  TControl(Control).Top := MainControlLayoutRows[RowIndex].Top;
-  TControl(Control).Width := MainControlLayoutRows[RowIndex].Width;
-  TControl(Control).Height := MainControlLayoutRows[RowIndex].Height;
+  Control.Left := MainControlLayoutRows[RowIndex].Left;
+  Control.Top := MainControlLayoutRows[RowIndex].Top;
+  Control.Width := MainControlLayoutRows[RowIndex].Width;
+  Control.Height := MainControlLayoutRows[RowIndex].Height;
   if MainControlLayoutRows[RowIndex].HideControl = 0 then
-    TControl(Control).Show
+    Control.Show
   else
-    TControl(Control).Hide;
+    Control.Hide;
 end;
 {$F+}
 
@@ -1517,8 +1517,8 @@ begin
   RedrawModeButtons;
   CompassBitmap := Graphics.TBitmap.Create;
   PressedCompassBitmap := Graphics.TBitmap.Create;
-  Graphics.TBitmap(CompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
-  Graphics.TBitmap(PressedCompassBitmap).LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
+  CompassBitmap.LoadFromFile(MAP.BitmapDirectory + 'kompkn.bmp');
+  PressedCompassBitmap.LoadFromFile(MAP.BitmapDirectory + 'kompknpr.bmp');
   MainCompassToggle.Initialize(@CompassBitmap, @PressedCompassBitmap, '', GFX.TextAlignLeft, GFX.FontBody, 0, 0, 16, 16);
   MainCompassToggle.Enable(eckimage);
   with CloseBild do
@@ -1541,8 +1541,8 @@ begin
   end;
   MinimizeBitmap := Graphics.TBitmap.Create;
   PressedMinimizeBitmap := Graphics.TBitmap.Create;
-  Graphics.TBitmap(MinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
-  Graphics.TBitmap(PressedMinimizeBitmap).LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
+  MinimizeBitmap.LoadFromFile(MAP.BitmapDirectory + 'minimize.bmp');
+  PressedMinimizeBitmap.LoadFromFile(MAP.BitmapDirectory + 'minimizp.bmp');
   MainCloseButton.Initialize(@MAP.SharedButtonBitmaps[MAP.SharedBitmapClose],
     @MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed], '', GFX.FontBody, 0, 0, 16, 16);
   MainCloseButton.Enable(CloseBild);
