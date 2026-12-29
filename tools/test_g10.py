@@ -1172,7 +1172,7 @@ function GetMaxCellHeight(A,B:Integer):Byte;begin Marker:=$1FDB;GetMaxCellHeight
 function MinInt32(A,B:LongInt):LongInt;begin Marker:=$F53;MinInt32:=0;end;
 function RotateTileKindAndFrame(var P:Byte;X:Byte):Byte;begin Marker:=$997;RotateTileKindAndFrame:=0;end;
 {$F-}
-"""+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN|SCHIRM)\.', '', body)+
+"""+re.sub(r'\b(?:DataVal|GFX|MAP|DATEN|SCHIRM|UIBASE)\.', '', body)+
                           '\n{$F+}\nprocedure Run;begin RenderMapColumns(0,19,0);Anchor:=Ofs(SlopeRotationTablePtr);end;\nend.\n')
         add_types(source, (RENDER_TABLE_TYPES + 'type\n' +
                   '  THauptschirm = class(TForm) Ueberschriftbild,ButtonImage,Hauptbild:TImage; end;\n' +
