@@ -154,7 +154,7 @@ begin
 {$ENDIF}
   { Native callers supply 1/4/6; other source handles are undefined. }
   case ButtonIndex of
-    EndMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+    EndMenuRegionClose: SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     EndMenuRegionConfirm, EndMenuRegionCancel:
       SourceDC := MAP.EndMenuResources.PressedButtonsBitmapPtr.Canvas.Handle;

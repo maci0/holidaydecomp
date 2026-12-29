@@ -289,10 +289,10 @@ var
 begin
   DestinationDC := LogicalCanvas(Window.Dateimenuebild).Handle;
   case RegionIndex of
-    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+    FileMenuRegionClose: SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
     FileMenuRegionLoad, FileMenuRegionSave, GermanFileMenuRegionNewGame,
     GermanFileMenuRegionQuit, GermanFileMenuRegionConfirm, GermanFileMenuRegionCancel:
-      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).Canvas.Handle;
+      SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed].Canvas.Handle;
   else
     Exit;
   end;
@@ -539,11 +539,11 @@ begin
   DestinationDC := Dateimenuebild.Canvas.Handle;
 {$ENDIF}
   case RegionIndex of
-    FileMenuRegionClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+    FileMenuRegionClose: SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
     { kept: this label order is the native compare order; sorting the labels changes the generated code. }
     FileMenuRegionLoad, FileMenuRegionSave, FileMenuRegionNewGame, FileMenuRegionQuit,
     FileMenuRegionConfirm, FileMenuRegionCancel{$IFDEF EXPANDED}, FileMenuRegionDelete{$ENDIF}:
-      SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed]).Canvas.Handle;
+      SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapButtonPressed].Canvas.Handle;
   end;
   WinProcs.BitBlt(DestinationDC, FileMenuBounds[RegionIndex].Left,
     FileMenuBounds[RegionIndex].Top,
@@ -838,7 +838,7 @@ begin
       Screen.Cursor := crHourGlass;
       SaveGameToFile(MAP.MapDirectory + FileNameInput.Text + '.map');
       MAP.FileMenuState.MapListCached := 0;
-      FileList.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+      FileList.RestoreBackground(Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr);
       PopulateFileMenuMapList;
       FileList.Draw(Dateimenuebild);
       Screen.Cursor := crDefault;
@@ -857,7 +857,7 @@ begin
   else
   begin
     FileNameInput.Focused := 1;
-    FileNameInput.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+    FileNameInput.RestoreBackground(Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr);
     FileNameInput.Draw(Dateimenuebild);
   end;
   Dateimenuebild.Refresh;
@@ -903,7 +903,7 @@ begin
       {$IFDEF WIN32}SysUtils.{$ENDIF}DeleteFile(MAP.MapDirectory +
         FileList.Items^[FileList.SelectedIndex] + '.map');
       MAP.FileMenuState.MapListCached := 0;
-      FileList.RestoreBackground(Dateimenuebild, UIBASE.PBitmapReference(@MAP.FileMenuState.BackgroundBitmapPtr)^);
+      FileList.RestoreBackground(Dateimenuebild, MAP.FileMenuState.BackgroundBitmapPtr);
       PopulateFileMenuMapList;
       FileList.Draw(Dateimenuebild);
       Screen.Cursor := crDefault;

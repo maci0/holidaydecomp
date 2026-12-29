@@ -727,7 +727,7 @@ var
 begin
   DestinationDC := GetFinanceItemImageDC(Byte(ItemIndex));
   case ItemIndex of
-    FinanceItemTitleClose: SourceDC := Graphics.TBitmap(MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed]).Canvas.Handle;
+    FinanceItemTitleClose: SourceDC := MAP.SharedButtonBitmaps[MAP.SharedBitmapClosePressed].Canvas.Handle;
     FinanceItemTakeLoan, FinanceItemRepayLoan: SourceDC := FinanceBitmaps[FinancePressedLoanBitmap].Canvas.Handle;
     { kept: these label orders are the native compare order; sorting the labels changes the generated code. }
     FinanceItemLessAdvertising, FinanceItemNextRenovation:
