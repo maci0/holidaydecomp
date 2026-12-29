@@ -3240,8 +3240,8 @@ begin
           begin
             StructureTileKindMap^[Col, Row] := PalmTreeTileKind;
             TileVisualVariantMap^[Col, Row] := Byte(TileVisualVariantMap^[Col, Row] *
-                PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].FramePeriod +
-                Random(PTileRenderDefinitions(TileRenderDefinitionsPtr)^[PalmTreeTileKind].VariantCount));
+                TileRenderDefinitionsPtr^[PalmTreeTileKind].FramePeriod +
+                Random(TileRenderDefinitionsPtr^[PalmTreeTileKind].VariantCount));
           end;
       end;
 end;

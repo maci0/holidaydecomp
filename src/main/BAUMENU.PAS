@@ -1148,13 +1148,13 @@ begin
           ChoiceVariants^[Mode, ChoiceCounts^[Mode], 3] := BuildingKind + 3;
         end;
     else
-      if GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind <> BuildingKind then
+      if MAP.TileRenderDefinitionsPtr^[BuildingKind].QuarterTurnKind <> BuildingKind then
       begin
         ChoiceVariants^[Mode, ChoiceCounts^[Mode], 1] :=
-          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
+          MAP.TileRenderDefinitionsPtr^[BuildingKind].QuarterTurnKind;
         ChoiceVariants^[Mode, ChoiceCounts^[Mode], 2] := BuildingKind;
         ChoiceVariants^[Mode, ChoiceCounts^[Mode], 3] :=
-          GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[BuildingKind].QuarterTurnKind;
+          MAP.TileRenderDefinitionsPtr^[BuildingKind].QuarterTurnKind;
       end
       else
       begin

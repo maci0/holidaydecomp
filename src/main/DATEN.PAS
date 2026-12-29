@@ -373,7 +373,7 @@ begin
   GFX.ApplyTileCoarseMapEffect(TileX, TileY, MAP.PalmTreeTileKind, 0);
   MAP.TileVisualVariantMap^[TileX, TileY] :=
     MAP.TileVisualVariantMap^[TileX, TileY] *
-    Word(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod) + 8;
+    Word(MAP.TileRenderDefinitionsPtr^[MAP.PalmTreeTileKind].FramePeriod) + 8;
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   OverviewMapForm.RefreshOverviewChangedArea(
     TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
@@ -386,7 +386,7 @@ procedure PlaceTouristTile(TileY, TileX: Word; OwnerIndex: Byte);
 begin
   MAP.StructureTileKindMap^[TileX, TileY] := MAP.TouristTileKind;
   MAP.TileVisualVariantMap^[TileX, TileY] :=
-    Random(GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.TouristTileKind].VariantCount);
+    Random(MAP.TileRenderDefinitionsPtr^[MAP.TouristTileKind].VariantCount);
   DARSTELL.RedrawMapRect(TileX, TileY, 1, 1);
   OverviewMapForm.RefreshOverviewChangedArea(
     TileX, TileY, {$IFDEF WIN32}TileX, TileY{$ELSE}1, 1{$ENDIF});
@@ -422,14 +422,14 @@ begin
     if MAP.StructureTileKindMap^[TileX, TileY] = MAP.PalmTreeTileKind then
     begin
       case Integer(MAP.TileVisualVariantMap^[TileX, TileY]) mod
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod of
+        MAP.TileRenderDefinitionsPtr^[MAP.PalmTreeTileKind].FramePeriod of
         8: Inc(MAP.TileVisualVariantMap^[TileX, TileY]);
         9: MAP.TileVisualVariantMap^[TileX, TileY] := MAP.TileVisualVariantMap^[TileX, TileY] - 9 + Random(8);
       else
         if Random(100) < 60 then
         begin
           MAP.TileVisualVariantMap^[TileX, TileY] := Integer(MAP.TileVisualVariantMap^[TileX, TileY]) div
-            GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[MAP.PalmTreeTileKind].FramePeriod;
+            MAP.TileRenderDefinitionsPtr^[MAP.PalmTreeTileKind].FramePeriod;
           MAP.StructureTileKindMap^[TileX, TileY] := MAP.EmptyStructureTileKind;
           GFX.ApplyTileCoarseMapEffectAndRedraw(TileX, TileY, MAP.PalmTreeTileKind, 1);
         end;

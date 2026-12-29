@@ -956,8 +956,8 @@ begin
     RequestedQuantity := 0;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[SmallInt
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
+        MAP.TileRenderDefinitionsPtr^[Kind].Width + TileX - 1,
+        MAP.TileRenderDefinitionsPtr^[Kind].Height + TileY - 1))];
     Next := MAP.LodgingHeadOffset;
   end;
   MAP.LodgingHeadOffset := Node;
@@ -982,8 +982,8 @@ begin
     TileY := CellY;
     DistanceLookupValue := MAP.EconomyModelState.RoadConnectionConversions[SmallInt
       (GFX.FindEligibleRegionTileDistance(TileX, TileY,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Width + TileX - 1,
-        GFX.PFootprintViews(MAP.TileRenderDefinitionsPtr)^[Kind].Height + TileY - 1))];
+        MAP.TileRenderDefinitionsPtr^[Kind].Width + TileX - 1,
+        MAP.TileRenderDefinitionsPtr^[Kind].Height + TileY - 1))];
     Condition := MAP.FullBuildingCondition;
     Next := MAP.FacilityHeadOffset;
     WeightedTargetPercent := MAP.BuildingAttributesPtr^[Kind].BaseScore.LowByte;

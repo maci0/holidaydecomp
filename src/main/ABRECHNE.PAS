@@ -809,9 +809,6 @@ end;
 { ADDRESS: ERWEITERT 0x00011c16 }
 { ADDRESS: MAIN 0x00011848 }
 function FindClearGroundAroundFootprint(AnchorY, AnchorX: Integer; var Position: LongInt): Boolean;
-type
-  TFootprintDimensionTable = GFX.TByteIndexedFootprints;
-  PFootprintDimensionTable = ^TFootprintDimensionTable;
 const
   MaximumSearchRadius = 6;
 var
@@ -822,8 +819,8 @@ var
 begin
   StartX := AnchorX;
   StartY := AnchorY;
-  EndX := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
-  EndY := PFootprintDimensionTable(TileRenderDefinitionsPtr)^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
+  EndX := TileRenderDefinitionsPtr^[StructureTileKindMap^[StartX, StartY]].Width + StartX - 1;
+  EndY := TileRenderDefinitionsPtr^[StructureTileKindMap^[StartX, StartY]].Height + StartY - 1;
   RegionId := GetRegionIdAtCell(StartX, StartY);
   Found := False;
   Radius := 1;
@@ -929,7 +926,7 @@ begin
     with TileCoordinates[Random(TileCount) + 1] do
     begin
       TileVisualVariantMap^[TileX, TileY] :=
-        Random(GFX.PFootprintViews(TileRenderDefinitionsPtr)^[TouristTileKind].VariantCount);
+        Random(TileRenderDefinitionsPtr^[TouristTileKind].VariantCount);
       RedrawMapRect(TileX, TileY, 1, 1);
     end;
 end;
@@ -2071,9 +2068,9 @@ procedure DispatchAccountingTick;
         if (INFOBOXU.TInfobox2(InfoBoxFormPtr).InfoBoxActive <> 0) and
           (Current.Value^.CellX <= INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileX) and
           (Current.Value^.CellY <= INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileY) and
-          (GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Width + Current.Value^.CellX >
+          (TileRenderDefinitionsPtr^[Current.Value^.Kind].Width + Current.Value^.CellX >
             INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileX) and
-          (GFX.PFootprintViews(TileRenderDefinitionsPtr)^[Current.Value^.Kind].Height + Current.Value^.CellY >
+          (TileRenderDefinitionsPtr^[Current.Value^.Kind].Height + Current.Value^.CellY >
             INFOBOXU.TInfobox2(InfoBoxFormPtr).SelectedPoint.TileY) then
           INFOBOXU.TInfobox2(InfoBoxFormPtr).HideInfoBox;
         WORLDOBJ.CompleteTimedPlacement(Current.Value);

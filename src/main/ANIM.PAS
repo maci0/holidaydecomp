@@ -2510,8 +2510,8 @@ begin
   begin
     GFX.NormalizeMapPoint({$IFDEF WIN32}GFX.PackTile(TileX, TileY){$ELSE}PackedTile{$ENDIF}, Origin);
     PreviewKind := ReadBoundedStructureTileKind(Origin.X, Origin.Y);
-    for OffsetX := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Width - 1 do
-      for OffsetY := 0 to GFX.PFootprintViews(TileRenderDefinitionsPtr)^[PreviewKind].Height - 1 do
+    for OffsetX := 0 to TileRenderDefinitionsPtr^[PreviewKind].Width - 1 do
+      for OffsetY := 0 to TileRenderDefinitionsPtr^[PreviewKind].Height - 1 do
       begin
         CellX := Integer(Origin.X) + OffsetX;
         CellY := Integer(Origin.Y) + OffsetY;
@@ -2554,10 +2554,10 @@ begin
   for SlotIndex := ActorSlotHighWaterStart to MAP.FirstAirActorSlot do
     if (Slots^[SlotIndex].SignedTileX >= TileX) and
       (Slots^[SlotIndex].SignedTileX <
-        GFX.PFootprintViews(TileRenderDefinitionsPtr)^[TileKind].Width + TileX) and
+        TileRenderDefinitionsPtr^[TileKind].Width + TileX) and
       (Slots^[SlotIndex].SignedTileY >= TileY) and
       (Slots^[SlotIndex].SignedTileY <
-        GFX.PFootprintViews(TileRenderDefinitionsPtr)^[TileKind].Height + TileY) and
+        TileRenderDefinitionsPtr^[TileKind].Height + TileY) and
       (Slots^[SlotIndex].Kind = MAP.ConstructionSiteActorKind) then
       RemoveActorSlot(SlotIndex);
 end;
