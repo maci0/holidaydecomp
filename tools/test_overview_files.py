@@ -47,9 +47,11 @@ class OverviewFilesTest(unittest.TestCase):
         (work / "BMATCHU.PAS").write_text(
             "unit BMATCHU;{$F+}interface\nuses Forms,WinTypes,ExtCtrls,SysUtils,Classes,Graphics;\n"
             + unit_consts + "type\n"
-            "TThing23=Pointer;POverviewMapImageBounds=Pointer;POverviewLayerAtlasBounds=Pointer;\n"
-            "POverviewLayoutBounds=Pointer;THeadingCaptionLines=array[1..1] of string[255];\n"
-            "PHeadingCaptionLines=^THeadingCaptionLines;\n" + record + "\n" + declaration
+            "TThing23=Pointer;POverviewMapImageBounds=Pointer;\n"
+            "TOverviewControlBounds=packed record case Byte of 0:(Left,Top,Right,Bottom:Word); 1:(Values:array[0..3] of SmallInt); end;\n"
+            "TOverviewLayerAtlasBounds=array[16..21] of TOverviewControlBounds;POverviewLayerAtlasBounds=^TOverviewLayerAtlasBounds;\n"
+            "TOverviewLayoutBounds=array[0..1,0..21] of TOverviewControlBounds;POverviewLayoutBounds=^TOverviewLayoutBounds;\n"
+            "THeadingCaptionLines=array[1..1] of string[255];PHeadingCaptionLines=^THeadingCaptionLines;\n" + record + "\n" + declaration
             + "\nprocedure InspectPaths(var A,B,C,D);\nvar ProbeObj:" + record_name + ";\nimplementation\nuses MAP;\n"
             + "procedure InspectPaths(var A,B,C,D);begin end;\n" + body + "\nend.\n")
         map_source = (ROOT / "src/main/MAP.PAS").read_text()
