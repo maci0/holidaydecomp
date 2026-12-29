@@ -77,8 +77,8 @@ stateDiagram-v2
 | 11 | Graphics and sound | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`WAVEFX.PAS:247`](../../../../src/main/WAVEFX.PAS#L247) |
 | 12 | Explore the island | explore-storage |  | Save and load | Trace how the game saves the island and restores it from a file. |  |  | [`STATEIO.PAS:51`](../../../../src/main/STATEIO.PAS#L51) |
 | 13 | Save and load | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`STATEIO.PAS:51`](../../../../src/main/STATEIO.PAS#L51) |
-| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:627`](../../../../src/plus/lan/LANGAME.PAS#L627) |
-| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:627`](../../../../src/plus/lan/LANGAME.PAS#L627) |
+| 14 | Explore the island | explore-network |  | Experimental LAN | See how the experimental Plus edition connects a LAN guest and coordinates turns. |  |  | [`LANGAME.PAS:630`](../../../../src/plus/lan/LANGAME.PAS#L630) |
+| 15 | Experimental LAN | back |  | Explore the island | Return to the atlas topic selector. |  |  | [`LANGAME.PAS:630`](../../../../src/plus/lan/LANGAME.PAS#L630) |
 
 ## Events
 

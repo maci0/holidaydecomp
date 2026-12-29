@@ -149,7 +149,7 @@
     {
       "from": "quiet",
       "to": "sender",
-      "src": "LANSOUND.PAS:91",
+      "src": "LANSOUND.PAS:92",
       "doc": "A sound of the guest's own command goes to the guest without a tile.",
       "event": "other-sound",
       "guard": "GuestActs",
@@ -160,7 +160,7 @@
     {
       "from": "quiet",
       "to": "quiet",
-      "src": "LANSOUND.PAS:90",
+      "src": "LANSOUND.PAS:91",
       "doc": "Play a sound of this player's own windows and commands here only.",
       "event": "other-sound",
       "guard": "!GuestActs"
@@ -168,7 +168,7 @@
     {
       "from": "sender",
       "to": "guest",
-      "src": "LANSOUND.PAS:76",
+      "src": "LANSOUND.PAS:77",
       "doc": "An island sound joins the tick it belongs to, up to eight per tick and only if the guest's view holds its tile. Any other leaves at once.",
       "guard": "!Placed || Elapsed >= 300",
       "actions": [
@@ -181,14 +181,14 @@
     {
       "from": "sender",
       "to": "host",
-      "src": "LANSOUND.PAS:72",
+      "src": "LANSOUND.PAS:73",
       "doc": "Do not send the same island sound again within 300 milliseconds.",
       "guard": "Placed && Elapsed < 300"
     },
     {
       "from": "guest",
       "to": "host",
-      "src": "LANSOUND.PAS:115",
+      "src": "LANSOUND.PAS:116",
       "doc": "The guest plays the sound once its picture shows the tick, if it sees the tile, and always one without a tile.",
       "guard": "!Placed || GuestSees",
       "calls": [
@@ -198,14 +198,14 @@
     {
       "from": "guest",
       "to": "host",
-      "src": "LANSOUND.PAS:115",
+      "src": "LANSOUND.PAS:116",
       "doc": "The guest stays silent.",
       "guard": "Placed && !GuestSees"
     },
     {
       "from": "host",
       "to": "quiet",
-      "src": "LANSOUND.PAS:90",
+      "src": "LANSOUND.PAS:91",
       "doc": "The host plays the sound only for a tile its own player sees.",
       "guard": "Placed && HostSees",
       "actions": [
@@ -215,7 +215,7 @@
     {
       "from": "host",
       "to": "quiet",
-      "src": "LANSOUND.PAS:90",
+      "src": "LANSOUND.PAS:91",
       "doc": "The host stays silent.",
       "guard": "!(Placed && HostSees)",
       "actions": [

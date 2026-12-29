@@ -212,7 +212,7 @@
     {
       "to": "decode",
       "doc": "Decode the ticks, then token, answers, world and last figures.",
-      "src": "LANPLAY.PAS:1482",
+      "src": "LANPLAY.PAS:1493",
       "from": "ready",
       "event": "receive",
       "calls": [
@@ -224,7 +224,7 @@
     {
       "to": "rejected",
       "doc": "Reject a damaged message.",
-      "src": "LANPLAY.PAS:1498",
+      "src": "LANPLAY.PAS:1509",
       "from": "decode",
       "guard": "!Decodes",
       "returns": "False"
@@ -232,7 +232,7 @@
     {
       "to": "apply",
       "doc": "Take the token and set the clock. The guest forgets what it foresaw and foresees anew from the host's last tick the ticks that it is ahead.",
-      "src": "LANPLAY.PAS:1523",
+      "src": "LANPLAY.PAS:1534",
       "from": "decode",
       "guard": "Decodes",
       "actions": [
@@ -249,7 +249,7 @@
     {
       "to": "rejected",
       "doc": "Return failure when the world or its figures are rejected.",
-      "src": "LANPLAY.PAS:1534",
+      "src": "LANPLAY.PAS:1545",
       "from": "apply",
       "guard": "(HasWorld || Answered > 0) && !Applied",
       "calls": [
@@ -260,7 +260,7 @@
     {
       "to": "ready",
       "doc": "Install the changed world and repeat the open actions on it.",
-      "src": "LANPLAY.PAS:1534",
+      "src": "LANPLAY.PAS:1545",
       "from": "apply",
       "guard": "(HasWorld || Answered > 0) && Applied",
       "calls": [
@@ -272,7 +272,7 @@
     {
       "to": "ready",
       "doc": "Keep the world as it is.",
-      "src": "LANPLAY.PAS:1536",
+      "src": "LANPLAY.PAS:1547",
       "from": "apply",
       "guard": "!(HasWorld || Answered > 0)",
       "returns": "True"
@@ -280,7 +280,7 @@
     {
       "to": "ready",
       "doc": "Show the figures of the tick that has arrived.",
-      "src": "LANPLAY.PAS:1563",
+      "src": "LANPLAY.PAS:1574",
       "from": "ready",
       "guard": "FTickWaits == 1",
       "event": "tick",
@@ -294,7 +294,7 @@
     {
       "to": "ready",
       "doc": "Foresee the tick and show it.",
-      "src": "LANPLAY.PAS:1561",
+      "src": "LANPLAY.PAS:1572",
       "from": "ready",
       "guard": "FTickWaits == 0 && !Alone",
       "event": "tick",
@@ -309,7 +309,7 @@
     {
       "to": "ready",
       "doc": "Leave the figures where they are: the host's game stands still or the line is down.",
-      "src": "LANPLAY.PAS:1560",
+      "src": "LANPLAY.PAS:1571",
       "from": "ready",
       "guard": "FTickWaits == 0 && Alone",
       "event": "tick",

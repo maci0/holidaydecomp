@@ -51,14 +51,14 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Quiet | island-sound | `Hosting` | Send? | Remember the tile. The sound goes on even if only the guest may see it. | `Placed = 1` | `DARSTELL.IsMapTileVisible` | [`LANSOUND.PAS:45`](../../../../src/plus/lan/LANSOUND.PAS#L45) |
 | 1 | Quiet | island-sound | `!Hosting` | Quiet | Play it by what this player sees, as without a guest. |  | `DARSTELL.IsMapTileVisible` | [`LANSOUND.PAS:44`](../../../../src/plus/lan/LANSOUND.PAS#L44) |
-| 2 | Quiet | other-sound | `GuestActs` | Send? | A sound of the guest's own command goes to the guest without a tile. | `Placed = 0` |  | [`LANSOUND.PAS:91`](../../../../src/plus/lan/LANSOUND.PAS#L91) |
-| 3 | Quiet | other-sound | `!GuestActs` | Quiet | Play a sound of this player's own windows and commands here only. |  |  | [`LANSOUND.PAS:90`](../../../../src/plus/lan/LANSOUND.PAS#L90) |
-| 4 | Send? | automatic | `!Placed \|\| Elapsed >= 300` | Guest | An island sound joins the tick it belongs to, up to eight per tick and only if the guest's view holds its tile. Any other leaves at once. | `Elapsed = 0` | `LANPLAY.SendSound` | [`LANSOUND.PAS:76`](../../../../src/plus/lan/LANSOUND.PAS#L76) |
-| 5 | Send? | automatic | `Placed && Elapsed < 300` | Play here? | Do not send the same island sound again within 300 milliseconds. |  |  | [`LANSOUND.PAS:72`](../../../../src/plus/lan/LANSOUND.PAS#L72) |
-| 6 | Guest | automatic | `!Placed \|\| GuestSees` | Play here? | The guest plays the sound once its picture shows the tick, if it sees the tile, and always one without a tile. |  | `WAVEFX.PlaySoundEffect` | [`LANSOUND.PAS:115`](../../../../src/plus/lan/LANSOUND.PAS#L115) |
-| 7 | Guest | automatic | `Placed && !GuestSees` | Play here? | The guest stays silent. |  |  | [`LANSOUND.PAS:115`](../../../../src/plus/lan/LANSOUND.PAS#L115) |
-| 8 | Play here? | automatic | `Placed && HostSees` | Quiet | The host plays the sound only for a tile its own player sees. | `Placed = 0` |  | [`LANSOUND.PAS:90`](../../../../src/plus/lan/LANSOUND.PAS#L90) |
-| 9 | Play here? | automatic | `!(Placed && HostSees)` | Quiet | The host stays silent. | `Placed = 0` |  | [`LANSOUND.PAS:90`](../../../../src/plus/lan/LANSOUND.PAS#L90) |
+| 2 | Quiet | other-sound | `GuestActs` | Send? | A sound of the guest's own command goes to the guest without a tile. | `Placed = 0` |  | [`LANSOUND.PAS:92`](../../../../src/plus/lan/LANSOUND.PAS#L92) |
+| 3 | Quiet | other-sound | `!GuestActs` | Quiet | Play a sound of this player's own windows and commands here only. |  |  | [`LANSOUND.PAS:91`](../../../../src/plus/lan/LANSOUND.PAS#L91) |
+| 4 | Send? | automatic | `!Placed \|\| Elapsed >= 300` | Guest | An island sound joins the tick it belongs to, up to eight per tick and only if the guest's view holds its tile. Any other leaves at once. | `Elapsed = 0` | `LANPLAY.SendSound` | [`LANSOUND.PAS:77`](../../../../src/plus/lan/LANSOUND.PAS#L77) |
+| 5 | Send? | automatic | `Placed && Elapsed < 300` | Play here? | Do not send the same island sound again within 300 milliseconds. |  |  | [`LANSOUND.PAS:73`](../../../../src/plus/lan/LANSOUND.PAS#L73) |
+| 6 | Guest | automatic | `!Placed \|\| GuestSees` | Play here? | The guest plays the sound once its picture shows the tick, if it sees the tile, and always one without a tile. |  | `WAVEFX.PlaySoundEffect` | [`LANSOUND.PAS:116`](../../../../src/plus/lan/LANSOUND.PAS#L116) |
+| 7 | Guest | automatic | `Placed && !GuestSees` | Play here? | The guest stays silent. |  |  | [`LANSOUND.PAS:116`](../../../../src/plus/lan/LANSOUND.PAS#L116) |
+| 8 | Play here? | automatic | `Placed && HostSees` | Quiet | The host plays the sound only for a tile its own player sees. | `Placed = 0` |  | [`LANSOUND.PAS:91`](../../../../src/plus/lan/LANSOUND.PAS#L91) |
+| 9 | Play here? | automatic | `!(Placed && HostSees)` | Quiet | The host stays silent. | `Placed = 0` |  | [`LANSOUND.PAS:91`](../../../../src/plus/lan/LANSOUND.PAS#L91) |
 
 ## Events
 
