@@ -176,7 +176,7 @@ end;
 { ADDRESS: ENGLISH 0x00033ec8 }
 { ADDRESS: ERWEITERT 0x00033ec8 }
 { ADDRESS: MAIN 0x00053d75 }
-procedure TryConstructionForMapTool18;
+procedure TryAirportConstructionAtCursor;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
@@ -184,7 +184,7 @@ end;
 { ADDRESS: ENGLISH 0x00033ed2 }
 { ADDRESS: ERWEITERT 0x00033ed2 }
 { ADDRESS: MAIN 0x00053d7f }
-procedure TryConstructionForMapTool19;
+procedure TryHarborConstructionAtCursor;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
@@ -192,7 +192,7 @@ end;
 { ADDRESS: ENGLISH 0x00033edc }
 { ADDRESS: ERWEITERT 0x00033edc }
 { ADDRESS: MAIN 0x00053d89 }
-procedure TryConstructionForMapTool20;
+procedure TryUtilityConstructionAtCursor;
 begin
   TryConstructionAtCursor(ActiveCompany);
 end;
@@ -226,9 +226,9 @@ begin
     15: TryConstructionForMapTool15;
     MapToolConstructionLine: ;
     17: TryConstructionForMapTool17;
-    MapToolAirport: TryConstructionForMapTool18;
-    MapToolHarbor: TryConstructionForMapTool19;
-    MapToolUtility: TryConstructionForMapTool20;
+    MapToolAirport: TryAirportConstructionAtCursor;
+    MapToolHarbor: TryHarborConstructionAtCursor;
+    MapToolUtility: TryUtilityConstructionAtCursor;
     MapToolSabotage: RequestSelectedSabotageAtCursor;
   end;
 end;

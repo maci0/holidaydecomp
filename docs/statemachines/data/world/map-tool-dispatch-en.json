@@ -197,30 +197,30 @@
       "from": "route",
       "to": "build",
       "src": "MAPTOOLS.PAS:229",
-      "doc": "Construction tool 18 delegates to the common placement routine for the active company.",
+      "doc": "The airport tool uses the common placement routine for the active company.",
       "guard": "mode == 18",
       "calls": [
-        "TryConstructionForMapTool18"
+        "TryAirportConstructionAtCursor"
       ]
     },
     {
       "from": "route",
       "to": "build",
       "src": "MAPTOOLS.PAS:230",
-      "doc": "Construction tool 19 delegates to the common placement routine for the active company.",
+      "doc": "The harbor tool uses the common placement routine for the active company.",
       "guard": "mode == 19",
       "calls": [
-        "TryConstructionForMapTool19"
+        "TryHarborConstructionAtCursor"
       ]
     },
     {
       "from": "route",
       "to": "build",
       "src": "MAPTOOLS.PAS:231",
-      "doc": "Construction tool 20 delegates to the common placement routine for the active company.",
+      "doc": "The utility tool uses the common placement routine for the active company.",
       "guard": "mode == 20",
       "calls": [
-        "TryConstructionForMapTool20"
+        "TryUtilityConstructionAtCursor"
       ]
     },
     {
