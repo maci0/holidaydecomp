@@ -7960,10 +7960,10 @@ class NativeRecoveryTest(unittest.TestCase):
         self.assertNotIn('FarF19', body)
         self.assertNotIn('FarF53', body)
         form = (ROOT / 'src/main/MONITOR.PAS').read_text()
-        self.assertIn('    TitleDragging: Byte;\n'
+        self.assertIn('    TitleDragging: Boolean;\n'
                       '    TitleDragAnchor, TitleDragCursor: WinTypes.TPoint;\n'
                       '    TitleExpandedHeight: Integer;\n'
-                      '    TitleCollapsed: Byte;\n', form)
+                      '    TitleCollapsed: Boolean;\n', form)
         gfx = {f.offset: f for f in decompile.discover(image.segments[6])}
         for offset in (0xf19, 0xf53):
             callee = decompile.procedure_body(image.segments[6], gfx[offset])

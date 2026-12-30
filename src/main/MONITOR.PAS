@@ -70,10 +70,10 @@ type
     Panel1: TPanel;
     MediaPlayer2: TMediaPlayer;
   private
-    TitleDragging: Byte;
+    TitleDragging: Boolean;
     TitleDragAnchor, TitleDragCursor: WinTypes.TPoint;
     TitleExpandedHeight: Integer;
-    TitleCollapsed: Byte;
+    TitleCollapsed: Boolean;
   published
     procedure FormShow(Sender: TObject);
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1181,19 +1181,19 @@ end;
 { ADDRESS: MAIN 0x0009288f }
 procedure TFernseher.tvleiimageMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  TitleDragging := 0;
+  TitleDragging := False;
   if (X >= 16) and (X <= Width) and (Y >= 0) and (Y < 16) then
   begin
-    TitleDragging := 1;
+    TitleDragging := True;
     WinProcs.GetCursorPos(TitleDragAnchor);
     TitleDragAnchor.X := TitleDragAnchor.X - Left;
     TitleDragAnchor.Y := TitleDragAnchor.Y - Top;
-    if TitleCollapsed = 0 then
+    if not TitleCollapsed then
     begin
       TitleExpandedHeight := Height;
       Height := 16{$IFDEF PLUS} * UIScale{$ENDIF};
     end;
-    TitleCollapsed := Byte(ssDouble in Shift);
+    TitleCollapsed := ssDouble in Shift;
   end
   else
     HandleMonitorTitleMouseDown(X, Y);
@@ -1204,9 +1204,9 @@ end;
 { ADDRESS: MAIN 0x00092922 }
 procedure TFernseher.tvleiimageMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
-  if TitleDragging <> 0 then
+  if TitleDragging then
   begin
-    if TitleCollapsed = 0 then
+    if not TitleCollapsed then
       Height := TitleExpandedHeight;
   end
   else
@@ -1218,7 +1218,7 @@ end;
 { ADDRESS: MAIN 0x00092955 }
 procedure TFernseher.tvleiimageMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if TitleDragging <> 0 then
+  if TitleDragging then
     if ssLeft in Shift then
     begin
       WinProcs.GetCursorPos(TitleDragCursor);
