@@ -262,7 +262,7 @@
       "from": "credits",
       "to": "bitmap-button",
       "doc": "Delegate a click to the common bitmap button protocol.",
-      "src": "CREDIT.PAS:109",
+      "src": "CREDIT.PAS:116",
       "event": "visit-bitmap-button"
     },
     {

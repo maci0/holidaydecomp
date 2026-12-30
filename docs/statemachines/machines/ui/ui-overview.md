@@ -75,7 +75,7 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Main map | visit-build-menu |  | Build menu | Show the build palette for the active tool. |  |  | [`BAUMENU.PAS:1278`](../../../../src/main/BAUMENU.PAS#L1278) |
 | 1 | Options | visit-midi-playlist |  | MIDI playlist | Dispatch the music toggle to the playlist player. |  |  | [`OPTIONEN.PAS:261`](../../../../src/main/OPTIONEN.PAS#L261) |
-| 2 | Credits | visit-bitmap-button |  | Bitmap button | Delegate a click to the common bitmap button protocol. |  |  | [`CREDIT.PAS:109`](../../../../src/main/CREDIT.PAS#L109) |
+| 2 | Credits | visit-bitmap-button |  | Bitmap button | Delegate a click to the common bitmap button protocol. |  |  | [`CREDIT.PAS:116`](../../../../src/main/CREDIT.PAS#L116) |
 | 3 | Main map | visit-info-box |  | Info box | Open tile information at the map cursor. |  |  | [`SCHIRM.PAS:974`](../../../../src/main/SCHIRM.PAS#L974) |
 | 4 | Info box | visit-building-overview |  | Building overview | Open the overview from information-box action 8. |  |  | [`INFOBOXU.PAS:1141`](../../../../src/main/INFOBOXU.PAS#L1141) |
 | 5 | Main map | visit-options |  | Options | Open Options and acquire control of other windows. |  |  | [`OPTIONEN.PAS:638`](../../../../src/main/OPTIONEN.PAS#L638) |

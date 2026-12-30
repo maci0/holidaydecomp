@@ -223,7 +223,7 @@
       "from": "credits",
       "to": "options",
       "doc": "Re-enable Options as the credits window closes.",
-      "src": "CREDIT.PAS:97",
+      "src": "CREDIT.PAS:104",
       "event": "return-from-credits"
     },
     {

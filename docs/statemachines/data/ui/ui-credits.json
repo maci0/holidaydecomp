@@ -85,7 +85,7 @@
       "from": "allocated",
       "to": "visible",
       "doc": "Draw and center the credits panel, disable Options and show credits.",
-      "src": "CREDIT.PAS:87",
+      "src": "CREDIT.PAS:94",
       "calls": [
         "TCreditform.Show"
       ]
@@ -94,7 +94,7 @@
       "from": "visible",
       "to": "closing",
       "doc": "The shared activation handler closes credits for either close button.",
-      "src": "CREDIT.PAS:46",
+      "src": "CREDIT.PAS:53",
       "event": "close-credits",
       "calls": [
         "CloseCredits"
@@ -104,7 +104,7 @@
       "from": "closing",
       "to": "freed",
       "doc": "Set caFree so Delphi destroys the credits form.",
-      "src": "CREDIT.PAS:129"
+      "src": "CREDIT.PAS:136"
     }
   ],
   "notes": [

@@ -31,9 +31,13 @@ Unit grouping and native order (implementation dependencies place each native su
 - **`SCHLUSS.PAS`**: RTTI `Schluss`, 60 entry offsets interleaved.
 - **`OPTIONEN.PAS`, `GELDMENU.PAS`**: RTTI `Optionen`, `Geldmenu` (replacing `OPTION.PAS`, `GELD.PAS`), interleaved handlers/free procs.
 
+Cross-edition placement constrains unit consolidation. `STATEIO` and `BACKGROU` share German segment 0 but occupy expanded segments 0 and 2. `GFX` and `GAMELOAD` share German segment 6 but occupy expanded segments 6 and 7. `MAPCURS` and `MAPTOOLS` share expanded segment 3 but occupy German segments 3 and 5.
+
 ## Edits and address comments
 
 After editing units, rebuild all editions and compare them with the originals (`make compare`). Preserve measured near declarations, `uses` order, packed fields and init calls.
+
+Some native hooks have empty bodies. Check their recorded byte verdicts before treating them as incomplete implementations.
 
 `{ ADDRESS: <module> 0x... }` above a routine binds it to a native identity ([comment syntax](codegen-patterns.md#comments-and-source-syntax); read by [pascal_source.py](../tools/pascal_source.py)). A shared routine has one comment each for MAIN, ENGLISH and ERWEITERT (`japan` has the addresses of ENGLISH). `make metadata` updates them; `tools/gen_rebrew_functions.py --check` (`make check`) enforces agreement with the inventories. Interface declarations and synthetic helpers have no binding.
 
