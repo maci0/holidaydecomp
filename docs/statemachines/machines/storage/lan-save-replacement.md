@@ -53,15 +53,15 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Awaiting save | save | `!validName` | Save failed | Reject a non-LAN extension or an overlong expanded destination path. |  | `CheckSaveName` | [`MONITOR.PAS:1260`](../../../../src/main/MONITOR.PAS#L1260) |
-| 1 | Awaiting save | save | `validName` | Name accepted | Validate the destination and derive its parent directory. |  | `CheckSaveName` `ExpandFileName` `ExtractFilePath` | [`MONITOR.PAS:1583`](../../../../src/main/MONITOR.PAS#L1583) |
-| 2 | Name accepted | create | `tempCreated` | Temporary file created | Create the temporary file in the destination directory. |  | `GetTempFileName` | [`MONITOR.PAS:1586`](../../../../src/main/MONITOR.PAS#L1586) |
-| 3 | Name accepted | create | `!tempCreated` | Save failed | Raise the operating system error if temporary file creation fails. |  | `RaiseLastOSError` | [`MONITOR.PAS:1586`](../../../../src/main/MONITOR.PAS#L1586) |
-| 4 | Temporary file created | write | `!tempFits` | Save failed | Reject the overlong temporary name and run cleanup. |  | `WinProcs.DeleteFile` | [`MONITOR.PAS:1588`](../../../../src/main/MONITOR.PAS#L1588) |
-| 5 | Temporary file created | write | `tempFits && !writeSucceeded` | Save failed | Propagate the write exception and run temporary cleanup. |  | `WriteGameSave` `WinProcs.DeleteFile` | [`MONITOR.PAS:1589`](../../../../src/main/MONITOR.PAS#L1589) |
-| 6 | Temporary file created | write | `tempFits && writeSucceeded` | Save written | Write the snapshot with LAN tag, finance accounts, company turn and outcome, and finalize the LAN save. |  | `WriteGameSave` `GELDMENU.WriteLanFinanceAccounts` `LANSTATE.FinishLanSave` | [`MONITOR.PAS:1589`](../../../../src/main/MONITOR.PAS#L1589) |
-| 7 | Save written | move | `!moveSucceeded` | Save failed | Raise the move failure and run temporary cleanup. |  | `MoveFileEx` `RaiseLastOSError` `WinProcs.DeleteFile` | [`MONITOR.PAS:1593`](../../../../src/main/MONITOR.PAS#L1593) |
-| 8 | Save written | move | `moveSucceeded` | Destination replaced | Replace the destination and run the finally cleanup. |  | `MoveFileEx` `WinProcs.DeleteFile` | [`MONITOR.PAS:1592`](../../../../src/main/MONITOR.PAS#L1592) |
+| 0 | Awaiting save | save | `!validName` | Save failed | Reject a non-LAN extension or an overlong expanded destination path. |  | `CheckSaveName` | [`MONITOR.PAS:1256`](../../../../src/main/MONITOR.PAS#L1256) |
+| 1 | Awaiting save | save | `validName` | Name accepted | Validate the destination and derive its parent directory. |  | `CheckSaveName` `ExpandFileName` `ExtractFilePath` | [`MONITOR.PAS:1579`](../../../../src/main/MONITOR.PAS#L1579) |
+| 2 | Name accepted | create | `tempCreated` | Temporary file created | Create the temporary file in the destination directory. |  | `GetTempFileName` | [`MONITOR.PAS:1582`](../../../../src/main/MONITOR.PAS#L1582) |
+| 3 | Name accepted | create | `!tempCreated` | Save failed | Raise the operating system error if temporary file creation fails. |  | `RaiseLastOSError` | [`MONITOR.PAS:1582`](../../../../src/main/MONITOR.PAS#L1582) |
+| 4 | Temporary file created | write | `!tempFits` | Save failed | Reject the overlong temporary name and run cleanup. |  | `WinProcs.DeleteFile` | [`MONITOR.PAS:1584`](../../../../src/main/MONITOR.PAS#L1584) |
+| 5 | Temporary file created | write | `tempFits && !writeSucceeded` | Save failed | Propagate the write exception and run temporary cleanup. |  | `WriteGameSave` `WinProcs.DeleteFile` | [`MONITOR.PAS:1585`](../../../../src/main/MONITOR.PAS#L1585) |
+| 6 | Temporary file created | write | `tempFits && writeSucceeded` | Save written | Write the snapshot with LAN tag, finance accounts, company turn and outcome, and finalize the LAN save. |  | `WriteGameSave` `GELDMENU.WriteLanFinanceAccounts` `LANSTATE.FinishLanSave` | [`MONITOR.PAS:1585`](../../../../src/main/MONITOR.PAS#L1585) |
+| 7 | Save written | move | `!moveSucceeded` | Save failed | Raise the move failure and run temporary cleanup. |  | `MoveFileEx` `RaiseLastOSError` `WinProcs.DeleteFile` | [`MONITOR.PAS:1589`](../../../../src/main/MONITOR.PAS#L1589) |
+| 8 | Save written | move | `moveSucceeded` | Destination replaced | Replace the destination and run the finally cleanup. |  | `MoveFileEx` `WinProcs.DeleteFile` | [`MONITOR.PAS:1588`](../../../../src/main/MONITOR.PAS#L1588) |
 
 ## Events
 
