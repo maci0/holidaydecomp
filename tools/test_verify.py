@@ -16,16 +16,29 @@ class VerifyTest(unittest.TestCase):
             root = Path(directory)
             (root / "verify.sh").write_text((Path(__file__).resolve().parent.parent / "verify.sh").read_text())
             build = root / "build.sh"
-            build.write_text("#!/bin/sh\nexit 0\n")
+            build.write_text('#!/bin/sh\n[ "$#" -eq 1 ] && [ "$1" = retail ]\n')
             build.chmod(0o755)
-            uv = root / "uv"
-            uv.write_text('#!/bin/sh\ncase "$*" in *ne-compare*) exit "$COMPARE_STATUS";; esac\n')
-            uv.chmod(0o755)
-            for status in (0, 1, 2):
+            make = root / "make"
+            make.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> steps\n')
+            make.chmod(0o755)
+            reference = root / "original/game/holiuvbe.exe"
+            launcher = root / "bin/holiuvbe/HOLIUVBE.EXE"
+            reference.parent.mkdir(parents=True)
+            launcher.parent.mkdir(parents=True)
+            launcher.write_bytes(b"launcher")
+            env = os.environ | {"PATH": f"{root}:{os.environ['PATH']}"}
+            steps = root / "steps"
+            for status, contents in ((0, b"launcher"), (1, b"different"), (2, None)):
                 with self.subTest(status=status):
-                    env = os.environ | {"PATH": f"{root}:{os.environ['PATH']}", "COMPARE_STATUS": str(status)}
+                    steps.unlink(missing_ok=True)
+                    if contents is None:
+                        reference.unlink()
+                    else:
+                        reference.write_bytes(contents)
                     result = subprocess.run(["sh", str(root / "verify.sh")], env=env, check=False)
                     self.assertEqual(result.returncode, status)
+                    expected_steps = ["holiuvbe", "check"] if status == 0 else ["holiuvbe"]
+                    self.assertEqual(steps.read_text().splitlines(), expected_steps)
 
     def test_variant_builds_require_all_retail_matches(self):
         with tempfile.TemporaryDirectory() as directory:

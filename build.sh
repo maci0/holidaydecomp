@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
+if [ "$#" -eq 1 ] && [ "$1" = retail ]; then
     ./build.sh main
     cmp original/holiday.exe dist/HOLIDAY.EXE
     ./build.sh english
@@ -12,6 +12,11 @@ if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
     ./build.sh japan
     cmp original/holiday_jp.exe dist/HOLIDAYJ.EXE
     echo 'All four retail executables match.'
+    exit 0
+fi
+
+if [ "$#" -eq 1 ] && [ "$1" = win32 ]; then
+    ./build.sh retail
     if [ -n "${DELPHI32:-}" ]; then
         compiler=$(realpath "$DELPHI32/BIN/DCC32.EXE")
         units=$(winepath -w "$DELPHI32/LIB/Obj")
@@ -66,10 +71,10 @@ fi
 target=${1:-main}
 case "$target" in
     main|english|erweitert|japan) ;;
-    *) echo 'Usage: ./build.sh win32 | ./build.sh [main|english|erweitert|japan]' >&2; exit 2 ;;
+    *) echo 'Usage: ./build.sh [main|english|erweitert|japan|retail|win32]' >&2; exit 2 ;;
 esac
 if [ "$#" -gt 1 ]; then
-    echo 'Usage: ./build.sh win32 | ./build.sh [main|english|erweitert|japan]' >&2
+    echo 'Usage: ./build.sh [main|english|erweitert|japan|retail|win32]' >&2
     exit 2
 fi
 

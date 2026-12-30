@@ -37,6 +37,6 @@ Read the installed command's `--help` before combining flags. The [packaged work
 
 [Source layout](source-layout.md#edits-and-address-comments) owns the source edit flow; run `make metadata` after adding, moving or removing an address comment. An unresolved helper receives no invented identity.
 
-`./verify.sh` builds, tests and compares the German edition. Metadata locks protect store writes; they do not make concurrent source edits safe. Keep one build/source writer per checkout, and put bounded experiments under ignored `.scratch/`.
+`./verify.sh` rebuilds all four retail editions and the Watcom launcher, checks exact file equality and runs `make check`. Metadata locks protect store writes; they do not make concurrent source edits safe. Keep one build/source writer per checkout, and put bounded experiments under ignored `.scratch/`.
 
 `make clean` deletes `.scratch/` ([cleanup](build.md#cleanup)).
