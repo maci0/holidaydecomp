@@ -27,7 +27,14 @@ type
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
   end;
 
-{$I CREDIT.INC}
+const
+  CreditCloseButtonVMTAnchor: packed record end = ();
+type
+  PNativeCreditCloseButton = ^TNativeCreditCloseButton;
+  TNativeCreditCloseButton = object(TCreditCloseButton) end;
+
+var
+  CreditCloseButtonVMT: UIBASE.TControlVMT7 absolute CreditCloseButtonVMTAnchor;
 
 implementation
 
