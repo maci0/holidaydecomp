@@ -566,6 +566,8 @@ def _linked_symbols():
                       'TGeldmenuform.ReadFinanceWindowState')),
             ('SESSION', ('WriteWindowStates', 'RestoreWindowStates')),
             ('MODEBAR', ('ActivateMappedModeButton',)),
+            ('MONITOR', ('HandleMonitorImageMouseDown', 'HandleMonitorImageMouseUp',
+                         'HandleMonitorTitleMouseDown', 'HandleMonitorTitleMouseUp')),
             ('DATEN', ('AreMapTileLayersClear', 'IsClearRegionRoadTile', 'IsClearFlatWaterTile',
                        'FindClearRegionRoadTileDistance', 'FindClearFlatWaterTileDistance', 'TButtonCallbacks.Draw', 'TButtonCallbacks.HandleMouseDown',
                        'TButtonCallbacks.HandleMouseUp', 'TSliderCallbacks.OnArrowPress',
