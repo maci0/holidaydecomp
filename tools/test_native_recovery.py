@@ -50,6 +50,7 @@ def _credit_image():
     import shutil
     import tempfile
     from rebrew.compiler.delphi16 import compile_ne
+    (ROOT / '.scratch').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
         work = Path(temporary)
         for source in (ROOT / 'src/main').iterdir():
@@ -86,10 +87,12 @@ def _linked_symbols():
     import tempfile
     from rebrew.compiler.delphi16 import compile_ne
     from rebrew.formats.ne_loader import read_ne_header
+    (ROOT / '.scratch').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / '.scratch') as temporary:
         result = compile_ne(ROOT / 'src/main/HOLIDAY.DPR', workdir=Path(temporary),
                             extra_args=['-$S-', '-GS', '-GD'], map_file=True)
         assert result.exe_path.read_bytes() == REBUILT.read_bytes(), 'rebuilt image is stale'
+        assert result.map_path is not None
         mapping = result.map_path.read_text()
     _, header = read_ne_header(REBUILT.read_bytes())
     scopes = [(int(segment, 16) - 1, int(offset, 16), int(length, 16), unit.upper())
@@ -401,6 +404,7 @@ def _linked_symbols():
                                "end;\nbegin RetainControlTables;end.\n")
             probe = compile_ne(program, workdir=work / 'build', extra_args=['-$S-', '-GS', '-GD'],
                                map_file=True)
+            assert probe.map_path is not None
             probe_image = decompile.Image(probe.exe_path)
             _, probe_header = read_ne_header(probe_image.data)
             probe_data = probe_image.segments[probe_header.autodata_segment - 1].data
@@ -1352,8 +1356,10 @@ class NativeRecoveryTest(unittest.TestCase):
                 start = dict(decompile.published_methods(image.segments[owner], cls))['FormKeyDown']
                 function = next(f for f in decompile.discover(image.segments[owner]) if f.offset == start)
                 target = (4, 0x2E09) if index == 0 else (4, main_entry)
+                end = function.end
+                assert end is not None
                 sites = [site for (segment, site), destination in calls[index].items()
-                         if segment == owner and start <= site < function.end and destination == target]
+                         if segment == owner and start <= site < end and destination == target]
                 self.assertEqual(len(sites), 1, cls)
                 # Sender, var Key, Shift and main receiver occupy this full packet.
                 packets.append(image.segments[owner].at(sites[0] - 21, 21))
@@ -3002,6 +3008,7 @@ class NativeRecoveryTest(unittest.TestCase):
             elif ins.mnemonic == 'mov' and ins.op_str.startswith('di, 0x'):
                 position, address = ins.address + ins.imm_offset, ins.operands[1].imm
             if address is not None:
+                assert position is not None
                 symbol, bias = bindings[address]
                 self.assertEqual(symbols[symbol][0], data_owner)
                 fields.update((position, position + 1))
@@ -4284,6 +4291,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(ins.imm_size, 2)
                 address, position = ins.operands[1].imm, ins.address + ins.imm_offset
             if address is not None:
+                assert position is not None
                 symbol, addend = bindings[address]
                 owner, expected = symbols[symbol]
                 self.assertEqual(owner, data_owner)
@@ -6319,6 +6327,7 @@ class NativeRecoveryTest(unittest.TestCase):
             for call, (offset, size) in zip(direct, providers):
                 if offset is None:
                     continue
+                assert size is not None
                 segment, entry = targets[section.index, start + call.address]
                 left = native.segments[29].at(offset, size)
                 right = rebuilt.segments[segment].at(entry, size)
@@ -6660,7 +6669,7 @@ class NativeRecoveryTest(unittest.TestCase):
                 self.assertEqual(definitions, [('function', symbol)])
                 header = re.search(r'(?mi)^function ' + re.escape(symbol)
                                    + r'\(([^)]*)\):\s*String;', source)
-                self.assertIsNotNone(header)
+                assert header is not None
                 self.assertRegex(header[1], r'(?i)^\w+:\s*String$')
 
     def test_screen_setup_wrapper_preserves_native_near_return(self) -> None:
@@ -7432,6 +7441,7 @@ class NativeRecoveryTest(unittest.TestCase):
                         elif ins.operands[1].imm >= 0x3E6A:
                             address = ins.operands[1].imm
                     if address is not None:
+                        assert position is not None
                         symbol, addend = bindings[address]
                         target_owner, target = symbols[symbol]
                         self.assertEqual(target_owner, data_owner)
@@ -8306,7 +8316,7 @@ class NativeRecoveryTest(unittest.TestCase):
                     self.assertEqual(ins.disp_size, 2)
                     addresses.update(range(ins.address + ins.disp_offset, ins.address + ins.disp_offset + 2))
             if offset == 11377:
-                self.assertIsNotNone(helper)
+                assert helper is not None
                 section, start = (rebuilt.segments[helper[0]], helper[1])
             actual = section.at(start, size)
             _assert_data_operands(instructions, actual)
@@ -8456,7 +8466,7 @@ class NativeRecoveryTest(unittest.TestCase):
                                  bytes(v for i, v in enumerate(actual) if i not in operands))
                 for call in calls:
                     target = targets.get((section.index, at + call.address))
-                    self.assertIsNotNone(target)
+                    assert target is not None
                     setter_targets.add(target)
                     original_setter = native.segments[27].at(0x125E, 33)
                     actual_setter = rebuilt.segments[target[0]].at(target[1], 33)
