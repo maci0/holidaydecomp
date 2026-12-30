@@ -106,8 +106,9 @@ class TestProject(unittest.TestCase):
             names = ("src/main/START.PAS", "src/main/HOLIDAY.DPR", "src/forms/main/TStartform.DFM",
                      "src/forms/layouts.json", "src/forms/english/TStartform.DFM",
                      "rebrew-functions.toml", "STATUS.md")
-            for name in (*names, "src/main/DATAVAL.PAS", "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES",
-                         "build/cache.bin", ".scratch/probe.pas"):
+            generated = ("src/main/DATAVAL.PAS", "src/main/HOLIDAY.RES", "src/main/HOLIDAYE.RES",
+                         "src/main/HOLIDAYX.RES")
+            for name in (*names, *generated, "build/cache.bin", ".scratch/probe.pas"):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("fixture\n")
@@ -115,9 +116,8 @@ class TestProject(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             for name in names:
                 self.assertEqual((root / name).read_text(), "fixture\n")
-            self.assertFalse((root / "src/main/DATAVAL.PAS").exists())
-            self.assertFalse((root / "src/main/HOLIDAY.RES").exists())
-            self.assertFalse((root / "src/main/HOLIDAYE.RES").exists())
+            for name in generated:
+                self.assertFalse((root / name).exists(), name)
             self.assertFalse((root / "build").exists())
             self.assertFalse((root / ".scratch").exists())
 
